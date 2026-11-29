@@ -86,10 +86,16 @@ export async function painelFeriasAction(accessToken: string): Promise<Resultado
     await ensurePeriodos(db);
 
     const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
+    // Só quem continua na empresa: desligado (inativo, ou com data de
+    // desligamento já passada) sai da lista e dos contadores — as férias
+    // dele são acertadas na rescisão.
     let qFuncs = db.from('folha_funcionarios')
-      .select('nome_completo, cargo, departamento, ativo, empresa_id').order('nome_completo');
+      .select('nome_completo, cargo, departamento, ativo, empresa_id, data_desligamento')
+      .eq('ativo', true).order('nome_completo');
     if (empresasPermitidas) qFuncs = qFuncs.in('empresa_id', empresasPermitidas);
-    const { data: funcs } = await qFuncs;
+    const { data: funcsBrutos } = await qFuncs;
+    const hojeRef = hojeIso();
+    const funcs = (funcsBrutos || []).filter(f => !f.data_desligamento || f.data_desligamento > hojeRef);
 
     let qPeriodos = db.from('folha_ferias').select('*')
       .order('periodo_aquisitivo_inicio', { ascending: true });

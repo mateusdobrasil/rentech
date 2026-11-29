@@ -28,19 +28,21 @@ async function validarAcessoQualquerRota(accessToken: string) {
 // Aceita janela opcional [inicio, fim] para contar só o período trabalhado
 // (admissão/desligamento no meio do mês → benefício proporcional).
 // ============================================================================
-function diasUteisNoPeriodo(ano: number, mes: number, feriados: Set<string>, inicioIso?: string | null, fimIso?: string | null): number {
+function diasUteisLista(ano: number, mes: number, feriados: Set<string>, inicioIso?: string | null, fimIso?: string | null): string[] {
   const ultimoDia = new Date(ano, mes, 0).getDate();
-  let uteis = 0;
+  const dias: string[] = [];
   for (let d = 1; d <= ultimoDia; d++) {
     const diaSemana = new Date(ano, mes - 1, d).getDay(); // 0=dom, 6=sáb
     const iso = `${ano}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     if (diaSemana === 0 || diaSemana === 6 || feriados.has(iso)) continue;
     if (inicioIso && iso < inicioIso) continue;   // antes da admissão
     if (fimIso && iso > fimIso) continue;          // depois do desligamento
-    uteis++;
+    dias.push(iso);
   }
-  return uteis;
+  return dias;
 }
+const diasUteisNoPeriodo = (ano: number, mes: number, feriados: Set<string>, inicioIso?: string | null, fimIso?: string | null): number =>
+  diasUteisLista(ano, mes, feriados, inicioIso, fimIso).length;
 
 // ============================================================================
 // BENEFÍCIOS CALCULADOS DE UM MÊS (para o relatório financeiro)
@@ -91,28 +93,41 @@ export async function calcularBeneficiosMes(db: ReturnType<typeof supabaseAdmin>
 
   // Data de admissão e status de cada funcionário. empresaIds (null = sem
   // restrição) exclui da fonte quem está fora do escopo do usuário logado —
-  // como diasUteisTrabalhados() só reconhece nomes presentes aqui, o filtro
+  // como diasUteisDoVinculo() só reconhece nomes presentes aqui, o filtro
   // se propaga naturalmente pros itens calculados.
   let qFuncs = db.from('folha_funcionarios')
-    .select('nome_completo, data_admissao, ativo, empresa_id');
+    .select('nome_completo, data_admissao, data_desligamento, ativo, empresa_id');
   if (empresaIds) qFuncs = qFuncs.in('empresa_id', empresaIds);
   const { data: funcs } = await qFuncs;
-  const dadosFunc: Record<string, { adm: string | null; ativo: boolean; empresaId: number | null }> = {};
-  (funcs || []).forEach(f => { dadosFunc[f.nome_completo] = { adm: f.data_admissao, ativo: f.ativo !== false, empresaId: f.empresa_id ?? null }; });
+  const dadosFunc: Record<string, { adm: string | null; deslig: string | null; ativo: boolean; empresaId: number | null }> = {};
+  (funcs || []).forEach(f => { dadosFunc[f.nome_completo] = { adm: f.data_admissao, deslig: f.data_desligamento || null, ativo: f.ativo !== false, empresaId: f.empresa_id ?? null }; });
 
-  // Dias úteis trabalhados no mês por funcionário (respeitando admissão).
-  // Desligado (ativo=false) NÃO entra aqui — nem proporcional ao próprio mês
-  // do desligamento — por decisão explícita do usuário (2026-09-17): só
-  // ativo recebe pelo Grid/Flash de benefícios. Corrigido nessa data porque
-  // JOSE APARECIDO SILVA DE LIMA (desligado 14/09) ainda aparecia no
-  // Grid/Flash de setembro, proporcional aos dias trabalhados antes de sair.
-  const diasUteisTrabalhados = (nome: string): number => {
+  // Férias agendadas que encostam no mês (pedido do usuário, 2026-11-29): os
+  // dias úteis em gozo não contam pro VR/VT por dia.
+  const ultimoDoMes = `${ano}-${String(mes).padStart(2, '0')}-${String(new Date(ano, mes, 0).getDate()).padStart(2, '0')}`;
+  const { data: feriasMes } = await db.from('folha_ferias')
+    .select('funcionario_nome, data_inicio_gozo, data_fim_gozo')
+    .eq('status', 'AGENDADA').lte('data_inicio_gozo', ultimoDoMes).gte('data_fim_gozo', primeiroDoMes);
+  const gozosPorNome: Record<string, { ini: string; fim: string }[]> = {};
+  (feriasMes || []).forEach(f => { (gozosPorNome[f.funcionario_nome] ||= []).push({ ini: f.data_inicio_gozo, fim: f.data_fim_gozo }); });
+  const emFerias = (nome: string, iso: string) => (gozosPorNome[nome] || []).some(g => iso >= g.ini && iso <= g.fim);
+
+  // Dias úteis do vínculo no mês: da admissão até o desligamento.
+  // - Desligado (ativo=false) NÃO entra — nem proporcional ao próprio mês do
+  //   desligamento — por decisão explícita do usuário (2026-09-17): só ativo
+  //   recebe pelo Grid/Flash. Caso JOSE APARECIDO SILVA DE LIMA (desligado
+  //   14/09), que ainda aparecia no Grid/Flash de setembro.
+  // - Ativo com data de desligamento (aviso prévio, saída marcada): conta só
+  //   até essa data; desligamento antes do mês = sem direito (2026-11-29).
+  const diasUteisDoVinculo = (nome: string): string[] => {
     const d = dadosFunc[nome];
-    if (!d) return 0; // funcionário não encontrado no cadastro atual
-    if (!d.ativo) return 0; // desligado — fora do Grid/Flash, sem exceção
-    if (d.adm && d.adm.slice(0, 7) > mesAno) return 0; // admitido depois do mês
+    if (!d) return []; // funcionário não encontrado no cadastro atual
+    if (!d.ativo) return []; // desligado — fora do Grid/Flash, sem exceção
+    if (d.adm && d.adm.slice(0, 7) > mesAno) return []; // admitido depois do mês
+    if (d.deslig && d.deslig < primeiroDoMes) return []; // saiu antes do mês
     const inicio = (d.adm && d.adm > primeiroDoMes) ? d.adm : null;
-    return diasUteisNoPeriodo(ano, mes, feriadosDaEmpresa(indiceFeriados, d.empresaId), inicio, null);
+    const fim = (d.deslig && d.deslig < ultimoDoMes) ? d.deslig : null;
+    return diasUteisLista(ano, mes, feriadosDaEmpresa(indiceFeriados, d.empresaId), inicio, fim);
   };
 
   const { data: tipos } = await db.from('folha_beneficio_tipos').select('id, nome');
@@ -127,36 +142,42 @@ export async function calcularBeneficiosMes(db: ReturnType<typeof supabaseAdmin>
 
   const itens = (beneficios || [])
     .map(b => {
-      const diasTrab = diasUteisTrabalhados(b.funcionario_nome);
+      const diasVinculoLista = diasUteisDoVinculo(b.funcionario_nome);
+      const diasVinculo = diasVinculoLista.length;
+      const diasFerias = diasVinculoLista.filter(iso => emFerias(b.funcionario_nome, iso)).length;
+      const diasTrab = diasVinculo - diasFerias; // dias úteis trabalhados (fora das férias)
       const parcial = diasTrab < diasUteisMes; // trabalhou só parte do mês
+      const notaFerias = diasFerias > 0 ? `, ${diasFerias} em férias` : '';
       let valorMes: number;
       let detalhe: string;
 
       if (b.modalidade === 'POR_DIARIA') {
-        // Proporcional: dias úteis dentro do período trabalhado
+        // Proporcional: dias úteis dentro do período trabalhado, sem as férias
         valorMes = Number(b.valor_mensal) * diasTrab;
-        detalhe = `${BRLnum(Number(b.valor_mensal))}/dia × ${diasTrab} úteis${parcial ? ' (proporc.)' : ''}`;
+        detalhe = `${BRLnum(Number(b.valor_mensal))}/dia × ${diasTrab} úteis${parcial ? ` (proporc.${notaFerias})` : ''}`;
       } else if (b.modalidade === 'DIAS_FIXOS') {
         // Teto: min(dias digitados, dias úteis trabalhados)
         const digitados = Number(b.qtd_dias) || 0;
         const diasPagos = Math.min(digitados, diasTrab);
         valorMes = Number(b.valor_mensal) * diasPagos;
-        detalhe = `${BRLnum(Number(b.valor_mensal))}/dia × ${diasPagos} dias${diasPagos < digitados ? ` (teto ${digitados}, proporc.)` : ''}`;
+        detalhe = `${BRLnum(Number(b.valor_mensal))}/dia × ${diasPagos} dias${diasPagos < digitados ? ` (teto ${digitados}, proporc.${notaFerias})` : ''}`;
       } else {
-        // Valor único: não é proporcional, mas só é devido se trabalhou no mês
-        valorMes = diasTrab > 0 ? Number(b.valor_mensal) : 0;
-        detalhe = diasTrab > 0 ? 'valor único' : 'sem direito (inativo no mês)';
+        // Valor único (ex.: plano de saúde): não é proporcional nem cai nas
+        // férias — só exige vínculo ativo no mês.
+        valorMes = diasVinculo > 0 ? Number(b.valor_mensal) : 0;
+        detalhe = diasVinculo > 0 ? 'valor único' : 'sem direito (inativo no mês)';
       }
 
       return {
         funcionario_nome: b.funcionario_nome,
         tipo: nomeTipo(b.tipo_id), meio: nomeMeio(b.meio_id),
         modalidade: b.modalidade, valorBase: Number(b.valor_mensal), valorMes, detalhe,
-        diasTrab, parcial
+        diasTrab, diasFerias, diasVinculo, parcial
       };
     })
-    // Sem nenhum dia trabalhado no mês (inativo/desligado fora do período): não entra no grid
-    .filter(it => it.diasTrab > 0);
+    // Fora do grid: sem vínculo no mês (inativo/desligado/admitido depois) ou,
+    // nos benefícios por dia, sem nenhum dia trabalhado (ex.: férias o mês todo).
+    .filter(it => it.modalidade === 'VALOR_UNICO' ? it.diasVinculo > 0 : it.diasTrab > 0);
 
   return { ano, mes, diasUteisMes, itens };
 }
@@ -635,7 +656,7 @@ export async function gridBeneficiosAction(payload: { mesReferencia: string; mei
       else porFunc[it.funcionario_nome].totalLote += it.valorMes;
       if (it.modalidade === 'POR_DIARIA' || it.modalidade === 'DIAS_FIXOS') {
         const dias = it.valorBase > 0 ? Math.round(it.valorMes / it.valorBase) : 0;
-        porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}×${dias}`;
+        porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}×${dias}${it.diasFerias ? ` (−${it.diasFerias}d férias)` : ''}`;
       }
       porFunc[it.funcionario_nome].total += it.valorMes;
     });

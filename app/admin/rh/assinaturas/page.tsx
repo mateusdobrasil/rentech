@@ -297,6 +297,40 @@ export default function AssinaturasPage() {
   }, [assinaturasDecimo13, filtroEmpresa, filtroFuncionarioDecimo13]);
   const contagemDecimo13Pendentes = contagemDecimo13.ENVIADO + contagemDecimo13.VISUALIZADO;
 
+  // ↻ Atualizar Todas (13º): consulta na Autentique, uma por vez, as
+  // pendentes (Enviado/Visualizado) da empresa e do colaborador filtrados.
+  const [atualizandoTodasDecimo13, setAtualizandoTodasDecimo13] = useState<string | null>(null); // progresso "3/12"
+  const atualizarTodasDecimo13 = async () => {
+    const pendentes = assinaturasDecimo13.filter(daEmpresaEscolhida).filter(doFuncionarioDecimo13)
+      .filter(a => a.status === 'ENVIADO' || a.status === 'VISUALIZADO');
+    if (pendentes.length === 0) { toast('Não há assinaturas do 13º pendentes para atualizar.', 'info'); return; }
+    const mudancas: string[] = [];
+    const falhas: string[] = [];
+    try {
+      for (let i = 0; i < pendentes.length; i++) {
+        const a = pendentes[i];
+        setAtualizandoTodasDecimo13(`${i + 1}/${pendentes.length}`);
+        const rotulo = `${a.funcionario_nome} (${a.parcela13}ª parcela ${a.ano13})`;
+        try {
+          const res = await consultarAssinaturaAction({ funcionarioId: a.funcionario_id ?? null, funcionarioNome: a.funcionario_nome, mesReferencia: a.mes_referencia }, accessToken);
+          if (!res.ok) { falhas.push(`${rotulo}: ${res.erro}`); continue; }
+          if (res.info?.status && res.info.status !== a.status) mudancas.push(`${rotulo}: ${a.status} → ${res.info.status}`);
+        } catch (e: any) {
+          falhas.push(`${rotulo}: ${e.message}`);
+        }
+      }
+      toast(
+        `${pendentes.length - falhas.length} de ${pendentes.length} assinatura(s) do 13º consultada(s).` +
+        (mudancas.length ? `\n\nMudanças:\n${mudancas.join('\n')}` : '\n\nNenhuma mudança de status desde a última consulta.') +
+        (falhas.length ? `\n\nNão consultadas (${falhas.length}):\n${falhas.join('\n')}` : ''),
+        falhas.length ? 'error' : 'success'
+      );
+      carregarDecimo13();
+    } finally {
+      setAtualizandoTodasDecimo13(null);
+    }
+  };
+
   // Upload avulso
   const [mostrarUpload, setMostrarUpload] = useState(false);
   const [funcionarios, setFuncionarios] = useState<{ nome_completo: string; cpf: string | null }[]>([]);
@@ -894,9 +928,19 @@ export default function AssinaturasPage() {
               <h1 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider">Assinaturas de 13º Salário</h1>
               <p className="text-sm text-[#64748B] font-medium mt-1">{contagemDecimo13.total} parcela(s) enviada(s) para assinatura</p>
             </div>
-            <button onClick={() => router.push('/admin/rh/decimo-terceiro')} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all text-center">
-              Ir para 13º Salário
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                onClick={atualizarTodasDecimo13}
+                disabled={atualizandoTodasDecimo13 !== null || atualizandoDecimo13 !== null || contagemDecimo13Pendentes === 0}
+                title="Consulta na Autentique todas as parcelas Enviadas/Visualizadas (respeita os filtros de empresa e colaborador)"
+                className="bg-[#336699] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all disabled:opacity-50 text-center"
+              >
+                {atualizandoTodasDecimo13 ? `⏳ Atualizando ${atualizandoTodasDecimo13}` : `↻ Atualizar Todas (${contagemDecimo13Pendentes})`}
+              </button>
+              <button onClick={() => router.push('/admin/rh/decimo-terceiro')} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all text-center">
+                Ir para 13º Salário
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">

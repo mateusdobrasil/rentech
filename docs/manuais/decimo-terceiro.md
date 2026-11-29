@@ -55,7 +55,7 @@ Cada linha mostra o colaborador, o cargo e o **📄 Salário folha** (o salário
 
 **📤 Enviar assinaturas (todos de uma vez):** no topo da tela, escolha a **1ª parcela** ou a **2ª parcela** e clique em **📤 Enviar assinaturas**. O número no botão é quantos vão sair: todos os **fechados da Via Empresa** com aquela parcela ainda não paga e com valor, e todos da **Via Contabilidade** com o holerite daquela parcela importado. Quem já está **Enviado**, **Visualizado** ou **Assinado** fica de fora; Rejeitado e Cancelado entram de novo. Os envios saem um por vez, e no fim aparece quantos foram e a lista dos que não saíram, com o motivo (ficha sem CPF, sem celular e e-mail…). Vale o mesmo 🧪 Teste / ⚠ Real do topo.
 
-**Acompanhar as assinaturas:** RH → Assinaturas, aba **13º Salário**.
+**Acompanhar as assinaturas:** RH → Assinaturas, aba **13º Salário**. O botão **↻ Atualizar Todas** consulta de uma vez, na Autentique, todas as parcelas ainda Enviadas ou Visualizadas (respeitando os filtros de empresa e colaborador) e mostra o que mudou. Para uma só, use o **↻ Consultar** da linha.
 
 ## Via Contabilidade: importar os holerites
 

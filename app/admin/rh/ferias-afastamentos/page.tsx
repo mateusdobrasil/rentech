@@ -55,7 +55,9 @@ export default function FeriasAfastamentosPage() {
   // de nomes em "Novo Afastamento" e pro seletor visual (filtroEmpresa).
   const [empresasPermitidas, setEmpresasPermitidas] = useState<number[] | null | undefined>(undefined);
   const [empresasCatalogo, setEmpresasCatalogo] = useState<{ id: number; nome: string }[]>([]);
-  const [filtroEmpresa, setFiltroEmpresa] = useState('TODAS');
+  // Uma empresa por vez, nunca "todas" — Rentech como padrão (pedido do
+  // usuário, 2026-11-29). Guardado como texto (id) pra comparar com String().
+  const [filtroEmpresa, setFiltroEmpresa] = useState('');
 
   useEffect(() => {
     if (authLoading || acessoNegado) return;
@@ -79,6 +81,12 @@ export default function FeriasAfastamentosPage() {
       : empresasCatalogo.filter(e => (empresasPermitidas || []).includes(e.id)),
     [empresasCatalogo, empresasPermitidas]);
 
+  useEffect(() => {
+    if (filtroEmpresa || empresasCatalogoVisivel.length === 0) return;
+    const rentech = empresasCatalogoVisivel.find(e => e.nome.toUpperCase().includes('RENTECH'));
+    setFiltroEmpresa(String(rentech ? rentech.id : empresasCatalogoVisivel[0].id));
+  }, [empresasCatalogoVisivel, filtroEmpresa]);
+
   const nomeEmpresa = (id: number | null | undefined) =>
     id == null ? '—' : (empresasCatalogo.find(e => e.id === id)?.nome || 'Empresa removida');
 
@@ -87,9 +95,8 @@ export default function FeriasAfastamentosPage() {
   // ==========================================================================
   const [loadingFerias, setLoadingFerias] = useState(true);
   const [linhasFerias, setLinhasFerias] = useState<LinhaFerias[]>([]);
-  const [totaisFerias, setTotaisFerias] = useState({ funcionarios: 0, vencidas: 0, vencendo: 0, agendadas: 0 });
   const [buscaFerias, setBuscaFerias] = useState('');
-  const [filtroFerias, setFiltroFerias] = useState<'TODOS' | 'DISPONIVEL' | 'VENCIDAS' | 'VENCENDO' | 'AGENDADAS'>('TODOS');
+  const [filtroFerias, setFiltroFerias] = useState<'TODOS' | 'DISPONIVEL' | 'EM_AQUISICAO' | 'VENCIDAS' | 'VENCENDO' | 'AGENDADAS'>('TODOS');
 
   const [modalPeriodo, setModalPeriodo] = useState<{ periodo: PeriodoFerias; nome: string } | null>(null);
   const [fDataInicio, setFDataInicio] = useState('');
@@ -102,7 +109,7 @@ export default function FeriasAfastamentosPage() {
     setLoadingFerias(true);
     try {
       const res = await painelFeriasAction(accessToken);
-      if (res.ok) { setLinhasFerias(res.info.linhas); setTotaisFerias(res.info.totais); }
+      if (res.ok) setLinhasFerias(res.info.linhas);
       else toast('Erro ao carregar férias: ' + res.erro, 'error');
     } catch (e: any) { toast('Erro ao carregar férias: ' + e.message, 'error'); }
     finally { setLoadingFerias(false); }
@@ -149,17 +156,29 @@ export default function FeriasAfastamentosPage() {
   const periodoCombinaFiltro = (p: PeriodoFerias, filtro: typeof filtroFerias): boolean => {
     if (p.status === 'CANCELADA') return false;
     if (filtro === 'TODOS') return true;
-    if (filtro === 'DISPONIVEL') return p.status === 'DISPONIVEL' && !p.vencida && !p.vencendo;
+    if (filtro === 'DISPONIVEL') return p.status === 'DISPONIVEL' && !p.vencida && !p.vencendo && !p.emAquisicao;
+    if (filtro === 'EM_AQUISICAO') return p.status === 'DISPONIVEL' && !!p.emAquisicao;
     if (filtro === 'VENCIDAS') return p.vencida;
     if (filtro === 'VENCENDO') return p.vencendo;
     return p.statusExibicao === 'AGENDADA' || p.statusExibicao === 'EM_GOZO'; // AGENDADAS
   };
 
-  const linhasFeriasFiltradas = useMemo(() => linhasFerias
-    .filter(l => filtroEmpresa === 'TODAS' || String(l.empresaId) === filtroEmpresa)
+  const linhasFeriasEmpresa = useMemo(() => linhasFerias.filter(l => String(l.empresaId) === filtroEmpresa), [linhasFerias, filtroEmpresa]);
+  const linhasFeriasFiltradas = useMemo(() => linhasFeriasEmpresa
     .filter(l => l.nome.toLowerCase().includes(buscaFerias.toLowerCase()))
     .filter(l => l.periodos.some(p => periodoCombinaFiltro(p, filtroFerias))),
-    [linhasFerias, buscaFerias, filtroFerias, filtroEmpresa]);
+    [linhasFeriasEmpresa, buscaFerias, filtroFerias]);
+
+  // Números do topo da empresa escolhida (o servidor soma todas as permitidas).
+  const totaisFeriasEmpresa = useMemo(() => {
+    const ps = linhasFeriasEmpresa.flatMap(l => l.periodos);
+    return {
+      funcionarios: linhasFeriasEmpresa.length,
+      vencidas: ps.filter(p => p.vencida).length,
+      vencendo: ps.filter(p => p.vencendo).length,
+      agendadas: ps.filter(p => p.statusExibicao === 'AGENDADA' || p.statusExibicao === 'EM_GOZO').length,
+    };
+  }, [linhasFeriasEmpresa]);
 
   const badgeFerias = (p: PeriodoFerias) => {
     if (p.statusExibicao === 'CANCELADA') return null;
@@ -298,7 +317,7 @@ export default function FeriasAfastamentosPage() {
   };
 
   const afastamentosFiltrados = useMemo(() => afastamentos
-    .filter(a => filtroEmpresa === 'TODAS' || String(a.empresa_id) === filtroEmpresa)
+    .filter(a => String(a.empresa_id) === filtroEmpresa)
     .filter(a => `${a.funcionario_nome} ${a.tipo}`.toLowerCase().includes(buscaAfast.toLowerCase()))
     .filter(a => filtroAfast === 'TODOS' || a.status === filtroAfast),
     [afastamentos, buscaAfast, filtroAfast, filtroEmpresa]);
@@ -351,7 +370,7 @@ export default function FeriasAfastamentosPage() {
           onClick={() => setAba('ferias')}
           className={`px-5 py-3 text-xs font-black uppercase tracking-wider rounded-t-lg transition-colors ${aba === 'ferias' ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}
         >
-          🏖 Férias {totaisFerias.vencidas > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{totaisFerias.vencidas}</span>}
+          🏖 Férias {totaisFeriasEmpresa.vencidas > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{totaisFeriasEmpresa.vencidas}</span>}
         </button>
         <button
           onClick={() => setAba('pagamento')}
@@ -366,13 +385,12 @@ export default function FeriasAfastamentosPage() {
           🩺 Afastamentos {totaisAfast.ativos > 0 && <span className="ml-1 bg-amber-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{totaisAfast.ativos}</span>}
         </button>
         </div>
-        {empresasCatalogoVisivel.length > 1 && aba !== 'pagamento' && (
+        {aba !== 'pagamento' && (
           <select
-            value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
-            className="mb-2 p-2 border border-[#E2E8F0] rounded-lg text-xs font-black uppercase tracking-wider bg-[#F8FAFC] text-[#0C1D4D] cursor-pointer"
+            value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} disabled={empresasCatalogoVisivel.length <= 1}
+            className="mb-2 p-2 border border-[#E2E8F0] rounded-lg text-xs font-black uppercase tracking-wider bg-[#F8FAFC] text-[#0C1D4D] cursor-pointer disabled:opacity-70"
           >
-            <option value="TODAS">🏭 Todas as empresas</option>
-            {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
+            {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>🏭 {e.nome}</option>)}
           </select>
         )}
       </div>
@@ -385,28 +403,28 @@ export default function FeriasAfastamentosPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
             <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
               <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Funcionários</p>
-              <p className="text-2xl font-black text-[#0C1D4D]">{totaisFerias.funcionarios}</p>
+              <p className="text-2xl font-black text-[#0C1D4D]">{totaisFeriasEmpresa.funcionarios}</p>
             </div>
             <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
               <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Vencidas</p>
-              <p className={`text-2xl font-black ${totaisFerias.vencidas > 0 ? 'text-red-600' : 'text-emerald-600'}`}>{totaisFerias.vencidas}</p>
+              <p className={`text-2xl font-black ${totaisFeriasEmpresa.vencidas > 0 ? 'text-red-600' : 'text-emerald-600'}`}>{totaisFeriasEmpresa.vencidas}</p>
             </div>
             <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
               <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Vencendo (60d)</p>
-              <p className={`text-2xl font-black ${totaisFerias.vencendo > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisFerias.vencendo}</p>
+              <p className={`text-2xl font-black ${totaisFeriasEmpresa.vencendo > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisFeriasEmpresa.vencendo}</p>
             </div>
             <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
               <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Agendadas/Em gozo</p>
-              <p className="text-2xl font-black text-indigo-600">{totaisFerias.agendadas}</p>
+              <p className="text-2xl font-black text-indigo-600">{totaisFeriasEmpresa.agendadas}</p>
             </div>
           </div>
 
           <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
             <input type="text" placeholder="Buscar funcionário..." value={buscaFerias} onChange={e => setBuscaFerias(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC]" />
             <div className="flex bg-gray-100 p-1 rounded-xl flex-wrap">
-              {(['TODOS', 'DISPONIVEL', 'VENCIDAS', 'VENCENDO', 'AGENDADAS'] as const).map(f => (
+              {(['TODOS', 'DISPONIVEL', 'EM_AQUISICAO', 'VENCIDAS', 'VENCENDO', 'AGENDADAS'] as const).map(f => (
                 <button key={f} onClick={() => setFiltroFerias(f)} className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtroFerias === f ? 'bg-[#0C1D4D] text-white' : 'text-gray-500'}`}>
-                  {f === 'TODOS' ? 'Todos' : f === 'DISPONIVEL' ? 'Disponível' : f === 'VENCIDAS' ? 'Vencidas' : f === 'VENCENDO' ? 'Vencendo' : 'Agendadas'}
+                  {f === 'TODOS' ? 'Todos' : f === 'DISPONIVEL' ? 'Disponível' : f === 'EM_AQUISICAO' ? 'Em aquisição' : f === 'VENCIDAS' ? 'Vencidas' : f === 'VENCENDO' ? 'Vencendo' : 'Agendadas'}
                 </button>
               ))}
             </div>

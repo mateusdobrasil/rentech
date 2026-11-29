@@ -150,6 +150,7 @@ export async function calcularBeneficiosMes(db: ReturnType<typeof supabaseAdmin>
       const notaFerias = diasFerias > 0 ? `, ${diasFerias} em férias` : '';
       let valorMes: number;
       let detalhe: string;
+      let mesInteiro = false; // só usado no valor único
 
       if (b.modalidade === 'POR_DIARIA') {
         // Proporcional: dias úteis dentro do período trabalhado, sem as férias
@@ -162,20 +163,25 @@ export async function calcularBeneficiosMes(db: ReturnType<typeof supabaseAdmin>
         valorMes = Number(b.valor_mensal) * diasPagos;
         detalhe = `${BRLnum(Number(b.valor_mensal))}/dia × ${diasPagos} dias${diasPagos < digitados ? ` (teto ${digitados}, proporc.${notaFerias})` : ''}`;
       } else {
-        // Valor único: proporcional aos dias úteis trabalhados, na base de 22
-        // dias — valor ÷ 22 × dias úteis (fora das férias, dentro do vínculo).
-        // Pedido do usuário, 2026-11-29.
-        valorMes = Math.round(Number(b.valor_mensal) / 22 * diasTrab * 100) / 100;
-        detalhe = diasTrab > 0
-          ? `${BRLnum(Number(b.valor_mensal))} ÷ 22 × ${diasTrab} úteis${diasFerias > 0 ? ` (${diasFerias} em férias)` : ''}`
-          : 'sem direito (sem dias úteis no mês)';
+        // Valor único (pedido do usuário, 2026-11-29): mês inteiro trabalhado
+        // = valor cheio. Mês incompleto (admissão, desligamento ou férias) =
+        // valor ÷ 22 × dias úteis trabalhados, nunca acima do valor cheio.
+        const empresaId = dadosFunc[b.funcionario_nome]?.empresaId ?? null;
+        mesInteiro = diasTrab > 0 && diasTrab >= diasUteisNoPeriodo(ano, mes, feriadosDaEmpresa(indiceFeriados, empresaId));
+        const valorCheio = Number(b.valor_mensal);
+        valorMes = mesInteiro ? valorCheio : Math.min(valorCheio, Math.round(valorCheio / 22 * diasTrab * 100) / 100);
+        detalhe = diasTrab === 0
+          ? 'sem direito (sem dias úteis no mês)'
+          : mesInteiro
+            ? 'valor único (mês inteiro)'
+            : `${BRLnum(valorCheio)} ÷ 22 × ${diasTrab} úteis (proporc.${diasFerias > 0 ? `, ${diasFerias} em férias` : ''})`;
       }
 
       return {
         funcionario_nome: b.funcionario_nome,
         tipo: nomeTipo(b.tipo_id), meio: nomeMeio(b.meio_id),
         modalidade: b.modalidade, valorBase: Number(b.valor_mensal), valorMes, detalhe,
-        diasTrab, diasFerias, diasVinculo, parcial
+        diasTrab, diasFerias, diasVinculo, parcial, mesInteiro
       };
     })
     // Fora do grid: sem nenhum dia útil trabalhado no mês (inativo, desligado,
@@ -660,7 +666,7 @@ export async function gridBeneficiosAction(payload: { mesReferencia: string; mei
       if (it.modalidade === 'POR_DIARIA' || it.modalidade === 'DIAS_FIXOS') {
         const dias = it.valorBase > 0 ? Math.round(it.valorMes / it.valorBase) : 0;
         porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}×${dias}${it.diasFerias ? ` (−${it.diasFerias}d férias)` : ''}`;
-      } else if (it.modalidade === 'VALOR_UNICO') {
+      } else if (it.modalidade === 'VALOR_UNICO' && !it.mesInteiro) {
         porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}÷22×${it.diasTrab}${it.diasFerias ? ` (−${it.diasFerias}d férias)` : ''}`;
       }
       porFunc[it.funcionario_nome].total += it.valorMes;

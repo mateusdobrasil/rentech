@@ -9,6 +9,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import RelatorioLote from './RelatorioLote';
+import CustoFolha from './CustoFolha';
 import { formatarMoeda } from '../../../lib/formatadores';
 
 // ============================================================================
@@ -174,7 +175,7 @@ export default function RelatoriosFinanceiroPage() {
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   // Aba: visão geral do mês ou relatório de um lote específico
-  const [aba, setAba] = useState<'GERAL' | 'LOTE'>('GERAL');
+  const [aba, setAba] = useState<'GERAL' | 'LOTE' | 'CUSTO'>('GERAL');
   const [loteRelatorio, setLoteRelatorio] = useState<number | null>(null);
   const abrirLote = (id: number) => { setLoteRelatorio(id); setAba('LOTE'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
@@ -278,7 +279,7 @@ export default function RelatoriosFinanceiroPage() {
       <div className="p-4 md:px-8 pt-6 pb-12 max-w-[1400px] mx-auto w-full">
         {/* Abas */}
         <div className="bg-white p-1.5 rounded-xl shadow-sm border border-[#E2E8F0] mb-4 inline-flex gap-1">
-          {([['GERAL', '📊 Visão geral do mês'], ['LOTE', '🧾 Relatório de Lote']] as const).map(([valor, rotulo]) => (
+          {([['GERAL', '📊 Visão geral do mês'], ['LOTE', '🧾 Relatório de Lote'], ['CUSTO', '💼 Custo da Folha']] as const).map(([valor, rotulo]) => (
             <button key={valor} onClick={() => setAba(valor)}
               className={`px-4 py-2 text-[11px] font-black uppercase tracking-wider rounded-lg transition-colors ${aba === valor ? 'bg-[#0C1D4D] text-white' : 'text-gray-500 hover:text-[#0C1D4D]'}`}>
               {rotulo}
@@ -314,7 +315,10 @@ export default function RelatoriosFinanceiroPage() {
           </>)}
         </div>
 
-        {aba === 'LOTE' ? (
+        {aba === 'CUSTO' ? (
+          <CustoFolha accessToken={accessToken} empresaId={empresaSelecionada}
+            nomeEmpresa={empresaSelecionada ? (empresasCatalogo.find(e => e.id === empresaSelecionada)?.nome || '') : 'Todas as empresas'} />
+        ) : aba === 'LOTE' ? (
           <RelatorioLote accessToken={accessToken} empresaId={empresaSelecionada} loteInicial={loteRelatorio} />
         ) : loading ? (
           <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-16 text-center text-gray-400 font-bold uppercase tracking-wider">Carregando relatório...</div>

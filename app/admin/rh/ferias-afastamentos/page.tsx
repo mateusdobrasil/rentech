@@ -96,7 +96,16 @@ export default function FeriasAfastamentosPage() {
   const [loadingFerias, setLoadingFerias] = useState(true);
   const [linhasFerias, setLinhasFerias] = useState<LinhaFerias[]>([]);
   const [buscaFerias, setBuscaFerias] = useState('');
-  const [filtroFerias, setFiltroFerias] = useState<'TODOS' | 'DISPONIVEL' | 'EM_AQUISICAO' | 'VENCIDAS' | 'VENCENDO' | 'AGENDADAS'>('TODOS');
+  // Filtros de situação combináveis (pedido do usuário, 2026-11-29): vários
+  // marcados ao mesmo tempo = aparece quem se encaixa em QUALQUER um; nenhum
+  // marcado = "Todos".
+  type FiltroFerias = 'DISPONIVEL' | 'EM_AQUISICAO' | 'VENCIDAS' | 'VENCENDO' | 'AGENDADAS';
+  const [filtrosFerias, setFiltrosFerias] = useState<Set<FiltroFerias>>(new Set());
+  const alternarFiltroFerias = (f: FiltroFerias) => setFiltrosFerias(prev => {
+    const s = new Set(prev);
+    if (s.has(f)) s.delete(f); else s.add(f);
+    return s;
+  });
 
   const [modalPeriodo, setModalPeriodo] = useState<{ periodo: PeriodoFerias; nome: string } | null>(null);
   const [fDataInicio, setFDataInicio] = useState('');
@@ -150,24 +159,29 @@ export default function FeriasAfastamentosPage() {
     } catch (e: any) { toast('Erro ao cancelar: ' + e.message, 'error'); }
   };
 
-  // Um período "combina" com o filtro selecionado — usado tanto pra decidir
-  // se o funcionário aparece quanto pra esconder, dentro da linha dele, os
+  // Um período "combina" com um filtro — usado tanto pra decidir se o
+  // funcionário aparece quanto pra esconder, dentro da linha dele, os
   // períodos que não são do filtro (ex: não misturar Concluída junto de Agendadas).
-  const periodoCombinaFiltro = (p: PeriodoFerias, filtro: typeof filtroFerias): boolean => {
-    if (p.status === 'CANCELADA') return false;
-    if (filtro === 'TODOS') return true;
+  const periodoCombinaFiltro = (p: PeriodoFerias, filtro: FiltroFerias): boolean => {
     if (filtro === 'DISPONIVEL') return p.status === 'DISPONIVEL' && !p.vencida && !p.vencendo && !p.emAquisicao;
     if (filtro === 'EM_AQUISICAO') return p.status === 'DISPONIVEL' && !!p.emAquisicao;
     if (filtro === 'VENCIDAS') return p.vencida;
     if (filtro === 'VENCENDO') return p.vencendo;
     return p.statusExibicao === 'AGENDADA' || p.statusExibicao === 'EM_GOZO'; // AGENDADAS
   };
+  // Com vários filtros marcados, vale se combinar com qualquer um.
+  const periodoNosFiltros = (p: PeriodoFerias): boolean => {
+    if (p.status === 'CANCELADA') return false;
+    if (filtrosFerias.size === 0) return true;
+    return Array.from(filtrosFerias).some(f => periodoCombinaFiltro(p, f));
+  };
 
   const linhasFeriasEmpresa = useMemo(() => linhasFerias.filter(l => String(l.empresaId) === filtroEmpresa), [linhasFerias, filtroEmpresa]);
   const linhasFeriasFiltradas = useMemo(() => linhasFeriasEmpresa
     .filter(l => l.nome.toLowerCase().includes(buscaFerias.toLowerCase()))
-    .filter(l => l.periodos.some(p => periodoCombinaFiltro(p, filtroFerias))),
-    [linhasFeriasEmpresa, buscaFerias, filtroFerias]);
+    .filter(l => l.periodos.some(periodoNosFiltros)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [linhasFeriasEmpresa, buscaFerias, filtrosFerias]);
 
   // Números do topo da empresa escolhida (o servidor soma todas as permitidas).
   const totaisFeriasEmpresa = useMemo(() => {
@@ -422,9 +436,13 @@ export default function FeriasAfastamentosPage() {
           <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
             <input type="text" placeholder="Buscar funcionário..." value={buscaFerias} onChange={e => setBuscaFerias(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC]" />
             <div className="flex bg-gray-100 p-1 rounded-xl flex-wrap">
-              {(['TODOS', 'DISPONIVEL', 'EM_AQUISICAO', 'VENCIDAS', 'VENCENDO', 'AGENDADAS'] as const).map(f => (
-                <button key={f} onClick={() => setFiltroFerias(f)} className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtroFerias === f ? 'bg-[#0C1D4D] text-white' : 'text-gray-500'}`}>
-                  {f === 'TODOS' ? 'Todos' : f === 'DISPONIVEL' ? 'Disponível' : f === 'EM_AQUISICAO' ? 'Em aquisição' : f === 'VENCIDAS' ? 'Vencidas' : f === 'VENCENDO' ? 'Vencendo' : 'Agendadas'}
+              <button onClick={() => setFiltrosFerias(new Set())} className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtrosFerias.size === 0 ? 'bg-[#0C1D4D] text-white' : 'text-gray-500'}`}>
+                Todos
+              </button>
+              {(['DISPONIVEL', 'EM_AQUISICAO', 'VENCIDAS', 'VENCENDO', 'AGENDADAS'] as const).map(f => (
+                <button key={f} onClick={() => alternarFiltroFerias(f)} aria-pressed={filtrosFerias.has(f)}
+                  className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtrosFerias.has(f) ? 'bg-[#0C1D4D] text-white' : 'text-gray-500'}`}>
+                  {filtrosFerias.has(f) ? '✓ ' : ''}{f === 'DISPONIVEL' ? 'Disponível' : f === 'EM_AQUISICAO' ? 'Em aquisição' : f === 'VENCIDAS' ? 'Vencidas' : f === 'VENCENDO' ? 'Vencendo' : 'Agendadas'}
                 </button>
               ))}
             </div>
@@ -450,7 +468,7 @@ export default function FeriasAfastamentosPage() {
                   </thead>
                   <tbody>
                     {linhasFeriasFiltradas.map((l, idx) => {
-                      const periodos = l.periodos.filter(p => periodoCombinaFiltro(p, filtroFerias));
+                      const periodos = l.periodos.filter(periodoNosFiltros);
                       const linhas = periodos.length || 1;
                       const zebra = idx % 2 === 1 ? 'bg-[#F8FAFC]' : 'bg-white';
                       return periodos.length === 0 ? (

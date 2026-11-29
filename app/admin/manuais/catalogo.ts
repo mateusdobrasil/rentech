@@ -39,8 +39,8 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/locacao.md',
   },
   {
-    slug: 'cadastros', titulo: 'Cadastros do sistema', grupo: 'SISTEMA', icone: '🗂️', atualizadoEm: '2026-11-26',
-    descricao: 'Clientes e fornecedores, produtos, eventos, plano de contas e os papéis comerciais na Ficha do RH, com as regras antes e depois da virada.',
+    slug: 'cadastros', titulo: 'Cadastros do sistema', grupo: 'SISTEMA', icone: '🗂️', atualizadoEm: '2026-11-29',
+    descricao: 'Clientes e fornecedores, produtos, eventos, plano de contas, os papéis comerciais na Ficha do RH e o religamento de colaborador (histórico de vínculos), com as regras antes e depois da virada.',
     fonte: 'docs/manuais/cadastros.md',
   },
   {
@@ -49,8 +49,8 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/parceiros.md',
   },
   {
-    slug: 'relatorios', titulo: 'Relatórios do sistema', grupo: 'SISTEMA', icone: '📊', atualizadoEm: '2026-11-24',
-    descricao: 'Todos os relatórios por área (Gestão e vendas, RH, Financeiro, Operacional e Diretoria), o que cada um mostra e o link para abrir.',
+    slug: 'relatorios', titulo: 'Relatórios do sistema', grupo: 'SISTEMA', icone: '📊', atualizadoEm: '2026-11-29',
+    descricao: 'Todos os relatórios por área (Gestão e vendas, RH, Financeiro, Operacional e Diretoria), o que cada um mostra e o link para abrir — inclusive o Custo da Folha com projeção e simulador.',
     fonte: 'docs/manuais/relatorios.md',
   },
   {
@@ -87,6 +87,16 @@ export const MANUAIS: ManualCatalogo[] = [
     slug: 'decimo-terceiro', titulo: '13º Salário', grupo: 'SISTEMA', icone: '🎄', atualizadoEm: '2026-11-28',
     descricao: 'Via Empresa (parcelas digitadas, fechamento, assinatura e lote PIX), Via Contabilidade (os 2 holerites e a leitura do valor) e a lista de quem fica sem 13º.',
     fonte: 'docs/manuais/decimo-terceiro.md',
+  },
+  {
+    slug: 'ferias', titulo: 'Férias e Afastamentos', grupo: 'SISTEMA', icone: '🏖️', atualizadoEm: '2026-11-29',
+    descricao: 'Prazos e agendamento (inclusive o período em aquisição para as férias coletivas), pagamento Via Empresa e Via Contabilidade com prévia, assinatura e lote, e os afastamentos.',
+    fonte: 'docs/manuais/ferias.md',
+  },
+  {
+    slug: 'beneficios', titulo: 'Benefícios', grupo: 'SISTEMA', icone: '🎁', atualizadoEm: '2026-11-29',
+    descricao: 'Cadastro por colaborador, como o mês é calculado (desligamento, férias e valor único ÷ 22), Gerar Grid e Gerar Benefício por empresa, pedidos Flash e Benefícios por Mês.',
+    fonte: 'docs/manuais/beneficios.md',
   },
   {
     slug: 'roteiro-testes-locacao', titulo: 'Roteiro de testes da locação', grupo: 'TESTES', icone: '✅', atualizadoEm: '2026-11-23',

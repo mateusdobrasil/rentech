@@ -400,7 +400,7 @@ export const MAPA_TELAS: TelaMapa[] = [
   {
     "rota": "/admin/rh/ferias-afastamentos",
     "caminho": "Painel → RH → Férias e Afastamentos",
-    "descricao": "Prazos de férias por período aquisitivo e controle de atestados/licenças."
+    "descricao": "Prazos e agendamento (inclusive férias coletivas), pagamento com assinatura e lote, e atestados/licenças."
   },
   {
     "rota": "/admin/rh/assinaturas",

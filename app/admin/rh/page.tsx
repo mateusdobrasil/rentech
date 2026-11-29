@@ -68,7 +68,7 @@ const modulosRh = [
   },
   {
     titulo: 'Férias e Afastamentos',
-    descricao: 'Prazos de férias por período aquisitivo e controle de atestados/licenças.',
+    descricao: 'Prazos e agendamento (inclusive férias coletivas), pagamento com assinatura e lote, e atestados/licenças.',
     icone: '🏖️', link: '/admin/rh/ferias-afastamentos',
     cor: 'bg-emerald-50 border-emerald-200 text-emerald-700', hover: 'hover:border-emerald-500'
   },

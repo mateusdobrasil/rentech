@@ -132,6 +132,19 @@ Abaixo das caixas, o painel mostra o cadastro de vendedor ligado (número e orig
 - Se o parceiro veio do P2S, enquanto o P2S for oficial a marcação de cliente ou fornecedor dele muda no P2S. O painel avisa.
 - Desmarcar cliente não mexe em fornecedor, e vice-versa.
 
+## Desligar e religar um colaborador
+
+**Desligar:** a homologação da rescisão desliga a ficha sozinha (inativa e grava a data de desligamento). Também dá para preencher a **Data de Desligamento** na ficha. **SUSPENDER**, sem data de desligamento, só tira a pessoa de atividade, sem desligar.
+
+**Religar** (quem voltou a trabalhar na empresa):
+
+1. Na ficha, clique em **REATIVAR**. Como a ficha tem data de desligamento, o sistema pede a **data da nova admissão**, que precisa ser depois do desligamento.
+2. Clique em **Gravar Ficha**. O vínculo anterior (admissão, desligamento, cargo, contrato e salários) vai para o **🗂 Histórico de vínculos**; a ficha fica com a nova admissão e sem data de desligamento.
+
+O **🗂 Histórico de vínculos** aparece na ficha, abaixo das datas de admissão e desligamento, só para leitura: cada vínculo anterior, quando foi religado e por quem.
+
+Depois do religamento, Férias, 13º e Benefícios contam a partir da **nova admissão**. Os períodos de férias do vínculo antigo saem da lista, porque já foram acertados na rescisão.
+
 ## Dúvidas frequentes
 
 **Cadastrei um cliente aqui e depois no P2S. Ficou duplicado?** Não. Na sincronização, o cadastro do P2S com o mesmo CPF/CNPJ adota o daqui: fica um só, com o mesmo código.

@@ -1,0 +1,133 @@
+# Férias e Afastamentos
+
+## Visão geral
+
+**Onde fica:** Painel → RH → **Férias e Afastamentos**. A tela tem três abas:
+
+| Aba | Para quê |
+| --- | --- |
+| 🏖 **Férias** | Prazos de cada período (aquisitivo e concessivo), agendamento do gozo e férias coletivas |
+| 💰 **Pagamento** | Valor, holerite, assinatura e pagamento das férias agendadas |
+| 🩺 **Afastamentos** | Atestados e licenças, com anexo e abono no ponto |
+
+**Empresa:** escolha Rentech ou Alfa Light no topo. Não existe "todas as empresas", e a Rentech vem selecionada.
+
+**Quem aparece:** os colaboradores **ativos** cujo contrato paga férias (veja "Configurar no Modelo de Contrato"). Desligados saem da lista; as férias deles são acertadas na rescisão. Colaborador sem data de admissão na ficha não aparece, porque os períodos são contados a partir dela.
+
+## Configurar no Modelo de Contrato
+
+Em RH → Parâmetros, no Modelo de Contrato, três opções decidem como ficam as férias:
+
+| Contrato | Opções marcadas | Férias |
+| --- | --- | --- |
+| **Só contrato** (nossa folha) | "Recebe fechamento (nossa folha)?" + "Recebe Férias pela empresa?" | **Via Empresa**, sobre o salário do contrato |
+| **Holerite + contrato** | "Recebe fechamento", "Recebe holerite (contabilidade)" + "Recebe Férias pela empresa?" | **Via Empresa**, sobre o contrato total: a contabilidade paga o holerite de férias dela e a empresa paga a diferença |
+| **Só holerite** (CLT pela contabilidade) | "Recebe holerite (contabilidade)" + "Entra na separação dos PDFs da contabilidade" | **Via Contabilidade**: vale o holerite de férias da contabilidade |
+
+- **"Recebe Férias pela empresa?"** só habilita com **"Recebe fechamento (nossa folha)?"** marcado. Ao desmarcar o fechamento, a opção de férias desliga sozinha.
+- Ela é separada da opção do 13º. Um contrato pode receber férias pela empresa e não o 13º, por exemplo.
+
+## Aba Férias: prazos e agendamento
+
+Cada colaborador tem uma linha por **período aquisitivo** (12 meses a partir da admissão). O **período concessivo** é o prazo de 12 meses depois do aquisitivo para tirar as férias, sob pena de pagar em dobro.
+
+**Situação de cada período:**
+
+- **🌱 Em aquisição · 7/12:** o período atual, ainda incompleto, com os meses já adquiridos. Pode ser agendado (férias proporcionais ou coletivas).
+- **Disponível:** período completo, ainda não agendado.
+- **⏳ Vencendo:** o prazo para tirar termina em até 60 dias.
+- **⚠ Vencida:** o prazo já passou.
+- **📅 Agendada**, **🏖 Em gozo**, **✓ Concluída:** conforme as datas do gozo.
+
+**Filtros:** Disponível, Em aquisição, Vencidas, Vencendo e Agendadas podem ser **combinados**. Marque quantos quiser: aparece quem se encaixa em qualquer um deles, e o ✓ mostra os marcados. **Todos** limpa a seleção. Os números do topo (Funcionários, Vencidas, Vencendo, Agendadas/Em gozo) são da empresa escolhida.
+
+**Agendar:** botão **Agendar** no período.
+
+1. Informe a **data de início**, os **dias de gozo** (5 a 30) e os **dias vendidos** (abono, até 10). Gozo + abono não passa de 30.
+2. Para mudar, use ✏️; para cancelar, ✕.
+3. Depois que o pagamento é **fechado** na aba Pagamento, o agendamento fica travado. Reabra o pagamento para mudar ou cancelar.
+
+**Férias coletivas:** marque os filtros **Em aquisição** e **Disponível** para ver todo mundo que pode sair, e agende cada um. No período em aquisição, a lei dá 2,5 dias por mês trabalhado (7/12 ≈ 17 dias). O sistema não limita os dias, então confira antes de agendar 30.
+
+**Colaborador religado:** depois de um religamento, só aparecem os períodos do vínculo atual, a partir da nova admissão. Veja o manual Cadastros do sistema.
+
+## Aba Pagamento: Via Empresa
+
+Escolha a empresa e o **ano**. Aparece um item por período **agendado** com início do gozo no ano.
+
+**Valor sugerido (sem INSS/IRRF: o total é o que a empresa paga):**
+
+- **Férias** = salário do contrato ÷ 30 × dias de gozo, + **1/3**.
+- **Abono** (dias vendidos) = salário do contrato ÷ 30 × dias, + **1/3**.
+- **Holerite + contrato:** do total sai o **holerite de férias da contabilidade** (coluna **Holerite contab.**). A empresa paga a diferença.
+
+**Digitar o valor:** o campo **Total** aceita o valor que a empresa vai pagar (ex.: `4.000,00`). Vazio = vale o sugerido.
+
+Cada linha mostra o 📄 **Salário contrato** e o selo **Só contrato** ou **Holerite + contrato**.
+
+**Ações da linha:**
+
+- **👁 Prévia:** abre o holerite sem gravar nem enviar. Só contrato = o nosso holerite; holerite + contrato = o nosso holerite + o holerite de férias da contabilidade, no mesmo PDF.
+- **🔒 Fechar:** congela o valor daquele período. Cada período fecha separado, porque as férias acontecem em datas diferentes.
+- **📤 Assinatura:** envia o holerite pela Autentique (o mesmo pacote da Prévia). A ficha precisa ter CPF e celular ou e-mail.
+- **✓ Marcar paga:** para pagamento feito fora do lote. Dá para desfazer, menos quando foi pago pelo lote.
+- **↺ Reabrir:** pede o motivo e só funciona antes de pago.
+
+**Não fecha** (e o sistema avisa):
+
+- **⛔ Sem data de admissão** na ficha.
+- **⛔ Valor zerado.**
+- **⛔ Falta holerite de férias:** holerite + contrato sem o holerite de férias da contabilidade importado e lido. Importe e leia, ou digite o total.
+
+**🧪 Teste / ⚠ Real:** aparece quando há holerite para assinar. Em Teste (o padrão), o envio não gasta documento do plano Autentique.
+
+**O holerite** sai no mesmo modelo do holerite de salário ("Demonstrativo de Pagamento"), com o título "Férias - 05/01/2027 a 24/01/2027". Os créditos são Férias, 1/3, Abono e 1/3 sobre o abono; no holerite + contrato, o débito é "Holerite de férias (contabilidade)".
+
+**Pagamento:** em Financeiro → RH, monte o lote com a fonte **🏖️ Férias (empresa)** (grupo Avulsos). As férias saem do lote depois de pagas e voltam se o pagamento for reaberto para reenvio.
+
+## Aba Pagamento: Via Contabilidade
+
+**Importar:** em RH → Holerites → **Separar Holerites** (ou em Financeiro → RH), escolha o tipo **Férias** e informe só o **Ano**. É um holerite de férias por ano.
+
+Na lista aparecem o gozo agendado e o holerite de férias do ano:
+
+- O valor lido, **⏳ aguardando leitura** ou **⚠ Não importado**.
+- **🔍 Ler valores (OCR)** lê os holerites que ainda estão sem valor; **🔄 Reler tudo** lê de novo.
+- **👁 Prévia** abre o holerite da contabilidade.
+- **📤 Assinatura** envia o holerite da contabilidade pela Autentique, com o status ao lado.
+
+**Pagamento:** em Financeiro → RH, fonte **Férias (contabilidade)**.
+
+## Sem férias pela empresa nem pela contabilidade
+
+A terceira lista da aba Pagamento mostra os ativos da empresa que não estão em nenhuma das duas, com o motivo:
+
+- **Sem Modelo de Contrato na ficha.**
+- **Modelo de Contrato não existe em Parâmetros.**
+- **"Recebe Férias pela empresa" sem efeito:** o contrato não recebe fechamento (nossa folha).
+- **Nenhuma das opções:** normal para freelancer e PJ.
+
+## Assinaturas e Portal
+
+- No **Portal do Funcionário**, o holerite assinado aparece como **"Férias"** (Via Empresa) ou **"Férias 2026"** (contabilidade).
+- Em RH → Assinaturas, aba **Por Colaborador**, há o filtro **Férias**.
+
+## Onde as férias aparecem em outras telas
+
+- **Benefícios:** os dias úteis em gozo de férias agendadas não contam no benefício do mês.
+- **Rescisão:** o período em aquisição é cancelado na homologação, porque o proporcional é pago na rescisão.
+- **Relatório Custo da Folha:** as férias entram na projeção, provisionadas (Competência) ou no mês do gozo (Caixa).
+
+## Aba Afastamentos
+
+1. **+ Lançar afastamento:** colaborador, tipo (atestado, licença…), data de início, data de fim (se já souber), CID, observação e o anexo (atestado ou laudo).
+2. Os dias do afastamento viram **abono no ponto**: não contam falta nem exigem batida. Sem data de fim, o abono vai até hoje; os dias seguintes entram quando você editar ou encerrar.
+3. Na linha: **📎** abre o anexo, **✏️** edita, **✓** encerra (pede a data de fim) e **✕** exclui o afastamento e os abonos dele.
+4. Filtros Ativos, Encerrados e Todos, e busca por nome ou tipo.
+
+## Dúvidas comuns
+
+- **Um colaborador não aparece na aba Férias.** Confira se a ficha está ativa e tem data de admissão, e se o Modelo de Contrato dele paga férias (Parâmetros).
+- **Quero mudar o gozo, mas está travado.** O pagamento já foi fechado: reabra na aba Pagamento e depois mude o agendamento.
+- **Holerite + contrato não fecha.** Falta importar e ler o holerite de férias da contabilidade daquele ano, ou digite o total.
+- **O colaborador saiu e voltou.** Religue pela ficha (REATIVAR pede a nova admissão). Os períodos do vínculo antigo saem da lista.

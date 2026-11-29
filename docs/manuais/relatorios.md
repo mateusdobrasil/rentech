@@ -13,7 +13,7 @@ Esta página reúne todos os relatórios do sistema, separados por área, com o 
 | --- | --- | --- |
 | Gestão e vendas | 12 | Relatórios (no painel principal) |
 | RH | 11 | RH → Relatórios e Dashboards, Ponto, Benefícios, Ficha do Funcionário e Documentos |
-| Financeiro | 2 | Financeiro → Relatórios e Dashboard |
+| Financeiro | 3 | Financeiro → Relatórios e Dashboard |
 | Operacional | 4 | Operacional → Relatórios Operacionais e Multas |
 | Diretoria | 5 | Diretor (IA) |
 
@@ -56,12 +56,23 @@ Os seis primeiros ficam na mesma tela, **RH → Relatórios e Dashboards**. Ela 
 
 ## Financeiro
 
-Ficam em **Financeiro → Relatórios e Dashboard**, em duas abas. As duas têm filtro de empresa.
+Ficam em **Financeiro → Relatórios e Dashboard**, em três abas. Todas têm filtro de empresa.
 
 | Relatório | O que mostra | Onde clicar | Link |
 | --- | --- | --- | --- |
 | 📊 Visão geral do mês | Ordens de Pagamento e Lotes de Pagamento dos últimos 6 meses, OPs vencidas e não pagas, e a situação do crédito consignado (colaboradores, desconto mensal e instituições). | Aba **Visão geral do mês** | [Abrir](/admin/financeiro/relatorios) |
 | 🧾 Relatório de Lote | Os pagamentos de um lote: enviados, recusados e pendentes, por fonte e por favorecido. | Aba **Relatório de Lote** | [Abrir](/admin/financeiro/relatorios) |
+| 💼 Custo da Folha | Custo do ano mês a mês: salários, benefícios, 13º, férias, encargos e rescisões. Realizado nos meses que passaram, projeção nos seguintes, custo por departamento e por colaborador, e simulador de reajuste e contratações. **Excel** (CSV). | Aba **Custo da Folha** | [Abrir](/admin/financeiro/relatorios) |
+
+**Custo da Folha, em detalhe:**
+
+- **Ano** e **visão**:
+  - **Competência:** custo do mês, com 13º e férias provisionados em 1/12. É o custo real de manter a equipe.
+  - **Caixa:** quando o dinheiro sai. O 13º cai em nov/dez, as férias no mês do gozo agendado e os lotes na data de pagamento.
+- **Realizado × projetado:** meses que já passaram mostram o que saiu de fato (lotes de pagamento sem erro e pedidos Flash). O mês atual e os seguintes são projetados pelo cadastro de hoje, com os benefícios já considerando férias e desligamento. Cada linha tem o selo **Realizado** ou **Projetado**.
+- **Encargos:** FGTS 8% fixo, mais o **INSS patronal %** que você digita (0% no Simples Nacional; ~28% para simular o Lucro Presumido). Incidem só sobre o salário registrado (holerite da contabilidade), com o 13º e as férias dele. São estimativa, não as guias pagas.
+- **🧪 Simulador:** reajuste % a partir de um mês, e novas contratações (quantidade, salário, mês de início e benefício médio). Só altera os meses projetados; o quadro fica amarelo enquanto a simulação está ativa.
+- **Não entram na projeção:** hora extra, diárias e bônus variáveis. Rescisões aparecem só no realizado. Quem tem salário zerado na ficha fica com zero.
 
 ## Operacional
 

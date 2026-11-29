@@ -90,7 +90,7 @@ export async function painelFeriasAction(accessToken: string): Promise<Resultado
     // desligamento já passada) sai da lista e dos contadores — as férias
     // dele são acertadas na rescisão.
     let qFuncs = db.from('folha_funcionarios')
-      .select('nome_completo, cargo, departamento, ativo, empresa_id, data_desligamento')
+      .select('nome_completo, cargo, departamento, ativo, empresa_id, data_admissao, data_desligamento')
       .eq('ativo', true).order('nome_completo');
     if (empresasPermitidas) qFuncs = qFuncs.in('empresa_id', empresasPermitidas);
     const { data: funcsBrutos } = await qFuncs;
@@ -117,10 +117,15 @@ export async function painelFeriasAction(accessToken: string): Promise<Resultado
       (porFunc[p.funcionario_nome] ||= []).push({ ...p, statusExibicao, vencida, vencendo });
     });
 
+    // Religado (ver folha_historico_vinculos): só os períodos do vínculo atual,
+    // a partir da admissão vigente — os do vínculo antigo foram acertados na
+    // rescisão dele.
+    const doVinculoAtual = (f: any) => (porFunc[f.nome_completo] || [])
+      .filter(p => !f.data_admissao || p.periodo_aquisitivo_inicio >= f.data_admissao);
     const linhas = (funcs || [])
-      .filter(f => porFunc[f.nome_completo])
+      .filter(f => doVinculoAtual(f).length > 0)
       .map(f => {
-        const periodosFunc = porFunc[f.nome_completo] || [];
+        const periodosFunc = doVinculoAtual(f);
         return {
           nome: f.nome_completo, cargo: f.cargo, departamento: f.departamento, ativo: f.ativo,
           empresaId: f.empresa_id ?? null,

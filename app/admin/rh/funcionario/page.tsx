@@ -7,11 +7,11 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { filtrarPorFuncionario } from '../../../lib/funcionarioRef';
 import { Analytics } from "@vercel/analytics/next";
-import { salvarColaboradorAction, atribuirEmpresaEmMassaAction } from '../actions/actions-folha';
+import { salvarColaboradorAction, atribuirEmpresaEmMassaAction, listarHistoricoVinculosAction } from '../actions/actions-folha';
 import { uploadFotoFuncionarioAction, urlFotoFuncionarioAction } from '../actions/actions-documentos-func';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
-import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
+import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import PapeisComerciais from './PapeisComerciais';
 import ExportarFichas from './ExportarFichas';
@@ -115,6 +115,9 @@ export default function FuncionarioPage() {
   // CPF como está gravado: cliente/fornecedor usa o CPF salvo como chave do parceiro
   const [cpfSalvo, setCpfSalvo] = useState('');
   const confirm = useConfirm();
+  const perguntar = usePrompt();
+  // Vínculos anteriores (desligado e religado) — folha_historico_vinculos.
+  const [historicoVinculos, setHistoricoVinculos] = useState<any[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [listaFuncionarios, setListaFuncionarios] = useState<FuncionarioFin[]>([]);
@@ -288,6 +291,9 @@ export default function FuncionarioPage() {
     const { data: movData } = await filtrarPorFuncionario(supabase.from('folha_movimentacoes').select('*'), refFunc);
     setMovimentacoes(movData || []);
 
+    const histRes = await listarHistoricoVinculosAction({ funcionarioId: funcData.id }, accessToken);
+    setHistoricoVinculos(histRes.ok ? histRes.info.vinculos : []);
+
     setSnapshotFicha(JSON.stringify({
       form: funcData,
       dependentes: depData || [],
@@ -299,7 +305,7 @@ export default function FuncionarioPage() {
 
   const prepararNovo = () => {
     setFuncionarioSelecionado('NOVO'); setForm(defaultForm);
-    setDependentes([]); setMovimentacoes([]);
+    setDependentes([]); setMovimentacoes([]); setHistoricoVinculos([]);
     setFotoPreviewUrl('');
     setAbaAtiva('ESSENCIAL');
   };
@@ -351,7 +357,12 @@ export default function FuncionarioPage() {
       // foi corrigido, a ficha foi RENOMEADA (mesmo ID) e os registros dela
       // acompanharam — a seleção passa a apontar pro nome novo.
       const nomeSalvo: string = res.info?.nome || form.nome_completo;
-      toast(res.info?.renomeado ? `Ficha guardada. Nome alterado para ${nomeSalvo} — documentos, benefícios, holerites e ponto acompanharam.` : "Ficha guardada com sucesso!", 'success');
+      toast(res.info?.renomeado ? `Ficha guardada. Nome alterado para ${nomeSalvo} — documentos, benefícios, holerites e ponto acompanharam.`
+        : res.info?.religado ? 'Colaborador religado. O vínculo anterior foi para o Histórico de vínculos.' : "Ficha guardada com sucesso!", 'success');
+      if (res.info?.religado && form.id) {
+        const histRes = await listarHistoricoVinculosAction({ funcionarioId: form.id }, accessToken);
+        if (histRes.ok) setHistoricoVinculos(histRes.info.vinculos);
+      }
       setForm(f => ({ ...f, nome_completo: nomeSalvo }));
       setCpfSalvo(String(form.cpf || '').replace(/[^0-9]/g, ''));
       setSnapshotFicha(JSON.stringify({ form: { ...form, nome_completo: nomeSalvo }, dependentes, movimentacoes }));
@@ -381,7 +392,22 @@ export default function FuncionarioPage() {
     setFuncionarioSelecionado(nome);
   };
 
-  const alternarStatusAtivo = async () => setForm({ ...form, ativo: !form.ativo });
+  // Reativar quem foi DESLIGADO (tem data de desligamento) é religamento: pede
+  // a nova admissão; ao gravar, o vínculo anterior vai pro histórico.
+  // Suspender/reativar sem desligamento só liga e desliga, como antes.
+  const alternarStatusAtivo = async () => {
+    if (form.ativo || !form.data_desligamento) { setForm({ ...form, ativo: !form.ativo }); return; }
+    const deslig = form.data_desligamento.split('-').reverse().join('/');
+    const novaAdmissao = await perguntar({
+      title: 'Religar colaborador',
+      message: `${form.nome_completo} foi desligado em ${deslig}.\n\nInforme a data da nova admissão. Ao gravar a ficha, o vínculo anterior vai para o Histórico de vínculos.`,
+      inputType: 'date', defaultValue: new Date().toISOString().slice(0, 10), confirmLabel: 'Religar'
+    });
+    if (!novaAdmissao) return;
+    if (novaAdmissao <= form.data_desligamento) { toast(`A nova admissão precisa ser depois do desligamento (${deslig}).`, 'error'); return; }
+    setForm({ ...form, ativo: true, data_admissao: novaAdmissao, data_desligamento: null });
+    toast('Religamento preparado. Grave a ficha para confirmar.', 'info');
+  };
 
   const addDependente = () => setDependentes([...dependentes, { tipo_dependente: '', nome_completo: '', cpf: '', data_nascimento: '' }]);
   const removeDependente = (idx: number) => setDependentes(dependentes.filter((_, i) => i !== idx));
@@ -791,6 +817,25 @@ export default function FuncionarioPage() {
                         {form.data_desligamento && <p className="text-[9px] font-bold text-red-500 mt-0.5 uppercase">Faltas não contam após esta data</p>}
                       </div>
                     </div>
+
+                    {historicoVinculos.length > 0 && (
+                      <div className="col-span-2 bg-white p-3 rounded-lg border border-slate-200">
+                        <div className="text-[10px] font-black text-slate-600 uppercase tracking-wider mb-2">🗂 Histórico de vínculos (desligado e religado)</div>
+                        <div className="space-y-1.5">
+                          {historicoVinculos.map(h => {
+                            const br = (d: string | null) => d ? d.split('-').reverse().join('/') : '—';
+                            return (
+                              <div key={h.id} className="text-[11px] bg-slate-50 border border-slate-100 rounded p-2 flex flex-wrap gap-x-4 gap-y-0.5">
+                                <span className="font-black text-[#0C1D4D]">{br(h.data_admissao)} a {br(h.data_desligamento)}</span>
+                                <span className="text-gray-600 uppercase">{h.cargo || 'sem cargo'} · {h.tipo_contrato || '—'}</span>
+                                {h.salario_folha != null && <span className="text-gray-600">Salário folha: R$ {Number(h.salario_folha).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>}
+                                <span className="text-gray-400">Religado em {new Date(h.religado_em).toLocaleDateString('pt-BR')}{h.religado_por ? ` por ${h.religado_por}` : ''} (nova admissão {br(h.nova_data_admissao)})</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
 
                     <div className="col-span-2 bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-center justify-between gap-3">
                       <p className="text-[10px] font-bold text-amber-700 uppercase">💡 Salário, Benefícios (VR/VT) e Adiantamento agora são editados na página Holerite (acesso restrito a Financeiro/RH).</p>

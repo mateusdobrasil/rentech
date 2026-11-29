@@ -48,9 +48,23 @@ export async function salvarColaboradorAction(payload: {
   // .sql/Pendentes/funcionario_id_fase1.sql. Caso Ramon, 11/2026.
   const fichaId: string | null = form.id || null;
   let nomeAnterior: string | null = null;
+  // Religamento: ficha DESLIGADA (inativa + data de desligamento) voltando a
+  // ativa. O vínculo anterior vai para folha_historico_vinculos (pedido do
+  // usuário, 2026-11-29). "Suspender" sem data de desligamento não conta.
+  let vinculoAnterior: any = null;
   if (fichaId) {
-    const { data: atual } = await db.from('folha_funcionarios').select('nome_completo, empresa_id').eq('id', fichaId).maybeSingle();
+    const { data: atual } = await db.from('folha_funcionarios')
+      .select('nome_completo, empresa_id, ativo, data_admissao, data_desligamento, cargo, departamento, tipo_contrato, salario_folha, salario_contrato')
+      .eq('id', fichaId).maybeSingle();
     if (!atual) return { ok: false, erro: 'Ficha não encontrada. Recarregue a página.' };
+    if (atual.ativo === false && atual.data_desligamento && form.ativo === true) {
+      if (!form.data_admissao || form.data_admissao <= atual.data_desligamento) {
+        const deslig = String(atual.data_desligamento).split('-').reverse().join('/');
+        return { ok: false, erro: `Para religar, informe a nova data de admissão (depois do desligamento em ${deslig}).` };
+      }
+      form.data_desligamento = null;
+      vinculoAnterior = atual;
+    }
     if (!empresaPermitida(empresasPermitidas, atual.empresa_id)) {
       return { ok: false, erro: 'Você não tem permissão para editar este funcionário.' };
     }
@@ -78,11 +92,35 @@ export async function salvarColaboradorAction(payload: {
 
   try {
     if (fichaId) {
+      // Grava o histórico ANTES de atualizar a ficha: se a ficha falhar, o
+      // histórico é desfeito; se o histórico falhar, a ficha nem muda.
+      let historicoId: number | null = null;
+      if (vinculoAnterior) {
+        const { data: hist, error: histError } = await db.from('folha_historico_vinculos').insert({
+          funcionario_id: fichaId, funcionario_nome: vinculoAnterior.nome_completo, empresa_id: vinculoAnterior.empresa_id,
+          data_admissao: vinculoAnterior.data_admissao, data_desligamento: vinculoAnterior.data_desligamento,
+          cargo: vinculoAnterior.cargo, departamento: vinculoAnterior.departamento, tipo_contrato: vinculoAnterior.tipo_contrato,
+          salario_folha: vinculoAnterior.salario_folha, salario_contrato: vinculoAnterior.salario_contrato,
+          nova_data_admissao: form.data_admissao, religado_por: usuarioNome || null
+        }).select('id').single();
+        if (histError) throw new Error(`Falha ao gravar o histórico do vínculo anterior: ${histError.message}`);
+        historicoId = hist.id;
+      }
+
       const { id: _id, ...campos } = form;
       const { error: updError } = await db.from('folha_funcionarios').update(campos).eq('id', fichaId);
       if (updError) {
+        if (historicoId) await db.from('folha_historico_vinculos').delete().eq('id', historicoId);
         if (updError.code === '23505') throw new Error(`Já existe outro colaborador chamado ${form.nome_completo}.`);
         throw new Error(`Falha ao gravar a ficha: ${updError.message}`);
+      }
+      if (vinculoAnterior) {
+        const br = (d: string | null) => d ? d.split('-').reverse().join('/') : '—';
+        await registrarLogAuditoria({
+          usuario_nome: usuarioNome,
+          acao: `RELIGOU COLABORADOR: ${form.nome_completo} — vínculo anterior ${br(vinculoAnterior.data_admissao)} a ${br(vinculoAnterior.data_desligamento)}, nova admissão ${br(form.data_admissao)}`,
+          setor: 'RECURSOS HUMANOS'
+        });
       }
     } else {
       const { error: upsertError } = await db
@@ -141,7 +179,29 @@ export async function salvarColaboradorAction(payload: {
       });
     }
 
-    return { ok: true, info: { nome: form.nome_completo, renomeado: !!nomeAnterior } };
+    return { ok: true, info: { nome: form.nome_completo, renomeado: !!nomeAnterior, religado: !!vinculoAnterior } };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+// ============================================================================
+// HISTÓRICO DE VÍNCULOS — vínculos anteriores de quem foi desligado e religado
+// (gravados por salvarColaboradorAction). Só leitura.
+// ============================================================================
+export async function listarHistoricoVinculosAction(payload: { funcionarioId: string }, accessToken: string): Promise<Resultado> {
+  const acesso = await validarAcessoQualquerRota(accessToken);
+  if (!acesso.ok) return { ok: false, erro: acesso.message };
+
+  const db = supabaseAdmin();
+  try {
+    const { data: ficha } = await db.from('folha_funcionarios').select('empresa_id').eq('id', payload.funcionarioId).maybeSingle();
+    const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
+    if (!ficha || !empresaPermitida(empresasPermitidas, ficha.empresa_id)) return { ok: false, erro: 'Ficha não encontrada.' };
+    const { data, error } = await db.from('folha_historico_vinculos').select('*')
+      .eq('funcionario_id', payload.funcionarioId).order('data_admissao', { ascending: false });
+    if (error) throw new Error(error.message);
+    return { ok: true, info: { vinculos: data || [] } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }

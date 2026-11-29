@@ -162,10 +162,13 @@ export async function calcularBeneficiosMes(db: ReturnType<typeof supabaseAdmin>
         valorMes = Number(b.valor_mensal) * diasPagos;
         detalhe = `${BRLnum(Number(b.valor_mensal))}/dia × ${diasPagos} dias${diasPagos < digitados ? ` (teto ${digitados}, proporc.${notaFerias})` : ''}`;
       } else {
-        // Valor único (ex.: plano de saúde): não é proporcional nem cai nas
-        // férias — só exige vínculo ativo no mês.
-        valorMes = diasVinculo > 0 ? Number(b.valor_mensal) : 0;
-        detalhe = diasVinculo > 0 ? 'valor único' : 'sem direito (inativo no mês)';
+        // Valor único: proporcional aos dias úteis trabalhados, na base de 22
+        // dias — valor ÷ 22 × dias úteis (fora das férias, dentro do vínculo).
+        // Pedido do usuário, 2026-11-29.
+        valorMes = Math.round(Number(b.valor_mensal) / 22 * diasTrab * 100) / 100;
+        detalhe = diasTrab > 0
+          ? `${BRLnum(Number(b.valor_mensal))} ÷ 22 × ${diasTrab} úteis${diasFerias > 0 ? ` (${diasFerias} em férias)` : ''}`
+          : 'sem direito (sem dias úteis no mês)';
       }
 
       return {
@@ -175,9 +178,9 @@ export async function calcularBeneficiosMes(db: ReturnType<typeof supabaseAdmin>
         diasTrab, diasFerias, diasVinculo, parcial
       };
     })
-    // Fora do grid: sem vínculo no mês (inativo/desligado/admitido depois) ou,
-    // nos benefícios por dia, sem nenhum dia trabalhado (ex.: férias o mês todo).
-    .filter(it => it.modalidade === 'VALOR_UNICO' ? it.diasVinculo > 0 : it.diasTrab > 0);
+    // Fora do grid: sem nenhum dia útil trabalhado no mês (inativo, desligado,
+    // admitido depois ou férias o mês todo).
+    .filter(it => it.diasTrab > 0);
 
   return { ano, mes, diasUteisMes, itens };
 }
@@ -657,6 +660,8 @@ export async function gridBeneficiosAction(payload: { mesReferencia: string; mei
       if (it.modalidade === 'POR_DIARIA' || it.modalidade === 'DIAS_FIXOS') {
         const dias = it.valorBase > 0 ? Math.round(it.valorMes / it.valorBase) : 0;
         porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}×${dias}${it.diasFerias ? ` (−${it.diasFerias}d férias)` : ''}`;
+      } else if (it.modalidade === 'VALOR_UNICO') {
+        porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}÷22×${it.diasTrab}${it.diasFerias ? ` (−${it.diasFerias}d férias)` : ''}`;
       }
       porFunc[it.funcionario_nome].total += it.valorMes;
     });

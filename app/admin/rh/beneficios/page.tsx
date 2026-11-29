@@ -910,6 +910,7 @@ export default function BeneficiosPage() {
                 )}
               </div>
               {formModalidade === 'POR_DIARIA' && <p className="text-[10px] font-bold text-indigo-500 uppercase">Total do mês = diária × dias úteis (calculado por mês no grid/relatório).</p>}
+              {formModalidade === 'VALOR_UNICO' && <p className="text-[10px] font-bold text-indigo-500 uppercase">Total do mês = valor ÷ 22 × dias úteis trabalhados (sem as férias; calculado por mês no grid/relatório).</p>}
               {formModalidade === 'DIAS_FIXOS' && Number(formValor) > 0 && Number(formQtdDias) > 0 && (
                 <p className="text-[10px] font-bold text-indigo-600 uppercase">Total: {BRL(Number(formValor) * Number(formQtdDias))} ({BRL(Number(formValor))}/dia × {formQtdDias} dias)</p>
               )}

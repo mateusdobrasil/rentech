@@ -47,6 +47,10 @@ interface RegraRH {
   // assinatura via Autentique). Desligado (padrão) = 13º só pela
   // contabilidade, mesmo fluxo de sempre (OCR dos PDFs importados).
   decimo_terceiro_integral: boolean;
+  // Férias pagas pela empresa (/admin/rh/ferias-afastamentos, aba Pagamento):
+  // opção separada da do 13º, com a mesma trava — só vale com "Recebe
+  // holerite (contabilidade)?" desmarcado.
+  ferias_pela_empresa: boolean;
 }
 
 interface ItemCatalogo { id: number; nome: string; recebe_fechamento?: boolean | null; recebe_holerite?: boolean | null; }
@@ -107,7 +111,8 @@ export default function ParametrosRH() {
     paga_dias_excedentes: false,
     dias_base_mes: null,
     permite_reducao_sazonal: false,
-    decimo_terceiro_integral: false
+    decimo_terceiro_integral: false,
+    ferias_pela_empresa: false
   };
   
   const [form, setForm] = useState<RegraRH>(formPadrao);
@@ -789,7 +794,7 @@ export default function ParametrosRH() {
 
                 <div className="px-4 py-3">
                   <label className="flex items-center gap-3 font-bold text-sm text-[#0C1D4D] cursor-pointer">
-                    <input type="checkbox" checked={form.recebe_holerite} onChange={e => setForm({ ...form, recebe_holerite: e.target.checked, decimo_terceiro_integral: e.target.checked ? false : form.decimo_terceiro_integral })} className="w-4 h-4 flex-shrink-0 accent-indigo-600" />
+                    <input type="checkbox" checked={form.recebe_holerite} onChange={e => setForm({ ...form, recebe_holerite: e.target.checked, decimo_terceiro_integral: e.target.checked ? false : form.decimo_terceiro_integral, ferias_pela_empresa: e.target.checked ? false : form.ferias_pela_empresa })} className="w-4 h-4 flex-shrink-0 accent-indigo-600" />
                     Recebe holerite (contabilidade)?
                   </label>
                 </div>
@@ -812,6 +817,20 @@ export default function ParametrosRH() {
                       : form.decimo_terceiro_integral
                         ? 'Em /admin/rh/decimo-terceiro, seção "Via Empresa": as 2 parcelas (sem descontos), assinatura e pagamento.'
                         : 'Desmarcado = 13º pela contabilidade (OCR dos PDFs importados) — aparece em /admin/rh/decimo-terceiro, seção "Via Contabilidade", só leitura.'}
+                  </p>
+                </div>
+
+                <div className={`px-4 py-3 ${form.ferias_pela_empresa ? 'bg-teal-50' : ''} ${form.recebe_holerite ? 'opacity-50' : ''}`}>
+                  <label className={`flex items-center gap-3 font-bold text-sm text-[#0C1D4D] ${form.recebe_holerite ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+                    <input type="checkbox" checked={form.ferias_pela_empresa} disabled={form.recebe_holerite} onChange={e => setForm({...form, ferias_pela_empresa: e.target.checked})} className="w-4 h-4 flex-shrink-0 accent-teal-600 disabled:cursor-not-allowed" />
+                    Recebe Férias pela empresa?
+                  </label>
+                  <p className={`text-[9px] font-bold mt-1 uppercase pl-7 ${form.ferias_pela_empresa ? 'text-teal-600' : 'text-gray-400'}`}>
+                    {form.recebe_holerite
+                      ? 'Só habilita com "Recebe holerite (contabilidade)?" desmarcado.'
+                      : form.ferias_pela_empresa
+                        ? 'Em /admin/rh/ferias-afastamentos, aba Pagamento, "Via Empresa": valor (sem descontos), assinatura e pagamento.'
+                        : 'Desmarcado = férias pela contabilidade (OCR do holerite de férias) — aba Pagamento, "Via Contabilidade", só leitura.'}
                   </p>
                 </div>
               </div>

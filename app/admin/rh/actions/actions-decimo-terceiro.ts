@@ -26,7 +26,7 @@ import { validarAcesso, validarAcessoAlgumaRota, obterEmpresasPermitidas, empres
 import { registrarLogAuditoria } from '../../../actions';
 import { consultarAssinaturaAction, baixarAssinadoAction } from './actions-assinatura';
 import { autentiqueCriarDocumento } from '../../../lib/autentique';
-import { gerarRecibo13Pdf } from '../../../lib/gerarRecibo13Pdf';
+import { gerarRecibo13Pdf } from '../../../lib/gerarDemonstrativoPdf';
 import { mergePdfs } from '../../../lib/mergePdf';
 import { calcular13Integral, calcular13ComParcelasDigitadas, itensCalculo13, type ResultadoCalculo13 } from '../../../lib/calculo13Salario';
 

@@ -162,9 +162,9 @@ export async function salvarRegraAction(payload: {
     regra.dias_base_mes = null;
   }
 
-  // 13º pela empresa só vale pra contrato que NÃO recebe holerite da
-  // contabilidade — os dois juntos pagariam o 13º duas vezes.
-  if (regra.recebe_holerite !== false) regra.decimo_terceiro_integral = false;
+  // 13º e Férias pela empresa só valem pra contrato que NÃO recebe holerite
+  // da contabilidade — os dois juntos pagariam duas vezes.
+  if (regra.recebe_holerite !== false) { regra.decimo_terceiro_integral = false; regra.ferias_pela_empresa = false; }
 
   try {
     const estaRenomeando = nomeOriginal !== null && nomeOriginal !== nomeNormalizado;

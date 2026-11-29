@@ -74,7 +74,7 @@ interface Integracao {
   id: number; parceiro: string; nome_exibicao: string; tipo: string;
   ativo: boolean; ambiente: string; config: any;
 }
-type FonteLote = 'FOLHA' | 'ADIANTAMENTO' | 'PAGAMENTO' | 'BENEFICIOS' | 'DECIMO_TERCEIRO' | 'DECIMO_TERCEIRO_P1' | 'DECIMO_TERCEIRO_P2' | 'FERIAS' | 'RESCISAO_CONTABILIDADE' | 'RESCISAO' | 'OP' | 'CONTAS_PAGAR';
+type FonteLote = 'FOLHA' | 'ADIANTAMENTO' | 'PAGAMENTO' | 'BENEFICIOS' | 'DECIMO_TERCEIRO' | 'DECIMO_TERCEIRO_P1' | 'DECIMO_TERCEIRO_P2' | 'FERIAS' | 'FERIAS_EMPRESA' | 'RESCISAO_CONTABILIDADE' | 'RESCISAO' | 'OP' | 'CONTAS_PAGAR';
 
 // Nome de exibição + cores por fonte, centralizados aqui pra não duplicar (o
 // nome de cada fonte aparecia hardcoded em uns 3 lugares diferentes antes).
@@ -83,8 +83,9 @@ type FonteLote = 'FOLHA' | 'ADIANTAMENTO' | 'PAGAMENTO' | 'BENEFICIOS' | 'DECIMO
 // gruposExibidos, useState mais abaixo).
 const ROTULO_FONTE: Record<FonteLote, string> = {
   FOLHA: 'Nossa folha', ADIANTAMENTO: 'Adiantamento', PAGAMENTO: 'Pagamento',
-  BENEFICIOS: 'Benefícios', DECIMO_TERCEIRO: '13º Salário (contabilidade)', FERIAS: 'Férias',
+  BENEFICIOS: 'Benefícios', DECIMO_TERCEIRO: '13º Salário (contabilidade)', FERIAS: 'Férias (contabilidade)',
   DECIMO_TERCEIRO_P1: '13º Integral — 1ª Parcela', DECIMO_TERCEIRO_P2: '13º Integral — 2ª Parcela',
+  FERIAS_EMPRESA: 'Férias (empresa)',
   RESCISAO_CONTABILIDADE: 'Rescisão (contabilidade)',
   RESCISAO: 'Rescisão', OP: 'Ordem de Pagamento', CONTAS_PAGAR: 'Contas a Pagar (P2S)',
 };
@@ -97,6 +98,7 @@ const COR_FONTE: Record<FonteLote, { chip: string; badge: string; header: string
   DECIMO_TERCEIRO_P1: { chip: 'bg-yellow-50 text-yellow-800 border-yellow-300', badge: 'bg-yellow-100 text-yellow-800', header: 'bg-yellow-50 border-yellow-200 text-yellow-900' },
   DECIMO_TERCEIRO_P2: { chip: 'bg-yellow-50 text-yellow-800 border-yellow-300', badge: 'bg-yellow-100 text-yellow-800', header: 'bg-yellow-50 border-yellow-200 text-yellow-900' },
   FERIAS: { chip: 'bg-cyan-50 text-cyan-700 border-cyan-300', badge: 'bg-cyan-100 text-cyan-700', header: 'bg-cyan-50 border-cyan-200 text-cyan-800' },
+  FERIAS_EMPRESA: { chip: 'bg-teal-50 text-teal-700 border-teal-300', badge: 'bg-teal-100 text-teal-700', header: 'bg-teal-50 border-teal-200 text-teal-800' },
   RESCISAO_CONTABILIDADE: { chip: 'bg-rose-50 text-rose-700 border-rose-300', badge: 'bg-rose-100 text-rose-700', header: 'bg-rose-50 border-rose-200 text-rose-800' },
   RESCISAO: { chip: 'bg-red-50 text-red-700 border-red-300', badge: 'bg-red-100 text-red-700', header: 'bg-red-50 border-red-200 text-red-800' },
   OP: { chip: 'bg-indigo-50 text-indigo-700 border-indigo-300', badge: 'bg-indigo-100 text-indigo-700', header: 'bg-indigo-50 border-indigo-200 text-indigo-800' },
@@ -115,18 +117,19 @@ const GRUPOS_FONTE: { titulo: string; itens: [FonteLote, string, string][] }[] =
     ['PAGAMENTO', '📄 Pagamento', COR_FONTE.PAGAMENTO.chip],
     ['BENEFICIOS', '🎁 Benefícios', COR_FONTE.BENEFICIOS.chip],
     ['DECIMO_TERCEIRO', '🎄 13º Salário', COR_FONTE.DECIMO_TERCEIRO.chip],
-    ['FERIAS', '🏖️ Férias', COR_FONTE.FERIAS.chip],
+    ['FERIAS', '🏖️ Férias (contabilidade)', COR_FONTE.FERIAS.chip],
     ['RESCISAO_CONTABILIDADE', '📋 Rescisão (contabilidade)', COR_FONTE.RESCISAO_CONTABILIDADE.chip],
   ] },
   { titulo: 'Avulsos', itens: [
     ['RESCISAO', '📤 Rescisão', COR_FONTE.RESCISAO.chip],
     ['DECIMO_TERCEIRO_P1', '🎄 13º Integral — 1ª Parcela', COR_FONTE.DECIMO_TERCEIRO_P1.chip],
     ['DECIMO_TERCEIRO_P2', '🎄 13º Integral — 2ª Parcela', COR_FONTE.DECIMO_TERCEIRO_P2.chip],
+    ['FERIAS_EMPRESA', '🏖️ Férias (empresa)', COR_FONTE.FERIAS_EMPRESA.chip],
     ['OP', '🧾 Ordem de Pagamento', COR_FONTE.OP.chip],
     ['CONTAS_PAGAR', '🏢 Contas a Pagar (P2S)', COR_FONTE.CONTAS_PAGAR.chip],
   ] },
 ];
-const ORDEM_FONTES: FonteLote[] = ['FOLHA', 'ADIANTAMENTO', 'PAGAMENTO', 'BENEFICIOS', 'DECIMO_TERCEIRO', 'FERIAS', 'RESCISAO_CONTABILIDADE', 'RESCISAO', 'DECIMO_TERCEIRO_P1', 'DECIMO_TERCEIRO_P2', 'OP', 'CONTAS_PAGAR'];
+const ORDEM_FONTES: FonteLote[] = ['FOLHA', 'ADIANTAMENTO', 'PAGAMENTO', 'BENEFICIOS', 'DECIMO_TERCEIRO', 'FERIAS', 'RESCISAO_CONTABILIDADE', 'RESCISAO', 'DECIMO_TERCEIRO_P1', 'DECIMO_TERCEIRO_P2', 'FERIAS_EMPRESA', 'OP', 'CONTAS_PAGAR'];
 
 interface ItemLote {
   funcionario_nome: string; cpf: string; empresa_id: number | null; valor: number; metodo: string;
@@ -138,6 +141,8 @@ interface ItemLote {
   // folha_decimo_terceiro, usado pra marcar parcelaX_pago_em/pago_lote_id
   // depois do envio (mesmo papel de rescisaoId/opId).
   decimoTerceiroId: number | null;
+  // Só nos itens de FERIAS_EMPRESA — id do período em folha_ferias.
+  feriasId?: number | null;
   opId: string | null;
   // Só preenchido nos itens de CONTAS_PAGAR (fonte P2S) — id da linha em
   // financeiro_contas_pagar, usado tanto pra salvar os dados de pagamento

@@ -1,0 +1,441 @@
+"use client";
+
+// Aba "Pagamento" de /admin/rh/ferias-afastamentos (pedido do usuário,
+// 2026-11-29 — mesmo modelo do 13º): três listas do ano, de UMA empresa.
+// - Via Empresa: valor sugerido (salário ÷ 30 × dias + 1/3, + abono + 1/3,
+//   sem descontos) ou total digitado; Prévia, Fechar, Assinatura, Marcar paga
+//   e Reabrir. O pagamento sai pelo lote do Financeiro RH, fonte "Férias
+//   (empresa)".
+// - Via Contabilidade: holerite de férias do ano importado em Separar
+//   Holerites, com leitura do valor (OCR) e "Ver".
+// - Sem férias pagas aqui: conferência, com o motivo.
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  painelPagamentoFeriasAction, fecharPagamentoFeriasAction, reabrirPagamentoFeriasAction,
+  marcarFeriasPagaAction, previaHoleriteFeriasAction, enviarFeriasAssinaturaAction
+} from '../actions/actions-ferias-pagamento';
+import { urlDocumentoContabilAction } from '../actions/actions-documentos';
+import { listarPdfsContabilidadeAction, processarOcrAwsAction } from '../actions/actions-financeiro';
+import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
+import { formatarDataBR } from '../../../lib/formatadores';
+
+const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtData = (d: string | null) => formatarDataBR(d);
+
+interface Valores { valorGozo: number; valorTerco: number; valorAbono: number; valorTercoAbono: number; valorTotal: number; manual: boolean; diasGozo: number; diasAbono: number }
+interface LinhaEmpresa {
+  id: number;
+  func: { nome_completo: string; cargo: string | null; salario_folha: number | null; data_admissao: string | null };
+  periodo: { aquisitivoInicio: string; aquisitivoFim: string; gozoInicio: string; gozoFim: string; diasGozo: number; diasAbono: number };
+  valores: Valores;
+  fechamento: { fechadoEm: string; fechadoPor: string | null; pagoEm: string | null; pagoLoteId: number | null } | null;
+  statusAssinatura: string | null;
+}
+interface LinhaContab {
+  func: { nome_completo: string; cargo: string | null };
+  periodo: { gozoInicio: string; gozoFim: string; diasGozo: number; diasAbono: number } | null;
+  documento: { valorOcr: number | null } | null;
+}
+interface LinhaSem { func: { nome_completo: string; cargo: string | null; tipo_contrato: string | null }; motivo: string }
+
+const SELO_ASSINATURA: Record<string, string> = {
+  ENVIADO: '📤 Enviado p/ assinar', VISUALIZADO: '👁 Visualizado', ASSINADO: '✅ Assinado', REJEITADO: '✖ Rejeitado', CANCELADO: '🚫 Assinatura cancelada',
+};
+
+// Aceita "1.500,50", "1500,50" e "1500.50" (com vírgula, o ponto é milhar).
+const numeroDigitado = (s?: string) => {
+  const t = (s || '').trim();
+  return Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t) || 0;
+};
+
+export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }: {
+  accessToken: string; usuarioAtual: string; empresas: { id: number; nome: string }[];
+}) {
+  const router = useRouter();
+  const toast = useToast();
+  const confirmar = useConfirm();
+  const perguntar = usePrompt();
+
+  const [ano, setAno] = useState(() => new Date().getFullYear());
+  // Uma empresa por vez, nunca as duas — Rentech como padrão (mesmo do 13º).
+  const [empresaId, setEmpresaId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [linhasEmpresa, setLinhasEmpresa] = useState<LinhaEmpresa[]>([]);
+  const [linhasContab, setLinhasContab] = useState<LinhaContab[]>([]);
+  const [linhasSem, setLinhasSem] = useState<LinhaSem[]>([]);
+  const [semRegraConfigurada, setSemRegraConfigurada] = useState(false);
+  const [valorDigitado, setValorDigitado] = useState<Record<number, string>>({});
+  const [processando, setProcessando] = useState<string | null>(null); // "{id}::{acao}"
+  const [sandbox, setSandbox] = useState(true);
+  const [lendoOcr, setLendoOcr] = useState(false);
+  const [ocrFalhas, setOcrFalhas] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (empresaId !== null || empresas.length === 0) return;
+    const rentech = empresas.find(e => e.nome.toUpperCase().includes('RENTECH'));
+    setEmpresaId(rentech ? rentech.id : empresas[0].id);
+  }, [empresas, empresaId]);
+
+  const carregar = async () => {
+    if (!empresaId) return;
+    setLoading(true);
+    try {
+      const res = await painelPagamentoFeriasAction({ ano, empresaId }, accessToken);
+      if (!res.ok) throw new Error(res.erro);
+      setLinhasEmpresa(res.info.linhasEmpresa || []);
+      setLinhasContab(res.info.linhasContab || []);
+      setLinhasSem(res.info.linhasSem || []);
+      setSemRegraConfigurada(!!res.info.semRegraConfigurada);
+    } catch (e: any) {
+      toast('Erro ao carregar o pagamento de férias: ' + e.message, 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { if (accessToken && empresaId) carregar(); }, [accessToken, empresaId, ano]);
+
+  // Valor exibido: congelado se fechado; com digitação, o digitado; senão, o sugerido.
+  const totalExibido = (l: LinhaEmpresa) => {
+    if (l.fechamento) return l.valores.valorTotal;
+    const d = numeroDigitado(valorDigitado[l.id]);
+    return d > 0 ? d : l.valores.valorTotal;
+  };
+  const digitadoDe = (l: LinhaEmpresa) => { const d = numeroDigitado(valorDigitado[l.id]); return d > 0 ? d : null; };
+
+  const abrirPdf = (base64: string) => {
+    const bin = atob(base64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
+
+  const executar = async (chave: string, acao: () => Promise<{ ok: boolean; erro?: string; info?: any }>, sucesso?: (info: any) => void) => {
+    setProcessando(chave);
+    try {
+      const res = await acao();
+      if (!res.ok) throw new Error(res.erro);
+      sucesso?.(res.info);
+    } catch (e: any) {
+      toast(e.message, 'error');
+    } finally {
+      setProcessando(null);
+    }
+  };
+
+  const previa = (l: LinhaEmpresa) => executar(`${l.id}::previa`,
+    () => previaHoleriteFeriasAction({ id: l.id, valorDigitado: l.fechamento ? null : digitadoDe(l) }, accessToken),
+    info => abrirPdf(info.pdfBase64));
+
+  const fechar = async (l: LinhaEmpresa) => {
+    if (!l.func.data_admissao) { toast(`Preencha a data de admissão na ficha de ${l.func.nome_completo} antes de fechar.`, 'error'); return; }
+    const total = totalExibido(l);
+    if (!(total > 0)) { toast('Valor zerado — digite o valor antes de fechar.', 'error'); return; }
+    if (!(await confirmar(`Fechar o pagamento das férias de ${l.func.nome_completo} (${fmtData(l.periodo.gozoInicio)} a ${fmtData(l.periodo.gozoFim)})?\n\nValor: ${BRL(total)}\n\nDepois de fechado, o valor fica congelado até reabrir.`))) return;
+    executar(`${l.id}::fechar`,
+      () => fecharPagamentoFeriasAction({ id: l.id, valorDigitado: digitadoDe(l), usuarioNome: usuarioAtual }, accessToken),
+      () => { setValorDigitado(prev => { const n = { ...prev }; delete n[l.id]; return n; }); carregar(); });
+  };
+
+  const reabrir = async (l: LinhaEmpresa) => {
+    const descricao = await perguntar({ message: `Motivo para reabrir o pagamento das férias de ${l.func.nome_completo}?` });
+    if (descricao === null || !descricao.trim()) return;
+    executar(`${l.id}::reabrir`, () => reabrirPagamentoFeriasAction({ id: l.id, usuarioNome: usuarioAtual, descricao: descricao.trim() }, accessToken), () => carregar());
+  };
+
+  const marcarPaga = async (l: LinhaEmpresa, pago: boolean) => {
+    if (pago && !(await confirmar(`Marcar as férias de ${l.func.nome_completo} como PAGAS à mão?`))) return;
+    executar(`${l.id}::pagar`, () => marcarFeriasPagaAction({ id: l.id, pago, usuarioNome: usuarioAtual }, accessToken), () => carregar());
+  };
+
+  const assinatura = async (l: LinhaEmpresa) => {
+    if (!(await confirmar(
+      `Enviar o holerite de férias de ${l.func.nome_completo} para assinatura?\n\nValor: ${BRL(l.valores.valorTotal)}\n\n` +
+      (sandbox ? '🧪 MODO TESTE (sandbox): não gasta créditos.' : '⚠ MODO REAL: consome um documento do plano Autentique.')
+    ))) return;
+    executar(`${l.id}::assinar`, () => enviarFeriasAssinaturaAction({ id: l.id, usuarioNome: usuarioAtual, sandbox }, accessToken),
+      info => { toast(`Enviado para assinatura!${info?.link ? `\n\nLink: ${info.link}` : ''}`, 'success'); carregar(); });
+  };
+
+  const verDocumento = (nome: string) => executar(`${nome}::ver`,
+    () => urlDocumentoContabilAction({ funcionarioNome: nome, mesReferencia: String(ano), tipo: 'FERIAS' }, accessToken),
+    info => window.open(info.url, '_blank'));
+
+  const lerValoresContabilidade = async (forcar: boolean) => {
+    setLendoOcr(true);
+    setOcrFalhas([]);
+    try {
+      const mesReferencia = String(ano); // Férias da contabilidade: mes_referencia = ano
+      const res = await listarPdfsContabilidadeAction({ mesReferencia, tipo: 'FERIAS', forcar }, accessToken);
+      if (!res.ok) throw new Error(res.erro);
+      const pdfs: { funcionario_nome: string; pdfBase64: string }[] = res.info?.pdfs || [];
+      const emCache = (res.info?.cache || []).length;
+      if (pdfs.length === 0 && emCache === 0) { toast('Nenhum holerite de férias (contabilidade) importado para este ano.', 'info'); return; }
+      const falhas: string[] = [];
+      let lidos = 0;
+      for (const { funcionario_nome, pdfBase64 } of pdfs) {
+        try {
+          const r = await processarOcrAwsAction(pdfBase64, 'FERIAS', mesReferencia, funcionario_nome, accessToken);
+          if (r.ok && r.valor) lidos++;
+          else falhas.push(`${funcionario_nome}: ${r.erro || 'valor não encontrado no PDF.'}`);
+        } catch {
+          falhas.push(`${funcionario_nome}: falha de conexão.`);
+        }
+      }
+      setOcrFalhas(falhas);
+      toast(pdfs.length === 0 ? `${emCache} valor(es) já lido(s) anteriormente.` : `${lidos} de ${pdfs.length} valor(es) lido(s).${falhas.length ? ` ${falhas.length} falha(s) — confira manualmente.` : ''}`, falhas.length ? 'error' : 'success');
+      carregar();
+    } catch (e: any) {
+      toast('Erro ao ler os valores: ' + e.message, 'error');
+    } finally {
+      setLendoOcr(false);
+    }
+  };
+
+  // Teste/Real só aparece quando há holerite fechado esperando assinatura.
+  const temAssinaturaDisponivel = linhasEmpresa.some(l => l.fechamento && !l.fechamento.pagoEm && l.statusAssinatura !== 'ASSINADO');
+
+  const carregando = (
+    <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider flex flex-col items-center gap-3">
+      <div className="w-8 h-8 border-4 border-[#0C1D4D] border-t-transparent rounded-full animate-spin"></div>
+      Carregando...
+    </div>
+  );
+
+  return (
+    <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full space-y-6">
+      <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div>
+          <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">Pagamento de Férias — {ano}</h2>
+          <p className="text-sm text-[#64748B] font-medium mt-1">
+            Empresa: {linhasEmpresa.length} período(s) · Contabilidade: {linhasContab.length} · Sem férias pagas aqui: {linhasSem.length}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <select value={empresaId ?? ''} onChange={e => setEmpresaId(Number(e.target.value))} disabled={empresas.length <= 1}
+            className="p-2.5 border border-[#CBD5E1] rounded-xl text-sm font-bold bg-[#F8FAFC] outline-none disabled:opacity-70">
+            {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
+          </select>
+          <input type="number" value={ano} onChange={e => setAno(Number(e.target.value) || ano)} className="w-24 p-2.5 border border-[#CBD5E1] rounded-xl text-sm font-bold bg-[#F8FAFC] outline-none" />
+          {temAssinaturaDisponivel && (
+            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider cursor-pointer bg-gray-50 px-3 h-[42px] rounded-xl border border-gray-200 select-none">
+              <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} className="accent-amber-600" />
+              <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? '🧪 Teste' : '⚠ Real'}</span>
+            </label>
+          )}
+          <button onClick={() => router.push('/admin/financeiro/rh')} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl hover:bg-[#284B8C]">
+            Ir para Financeiro RH
+          </button>
+        </div>
+      </div>
+
+      {semRegraConfigurada && (
+        <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 text-sm text-amber-800 font-medium">
+          ⚠ Nenhum Modelo de Contrato está marcado com "Recebe Férias pela empresa?" ainda. Configure em{' '}
+          <button onClick={() => router.push('/admin/rh/parametros')} className="underline font-bold">/admin/rh/parametros</button>.
+        </div>
+      )}
+
+      {/* ============ VIA EMPRESA ============ */}
+      <h3 className="text-xs font-black text-[#64748B] uppercase tracking-widest pl-1">💰 Via Empresa</h3>
+      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+        {loading ? carregando : linhasEmpresa.length === 0 ? (
+          <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider">Nenhuma férias agendada neste ano para quem recebe pela empresa.</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left border-collapse">
+              <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
+                <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
+                  <th className="p-4">Colaborador</th>
+                  <th className="p-4">Gozo</th>
+                  <th className="p-4 text-right">Férias + 1/3</th>
+                  <th className="p-4 text-right">Abono + 1/3</th>
+                  <th className="p-4 text-right">Total</th>
+                  <th className="p-4 text-center">Status</th>
+                  <th className="p-4 w-56">Ações</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0] font-medium">
+                {linhasEmpresa.map(l => {
+                  const v = l.valores;
+                  const digitado = !l.fechamento && digitadoDe(l) !== null;
+                  const manual = l.fechamento ? v.manual : digitado;
+                  const ocupado = processando !== null;
+                  return (
+                    <tr key={l.id} className="hover:bg-[#F8FAFC] align-top">
+                      <td className="p-4">
+                        <span className="font-black text-[#0C1D4D] text-sm block">{l.func.nome_completo}</span>
+                        <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">{l.func.cargo || '—'}</span>
+                        <span className="text-[10px] text-[#0C1D4D] font-bold block mt-1">📄 Salário folha: <span className="tabular-nums">{l.func.salario_folha ? BRL(Number(l.func.salario_folha)) : '—'}</span></span>
+                      </td>
+                      <td className="p-4 text-[11px] font-bold text-gray-600 whitespace-nowrap">
+                        {fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}
+                        <span className="text-[9px] text-gray-400 font-bold block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span>
+                      </td>
+                      <td className="p-4 text-right tabular-nums">{manual ? '—' : BRL(v.valorGozo + v.valorTerco)}</td>
+                      <td className="p-4 text-right tabular-nums">{manual ? '—' : BRL(v.valorAbono + v.valorTercoAbono)}</td>
+                      <td className="p-4 text-right tabular-nums font-bold">
+                        {!l.fechamento ? (
+                          <input type="text" inputMode="decimal" value={valorDigitado[l.id] ?? ''}
+                            onChange={e => setValorDigitado(prev => ({ ...prev, [l.id]: e.target.value }))}
+                            placeholder={BRL(v.valorTotal)} title="Digite o total a pagar. Vazio = valor sugerido (sem descontos)."
+                            className="w-32 p-1.5 border border-[#CBD5E1] rounded-lg text-right text-sm font-bold bg-[#F8FAFC] outline-none focus:border-[#336699]" />
+                        ) : BRL(v.valorTotal)}
+                      </td>
+                      <td className="p-4 text-center">
+                        {!l.fechamento ? (
+                          !l.func.data_admissao
+                            ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Sem data de admissão</span>
+                            : totalExibido(l) > 0
+                              ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-amber-100 text-amber-700">⚠ Em aberto</span>
+                              : <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Valor zerado</span>
+                        ) : (
+                          <div className="flex flex-col gap-1 items-center">
+                            <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-emerald-100 text-emerald-700">🔒 Fechado</span>
+                            <span className="text-[9px] font-bold text-gray-500">{l.fechamento.pagoEm ? '✅ Paga' : (SELO_ASSINATURA[l.statusAssinatura || ''] || '— Pendente')}</span>
+                          </div>
+                        )}
+                      </td>
+                      <td className="p-4">
+                        <div className="flex flex-wrap gap-1.5">
+                          <button onClick={() => previa(l)} disabled={ocupado} className="text-[10px] font-black text-gray-500 uppercase hover:bg-gray-100 px-3 py-1 rounded disabled:opacity-50 border border-gray-200">
+                            {processando === `${l.id}::previa` ? '⏳' : '👁 Prévia'}
+                          </button>
+                          {!l.fechamento ? (
+                            <button onClick={() => fechar(l)} disabled={ocupado} className="text-[10px] font-black text-white bg-[#16A34A] hover:bg-[#15803D] uppercase px-3 py-1 rounded disabled:opacity-50">
+                              {processando === `${l.id}::fechar` ? '⏳' : '🔒 Fechar'}
+                            </button>
+                          ) : (
+                            <>
+                              {!l.fechamento.pagoEm && l.statusAssinatura !== 'ASSINADO' && (
+                                <button onClick={() => assinatura(l)} disabled={ocupado} className="text-[10px] font-black text-indigo-600 uppercase hover:bg-indigo-50 px-3 py-1 rounded border border-indigo-200 disabled:opacity-50">
+                                  {processando === `${l.id}::assinar` ? '⏳' : '📤 Assinatura'}
+                                </button>
+                              )}
+                              {!l.fechamento.pagoEm ? (
+                                <button onClick={() => marcarPaga(l, true)} disabled={ocupado} className="text-[10px] font-black text-green-700 uppercase hover:bg-green-50 px-3 py-1 rounded border border-green-200 disabled:opacity-50">✓ Marcar paga</button>
+                              ) : (
+                                <button onClick={() => marcarPaga(l, false)} disabled={ocupado || !!l.fechamento.pagoLoteId} title={l.fechamento.pagoLoteId ? 'Paga pelo lote bancário — não dá para desmarcar por aqui' : ''} className="text-[10px] font-black text-gray-500 uppercase hover:bg-gray-100 px-3 py-1 rounded border border-gray-200 disabled:opacity-50">✓ Paga — desfazer</button>
+                              )}
+                              {!l.fechamento.pagoEm && (
+                                <button onClick={() => reabrir(l)} disabled={ocupado} className="text-[10px] font-black text-red-600 uppercase hover:bg-red-50 px-3 py-1 rounded border border-red-200 disabled:opacity-50">↺ Reabrir</button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+      <p className="text-[10px] text-gray-400 font-bold tracking-wide text-center uppercase">
+        Sem descontos: o valor é o que se paga. Sugerido = salário ÷ 30 × dias de gozo + 1/3, mais dias vendidos × salário ÷ 30 + 1/3. Total digitado substitui o sugerido. Agende o gozo na aba Férias; sem data de admissão na ficha, não fecha.
+      </p>
+
+      {/* ============ VIA CONTABILIDADE ============ */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <h3 className="text-xs font-black text-[#64748B] uppercase tracking-widest pl-1">🏢 Via Contabilidade</h3>
+        <div className="flex items-center gap-2">
+          <button onClick={() => lerValoresContabilidade(false)} disabled={lendoOcr || linhasContab.length === 0} className="text-[10px] font-black bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+            {lendoOcr ? '⏳ Lendo...' : '🔍 Ler valores (OCR)'}
+          </button>
+          <button onClick={() => lerValoresContabilidade(true)} disabled={lendoOcr || linhasContab.length === 0} title="Ignora o valor já salvo e lê os holerites de novo" className="text-[10px] font-black bg-white border border-amber-300 text-amber-700 hover:bg-amber-50 px-3 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+            🔄 Reler tudo
+          </button>
+        </div>
+      </div>
+      {ocrFalhas.length > 0 && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-xs text-red-700 font-medium space-y-1">
+          <strong className="block uppercase text-[10px] font-black mb-1">⚠ Falhas na leitura — confira o PDF e digite o valor no lote do Financeiro RH:</strong>
+          {ocrFalhas.map((f, i) => <div key={i}>{f}</div>)}
+        </div>
+      )}
+      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+        {loading ? carregando : linhasContab.length === 0 ? (
+          <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider">Ninguém com férias pela contabilidade neste ano.</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left border-collapse">
+              <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
+                <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
+                  <th className="p-4">Colaborador</th>
+                  <th className="p-4">Gozo agendado</th>
+                  <th className="p-4">Holerite de férias {ano}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0] font-medium">
+                {linhasContab.map(l => (
+                  <tr key={l.func.nome_completo} className="hover:bg-[#F8FAFC] align-top">
+                    <td className="p-4">
+                      <span className="font-black text-[#0C1D4D] text-sm block">{l.func.nome_completo}</span>
+                      <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">{l.func.cargo || '—'}</span>
+                    </td>
+                    <td className="p-4 text-[11px] font-bold text-gray-600">
+                      {l.periodo ? <>{fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}<span className="text-[9px] text-gray-400 block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span></> : <span className="text-[10px] font-black text-amber-600 uppercase">⚠ Sem agendamento no sistema</span>}
+                    </td>
+                    <td className="p-4">
+                      {!l.documento ? (
+                        <span className="text-[10px] font-black text-amber-600 uppercase">⚠ Não importado</span>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          {l.documento.valorOcr != null
+                            ? <span className="text-xs font-bold text-[#0C1D4D] tabular-nums">{BRL(l.documento.valorOcr)}</span>
+                            : <span className="text-[10px] font-black text-amber-600 uppercase">⏳ aguardando leitura</span>}
+                          <button onClick={() => verDocumento(l.func.nome_completo)} disabled={processando !== null} className="text-[9px] font-black text-indigo-600 uppercase hover:bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 disabled:opacity-50">
+                            {processando === `${l.func.nome_completo}::ver` ? '...' : '👁 Ver'}
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+      <p className="text-[10px] text-gray-400 font-bold tracking-wide text-center uppercase">
+        Via Contabilidade: valor igual ao do holerite de férias importado em Separar Holerites (tipo "Férias", por ano). O pagamento roda pela fonte "Férias (contabilidade)" do lote de /admin/financeiro/rh.
+      </p>
+
+      {/* ============ SEM FÉRIAS PAGAS AQUI ============ */}
+      <h3 className="text-xs font-black text-[#64748B] uppercase tracking-widest pl-1 pt-2">🚫 Sem férias pela empresa nem pela contabilidade</h3>
+      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+        {loading ? carregando : linhasSem.length === 0 ? (
+          <div className="p-10 text-center text-emerald-600 font-bold uppercase tracking-wider text-sm">✓ Todos os colaboradores ativos desta empresa estão em Via Empresa ou Via Contabilidade.</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left border-collapse">
+              <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
+                <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
+                  <th className="p-4">Colaborador</th>
+                  <th className="p-4">Modelo de Contrato</th>
+                  <th className="p-4">Por que não aparece</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0] font-medium">
+                {linhasSem.map(l => (
+                  <tr key={l.func.nome_completo} className="hover:bg-[#F8FAFC] align-top">
+                    <td className="p-4">
+                      <span className="font-black text-[#0C1D4D] text-sm block">{l.func.nome_completo}</span>
+                      <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">{l.func.cargo || '—'}</span>
+                    </td>
+                    <td className="p-4 text-xs font-bold text-[#0C1D4D] uppercase">{l.func.tipo_contrato || '—'}</td>
+                    <td className="p-4 text-xs text-gray-600">{l.motivo}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

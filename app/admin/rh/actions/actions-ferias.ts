@@ -162,10 +162,12 @@ export async function agendarFeriasAction(payload: {
   if (diasGozo + diasAbono > 30) return { ok: false, erro: 'Gozo + abono não pode passar de 30 dias.' };
 
   try {
-    const { data: periodo } = await db.from('folha_ferias').select('empresa_id').eq('id', id).maybeSingle();
+    const { data: periodo } = await db.from('folha_ferias').select('empresa_id, pag_fechado_em').eq('id', id).maybeSingle();
     if (!periodo) return { ok: false, erro: 'Período de férias não encontrado.' };
     const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
     if (!empresaPermitida(empresasPermitidas, periodo.empresa_id)) return { ok: false, erro: 'Período de férias não encontrado.' };
+    // O valor do pagamento congelado depende dos dias: reabrir antes de mudar.
+    if (periodo.pag_fechado_em) return { ok: false, erro: 'O pagamento destas férias já está fechado. Reabra o pagamento (aba Pagamento) antes de mudar o agendamento.' };
 
     const dataFimGozo = addDias(dataInicioGozo, diasGozo - 1);
     const { error } = await db.from('folha_ferias').update({
@@ -186,10 +188,11 @@ export async function cancelarAgendamentoFeriasAction(payload: { id: number }, a
 
   const db = supabaseAdmin();
   try {
-    const { data: periodo } = await db.from('folha_ferias').select('empresa_id').eq('id', payload.id).maybeSingle();
+    const { data: periodo } = await db.from('folha_ferias').select('empresa_id, pag_fechado_em').eq('id', payload.id).maybeSingle();
     if (!periodo) return { ok: false, erro: 'Período de férias não encontrado.' };
     const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
     if (!empresaPermitida(empresasPermitidas, periodo.empresa_id)) return { ok: false, erro: 'Período de férias não encontrado.' };
+    if (periodo.pag_fechado_em) return { ok: false, erro: 'O pagamento destas férias já está fechado. Reabra o pagamento (aba Pagamento) antes de cancelar o agendamento.' };
 
     const { error } = await db.from('folha_ferias').update({
       status: 'DISPONIVEL', data_inicio_gozo: null, data_fim_gozo: null,

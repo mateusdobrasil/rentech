@@ -17,6 +17,7 @@ import { useToast, useConfirm, usePrompt } from '../../../components/ui/Notifica
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarDataBR } from '../../../lib/formatadores';
+import PagamentoFerias from './PagamentoFerias';
 
 const fmtData = (d: string | null) => formatarDataBR(d);
 
@@ -43,7 +44,7 @@ export default function FeriasAfastamentosPage() {
   const toast = useToast();
   const confirmar = useConfirm();
   const perguntar = usePrompt();
-  const [aba, setAba] = useState<'ferias' | 'afastamentos'>('ferias');
+  const [aba, setAba] = useState<'ferias' | 'pagamento' | 'afastamentos'>('ferias');
 
   const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken, permissaoBruta } = usePageAccess({ nomeFallback: 'Equipe RH' });
 
@@ -333,7 +334,7 @@ export default function FeriasAfastamentosPage() {
 
       <div className="bg-[#D1FAE5] border-b border-[#A7F3D0] px-4 md:px-8 py-4 flex justify-between items-center shadow-sm">
         <p className="text-[#065F46] font-medium text-sm">
-          🏖 <strong>Férias e Afastamentos</strong>. Prazos legais de férias e controle de atestados/licenças.
+          🏖 <strong>Férias e Afastamentos</strong>. Prazos e agendamento de férias, pagamento (empresa ou contabilidade) e controle de atestados/licenças.
         </p>
         <button onClick={() => router.push('/admin/rh')} className="text-[10px] md:text-xs font-black bg-white hover:bg-emerald-50 border border-[#A7F3D0] text-[#065F46] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
           ⬅ VOLTAR AO RH
@@ -350,13 +351,19 @@ export default function FeriasAfastamentosPage() {
           🏖 Férias {totaisFerias.vencidas > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{totaisFerias.vencidas}</span>}
         </button>
         <button
+          onClick={() => setAba('pagamento')}
+          className={`px-5 py-3 text-xs font-black uppercase tracking-wider rounded-t-lg transition-colors ${aba === 'pagamento' ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}
+        >
+          💰 Pagamento
+        </button>
+        <button
           onClick={() => setAba('afastamentos')}
           className={`px-5 py-3 text-xs font-black uppercase tracking-wider rounded-t-lg transition-colors ${aba === 'afastamentos' ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}
         >
           🩺 Afastamentos {totaisAfast.ativos > 0 && <span className="ml-1 bg-amber-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{totaisAfast.ativos}</span>}
         </button>
         </div>
-        {empresasCatalogoVisivel.length > 1 && (
+        {empresasCatalogoVisivel.length > 1 && aba !== 'pagamento' && (
           <select
             value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
             className="mb-2 p-2 border border-[#E2E8F0] rounded-lg text-xs font-black uppercase tracking-wider bg-[#F8FAFC] text-[#0C1D4D] cursor-pointer"
@@ -485,6 +492,11 @@ export default function FeriasAfastamentosPage() {
             Período concessivo = prazo legal de 12 meses após o fim do aquisitivo para tirar as férias, sob pena de dobra. Fracionamento em até 3 períodos não é suportado nesta versão.
           </p>
         </div>
+      )}
+
+      {/* ABA: PAGAMENTO (Via Empresa / Via Contabilidade / Sem férias) */}
+      {aba === 'pagamento' && (
+        <PagamentoFerias accessToken={accessToken} usuarioAtual={usuarioAtual} empresas={empresasCatalogoVisivel} />
       )}
 
       {/* ============================================================================ */}

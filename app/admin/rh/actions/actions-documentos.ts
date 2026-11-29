@@ -15,7 +15,7 @@ const BUCKET = 'documentos-folha';
 // Usado pela tela de separar holerites da contabilidade em /admin/rh/holerite,
 // pelo mesmo fluxo replicado em /admin/financeiro/rh, e pela seção "Via
 // Contabilidade" de /admin/rh/decimo-terceiro (só leitura do PDF/valor).
-const ROTAS_PERMITIDAS = ['/admin/rh/holerite', '/admin/financeiro/rh', '/admin/rh/decimo-terceiro'];
+const ROTAS_PERMITIDAS = ['/admin/rh/holerite', '/admin/financeiro/rh', '/admin/rh/decimo-terceiro', '/admin/rh/ferias-afastamentos'];
 
 async function validarAcessoDocumentos(accessToken: string) {
   return validarAcessoAlgumaRota(accessToken, ROTAS_PERMITIDAS);

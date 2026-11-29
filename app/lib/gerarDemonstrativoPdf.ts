@@ -1,9 +1,8 @@
-// lib/gerarRecibo13Pdf.ts
-// Holerite de uma parcela do 13º Salário (Via Empresa), no MESMO modelo do
-// holerite de salário (gerarHoleritePdf.ts): "Demonstrativo de Pagamento",
-// tabela Créditos/Débitos, valor líquido e assinatura. Um por parcela, com o
-// texto simples "13º Salário - 1ª parcela" / "13º Salário - 2ª parcela"
-// (pedido do usuário, 2026-11-28).
+// lib/gerarDemonstrativoPdf.ts
+// Holerite simples no MESMO modelo do holerite de salário (gerarHoleritePdf.ts):
+// "Demonstrativo de Pagamento", tabela Créditos/Débitos, valor líquido e
+// assinatura. Usado pelo 13º (uma parcela por holerite, "13º Salário - 1ª
+// parcela") e pelas Férias "Via Empresa" (pedidos de 2026-11-28/29).
 import { PDFDocument, StandardFonts, rgb, PDFFont } from 'pdf-lib';
 import fs from 'fs';
 import path from 'path';
@@ -16,20 +15,28 @@ function lerLogoBytes(): Buffer {
   return logoBytesCache;
 }
 
-export interface GerarRecibo13PdfParams {
+export interface GerarDemonstrativoPdfParams {
   nome: string;
   cpf?: string | null;
   cargo?: string | null;
   tipoContrato?: string | null;
-  ano: number;
-  parcela: 1 | 2;
+  // Linha verde abaixo do título, ex.: "13º Salário - 1ª parcela / 2026".
+  subtitulo: string;
+  // Texto curto do que está sendo quitado, ex.: "13º Salário - 1ª parcela".
+  referente: string;
   valorLiquido: number;
   creditos: { descricao: string; valor: number }[];
   debitos: { descricao: string; valor: number }[];
-  // Parcelas digitadas pela empresa (sem INSS/IRRF) × cálculo sugerido pela CLT.
+  // Valores definidos pela empresa × calculados por regra da CLT (muda o rodapé).
   manual: boolean;
   calculadoEm?: string | null;
   empresaNome?: string;
+}
+
+// 13º Salário: um holerite por parcela.
+export function gerarRecibo13Pdf(p: Omit<GerarDemonstrativoPdfParams, 'subtitulo' | 'referente'> & { ano: number; parcela: 1 | 2 }) {
+  const referente = `13º Salário - ${p.parcela}ª parcela`;
+  return gerarDemonstrativoPdf({ ...p, referente, subtitulo: `${referente} / ${p.ano}` });
 }
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -59,7 +66,7 @@ const extenso = (valor: number): string => {
   return t;
 };
 
-export async function gerarRecibo13Pdf(p: GerarRecibo13PdfParams): Promise<Uint8Array> {
+export async function gerarDemonstrativoPdf(p: GerarDemonstrativoPdfParams): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const page = pdf.addPage([595.28, 841.89]); // A4 retrato em pontos
   const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -74,7 +81,6 @@ export async function gerarRecibo13Pdf(p: GerarRecibo13PdfParams): Promise<Uint8
 
   const M = 40;
   let y = height - M;
-  const titulo13 = `13º Salário - ${p.parcela}ª parcela`;
 
   const txt = (s: string, x: number, yy: number, size = 9, f: PDFFont = font, color = preto) =>
     page.drawText(s || '', { x, y: yy, size, font: f, color });
@@ -93,7 +99,7 @@ export async function gerarRecibo13Pdf(p: GerarRecibo13PdfParams): Promise<Uint8
   const logoW = logoH * (logoImg.width / logoImg.height);
   page.drawImage(logoImg, { x: M, y: y - 24, width: logoW, height: logoH });
   txtRight('DEMONSTRATIVO DE PAGAMENTO', width - M, y - 2, 13, bold, azul);
-  txtRight(`${titulo13} / ${p.ano}`, width - M, y - 18, 9, bold, verde);
+  txtRight(p.subtitulo, width - M, y - 18, 9, bold, verde);
   y -= 42;
   linha(M, y, width - M, 1.5, preto);
   y -= 18;
@@ -166,7 +172,7 @@ export async function gerarRecibo13Pdf(p: GerarRecibo13PdfParams): Promise<Uint8
   const nomeW = bold.widthOfTextAtSize(p.nome.toUpperCase(), 9);
   txt(p.nome.toUpperCase(), width / 2 - nomeW / 2, y, 9, bold);
   y -= 11;
-  const s2 = `Assinatura de Quitação — ${titulo13}`;
+  const s2 = `Assinatura de Quitação — ${p.referente}`;
   txt(s2, width / 2 - font.widthOfTextAtSize(s2, 7) / 2, y, 7, font, cinza);
 
   // Rodapé

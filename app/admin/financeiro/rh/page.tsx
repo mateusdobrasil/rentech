@@ -141,6 +141,9 @@ interface ItemLote {
   // folha_decimo_terceiro, usado pra marcar parcelaX_pago_em/pago_lote_id
   // depois do envio (mesmo papel de rescisaoId/opId).
   decimoTerceiroId: number | null;
+  // Só nos itens de DECIMO_TERCEIRO (contabilidade) — "AAAA-Pn" do holerite
+  // pago; a baixa depois do "Efetuado" do Itaú usa isto (lib/baixa13Lote.ts).
+  documentoContabilRef?: string | null;
   // Só nos itens de FERIAS_EMPRESA — id do período em folha_ferias.
   feriasId?: number | null;
   opId: string | null;

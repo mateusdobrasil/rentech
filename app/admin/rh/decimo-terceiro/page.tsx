@@ -18,7 +18,8 @@ import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import {
   painelDecimoTerceiroAction, fecharDecimoTerceiroLoteAction, reabrirDecimoTerceiroAction,
-  marcarParcela13PagaAction, enviarDecimoTerceiroAssinaturaAction, previaHolerite13Action
+  marcarParcela13PagaAction, enviarDecimoTerceiroAssinaturaAction, previaHolerite13Action,
+  enviarDecimoTerceiroContabAssinaturaAction, conferirPagamentos13NoBancoAction
 } from '../actions/actions-decimo-terceiro';
 import { urlDocumentoContabilAction } from '../actions/actions-documentos';
 import { listarPdfsContabilidadeAction, processarOcrAwsAction } from '../actions/actions-financeiro';
@@ -41,6 +42,7 @@ interface Linha13 {
     id: number; fechadoEm: string; fechadoPor: string | null;
     parcela1PagoEm: string | null; parcela1PagoLoteId: number | null;
     parcela2PagoEm: string | null; parcela2PagoLoteId: number | null;
+    parcela1EnviadoLoteId: number | null; parcela2EnviadoLoteId: number | null; // no banco (lote PIX), aguardando o Itaú
   } | null;
   statusAssinaturaP1: string | null;
   statusAssinaturaP2: string | null;
@@ -53,9 +55,14 @@ interface LinhaSem13 {
 
 interface LinhaContabilidade13 {
   func: { nome_completo: string; cargo: string | null; empresa_id: number | null };
-  documentos: { mesReferencia: string; valorOcr: number | null }[];
+  documentos: { mesReferencia: string; valorOcr: number | null; enviadoLoteId: number | null; pagoEm: string | null; pagoLoteId: number | null }[];
   totalValor: number;
+  statusAssinaturaP1: string | null;
+  statusAssinaturaP2: string | null;
 }
+
+// Já está com o colaborador (ou assinado): o envio em massa pula.
+const JA_ENVIADO = ['ENVIADO', 'VISUALIZADO', 'ASSINADO'];
 
 const SELO_ASSINATURA: Record<string, { label: string; cls: string }> = {
   ENVIADO: { label: '📤 Enviado', cls: 'bg-indigo-100 text-indigo-700' },
@@ -82,6 +89,8 @@ export default function DecimoTerceiroPage() {
   const [processando, setProcessando] = useState<string | null>(null); // "{nome}::{acao}"
   const [abrindoDoc, setAbrindoDoc] = useState<string | null>(null); // "{nome}::{mesReferencia}"
   const [gerandoPrevia, setGerandoPrevia] = useState<string | null>(null); // nome
+  const [parcelaLote, setParcelaLote] = useState<1 | 2>(() => (new Date().getMonth() === 11 ? 2 : 1)); // envio em massa
+  const [progressoLote, setProgressoLote] = useState<string | null>(null);
   const [lendoOcr, setLendoOcr] = useState(false);
   const [ocrFalhas, setOcrFalhas] = useState<string[]>([]);
   // 1ª/2ª parcela digitadas (Via Empresa), por nome — só valem enquanto o 13º
@@ -202,7 +211,24 @@ export default function DecimoTerceiroPage() {
   const fechados = linhas.filter(l => l.fechamento);
   // Teste/Real só vale pro envio de assinatura: aparece junto com o botão
   // 📤 Assinatura (linha fechada com alguma parcela ainda não paga).
-  const temAssinaturaDisponivel = fechados.some(l => !l.fechamento!.parcela1PagoEm || !l.fechamento!.parcela2PagoEm);
+  // Via Contabilidade entra quando há holerite importado de alguma parcela.
+  const temAssinaturaDisponivel = fechados.some(l => !l.fechamento!.parcela1PagoEm || !l.fechamento!.parcela2PagoEm)
+    || linhasContabilidade.some(l => l.documentos.length > 0);
+
+  // Envio em massa da parcela escolhida: Via Empresa fechados (parcela não
+  // paga, valor > 0) + Via Contabilidade com o holerite da parcela importado.
+  // Quem já está Enviado/Visualizado/Assinado fica de fora.
+  const statusParcela = (l: { statusAssinaturaP1: string | null; statusAssinaturaP2: string | null }, p: 1 | 2) =>
+    (p === 1 ? l.statusAssinaturaP1 : l.statusAssinaturaP2) || '';
+  const loteEmpresa = fechados.filter(l => {
+    const f = l.fechamento!;
+    const paga = parcelaLote === 1 ? f.parcela1PagoEm : f.parcela2PagoEm;
+    const valor = parcelaLote === 1 ? l.dados.parcela1Valor : l.dados.parcela2Valor;
+    return !paga && valor > 0 && !JA_ENVIADO.includes(statusParcela(l, parcelaLote));
+  });
+  const loteContab = linhasContabilidade.filter(l =>
+    l.documentos.some(d => d.mesReferencia === `${ano}-P${parcelaLote}`) && !JA_ENVIADO.includes(statusParcela(l, parcelaLote)));
+  const totalLoteAssinatura = loteEmpresa.length + loteContab.length;
 
   // Aceita "1.500,50", "1500,50" e "1500.50" (com vírgula, o ponto é milhar).
   const numeroDigitado = (s?: string) => {
@@ -344,6 +370,103 @@ export default function DecimoTerceiroPage() {
     }
   };
 
+  // Via Contabilidade: envia o holerite importado da parcela.
+  const enviarAssinaturaContab = async (l: LinhaContabilidade13, parcela: 1 | 2) => {
+    const nome = l.func.nome_completo;
+    if (!(await confirmar(
+      `Enviar o holerite da contabilidade da ${parcela}ª parcela do 13º de ${nome} (${ano}) para assinatura?\n\n` +
+      (sandbox ? '🧪 MODO TESTE (sandbox): não gasta créditos.' : '⚠ MODO REAL: consome um documento do plano Autentique.')
+    ))) return;
+    setProcessando(`${nome}::assinarContab${parcela}`);
+    try {
+      const res = await enviarDecimoTerceiroContabAssinaturaAction({ funcionarioNome: nome, ano, parcela, usuarioNome: usuarioAtual, sandbox }, accessToken);
+      if (!res.ok) throw new Error(res.erro);
+      toast(`Enviado para assinatura!${res.info?.link ? `\n\nLink: ${res.info.link}` : ''}`, 'success');
+      carregar(ano, empresaSelecionada!);
+    } catch (e: any) {
+      toast('Erro ao enviar para assinatura: ' + e.message, 'error');
+    } finally {
+      setProcessando(null);
+    }
+  };
+
+  // Envio em massa da parcela escolhida (um por vez, pra não estourar a Autentique).
+  const enviarAssinaturasLote = async () => {
+    if (totalLoteAssinatura === 0) {
+      toast(`Ninguém pendente de envio da ${parcelaLote}ª parcela: quem está fechado já foi enviado, assinado ou pago.`, 'info');
+      return;
+    }
+    if (!(await confirmar(
+      `Enviar a ${parcelaLote}ª parcela do 13º (${ano}) para assinatura de ${totalLoteAssinatura} colaborador(es)?\n\n` +
+      `Via Empresa (nosso holerite): ${loteEmpresa.length}\n` +
+      `Via Contabilidade (holerite importado): ${loteContab.length}\n\n` +
+      `Quem já está Enviado, Visualizado, Assinado ou com a parcela paga fica de fora.\n\n` +
+      (sandbox ? '🧪 MODO TESTE (sandbox): não gasta créditos.' : `⚠ MODO REAL: consome ${totalLoteAssinatura} documento(s) do plano Autentique.`)
+    ))) return;
+
+    setProcessando('LOTE::assinar');
+    const enviados: string[] = [];
+    const falhas: string[] = [];
+    const fila = [
+      ...loteEmpresa.map(l => ({ nome: l.func.nome_completo, enviar: () => enviarDecimoTerceiroAssinaturaAction({ id: l.fechamento!.id, parcela: parcelaLote, usuarioNome: usuarioAtual, sandbox }, accessToken) })),
+      ...loteContab.map(l => ({ nome: l.func.nome_completo, enviar: () => enviarDecimoTerceiroContabAssinaturaAction({ funcionarioNome: l.func.nome_completo, ano, parcela: parcelaLote, usuarioNome: usuarioAtual, sandbox }, accessToken) })),
+    ];
+    try {
+      for (let i = 0; i < fila.length; i++) {
+        setProgressoLote(`${i + 1}/${fila.length}`);
+        try {
+          const res = await fila[i].enviar();
+          if (res.ok) enviados.push(fila[i].nome);
+          else falhas.push(`${fila[i].nome}: ${res.erro}`);
+        } catch (e: any) {
+          falhas.push(`${fila[i].nome}: ${e.message}`);
+        }
+      }
+      toast(
+        `${enviados.length} enviado(s) para assinatura (${parcelaLote}ª parcela).` +
+        (falhas.length ? `\n\nNão enviados (${falhas.length}):\n${falhas.join('\n')}` : ''),
+        falhas.length ? (enviados.length ? 'info' : 'error') : 'success'
+      );
+      carregar(ano, empresaSelecionada!);
+    } finally {
+      setProcessando(null);
+      setProgressoLote(null);
+    }
+  };
+
+  // Parcelas no banco (lote PIX aceito pela API, sem o "Efetuado" do Itaú):
+  // Via Empresa + Via Contabilidade.
+  const noBancoEmpresa = fechados.reduce((s, l) =>
+    s + (l.fechamento!.parcela1EnviadoLoteId && !l.fechamento!.parcela1PagoEm ? 1 : 0) + (l.fechamento!.parcela2EnviadoLoteId && !l.fechamento!.parcela2PagoEm ? 1 : 0), 0);
+  const noBancoContab = linhasContabilidade.reduce((s, l) => s + l.documentos.filter(d => d.enviadoLoteId && !d.pagoEm).length, 0);
+  const totalNoBanco = noBancoEmpresa + noBancoContab;
+
+  const conferirNoBanco = async () => {
+    setProcessando('LOTE::conferir');
+    try {
+      const res = await conferirPagamentos13NoBancoAction({ ano, empresaId: empresaSelecionada! }, accessToken);
+      if (!res.ok) throw new Error(res.erro);
+      const { pagos, aguardando, falhas, restantes } = res.info;
+      toast(
+        `${pagos} parcela(s) confirmada(s) pelo Itaú e baixada(s).` +
+        (aguardando.length ? `\n\nAinda não efetuado (${aguardando.length}) — autorize no Itaú Empresas:\n${aguardando.join('\n')}` : '') +
+        (falhas.length ? `\n\nNão consultado (${falhas.length}):\n${falhas.join('\n')}` : '') +
+        (restantes ? `\n\nFaltam ${restantes}: clique de novo.` : ''),
+        falhas.length ? 'error' : aguardando.length ? 'info' : 'success'
+      );
+      carregar(ano, empresaSelecionada!);
+    } catch (e: any) {
+      toast('Erro ao conferir no banco: ' + e.message, 'error');
+    } finally {
+      setProcessando(null);
+    }
+  };
+
+  // Situação de pagamento de uma parcela, para os selos.
+  const seloPagamento = (pagoEm: string | null, pagoLoteId: number | null, enviadoLoteId: number | null) =>
+    pagoEm ? (pagoLoteId ? `✅ Paga (lote #${pagoLoteId})` : '✅ Paga')
+      : enviadoLoteId ? `🏦 No banco (lote #${enviadoLoteId}) — aguardando o Itaú` : null;
+
   if (authLoading) {
     return (
       <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
@@ -407,6 +530,38 @@ export default function DecimoTerceiroPage() {
                 <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} className="accent-amber-600" />
                 <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? '🧪 Teste' : '⚠ Real'}</span>
               </label>
+            )}
+            {temAssinaturaDisponivel && (
+              <div className="flex items-stretch rounded-xl overflow-hidden border border-indigo-300 shadow-sm">
+                <select
+                  value={parcelaLote}
+                  onChange={e => setParcelaLote(Number(e.target.value) as 1 | 2)}
+                  disabled={processando !== null}
+                  title="Parcela a enviar para todos"
+                  className="px-2 text-xs font-black bg-indigo-50 text-indigo-700 outline-none border-r border-indigo-300 disabled:opacity-60"
+                >
+                  <option value={1}>1ª parcela</option>
+                  <option value={2}>2ª parcela</option>
+                </select>
+                <button
+                  onClick={enviarAssinaturasLote}
+                  disabled={processando !== null || totalLoteAssinatura === 0}
+                  title="Envia para todos os fechados (Via Empresa) e todos com o holerite da parcela importado (Via Contabilidade)"
+                  className="bg-indigo-600 text-white font-black uppercase tracking-widest text-xs px-4 py-3.5 hover:bg-indigo-700 transition-all disabled:opacity-50"
+                >
+                  {processando === 'LOTE::assinar' ? `⏳ Enviando ${progressoLote || ''}` : `📤 Enviar assinaturas (${totalLoteAssinatura})`}
+                </button>
+              </div>
+            )}
+            {totalNoBanco > 0 && (
+              <button
+                onClick={conferirNoBanco}
+                disabled={processando !== null}
+                title="Consulta no Itaú as parcelas enviadas pelo lote PIX; as que estiverem Efetuadas ficam pagas"
+                className="bg-[#ec7000] text-white font-black uppercase tracking-widest text-xs px-4 py-3.5 rounded-xl shadow-sm hover:bg-[#c95f00] transition-all disabled:opacity-50 text-center"
+              >
+                {processando === 'LOTE::conferir' ? '⏳ Conferindo...' : `🏦 Conferir pagamentos no banco (${totalNoBanco})`}
+              </button>
             )}
             <button onClick={fecharTodos} disabled={processando !== null || fechaveis.length === 0} className="bg-[#16A34A] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#15803D] transition-all disabled:opacity-50 text-center">
               {processando === 'LOTE::fechar' ? '⏳ Fechando...' : `🔒 Fechar Todos (${fechaveis.length})`}
@@ -498,8 +653,8 @@ export default function DecimoTerceiroPage() {
                           ) : (
                             <div className="flex flex-col gap-1 items-center">
                               <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-emerald-100 text-emerald-700">🔒 Fechado</span>
-                              <span className="text-[9px] font-bold text-gray-500">1ª: {l.fechamento.parcela1PagoEm ? '✅ Paga' : (SELO_ASSINATURA[l.statusAssinaturaP1 || '']?.label || '— Pendente')}</span>
-                              <span className="text-[9px] font-bold text-gray-500">2ª: {l.fechamento.parcela2PagoEm ? '✅ Paga' : (SELO_ASSINATURA[l.statusAssinaturaP2 || '']?.label || '— Pendente')}</span>
+                              <span className="text-[9px] font-bold text-gray-500">1ª: {[seloPagamento(l.fechamento.parcela1PagoEm, l.fechamento.parcela1PagoLoteId, l.fechamento.parcela1EnviadoLoteId), SELO_ASSINATURA[l.statusAssinaturaP1 || '']?.label].filter(Boolean).join(' · ') || '— Pendente'}</span>
+                              <span className="text-[9px] font-bold text-gray-500">2ª: {[seloPagamento(l.fechamento.parcela2PagoEm, l.fechamento.parcela2PagoLoteId, l.fechamento.parcela2EnviadoLoteId), SELO_ASSINATURA[l.statusAssinaturaP2 || '']?.label].filter(Boolean).join(' · ') || '— Pendente'}</span>
                             </div>
                           )}
                         </td>
@@ -518,7 +673,9 @@ export default function DecimoTerceiroPage() {
                                     {processando === `${key}::assinar1` ? '...' : '📤 Assinatura'}
                                   </button>
                                 )}
-                                {!l.fechamento.parcela1PagoEm ? (
+                                {!l.fechamento.parcela1PagoEm && l.fechamento.parcela1EnviadoLoteId ? (
+                                  <span className="text-[9px] font-black text-[#c95f00] uppercase px-2 py-1 rounded border border-orange-200 bg-orange-50" title="Enviada pelo lote PIX — a baixa vem quando o Itaú confirmar o pagamento">🏦 No banco #{l.fechamento.parcela1EnviadoLoteId}</span>
+                                ) : !l.fechamento.parcela1PagoEm ? (
                                   <button onClick={() => marcarPaga(l, 1, true)} disabled={processando !== null} className="text-[9px] font-black text-green-700 uppercase hover:bg-green-50 px-2 py-1 rounded border border-green-200 disabled:opacity-50">
                                     {processando === `${key}::pagar1` ? '...' : '✓ Marcar paga'}
                                   </button>
@@ -535,7 +692,9 @@ export default function DecimoTerceiroPage() {
                                     {processando === `${key}::assinar2` ? '...' : '📤 Assinatura'}
                                   </button>
                                 )}
-                                {!l.fechamento.parcela2PagoEm ? (
+                                {!l.fechamento.parcela2PagoEm && l.fechamento.parcela2EnviadoLoteId ? (
+                                  <span className="text-[9px] font-black text-[#c95f00] uppercase px-2 py-1 rounded border border-orange-200 bg-orange-50" title="Enviada pelo lote PIX — a baixa vem quando o Itaú confirmar o pagamento">🏦 No banco #{l.fechamento.parcela2EnviadoLoteId}</span>
+                                ) : !l.fechamento.parcela2PagoEm ? (
                                   <button onClick={() => marcarPaga(l, 2, true)} disabled={processando !== null} className="text-[9px] font-black text-green-700 uppercase hover:bg-green-50 px-2 py-1 rounded border border-green-200 disabled:opacity-50">
                                     {processando === `${key}::pagar2` ? '...' : '✓ Marcar paga'}
                                   </button>
@@ -545,7 +704,7 @@ export default function DecimoTerceiroPage() {
                                   </button>
                                 )}
                               </div>
-                              {!l.fechamento.parcela1PagoEm && !l.fechamento.parcela2PagoEm && (
+                              {!l.fechamento.parcela1PagoEm && !l.fechamento.parcela2PagoEm && !l.fechamento.parcela1EnviadoLoteId && !l.fechamento.parcela2EnviadoLoteId && (
                                 <button onClick={() => reabrir(l)} disabled={processando !== null} className="text-[9px] font-black text-red-600 uppercase hover:bg-red-50 px-2 py-1 rounded border border-red-200 disabled:opacity-50 self-start">
                                   {processando === `${key}::reabrir` ? '...' : '↺ Reabrir'}
                                 </button>
@@ -633,7 +792,22 @@ export default function DecimoTerceiroPage() {
                                   <button onClick={() => verDocumento(key, ref)} disabled={abrindoDoc !== null} className="text-[9px] font-black text-indigo-600 uppercase hover:bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 disabled:opacity-50">
                                     {abrindoDoc === `${key}::${ref}` ? '...' : '👁 Ver'}
                                   </button>
+                                  {statusParcela(l, parcela) !== 'ASSINADO' && (
+                                    <button onClick={() => enviarAssinaturaContab(l, parcela)} disabled={processando !== null} className="text-[9px] font-black text-indigo-600 uppercase hover:bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 disabled:opacity-50">
+                                      {processando === `${key}::assinarContab${parcela}` ? '...' : '📤 Assinatura'}
+                                    </button>
+                                  )}
                                 </div>
+                              )}
+                              {doc && (
+                                <span className="text-[9px] font-bold text-gray-500 block mt-1">
+                                  {SELO_ASSINATURA[statusParcela(l, parcela)]?.label || '— Assinatura pendente'}
+                                </span>
+                              )}
+                              {doc && seloPagamento(doc.pagoEm, doc.pagoLoteId, doc.enviadoLoteId) && (
+                                <span className={`text-[9px] font-black block mt-0.5 ${doc.pagoEm ? 'text-green-700' : 'text-[#c95f00]'}`}>
+                                  {seloPagamento(doc.pagoEm, doc.pagoLoteId, doc.enviadoLoteId)}
+                                </span>
                               )}
                             </td>
                           );

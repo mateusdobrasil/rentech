@@ -28,6 +28,8 @@ import { consultarAssinaturaAction, baixarAssinadoAction } from './actions-assin
 import { autentiqueCriarDocumento } from '../../../lib/autentique';
 import { gerarRecibo13Pdf } from '../../../lib/gerarDemonstrativoPdf';
 import { mergePdfs } from '../../../lib/mergePdf';
+import { contextoEnvioItau, consultarPagamentoSispag, semAcento, STATUS_ITAU_EFETUADO } from '../../../lib/itauSispag';
+import { gravarStatusItauItemLote } from '../../../lib/loteStatusItau';
 import { calcular13Integral, calcular13ComParcelasDigitadas, itensCalculo13, type ResultadoCalculo13 } from '../../../lib/calculo13Salario';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
@@ -126,17 +128,29 @@ export async function painelDecimoTerceiroAction(payload: { ano: number; empresa
       // Holerites grava mes_referencia "AAAA-P1"/"AAAA-P2" (ver
       // referenciaDocumento em actions-financeiro.ts).
       const { data: docs } = await db.from('folha_documentos_contabeis')
-        .select('funcionario_nome, mes_referencia, valor_ocr, storage_path')
+        .select('funcionario_nome, mes_referencia, valor_ocr, storage_path, enviado_em, enviado_lote_id, pago_em, pago_lote_id')
         .eq('tipo', 'DECIMO_TERCEIRO').in('mes_referencia', [`${ano}-P1`, `${ano}-P2`]).in('funcionario_nome', nomesContab);
-      const docsPorNome: Record<string, { mesReferencia: string; valorOcr: number | null }[]> = {};
+      const docsPorNome: Record<string, { mesReferencia: string; valorOcr: number | null; enviadoLoteId: number | null; pagoEm: string | null; pagoLoteId: number | null }[]> = {};
       (docs || []).forEach(d => {
-        (docsPorNome[d.funcionario_nome] ||= []).push({ mesReferencia: d.mes_referencia, valorOcr: d.valor_ocr != null ? Number(d.valor_ocr) : null });
+        (docsPorNome[d.funcionario_nome] ||= []).push({
+          mesReferencia: d.mes_referencia, valorOcr: d.valor_ocr != null ? Number(d.valor_ocr) : null,
+          // Pagamento pelo lote PIX: no banco (API aceitou) → pago (Itaú "Efetuado").
+          enviadoLoteId: d.enviado_em ? (d.enviado_lote_id ?? null) : null, pagoEm: d.pago_em || null, pagoLoteId: d.pago_lote_id ?? null,
+        });
       });
+      // Assinatura do holerite da contabilidade: mesmo marcador da Via Empresa
+      // (13-{ano}-P{parcela}) — a pessoa é de uma via OU da outra.
+      const { data: assinContab } = await db.from('folha_holerite_assinaturas').select('funcionario_nome, status, mes_referencia')
+        .in('mes_referencia', [marcadorAssinatura13(ano, 1), marcadorAssinatura13(ano, 2)]).in('funcionario_nome', nomesContab);
+      const assinContabPorChave: Record<string, string> = {};
+      (assinContab || []).forEach(a => { assinContabPorChave[`${a.funcionario_nome}::${a.mes_referencia.endsWith('-P1') ? 1 : 2}`] = a.status; });
       elegiveisContabilidade.forEach(f => {
         const documentos = (docsPorNome[f.nome_completo] || []).sort((a, b) => a.mesReferencia.localeCompare(b.mesReferencia));
         linhasContabilidade.push({
           func: f, documentos,
-          totalValor: documentos.reduce((s, d) => s + (d.valorOcr || 0), 0)
+          totalValor: documentos.reduce((s, d) => s + (d.valorOcr || 0), 0),
+          statusAssinaturaP1: assinContabPorChave[`${f.nome_completo}::1`] || null,
+          statusAssinaturaP2: assinContabPorChave[`${f.nome_completo}::2`] || null,
         });
       });
     }
@@ -181,6 +195,9 @@ export async function painelDecimoTerceiroAction(payload: { ano: number; empresa
           id: fechamento.id, fechadoEm: fechamento.fechado_em, fechadoPor: fechamento.fechado_por,
           parcela1PagoEm: fechamento.parcela1_pago_em, parcela1PagoLoteId: fechamento.parcela1_pago_lote_id,
           parcela2PagoEm: fechamento.parcela2_pago_em, parcela2PagoLoteId: fechamento.parcela2_pago_lote_id,
+          // No banco: a API PIX aceitou e falta o Itaú confirmar "Efetuado".
+          parcela1EnviadoLoteId: fechamento.parcela1_enviado_em ? (fechamento.parcela1_enviado_lote_id ?? null) : null,
+          parcela2EnviadoLoteId: fechamento.parcela2_enviado_em ? (fechamento.parcela2_enviado_lote_id ?? null) : null,
         } : null,
         statusAssinaturaP1: assinaturaPorChave[`${f.nome_completo}::1`] || null,
         statusAssinaturaP2: assinaturaPorChave[`${f.nome_completo}::2`] || null,
@@ -220,8 +237,8 @@ export async function fecharDecimoTerceiroLoteAction(payload: {
     const foraDoEscopo = (funcs || []).filter(f => !empresaPermitida(empresasPermitidas, f.empresa_id));
     if (foraDoEscopo.length > 0) return { ok: false, erro: 'Você não tem permissão para fechar o 13º de um ou mais desses funcionários.' };
 
-    const { data: existentes } = await db.from('folha_decimo_terceiro').select('funcionario_nome, parcela1_pago_em, parcela2_pago_em').eq('ano', ano).in('funcionario_nome', nomes);
-    const bloqueadosPagos = new Set((existentes || []).filter(e => e.parcela1_pago_em || e.parcela2_pago_em).map(e => e.funcionario_nome));
+    const { data: existentes } = await db.from('folha_decimo_terceiro').select('funcionario_nome, parcela1_pago_em, parcela2_pago_em, parcela1_enviado_em, parcela2_enviado_em').eq('ano', ano).in('funcionario_nome', nomes);
+    const bloqueadosPagos = new Set((existentes || []).filter(e => e.parcela1_pago_em || e.parcela2_pago_em || e.parcela1_enviado_em || e.parcela2_enviado_em).map(e => e.funcionario_nome));
 
     let fechados = 0;
     const ignorados: string[] = [];
@@ -285,6 +302,9 @@ export async function reabrirDecimoTerceiroAction(payload: {
     if (r.parcela1_pago_em || r.parcela2_pago_em) {
       return { ok: false, erro: 'Não é possível reabrir: uma ou as duas parcelas já foram pagas. Desfaça a marcação de pago antes (se foi manual) ou isso não pode ser revertido.' };
     }
+    if (r.parcela1_enviado_em || r.parcela2_enviado_em) {
+      return { ok: false, erro: 'Não é possível reabrir: uma parcela já foi enviada ao banco pelo lote PIX. Se o Itaú recusou, reabra o item no lote do Financeiro RH primeiro.' };
+    }
 
     const { error } = await db.from('folha_decimo_terceiro').delete().eq('id', payload.id);
     if (error) throw new Error(error.message);
@@ -317,13 +337,16 @@ export async function marcarParcela13PagaAction(payload: {
   const campoLote = payload.parcela === 1 ? 'parcela1_pago_lote_id' : 'parcela2_pago_lote_id';
 
   try {
-    const { data: r } = await db.from('folha_decimo_terceiro').select(`funcionario_nome, empresa_id, ano, ${campoPago}, ${campoLote}`).eq('id', payload.id).maybeSingle();
+    const campoEnviado = payload.parcela === 1 ? 'parcela1_enviado_lote_id' : 'parcela2_enviado_lote_id';
+    const { data: r } = await db.from('folha_decimo_terceiro').select(`funcionario_nome, empresa_id, ano, ${campoPago}, ${campoLote}, ${campoEnviado}`).eq('id', payload.id).maybeSingle();
     if (!r) return { ok: false, erro: '13º não encontrado.' };
     const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
     if (!empresaPermitida(empresasPermitidas, (r as any).empresa_id)) return { ok: false, erro: '13º não encontrado.' };
 
     if (payload.pago) {
       if ((r as any)[campoPago]) return { ok: true }; // idempotente
+      // No banco pelo lote PIX: a baixa vem da confirmação do Itaú, não daqui.
+      if ((r as any)[campoEnviado]) return { ok: false, erro: `Esta parcela está no banco (lote #${(r as any)[campoEnviado]}). A baixa vem quando o Itaú confirmar o pagamento — use 🏦 Conferir pagamentos no banco.` };
       const { error } = await db.from('folha_decimo_terceiro')
         .update({ [campoPago]: new Date().toISOString(), atualizado_em: new Date().toISOString() }).eq('id', payload.id);
       if (error) throw new Error(error.message);
@@ -491,6 +514,147 @@ export async function enviarDecimoTerceiroAssinaturaAction(payload: {
     });
 
     return { ok: true, info: { docId: doc.docId, link: doc.linkAssinatura, sandbox } };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+// ============================================================================
+// VIA CONTABILIDADE — envia para assinatura o holerite do 13º da
+// contabilidade de uma parcela (Separar Holerites, "AAAA-P1"/"AAAA-P2").
+// Pedido do usuário, 2026-11-29. Mesmo marcador da Via Empresa.
+// ============================================================================
+export async function enviarDecimoTerceiroContabAssinaturaAction(payload: {
+  funcionarioNome: string; ano: number; parcela: 1 | 2; usuarioNome: string; sandbox: boolean;
+}, accessToken: string): Promise<Resultado> {
+  const acesso = await validarAcesso(accessToken, ROTA);
+  if (!acesso.ok) return { ok: false, erro: acesso.message };
+
+  const db = supabaseAdmin();
+  const { ano, parcela, usuarioNome, sandbox } = payload;
+  try {
+    const { data: f } = await db.from('folha_funcionarios')
+      .select('id, nome_completo, cpf, celular, email, empresa_id')
+      .eq('nome_completo', payload.funcionarioNome).eq('ativo', true).limit(1).maybeSingle();
+    const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
+    if (!f || !empresaPermitida(empresasPermitidas, f.empresa_id)) return { ok: false, erro: 'Funcionário não encontrado.' };
+
+    const marcador = marcadorAssinatura13(ano, parcela);
+    const { data: existente } = await db.from('folha_holerite_assinaturas').select('status').eq('funcionario_nome', f.nome_completo).eq('mes_referencia', marcador).maybeSingle();
+    if (existente?.status === 'ASSINADO') return { ok: false, erro: 'Esta parcela já foi assinada. Não é possível reenviar.' };
+
+    const cpfLimpo = (f.cpf || '').replace(/\D/g, '');
+    if (cpfLimpo.length !== 11) return { ok: false, erro: `CPF de ${f.nome_completo} ausente ou inválido. Preencha o CPF na ficha antes de enviar.` };
+    const celularE164 = normalizarCelularBR(f.celular);
+    if (!celularE164 && !f.email) return { ok: false, erro: `Informe celular ou e-mail de ${f.nome_completo} na ficha para enviar o link de assinatura.` };
+
+    const { data: doc } = await db.from('folha_documentos_contabeis').select('storage_path')
+      .eq('tipo', 'DECIMO_TERCEIRO').eq('funcionario_nome', f.nome_completo).eq('mes_referencia', `${ano}-P${parcela}`).maybeSingle();
+    if (!doc?.storage_path) return { ok: false, erro: `Holerite do 13º (${parcela}ª parcela ${ano}) não importado para ${f.nome_completo}.` };
+    const { data: blob } = await db.storage.from('documentos-folha').download(doc.storage_path);
+    if (!blob) return { ok: false, erro: 'Não foi possível abrir o PDF do holerite da contabilidade.' };
+
+    const autentique = await autentiqueCriarDocumento({
+      nomeDocumento: `13º Salário ${parcela}ª Parcela ${ano} (contabilidade) — ${f.nome_completo}`,
+      signatarioNome: f.nome_completo, signatarioCpf: cpfLimpo,
+      signatarioCelular: celularE164 || undefined, signatarioEmail: f.email || undefined,
+      pdfBuffer: new Uint8Array(await blob.arrayBuffer()),
+      pdfNomeArquivo: `13o-salario-${parcela}a-parcela-${ano}-contabilidade-${slug(f.nome_completo)}.pdf`,
+      sandbox
+    });
+
+    const { error } = await db.from('folha_holerite_assinaturas').upsert({
+      funcionario_nome: f.nome_completo, empresa_id: f.empresa_id, mes_referencia: marcador,
+      cpf: cpfLimpo, autentique_doc_id: autentique.docId, public_id: autentique.publicId, link_assinatura: autentique.linkAssinatura,
+      status: 'ENVIADO', sandbox, enviado_por: usuarioNome || null, enviado_em: new Date().toISOString(), atualizado_em: new Date().toISOString()
+    }, { onConflict: 'funcionario_nome,mes_referencia' });
+    if (error) throw new Error(`Documento criado na Autentique (${autentique.docId}), mas falha ao gravar o controle: ${error.message}`);
+
+    await registrarLogAuditoria({
+      usuario_nome: usuarioNome || 'Sistema', acao: `ENVIOU ${parcela}ª PARCELA DO 13º (${ano}, CONTABILIDADE) PARA ASSINATURA (AUTENTIQUE)`,
+      setor: 'RECURSOS HUMANOS / 13º SALÁRIO', equipamento_nome: f.nome_completo,
+    });
+    return { ok: true, info: { link: autentique.linkAssinatura } };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+// ============================================================================
+// CONFERIR PAGAMENTOS NO BANCO — parcelas do 13º (Via Empresa e
+// Contabilidade) que estão "no banco" (a API PIX aceitou) e ainda não têm a
+// confirmação do Itaú: consulta cada pagamento no SISPAG e grava o status no
+// item do lote. "Efetuado" dá a baixa (gravarStatusItauItemLote →
+// confirmarItem13Pago). Pedido do usuário, 2026-11-29.
+// ============================================================================
+export async function conferirPagamentos13NoBancoAction(payload: { ano: number; empresaId: number }, accessToken: string): Promise<Resultado> {
+  const acesso = await validarAcesso(accessToken, ROTA);
+  if (!acesso.ok) return { ok: false, erro: acesso.message };
+  const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
+  if (!empresaPermitida(empresasPermitidas, payload.empresaId)) return { ok: false, erro: 'Empresa fora do seu acesso.' };
+
+  const db = supabaseAdmin();
+  const { ano, empresaId } = payload;
+  try {
+    // O que está no banco sem baixa: { loteId, casa(item) } por parcela.
+    const pendentes: { nome: string; parcela: 1 | 2; loteId: number; casa: (i: any) => boolean }[] = [];
+
+    const { data: linhas13 } = await db.from('folha_decimo_terceiro')
+      .select('id, funcionario_nome, parcela1_enviado_lote_id, parcela1_pago_em, parcela2_enviado_lote_id, parcela2_pago_em')
+      .eq('ano', ano).eq('empresa_id', empresaId);
+    (linhas13 || []).forEach(l => {
+      ([1, 2] as const).forEach(p => {
+        const loteId = (l as any)[`parcela${p}_enviado_lote_id`];
+        if (loteId && !(l as any)[`parcela${p}_pago_em`]) {
+          pendentes.push({ nome: l.funcionario_nome, parcela: p, loteId, casa: i => i.fonte === `DECIMO_TERCEIRO_P${p}` && i.decimoTerceiroId === l.id });
+        }
+      });
+    });
+
+    const { data: funcsEmpresa } = await db.from('folha_funcionarios').select('nome_completo').eq('empresa_id', empresaId);
+    const nomesEmpresa = (funcsEmpresa || []).map(f => f.nome_completo);
+    if (nomesEmpresa.length > 0) {
+      const { data: docs } = await db.from('folha_documentos_contabeis')
+        .select('funcionario_nome, mes_referencia, enviado_lote_id')
+        .eq('tipo', 'DECIMO_TERCEIRO').in('mes_referencia', [`${ano}-P1`, `${ano}-P2`]).in('funcionario_nome', nomesEmpresa)
+        .not('enviado_em', 'is', null).is('pago_em', null);
+      (docs || []).forEach(d => {
+        if (!d.enviado_lote_id) return;
+        pendentes.push({
+          nome: d.funcionario_nome, parcela: d.mes_referencia.endsWith('-P1') ? 1 : 2, loteId: d.enviado_lote_id,
+          casa: i => i.fonte === 'DECIMO_TERCEIRO' && i.funcionario_nome === d.funcionario_nome && i.documentoContabilRef === d.mes_referencia,
+        });
+      });
+    }
+    if (pendentes.length === 0) return { ok: true, info: { consultados: 0, pagos: 0, aguardando: [], falhas: [] } };
+
+    const ctx = await contextoEnvioItau();
+    if (!ctx.ok) return { ok: false, erro: ctx.erro };
+
+    const loteIds = [...new Set(pendentes.map(p => p.loteId))];
+    const { data: lotes } = await db.from('financeiro_lotes_pagamento').select('id, itens').in('id', loteIds);
+    const itensPorLote = new Map((lotes || []).map(l => [l.id, Array.isArray(l.itens) ? l.itens : []]));
+
+    let pagos = 0;
+    const aguardando: string[] = [];
+    const falhas: string[] = [];
+    for (const p of pendentes.slice(0, 60)) {
+      const rotulo = `${p.nome} (${p.parcela}ª)`;
+      const item = (itensPorLote.get(p.loteId) || []).find(p.casa);
+      if (!item?.api_cod_pagamento) { falhas.push(`${rotulo}: pagamento não encontrado no lote #${p.loteId}`); continue; }
+      const { ok, data } = await consultarPagamentoSispag(ctx.ambiente, item.api_cod_pagamento);
+      if (!ok) { falhas.push(`${rotulo}: o Itaú não respondeu à consulta`); continue; }
+      const statusBruto = String((data?.data ?? data)?.dados_pagamento?.status || '');
+      await gravarStatusItauItemLote(db, p.loteId, item.api_cod_pagamento, statusBruto);
+      if (semAcento(statusBruto) === STATUS_ITAU_EFETUADO) pagos++;
+      else aguardando.push(`${rotulo}: ${statusBruto || 'sem status'}`);
+    }
+
+    await registrarLogAuditoria({
+      usuario_nome: acesso.perfil.nome, acao: `CONFERIU NO ITAÚ OS PAGAMENTOS DO 13º (${ano}) — ${pagos} BAIXA(S)`,
+      setor: 'RECURSOS HUMANOS / 13º SALÁRIO',
+    });
+    return { ok: true, info: { consultados: Math.min(pendentes.length, 60), restantes: Math.max(0, pendentes.length - 60), pagos, aguardando, falhas } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }

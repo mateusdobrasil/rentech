@@ -20,6 +20,7 @@ import { opEmEmpresaCongelada, contaPagarEmEmpresaCongelada } from '../../../lib
 import { ispbPorCompe } from '../../../lib/bancosCompeIspb';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { extrairBoletos, validarBoletosItem, lerRetornoSispag, type RegistroRetornoSispag, type SituacaoRetorno } from '../../../lib/sispagBoletos';
+import { FONTES_13, travarItem13NoBanco, liberarItem13 } from '../../../lib/baixa13Lote';
 
 const ROTA = '/admin/financeiro/rh';
 // As 3 actions de OCR de documento (ler PDF, salvar valor manual, listar
@@ -209,6 +210,7 @@ export async function montarLoteSalariosAction(payload: {
     const valorOcrDecimoTerceiroPorNome: Record<string, number> = {};
     const valorOcrFeriasPorNome: Record<string, number> = {};
     const valorOcrRescisaoContabPorNome: Record<string, number> = {};
+    let ref13Contabilidade: string | null = null; // "AAAA-Pn" do holerite do 13º (contabilidade) no lote
     if (fontes.includes('ADIANTAMENTO') || fontes.includes('PAGAMENTO')) {
       const { data: docs } = await db.from('folha_documentos_contabeis')
         .select('funcionario_nome, tipo, valor_ocr').eq('mes_referencia', mesReferencia).in('tipo', ['ADIANTAMENTO', 'HOLERITE_MENSAL']);
@@ -228,8 +230,11 @@ export async function montarLoteSalariosAction(payload: {
     // cada uma entra num lote próprio — prazos 30/11 e 20/12).
     if (fontes.includes('DECIMO_TERCEIRO')) {
       const ref13 = referenciaDocumento(mesReferencia, 'DECIMO_TERCEIRO', payload.parcela13Contabilidade || 1);
+      // Paga ou já no banco (enviada pela API, aguardando o Itaú): fica de fora.
       const { data: docs13 } = await db.from('folha_documentos_contabeis')
-        .select('funcionario_nome, valor_ocr').eq('mes_referencia', ref13).eq('tipo', 'DECIMO_TERCEIRO');
+        .select('funcionario_nome, valor_ocr').eq('mes_referencia', ref13).eq('tipo', 'DECIMO_TERCEIRO')
+        .is('pago_em', null).is('enviado_em', null);
+      ref13Contabilidade = ref13;
       (docs13 || []).forEach(d => {
         temDecimoTerceiro.add(d.funcionario_nome);
         if (d.valor_ocr != null) valorOcrDecimoTerceiroPorNome[d.funcionario_nome] = Number(d.valor_ocr);
@@ -327,14 +332,15 @@ export async function montarLoteSalariosAction(payload: {
     const decimo13P2IdPorNome: Record<string, number> = {};
     if (fontes.includes('DECIMO_TERCEIRO_P1') || fontes.includes('DECIMO_TERCEIRO_P2')) {
       const { data: linhas13 } = await db.from('folha_decimo_terceiro')
-        .select('id, funcionario_nome, parcela1_valor, parcela1_pago_em, parcela2_valor, parcela2_pago_em');
+        .select('id, funcionario_nome, parcela1_valor, parcela1_pago_em, parcela1_enviado_em, parcela2_valor, parcela2_pago_em, parcela2_enviado_em');
       (linhas13 || []).forEach(l => {
         // Parcela zerada nunca entra no lote (fechamentos de antes da trava).
-        if (fontes.includes('DECIMO_TERCEIRO_P1') && !l.parcela1_pago_em && Number(l.parcela1_valor) > 0) {
+        // Paga ou já no banco (enviada pela API, aguardando o Itaú) também não.
+        if (fontes.includes('DECIMO_TERCEIRO_P1') && !l.parcela1_pago_em && !l.parcela1_enviado_em && Number(l.parcela1_valor) > 0) {
           decimo13P1PorNome[l.funcionario_nome] = Number(l.parcela1_valor || 0);
           decimo13P1IdPorNome[l.funcionario_nome] = l.id;
         }
-        if (fontes.includes('DECIMO_TERCEIRO_P2') && !l.parcela2_pago_em && Number(l.parcela2_valor) > 0) {
+        if (fontes.includes('DECIMO_TERCEIRO_P2') && !l.parcela2_pago_em && !l.parcela2_enviado_em && Number(l.parcela2_valor) > 0) {
           decimo13P2PorNome[l.funcionario_nome] = Number(l.parcela2_valor || 0);
           decimo13P2IdPorNome[l.funcionario_nome] = l.id;
         }
@@ -681,6 +687,9 @@ export async function montarLoteSalariosAction(payload: {
           rescisaoId: e.rescisaoId || null,
           decimoTerceiroId: e.decimoTerceiroId || null,
           feriasId: e.feriasId || null,
+          // Holerite do 13º (contabilidade) que este item paga — a baixa
+          // depois do "Efetuado" do Itaú usa isto (app/lib/baixa13Lote.ts).
+          documentoContabilRef: e.fonte === 'DECIMO_TERCEIRO' ? ref13Contabilidade : null,
           opId: null,
           contaPagarId: null,
           nota: null,
@@ -1562,18 +1571,12 @@ export async function enviarLoteAoBancoAction(payload: { loteId: number; dataPag
               .update({ pago_em: new Date().toISOString(), pago_lote_id: payload.loteId })
               .eq('id', item.rescisaoId);
           }
-          // 13º Integral também não é escopado por mês — mesmo raciocínio da
-          // rescisão: sem marcar a parcela como paga aqui, ela reapareceria
-          // no próximo lote e pagaria em dobro.
-          if (item.fonte === 'DECIMO_TERCEIRO_P1' && item.decimoTerceiroId) {
-            await db.from('folha_decimo_terceiro')
-              .update({ parcela1_pago_em: new Date().toISOString(), parcela1_pago_lote_id: payload.loteId })
-              .eq('id', item.decimoTerceiroId);
-          }
-          if (item.fonte === 'DECIMO_TERCEIRO_P2' && item.decimoTerceiroId) {
-            await db.from('folha_decimo_terceiro')
-              .update({ parcela2_pago_em: new Date().toISOString(), parcela2_pago_lote_id: payload.loteId })
-              .eq('id', item.decimoTerceiroId);
+          // 13º (Via Empresa e Contabilidade) também não é escopado por mês:
+          // aqui só TRAVA a parcela ("no banco", sai dos próximos lotes). A
+          // baixa (pago) vem quando o Itaú confirmar "Efetuado" — ver
+          // app/lib/baixa13Lote.ts e gravarStatusItauItemLote.
+          if (FONTES_13.includes(item.fonte)) {
+            await travarItem13NoBanco(db, item, payload.loteId);
           }
           if (item.fonte === 'FERIAS_EMPRESA' && item.feriasId) {
             await db.from('folha_ferias')
@@ -2018,11 +2021,8 @@ export async function reabrirItemParaReenvioAction(
     if (item.fonte === 'RESCISAO' && item.rescisaoId) {
       await db.from('folha_rescisoes').update({ pago_em: null, pago_lote_id: null }).eq('id', item.rescisaoId);
     }
-    if (item.fonte === 'DECIMO_TERCEIRO_P1' && item.decimoTerceiroId) {
-      await db.from('folha_decimo_terceiro').update({ parcela1_pago_em: null, parcela1_pago_lote_id: null }).eq('id', item.decimoTerceiroId);
-    }
-    if (item.fonte === 'DECIMO_TERCEIRO_P2' && item.decimoTerceiroId) {
-      await db.from('folha_decimo_terceiro').update({ parcela2_pago_em: null, parcela2_pago_lote_id: null }).eq('id', item.decimoTerceiroId);
+    if (FONTES_13.includes(item.fonte)) {
+      await liberarItem13(db, item);
     }
     if (item.fonte === 'FERIAS_EMPRESA' && item.feriasId) {
       await db.from('folha_ferias').update({ pago_em: null, pago_lote_id: null }).eq('id', item.feriasId);

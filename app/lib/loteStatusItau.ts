@@ -7,6 +7,7 @@
 // distinguir "aceito" de "pago".
 import { supabaseAdmin } from './supabase';
 import { semAcento, STATUS_ITAU_EFETUADO } from './itauSispag';
+import { FONTES_13, confirmarItem13Pago } from './baixa13Lote';
 
 export async function gravarStatusItauItemLote(
   db: ReturnType<typeof supabaseAdmin>,
@@ -23,4 +24,8 @@ export async function gravarStatusItauItemLote(
   item.itau_consultado_em = agora;
   if (semAcento(statusItauBruto) === STATUS_ITAU_EFETUADO && !item.itau_efetuado_em) item.itau_efetuado_em = agora;
   await db.from('financeiro_lotes_pagamento').update({ itens }).eq('id', loteId);
+  // 13º (Via Empresa ou Contabilidade): "Efetuado" é a baixa da parcela.
+  if (item.itau_efetuado_em && FONTES_13.includes(item.fonte)) {
+    await confirmarItem13Pago(db, item, loteId, item.itau_efetuado_em);
+  }
 }

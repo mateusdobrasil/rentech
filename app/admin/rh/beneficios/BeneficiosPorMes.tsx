@@ -37,10 +37,13 @@ function ChipSituacao({ s }: { s: Situacao }) {
 // Recebeu = toda parte que existe está paga
 const recebeuTudo = (l: LinhaMes) => (!l.flash || l.flash.status === 'PAGO') && (!l.lote || l.lote.status === 'PAGO');
 
-export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, nomeEmpresa }: {
+export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, empresaId, onEmpresa, nomeEmpresa }: {
   accessToken: string;
   usuarioAtual: string;
   empresas: { id: number; nome: string }[];
+  // Empresa escolhida na página (uma só, nunca "todas").
+  empresaId: number | null;
+  onEmpresa: (id: number) => void;
   nomeEmpresa: (id: number | null | undefined) => string;
 }) {
   const [mes, setMes] = useState(mesAtualIso);
@@ -50,7 +53,6 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
   const [erro, setErro] = useState<string | null>(null);
   const [busca, setBusca] = useState('');
   const [filtroSituacao, setFiltroSituacao] = useState<'TODOS' | 'RECEBIDO' | 'PENDENTE'>('TODOS');
-  const [filtroEmpresa, setFiltroEmpresa] = useState('TODAS');
   const [detalhe, setDetalhe] = useState<LinhaMes | null>(null);
   const [registrando, setRegistrando] = useState(false);
 
@@ -67,10 +69,10 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
   useEffect(carregar, [mes, accessToken]);
 
   const filtradas = useMemo(() => linhas.filter(l =>
-    (filtroEmpresa === 'TODAS' || String(l.empresaId) === filtroEmpresa) &&
+    empresaId !== null && l.empresaId === empresaId &&
     (!busca || semAcento(l.funcionario_nome).includes(semAcento(busca))) &&
     (filtroSituacao === 'TODOS' || (filtroSituacao === 'RECEBIDO' ? recebeuTudo(l) : !recebeuTudo(l)))
-  ), [linhas, busca, filtroSituacao, filtroEmpresa]);
+  ), [linhas, busca, filtroSituacao, empresaId]);
 
   const totais = useMemo(() => {
     const porTipo: Record<string, number> = {};
@@ -129,12 +131,10 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
             <button key={v} onClick={() => setFiltroSituacao(v)} className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtroSituacao === v ? 'bg-[#0C1D4D] text-white' : 'text-gray-500'}`}>{r}</button>
           ))}
         </div>
-        {empresas.length > 1 && (
-          <select value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-[11px] font-black uppercase text-gray-600 bg-[#F8FAFC]">
-            <option value="TODAS">🏭 Todas as empresas</option>
-            {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
-          </select>
-        )}
+        <select value={empresaId ?? ''} onChange={e => onEmpresa(Number(e.target.value))} disabled={empresas.length <= 1}
+          className="p-2 border border-gray-300 rounded-lg text-[11px] font-black uppercase text-gray-600 bg-[#F8FAFC] disabled:opacity-70">
+          {empresas.map(e => <option key={e.id} value={e.id}>🏭 {e.nome}</option>)}
+        </select>
         <div className="ml-auto flex gap-2">
           <button onClick={() => setRegistrando(true)} title="Competência paga fora do sistema (ex.: pago adiantado no mês anterior): grava o histórico já como pago — sem arquivo Flash e sem lote"
             className="text-[10px] font-black bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-300 px-4 py-2.5 rounded-lg uppercase tracking-wider">
@@ -277,7 +277,8 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
 
       {registrando && (
         <RegistrarMesPago
-          mesInicial={mes} accessToken={accessToken} usuarioAtual={usuarioAtual}
+          mesInicial={mes} accessToken={accessToken} usuarioAtual={usuarioAtual} empresaId={empresaId}
+          nomeEmpresa={nomeEmpresa(empresaId)}
           onFechar={() => setRegistrando(false)}
           onRegistrado={(m) => { setRegistrando(false); if (m === mes) carregar(); else setMes(m); }}
         />

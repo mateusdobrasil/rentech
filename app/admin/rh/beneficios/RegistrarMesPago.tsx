@@ -22,8 +22,9 @@ const ultimoDiaMesAnterior = (mes: string) => {
 };
 type Base = 'INICIO_MES' | 'ATUAL';
 
-export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual, onFechar, onRegistrado }: {
+export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual, empresaId, nomeEmpresa, onFechar, onRegistrado }: {
   mesInicial: string; accessToken: string; usuarioAtual: string;
+  empresaId: number | null; nomeEmpresa: string; // empresa escolhida na página
   onFechar: () => void; onRegistrado: (mes: string) => void;
 }) {
   const [mes, setMes] = useState(mesInicial);
@@ -39,7 +40,7 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
 
   useEffect(() => {
     setCarregando(true); setErro(null);
-    gridBeneficiosAction({ mesReferencia: mes, base }, accessToken).then(res => {
+    gridBeneficiosAction({ mesReferencia: mes, base, empresaId }, accessToken).then(res => {
       if (!res.ok) { setErro(res.erro || 'Não foi possível calcular o mês.'); setFuncionarios([]); setCarregando(false); return; }
       setFuncionarios(res.info.funcionarios);
       const jg = res.info.jaGerados || {};
@@ -48,7 +49,7 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
       setMarcados(new Set(res.info.funcionarios.map((f: any) => f.funcionario_nome).filter((n: string) => !jg[n])));
       setCarregando(false);
     });
-  }, [mes, base, accessToken]);
+  }, [mes, base, empresaId, accessToken]);
 
   const trocarMes = (m: string) => { if (!m) return; setMes(m); setBase(m <= mesAtualIso() ? 'INICIO_MES' : 'ATUAL'); setDataPago(ultimoDiaMesAnterior(m)); };
   const alternar = (n: string) => setMarcados(prev => { const s = new Set(prev); if (s.has(n)) s.delete(n); else s.add(n); return s; });
@@ -62,13 +63,13 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
     const mesBR = mes.split('-').reverse().join('/');
     const dataBR = dataPago.split('-').reverse().join('/');
     const repetidos = nomes.filter(n => jaGerados[n]);
-    if (!(await confirmar(`REGISTRAR como já pagos em ${dataBR} os benefícios de ${mesBR} de ${nomes.length} funcionário(s)?\n\n` +
+    if (!(await confirmar(`REGISTRAR como já pagos em ${dataBR} os benefícios de ${mesBR} de ${nomes.length} funcionário(s) da ${nomeEmpresa}?\n\n` +
       `Nenhum arquivo Flash será baixado e nada vai para o lote — só fica o histórico, marcado como pago.\n\n` +
       `⚡ Cartão Flash: ${BRL(totais.flash)}\n🏦 Transferência: ${BRL(totais.lote)}` +
       (repetidos.length ? `\n\n⚠ ${repetidos.length} já tinham benefício gerado neste mês: ${repetidos.join(', ')}` : '')))) return;
 
     setGravando(true); setErro(null);
-    const res = await gerarBeneficioAction({ mesReferencia: mes, nomes, base, jaPagoEm: dataPago, usuarioNome: usuarioAtual }, accessToken);
+    const res = await gerarBeneficioAction({ mesReferencia: mes, nomes, base, jaPagoEm: dataPago, empresaId, usuarioNome: usuarioAtual }, accessToken);
     setGravando(false);
     if (!res.ok) { setErro(res.erro || 'Não foi possível registrar.'); return; }
     onRegistrado(mes);

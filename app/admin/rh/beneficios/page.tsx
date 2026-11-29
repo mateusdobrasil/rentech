@@ -57,7 +57,10 @@ export default function BeneficiosPage() {
   // útil pro Administrador global, que enxerga as duas.
   const [empresasCatalogo, setEmpresasCatalogo] = useState<{ id: number; nome: string }[]>([]);
   const [empresasPermitidas, setEmpresasPermitidas] = useState<number[] | null>(null);
-  const [filtroEmpresa, setFiltroEmpresa] = useState<string>('TODAS');
+  // Uma empresa por vez, nunca "todas" — Rentech como padrão (pedido do
+  // usuário, 2026-11-29). Vale pra lista, Grid, Gerar Benefício e a aba por mês;
+  // o servidor recebe e revalida a empresa.
+  const [empresaSelecionada, setEmpresaSelecionada] = useState<number | null>(null);
   const [abaPrincipal, setAbaPrincipal] = useState<'CADASTRO' | 'MES'>('CADASTRO');
 
   useEffect(() => {
@@ -81,6 +84,12 @@ export default function BeneficiosPage() {
       ? empresasCatalogo
       : empresasCatalogo.filter(e => empresasPermitidas.includes(e.id)),
     [empresasCatalogo, empresasPermitidas]);
+
+  useEffect(() => {
+    if (empresaSelecionada !== null || empresasCatalogoVisivel.length === 0) return;
+    const rentech = empresasCatalogoVisivel.find(e => e.nome.toUpperCase().includes('RENTECH'));
+    setEmpresaSelecionada(rentech ? rentech.id : empresasCatalogoVisivel[0].id);
+  }, [empresasCatalogoVisivel, empresaSelecionada]);
 
   const nomeEmpresa = (id: number | null | undefined) =>
     id == null ? '—' : (empresasCatalogo.find(e => e.id === id)?.nome || 'Empresa removida');
@@ -111,10 +120,12 @@ export default function BeneficiosPage() {
   };
   const [gridBase, setGridBase] = useState<'INICIO_MES' | 'ATUAL'>('ATUAL');
   const [gridBaseExibida, setGridBaseExibida] = useState<'INICIO_MES' | 'ATUAL'>('ATUAL');
+  const [gridEmpresaExibida, setGridEmpresaExibida] = useState<number | null>(null);
   // ("Já foi pago — só registrar" saiu daqui em 2026-11-09: agora é
   // "Registrar mês pago por fora", na aba Benefícios por Mês.)
   useEffect(() => { setGridBase(baseSugerida(gridMes)); }, [gridMes]);
-  const gridDesatualizado = gridMes !== gridMesExibido || gridBase !== gridBaseExibida;
+  // Trocar mês, base ou EMPRESA trava o Gerar Benefício até gerar o grid de novo.
+  const gridDesatualizado = gridMes !== gridMesExibido || gridBase !== gridBaseExibida || empresaSelecionada !== gridEmpresaExibida;
   // Quem entra no "Gerar Benefício" (chave = funcionario_nome); nasce tudo
   // marcado a cada Grid, menos quem já teve benefício gerado no mês
   const [gridSelecionados, setGridSelecionados] = useState<Set<string>>(new Set());
@@ -225,7 +236,7 @@ export default function BeneficiosPage() {
 
     setGerandoBeneficio(true);
     try {
-      const res = await gerarBeneficioAction({ mesReferencia: mes, nomes, base: gridBaseExibida, usuarioNome: usuarioAtual }, accessToken);
+      const res = await gerarBeneficioAction({ mesReferencia: mes, nomes, base: gridBaseExibida, empresaId: gridEmpresaExibida, usuarioNome: usuarioAtual }, accessToken);
       if (!res.ok) throw new Error(res.erro);
       const { pedidoId, linhasFlash, qtdFlash, valorFlash, qtdLote, valorLote } = res.info;
       if (pedidoId && linhasFlash?.length) baixarArquivoFlash(linhasFlash, pedidoId, mes);
@@ -273,8 +284,8 @@ export default function BeneficiosPage() {
   // linhas já vem restrita à(s) empresa(s) do usuário (query filtrada no
   // servidor); linhasEscopo aplica por cima a empresa ESCOLHIDA no filtro.
   const linhasEscopo = useMemo(() =>
-    filtroEmpresa === 'TODAS' ? linhas : linhas.filter(l => String(l.empresaId) === filtroEmpresa),
-    [linhas, filtroEmpresa]);
+    empresaSelecionada === null ? [] : linhas.filter(l => l.empresaId === empresaSelecionada),
+    [linhas, empresaSelecionada]);
 
   const filtradas = useMemo(() => linhasEscopo
     .map(l => {
@@ -341,14 +352,16 @@ export default function BeneficiosPage() {
 
   // Grid do mês (todos os meios — o "Gerar Benefício" separa Flash e lote)
   const gerarGrid = async () => {
+    if (empresaSelecionada === null) { toast('Escolha a empresa antes de gerar o grid.', 'error'); return; }
     setMostrarGrid(true); setCarregandoGrid(true);
     try {
-      const mes = gridMes, base = gridBase;
-      const res = await gridBeneficiosAction({ mesReferencia: mes, base }, accessToken);
+      const mes = gridMes, base = gridBase, empresaId = empresaSelecionada;
+      const res = await gridBeneficiosAction({ mesReferencia: mes, base, empresaId }, accessToken);
       if (!res.ok) throw new Error(res.erro);
       setGrid(res.info);
       setGridMesExibido(mes);
       setGridBaseExibida(base);
+      setGridEmpresaExibida(empresaId);
       // Já gerado no mês nasce desmarcado (dá pra marcar de novo se precisar)
       const jaGerados = res.info.jaGerados || {};
       setGridSelecionados(new Set(res.info.funcionarios.map((f: any) => f.funcionario_nome).filter((n: string) => !jaGerados[n])));
@@ -489,7 +502,8 @@ export default function BeneficiosPage() {
         </div>
 
         {abaPrincipal === 'MES' ? (
-          <BeneficiosPorMes accessToken={accessToken} usuarioAtual={usuarioAtual} empresas={empresasCatalogoVisivel} nomeEmpresa={nomeEmpresa} />
+          <BeneficiosPorMes accessToken={accessToken} usuarioAtual={usuarioAtual} empresas={empresasCatalogoVisivel}
+            empresaId={empresaSelecionada} onEmpresa={setEmpresaSelecionada} nomeEmpresa={nomeEmpresa} />
         ) : (<>
 
         {/* KPIs */}
@@ -527,12 +541,10 @@ export default function BeneficiosPage() {
               className={`px-3 py-2.5 text-[10px] font-black uppercase tracking-wider rounded-lg border transition-all ${mostrarRemovidos ? 'bg-gray-700 text-white border-gray-700' : 'bg-[#F8FAFC] text-gray-500 border-gray-300 hover:bg-gray-100'}`}>
               {mostrarRemovidos ? '🙈 Ocultar removidos' : '👁 Mostrar removidos'} ({qtdRemovidos})
             </button>
-            {empresasCatalogoVisivel.length > 1 && (
-              <select value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-[11px] font-black uppercase text-gray-600 bg-[#F8FAFC]">
-                <option value="TODAS">🏭 Todas as empresas</option>
-                {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
-              </select>
-            )}
+            <select value={empresaSelecionada ?? ''} onChange={e => setEmpresaSelecionada(Number(e.target.value))} disabled={empresasCatalogoVisivel.length <= 1}
+              className="p-2.5 border border-gray-300 rounded-lg text-[11px] font-black uppercase text-gray-600 bg-[#F8FAFC] disabled:opacity-70">
+              {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>🏭 {e.nome}</option>)}
+            </select>
           </div>
           <button onClick={() => setMostrarCatalogos(!mostrarCatalogos)} className="text-[10px] font-black bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2.5 rounded-lg uppercase tracking-wider">
             ⚙ Tipos e Meios
@@ -681,7 +693,7 @@ export default function BeneficiosPage() {
           <div className="bg-white rounded-2xl shadow-xl max-w-6xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="flex flex-wrap justify-between items-center gap-3 p-5 border-b border-gray-200">
               <div>
-                <h2 className="text-base font-black text-[#0C1D4D] uppercase tracking-wider">📊 Grid de Benefícios — {gridMesExibido.split('-').reverse().join('/')}</h2>
+                <h2 className="text-base font-black text-[#0C1D4D] uppercase tracking-wider">📊 Grid de Benefícios — {gridMesExibido.split('-').reverse().join('/')} · {nomeEmpresa(gridEmpresaExibida)}</h2>
                 <p className="text-sm text-gray-500">
                   {grid ? `${grid.diasUteis} dias úteis no mês · ${gridSelecionados.size} de ${grid.funcionarios.length} selecionado(s). Desmarque quem não deve receber.` : 'Carregando...'}
                 </p>
@@ -704,7 +716,7 @@ export default function BeneficiosPage() {
                 <button onClick={gerarGrid} className={`text-[10px] font-black text-white px-3 py-2 rounded-lg uppercase ${gridDesatualizado ? 'bg-amber-500 animate-pulse' : 'bg-[#336699]'}`}>Atualizar</button>
                 <button onClick={exportarCSV} disabled={!grid || gridSelecionados.size === 0} title="Planilha só para conferência — não grava nada" className="text-[10px] font-black bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg uppercase disabled:opacity-50">⬇ Conferência</button>
                 <button onClick={gerarBeneficio} disabled={!grid || gridSelecionados.size === 0 || gerandoBeneficio || carregandoGrid || gridDesatualizado}
-                  title={gridDesatualizado ? 'Mês ou base alterados — clique em Atualizar antes de gerar' : 'Grava no banco, baixa o arquivo Flash e deixa o restante para o lote do Financeiro RH'}
+                  title={gridDesatualizado ? 'Mês, base ou empresa alterados — clique em Atualizar antes de gerar' : 'Grava no banco, baixa o arquivo Flash e deixa o restante para o lote do Financeiro RH'}
                   className="text-[10px] font-black text-white px-4 py-2 rounded-lg uppercase disabled:opacity-50 bg-emerald-600 hover:bg-emerald-700">
                   {gerandoBeneficio ? '⏳ Gerando...' : `✓ Gerar Benefício (${gridSelecionados.size})`}
                 </button>

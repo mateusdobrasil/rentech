@@ -328,6 +328,16 @@ async function montarLinhasFlash(
 const opcoesDaBase = (mesReferencia: string, base?: BaseBeneficios) =>
   base === 'INICIO_MES' ? { dataCorte: inicioDaCompetencia(mesReferencia) } : {};
 
+// Empresa escolhida na tela (Rentech OU Alfa Light, nunca as duas — pedido do
+// usuário, 2026-11-29). Revalidada contra as empresas do usuário; sem empresa
+// informada, cai no escopo de sempre (todas as permitidas).
+type EscopoEmpresa = { ok: true; empresaIds: number[] | null } | { ok: false; erro: string };
+const escopoEmpresa = (empresasPermitidas: number[] | null, empresaId?: number | null): EscopoEmpresa => {
+  if (empresaId == null) return { ok: true, empresaIds: empresasPermitidas };
+  if (!empresaPermitida(empresasPermitidas, empresaId)) return { ok: false, erro: 'Você não tem permissão para os benefícios desta empresa.' };
+  return { ok: true, empresaIds: [empresaId] };
+};
+
 const totalLinhaFlash = (l: any) =>
   (l.mobilidade || 0) + (l.refeicao || 0) + (l.alimentacao || 0) + (l.premiacaoCartao || 0) + (l.refeicaoEAlimentacao || 0) + (l.premiacaoVirtual || 0);
 const arred = (v: number) => Math.round(v * 100) / 100;
@@ -339,6 +349,7 @@ export async function gerarBeneficioAction(payload: {
   // "Já foi pago — só registrar": competência paga por fora. Grava o histórico
   // já pago (pedido Flash nasce PAGO, nada vai pro lote) e não baixa arquivo.
   jaPagoEm?: string | null; // 'AAAA-MM-DD'
+  empresaId?: number | null; // a mesma do Grid exibido
   usuarioNome: string;
 }, accessToken: string): Promise<Resultado> {
   const acesso = await validarAcessoQualquerRota(accessToken);
@@ -350,13 +361,15 @@ export async function gerarBeneficioAction(payload: {
   if (jaPagoEm && !/^\d{4}-\d{2}-\d{2}$/.test(jaPagoEm)) return { ok: false, erro: 'Informe a data em que foi pago.' };
   try {
     const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
-    const { itens } = await calcularBeneficiosMes(db, payload.mesReferencia, empresasPermitidas, opcoesDaBase(payload.mesReferencia, payload.base));
+    const escopo = escopoEmpresa(empresasPermitidas, payload.empresaId);
+    if (!escopo.ok) return { ok: false, erro: escopo.erro };
+    const { itens } = await calcularBeneficiosMes(db, payload.mesReferencia, escopo.empresaIds, opcoesDaBase(payload.mesReferencia, payload.base));
     const marcados = new Set(payload.nomes);
     const selecionados = itens.filter(it => marcados.has(it.funcionario_nome) && it.valorMes > 0);
     if (selecionados.length === 0) return { ok: false, erro: 'Nenhum benefício dos funcionários selecionados.' };
 
     const nomesFlash = new Set(selecionados.filter(it => categoriaMeio(it.meio) === 'FLASH').map(it => it.funcionario_nome));
-    const linhasFlash = (await montarLinhasFlash(db, payload.mesReferencia, empresasPermitidas, selecionados))
+    const linhasFlash = (await montarLinhasFlash(db, payload.mesReferencia, escopo.empresaIds, selecionados))
       .filter(l => nomesFlash.has(l.nome))
       .map(l => ({ ...l, total: totalLinhaFlash(l) }));
     const valorFlash = arred(linhasFlash.reduce((s, l) => s + l.total, 0));
@@ -633,14 +646,16 @@ const semAcentoMaiusc = (s: string | null | undefined) => String(s || '').normal
 // GRID CONSOLIDADO DE BENEFÍCIOS (para a aba e o financeiro)
 // Retorna: por funcionário (itens + total) E por meio de pagamento + total geral.
 // ============================================================================
-export async function gridBeneficiosAction(payload: { mesReferencia: string; meioId?: number | null; base?: BaseBeneficios }, accessToken: string): Promise<Resultado> {
+export async function gridBeneficiosAction(payload: { mesReferencia: string; meioId?: number | null; base?: BaseBeneficios; empresaId?: number | null }, accessToken: string): Promise<Resultado> {
   const acesso = await validarAcessoQualquerRota(accessToken);
   if (!acesso.ok) return { ok: false, erro: acesso.message };
 
   const db = supabaseAdmin();
   try {
     const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
-    const { diasUteisMes, itens } = await calcularBeneficiosMes(db, payload.mesReferencia, empresasPermitidas, opcoesDaBase(payload.mesReferencia, payload.base));
+    const escopo = escopoEmpresa(empresasPermitidas, payload.empresaId);
+    if (!escopo.ok) return { ok: false, erro: escopo.erro };
+    const { diasUteisMes, itens } = await calcularBeneficiosMes(db, payload.mesReferencia, escopo.empresaIds, opcoesDaBase(payload.mesReferencia, payload.base));
 
     // Filtro opcional por meio de pagamento
     let filtrados = itens;

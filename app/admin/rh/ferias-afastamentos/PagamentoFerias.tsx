@@ -13,7 +13,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   painelPagamentoFeriasAction, fecharPagamentoFeriasAction, reabrirPagamentoFeriasAction,
-  marcarFeriasPagaAction, previaHoleriteFeriasAction, enviarFeriasAssinaturaAction
+  marcarFeriasPagaAction, previaHoleriteFeriasAction, enviarFeriasAssinaturaAction, enviarFeriasContabAssinaturaAction
 } from '../actions/actions-ferias-pagamento';
 import { urlDocumentoContabilAction } from '../actions/actions-documentos';
 import { listarPdfsContabilidadeAction, processarOcrAwsAction } from '../actions/actions-financeiro';
@@ -23,10 +23,14 @@ import { formatarDataBR } from '../../../lib/formatadores';
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtData = (d: string | null) => formatarDataBR(d);
 
-interface Valores { valorGozo: number; valorTerco: number; valorAbono: number; valorTercoAbono: number; valorTotal: number; manual: boolean; diasGozo: number; diasAbono: number }
+interface Valores { valorGozo: number; valorTerco: number; valorAbono: number; valorTercoAbono: number; descontoHoleriteContab: number; valorTotal: number; manual: boolean; diasGozo: number; diasAbono: number }
 interface LinhaEmpresa {
   id: number;
-  func: { nome_completo: string; cargo: string | null; salario_folha: number | null; data_admissao: string | null };
+  // Só contrato = férias sobre o contrato; holerite + contrato = contrato
+  // total menos o holerite de férias da contabilidade (a empresa paga a diferença).
+  modo: 'CONTRATO' | 'HOLERITE_MAIS_CONTRATO';
+  holeriteContab: { importado: boolean; valor: number | null } | null;
+  func: { nome_completo: string; cargo: string | null; salario_contrato: number | null; data_admissao: string | null };
   periodo: { aquisitivoInicio: string; aquisitivoFim: string; gozoInicio: string; gozoFim: string; diasGozo: number; diasAbono: number };
   valores: Valores;
   fechamento: { fechadoEm: string; fechadoPor: string | null; pagoEm: string | null; pagoLoteId: number | null } | null;
@@ -36,6 +40,7 @@ interface LinhaContab {
   func: { nome_completo: string; cargo: string | null };
   periodo: { gozoInicio: string; gozoFim: string; diasGozo: number; diasAbono: number } | null;
   documento: { valorOcr: number | null } | null;
+  statusAssinatura: string | null;
 }
 interface LinhaSem { func: { nome_completo: string; cargo: string | null; tipo_contrato: string | null }; motivo: string }
 
@@ -130,8 +135,13 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
     () => previaHoleriteFeriasAction({ id: l.id, valorDigitado: l.fechamento ? null : digitadoDe(l) }, accessToken),
     info => abrirPdf(info.pdfBase64));
 
+  // Holerite + contrato sem o valor do holerite de férias lido: não dá pra
+  // calcular a diferença (a não ser digitando o total).
+  const faltaHoleriteContab = (l: LinhaEmpresa) => l.modo === 'HOLERITE_MAIS_CONTRATO' && !l.fechamento && l.holeriteContab?.valor == null && digitadoDe(l) === null;
+
   const fechar = async (l: LinhaEmpresa) => {
     if (!l.func.data_admissao) { toast(`Preencha a data de admissão na ficha de ${l.func.nome_completo} antes de fechar.`, 'error'); return; }
+    if (faltaHoleriteContab(l)) { toast(`${l.func.nome_completo} recebe holerite + contrato: importe e leia o holerite de férias da contabilidade antes de fechar, ou digite o total.`, 'error'); return; }
     const total = totalExibido(l);
     if (!(total > 0)) { toast('Valor zerado — digite o valor antes de fechar.', 'error'); return; }
     if (!(await confirmar(`Fechar o pagamento das férias de ${l.func.nome_completo} (${fmtData(l.periodo.gozoInicio)} a ${fmtData(l.periodo.gozoFim)})?\n\nValor: ${BRL(total)}\n\nDepois de fechado, o valor fica congelado até reabrir.`))) return;
@@ -157,6 +167,16 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
       (sandbox ? '🧪 MODO TESTE (sandbox): não gasta créditos.' : '⚠ MODO REAL: consome um documento do plano Autentique.')
     ))) return;
     executar(`${l.id}::assinar`, () => enviarFeriasAssinaturaAction({ id: l.id, usuarioNome: usuarioAtual, sandbox }, accessToken),
+      info => { toast(`Enviado para assinatura!${info?.link ? `\n\nLink: ${info.link}` : ''}`, 'success'); carregar(); });
+  };
+
+  // Só holerite (CLT): assina o holerite de férias da contabilidade do ano.
+  const assinaturaContab = async (l: LinhaContab) => {
+    if (!(await confirmar(
+      `Enviar o holerite de férias ${ano} da contabilidade de ${l.func.nome_completo} para assinatura?\n\n` +
+      (sandbox ? '🧪 MODO TESTE (sandbox): não gasta créditos.' : '⚠ MODO REAL: consome um documento do plano Autentique.')
+    ))) return;
+    executar(`${l.func.nome_completo}::assinar`, () => enviarFeriasContabAssinaturaAction({ funcionarioNome: l.func.nome_completo, ano, usuarioNome: usuarioAtual, sandbox }, accessToken),
       info => { toast(`Enviado para assinatura!${info?.link ? `\n\nLink: ${info.link}` : ''}`, 'success'); carregar(); });
   };
 
@@ -195,8 +215,13 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
     }
   };
 
+  // A leitura (OCR) serve à Via Contabilidade e ao holerite + contrato da Via
+  // Empresa (o holerite de férias da contabilidade é descontado do contrato).
+  const temHoleriteParaLer = linhasContab.length > 0 || linhasEmpresa.some(l => l.modo === 'HOLERITE_MAIS_CONTRATO');
+
   // Teste/Real só aparece quando há holerite fechado esperando assinatura.
-  const temAssinaturaDisponivel = linhasEmpresa.some(l => l.fechamento && !l.fechamento.pagoEm && l.statusAssinatura !== 'ASSINADO');
+  const temAssinaturaDisponivel = linhasEmpresa.some(l => l.fechamento && !l.fechamento.pagoEm && l.statusAssinatura !== 'ASSINADO')
+    || linhasContab.some(l => l.documento && l.statusAssinatura !== 'ASSINADO');
 
   const carregando = (
     <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider flex flex-col items-center gap-3">
@@ -253,6 +278,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                   <th className="p-4">Gozo</th>
                   <th className="p-4 text-right">Férias + 1/3</th>
                   <th className="p-4 text-right">Abono + 1/3</th>
+                  <th className="p-4 text-right">Holerite contab.</th>
                   <th className="p-4 text-right">Total</th>
                   <th className="p-4 text-center">Status</th>
                   <th className="p-4 w-56">Ações</th>
@@ -269,7 +295,10 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                       <td className="p-4">
                         <span className="font-black text-[#0C1D4D] text-sm block">{l.func.nome_completo}</span>
                         <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">{l.func.cargo || '—'}</span>
-                        <span className="text-[10px] text-[#0C1D4D] font-bold block mt-1">📄 Salário folha: <span className="tabular-nums">{l.func.salario_folha ? BRL(Number(l.func.salario_folha)) : '—'}</span></span>
+                        <span className="text-[10px] text-[#0C1D4D] font-bold block mt-1">📄 Salário contrato: <span className="tabular-nums">{l.func.salario_contrato ? BRL(Number(l.func.salario_contrato)) : '—'}</span></span>
+                        <span className={`text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block mt-1 ${l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'bg-indigo-100 text-indigo-700' : 'bg-teal-100 text-teal-700'}`}>
+                          {l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'Holerite + contrato' : 'Só contrato'}
+                        </span>
                       </td>
                       <td className="p-4 text-[11px] font-bold text-gray-600 whitespace-nowrap">
                         {fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}
@@ -277,6 +306,12 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                       </td>
                       <td className="p-4 text-right tabular-nums">{manual ? '—' : BRL(v.valorGozo + v.valorTerco)}</td>
                       <td className="p-4 text-right tabular-nums">{manual ? '—' : BRL(v.valorAbono + v.valorTercoAbono)}</td>
+                      <td className="p-4 text-right tabular-nums">
+                        {l.modo !== 'HOLERITE_MAIS_CONTRATO' || manual ? '—'
+                          : l.fechamento ? <span className="text-red-600">−{BRL(v.descontoHoleriteContab)}</span>
+                          : l.holeriteContab?.valor != null ? <span className="text-red-600">−{BRL(l.holeriteContab.valor)}</span>
+                          : <span className="text-[9px] font-black text-amber-600 uppercase" title="Importe o holerite de férias em Separar Holerites e leia o valor (Via Contabilidade → Ler valores)">⚠ {l.holeriteContab?.importado ? 'aguardando leitura' : 'não importado'}</span>}
+                      </td>
                       <td className="p-4 text-right tabular-nums font-bold">
                         {!l.fechamento ? (
                           <input type="text" inputMode="decimal" value={valorDigitado[l.id] ?? ''}
@@ -289,6 +324,8 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                         {!l.fechamento ? (
                           !l.func.data_admissao
                             ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Sem data de admissão</span>
+                            : faltaHoleriteContab(l)
+                              ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Falta holerite de férias</span>
                             : totalExibido(l) > 0
                               ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-amber-100 text-amber-700">⚠ Em aberto</span>
                               : <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Valor zerado</span>
@@ -336,17 +373,17 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
         )}
       </div>
       <p className="text-[10px] text-gray-400 font-bold tracking-wide text-center uppercase">
-        Sem descontos: o valor é o que se paga. Sugerido = salário ÷ 30 × dias de gozo + 1/3, mais dias vendidos × salário ÷ 30 + 1/3. Total digitado substitui o sugerido. Agende o gozo na aba Férias; sem data de admissão na ficha, não fecha.
+        Sem INSS/IRRF: o total é o que a empresa paga. Base = salário do contrato: salário ÷ 30 × dias de gozo + 1/3, mais dias vendidos × salário ÷ 30 + 1/3. Holerite + contrato: desconta o holerite de férias da contabilidade (a empresa paga a diferença). Total digitado substitui o sugerido. Agende o gozo na aba Férias; sem data de admissão na ficha, não fecha.
       </p>
 
       {/* ============ VIA CONTABILIDADE ============ */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
         <h3 className="text-xs font-black text-[#64748B] uppercase tracking-widest pl-1">🏢 Via Contabilidade</h3>
         <div className="flex items-center gap-2">
-          <button onClick={() => lerValoresContabilidade(false)} disabled={lendoOcr || linhasContab.length === 0} className="text-[10px] font-black bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+          <button onClick={() => lerValoresContabilidade(false)} disabled={lendoOcr || !temHoleriteParaLer} className="text-[10px] font-black bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
             {lendoOcr ? '⏳ Lendo...' : '🔍 Ler valores (OCR)'}
           </button>
-          <button onClick={() => lerValoresContabilidade(true)} disabled={lendoOcr || linhasContab.length === 0} title="Ignora o valor já salvo e lê os holerites de novo" className="text-[10px] font-black bg-white border border-amber-300 text-amber-700 hover:bg-amber-50 px-3 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+          <button onClick={() => lerValoresContabilidade(true)} disabled={lendoOcr || !temHoleriteParaLer} title="Ignora o valor já salvo e lê os holerites de novo" className="text-[10px] font-black bg-white border border-amber-300 text-amber-700 hover:bg-amber-50 px-3 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
             🔄 Reler tudo
           </button>
         </div>
@@ -388,9 +425,15 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                           {l.documento.valorOcr != null
                             ? <span className="text-xs font-bold text-[#0C1D4D] tabular-nums">{BRL(l.documento.valorOcr)}</span>
                             : <span className="text-[10px] font-black text-amber-600 uppercase">⏳ aguardando leitura</span>}
-                          <button onClick={() => verDocumento(l.func.nome_completo)} disabled={processando !== null} className="text-[9px] font-black text-indigo-600 uppercase hover:bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 disabled:opacity-50">
-                            {processando === `${l.func.nome_completo}::ver` ? '...' : '👁 Ver'}
+                          <button onClick={() => verDocumento(l.func.nome_completo)} disabled={processando !== null} className="text-[9px] font-black text-gray-500 uppercase hover:bg-gray-100 px-2 py-0.5 rounded border border-gray-200 disabled:opacity-50">
+                            {processando === `${l.func.nome_completo}::ver` ? '...' : '👁 Prévia'}
                           </button>
+                          {l.statusAssinatura !== 'ASSINADO' && (
+                            <button onClick={() => assinaturaContab(l)} disabled={processando !== null} className="text-[9px] font-black text-indigo-600 uppercase hover:bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 disabled:opacity-50">
+                              {processando === `${l.func.nome_completo}::assinar` ? '...' : '📤 Assinatura'}
+                            </button>
+                          )}
+                          {l.statusAssinatura && <span className="text-[9px] font-bold text-gray-500">{SELO_ASSINATURA[l.statusAssinatura] || l.statusAssinatura}</span>}
                         </div>
                       )}
                     </td>

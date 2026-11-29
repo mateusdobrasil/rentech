@@ -38,6 +38,8 @@ const fmtMesReferencia = (m: string) => {
   const m13 = m.match(/^13-(\d{4})-P([12])$/);
   if (m13) return `13º Salário - ${m13[2]}ª parcela ${m13[1]}`;
   if (m.startsWith('RESCISAO-')) return 'Rescisão';
+  const fContab = m.match(/^FERIAS-CONTAB-(\d{4})$/);
+  if (fContab) return `Férias ${fContab[1]}`;
   if (m.startsWith('FERIAS-')) return 'Férias';
   const [ano, mes] = m.split('-');
   if (!ano || !mes) return m;

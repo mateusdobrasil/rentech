@@ -96,7 +96,7 @@ export async function dossieAssinaturasAction(payload: { funcionarioId: string }
       return {
         id: a.id as number,
         tipo,
-        titulo: tipo === 'HOLERITE' ? `Holerite ${String(a.mes_referencia).split('-').reverse().join('/')}` : tipo === 'DECIMO_TERCEIRO' ? titulo13(String(a.mes_referencia)) : tipo === 'FERIAS' ? 'Férias' : (String(a.titulo_avulso || '').trim() || (tipo === 'RESCISAO' ? 'TRCT - Rescisão' : 'Documento avulso')),
+        titulo: tipo === 'HOLERITE' ? `Holerite ${String(a.mes_referencia).split('-').reverse().join('/')}` : tipo === 'DECIMO_TERCEIRO' ? titulo13(String(a.mes_referencia)) : tipo === 'FERIAS' ? (String(a.mes_referencia).match(/^FERIAS-CONTAB-(\d{4})$/) ? `Férias ${String(a.mes_referencia).slice(14)} (contabilidade)` : 'Férias') : (String(a.titulo_avulso || '').trim() || (tipo === 'RESCISAO' ? 'TRCT - Rescisão' : 'Documento avulso')),
         mesReferencia: a.mes_referencia as string,   // chave das actions de consultar/baixar/cancelar
         competencia,                                    // AAAA-MM (holerite e avulso)
         rescisaoId: tipo === 'RESCISAO' ? Number(String(a.mes_referencia).slice(9)) || null : null,

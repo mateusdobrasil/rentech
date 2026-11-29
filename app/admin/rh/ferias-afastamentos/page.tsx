@@ -30,6 +30,8 @@ interface PeriodoFerias {
   status: 'DISPONIVEL' | 'AGENDADA' | 'CANCELADA';
   statusExibicao: 'DISPONIVEL' | 'AGENDADA' | 'EM_GOZO' | 'CONCLUIDA' | 'CANCELADA';
   vencida: boolean; vencendo: boolean; observacao: string | null;
+  // Ciclo atual, ainda incompleto (férias proporcionais / coletivas).
+  emAquisicao?: boolean; avos?: number;
 }
 interface LinhaFerias { nome: string; cargo: string | null; departamento: string | null; ativo: boolean; periodos: PeriodoFerias[]; temVencida: boolean; temVencendo: boolean; empresaId?: number | null; }
 
@@ -166,6 +168,7 @@ export default function FeriasAfastamentosPage() {
     if (p.statusExibicao === 'CONCLUIDA') return <span className="text-[9px] font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full uppercase">✓ Concluída</span>;
     if (p.statusExibicao === 'AGENDADA') return <span className="text-[9px] font-black bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full uppercase">📅 Agendada</span>;
     if (p.vencendo) return <span className="text-[9px] font-black bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full uppercase">⏳ Vencendo</span>;
+    if (p.emAquisicao) return <span title="Período ainda em curso — dá para agendar férias proporcionais (ex.: férias coletivas)" className="text-[9px] font-black bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full uppercase">🌱 Em aquisição · {p.avos ?? 0}/12</span>;
     return <span className="text-[9px] font-black bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full uppercase">Disponível</span>;
   };
 
@@ -489,7 +492,7 @@ export default function FeriasAfastamentosPage() {
           </div>
 
           <p className="text-[10px] text-gray-400 font-medium mt-4 text-center">
-            Período concessivo = prazo legal de 12 meses após o fim do aquisitivo para tirar as férias, sob pena de dobra. Fracionamento em até 3 períodos não é suportado nesta versão.
+            Período concessivo = prazo legal de 12 meses após o fim do aquisitivo para tirar as férias, sob pena de dobra. "Em aquisição" = ciclo atual ainda incompleto (proporcional em avos), que pode ser agendado nas férias coletivas. Só aparecem contratos que pagam férias (Parâmetros: "Recebe Férias pela empresa?" ou holerite da contabilidade). Fracionamento em até 3 períodos não é suportado nesta versão.
           </p>
         </div>
       )}

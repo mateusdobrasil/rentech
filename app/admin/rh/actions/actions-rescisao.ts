@@ -125,7 +125,13 @@ async function montarCalculo(db: ReturnType<typeof supabaseAdmin>, params: {
 
   const periodos = feriasRes.data || [];
   const feriasVencidasCount = periodos.filter(p => p.status === 'DISPONIVEL' && p.periodo_concessivo_fim < dataDesligamento).length;
-  const ultimoPeriodoAquisitivoFim = periodos.map(p => p.periodo_aquisitivo_fim as string).sort().pop() || null;
+  // Só ciclos já completos até o desligamento: o período EM AQUISIÇÃO (criado
+  // pra aba Férias / férias coletivas) termina no futuro e é justamente o
+  // proporcional que a rescisão calcula.
+  const ultimoPeriodoAquisitivoFim = periodos
+    .map(p => p.periodo_aquisitivo_fim as string)
+    .filter(fim => fim <= dataDesligamento)
+    .sort().pop() || null;
 
   // Descontos ainda em aberto no mês do desligamento: parcelado é liquidado
   // de uma vez (soma as parcelas que ainda faltavam); fixo (sem fim definido)
@@ -185,6 +191,10 @@ async function sincronizarFichaRescisao(db: ReturnType<typeof supabaseAdmin>, pa
 
   await filtrarPorFuncionario(db.from('folha_ferias')
     .update({ status: 'CANCELADA', observacao: 'Quitada na rescisão do funcionário' }), funcionario).eq('status', 'DISPONIVEL').lt('periodo_concessivo_fim', dataDesligamento);
+  // Período em aquisição (ciclo incompleto no desligamento): o proporcional
+  // é pago na rescisão.
+  await filtrarPorFuncionario(db.from('folha_ferias')
+    .update({ status: 'CANCELADA', observacao: 'Proporcional quitado na rescisão do funcionário' }), funcionario).eq('status', 'DISPONIVEL').gt('periodo_aquisitivo_fim', dataDesligamento);
 }
 
 // ============================================================================

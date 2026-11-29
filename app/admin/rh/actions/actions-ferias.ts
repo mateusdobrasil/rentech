@@ -7,6 +7,7 @@
 // integração com o cálculo de holerite (só agendamento e prazos por enquanto).
 import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../../lib/serverAuth';
+import { contarMesesProporcionais } from '../../../lib/calculoRescisao';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -35,7 +36,7 @@ const hojeIso = (): string => {
 async function ensurePeriodos(db: ReturnType<typeof supabaseAdmin>) {
   const hoje = hojeIso();
   const { data: funcs } = await db.from('folha_funcionarios')
-    .select('nome_completo, data_admissao, data_desligamento, empresa_id')
+    .select('nome_completo, data_admissao, data_desligamento, empresa_id, ativo')
     .not('data_admissao', 'is', null);
 
   const { data: existentes } = await db.from('folha_ferias').select('funcionario_nome, periodo_aquisitivo_inicio');
@@ -61,6 +62,23 @@ async function ensurePeriodos(db: ReturnType<typeof supabaseAdmin>) {
         });
       }
       inicioCiclo = fimCiclo;
+    }
+    // Período EM AQUISIÇÃO (ciclo atual, ainda incompleto) de quem continua na
+    // empresa: entra na lista para poder ser agendado nas férias coletivas
+    // (proporcionais) — pedido do usuário, 2026-11-29, caso Javier (menos de
+    // 1 ano de casa não aparecia). Quando o ciclo completa, é a mesma linha
+    // (mesmo início), sem duplicar.
+    const continua = f.ativo !== false && (!f.data_desligamento || f.data_desligamento > hoje);
+    if (continua && !jaExiste.has(`${f.nome_completo}|${inicioCiclo}`)) {
+      const fimCiclo = addAnos(inicioCiclo, 1);
+      novos.push({
+        funcionario_nome: f.nome_completo,
+        empresa_id: f.empresa_id,
+        periodo_aquisitivo_inicio: inicioCiclo,
+        periodo_aquisitivo_fim: fimCiclo,
+        periodo_concessivo_fim: addAnos(fimCiclo, 1),
+        status: 'DISPONIVEL'
+      });
     }
   });
 
@@ -90,12 +108,21 @@ export async function painelFeriasAction(accessToken: string): Promise<Resultado
     // desligamento já passada) sai da lista e dos contadores — as férias
     // dele são acertadas na rescisão.
     let qFuncs = db.from('folha_funcionarios')
-      .select('nome_completo, cargo, departamento, ativo, empresa_id, data_admissao, data_desligamento')
+      .select('nome_completo, cargo, departamento, ativo, empresa_id, tipo_contrato, data_admissao, data_desligamento')
       .eq('ativo', true).order('nome_completo');
     if (empresasPermitidas) qFuncs = qFuncs.in('empresa_id', empresasPermitidas);
     const { data: funcsBrutos } = await qFuncs;
     const hojeRef = hojeIso();
-    const funcs = (funcsBrutos || []).filter(f => !f.data_desligamento || f.data_desligamento > hojeRef);
+    // Só contratos que pagam férias (pedido do usuário, 2026-11-29) — as
+    // mesmas regras da aba Pagamento: "Recebe Férias pela empresa?" (com
+    // "Recebe fechamento", nossa folha) ou holerite da contabilidade.
+    // Freelancer/PJ e os demais ficam de fora.
+    const { data: regras } = await db.from('folha_parametros').select('nome_regra, ferias_pela_empresa, recebe_holerite_contabilidade, recebe_fechamento');
+    const contratosComFerias = new Set((regras || [])
+      .filter(r => (r.ferias_pela_empresa === true && r.recebe_fechamento !== false) || r.recebe_holerite_contabilidade === true)
+      .map(r => r.nome_regra));
+    const funcs = (funcsBrutos || []).filter(f =>
+      (!f.data_desligamento || f.data_desligamento > hojeRef) && contratosComFerias.has(f.tipo_contrato));
 
     let qPeriodos = db.from('folha_ferias').select('*')
       .order('periodo_aquisitivo_inicio', { ascending: true });
@@ -114,7 +141,10 @@ export async function painelFeriasAction(accessToken: string): Promise<Resultado
       }
       const vencida = p.status === 'DISPONIVEL' && p.periodo_concessivo_fim < hoje;
       const vencendo = p.status === 'DISPONIVEL' && !vencida && p.periodo_concessivo_fim <= em60;
-      (porFunc[p.funcionario_nome] ||= []).push({ ...p, statusExibicao, vencida, vencendo });
+      // Ciclo ainda incompleto: férias proporcionais (avos até hoje).
+      const emAquisicao = p.periodo_aquisitivo_fim > hoje;
+      const avos = emAquisicao ? Math.min(12, Math.max(0, contarMesesProporcionais(p.periodo_aquisitivo_inicio, hoje))) : 12;
+      (porFunc[p.funcionario_nome] ||= []).push({ ...p, statusExibicao, vencida, vencendo, emAquisicao, avos });
     });
 
     // Religado (ver folha_historico_vinculos): só os períodos do vínculo atual,

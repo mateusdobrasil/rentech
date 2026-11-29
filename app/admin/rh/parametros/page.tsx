@@ -787,14 +787,14 @@ export default function ParametrosRH() {
 
                 <div className="px-4 py-3">
                   <label className="flex items-center gap-3 font-bold text-sm text-[#0C1D4D] cursor-pointer">
-                    <input type="checkbox" checked={form.recebe_fechamento} onChange={e => setForm({...form, recebe_fechamento: e.target.checked})} className="w-4 h-4 flex-shrink-0 accent-[#336699]" />
+                    <input type="checkbox" checked={form.recebe_fechamento} onChange={e => setForm({ ...form, recebe_fechamento: e.target.checked, ferias_pela_empresa: e.target.checked ? form.ferias_pela_empresa : false })} className="w-4 h-4 flex-shrink-0 accent-[#336699]" />
                     Recebe fechamento (nossa folha)?
                   </label>
                 </div>
 
                 <div className="px-4 py-3">
                   <label className="flex items-center gap-3 font-bold text-sm text-[#0C1D4D] cursor-pointer">
-                    <input type="checkbox" checked={form.recebe_holerite} onChange={e => setForm({ ...form, recebe_holerite: e.target.checked, decimo_terceiro_integral: e.target.checked ? false : form.decimo_terceiro_integral, ferias_pela_empresa: e.target.checked ? false : form.ferias_pela_empresa })} className="w-4 h-4 flex-shrink-0 accent-indigo-600" />
+                    <input type="checkbox" checked={form.recebe_holerite} onChange={e => setForm({ ...form, recebe_holerite: e.target.checked, decimo_terceiro_integral: e.target.checked ? false : form.decimo_terceiro_integral })} className="w-4 h-4 flex-shrink-0 accent-indigo-600" />
                     Recebe holerite (contabilidade)?
                   </label>
                 </div>
@@ -820,16 +820,18 @@ export default function ParametrosRH() {
                   </p>
                 </div>
 
-                <div className={`px-4 py-3 ${form.ferias_pela_empresa ? 'bg-teal-50' : ''} ${form.recebe_holerite ? 'opacity-50' : ''}`}>
-                  <label className={`flex items-center gap-3 font-bold text-sm text-[#0C1D4D] ${form.recebe_holerite ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
-                    <input type="checkbox" checked={form.ferias_pela_empresa} disabled={form.recebe_holerite} onChange={e => setForm({...form, ferias_pela_empresa: e.target.checked})} className="w-4 h-4 flex-shrink-0 accent-teal-600 disabled:cursor-not-allowed" />
+                <div className={`px-4 py-3 ${form.ferias_pela_empresa ? 'bg-teal-50' : ''} ${!form.recebe_fechamento ? 'opacity-50' : ''}`}>
+                  <label className={`flex items-center gap-3 font-bold text-sm text-[#0C1D4D] ${!form.recebe_fechamento ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+                    <input type="checkbox" checked={form.ferias_pela_empresa} disabled={!form.recebe_fechamento} onChange={e => setForm({...form, ferias_pela_empresa: e.target.checked})} className="w-4 h-4 flex-shrink-0 accent-teal-600 disabled:cursor-not-allowed" />
                     Recebe Férias pela empresa?
                   </label>
                   <p className={`text-[9px] font-bold mt-1 uppercase pl-7 ${form.ferias_pela_empresa ? 'text-teal-600' : 'text-gray-400'}`}>
-                    {form.recebe_holerite
-                      ? 'Só habilita com "Recebe holerite (contabilidade)?" desmarcado.'
+                    {!form.recebe_fechamento
+                      ? 'Só habilita com "Recebe fechamento (nossa folha)?" marcado — só holerite = férias pela contabilidade.'
                       : form.ferias_pela_empresa
-                        ? 'Em /admin/rh/ferias-afastamentos, aba Pagamento, "Via Empresa": valor (sem descontos), assinatura e pagamento.'
+                        ? (form.recebe_holerite
+                          ? 'Holerite + contrato: férias sobre o contrato total; a empresa paga a diferença além do holerite de férias da contabilidade (aba Pagamento, "Via Empresa").'
+                          : 'Só contrato: férias sobre o salário do contrato (aba Pagamento, "Via Empresa": valor sem descontos, assinatura e pagamento).')
                         : 'Desmarcado = férias pela contabilidade (OCR do holerite de férias) — aba Pagamento, "Via Contabilidade", só leitura.'}
                   </p>
                 </div>

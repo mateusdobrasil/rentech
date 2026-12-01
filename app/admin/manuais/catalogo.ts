@@ -95,7 +95,7 @@ export const MANUAIS: ManualCatalogo[] = [
   },
   {
     slug: 'beneficios', titulo: 'Benefícios', grupo: 'SISTEMA', icone: '🎁', atualizadoEm: '2026-12-01',
-    descricao: 'Cadastro por colaborador, como o mês é calculado (desligamento, férias, recesso e valor único ÷ 22), Gerar Grid e Gerar Benefício por empresa, recessos, pedidos Flash e Benefícios por Mês.',
+    descricao: 'Cadastro por colaborador, como o mês é calculado (desligamento, férias, recesso e valor único ÷ 22), Gerar Grid e Gerar Benefício por empresa, Recesso / Ausência, pedidos Flash e Benefícios por Mês.',
     fonte: 'docs/manuais/beneficios.md',
   },
   {

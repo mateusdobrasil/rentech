@@ -6,7 +6,7 @@
 
 - **🎁 Cadastro de Benefícios:** o que cada colaborador recebe, o **📊 Gerar Grid** do mês e o **✓ Gerar Benefício**.
 - **📅 Benefícios por Mês:** quem recebeu em cada competência e a situação do pagamento.
-- **🎄 Recessos:** o recesso (ex.: fim de ano) e quem fica em casa nele, para o benefício não pagar esses dias.
+- **🗓️ Recesso / Ausência:** o recesso (ex.: fim de ano) ou outra ausência e quem fica em casa nele, para o benefício não pagar esses dias.
 
 **Empresa:** escolha Rentech ou Alfa Light. Não existe "todas as empresas", e a Rentech vem selecionada. A escolha vale para a lista, o Grid, o Gerar Benefício, a aba por mês e os recessos. Escolhendo Alfa Light, o Grid e o pedido saem só com quem é da Alfa Light.
 
@@ -33,7 +33,7 @@ O mês é contado em **dias úteis**: segunda a sexta, menos os feriados da empr
 - **Desligamento marcado** (aviso prévio, saída já combinada): conta só até a data de desligamento. Desligamento antes do mês = sem benefício no mês.
 - **Inativo:** fica fora do mês, sem proporcional.
 - **Férias agendadas:** os dias úteis em gozo **não contam**. No Grid, a célula mostra o desconto, por exemplo `35,00×9 (−12d férias)`.
-- **Recesso:** os dias úteis entre as datas do colaborador no recesso (aba 🎄 Recessos) **não contam**. Dia que já é férias conta só como férias. No Grid: `35,00×14 (−5d recesso)`.
+- **Recesso:** os dias úteis entre as datas do colaborador no recesso (aba 🗓️ Recesso / Ausência) **não contam**. Dia que já é férias conta só como férias. No Grid: `35,00×14 (−5d recesso)`.
 - **Valor único:** mês inteiro trabalhado = valor cheio. Mês incompleto (admissão, desligamento, férias ou recesso) = valor ÷ 22 × dias úteis trabalhados, no máximo o valor cheio. Exemplo: R$ 440 com 18 dias trabalhados = R$ 360.
 - Quem não tem nenhum dia útil trabalhado no mês (férias o mês todo, por exemplo) fica fora do Grid.
 
@@ -51,11 +51,11 @@ O mês é contado em **dias úteis**: segunda a sexta, menos os feriados da empr
 
 Trocar o mês, a base ou a **empresa** com o Grid aberto trava o **Gerar Benefício** até clicar em **Atualizar**.
 
-## Recessos
+## Recesso / Ausência
 
 Para quem **não tem férias** mas fica em casa no recesso, como o de fim de ano. Sem o recesso cadastrado, essas pessoas recebem o mês cheio.
 
-1. Na aba **🎄 Recessos**, com a empresa escolhida, clique em **➕ Novo recesso**.
+1. Na aba **🗓️ Recesso / Ausência**, com a empresa escolhida, clique em **➕ Novo recesso**.
 2. Dê um nome (ex.: *Recesso de fim de ano 2026*) e as **datas padrão**: **De** é o primeiro dia de recesso e **Até**, o último. Os dois dias contam como recesso.
 3. Marque os colaboradores que entram (**☑ Marcar todos** e a busca ajudam). Cada um marcado começa com as datas padrão.
 4. **Quem sai ou volta em outra data:** mude só as datas da linha dele. A linha fica com a borda amarela, para mostrar que não segue o padrão.

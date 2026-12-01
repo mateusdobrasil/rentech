@@ -112,7 +112,7 @@ export async function calcularBeneficiosMes(db: ReturnType<typeof supabaseAdmin>
   (feriasMes || []).forEach(f => { (gozosPorNome[f.funcionario_nome] ||= []).push({ ini: f.data_inicio_gozo, fim: f.data_fim_gozo }); });
   const emFerias = (nome: string, iso: string) => (gozosPorNome[nome] || []).some(g => iso >= g.ini && iso <= g.fim);
 
-  // Recesso (aba 🎄 Recessos, pedido do usuário 2026-12-01): os dias úteis
+  // Recesso (aba 🗓️ Recesso / Ausência, pedido do usuário 2026-12-01): os dias úteis
   // dentro das datas do colaborador no recesso também não contam. Dia que já é
   // férias conta como férias, nunca nos dois.
   const { data: recessosMes } = await db.from('folha_recessos_colaboradores')

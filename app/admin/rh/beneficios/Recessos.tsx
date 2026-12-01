@@ -1,6 +1,6 @@
 "use client";
 
-// Aba "🎄 Recessos" de /admin/rh/beneficios (pedido do usuário, 2026-12-01).
+// Aba "🗓️ Recesso / Ausência" de /admin/rh/beneficios (pedido do usuário, 2026-12-01).
 // Cadastra um recesso (ex.: fim de ano) com datas padrão e os colaboradores
 // que entram nele, cada um com as próprias datas — uns saem numa data, outros
 // em outra. O gerador de benefícios (Gerar Grid / Gerar Benefício) desconta os

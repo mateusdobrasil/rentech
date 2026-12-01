@@ -494,7 +494,7 @@ export default function BeneficiosPage() {
 
         {/* Abas: cadastro dos benefícios × o que cada um recebeu no mês */}
         <div className="bg-white p-1.5 rounded-xl shadow-sm border border-[#E2E8F0] mb-6 inline-flex gap-1">
-          {([['CADASTRO', '🎁 Cadastro de Benefícios'], ['MES', '📅 Benefícios por Mês'], ['RECESSOS', '🎄 Recessos']] as const).map(([valor, rotulo]) => (
+          {([['CADASTRO', '🎁 Cadastro de Benefícios'], ['MES', '📅 Benefícios por Mês'], ['RECESSOS', '🗓️ Recesso / Ausência']] as const).map(([valor, rotulo]) => (
             <button key={valor} onClick={() => setAbaPrincipal(valor)}
               className={`px-4 py-2 text-[11px] font-black uppercase tracking-wider rounded-lg transition-colors ${abaPrincipal === valor ? 'bg-[#0C1D4D] text-white' : 'text-gray-500 hover:text-[#0C1D4D]'}`}>
               {rotulo}

@@ -15,6 +15,7 @@ import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import BeneficiosPorMes from './BeneficiosPorMes';
+import Recessos from './Recessos';
 import { formatarMoeda } from '../../../lib/formatadores';
 
 const BRL = formatarMoeda;
@@ -61,7 +62,7 @@ export default function BeneficiosPage() {
   // usuário, 2026-11-29). Vale pra lista, Grid, Gerar Benefício e a aba por mês;
   // o servidor recebe e revalida a empresa.
   const [empresaSelecionada, setEmpresaSelecionada] = useState<number | null>(null);
-  const [abaPrincipal, setAbaPrincipal] = useState<'CADASTRO' | 'MES'>('CADASTRO');
+  const [abaPrincipal, setAbaPrincipal] = useState<'CADASTRO' | 'MES' | 'RECESSOS'>('CADASTRO');
 
   useEffect(() => {
     if (authLoading || acessoNegado) return;
@@ -493,7 +494,7 @@ export default function BeneficiosPage() {
 
         {/* Abas: cadastro dos benefícios × o que cada um recebeu no mês */}
         <div className="bg-white p-1.5 rounded-xl shadow-sm border border-[#E2E8F0] mb-6 inline-flex gap-1">
-          {([['CADASTRO', '🎁 Cadastro de Benefícios'], ['MES', '📅 Benefícios por Mês']] as const).map(([valor, rotulo]) => (
+          {([['CADASTRO', '🎁 Cadastro de Benefícios'], ['MES', '📅 Benefícios por Mês'], ['RECESSOS', '🎄 Recessos']] as const).map(([valor, rotulo]) => (
             <button key={valor} onClick={() => setAbaPrincipal(valor)}
               className={`px-4 py-2 text-[11px] font-black uppercase tracking-wider rounded-lg transition-colors ${abaPrincipal === valor ? 'bg-[#0C1D4D] text-white' : 'text-gray-500 hover:text-[#0C1D4D]'}`}>
               {rotulo}
@@ -504,6 +505,9 @@ export default function BeneficiosPage() {
         {abaPrincipal === 'MES' ? (
           <BeneficiosPorMes accessToken={accessToken} usuarioAtual={usuarioAtual} empresas={empresasCatalogoVisivel}
             empresaId={empresaSelecionada} onEmpresa={setEmpresaSelecionada} nomeEmpresa={nomeEmpresa} />
+        ) : abaPrincipal === 'RECESSOS' ? (
+          <Recessos accessToken={accessToken} usuarioAtual={usuarioAtual} empresas={empresasCatalogoVisivel}
+            empresaId={empresaSelecionada} onEmpresa={setEmpresaSelecionada} />
         ) : (<>
 
         {/* KPIs */}
@@ -922,7 +926,7 @@ export default function BeneficiosPage() {
                 )}
               </div>
               {formModalidade === 'POR_DIARIA' && <p className="text-[10px] font-bold text-indigo-500 uppercase">Total do mês = diária × dias úteis (calculado por mês no grid/relatório).</p>}
-              {formModalidade === 'VALOR_UNICO' && <p className="text-[10px] font-bold text-indigo-500 uppercase">Mês inteiro trabalhado = valor cheio. Mês incompleto (admissão, desligamento ou férias) = valor ÷ 22 × dias úteis trabalhados, até o valor cheio.</p>}
+              {formModalidade === 'VALOR_UNICO' && <p className="text-[10px] font-bold text-indigo-500 uppercase">Mês inteiro trabalhado = valor cheio. Mês incompleto (admissão, desligamento, férias ou recesso) = valor ÷ 22 × dias úteis trabalhados, até o valor cheio.</p>}
               {formModalidade === 'DIAS_FIXOS' && Number(formValor) > 0 && Number(formQtdDias) > 0 && (
                 <p className="text-[10px] font-bold text-indigo-600 uppercase">Total: {BRL(Number(formValor) * Number(formQtdDias))} ({BRL(Number(formValor))}/dia × {formQtdDias} dias)</p>
               )}

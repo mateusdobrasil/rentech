@@ -112,6 +112,16 @@ export async function calcularBeneficiosMes(db: ReturnType<typeof supabaseAdmin>
   (feriasMes || []).forEach(f => { (gozosPorNome[f.funcionario_nome] ||= []).push({ ini: f.data_inicio_gozo, fim: f.data_fim_gozo }); });
   const emFerias = (nome: string, iso: string) => (gozosPorNome[nome] || []).some(g => iso >= g.ini && iso <= g.fim);
 
+  // Recesso (aba 🎄 Recessos, pedido do usuário 2026-12-01): os dias úteis
+  // dentro das datas do colaborador no recesso também não contam. Dia que já é
+  // férias conta como férias, nunca nos dois.
+  const { data: recessosMes } = await db.from('folha_recessos_colaboradores')
+    .select('funcionario_nome, data_inicio, data_fim')
+    .lte('data_inicio', ultimoDoMes).gte('data_fim', primeiroDoMes);
+  const recessosPorNome: Record<string, { ini: string; fim: string }[]> = {};
+  (recessosMes || []).forEach(r => { (recessosPorNome[r.funcionario_nome] ||= []).push({ ini: r.data_inicio, fim: r.data_fim }); });
+  const emRecesso = (nome: string, iso: string) => (recessosPorNome[nome] || []).some(r => iso >= r.ini && iso <= r.fim);
+
   // Dias úteis do vínculo no mês: da admissão até o desligamento.
   // - Desligado (ativo=false) NÃO entra — nem proporcional ao próprio mês do
   //   desligamento — por decisão explícita do usuário (2026-09-17): só ativo
@@ -145,9 +155,10 @@ export async function calcularBeneficiosMes(db: ReturnType<typeof supabaseAdmin>
       const diasVinculoLista = diasUteisDoVinculo(b.funcionario_nome);
       const diasVinculo = diasVinculoLista.length;
       const diasFerias = diasVinculoLista.filter(iso => emFerias(b.funcionario_nome, iso)).length;
-      const diasTrab = diasVinculo - diasFerias; // dias úteis trabalhados (fora das férias)
+      const diasRecesso = diasVinculoLista.filter(iso => !emFerias(b.funcionario_nome, iso) && emRecesso(b.funcionario_nome, iso)).length;
+      const diasTrab = diasVinculo - diasFerias - diasRecesso; // dias úteis trabalhados (fora das férias e do recesso)
       const parcial = diasTrab < diasUteisMes; // trabalhou só parte do mês
-      const notaFerias = diasFerias > 0 ? `, ${diasFerias} em férias` : '';
+      const notaFerias = (diasFerias > 0 ? `, ${diasFerias} em férias` : '') + (diasRecesso > 0 ? `, ${diasRecesso} em recesso` : '');
       let valorMes: number;
       let detalhe: string;
       let mesInteiro = false; // só usado no valor único
@@ -174,18 +185,18 @@ export async function calcularBeneficiosMes(db: ReturnType<typeof supabaseAdmin>
           ? 'sem direito (sem dias úteis no mês)'
           : mesInteiro
             ? 'valor único (mês inteiro)'
-            : `${BRLnum(valorCheio)} ÷ 22 × ${diasTrab} úteis (proporc.${diasFerias > 0 ? `, ${diasFerias} em férias` : ''})`;
+            : `${BRLnum(valorCheio)} ÷ 22 × ${diasTrab} úteis (proporc.${notaFerias})`;
       }
 
       return {
         funcionario_nome: b.funcionario_nome,
         tipo: nomeTipo(b.tipo_id), meio: nomeMeio(b.meio_id),
         modalidade: b.modalidade, valorBase: Number(b.valor_mensal), valorMes, detalhe,
-        diasTrab, diasFerias, diasVinculo, parcial, mesInteiro
+        diasTrab, diasFerias, diasRecesso, diasVinculo, parcial, mesInteiro
       };
     })
     // Fora do grid: sem nenhum dia útil trabalhado no mês (inativo, desligado,
-    // admitido depois ou férias o mês todo).
+    // admitido depois, férias ou recesso o mês todo).
     .filter(it => it.diasTrab > 0);
 
   return { ano, mes, diasUteisMes, itens };
@@ -642,6 +653,12 @@ export async function beneficiosPorMesAction(payload: { mesReferencia: string },
 
 const semAcentoMaiusc = (s: string | null | undefined) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim();
 
+// Detalhe compacto do Grid: dias descontados por férias e por recesso.
+const notaDescontos = (it: { diasFerias?: number; diasRecesso?: number }) => {
+  const partes = [it.diasFerias ? `−${it.diasFerias}d férias` : '', it.diasRecesso ? `−${it.diasRecesso}d recesso` : ''].filter(Boolean);
+  return partes.length ? ` (${partes.join(', ')})` : '';
+};
+
 // ============================================================================
 // GRID CONSOLIDADO DE BENEFÍCIOS (para a aba e o financeiro)
 // Retorna: por funcionário (itens + total) E por meio de pagamento + total geral.
@@ -680,9 +697,9 @@ export async function gridBeneficiosAction(payload: { mesReferencia: string; mei
       else porFunc[it.funcionario_nome].totalLote += it.valorMes;
       if (it.modalidade === 'POR_DIARIA' || it.modalidade === 'DIAS_FIXOS') {
         const dias = it.valorBase > 0 ? Math.round(it.valorMes / it.valorBase) : 0;
-        porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}×${dias}${it.diasFerias ? ` (−${it.diasFerias}d férias)` : ''}`;
+        porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}×${dias}${notaDescontos(it)}`;
       } else if (it.modalidade === 'VALOR_UNICO' && !it.mesInteiro) {
-        porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}÷22×${it.diasTrab}${it.diasFerias ? ` (−${it.diasFerias}d férias)` : ''}`;
+        porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}÷22×${it.diasTrab}${notaDescontos(it)}`;
       }
       porFunc[it.funcionario_nome].total += it.valorMes;
     });

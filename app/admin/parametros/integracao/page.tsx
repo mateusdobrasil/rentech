@@ -15,6 +15,7 @@ import {
 } from './actions';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
+import WebhookCobrancaItau from './WebhookCobrancaItau';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
@@ -429,6 +430,7 @@ export default function IntegracaoPage() {
                       );
                     })()}
                   </div>
+                  {i.empresa_id != null && <WebhookCobrancaItau empresaId={i.empresa_id} accessToken={accessToken} />}
                 </div>
               )}
 

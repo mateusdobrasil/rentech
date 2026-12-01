@@ -241,11 +241,6 @@ async function chamarApi(
   ambiente: AmbienteItau, path: string,
   init: { method?: string; body?: string; query?: Record<string, string | undefined> } = {}
 ): Promise<{ status: number; ok: boolean; data: any }> {
-  const cliente = await carregarCertificadoCliente(ambiente);
-  if (!cliente && AMBIENTES_QUE_EXIGEM_CERTIFICADO.includes(ambiente)) {
-    throw new Error(`Certificado cliente (mTLS) não configurado no servidor para o ambiente ${ambiente} — faltam ITAU_API_CERT_PEM_BASE64_${ambiente} e/ou ITAU_API_CERT_KEY_BASE64_${ambiente}. Veja solicitarCertificadoItau().`);
-  }
-  const token = await obterToken(ambiente);
   // POST /transferencias em produção usa a URL recomendada pelo Itaú
   // especificamente pra esse endpoint (ver BASE_URL_TRANSFERENCIAS_PRODUCAO)
   // — todo o resto (GET /pagamentos_sispag, sandbox inteiro) continua na
@@ -255,7 +250,23 @@ async function chamarApi(
   const baseUrl = (path === '/transferencias' && ambiente === 'PRODUCAO')
     ? BASE_URL_TRANSFERENCIAS_PRODUCAO
     : (process.env[`ITAU_API_BASE_URL_${ambiente}`] || BASE_URL[ambiente]);
-  const url = new URL(baseUrl + path);
+  return chamarApiItauUrl(ambiente, baseUrl + path, { ...init, flowId: 'FOLHA_PIX' });
+}
+
+// Mesma autenticação do SISPAG (token OAuth + mTLS + x-itau-apikey) para
+// qualquer endereço do Itaú — a mesma credencial vale para Cobrança, BoleCode
+// e webhooks de boleto (confirmado pela Implantação Cash em 2026-11-29), só
+// o domínio muda (ex.: https://boletos.cloud.itau.com.br/boletos/v3/...).
+export async function chamarApiItauUrl(
+  ambiente: AmbienteItau, urlAbsoluta: string,
+  init: { method?: string; body?: string; query?: Record<string, string | undefined>; flowId?: string } = {}
+): Promise<{ status: number; ok: boolean; data: any }> {
+  const cliente = await carregarCertificadoCliente(ambiente);
+  if (!cliente && AMBIENTES_QUE_EXIGEM_CERTIFICADO.includes(ambiente)) {
+    throw new Error(`Certificado cliente (mTLS) não configurado no servidor para o ambiente ${ambiente} — faltam ITAU_API_CERT_PEM_BASE64_${ambiente} e/ou ITAU_API_CERT_KEY_BASE64_${ambiente}. Veja solicitarCertificadoItau().`);
+  }
+  const token = await obterToken(ambiente);
+  const url = new URL(urlAbsoluta);
   if (init.query) {
     for (const [k, v] of Object.entries(init.query)) if (v !== undefined && v !== '') url.searchParams.set(k, v);
   }
@@ -265,7 +276,7 @@ async function chamarApi(
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${token}`,
       'x-itau-apikey': await apiKey(ambiente),
-      'x-itau-flowID': 'FOLHA_PIX',
+      'x-itau-flowID': init.flowId || randomUUID(),
       'x-itau-correlationID': randomUUID(),
     },
     body: init.body,

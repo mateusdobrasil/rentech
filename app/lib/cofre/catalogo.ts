@@ -55,8 +55,8 @@ export const SERVICOS_COFRE: ServicoCofre[] = [
     ],
   },
   {
-    id: 'ITAU', titulo: 'Itaú (API SISPAG)', icone: '🏦', escopo: 'EMPRESA',
-    usadoEm: 'Pagamentos em lote e conciliação bancária.',
+    id: 'ITAU', titulo: 'Itaú (API SISPAG e Cobrança)', icone: '🏦', escopo: 'EMPRESA',
+    usadoEm: 'Pagamentos em lote, conciliação bancária e cobrança (BoleCode + aviso de pagamento).',
     campos: [
       { nome: 'ITAU_API_CLIENT_ID_PRODUCAO', rotulo: 'Client ID (produção)', tipo: 'texto' },
       { nome: 'ITAU_API_CLIENT_SECRET_PRODUCAO', rotulo: 'Client Secret (produção)', tipo: 'segredo' },
@@ -66,6 +66,8 @@ export const SERVICOS_COFRE: ServicoCofre[] = [
       { nome: 'ITAU_API_CLIENT_SECRET_SANDBOX', rotulo: 'Client Secret (sandbox)', tipo: 'segredo' },
       { nome: 'ITAU_API_CERT_PEM_BASE64_SANDBOX', rotulo: 'Certificado .crt/.pem (sandbox)', tipo: 'arquivo', aceita: '.pem,.crt,.cer' },
       { nome: 'ITAU_API_CERT_KEY_BASE64_SANDBOX', rotulo: 'Chave privada .key (sandbox)', tipo: 'arquivo', aceita: '.key,.pem' },
+      { nome: 'ITAU_WEBHOOK_COBRANCA_CLIENT_ID', rotulo: 'Webhook de cobrança — Client ID', tipo: 'texto', ajuda: 'Gerado pelo sistema em Integrações → Itaú → Webhook de cobrança. Não digite.' },
+      { nome: 'ITAU_WEBHOOK_COBRANCA_CLIENT_SECRET', rotulo: 'Webhook de cobrança — Client Secret', tipo: 'segredo', ajuda: 'Gerado pelo sistema junto com o Client ID. O Itaú usa para avisar os pagamentos.' },
     ],
   },
   {

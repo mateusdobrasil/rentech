@@ -103,17 +103,22 @@ export default function WebhookCobrancaItau({ empresaId, accessToken }: { empres
                   <p className="text-gray-400 font-semibold mt-0.5">Nenhum — o Itaú ainda não avisa os pagamentos.</p>
                 ) : (
                   <ul className="mt-1 space-y-1">
-                    {cadastros.map((c, i) => (
-                      <li key={String(c.id_notificacao_boletos || i)} className="flex items-center justify-between gap-2 bg-gray-50 rounded px-2 py-1">
-                        <span>
-                          <strong>{String(c.tipo_notificacao || '—')}</strong>
-                          <span className="block text-gray-500 break-all">{String(c.webhook_url || '')}</span>
-                        </span>
-                        {c.id_notificacao_boletos ? (
-                          <button type="button" onClick={() => remover(String(c.id_notificacao_boletos))} disabled={carregando} className="text-red-600 font-black hover:underline shrink-0">Remover</button>
-                        ) : null}
-                      </li>
-                    ))}
+                    {cadastros.map((c, i) => {
+                      // o Itaú devolve "id_notificacao_boleto" (o kit fala em "..._boletos")
+                      const idCadastro = String(c.id_notificacao_boleto || c.id_notificacao_boletos || '');
+                      return (
+                        <li key={idCadastro || i} className="flex items-center justify-between gap-2 bg-gray-50 rounded px-2 py-1">
+                          <span>
+                            <strong>{String(c.tipo_notificacao || '—')}</strong>
+                            <span className="block text-gray-500 break-all">{String(c.webhook_url || '')}</span>
+                            {c.data_criacao ? <span className="block text-gray-400">desde {String(c.data_criacao)}</span> : null}
+                          </span>
+                          {idCadastro ? (
+                            <button type="button" onClick={() => remover(idCadastro)} disabled={carregando} className="text-red-600 font-black hover:underline shrink-0">Remover</button>
+                          ) : null}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>

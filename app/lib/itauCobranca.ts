@@ -146,17 +146,19 @@ export async function cadastrarWebhookCobranca(empresaId: number, usuario: strin
   const urls = urlsWebhook();
   if ('erro' in urls) return { ok: false as const, erro: urls.erro };
   const cred = await garantirCredenciaisWebhook(db, empresaId, usuario);
+  // Formato CONFIRMADO em produção (2026-12-01, HTTP 201): "data" é OBJETO e
+  // id_beneficiario é TEXTO. O exemplo do kit do Itaú (data como lista e id
+  // numérico) devolve 400 "Não foi possível efetuar o parse do body".
   const corpo = {
-    data: [{
-      // o exemplo do Itaú manda número; só vira texto se a agência começar com 0
-      id_beneficiario: conta.idBeneficiario.startsWith('0') ? conta.idBeneficiario : Number(conta.idBeneficiario),
+    data: {
+      id_beneficiario: conta.idBeneficiario,
       webhook_url: urls.aviso,
       webhook_client_id: cred.clientId,
       webhook_client_secret: cred.clientSecret,
       webhook_oauth_url: urls.token,
       valor_minimo: 0.01,
       tipos_notificacoes: [...TIPOS_NOTIFICACAO],
-    }],
+    },
   };
   const r = await chamarApiItauUrl(conta.ambiente, URL_NOTIFICACOES_BOLETOS, { method: 'POST', body: JSON.stringify(corpo) });
   registrarLogAuditoria({
@@ -179,7 +181,8 @@ export async function removerWebhookCobranca(empresaId: number, idNotificacao: s
   const db = supabaseAdmin();
   const conta = await contaCobrancaEmpresa(db, empresaId);
   if ('erro' in conta) return { ok: false as const, erro: conta.erro };
-  if (!/^[0-9a-f-]{36}$/i.test(idNotificacao)) return { ok: false as const, erro: 'Identificador do cadastro inválido.' };
+  // o Itaú devolve ids como "74800009312401" (não UUID como no kit)
+  if (!/^[0-9A-Za-z-]{1,64}$/.test(idNotificacao)) return { ok: false as const, erro: 'Identificador do cadastro inválido.' };
   const r = await chamarApiItauUrl(conta.ambiente, `${URL_NOTIFICACOES_BOLETOS}/${idNotificacao}`, { method: 'DELETE' });
   registrarLogAuditoria({ usuario_nome: usuario, acao: `REMOVEU WEBHOOK DE COBRANÇA DO ITAÚ (${idNotificacao}) — HTTP ${r.status}`, setor: 'FINANCEIRO' });
   return { ok: r.ok, status: r.status, resposta: r.data };

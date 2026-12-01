@@ -9,6 +9,7 @@ import ModuleGrid from '../../components/ui/ModuleGrid';
 import { HubLoading, HubPerfilNaoLocalizado, HubErro } from '../../components/ui/HubStates';
 import HubBackButton from '../../components/ui/HubBackButton';
 import { useToast } from '../../components/ui/NotificationProvider';
+import { modulosRh } from '../hubsCatalogo';
 
 interface PainelRh {
   mesAno: string;
@@ -25,78 +26,6 @@ interface PainelRh {
   rescisoesEmAndamento: number;
 }
 
-// Lista de módulos do hub. As permissões de cada um NÃO ficam mais aqui —
-// vêm da tabela parametros_paginas_permissoes (gerida em /admin/permissoes),
-// buscadas pelo campo "link" (= endereco_route). Isso mantém o hub sempre
-// em sincronia com o que a própria página de destino já exige para entrar.
-const modulosRh = [
-  {
-    titulo: 'Gestão de Funcionários',
-    descricao: 'Gestão de cadastro e gerenciamento dos os funcionários.',
-    icone: '🧑', link: '/admin/rh/funcionario',
-    cor: 'bg-green-50 border-green-200 text-green-700', hover: 'hover:border-green-500'
-  },
-  {
-    titulo: 'Gestão de Holerites',
-    descricao: 'Visualizaçao de holerites, fechamentos e envio de assinaturas.',
-    icone: '💰', link: '/admin/rh/holerite',
-    cor: 'bg-green-50 border-green-200 text-green-700', hover: 'hover:border-green-500'
-  },
-  {
-    titulo: 'Gestão de Assinaturas',
-    descricao: 'Gestão de Assinaturas de contratos e documentos.',
-    icone: '📃', link: '/admin/rh/assinaturas',
-    cor: 'bg-green-50 border-green-200 text-green-700', hover: 'hover:border-green-500'
-  },
-  {
-    titulo: 'Gestão de Benefícios',
-    descricao: 'Transporte, refeição, alimentação e outros benefícios.',
-    icone: '🎁', link: '/admin/rh/beneficios',
-    cor: 'bg-green-50 border-green-200 text-green-700', hover: 'hover:border-green-500'
-  },
-  {
-    titulo: 'Gestão de Documentos',
-    descricao: 'Gestão de RG, CPF, CTPS, comprovante de residência, contrato, ASO admissional/periódico, CNH, certificados, advertência e outros',
-    icone: '📁', link: '/admin/rh/documentos',
-    cor: 'bg-green-50 border-green-200 text-green-700', hover: 'hover:border-green-500'
-  },
-  {
-    titulo: 'Controle de Ponto',
-    descricao: 'Importação de registros, cálculo de horas extras e espelhos.',
-    icone: '⏱️', link: '/admin/rh/ponto',
-    cor: 'bg-blue-50 border-blue-200 text-blue-700', hover: 'hover:border-blue-500'
-  },
-  {
-    titulo: 'Férias e Afastamentos',
-    descricao: 'Prazos e agendamento (inclusive férias coletivas), pagamento com assinatura e lote, e atestados/licenças.',
-    icone: '🏖️', link: '/admin/rh/ferias-afastamentos',
-    cor: 'bg-emerald-50 border-emerald-200 text-emerald-700', hover: 'hover:border-emerald-500'
-  },
-  {
-    titulo: 'Rescisão de Funcionário',
-    descricao: 'Registro e cálculo de rescisões CLT, com upload do TRCT para casos de folha na contabilidade.',
-    icone: '📤', link: '/admin/rh/rescisao',
-    cor: 'bg-red-50 border-red-200 text-red-700', hover: 'hover:border-red-500'
-  },
-  {
-    titulo: '13º Salário',
-    descricao: 'Via Empresa (parcelas, assinatura e lote PIX), Via Contabilidade (valor dos holerites) e quem fica sem 13º.',
-    icone: '🎄', link: '/admin/rh/decimo-terceiro',
-    cor: 'bg-amber-50 border-amber-200 text-amber-700', hover: 'hover:border-amber-500'
-  },
-  {
-    titulo: 'Relatórios e Dashboards',
-    descricao: 'Relatórios financeiros e analíticos.',
-    icone: '📊', link: '/admin/rh/relatorios',
-    cor: 'bg-blue-50 border-blue-200 text-blue-700', hover: 'hover:border-blue-500'
-  },
-  {
-    titulo: 'Parâmetros de Contrato',
-    descricao: 'Motor de regras de cálculo (CLT, PJ, Temporário, etc).',
-    icone: '⚙️', link: '/admin/rh/parametros',
-    cor: 'bg-purple-50 border-purple-200 text-purple-700', hover: 'hover:border-purple-500'
-  }
-];
 
 export default function RhHub() {
   const router = useRouter();

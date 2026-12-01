@@ -8,6 +8,7 @@ import { useModuleAccess } from '../../components/hooks/useModuleAccess';
 import ModuleGrid from '../../components/ui/ModuleGrid';
 import { HubLoading, HubPerfilNaoLocalizado, HubErro } from '../../components/ui/HubStates';
 import HubBackButton from '../../components/ui/HubBackButton';
+import { modulosOperacional } from '../hubsCatalogo';
 
 interface PainelOperacional {
   documentosVencidos: number;
@@ -19,42 +20,6 @@ interface PainelOperacional {
   multasDebitosVencidos: number;
 }
 
-// Lista de módulos do hub. As permissões de cada um NÃO ficam mais aqui —
-// vêm da tabela parametros_paginas_permissoes (gerida em /admin/permissoes),
-// buscadas pelo campo "link" (= endereco_route). Isso mantém o hub sempre
-// em sincronia com o que a própria página de destino já exige para entrar.
-const modulosOperacional = [
-  {
-    titulo: 'Controle de Frota',
-    descricao: 'Ficha dos veículos, documentos, seguros, vencimentos e manutenções.',
-    icone: '🚚', link: '/admin/operacional/frota',
-    cor: 'bg-blue-50 border-blue-200 text-blue-700', hover: 'hover:border-blue-500'
-  },
-  {
-    titulo: 'Multas e Débitos',
-    descricao: 'Multas, IPVA e licenciamento da frota consultados no Detran-SP, condutor, desconto em folha e OP.',
-    icone: '🚨', link: '/admin/operacional/multas',
-    cor: 'bg-rose-50 border-rose-200 text-rose-700', hover: 'hover:border-rose-500'
-  },
-  {
-    titulo: 'Relatórios Operacionais',
-    descricao: 'Relatório completo da frota e controle de estoque, com indicadores e gráficos.',
-    icone: '📊', link: '/admin/operacional/relatorios',
-    cor: 'bg-indigo-50 border-indigo-200 text-indigo-700', hover: 'hover:border-indigo-500'
-  },
-  {
-    titulo: 'Registro de Ponto',
-    descricao: 'Consulta (somente leitura) se cada colaborador já registrou o ponto do dia.',
-    icone: '🕒', link: '/admin/operacional/registro-ponto',
-    cor: 'bg-sky-50 border-sky-200 text-sky-700', hover: 'hover:border-sky-500'
-  },
-  {
-    titulo: 'Escala de Trabalho',
-    descricao: 'Monta a escala diária dos colaboradores por local e horário de chegada.',
-    icone: '🗓️', link: '/admin/operacional/escala',
-    cor: 'bg-emerald-50 border-emerald-200 text-emerald-700', hover: 'hover:border-emerald-500'
-  }
-];
 
 export default function OperacionalHub() {
   const router = useRouter();

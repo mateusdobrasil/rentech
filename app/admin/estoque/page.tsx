@@ -8,62 +8,12 @@ import { useModuleAccess } from '../../components/hooks/useModuleAccess';
 import ModuleGrid from '../../components/ui/ModuleGrid';
 import { HubLoading, HubPerfilNaoLocalizado, HubErro } from '../../components/ui/HubStates';
 import HubBackButton from '../../components/ui/HubBackButton';
+import { modulosEstoque } from '../hubsCatalogo';
 
 interface PainelEstoque {
   expedicoesAbertas: number;
 }
 
-// Lista de módulos do hub. As permissões de cada um NÃO ficam mais aqui —
-// vêm da tabela parametros_paginas_permissoes (gerida em /admin/parametros/permissoes),
-// buscadas pelo campo "link" (= endereco_route). Isso mantém o hub sempre
-// em sincronia com o que a própria página de destino já exige para entrar.
-//
-// Transferidos para cá (antes viviam soltos em /admin/operacional): Controle
-// de Estoque, Produtos e Checklist de Carga (agora "Expedição").
-const modulosEstoque = [
-  {
-    titulo: 'Controle de Estoque',
-    descricao: 'Gestão de entrada, saída e manutenção de equipamentos cadastrados.',
-    icone: '📦', link: '/admin/estoque/controle',
-    cor: 'bg-amber-50 border-amber-200 text-amber-700', hover: 'hover:border-amber-500'
-  },
-  {
-    titulo: 'Equipamentos de Locação',
-    descricao: 'Controle por patrimônio ou quantidade, saldos por empresa, patrimônios com etiqueta QR, kits e carga de saldos do P2S.',
-    icone: '🎛️', link: '/admin/estoque/equipamentos',
-    cor: 'bg-violet-50 border-violet-200 text-violet-700', hover: 'hover:border-violet-500'
-  },
-  {
-    titulo: 'Avarias e Manutenção',
-    descricao: 'OS de manutenção (interna ou fornecedor) com custo e prazo, avarias com fotos e cobrança do cliente.',
-    icone: '🔧', link: '/admin/estoque/manutencao',
-    cor: 'bg-orange-50 border-orange-200 text-orange-700', hover: 'hover:border-orange-500'
-  },
-  {
-    titulo: 'Inventário',
-    descricao: 'Contagem geral ou parcial do estoque (quantidade e QR por patrimônio), divergências em valor e ajuste dos saldos.',
-    icone: '🧮', link: '/admin/estoque/inventario',
-    cor: 'bg-sky-50 border-sky-200 text-sky-700', hover: 'hover:border-sky-500'
-  },
-  {
-    titulo: 'Expedição',
-    descricao: 'Saída e retorno de equipamentos por evento, vinculado às fichas de reserva.',
-    icone: '✅', link: '/admin/estoque/expedicao',
-    cor: 'bg-teal-50 border-teal-200 text-teal-700', hover: 'hover:border-teal-500'
-  },
-  {
-    titulo: 'Produtos',
-    descricao: 'Catálogo de produtos sincronizado direto do PrimeStart (P2S) — todos os atributos, preços por tabela e estoque por local.',
-    icone: '📦', link: '/admin/estoque/produtos',
-    cor: 'bg-rose-50 border-rose-200 text-rose-700', hover: 'hover:border-rose-500'
-  },
-  {
-    titulo: 'Marcas',
-    descricao: 'Marcas dos produtos sincronizados do PrimeStart, agrupadas com a contagem de itens de cada uma.',
-    icone: '🏷️', link: '/admin/estoque/marcas',
-    cor: 'bg-indigo-50 border-indigo-200 text-indigo-700', hover: 'hover:border-indigo-500'
-  }
-];
 
 export default function EstoqueHub() {
   const router = useRouter();

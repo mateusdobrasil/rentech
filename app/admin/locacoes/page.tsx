@@ -8,6 +8,7 @@ import { useModuleAccess } from '../../components/hooks/useModuleAccess';
 import ModuleGrid from '../../components/ui/ModuleGrid';
 import { HubLoading, HubPerfilNaoLocalizado, HubErro } from '../../components/ui/HubStates';
 import HubBackButton from '../../components/ui/HubBackButton';
+import { modulosLocacoes } from '../hubsCatalogo';
 
 interface PainelLocacoes {
   fichasEmAndamento: number;
@@ -17,56 +18,6 @@ interface PainelLocacoes {
   reservasProximos7Dias: number;
 }
 
-// Hub Locações (criado 2026-11-16, Fase 1 da substituição do P2S): reúne tudo
-// que envolve Ficha de Reserva e Ficha de Locação. As permissões de cada
-// módulo vêm de parametros_paginas_permissoes (campo "link" = endereco_route),
-// como nos outros hubs. Os próximos módulos (Orçamentos/Fichas próprias,
-// Tabelas de Preço, Disponibilidade, Fichas de Locação) entram aqui conforme
-// ficarem prontos.
-const modulosLocacoes = [
-  {
-    titulo: 'Orçamentos e Reservas',
-    descricao: 'Fichas de reserva próprias: orçamento com preço pela tabela, checagem de disponibilidade e reserva dos equipamentos.',
-    icone: '📝', link: '/admin/locacoes/reservas',
-    cor: 'bg-blue-50 border-blue-200 text-blue-700', hover: 'hover:border-blue-500'
-  },
-  {
-    titulo: 'Fichas de Locação',
-    descricao: 'Saídas e devoluções das OSs, trocas, extravios, prorrogação e complemento — com a OS assinada pelo cliente na tela. Inclui o histórico do P2S.',
-    icone: '🚚', link: '/admin/locacoes/fichas-locacao',
-    cor: 'bg-indigo-50 border-indigo-200 text-indigo-700', hover: 'hover:border-indigo-500'
-  },
-  {
-    titulo: 'Sublocação',
-    descricao: 'Equipamento de parceiros quando falta no estoque: pedido, entrada e devolução, avaria, pagamento por OP, margem e ranking de parceiros.',
-    icone: '🤝', link: '/admin/locacoes/sublocacoes',
-    cor: 'bg-sky-50 border-sky-200 text-sky-700', hover: 'hover:border-sky-500'
-  },
-  {
-    titulo: 'Agenda de Disponibilidade',
-    descricao: 'Calendário por equipamento: quanto sobra livre em cada dia, com as reservas do P2S e as daqui, e as faltas em destaque.',
-    icone: '📅', link: '/admin/locacoes/agenda',
-    cor: 'bg-amber-50 border-amber-200 text-amber-700', hover: 'hover:border-amber-500'
-  },
-  {
-    titulo: 'Indicadores de Utilização',
-    descricao: 'Taxa de utilização, ociosidade, receita e retorno sobre o valor do estoque por equipamento — o que comprar e o que está parado.',
-    icone: '📊', link: '/admin/locacoes/indicadores',
-    cor: 'bg-emerald-50 border-emerald-200 text-emerald-700', hover: 'hover:border-emerald-500'
-  },
-  {
-    titulo: 'Fichas de Reserva (P2S)',
-    descricao: 'Consulta, importação e sincronização das fichas de reserva do PrimeStart (P2S), vinculadas aos eventos e feiras.',
-    icone: '📋', link: '/admin/locacoes/fichas-reserva',
-    cor: 'bg-emerald-50 border-emerald-200 text-emerald-700', hover: 'hover:border-emerald-500'
-  },
-  {
-    titulo: 'Tabelas de Preço',
-    descricao: 'Preços de locação por faixa de dias (1, 3, 5…), diária extra e mensal — tabelas padrão, por cliente e por evento, com vigência.',
-    icone: '💲', link: '/admin/locacoes/tabelas-preco',
-    cor: 'bg-violet-50 border-violet-200 text-violet-700', hover: 'hover:border-violet-500'
-  },
-];
 
 export default function LocacoesHub() {
   const router = useRouter();

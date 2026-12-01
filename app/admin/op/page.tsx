@@ -5,37 +5,8 @@ import { useModuleAccess } from '../../components/hooks/useModuleAccess';
 import ModuleGrid from '../../components/ui/ModuleGrid';
 import { HubLoading, HubPerfilNaoLocalizado, HubErro } from '../../components/ui/HubStates';
 import HubBackButton from '../../components/ui/HubBackButton';
+import { modulosOp } from '../hubsCatalogo';
 
-// Lista de módulos do hub. As permissões de cada um NÃO ficam mais aqui —
-// vêm da tabela parametros_paginas_permissoes (gerida em /admin/permissoes),
-// buscadas pelo campo "link" (= endereco_route). Isso mantém o hub sempre
-// em sincronia com o que a própria página de destino já exige para entrar.
-const modulosOp = [
-  {
-    titulo: 'Solicitar Nova OP',
-    descricao: 'Preencha o formulário para enviar um pagamento para análise da diretoria.',
-    icone: '➕', link: '/admin/op/nova',
-    cor: 'bg-green-50 border-green-200 text-green-700', hover: 'hover:border-green-500'
-  },
-  {
-    titulo: 'Minhas OPs',
-    descricao: 'Acompanhe o status ou edite as Ordens de Pagamento solicitadas por você.',
-    icone: '📋', link: '/admin/op/responsavel',
-    cor: 'bg-blue-50 border-blue-200 text-blue-700', hover: 'hover:border-blue-500'
-  },
-  {
-    titulo: 'Gestão de Assinaturas',
-    descricao: 'Gestão de Assinaturas de contratos e documentos.',
-    icone: '📃', link: '/admin/op/assinaturas',
-    cor: 'bg-green-50 border-green-200 text-green-700', hover: 'hover:border-green-500'
-  },
-  {
-    titulo: 'Natureza & Classificação Financeira',
-    descricao: 'Naturezas de pagamento disponíveis na Nova OP e a Classificação Financeira enviada ao PrimeStart.',
-    icone: '🏷️', link: '/admin/op/naturezas',
-    cor: 'bg-amber-50 border-amber-200 text-amber-700', hover: 'hover:border-amber-500'
-  }
-];
 
 export default function OpHub() {
   const { perfil, loading, modulosAutorizados, erro, tentarNovamente } = useModuleAccess(modulosOp);

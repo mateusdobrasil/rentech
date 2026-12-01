@@ -24,6 +24,7 @@ import {
   alternar2faPaginaAction, adicionarSetorPermissaoAction, removerSetorPermissaoAction,
   carregarAcessoLocacaoAction, salvarAcessoLocacaoAction, type AcessoLocacaoForm,
 } from './actions';
+import OrdemHubs from './OrdemHubs';
 
 // Setores de permissão: antes era uma lista fixa aqui no código, agora vem
 // do banco (tabela parametros_setores_permissao) e pode ser gerida na aba "Setores".
@@ -91,7 +92,7 @@ export default function GestaoPermissoes() {
   const toast = useToast();
   const confirmar = useConfirm();
 
-  const [abaAtiva, setAbaAtiva] = useState<'usuarios' | 'paginas' | 'setores' | 'portal' | 'seguranca'>('usuarios');
+  const [abaAtiva, setAbaAtiva] = useState<'usuarios' | 'paginas' | 'hubs' | 'setores' | 'portal' | 'seguranca'>('usuarios');
   const [loading, setLoading] = useState(true);
   const [busca, setBusca] = useState('');
   const [buscaPagina, setBuscaPagina] = useState('');
@@ -558,6 +559,9 @@ export default function GestaoPermissoes() {
           <button onClick={() => setAbaAtiva('paginas')} className={`px-4 md:px-5 py-2.5 text-[11px] md:text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'paginas' ? 'bg-[#336699] text-white shadow-sm' : 'text-[#64748B] hover:text-[#336699]'}`}>
             🖥️ Páginas
           </button>
+          <button onClick={() => setAbaAtiva('hubs')} className={`px-4 md:px-5 py-2.5 text-[11px] md:text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'hubs' ? 'bg-indigo-600 text-white shadow-sm' : 'text-[#64748B] hover:text-indigo-600'}`}>
+            ↕️ Ordem dos Hubs
+          </button>
           <button onClick={() => setAbaAtiva('setores')} className={`px-4 md:px-5 py-2.5 text-[11px] md:text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'setores' ? 'bg-amber-600 text-white shadow-sm' : 'text-[#64748B] hover:text-amber-600'}`}>
             🏷️ Setores
           </button>
@@ -580,6 +584,8 @@ export default function GestaoPermissoes() {
       {/* ==================================================================== */}
       {/* MÓDULO 1: GERENCIAMENTO DE COLABORADORES */}
       {/* ==================================================================== */}
+      {abaAtiva === 'hubs' && <OrdemHubs accessToken={accessToken} />}
+
       {abaAtiva === 'usuarios' && (
         <>
           <div className="px-4 md:px-8 pb-4 flex flex-col md:flex-row justify-between items-center gap-4 flex-shrink-0">

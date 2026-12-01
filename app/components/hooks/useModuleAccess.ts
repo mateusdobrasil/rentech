@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { normalizarPermissao } from '../../lib/permissoes';
 import type { ModuloCard } from '../ui/ModuleGrid';
+import { ordenarModulos } from '../../lib/ordemHubs';
 
 export interface PerfilUsuario {
   nome: string;
@@ -15,6 +16,11 @@ export interface PerfilUsuario {
 
 export function useModuleAccess(modulos: ModuloCard[]) {
   const router = useRouter();
+  // Ordem dos cartões salva para este hub (Parâmetros → Permissões → Ordem dos
+  // Hubs, tabela parametros_hub_ordem). Sem ordem salva — ou sem a tabela —
+  // vale a ordem da lista do hub (app/admin/hubsCatalogo.ts).
+  const hub = usePathname();
+  const [ordemHub, setOrdemHub] = useState<Record<string, number>>({});
   const [perfil, setPerfil] = useState<PerfilUsuario | null>(null);
   const [mapaPermissoes, setMapaPermissoes] = useState<Record<string, string[]>>({});
   const [accessToken, setAccessToken] = useState('');
@@ -36,11 +42,16 @@ export function useModuleAccess(modulos: ModuloCard[]) {
 
       setAccessToken(session.access_token);
 
-      const [perfilRes, permissoesRes] = await Promise.all([
+      const [perfilRes, permissoesRes, ordemRes] = await Promise.all([
         supabase.from('perfis_usuarios').select('nome, email, permissao').eq('id', session.user.id).single(),
         supabase.from('parametros_paginas_permissoes').select('endereco_route, permissoes_permitidas')
-          .in('endereco_route', modulos.map(m => m.link))
+          .in('endereco_route', modulos.map(m => m.link)),
+        supabase.from('parametros_hub_ordem').select('endereco_route, ordem').eq('hub', hub),
       ]);
+      // erro aqui (tabela ainda não criada) só mantém a ordem padrão
+      const ordem: Record<string, number> = {};
+      if (!ordemRes.error) (ordemRes.data || []).forEach(r => { ordem[r.endereco_route] = r.ordem; });
+      setOrdemHub(ordem);
 
       if (permissoesRes.error) {
         console.error("Erro ao buscar permissões das rotas:", permissoesRes.error);
@@ -77,7 +88,7 @@ export function useModuleAccess(modulos: ModuloCard[]) {
   }, [router, tentativa]);
 
   const modulosAutorizados = perfil
-    ? modulos.filter(m => (mapaPermissoes[m.link] || []).includes(perfil.permissaoNormalizada!))
+    ? ordenarModulos(modulos, ordemHub).filter(m => (mapaPermissoes[m.link] || []).includes(perfil.permissaoNormalizada!))
     : [];
 
   const tentarNovamente = () => setTentativa(t => t + 1);

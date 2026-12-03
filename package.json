@@ -16,7 +16,8 @@
     "manuais": "npx tsx scripts/gerar-manuais.mts && npx tsx scripts/gerar-mapa-telas.mts",
     "arquivo-p2s": "npx tsx scripts/arquivo-p2s.mts",
     "importar-dump-p2s": "npx tsx scripts/importar-dump-p2s.mts",
-    "conciliar-p2s": "npx tsx scripts/conciliar-p2s.mts"
+    "conciliar-p2s": "npx tsx scripts/conciliar-p2s.mts",
+    "importar-titulos-faltantes-p2s": "npx tsx scripts/importar-titulos-faltantes-p2s.mts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

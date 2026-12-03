@@ -63,6 +63,25 @@ export function paraDataISO(serial: unknown): string | null {
   return data ? data.toISOString().slice(0, 10) : null;
 }
 
+// Vencimento corrompido no P2S (ex.: -620149, ou 2002 numa conta de 2023 —
+// 8 títulos reais em 2026-12-02): usa a competência/emissão e avisa na observação.
+const SERIAL_2010 = 40179; // 01/01/2010 — nada real do P2S vence antes disso
+export function vencimentoP2s(o: ObjetoP2s): { data: string | null; corrigido: boolean } {
+  const v = Number(o.DataVencimento);
+  if (v >= SERIAL_2010) { const d = paraDataISO(v); if (d) return { data: d, corrigido: false }; }
+  const alt = paraDataISO(o.DataCompetencia) || paraDataISO(o.DataEmissaoPagamentoRecebimento);
+  return alt ? { data: alt, corrigido: true } : { data: paraDataISO(v), corrigido: false };
+}
+export function observacoesComVencimento(o: ObjetoP2s, corrigido: boolean): string | null {
+  const obs = textoOuNull(o.Observacoes);
+  if (!corrigido) return obs;
+  const aviso = `[Vencimento inválido no P2S (${o.DataVencimento}); usada a data de competência/emissão.]`;
+  return obs ? `${obs}\n${aviso}` : aviso;
+}
+
+/** Classes de saída do P2S que entram em financeiro_contas_pagar (2026-12-02). */
+export const CLASSES_PAGAR_P2S = ['TCustomContaPagar', 'TCustomPagamentoTarifaBancaria', 'TCustomPagamentoColaborador'] as const;
+
 // Data de quitação de uma conta (a pagar ou a receber) do P2S. Com
 // proxy=true a API NÃO devolve o campo DataQuitacao (só a consulta completa
 // por oid traz) — o que vem é ListaDatasPagamentos, texto "dd/mm/aaaa" (uma
@@ -131,6 +150,7 @@ export async function gravarContasPagarP2s(ambiente: AmbienteP2s, objectlist: Ob
       const formaPagamentoOid = refOuNull(o.FormaPagamento);
       const contaFinanceiraOid = refOuNull(o.ContaFinanceira);
       const centroOid = refOuNull(o.Centro);
+      const venc = vencimentoP2s(o);
       return {
         // Empresa pelo CNPJ do "Centro" do P2S (ver app/lib/empresaP2s.ts) — o
         // campo `centro` abaixo é outra coisa: o centro FINANCEIRO ("03 - RH").
@@ -146,31 +166,36 @@ export async function gravarContasPagarP2s(ambiente: AmbienteP2s, objectlist: Ob
         num_parcela: textoOuNull(o.NumParcela),
         valor: Number(o.Valor) || null,
         valor_pago: Number(o.ValorPago) || null,
-        data_vencimento: paraDataISO(o.DataVencimento),
+        data_vencimento: venc.data,
         data_emissao: paraDataISO(o.DataEmissaoPagamentoRecebimento) || paraDataISO(o.DataCompetencia),
         quitado: String(o.FlagQuitado) === 'true',
         data_quitacao: dataQuitacaoISO(o),
-        observacoes: textoOuNull(o.Observacoes),
+        observacoes: observacoesComVencimento(o, venc.corrigido),
+        // Tarifa bancária / pagamento a colaborador / conta a pagar (CLASSES_PAGAR_P2S).
+        p2s_classe: textoOuNull(o.classname),
         updated_at: new Date().toISOString(),
       };
     });
 
     const TAMANHO_LOTE = 500;
     let processados = 0;
-    // empresa_id entrou por .sql/Pendentes/diretoria_fase1.sql — se o código
-    // subir antes do SQL, grava sem a coluna em vez de derrubar o sync.
-    let semEmpresa = false;
-    const tirarEmpresa = (linhas: typeof registros) => linhas.map(l => {
-      const copia: Partial<typeof l> = { ...l };
-      delete copia.empresa_id;
+    // Colunas que dependem de SQL (empresa_id: diretoria_fase1.sql; p2s_classe:
+    // financeiro_contas_pagar_p2s_classe.sql) — se o código subir antes do SQL,
+    // grava sem a coluna em vez de derrubar o sync.
+    const semColuna = new Set<string>();
+    const tirar = (linhas: typeof registros) => linhas.map(l => {
+      const copia: Record<string, unknown> = { ...l };
+      for (const c of semColuna) delete copia[c];
       return copia;
     });
     for (let i = 0; i < registros.length; i += TAMANHO_LOTE) {
       const lote = registros.slice(i, i + TAMANHO_LOTE);
-      let { error } = await db.from('financeiro_contas_pagar').upsert(semEmpresa ? tirarEmpresa(lote) : lote, { onConflict: 'p2s_oid' });
-      if (error && !semEmpresa && erroColunaInexistente(error, 'empresa_id')) {
-        semEmpresa = true;
-        ({ error } = await db.from('financeiro_contas_pagar').upsert(tirarEmpresa(lote), { onConflict: 'p2s_oid' }));
+      let { error } = await db.from('financeiro_contas_pagar').upsert(tirar(lote), { onConflict: 'p2s_oid' });
+      for (const coluna of ['empresa_id', 'p2s_classe']) {
+        if (error && !semColuna.has(coluna) && erroColunaInexistente(error, coluna)) {
+          semColuna.add(coluna);
+          ({ error } = await db.from('financeiro_contas_pagar').upsert(tirar(lote), { onConflict: 'p2s_oid' }));
+        }
       }
       if (error) throw new Error(error.message);
       processados += lote.length;
@@ -205,12 +230,14 @@ export async function sincronizarContasPagarCore(opcoes: SincronizarContasPagarO
       criterio('FlagQuitado', 'eq', 'bool', false),
     ];
 
-    const [resultadoQuitadas, resultadoAbertas] = await Promise.all([
-      consultarObjetos(ambiente, 'TCustomContaPagar', criteriosQuitadas, { order: 'DataVencimento', proxy: true }),
-      consultarObjetos(ambiente, 'TCustomContaPagar', criteriosAbertasFuturas, { order: 'DataVencimento', proxy: true }),
-    ]);
-    const objectlist = [...resultadoQuitadas.objectlist, ...resultadoAbertas.objectlist];
-    const totalEncontradas = resultadoQuitadas.count + resultadoAbertas.count;
+    // Conta a pagar + tarifas/juros bancários + pagamentos a colaborador
+    // (2026-12-02: as duas últimas nunca vinham e somavam ~R$ 285 mil em 2024–2026).
+    const resultados = await Promise.all(CLASSES_PAGAR_P2S.flatMap(classe => [
+      consultarObjetos(ambiente, classe, criteriosQuitadas, { order: 'DataVencimento', proxy: true }),
+      consultarObjetos(ambiente, classe, criteriosAbertasFuturas, { order: 'DataVencimento', proxy: true }),
+    ]));
+    const objectlist = resultados.flatMap(r => r.objectlist);
+    const totalEncontradas = resultados.reduce((s, r) => s + r.count, 0);
 
     if (objectlist.length === 0) {
       await registrarSincronizacao({

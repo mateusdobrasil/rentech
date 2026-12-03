@@ -26,7 +26,7 @@ import { consultarObjetos, buscarObjeto, criterio, type AmbienteP2s, type Objeto
 import { registrarSincronizacao } from '../../../lib/syncLog';
 import { carregarEmpresasCadastro } from '../../../lib/empresa';
 import { resolverCentrosP2s, empresaIdDoCentroP2s } from '../../../lib/empresaP2s';
-import { resolverNomes, paraDataISO, refOuNull, textoOuNull, dataQuitacaoISO } from '../contas-pagar/contasPagarCore';
+import { resolverNomes, paraDataISO, refOuNull, textoOuNull, dataQuitacaoISO, vencimentoP2s, observacoesComVencimento } from '../contas-pagar/contasPagarCore';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -75,6 +75,7 @@ export async function prepararMontagemContasReceber(ambiente: AmbienteP2s, db: R
       const contaOid = refOuNull(o.ContaFinanceira);
       const centro = centroOid ? centros.get(centroOid) : undefined;
       const quitado = String(o.FlagQuitado) === 'true';
+      const venc = vencimentoP2s(o);
       return {
         p2s_oid: o.oid,
         // Pelo CNPJ do Centro (ver app/lib/empresaP2s.ts) — nossa Alfa Light é "ELITE" no P2S.
@@ -98,11 +99,11 @@ export async function prepararMontagemContasReceber(ambiente: AmbienteP2s, db: R
         valor_pago: Number(o.ValorPago) || null,
         data_emissao: paraDataISO(o.DataEmissaoPagamentoRecebimento) || paraDataISO(o.DataEmissaoDocumento),
         data_competencia: paraDataISO(o.DataCompetencia),
-        data_vencimento: paraDataISO(o.DataVencimento),
+        data_vencimento: venc.data,
         data_quitacao: quitado ? dataQuitacaoISO(o) : null,
         quitado,
         prorrogado: String(o.Prorrogado) === 'true',
-        observacoes: textoOuNull(o.Observacoes),
+        observacoes: observacoesComVencimento(o, venc.corrigido),
         updated_at: new Date().toISOString(),
       };
     };

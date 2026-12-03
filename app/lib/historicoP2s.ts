@@ -11,7 +11,7 @@ import { consultarObjetos, criterio } from './p2s';
 import { importarFichasP2sCore } from './locacao/importarFichasP2s';
 import { importarFichasLocacaoP2s } from './locacao/importarFichasLocacaoP2s';
 import { gravarContasReceberP2s } from '../admin/financeiro/contas-receber/contasReceberCore';
-import { gravarContasPagarP2s } from '../admin/financeiro/contas-pagar/contasPagarCore';
+import { gravarContasPagarP2s, CLASSES_PAGAR_P2S } from '../admin/financeiro/contas-pagar/contasPagarCore';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 
@@ -53,12 +53,13 @@ async function rodarMes(db: Db, trabalho: TrabalhoHistorico, cursor: number): Pr
     }
     case 'hist_contas_receber':
     case 'hist_contas_pagar': {
-      const classe = trabalho === 'hist_contas_receber' ? 'TCustomContaReceber' : 'TCustomContaPagar';
-      const r = await consultarObjetos('PRODUCAO', classe, [
+      // A pagar inclui tarifas/juros bancários e pagamentos a colaborador (2026-12-02).
+      const classes = trabalho === 'hist_contas_receber' ? ['TCustomContaReceber'] : [...CLASSES_PAGAR_P2S];
+      const objetos = (await Promise.all(classes.map(classe => consultarObjetos('PRODUCAO', classe, [
         criterio('DataVencimento', 'ge', 'dbl', serial(de)),
         criterio('DataVencimento', 'le', 'dbl', serial(ate)),
-      ], { order: 'DataVencimento', proxy: true });
-      return trabalho === 'hist_contas_receber' ? gravarContasReceberP2s('PRODUCAO', r.objectlist) : gravarContasPagarP2s('PRODUCAO', r.objectlist);
+      ], { order: 'DataVencimento', proxy: true })))).flatMap(r => r.objectlist);
+      return trabalho === 'hist_contas_receber' ? gravarContasReceberP2s('PRODUCAO', objetos) : gravarContasPagarP2s('PRODUCAO', objetos);
     }
   }
 }

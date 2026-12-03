@@ -6,8 +6,10 @@
 //   sem descontos) ou total digitado; Prévia, Fechar, Assinatura, Marcar paga
 //   e Reabrir. O pagamento sai pelo lote do Financeiro RH, fonte "Férias
 //   (empresa)".
-// - Via Contabilidade: holerite de férias do ano importado em Separar
-//   Holerites, com leitura do valor (OCR) e "Ver".
+// - Via Contabilidade: aviso + recibo de férias do ano da contabilidade,
+//   importados em lote pelo "📥 Importar Aviso + Recibo" (ImportarArquivosFerias)
+//   — o recibo também pode vir de Separar Holerites —, com leitura do valor
+//   (OCR), "Ver" e assinatura (os dois num PDF só).
 // - Sem férias pagas aqui: conferência, com o motivo.
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -18,6 +20,7 @@ import {
 import { urlDocumentoContabilAction } from '../actions/actions-documentos';
 import { listarPdfsContabilidadeAction, processarOcrAwsAction } from '../actions/actions-financeiro';
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
+import ImportarArquivosFerias from './ImportarArquivosFerias';
 import { formatarDataBR } from '../../../lib/formatadores';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -29,7 +32,7 @@ interface LinhaEmpresa {
   // Só contrato = férias sobre o contrato; holerite + contrato = contrato
   // total menos o holerite de férias da contabilidade (a empresa paga a diferença).
   modo: 'CONTRATO' | 'HOLERITE_MAIS_CONTRATO';
-  holeriteContab: { importado: boolean; valor: number | null } | null;
+  holeriteContab: { importado: boolean; valor: number | null; aviso: boolean } | null;
   func: { nome_completo: string; cargo: string | null; salario_contrato: number | null; data_admissao: string | null };
   periodo: { aquisitivoInicio: string; aquisitivoFim: string; gozoInicio: string; gozoFim: string; diasGozo: number; diasAbono: number };
   valores: Valores;
@@ -39,7 +42,8 @@ interface LinhaEmpresa {
 interface LinhaContab {
   func: { nome_completo: string; cargo: string | null };
   periodo: { gozoInicio: string; gozoFim: string; diasGozo: number; diasAbono: number } | null;
-  documento: { valorOcr: number | null } | null;
+  documento: { valorOcr: number | null } | null; // recibo de férias
+  aviso: boolean;                                // aviso de férias importado
   statusAssinatura: string | null;
 }
 interface LinhaSem { func: { nome_completo: string; cargo: string | null; tipo_contrato: string | null }; motivo: string }
@@ -75,6 +79,9 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
   const [sandbox, setSandbox] = useState(true);
   const [lendoOcr, setLendoOcr] = useState(false);
   const [ocrFalhas, setOcrFalhas] = useState<string[]>([]);
+  const [importando, setImportando] = useState(false);
+  const [enviandoTodas, setEnviandoTodas] = useState<string | null>(null);
+  const [envioFalhas, setEnvioFalhas] = useState<string[]>([]);
 
   useEffect(() => {
     if (empresaId !== null || empresas.length === 0) return;
@@ -180,9 +187,47 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
       info => { toast(`Enviado para assinatura!${info?.link ? `\n\nLink: ${info.link}` : ''}`, 'success'); carregar(); });
   };
 
-  const verDocumento = (nome: string) => executar(`${nome}::ver`,
-    () => urlDocumentoContabilAction({ funcionarioNome: nome, mesReferencia: String(ano), tipo: 'FERIAS' }, accessToken),
+  const verDocumento = (nome: string, tipo: 'FERIAS' | 'AVISO_FERIAS' = 'FERIAS') => executar(`${nome}::ver${tipo}`,
+    () => urlDocumentoContabilAction({ funcionarioNome: nome, mesReferencia: String(ano), tipo }, accessToken),
     info => window.open(info.url, '_blank'));
+
+  // Envio em massa (mesmo modelo do 13º): Via Empresa fechadas e Via
+  // Contabilidade com recibo, que ainda não foram enviadas (ou voltaram
+  // rejeitadas/canceladas). Uma por vez.
+  const semEnvio = (status: string | null) => !status || status === 'REJEITADO' || status === 'CANCELADO';
+  const paraEnviarEmpresa = linhasEmpresa.filter(l => l.fechamento && !l.fechamento.pagoEm && l.valores.valorTotal > 0 && semEnvio(l.statusAssinatura));
+  const paraEnviarContab = linhasContab.filter(l => l.documento && semEnvio(l.statusAssinatura));
+  const totalParaEnviar = paraEnviarEmpresa.length + paraEnviarContab.length;
+  const contabSemAviso = paraEnviarContab.filter(l => !l.aviso).length;
+  const enviarTodasAssinaturas = async () => {
+    if (!totalParaEnviar) return;
+    if (!(await confirmar(
+      `Enviar ${totalParaEnviar} férias para assinatura?\n\nVia Empresa (fechadas): ${paraEnviarEmpresa.length}\nVia Contabilidade (aviso + recibo): ${paraEnviarContab.length}` +
+      (contabSemAviso ? `\n\n⚠ ${contabSemAviso} da contabilidade sem aviso importado — vai só o recibo.` : '') + '\n\n' +
+      (sandbox ? '🧪 MODO TESTE (sandbox): não gasta créditos.' : `⚠ MODO REAL: consome ${totalParaEnviar} documento(s) do plano Autentique.`)
+    ))) return;
+    const falhas: string[] = [];
+    setEnvioFalhas([]);
+    let enviados = 0, n = 0;
+    for (const l of paraEnviarEmpresa) {
+      setEnviandoTodas(`${++n} de ${totalParaEnviar}`);
+      try {
+        const r = await enviarFeriasAssinaturaAction({ id: l.id, usuarioNome: usuarioAtual, sandbox }, accessToken);
+        if (r.ok) enviados++; else falhas.push(`${l.func.nome_completo}: ${r.erro}`);
+      } catch { falhas.push(`${l.func.nome_completo}: falha de conexão.`); }
+    }
+    for (const l of paraEnviarContab) {
+      setEnviandoTodas(`${++n} de ${totalParaEnviar}`);
+      try {
+        const r = await enviarFeriasContabAssinaturaAction({ funcionarioNome: l.func.nome_completo, ano, usuarioNome: usuarioAtual, sandbox }, accessToken);
+        if (r.ok) enviados++; else falhas.push(`${l.func.nome_completo}: ${r.erro}`);
+      } catch { falhas.push(`${l.func.nome_completo}: falha de conexão.`); }
+    }
+    setEnviandoTodas(null);
+    setEnvioFalhas(falhas);
+    toast(`${enviados} de ${totalParaEnviar} enviada(s) para assinatura.${falhas.length ? ` ${falhas.length} falha(s) — veja a lista.` : ''}`, falhas.length ? 'error' : 'success');
+    carregar();
+  };
 
   const lerValoresContabilidade = async (forcar: boolean) => {
     setLendoOcr(true);
@@ -251,11 +296,31 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
               <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? '🧪 Teste' : '⚠ Real'}</span>
             </label>
           )}
+          {totalParaEnviar > 0 && (
+            <button onClick={enviarTodasAssinaturas} disabled={!!enviandoTodas || processando !== null} className="bg-indigo-600 hover:bg-indigo-700 text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl disabled:opacity-50">
+              {enviandoTodas ? `⏳ Enviando ${enviandoTodas}` : `📤 Enviar assinaturas (${totalParaEnviar})`}
+            </button>
+          )}
+          <button onClick={() => setImportando(v => !v)} className={`font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl border-2 ${importando ? 'bg-indigo-50 border-indigo-400 text-indigo-700' : 'bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50'}`}>
+            📥 Importar Aviso + Recibo
+          </button>
           <button onClick={() => router.push('/admin/financeiro/rh')} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl hover:bg-[#284B8C]">
             Ir para Financeiro RH
           </button>
         </div>
       </div>
+
+      {envioFalhas.length > 0 && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-xs text-red-700 font-medium space-y-1">
+          <strong className="block uppercase text-[10px] font-black mb-1">⚠ Não enviadas para assinatura:</strong>
+          {envioFalhas.map((f, i) => <div key={i}>{f}</div>)}
+        </div>
+      )}
+
+      {importando && (
+        <ImportarArquivosFerias accessToken={accessToken} usuarioAtual={usuarioAtual} empresas={empresas}
+          onSalvo={() => carregar()} onFechar={() => setImportando(false)} />
+      )}
 
       {semRegraConfigurada && (
         <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 text-sm text-amber-800 font-medium">
@@ -310,7 +375,10 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                         {l.modo !== 'HOLERITE_MAIS_CONTRATO' || manual ? '—'
                           : l.fechamento ? <span className="text-red-600">−{BRL(v.descontoHoleriteContab)}</span>
                           : l.holeriteContab?.valor != null ? <span className="text-red-600">−{BRL(l.holeriteContab.valor)}</span>
-                          : <span className="text-[9px] font-black text-amber-600 uppercase" title="Importe o holerite de férias em Separar Holerites e leia o valor (Via Contabilidade → Ler valores)">⚠ {l.holeriteContab?.importado ? 'aguardando leitura' : 'não importado'}</span>}
+                          : <span className="text-[9px] font-black text-amber-600 uppercase" title="Importe o aviso e o recibo de férias em 📥 Importar Aviso + Recibo (o líquido do recibo já entra lido)">⚠ {l.holeriteContab?.importado ? 'aguardando leitura' : 'recibo não importado'}</span>}
+                        {l.modo === 'HOLERITE_MAIS_CONTRATO' && l.holeriteContab?.importado && !l.holeriteContab.aviso && (
+                          <span className="text-[9px] font-black text-amber-600 uppercase block mt-1" title="O aviso de férias da contabilidade vai junto na assinatura — importe em 📥 Importar Aviso + Recibo">⚠ sem aviso</span>
+                        )}
                       </td>
                       <td className="p-4 text-right tabular-nums font-bold">
                         {!l.fechamento ? (
@@ -325,7 +393,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                           !l.func.data_admissao
                             ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Sem data de admissão</span>
                             : faltaHoleriteContab(l)
-                              ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Falta holerite de férias</span>
+                              ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Falta recibo de férias</span>
                             : totalExibido(l) > 0
                               ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-amber-100 text-amber-700">⚠ Em aberto</span>
                               : <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Valor zerado</span>
@@ -404,7 +472,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                 <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
                   <th className="p-4">Colaborador</th>
                   <th className="p-4">Gozo agendado</th>
-                  <th className="p-4">Holerite de férias {ano}</th>
+                  <th className="p-4">Aviso + recibo de férias {ano}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0] font-medium">
@@ -418,15 +486,23 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                       {l.periodo ? <>{fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}<span className="text-[9px] text-gray-400 block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span></> : <span className="text-[10px] font-black text-amber-600 uppercase">⚠ Sem agendamento no sistema</span>}
                     </td>
                     <td className="p-4">
+                      <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                        {l.aviso ? (
+                          <button onClick={() => verDocumento(l.func.nome_completo, 'AVISO_FERIAS')} disabled={processando !== null} className="text-[9px] font-black text-emerald-700 uppercase hover:bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 disabled:opacity-50">
+                            {processando === `${l.func.nome_completo}::verAVISO_FERIAS` ? '...' : '✓ Aviso 👁'}
+                          </button>
+                        ) : <span className="text-[9px] font-black text-amber-600 uppercase">⚠ Aviso não importado</span>}
+                      </div>
                       {!l.documento ? (
-                        <span className="text-[10px] font-black text-amber-600 uppercase">⚠ Não importado</span>
+                        <span className="text-[10px] font-black text-amber-600 uppercase">⚠ Recibo não importado</span>
                       ) : (
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[9px] font-black text-emerald-700 uppercase">✓ Recibo</span>
                           {l.documento.valorOcr != null
                             ? <span className="text-xs font-bold text-[#0C1D4D] tabular-nums">{BRL(l.documento.valorOcr)}</span>
                             : <span className="text-[10px] font-black text-amber-600 uppercase">⏳ aguardando leitura</span>}
                           <button onClick={() => verDocumento(l.func.nome_completo)} disabled={processando !== null} className="text-[9px] font-black text-gray-500 uppercase hover:bg-gray-100 px-2 py-0.5 rounded border border-gray-200 disabled:opacity-50">
-                            {processando === `${l.func.nome_completo}::ver` ? '...' : '👁 Prévia'}
+                            {processando === `${l.func.nome_completo}::verFERIAS` ? '...' : '👁 Recibo'}
                           </button>
                           {l.statusAssinatura !== 'ASSINADO' && (
                             <button onClick={() => assinaturaContab(l)} disabled={processando !== null} className="text-[9px] font-black text-indigo-600 uppercase hover:bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 disabled:opacity-50">
@@ -445,7 +521,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
         )}
       </div>
       <p className="text-[10px] text-gray-400 font-bold tracking-wide text-center uppercase">
-        Via Contabilidade: valor igual ao do holerite de férias importado em Separar Holerites (tipo "Férias", por ano). O pagamento roda pela fonte "Férias (contabilidade)" do lote de /admin/financeiro/rh.
+        Via Contabilidade: valor = líquido do recibo de férias (📥 Importar Aviso + Recibo, ou Separar Holerites tipo "Férias"), por ano do início do gozo. A assinatura leva o aviso e o recibo num PDF só. O pagamento roda pela fonte "Férias (contabilidade)" do lote de /admin/financeiro/rh.
       </p>
 
       {/* ============ SEM FÉRIAS PAGAS AQUI ============ */}

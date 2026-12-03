@@ -89,8 +89,8 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/decimo-terceiro.md',
   },
   {
-    slug: 'ferias', titulo: 'Férias e Afastamentos', grupo: 'SISTEMA', icone: '🏖️', atualizadoEm: '2026-11-29',
-    descricao: 'Prazos e agendamento (inclusive o período em aquisição para as férias coletivas), pagamento Via Empresa e Via Contabilidade com prévia, assinatura e lote, e os afastamentos.',
+    slug: 'ferias', titulo: 'Férias e Afastamentos', grupo: 'SISTEMA', icone: '🏖️', atualizadoEm: '2026-12-03',
+    descricao: 'Prazos e agendamento (inclusive o período em aquisição para as férias coletivas), importação em lote do aviso e do recibo da contabilidade, pagamento Via Empresa e Via Contabilidade com prévia, assinatura e lote, e os afastamentos.',
     fonte: 'docs/manuais/ferias.md',
   },
   {

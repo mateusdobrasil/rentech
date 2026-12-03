@@ -51,6 +51,41 @@ Cada colaborador tem uma linha por **período aquisitivo** (12 meses a partir da
 
 **Colaborador religado:** depois de um religamento, só aparecem os períodos do vínculo atual, a partir da nova admissão. Veja o manual Cadastros do sistema.
 
+## Aba Pagamento: importar Aviso + Recibo da contabilidade
+
+A contabilidade manda **dois PDFs por colaborador**: o **Aviso de Férias** e o **Recibo de Férias**. Os dois entram de uma vez, sem carregar um a um.
+
+1. Na aba **Pagamento**, clique em **📥 Importar Aviso + Recibo**.
+2. Arraste todos os PDFs para o quadro, ou clique e escolha vários. Também serve um PDF só com várias páginas, um colaborador por página.
+3. O sistema lê cada documento e mostra numa tabela:
+   - **Tipo:** Aviso ou Recibo, pelo título do PDF.
+   - **Colaborador:** pelo CPF da linha "Empregado" (**✓ pelo CPF**). Se não achar o CPF, tenta pelo nome (**⚠ pelo nome — confira**).
+   - **Gozo:** as datas do PDF, com **✓ bate com o agendado** ou **⚠** se o agendamento na aba Férias for diferente ou não existir.
+   - **Ano:** o ano do início do gozo (ex.: gozo de 21/12/2026 a 19/01/2027 = 2026).
+   - **Líquido:** só no recibo.
+4. Confira. O que faltar (tipo, colaborador ou ano) aparece em vermelho; escolha na própria linha. O resumo no alto mostra quem veio **com aviso e recibo** e quem veio **só com um**.
+5. Clique em **💾 Gravar N arquivo(s)**.
+
+**Depois de gravar:**
+
+- O **líquido do recibo já entra como valor lido**, então não precisa clicar em **🔍 Ler valores (OCR)**.
+- Importar de novo o mesmo colaborador e ano **substitui** o arquivo (**↻ Substitui o já importado**).
+- **⚠ Férias já assinadas:** o documento assinado não muda. O arquivo novo só vale para um novo envio.
+
+**Na assinatura, o aviso e o recibo vão juntos, num PDF só:**
+
+- **Via Contabilidade:** aviso + recibo.
+- **Holerite + contrato:** o nosso holerite + aviso + recibo.
+
+O colaborador assina tudo de uma vez e confere os dois no Portal.
+
+**📤 Enviar assinaturas (N)**, no alto da aba, envia de uma vez:
+
+- as férias **Via Empresa** já fechadas;
+- as **Via Contabilidade** com recibo.
+
+Ficam de fora as já enviadas ou assinadas. Respeita o **🧪 Teste / ⚠ Real**.
+
 ## Aba Pagamento: Via Empresa
 
 Escolha a empresa e o **ano**. Aparece um item por período **agendado** com início do gozo no ano.
@@ -59,7 +94,7 @@ Escolha a empresa e o **ano**. Aparece um item por período **agendado** com in�
 
 - **Férias** = salário do contrato ÷ 30 × dias de gozo, + **1/3**.
 - **Abono** (dias vendidos) = salário do contrato ÷ 30 × dias, + **1/3**.
-- **Holerite + contrato:** do total sai o **holerite de férias da contabilidade** (coluna **Holerite contab.**). A empresa paga a diferença.
+- **Holerite + contrato:** do total sai o **recibo de férias da contabilidade** (coluna **Holerite contab.**). A empresa paga a diferença. Se o aviso não foi importado, aparece **⚠ sem aviso**.
 
 **Digitar o valor:** o campo **Total** aceita o valor que a empresa vai pagar (ex.: `4.000,00`). Vazio = vale o sugerido.
 
@@ -67,7 +102,9 @@ Cada linha mostra o 📄 **Salário contrato** e o selo **Só contrato** ou **Ho
 
 **Ações da linha:**
 
-- **👁 Prévia:** abre o holerite sem gravar nem enviar. Só contrato = o nosso holerite; holerite + contrato = o nosso holerite + o holerite de férias da contabilidade, no mesmo PDF.
+- **👁 Prévia:** abre o holerite sem gravar nem enviar.
+  - Só contrato: o nosso holerite.
+  - Holerite + contrato: o nosso holerite + o aviso + o recibo da contabilidade, no mesmo PDF.
 - **🔒 Fechar:** congela o valor daquele período. Cada período fecha separado, porque as férias acontecem em datas diferentes.
 - **📤 Assinatura:** envia o holerite pela Autentique (o mesmo pacote da Prévia). A ficha precisa ter CPF e celular ou e-mail.
 - **✓ Marcar paga:** para pagamento feito fora do lote. Dá para desfazer, menos quando foi pago pelo lote.
@@ -77,7 +114,7 @@ Cada linha mostra o 📄 **Salário contrato** e o selo **Só contrato** ou **Ho
 
 - **⛔ Sem data de admissão** na ficha.
 - **⛔ Valor zerado.**
-- **⛔ Falta holerite de férias:** holerite + contrato sem o holerite de férias da contabilidade importado e lido. Importe e leia, ou digite o total.
+- **⛔ Falta recibo de férias:** holerite + contrato sem o recibo de férias da contabilidade. Importe em **📥 Importar Aviso + Recibo**, ou digite o total.
 
 **🧪 Teste / ⚠ Real:** aparece quando há holerite para assinar. Em Teste (o padrão), o envio não gasta documento do plano Autentique.
 
@@ -87,14 +124,17 @@ Cada linha mostra o 📄 **Salário contrato** e o selo **Só contrato** ou **Ho
 
 ## Aba Pagamento: Via Contabilidade
 
-**Importar:** em RH → Holerites → **Separar Holerites** (ou em Financeiro → RH), escolha o tipo **Férias** e informe só o **Ano**. É um holerite de férias por ano.
+**Importar:** pelo **📥 Importar Aviso + Recibo** (acima). É um aviso e um recibo por colaborador por ano.
 
-Na lista aparecem o gozo agendado e o holerite de férias do ano:
+O recibo sozinho também pode entrar por RH → Holerites → **Separar Holerites** (ou Financeiro → RH): escolha o tipo **Férias** e informe só o **Ano**.
 
-- O valor lido, **⏳ aguardando leitura** ou **⚠ Não importado**.
-- **🔍 Ler valores (OCR)** lê os holerites que ainda estão sem valor; **🔄 Reler tudo** lê de novo.
-- **👁 Prévia** abre o holerite da contabilidade.
-- **📤 Assinatura** envia o holerite da contabilidade pela Autentique, com o status ao lado.
+Na lista aparecem o gozo agendado, o aviso e o recibo do ano:
+
+- **✓ Aviso 👁** abre o aviso; **⚠ Aviso não importado** se faltar.
+- **✓ Recibo**, com o valor lido, **⏳ aguardando leitura** ou **⚠ Recibo não importado**.
+- **🔍 Ler valores (OCR)** lê os recibos que ainda estão sem valor; **🔄 Reler tudo** lê de novo.
+- **👁 Recibo** abre o recibo da contabilidade.
+- **📤 Assinatura** envia o aviso e o recibo juntos pela Autentique, com o status ao lado.
 
 **Pagamento:** em Financeiro → RH, fonte **Férias (contabilidade)**.
 
@@ -129,5 +169,6 @@ A terceira lista da aba Pagamento mostra os ativos da empresa que não estão em
 
 - **Um colaborador não aparece na aba Férias.** Confira se a ficha está ativa e tem data de admissão, e se o Modelo de Contrato dele paga férias (Parâmetros).
 - **Quero mudar o gozo, mas está travado.** O pagamento já foi fechado: reabra na aba Pagamento e depois mude o agendamento.
-- **Holerite + contrato não fecha.** Falta importar e ler o holerite de férias da contabilidade daquele ano, ou digite o total.
+- **Holerite + contrato não fecha.** Falta importar o recibo de férias da contabilidade daquele ano (📥 Importar Aviso + Recibo), ou digite o total.
+- **Um PDF ficou "⚠ Não identificado".** O CPF do PDF não bate com nenhuma ficha. Confira o CPF na Ficha do Funcionário, ou escolha o colaborador na linha.
 - **O colaborador saiu e voltou.** Religue pela ficha (REATIVAR pede a nova admissão). Os períodos do vínculo antigo saem da lista.

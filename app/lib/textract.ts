@@ -44,6 +44,19 @@ export async function extrairTextoNativoPdf(pdfBase64: string): Promise<string> 
   }
 }
 
+// Mesma camada nativa, uma string por página (arquivo da contabilidade com
+// vários colaboradores, um por página). Mesmo import() dinâmico acima.
+export async function extrairTextoNativoPorPagina(pdfBase64: string): Promise<string[]> {
+  const { PDFParse } = await import('pdf-parse');
+  const parser = new PDFParse({ data: Buffer.from(pdfBase64, 'base64') });
+  try {
+    const resultado = await parser.getText();
+    return (resultado.pages || []).map(p => p.text || '');
+  } finally {
+    await parser.destroy();
+  }
+}
+
 // Devolve o texto do PDF, linha a linha: primeiro tenta a camada nativa do
 // PDF; só chama o Textract (OCR de verdade, via AWS) se o PDF não tiver
 // texto embutido suficiente (documento escaneado).

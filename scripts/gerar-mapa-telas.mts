@@ -1,6 +1,8 @@
 // scripts/gerar-mapa-telas.mts — roda junto com `npm run manuais`.
-// Lê os cards do Painel (app/admin/page.tsx) e de cada hub
-// (app/admin/<hub>/page.tsx) e gera app/lib/ajuda/mapaTelas.ts: o caminho de
+// Lê os cards do Painel e de cada hub — desde 2026-12-01 (aba "Ordem dos
+// Hubs") eles moram em app/admin/hubsCatalogo.ts: MODULOS_SISTEMA (Painel) e
+// modulos<Hub> (ex.: modulosRh); hub que não estiver lá cai no
+// app/admin/<hub>/page.tsx, como antes — e gera app/lib/ajuda/mapaTelas.ts: o caminho de
 // menu que a pessoa vê ("Painel → RH → Gestão de Ponto"), a descrição do card
 // e a rota. O assistente dos Manuais usa isso para dizer ONDE fica cada tela;
 // quem pode abrir cada rota vem, na hora, de parametros_paginas_permissoes.
@@ -18,7 +20,23 @@ interface Card { titulo: string; descricao: string; rota: string }
 
 function cardsDe(arquivo: string): Card[] {
   if (!fs.existsSync(arquivo)) return [];
-  const src = fs.readFileSync(arquivo, 'utf8');
+  return cardsDoTexto(fs.readFileSync(arquivo, 'utf8'));
+}
+
+// Blocos "export const <nome>... = [ ... ];" do catálogo de hubs, por nome.
+const CATALOGO = path.join(ADMIN, 'hubsCatalogo.ts');
+const blocosCatalogo: Record<string, string> = {};
+if (fs.existsSync(CATALOGO)) {
+  const src = fs.readFileSync(CATALOGO, 'utf8');
+  const partes = src.split(/^export const /m).slice(1);
+  for (const p of partes) blocosCatalogo[p.slice(0, p.search(/[\s:=]/))] = p;
+}
+const cardsDoHub = (pasta: string): Card[] => {
+  const bloco = blocosCatalogo[`modulos${pasta.charAt(0).toUpperCase()}${pasta.slice(1)}`];
+  return bloco ? cardsDoTexto(bloco) : cardsDe(path.join(ADMIN, pasta, 'page.tsx'));
+};
+
+function cardsDoTexto(src: string): Card[] {
   const cards: Card[] = [];
   const reTitulo = new RegExp(`titulo:\\s*${STR}`, 'g');
   let m: RegExpExecArray | null;
@@ -36,7 +54,7 @@ function cardsDe(arquivo: string): Card[] {
   return cards;
 }
 
-const raiz = cardsDe(path.join(ADMIN, 'page.tsx'));
+const raiz = blocosCatalogo.MODULOS_SISTEMA ? cardsDoTexto(blocosCatalogo.MODULOS_SISTEMA) : cardsDe(path.join(ADMIN, 'page.tsx'));
 const telas: { rota: string; caminho: string; descricao: string }[] = [];
 const visto = new Set<string>();
 const add = (rota: string, caminho: string, descricao: string) => {
@@ -50,7 +68,7 @@ for (const c of raiz) {
   // hub: /admin/<pasta> com page.tsx que tem cards próprios
   const pasta = c.rota.replace(/^\/admin\/?/, '');
   if (!pasta || pasta.includes('/')) continue;
-  for (const s of cardsDe(path.join(ADMIN, pasta, 'page.tsx'))) {
+  for (const s of cardsDoHub(pasta)) {
     if (s.rota === c.rota) continue;
     add(s.rota, `Painel → ${c.titulo} → ${s.titulo}`, s.descricao);
   }

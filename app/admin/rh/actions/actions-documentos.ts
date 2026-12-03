@@ -156,7 +156,7 @@ export async function listarDocumentosContabeisAction(payload: {
 // GERAR SIGNED URL para baixar/visualizar um documento
 // ============================================================================
 export async function urlDocumentoContabilAction(payload: {
-  funcionarioNome: string; mesReferencia: string; tipo: 'ADIANTAMENTO' | 'HOLERITE_MENSAL' | 'DECIMO_TERCEIRO' | 'FERIAS' | 'RESCISAO_CONTABILIDADE';
+  funcionarioNome: string; mesReferencia: string; tipo: 'ADIANTAMENTO' | 'HOLERITE_MENSAL' | 'DECIMO_TERCEIRO' | 'FERIAS' | 'AVISO_FERIAS' | 'RESCISAO_CONTABILIDADE';
 }, accessToken: string): Promise<Resultado> {
   const acesso = await validarAcessoDocumentos(accessToken);
   if (!acesso.ok) return { ok: false, erro: acesso.message };

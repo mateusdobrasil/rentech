@@ -42,6 +42,18 @@ export async function salvarColaboradorAction(payload: {
   // Nome sempre em MAIÚSCULO e sem espaço sobrando no banco
   form.nome_completo = String(form.nome_completo).trim().replace(/\s+/g, ' ').toUpperCase();
 
+  // Modelo de Contrato tem que existir em Parâmetros, com a mesma grafia: o
+  // RH, o 13º, as férias e os benefícios casam pelo nome exato. Diferença só
+  // de maiúscula/espaço é corrigida; nome inexistente é recusado (caso
+  // "CLT + Contrato" × "CLT + CONTRATO", 2026-12-03).
+  if (form.tipo_contrato) {
+    const chave = (s: string) => String(s || '').trim().replace(/\s+/g, ' ').toUpperCase();
+    const { data: regras } = await db.from('folha_parametros').select('nome_regra');
+    const regra = (regras || []).find(r => chave(r.nome_regra) === chave(form.tipo_contrato));
+    if (!regra) return { ok: false, erro: `O Modelo de Contrato "${form.tipo_contrato}" não existe em RH → Parâmetros. Escolha um da lista.` };
+    form.tipo_contrato = regra.nome_regra;
+  }
+
   // Ficha existente é localizada pelo ID (não pelo nome): assim corrigir o nome
   // RENOMEIA a ficha em vez de criar outra. Os registros ligados (documentos,
   // benefícios, holerites, ponto...) acompanham pelo gatilho do banco —

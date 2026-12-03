@@ -139,7 +139,7 @@ export default function FuncionarioPage() {
   const [abaAtiva, setAbaAtiva] = useState<'ESSENCIAL' | 'COMPLETO'>('ESSENCIAL');
 
   const defaultForm: FuncionarioFin = {
-    nome_completo: '', cargo: '', departamento: '', empresa_id: null, tipo_contrato: 'CLT + Contrato', ativo: true,
+    nome_completo: '', cargo: '', departamento: '', empresa_id: null, tipo_contrato: 'CLT + CONTRATO', ativo: true,
     recebe_transporte: false, valor_transporte: 0, recebe_refeicao: false, valor_refeicao: 0,
     salario_folha: 0, salario_contrato: 0, valor_diaria: 0, valor_adiantamento: 0,
     data_admissao: null, data_desligamento: null,
@@ -304,7 +304,12 @@ export default function FuncionarioPage() {
   };
 
   const prepararNovo = () => {
-    setFuncionarioSelecionado('NOVO'); setForm(defaultForm);
+    // Contrato padrão sempre um que existe em Parâmetros (antes era o texto
+    // fixo "CLT + Contrato", que não bate com "CLT + CONTRATO" — caso
+    // Cristian, 2026-12-03).
+    const nomesRegras = Object.keys(regrasContrato);
+    const contratoPadrao = nomesRegras.find(k => k.toUpperCase() === 'CLT + CONTRATO') || nomesRegras[0] || defaultForm.tipo_contrato;
+    setFuncionarioSelecionado('NOVO'); setForm({ ...defaultForm, tipo_contrato: contratoPadrao });
     setDependentes([]); setMovimentacoes([]); setHistoricoVinculos([]);
     setFotoPreviewUrl('');
     setAbaAtiva('ESSENCIAL');
@@ -802,6 +807,9 @@ export default function FuncionarioPage() {
                     <div>
                       <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Tipo de Regra de Contrato</label>
                       <select value={form.tipo_contrato} onChange={e => setForm({...form, tipo_contrato: e.target.value})} className="w-full p-2 border border-gray-300 rounded text-sm font-bold bg-white uppercase text-[#0C1D4D]">
+                        {form.tipo_contrato && !regrasContrato[form.tipo_contrato] && (
+                          <option value={form.tipo_contrato}>⚠ {form.tipo_contrato} (não existe em Parâmetros — escolha outro)</option>
+                        )}
                         {Object.keys(regrasContrato).map(k => <option key={k} value={k}>{k}</option>)}
                       </select>
                     </div>

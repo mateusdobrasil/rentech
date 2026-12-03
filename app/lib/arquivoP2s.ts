@@ -24,6 +24,7 @@
 // liberada com o P2S desligado; ver chamar() em p2s.ts).
 import type { supabaseAdmin } from './supabase';
 import { consultarObjetos, criterio, p2sParaData, type ObjetoP2s } from './p2s';
+import { p2sDesligado } from './virada/estado';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 
@@ -53,7 +54,42 @@ export const CLASSES_ARQUIVO: string[] = [
   'TCustomVariavelLojaVirtual', 'TEntrega', 'TEventoNFe', 'TFeriado', 'TFichaReservaLocacaoDespesa', 'TMDFe', 'TMovimentacaoFinanceira',
   'TNFeItemCOFINS', 'TNotaDebito', 'TNotaFiscal', 'TOrdemCompra', 'TOrdemServico', 'TPagamento', 'TPagamentoRecebimento', 'TParticipacaoSocietaria',
   'TPedidoCompra', 'TPedidoVenda', 'TRPS', 'TRecebimento', 'TSala', 'TTarefa',
+  // 2026-12-02 — achadas no dump (estavam no banco, mas a varredura não lia).
+  // Financeiro: baixa × movimento, fatura × título, tarifas, pagamento a colaborador, transferências…
+  'TCustomPagtoRecMovFinanceira', 'TCustomDocumentoFaturamentoPagtoRec', 'TCustomPagamentoTarifaBancaria', 'TCustomPagamentoColaborador',
+  'TCustomTransferenciaSaida', 'TCustomTransferenciaEntrada', 'TCustomBoletoEmitido', 'TCustomChequeEmitido', 'TCustomMovFinRecCartaoCredito',
+  'TCustomContaFinanceira', 'TCustomReferenciaSaldoConta', 'TCustomDescricaoPagtoRecPadrao',
+  // Locação / estoque / contratos
+  'TCustomDocFatFichaLocacao', 'TCustomFichaTransferenciaEstoque', 'TCustomReservaEstoque', 'TCustomTipoOrdemServico', 'TCustomPeriodoLocacaoPadrao',
+  'TCustomParPermitidoTransfEst', 'TCustomPPTransfEstColaborador', 'TCustomTipoJob', 'TCustomRefFollowUpPadrao',
+  'TCustomDocumentoParaAssinar', 'TCustomDocumentoParaAssinarSignatario', 'TCustomArquivoRepositorioDocs',
+  // Fiscal
+  'TCustomNotaFiscalServEletronica', 'TCustomCancelamentoNFe', 'TCustomLoteEnvioMDFe', 'TCustomEncerramentoMDFe', 'TCustomCancelamentoMDFe',
+  'TCustomAliquotaImpostoCodigo', 'TCustomTipoServicoNFSe', 'TCustomEstadoICMS', 'TCustomBaseCalculoICMS', 'TCustomInfoIBPTaxCentro',
+  // De fora de propósito (ficam como estavam no dump de 21/11): logs, travamentos,
+  // usuários/permissões (TSys*), configurações (têm senha/token), dashboards,
+  // relatórios salvos, templates, scripts e mensageria.
 ];
+
+// Dump completo do banco recebido da P2S (gerado 21/11/2026 01:04), carregado
+// no schema `p2s` (scripts/importar-dump-p2s.mts). Não haverá outro: daqui até
+// a virada a conciliação é por esta cópia via API. O conteúdo dos anexos que já
+// estão no dump fica só no computador do usuário — aqui só guardamos o de anexo
+// criado/alterado depois (decisão do usuário, 2026-12-02).
+export const DUMP_P2S_EM = new Date(Date.UTC(2026, 10, 21, 1, 4)); // hora local do P2S, como p2sParaData
+const DUMP_P2S_NUM = (DUMP_P2S_EM.getTime() - Date.UTC(1899, 11, 30)) / 86_400_000;
+
+/** Tira o ConteudoArquivo (base64) dos anexos que não mudaram desde o dump, em qualquer nível do objeto. */
+function semAnexoDoDump(v: unknown): void {
+  if (Array.isArray(v)) { for (const x of v) semAnexoDoDump(x); return; }
+  if (!v || typeof v !== 'object') return;
+  const o = v as Record<string, unknown>;
+  if (typeof o.classname === 'string' && /ArquivoRepositorio/.test(o.classname) && typeof o.ConteudoArquivo === 'string' && o.ConteudoArquivo) {
+    const ts = Number(o.lastupdatetimestamp) || 0;
+    if (ts > 0 && ts < DUMP_P2S_NUM) { o.ConteudoArquivo = null; o.ConteudoArquivoNoDump = true; }
+  }
+  for (const x of Object.values(o)) if (x && typeof x === 'object') semAnexoDoDump(x);
+}
 
 // Maior oid visto em produção em 2026-11-25 ≈ 2,77 mi. A varredura de uma
 // classe acaba quando passa do maior oid já visto em qualquer classe + folga.
@@ -112,6 +148,30 @@ export async function novaPassadaArquivo(db: Db): Promise<number> {
   return passada;
 }
 
+// Conciliação até a virada (2026-12-02): terminada uma passada, a próxima começa
+// sozinha depois de INTERVALO_PASSADAS_DIAS. Com o P2S desligado (todas as
+// empresas concluíram a virada) roda UMA passada final, se a atual começou antes
+// do desligamento — e depois para de vez.
+const INTERVALO_PASSADAS_DIAS = 7;
+
+/** Começa a passada seguinte quando é a hora. Devolve o que fez (ou null). */
+export async function talvezNovaPassada(db: Db): Promise<string | null> {
+  const estados = await estadoArquivo(db);
+  if (!estados.length || estados.some(e => !e.concluido)) return null;
+  const fins = estados.map(e => Date.parse(e.concluido_em || '')).filter(n => !Number.isNaN(n));
+  if (!fins.length) return null;
+  const inicio = Math.min(...fins), fim = Math.max(...fins);
+  if (await p2sDesligado(db)) {
+    const { data } = await db.from('parametros_virada').select('concluida_em').eq('etapa', 'CONCLUIDA')
+      .order('concluida_em', { ascending: false }).limit(1);
+    const desligadoEm = Date.parse(String(data?.[0]?.concluida_em || ''));
+    if (Number.isNaN(desligadoEm) || inicio > desligadoEm) return null; // passada final já feita
+    return `passada final ${await novaPassadaArquivo(db)} (P2S desligado)`;
+  }
+  if (Date.now() - fim < INTERVALO_PASSADAS_DIAS * 86_400_000) return null;
+  return `passada ${await novaPassadaArquivo(db)}`;
+}
+
 async function gravar(db: Db, grupo: string, passada: number, objetos: ObjetoP2s[]): Promise<void> {
   for (let i = 0; i < objetos.length; i += LOTE_GRAVACAO) {
     const linhas = objetos.slice(i, i + LOTE_GRAVACAO).map(o => ({
@@ -155,6 +215,8 @@ async function rodarFaixa(db: Db, e: EstadoClasseArquivo, teto: number, conhecid
     throw err;
   }
   const objetos = (r.objectlist || []).filter(o => o?.oid?.startsWith('P,'));
+  const bytes = JSON.stringify(r.objectlist || []).length; // antes de tirar os anexos: mede o que veio do P2S
+  for (const o of objetos) semAnexoDoDump(o);
   await gravar(db, e.grupo, e.passada, objetos);
 
   // Classes embutidas que ainda não estão na varredura entram nela.
@@ -164,7 +226,6 @@ async function rodarFaixa(db: Db, e: EstadoClasseArquivo, teto: number, conhecid
   if (novas.length) { await garantirClasses(db, novas, e.passada); novas.forEach(c => conhecidas.add(c)); }
 
   // Próxima faixa: mira ~ALVO_OBJETOS objetos / ALVO_BYTES por consulta.
-  const bytes = JSON.stringify(r.objectlist || []).length;
   const ms = Date.now() - t0;
   if (objetos.length > ALVO_OBJETOS * 2 || bytes > ALVO_BYTES * 2 || ms > 60_000) passo = Math.floor(passo / 2);
   else if (objetos.length < ALVO_OBJETOS / 4 && bytes < ALVO_BYTES / 4 && ms < 10_000) passo = passo * 2;

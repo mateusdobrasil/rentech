@@ -5,7 +5,7 @@
 // (só leitura). Sem classe pendente, não chama o P2S.
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '../../../lib/supabase';
-import { avancarArquivoP2s } from '../../../lib/arquivoP2s';
+import { avancarArquivoP2s, talvezNovaPassada } from '../../../lib/arquivoP2s';
 
 export const maxDuration = 300;
 
@@ -17,10 +17,12 @@ export async function GET(request: Request) {
   const { error: semTabela } = await supabaseAdmin().from('p2s_arquivo_classes').select('grupo', { head: true, count: 'exact' });
   if (semTabela) return NextResponse.json({ ok: true, executado: false, motivo: 'Cópia completa do P2S ainda não ativada (rode p2s_arquivo.sql).' });
   try {
+    // Conciliação até a virada: relê tudo a cada 7 dias + uma passada final depois de desligar.
+    const novaPassada = await talvezNovaPassada(supabaseAdmin());
     // não começa faixa nova depois de 3,5 min (uma faixa pesada ainda cabe nos 5 min)
     const r = await avancarArquivoP2s(supabaseAdmin(), 210_000);
     const lidos = r.passos.reduce((s, p) => s + p.lidos, 0);
-    return NextResponse.json({ ok: true, faixas: r.passos.length, lidos, pendentes: r.pendentes, erros: r.passos.filter(p => p.erro).slice(0, 10) });
+    return NextResponse.json({ ok: true, novaPassada, faixas: r.passos.length, lidos, pendentes: r.pendentes, erros: r.passos.filter(p => p.erro).slice(0, 10) });
   } catch (e: any) {
     return NextResponse.json({ ok: false, erro: e.message }, { status: 200 });
   }

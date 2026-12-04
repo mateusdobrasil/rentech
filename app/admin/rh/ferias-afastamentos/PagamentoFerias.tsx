@@ -2,9 +2,9 @@
 
 // Aba "Pagamento" de /admin/rh/ferias-afastamentos (pedido do usuário,
 // 2026-11-29 — mesmo modelo do 13º): três listas do ano, de UMA empresa.
-// - Via Empresa: valor sugerido na base do Modelo de Contrato (Contrato =
-//   salário ÷ 30 × dias; Contrato + 1/3; ou Holerite — 2026-12-03), sem
-//   descontos, ou total digitado; Prévia, Fechar, Assinatura, Marcar paga
+// - Via Empresa: valor cheio na base do Modelo de Contrato (Contrato =
+//   salário ÷ 30 × dias; Contrato + 1/3; ou Holerite = recibo da
+//   contabilidade — 2026-12-03), sem descontos, ou total digitado; Prévia, Fechar, Assinatura, Marcar paga
 //   e Reabrir. O pagamento sai pelo lote do Financeiro RH, fonte "Férias
 //   (empresa)".
 // - Via Contabilidade: aviso + recibo de férias do ano da contabilidade,
@@ -28,11 +28,11 @@ import { rotuloBaseFerias, type BaseFerias } from '../../../lib/calculoFerias';
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtData = (d: string | null) => formatarDataBR(d);
 
-interface Valores { base: BaseFerias; valorGozo: number; valorTerco: number; valorAbono: number; valorTercoAbono: number; descontoHoleriteContab: number; valorTotal: number; manual: boolean; diasGozo: number; diasAbono: number }
+interface Valores { base: BaseFerias; valorGozo: number; valorTerco: number; valorAbono: number; valorTercoAbono: number; holeriteContab: number; valorTotal: number; manual: boolean; diasGozo: number; diasAbono: number }
 interface LinhaEmpresa {
   id: number;
-  // Só contrato = férias sobre o contrato; holerite + contrato = contrato
-  // total menos o holerite de férias da contabilidade (a empresa paga a diferença).
+  // Só contrato ou holerite + contrato (o holerite da contabilidade aparece só
+  // como informação; o valor vem da baseFerias).
   modo: 'CONTRATO' | 'HOLERITE_MAIS_CONTRATO';
   baseFerias: BaseFerias; // escolhida no Modelo de Contrato (/admin/rh/parametros)
   holeriteContab: { importado: boolean; valor: number | null; aviso: boolean } | null;
@@ -147,14 +147,12 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
 
   // Holerite + contrato sem o valor do holerite de férias lido: não dá pra
   // calcular a diferença (a não ser digitando o total).
-  const valeHolerite = (l: LinhaEmpresa) => l.modo === 'HOLERITE_MAIS_CONTRATO' && !l.fechamento && l.holeriteContab?.valor != null && digitadoDe(l) === null && !(l.valores.valorTotal > 0);
-  const faltaHoleriteContab = (l: LinhaEmpresa) => l.modo === 'HOLERITE_MAIS_CONTRATO' && !l.fechamento && l.holeriteContab?.valor == null && digitadoDe(l) === null;
+  const faltaHoleriteContab = (l: LinhaEmpresa) => l.baseFerias === 'HOLERITE' && !l.fechamento && l.holeriteContab?.valor == null && digitadoDe(l) === null;
 
   const fechar = async (l: LinhaEmpresa) => {
     if (!l.func.data_admissao) { toast(`Preencha a data de admissão na ficha de ${l.func.nome_completo} antes de fechar.`, 'error'); return; }
-    if (faltaHoleriteContab(l)) { toast(`${l.func.nome_completo} recebe holerite + contrato: importe e leia o holerite de férias da contabilidade antes de fechar, ou digite o total.`, 'error'); return; }
+    if (faltaHoleriteContab(l)) { toast(`A base de ${l.func.nome_completo} é "Holerite": importe e leia o recibo de férias da contabilidade antes de fechar, ou digite o total.`, 'error'); return; }
     const total = totalExibido(l);
-    if (valeHolerite(l)) { toast(`Vale o holerite de férias da contabilidade de ${l.func.nome_completo} — a empresa não complementa. Para pagar algo, digite o total.`, 'error'); return; }
     if (!(total > 0)) { toast('Valor zerado — digite o valor antes de fechar.', 'error'); return; }
     if (!(await confirmar(`Fechar o pagamento das férias de ${l.func.nome_completo} (${fmtData(l.periodo.gozoInicio)} a ${fmtData(l.periodo.gozoFim)})?\n\nValor: ${BRL(total)}\n\nDepois de fechado, o valor fica congelado até reabrir.`))) return;
     executar(`${l.id}::fechar`,
@@ -378,14 +376,13 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                         <span className="text-[9px] text-gray-400 font-bold block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span>
                       </td>
                       <td className="p-4 text-right tabular-nums">
-                        {manual || v.base === 'HOLERITE' ? '—' : BRL(v.valorGozo + v.valorTerco)}
+                        {manual ? '—' : BRL(v.valorGozo + v.valorTerco)}
                         {!manual && v.valorTerco > 0 && <span className="text-[9px] text-gray-400 font-bold block">com 1/3</span>}
                       </td>
-                      <td className="p-4 text-right tabular-nums">{manual || v.base === 'HOLERITE' ? '—' : BRL(v.valorAbono + v.valorTercoAbono)}</td>
+                      <td className="p-4 text-right tabular-nums">{manual ? '—' : BRL(v.valorAbono + v.valorTercoAbono)}</td>
                       <td className="p-4 text-right tabular-nums">
                         {l.modo !== 'HOLERITE_MAIS_CONTRATO' || manual ? '—'
-                          : l.fechamento ? <span className="text-red-600">−{BRL(v.descontoHoleriteContab)}</span>
-                          : l.holeriteContab?.valor != null ? <span className="text-red-600">−{BRL(l.holeriteContab.valor)}</span>
+                          : l.holeriteContab?.valor != null ? <span className="text-gray-500" title="Só informação — não é descontado do valor das férias">{BRL(l.holeriteContab.valor)}</span>
                           : <span className="text-[9px] font-black text-amber-600 uppercase" title="Importe o aviso e o recibo de férias em 📥 Importar Aviso + Recibo (o líquido do recibo já entra lido)">⚠ {l.holeriteContab?.importado ? 'aguardando leitura' : 'recibo não importado'}</span>}
                         {l.modo === 'HOLERITE_MAIS_CONTRATO' && l.holeriteContab?.importado && !l.holeriteContab.aviso && (
                           <span className="text-[9px] font-black text-amber-600 uppercase block mt-1" title="O aviso de férias da contabilidade vai junto na assinatura — importe em 📥 Importar Aviso + Recibo">⚠ sem aviso</span>
@@ -405,8 +402,6 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                             ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Sem data de admissão</span>
                             : faltaHoleriteContab(l)
                               ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Falta recibo de férias</span>
-                            : valeHolerite(l)
-                              ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-indigo-100 text-indigo-700" title="O holerite de férias da contabilidade cobre o valor das férias — a empresa não complementa">✔ Vale o holerite</span>
                             : totalExibido(l) > 0
                               ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-amber-100 text-amber-700">⚠ Em aberto</span>
                               : <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Valor zerado</span>
@@ -454,7 +449,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
         )}
       </div>
       <p className="text-[10px] text-gray-400 font-bold tracking-wide text-center uppercase">
-        Sem INSS/IRRF: o total é o que a empresa paga. Base no Modelo de Contrato (/admin/rh/parametros): Contrato = salário do contrato ÷ 30 × dias de gozo (+ dias vendidos); Contrato + 1/3 = o mesmo + 1/3; Holerite = vale o da contabilidade. Holerite + contrato: desconta o holerite de férias da contabilidade (a empresa paga a diferença; se o holerite for maior, vale ele). Total digitado substitui o sugerido. Agende o gozo na aba Férias; sem data de admissão na ficha, não fecha.
+        Sem INSS/IRRF: o total é o que a empresa paga. Base no Modelo de Contrato (/admin/rh/parametros): Contrato = salário do contrato ÷ 30 × dias de gozo (+ dias vendidos); Contrato + 1/3 = o mesmo + 1/3; Holerite = o valor do recibo de férias da contabilidade. O valor é cheio: o holerite da contabilidade aparece só como informação, não é descontado. Total digitado substitui o sugerido. Agende o gozo na aba Férias; sem data de admissão na ficha, não fecha.
       </p>
 
       {/* ============ VIA CONTABILIDADE ============ */}

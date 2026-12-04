@@ -835,7 +835,7 @@ export default function ParametrosRH() {
                       ? 'Só habilita com "Recebe fechamento (nossa folha)?" marcado — só holerite = férias pela contabilidade.'
                       : form.ferias_pela_empresa
                         ? (form.recebe_holerite
-                          ? 'Holerite + contrato: a empresa paga a diferença entre o valor das férias (base abaixo) e o holerite de férias da contabilidade (aba Pagamento, "Via Empresa").'
+                          ? 'Holerite + contrato: a empresa paga o valor cheio das férias, na base abaixo (aba Pagamento, "Via Empresa"); o holerite de férias da contabilidade aparece só como informação.'
                           : 'Só contrato: férias sobre o salário do contrato (aba Pagamento, "Via Empresa": valor sem descontos, assinatura e pagamento).')
                         : 'Desmarcado = férias pela contabilidade (OCR do holerite de férias) — aba Pagamento, "Via Contabilidade", só leitura.'}
                   </p>

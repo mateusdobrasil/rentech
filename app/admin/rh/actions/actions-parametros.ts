@@ -167,8 +167,8 @@ export async function salvarRegraAction(payload: {
   // contabilidade — os dois juntos pagariam duas vezes.
   if (regra.recebe_holerite !== false) regra.decimo_terceiro_integral = false;
   // Férias pela empresa exigem "Recebe fechamento (nossa folha)": só holerite
-  // = férias pela contabilidade; holerite + contrato = a empresa paga a
-  // diferença até o contrato total (regra de 2026-11-29).
+  // = férias pela contabilidade; holerite + contrato = a empresa paga o valor
+  // cheio na base escolhida (ferias_base, 2026-12-03).
   if (regra.recebe_fechamento === false) regra.ferias_pela_empresa = false;
   // Base do valor das férias (2026-12-03): "Holerite" só com holerite +
   // contrato — sem holerite da contabilidade volta para "Contrato".

@@ -21,6 +21,8 @@ import { ispbPorCompe } from '../../../lib/bancosCompeIspb';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { extrairBoletos, validarBoletosItem, lerRetornoSispag, type RegistroRetornoSispag, type SituacaoRetorno } from '../../../lib/sispagBoletos';
 import { FONTES_13, travarItem13NoBanco, liberarItem13 } from '../../../lib/baixa13Lote';
+import { adiantamentoDoMes, avosDoMes } from '../../../lib/motorFolha';
+import { periodosFeriasDoMes } from '../../../lib/feriasDoMes';
 
 const ROTA = '/admin/financeiro/rh';
 // As 3 actions de OCR de documento (ler PDF, salvar valor manual, listar
@@ -185,14 +187,26 @@ export async function montarLoteSalariosAction(payload: {
       });
     }
 
-    // ADIANTAMENTO DA FICHA
+    // ADIANTAMENTO DA FICHA — com férias no mês, proporcional aos dias
+    // trabalhados (opção B do usuário, 2026-12-03), igual ao débito do
+    // holerite (adiantamentoDoMes, app/lib/motorFolha.ts).
     const adiantFichaPorNome: Record<string, number> = {};
+    const notaAdiantFeriasPorNome: Record<string, string> = {};
     if (fontes.includes('ADIANTAMENTO')) {
-      const { data: fichas } = await db.from('folha_funcionarios')
-        .select('nome_completo, valor_adiantamento').eq('ativo', true);
+      const [{ data: fichas }, feriasMes] = await Promise.all([
+        db.from('folha_funcionarios').select('nome_completo, valor_adiantamento, data_admissao, data_desligamento').eq('ativo', true),
+        periodosFeriasDoMes(db, mesReferencia)
+      ]);
       (fichas || []).forEach(f => {
         const v = Number(f.valor_adiantamento || 0);
-        if (v > 0) adiantFichaPorNome[f.nome_completo] = v;
+        if (!(v > 0)) return;
+        const periodos = feriasMes[f.nome_completo] || [];
+        const proporcional = adiantamentoDoMes(v, mesReferencia, f.data_admissao, f.data_desligamento, periodos);
+        adiantFichaPorNome[f.nome_completo] = proporcional;
+        if (proporcional !== v) {
+          const { avos, diasFerias } = avosDoMes(mesReferencia, f.data_admissao, f.data_desligamento, periodos);
+          notaAdiantFeriasPorNome[f.nome_completo] = `🏖️ ${diasFerias} dia(s) de férias no mês — ${avos}/30 da ficha (${v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })})`;
+        }
       });
     }
 
@@ -595,7 +609,7 @@ export async function montarLoteSalariosAction(payload: {
       const alertaDados = metodo === 'SEM_DADOS' ? null : validarDadosPagamentoItem({ funcionario_nome: nome, ...bancoInfo });
 
       const resolvido = fontesResolvidas[nome] || { recebeFechamento: true, recebeHolerite: true };
-      const entradas: { fonte: FonteLote; valor: number; temDoc?: boolean; origem?: string; rescisaoId?: number; decimoTerceiroId?: number; feriasId?: number; alerta?: string | null }[] = [];
+      const entradas: { fonte: FonteLote; valor: number; temDoc?: boolean; origem?: string; rescisaoId?: number; decimoTerceiroId?: number; feriasId?: number; alerta?: string | null; obs?: string | null }[] = [];
 
       if (fontes.includes('FOLHA') && resolvido.recebeFechamento && folhaPorNome[nome] !== undefined && elegivelNoMes(nome)) {
         entradas.push({ fonte: 'FOLHA', valor: folhaPorNome[nome] });
@@ -606,7 +620,7 @@ export async function montarLoteSalariosAction(payload: {
         if (daFicha !== undefined && daFicha > 0) {
           // Já vem só de funcionário ativo (query filtra .eq('ativo', true)
           // na origem, ver acima) — não precisa checar elegivelNoMes de novo.
-          entradas.push({ fonte: 'ADIANTAMENTO', valor: daFicha, temDoc: false, origem: 'FICHA' });
+          entradas.push({ fonte: 'ADIANTAMENTO', valor: daFicha, temDoc: false, origem: 'FICHA', obs: notaAdiantFeriasPorNome[nome] || null });
         } else if (temAdiantamento.has(nome) && elegivelNoMes(nome)) {
           const valor = valoresAdiant[nome] ?? valorOcrAdiantPorNome[nome] ?? 0;
           entradas.push({ fonte: 'ADIANTAMENTO', valor, temDoc: true, origem: 'OCR' });
@@ -684,6 +698,8 @@ export async function montarLoteSalariosAction(payload: {
           fonte_rotulo: rotuloFonte[e.fonte],
           temDoc: e.temDoc || false,
           origem: e.origem || null,
+          // Observação só de leitura (ex.: adiantamento proporcional às férias).
+          obs: e.obs || null,
           rescisaoId: e.rescisaoId || null,
           decimoTerceiroId: e.decimoTerceiroId || null,
           feriasId: e.feriasId || null,

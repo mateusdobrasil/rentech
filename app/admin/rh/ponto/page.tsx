@@ -25,6 +25,8 @@ import { indexarFeriados, ehFeriado, type IndiceFeriados } from '../../../lib/fe
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import ExportarAfd from './ExportarAfd';
+import { feriasDoMesAction } from '../actions/actions-ferias-folha';
+import { datasFeriasNoMes, type PeriodoFerias } from '../../../lib/motorFolha';
 
 interface RegistroDiario {
   id?: string;
@@ -187,6 +189,15 @@ export default function GestaoDePonto() {
     const comp = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
     return `${comp.getFullYear()}-${String(comp.getMonth() + 1).padStart(2, '0')}`;
   });
+  // Gozos de férias do mês: dia de férias não é falta (mesma regra do
+  // holerite, app/lib/motorFolha.ts). Falha na leitura só deixa de pular.
+  const [feriasMesPorNome, setFeriasMesPorNome] = useState<Record<string, PeriodoFerias[]>>({});
+  useEffect(() => {
+    if (!accessToken || !mesAnoSelecionado) return;
+    feriasDoMesAction({ mesAno: mesAnoSelecionado }, accessToken)
+      .then(r => setFeriasMesPorNome(r.ok ? (r.info.porNome || {}) : {}))
+      .catch(() => setFeriasMesPorNome({}));
+  }, [accessToken, mesAnoSelecionado]);
 
   useEffect(() => {
     // empresasPermitidas === undefined: ainda resolvendo. Sem esta guarda os
@@ -871,6 +882,7 @@ export default function GestaoDePonto() {
 
     funcionariosAtivosDetalheEscopo.forEach(f => {
       if (!nomesComRegistroNoMes.has(f.nome_completo)) return;
+      const diasFerias = datasFeriasNoMes(feriasMesPorNome[f.nome_completo], mesAnoSelecionado, f.data_admissao, f.data_desligamento);
 
       for (let d = 1; d <= diasNoMes; d++) {
         const dataObj = new Date(ano, mes - 1, d);
@@ -879,6 +891,7 @@ export default function GestaoDePonto() {
 
         if (f.data_admissao && dataIso < f.data_admissao) continue;
         if (f.data_desligamento && dataIso > f.data_desligamento) continue;
+        if (diasFerias.has(dataIso)) continue;
 
         const diaSemana = dataObj.getDay();
         if (diaSemana === 0 || diaSemana === 6 || ehFeriadoPara(dataIso, f.nome_completo)) continue;

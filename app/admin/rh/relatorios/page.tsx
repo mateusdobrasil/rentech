@@ -15,7 +15,8 @@ import { indexarFeriados, feriadosDaEmpresa } from '../../../lib/feriados';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 // Motor da folha — o mesmo do holerite (fonte única)
-import { apurarPonto, montarDadosHolerite, mapearRegrasContrato, type Desconto, type Bonus } from '../../../lib/motorFolha';
+import { apurarPonto, montarDadosHolerite, mapearRegrasContrato, datasFeriasNoMes, type Desconto, type Bonus, type PeriodoFerias } from '../../../lib/motorFolha';
+import { feriasDoMesAction } from '../actions/actions-ferias-folha';
 import { formatarMoeda } from '../../../lib/formatadores';
 import RelatorioColaboradores from './RelatorioColaboradores';
 
@@ -353,8 +354,14 @@ export default function RelatoriosRH() {
         return true;
       };
 
+      // Férias do mês: saem do salário/adiantamento e não contam falta (mesmo
+      // motor do holerite). Falha na leitura não trava o relatório.
+      const resFerias = await feriasDoMesAction({ mesAno }, accessToken).catch(() => null);
+      const feriasPorNome: Record<string, PeriodoFerias[]> = resFerias?.ok ? (resFerias.info.porNome || {}) : {};
+
       const resultado: LinhaRelatorio[] = (funcs || []).filter(trabalhouNoMes).map((f: any) => {
-        const ap = apurarPonto(porFunc[f.nome_completo] || {}, [...feriadosDaEmpresa(indiceFeriados, f.empresa_id ?? null)], mesAno, (f as any).data_admissao, (f as any).data_desligamento);
+        const periodosFerias = feriasPorNome[f.nome_completo] || [];
+        const ap = apurarPonto(porFunc[f.nome_completo] || {}, [...feriadosDaEmpresa(indiceFeriados, f.empresa_id ?? null)], mesAno, (f as any).data_admissao, (f as any).data_desligamento, datasFeriasNoMes(periodosFerias, mesAno, f.data_admissao, f.data_desligamento));
         const fechado = !!fechPorFunc[f.nome_completo];
 
         // Se a folha está fechada, usa os totais congelados; senão calcula ao vivo
@@ -364,7 +371,7 @@ export default function RelatoriosRH() {
           totalCreditos = snap.totalCreditos; totalDebitos = snap.totalDebitos; liquido = snap.valorLiquidoReceber;
         } else {
           // Mesmo motor do holerite (app/lib/motorFolha.ts) — os números batem
-          const fin = montarDadosHolerite(f, regras, descPorFunc[f.nome_completo] || [], bonusPorFunc[f.nome_completo] || [], ap, mesAno, beneficiosVrVt[f.nome_completo] || { vr: 0, vt: 0 });
+          const fin = montarDadosHolerite(f, regras, descPorFunc[f.nome_completo] || [], bonusPorFunc[f.nome_completo] || [], ap, mesAno, beneficiosVrVt[f.nome_completo] || { vr: 0, vt: 0 }, periodosFerias);
           totalCreditos = fin.totalCreditos; totalDebitos = fin.totalDebitos; liquido = fin.valorLiquidoReceber;
         }
 

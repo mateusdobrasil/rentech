@@ -157,6 +157,8 @@ interface ItemLote {
   // há como pagar/exportar isso automaticamente. CONTAS_PAGAR: o centro de
   // custo da conta (só exibição).
   nota: string | null;
+  // Observação só de leitura vinda da montagem (ex.: adiantamento proporcional às férias).
+  obs?: string | null;
   // Só preenchido nos itens de OP (= data_vencimento da própria OP) — usado
   // no lugar da "Data de pagamento" digitada nesta tela, tanto no envio via
   // API (enviarLoteAoBancoAction) quanto na exportação CNAB. Demais fontes
@@ -1700,6 +1702,7 @@ export default function FinanceiroPage() {
                           <td className="p-3">
                             <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase ${corFonte}`}>{it.fonte_rotulo}</span>
                             {it.origem && <span className="ml-1 text-[9px] font-bold text-gray-400 uppercase">{it.origem === 'FICHA' ? '📋 ficha' : '🔍 ocr'}</span>}
+                            {it.obs && <span className="block mt-0.5 text-[9px] font-bold text-cyan-700">{it.obs}</span>}
                             {it.fonte === 'RESCISAO' && it.rescisaoId && (
                               <button type="button" onClick={() => router.push(`/admin/rh/rescisao/${it.rescisaoId}`)} className="ml-1 text-[9px] font-black text-gray-400 hover:text-red-600 uppercase underline">
                                 ↗ ver

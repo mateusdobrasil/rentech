@@ -22,9 +22,10 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { numeroParaExtenso } from '../../../lib/formatadores';
 // Motor da folha — fonte única, compartilhada com /admin/rh/relatorios
 import {
-  apurarPonto, montarDadosHolerite, mapearRegrasContrato, calcularMesFim, REGRA_PADRAO,
-  type RegraContrato, type DadosHolerite, type Desconto, type Bonus,
+  apurarPonto, montarDadosHolerite, mapearRegrasContrato, calcularMesFim, REGRA_PADRAO, datasFeriasNoMes,
+  type RegraContrato, type DadosHolerite, type Desconto, type Bonus, type PeriodoFerias,
 } from '../../../lib/motorFolha';
+import { feriasDoMesAction } from '../actions/actions-ferias-folha';
 import { formatarMoeda } from '../../../lib/formatadores';
 
 // Utilitários
@@ -228,7 +229,7 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
               </tr>
             </thead>
             <tbody className="font-semibold text-gray-800">
-              {v.salarioBaseExibido > 0 && <tr><td className="p-1">SALÁRIO BASE CONTRATUAL{v.avosSalario < 30 ? ' (PROPORCIONAL)' : ''}</td><td className="p-1 text-center border-x border-gray-300">{v.avosSalario}</td><td className="p-1 text-right">{formatCurrency(v.salarioBaseExibido)}</td></tr>}
+              {v.salarioBaseExibido > 0 && <tr><td className="p-1">SALÁRIO BASE CONTRATUAL{v.avosSalario < 30 ? ' (PROPORCIONAL)' : ''}{v.diasFerias ? ` — ${v.diasFerias} DIA(S) DE FÉRIAS NO MÊS, PAGOS À PARTE` : ''}</td><td className="p-1 text-center border-x border-gray-300">{v.avosSalario}</td><td className="p-1 text-right">{formatCurrency(v.salarioBaseExibido)}</td></tr>}
               {(v.complementoContratoExibido > 0 || v.reducaoSazonal) && <tr><td className="p-1">HORA EXTRA (CLASSE){v.reducaoSazonal ? ' (REDUÇÃO SAZONAL — TOTAL 50% DO CONTRATO)' : ''}</td><td className="p-1 text-center border-x border-gray-300">{v.avosSalario}</td><td className="p-1 text-right">{formatCurrency(v.complementoContratoExibido)}</td></tr>}
 
               {v.regra.tipo_pagamento_fds === 'HORA_PERCENTUAL' ? (
@@ -293,7 +294,7 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
               </tr>
             </thead>
             <tbody className="font-semibold text-gray-800">
-              {v.valorAdiantamento > 0 && <tr><td className="p-1">ADIANTAMENTO QUINZENAL</td><td className="p-1 text-center border-x border-gray-300 text-[10px] font-black">DIA 20</td><td className="p-1 text-right">{formatCurrency(v.valorAdiantamento)}</td></tr>}
+              {v.valorAdiantamento > 0 && <tr><td className="p-1">ADIANTAMENTO QUINZENAL{v.diasFerias && v.valorAdiantamentoFicha && v.valorAdiantamentoFicha !== v.valorAdiantamento ? ` (PROPORCIONAL ÀS FÉRIAS — FICHA ${formatCurrency(v.valorAdiantamentoFicha)})` : ''}</td><td className="p-1 text-center border-x border-gray-300 text-[10px] font-black">DIA 20</td><td className="p-1 text-right">{formatCurrency(v.valorAdiantamento)}</td></tr>}
 
               {v.descontosAtivos.map((d, i) => {
                 const parcelaAtual = getParcelaAtual(d.mes_inicio, mesRef);
@@ -441,6 +442,9 @@ export default function HoleritePage() {
   [loteEscopo, regrasContrato]);
 
   const [fechamentoSelecionado, setFechamentoSelecionado] = useState<Fechamento | null>(null);
+  // Gozos de férias do colaborador aberto que tocam o mês (saem do salário,
+  // do adiantamento e das faltas — ver app/lib/motorFolha.ts).
+  const [feriasSelecionado, setFeriasSelecionado] = useState<PeriodoFerias[]>([]);
   const [apuracaoSelecionado, setApuracaoSelecionado] = useState({ mins60: 0, mins100: 0, diasFds: 0, faltas: 0, qtdVr: 0, qtdVt: 0, diasTrabalhados: 0 });
   const [formSelecionado, setFormSelecionado] = useState<FuncionarioFin | null>(null);
   const [descontosSelecionado, setDescontosSelecionado] = useState<Desconto[]>([]);
@@ -536,6 +540,19 @@ export default function HoleritePage() {
 
   // ref: só um colaborador (filtra pelo ID). nomePorId: mês de todos — agrupa
   // pela ficha (ID → nome atual), com o nome gravado como reserva.
+  // Férias do mês por nome da ficha (servidor). Falha não trava a folha: avisa
+  // e segue sem descontar férias.
+  const buscarFeriasDoMes = async (mesAno: string): Promise<Record<string, PeriodoFerias[]>> => {
+    try {
+      const res = await feriasDoMesAction({ mesAno }, accessToken);
+      if (!res.ok) throw new Error(res.erro);
+      return res.info.porNome || {};
+    } catch (e: any) {
+      toast('Não foi possível ler as férias do mês (o holerite sai sem descontar férias): ' + e.message, 'error');
+      return {};
+    }
+  };
+
   const buscarPontoDoMes = async (mesAno: string, ref?: RefFuncionario, nomePorId?: Record<string, string>) => {
     const [ano, mes] = mesAno.split('-');
     const dataInicio = `${ano}-${mes}-01`;
@@ -628,8 +645,10 @@ export default function HoleritePage() {
       .eq('mes_referencia', mesAno).maybeSingle();
     setFechamentoSelecionado(fechData || null);
 
-    const { porFuncionario, indiceFeriados } = await buscarPontoDoMes(mesAno, refFunc);
-    setApuracaoSelecionado(apurarPonto(porFuncionario[nome] || {}, [...feriadosDaEmpresa(indiceFeriados, funcData.empresa_id ?? null)], mesAno, funcData.data_admissao, funcData.data_desligamento));
+    const [{ porFuncionario, indiceFeriados }, feriasMes] = await Promise.all([buscarPontoDoMes(mesAno, refFunc), buscarFeriasDoMes(mesAno)]);
+    const periodosFerias = feriasMes[nome] || [];
+    setFeriasSelecionado(periodosFerias);
+    setApuracaoSelecionado(apurarPonto(porFuncionario[nome] || {}, [...feriadosDaEmpresa(indiceFeriados, funcData.empresa_id ?? null)], mesAno, funcData.data_admissao, funcData.data_desligamento, datasFeriasNoMes(periodosFerias, mesAno, funcData.data_admissao, funcData.data_desligamento)));
 
     setLoading(false);
   };
@@ -837,6 +856,7 @@ export default function HoleritePage() {
         supabase.from('folha_holerite_assinaturas').select('funcionario_nome, funcionario_id, status, enviado_em').eq('mes_referencia', mesAno),
         buscarPontoDoMes(mesAno, undefined, nomePorId)
       ]);
+      const feriasMes = await buscarFeriasDoMes(mesAno);
 
       if (erroFuncs || erroDescs || erroBons || erroFechs || erroAssins) {
         if (erroFuncs) console.error('Erro ao buscar funcionários:', erroFuncs);
@@ -886,12 +906,13 @@ export default function HoleritePage() {
         .map(f => {
           const regra = regrasContrato[f.tipo_contrato];
           const soDocumental = regra?.so_documental === true;
-          const apuracao = apurarPonto(ponto.porFuncionario[f.nome_completo] || {}, [...feriadosDaEmpresa(ponto.indiceFeriados, f.empresa_id ?? null)], mesAno, f.data_admissao, f.data_desligamento);
+          const periodosFerias = feriasMes[f.nome_completo] || [];
+          const apuracao = apurarPonto(ponto.porFuncionario[f.nome_completo] || {}, [...feriadosDaEmpresa(ponto.indiceFeriados, f.empresa_id ?? null)], mesAno, f.data_admissao, f.data_desligamento, datasFeriasNoMes(periodosFerias, mesAno, f.data_admissao, f.data_desligamento));
           const dados = montarDadosHolerite(
             f, regrasContrato,
             descPorFunc[f.nome_completo] || [],
             bonusPorFunc[f.nome_completo] || [],
-            apuracao, mesAno, beneficiosVrVt[f.nome_completo] || { vr: 0, vt: 0 }
+            apuracao, mesAno, beneficiosVrVt[f.nome_completo] || { vr: 0, vt: 0 }, periodosFerias
           );
           const fechamento = fechPorFunc[f.nome_completo] || null;
           const assinaturaEnviadoEm = assinEnviadoEmPorFunc[f.nome_completo] || null;
@@ -1154,7 +1175,7 @@ export default function HoleritePage() {
   };
 
   const dadosSelecionado = formSelecionado
-    ? montarDadosHolerite(formSelecionado, regrasContrato, descontosSelecionado, bonusSelecionado, apuracaoSelecionado, mesReferencia, beneficiosVrVt[formSelecionado.nome_completo] || { vr: 0, vt: 0 })
+    ? montarDadosHolerite(formSelecionado, regrasContrato, descontosSelecionado, bonusSelecionado, apuracaoSelecionado, mesReferencia, beneficiosVrVt[formSelecionado.nome_completo] || { vr: 0, vt: 0 }, feriasSelecionado)
     : null;
   const regraAtiva = dadosSelecionado?.regra || null;
   const beneficioSelecionado = (formSelecionado && beneficiosVrVt[formSelecionado.nome_completo]) || { vr: 0, vt: 0 };
@@ -1754,6 +1775,17 @@ export default function HoleritePage() {
                     {item.assinaturaDesatualizada && (
                       <span className="text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider bg-amber-100 text-amber-700" title="A folha foi reaberta e fechada de novo depois desta assinatura — o documento assinado é de uma versão antiga do holerite.">
                         ⚠ Reenvio necessário
+                      </span>
+                    )}
+                    {/* Férias no mês: salário e adiantamento proporcionais (motorFolha). */}
+                    {(item.dados.diasFerias ?? 0) > 0 && (
+                      <span className="text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider bg-cyan-100 text-cyan-800" title={`Salário ${item.dados.avosSalario}/30 e adiantamento proporcional — os dias de férias foram pagos à parte (Férias e Afastamentos → Pagamento).`}>
+                        🏖️ {item.dados.diasFerias} dia(s) de férias
+                      </span>
+                    )}
+                    {item.fechamento && (item.dados.diasFerias ?? 0) > 0 && item.fechamento.dados?.diasFerias === undefined && (
+                      <span className="text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider bg-red-100 text-red-700" title="Esta folha foi fechada antes do desconto das férias no holerite — reabra e feche de novo para o salário e o adiantamento saírem proporcionais.">
+                        ⚠ Fechada sem descontar as férias — reabra
                       </span>
                     )}
                   </div>

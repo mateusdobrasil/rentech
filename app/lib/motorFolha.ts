@@ -74,6 +74,11 @@ export interface DadosHolerite {
   diasTrabalhados: number; diasExcedentes: number; valorDiariaExcedente: number; totalDiariasExcedentes: number;
   diasFaltas: number; valorDescontoFaltas: number;
   salarioBaseExibido: number; complementoContratoExibido: number; avosSalario: number;
+  // Dias corridos de gozo de férias dentro do mês (já pagos à parte, em
+  // /admin/rh/ferias-afastamentos): saem dos avos do salário e do adiantamento.
+  diasFerias?: number;
+  // Adiantamento cheio da ficha, antes da proporção das férias (só exibição).
+  valorAdiantamentoFicha?: number;
   // true = mês de redução sazonal: base e complemento acima já estão pela metade
   reducaoSazonal?: boolean;
   bonusAtivos: Bonus[]; descontosAtivos: Desconto[];
@@ -134,6 +139,78 @@ export const calcularMesFim = (mesInicio: string, parcelas: number) => {
   return `${dataFim.getFullYear()}-${String(dataFim.getMonth() + 1).padStart(2, '0')}`;
 };
 
+// ============================================================================
+// FÉRIAS NO MÊS (pedido do usuário, 2026-12-03)
+// ============================================================================
+// As férias são pagas antes do gozo (aba Pagamento de Férias e Afastamentos).
+// No holerite do mês, os dias de gozo saem do salário/complemento — senão a
+// empresa paga esses dias duas vezes — e não contam como falta. O adiantamento
+// fica proporcional aos dias trabalhados (opção B, escolhida pelo usuário).
+// Dias vendidos (abono pecuniário) não entram: nesses dias a pessoa trabalha.
+export interface PeriodoFerias { inicio: string; fim: string } // AAAA-MM-DD (gozo)
+
+// Datas (AAAA-MM-DD) do mês que caem num gozo de férias, dentro do vínculo.
+export function datasFeriasNoMes(
+  periodos: PeriodoFerias[] | null | undefined, mesRef: string,
+  dataAdmissao?: string | null, dataDesligamento?: string | null
+): Set<string> {
+  const datas = new Set<string>();
+  if (!periodos?.length) return datas;
+  const [ano, mes] = mesRef.split('-').map(Number);
+  const diasNoMes = new Date(ano, mes, 0).getDate();
+  for (let d = 1; d <= diasNoMes; d++) {
+    const iso = `${mesRef}-${String(d).padStart(2, '0')}`;
+    if (dataAdmissao && iso < dataAdmissao) continue;
+    if (dataDesligamento && iso > dataDesligamento) continue;
+    if (periodos.some(p => p.inicio && p.fim && iso >= p.inicio && iso <= p.fim)) datas.add(iso);
+  }
+  return datas;
+}
+
+// Avos do salário no mês (máx. 30). Admissão/desligamento no mês: dias
+// corridos de vínculo (regra que já existia). Férias: mês comercial — avos do
+// vínculo menos os dias de gozo no mês (ex.: gozo 21/12 a 19/01 → dezembro
+// 30 − 11 = 19, janeiro 30 − 19 = 11; com as férias, os dois meses somam
+// exatamente dois salários). Todo o vínculo do mês em férias = 0.
+export function avosDoMes(
+  mesRef: string, dataAdmissao?: string | null, dataDesligamento?: string | null,
+  periodosFerias?: PeriodoFerias[] | null
+): { avos: number; avosVinculo: number; diasFerias: number } {
+  // Fora do vínculo no mês (admitido depois ou desligado antes): nada.
+  if ((dataAdmissao && dataAdmissao.slice(0, 7) > mesRef) || (dataDesligamento && dataDesligamento.slice(0, 7) < mesRef)) {
+    return { avos: 0, avosVinculo: 0, diasFerias: 0 };
+  }
+  const [ano, mes] = mesRef.split('-').map(Number);
+  const ultimoDiaMes = new Date(ano, mes, 0).getDate();
+  let primeiroDiaTrab = 1;
+  let ultimoDiaTrab = ultimoDiaMes;
+  if (dataAdmissao && dataAdmissao.slice(0, 7) === mesRef) primeiroDiaTrab = Number(dataAdmissao.slice(8, 10));
+  if (dataDesligamento && dataDesligamento.slice(0, 7) === mesRef) ultimoDiaTrab = Number(dataDesligamento.slice(8, 10));
+  const diasCorridosTrab = Math.max(0, ultimoDiaTrab - primeiroDiaTrab + 1);
+  const trabalhouMesInteiro = primeiroDiaTrab === 1 && ultimoDiaTrab === ultimoDiaMes;
+  const avosVinculo = trabalhouMesInteiro ? 30 : Math.min(30, diasCorridosTrab);
+  const diasFerias = datasFeriasNoMes(periodosFerias, mesRef, dataAdmissao, dataDesligamento).size;
+  const avos = diasFerias === 0 ? avosVinculo
+    : diasFerias >= diasCorridosTrab ? 0
+    : Math.max(0, avosVinculo - diasFerias);
+  return { avos, avosVinculo, diasFerias };
+}
+
+// Adiantamento do mês: o da ficha, proporcional aos dias trabalhados quando há
+// férias no mês. Usado no holerite (débito) e no lote do Financeiro RH (o que
+// é pago no dia 20) — os dois precisam bater.
+export function adiantamentoDoMes(
+  valorFicha: number, mesRef: string, dataAdmissao?: string | null, dataDesligamento?: string | null,
+  periodosFerias?: PeriodoFerias[] | null
+): number {
+  const v = Number(valorFicha || 0);
+  if (!(v > 0)) return 0;
+  const { avos, avosVinculo, diasFerias } = avosDoMes(mesRef, dataAdmissao, dataDesligamento, periodosFerias);
+  if (avosVinculo === 0) return 0; // fora do vínculo no mês (ex.: desligado antes, ficha ainda ativa)
+  if (diasFerias === 0) return v;
+  return Math.round(v * (avos / avosVinculo) * 100) / 100;
+}
+
 const getDiaSemana = (dataIso: string) => {
   const partes = dataIso.split('-');
   return new Date(parseInt(partes[0], 10), parseInt(partes[1], 10) - 1, parseInt(partes[2], 10)).getDay();
@@ -147,7 +224,9 @@ export const apurarPonto = (
   feriados: string[],
   mesAno: string,
   dataAdmissao?: string | null,
-  dataDesligamento?: string | null
+  dataDesligamento?: string | null,
+  // Dias de gozo de férias (datasFeriasNoMes): não contam como falta.
+  diasFerias?: Set<string>
 ): ApuracaoPonto => {
   let mins60 = 0; let mins100 = 0; let diasFds = 0;
   let qtdVr = 0; let qtdVt = 0;
@@ -198,6 +277,7 @@ export const apurarPonto = (
 
       if (dataAdmissao && dataIso < dataAdmissao) continue;
       if (dataDesligamento && dataIso > dataDesligamento) continue;
+      if (diasFerias?.has(dataIso)) continue;
 
       const diaSemana = data.getDay();
       if (diaSemana === 0 || diaSemana === 6 || feriados.includes(dataIso)) continue;
@@ -224,7 +304,9 @@ export const montarDadosHolerite = (
   // Valor unitário do VR/VT vindo da Gestão de Benefícios (folha_beneficios) —
   // fonte única, para o RH não redigitar na ficha. O contrato ainda governa QUEM
   // tem direito ao extra (direito_vr/direito_vt) e a modalidade (÷30 ou não).
-  beneficios: { vr: number; vt: number } = { vr: 0, vt: 0 }
+  beneficios: { vr: number; vt: number } = { vr: 0, vt: 0 },
+  // Gozos de férias do funcionário que tocam o mês (folha_ferias AGENDADA).
+  periodosFerias: PeriodoFerias[] = []
 ): DadosHolerite => {
   const regra = regras[func.tipo_contrato] || { ...REGRA_PADRAO, nome_regra: func.tipo_contrato || 'PADRÃO' };
 
@@ -244,20 +326,11 @@ export const montarDadosHolerite = (
     }
   }
 
-  const [anoRef, mesRefNum] = mesRef.split('-').map(Number);
-  const ultimoDiaMes = new Date(anoRef, mesRefNum, 0).getDate();
-  let primeiroDiaTrab = 1;
-  let ultimoDiaTrab = ultimoDiaMes;
-  if (func.data_admissao && func.data_admissao.slice(0, 7) === mesRef) {
-    primeiroDiaTrab = Number(func.data_admissao.slice(8, 10));
-  }
-  if (func.data_desligamento && func.data_desligamento.slice(0, 7) === mesRef) {
-    ultimoDiaTrab = Number(func.data_desligamento.slice(8, 10));
-  }
-  const diasCorridosTrab = Math.max(0, ultimoDiaTrab - primeiroDiaTrab + 1);
-  const trabalhouMesInteiro = primeiroDiaTrab === 1 && ultimoDiaTrab === ultimoDiaMes;
-  const avosSalario = trabalhouMesInteiro ? 30 : Math.min(30, diasCorridosTrab);
+  const mesRefNum = Number(mesRef.split('-')[1]);
+  // Admissão/desligamento no mês e, desde 2026-12-03, os dias de férias.
+  const { avos: avosSalario, diasFerias } = avosDoMes(mesRef, func.data_admissao, func.data_desligamento, periodosFerias);
   const fatorProporcional = avosSalario / 30;
+  const valorAdiantamento = adiantamentoDoMes(func.valor_adiantamento, mesRef, func.data_admissao, func.data_desligamento, periodosFerias);
 
   // REDUÇÃO SAZONAL — meses sem serviço (acordo da Rentech): quem tem a opção
   // ligada na ficha, num contrato que permite, recebe metade do salário de
@@ -316,7 +389,7 @@ export const montarDadosHolerite = (
   const totalDescontoBeneficios = descontoVrFaltas + descontoVtFaltas;
 
   const totalCreditos = salarioBaseExibido + complementoContratoExibido + totalBonusGrid + totalExtra60 + totalExtra100 + totalDiariasFdsFechada + totalDiariasExcedentes + totalAdicionais;
-  const totalDebitos = func.valor_adiantamento + totalDescontosGrid + valorDescontoFaltas + totalDescontoBeneficios;
+  const totalDebitos = valorAdiantamento + totalDescontosGrid + valorDescontoFaltas + totalDescontoBeneficios;
   const valorLiquidoReceber = totalCreditos - totalDebitos;
 
   return {
@@ -325,8 +398,9 @@ export const montarDadosHolerite = (
     diasTrabalhados: apuracao.diasTrabalhados, diasExcedentes, valorDiariaExcedente, totalDiariasExcedentes,
     diasFaltas, valorDescontoFaltas,
     salarioBaseExibido, complementoContratoExibido, avosSalario, reducaoSazonal,
+    diasFerias, valorAdiantamentoFicha: func.valor_adiantamento,
     bonusAtivos, descontosAtivos,
-    valorAdiantamento: func.valor_adiantamento,
+    valorAdiantamento,
     qtdVr, qtdVt, diariaVr, diariaVt, totalVr, totalVt, modalidade,
     descontoVrFaltas, descontoVtFaltas, totalDescontoBeneficios,
     regra,

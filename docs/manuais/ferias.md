@@ -152,6 +152,13 @@ A terceira lista da aba Pagamento mostra os ativos da empresa que não estão em
 
 ## Onde as férias aparecem em outras telas
 
+- **Holerite do mês (RH → Holerites):** as férias são pagas antes do gozo, então o holerite não paga esses dias de novo.
+  - O salário e o complemento do contrato saem **proporcionais**: 30 menos os dias de gozo no mês. Ex.: gozo de 21/12 a 19/01 → dezembro 19/30, janeiro 11/30. Somando as férias, os dois meses dão exatamente dois salários.
+  - O **adiantamento** do dia 20 também sai proporcional (ex.: 19/30 do valor da ficha), no holerite e no lote de Adiantamento do Financeiro RH, que mostra "🏖️ X dia(s) de férias no mês".
+  - Dias de férias **não contam como falta**, nem para descontar VR/VT.
+  - Dias vendidos (abono) não mudam nada: nesses dias a pessoa trabalha.
+  - O cartão do holerite mostra **🏖️ X dia(s) de férias**. Se a folha foi fechada antes desta regra, aparece **⚠ Fechada sem descontar as férias — reabra**.
+- **Ponto:** dias de férias não aparecem como falta.
 - **Benefícios:** os dias úteis em gozo de férias agendadas não contam no benefício do mês.
 - **Rescisão:** o período em aquisição é cancelado na homologação, porque o proporcional é pago na rescisão.
 - **Relatório Custo da Folha:** as férias entram na projeção, provisionadas (Competência) ou no mês do gozo (Caixa).

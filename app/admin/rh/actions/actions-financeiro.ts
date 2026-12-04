@@ -366,9 +366,12 @@ export async function montarLoteSalariosAction(payload: {
     // some do lote depois de pago (pago_em). Com mais de um período fechado e
     // em aberto pro mesmo funcionário, entra o de gozo mais antigo; o outro
     // vem no lote seguinte.
+    // Lido também quando só "Férias (contabilidade)" está marcada: quem tem
+    // férias pela empresa não recebe o recibo da contabilidade à parte (ver
+    // feriasViaEmpresa mais abaixo).
     const feriasEmpresaPorNome: Record<string, number> = {};
     const feriasEmpresaIdPorNome: Record<string, number> = {};
-    if (fontes.includes('FERIAS_EMPRESA')) {
+    if (fontes.includes('FERIAS_EMPRESA') || fontes.includes('FERIAS')) {
       const { data: periodosPagos } = await db.from('folha_ferias')
         .select('id, funcionario_nome, pag_valor_total, data_inicio_gozo')
         .not('pag_fechado_em', 'is', null).is('pago_em', null).gt('pag_valor_total', 0)
@@ -512,6 +515,23 @@ export async function montarLoteSalariosAction(payload: {
       fontesResolvidas = {};
     }
 
+    // FÉRIAS: contabilidade × empresa (pedido do usuário, 2026-12-03). O lote
+    // segue a aba Pagamento de /admin/rh/ferias-afastamentos, que classifica
+    // pelo Modelo de Contrato (mesma regra de painelPagamentoFeriasAction):
+    // "Recebe Férias pela empresa" + "Recebe fechamento" = Via Empresa — só
+    // empresa OU holerite + contrato, cujo valor é CHEIO —, então paga só
+    // "Férias (empresa)"; o recibo da contabilidade nunca entra à parte, senão
+    // paga em dobro. Só holerite = Via Contabilidade = "Férias (contabilidade)".
+    const feriasViaEmpresa = new Set<string>();
+    if (fontes.includes('FERIAS') && nomes.size > 0) {
+      const [{ data: regrasFerias }, { data: contratosFerias }] = await Promise.all([
+        db.from('folha_parametros').select('*'),
+        db.from('folha_funcionarios').select('nome_completo, tipo_contrato').in('nome_completo', Array.from(nomes)),
+      ]);
+      const regrasEmpresa = new Set((regrasFerias || []).filter((r: any) => r.ferias_pela_empresa === true && r.recebe_fechamento !== false).map((r: any) => r.nome_regra));
+      (contratosFerias || []).forEach((f: any) => { if (regrasEmpresa.has(f.tipo_contrato)) feriasViaEmpresa.add(f.nome_completo); });
+    }
+
     const rotuloFonte: Record<FonteLote, string> = {
       FOLHA: 'Nossa folha', ADIANTAMENTO: 'Adiantamento',
       PAGAMENTO: 'Pagamento', BENEFICIOS: 'Benefícios',
@@ -638,9 +658,22 @@ export async function montarLoteSalariosAction(payload: {
         const valor = valoresDecimoTerceiro[nome] ?? valorOcrDecimoTerceiroPorNome[nome] ?? 0;
         entradas.push({ fonte: 'DECIMO_TERCEIRO', valor, temDoc: true });
       }
+      const pagaFeriasEmpresaAqui = fontes.includes('FERIAS_EMPRESA') && feriasEmpresaPorNome[nome] !== undefined;
       if (fontes.includes('FERIAS') && resolvido.recebeHolerite && temFerias.has(nome) && elegivelNoMes(nome)) {
         const valor = valoresFerias[nome] ?? valorOcrFeriasPorNome[nome] ?? 0;
-        entradas.push({ fonte: 'FERIAS', valor, temDoc: true });
+        if (!feriasViaEmpresa.has(nome)) {
+          entradas.push({ fonte: 'FERIAS', valor, temDoc: true });
+        } else if (!pagaFeriasEmpresaAqui) {
+          // Via Empresa sem o item da empresa neste lote: aparece bloqueado,
+          // dizendo o que falta, para não passar despercebido nem ser pago.
+          entradas.push({
+            fonte: 'FERIAS', valor, temDoc: true,
+            alerta: feriasEmpresaPorNome[nome] !== undefined
+              ? 'Férias pela empresa: este recibo da contabilidade não é pago à parte. Marque a fonte "Férias (empresa)" para pagar o valor fechado na aba Pagamento.'
+              : 'Férias pela empresa: este recibo da contabilidade não é pago à parte. Feche o pagamento em Férias e Afastamentos → Pagamento e pague pela fonte "Férias (empresa)".'
+          });
+        }
+        // Via Empresa com "Férias (empresa)" no lote: só ela entra (ver obs abaixo).
       }
       // 13º Integral — não passa por recebeFechamento/recebeHolerite (é um
       // cálculo nosso, não um documento da contabilidade) nem por
@@ -652,8 +685,12 @@ export async function montarLoteSalariosAction(payload: {
         entradas.push({ fonte: 'DECIMO_TERCEIRO_P2', valor: decimo13P2PorNome[nome], decimoTerceiroId: decimo13P2IdPorNome[nome] });
       }
       // Férias (empresa) — mesmo raciocínio do 13º Integral acima.
-      if (fontes.includes('FERIAS_EMPRESA') && feriasEmpresaPorNome[nome] !== undefined) {
-        entradas.push({ fonte: 'FERIAS_EMPRESA', valor: feriasEmpresaPorNome[nome], feriasId: feriasEmpresaIdPorNome[nome] });
+      if (pagaFeriasEmpresaAqui) {
+        const reciboContabFora = fontes.includes('FERIAS') && feriasViaEmpresa.has(nome) && temFerias.has(nome);
+        entradas.push({
+          fonte: 'FERIAS_EMPRESA', valor: feriasEmpresaPorNome[nome], feriasId: feriasEmpresaIdPorNome[nome],
+          obs: reciboContabFora ? 'Férias pela empresa: o recibo da contabilidade não entra à parte (valor já cheio).' : null
+        });
       }
       // RESCISÃO não passa pela hierarquia recebeFechamento/recebeHolerite —
       // a elegibilidade já foi fixada em tipo_folha='PROPRIO' no momento em

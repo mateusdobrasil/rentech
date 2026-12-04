@@ -85,6 +85,8 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
   const [importando, setImportando] = useState(false);
   const [enviandoTodas, setEnviandoTodas] = useState<string | null>(null);
   const [envioFalhas, setEnvioFalhas] = useState<string[]>([]);
+  const [fechandoTodos, setFechandoTodos] = useState<string | null>(null);
+  const [fechamentoFalhas, setFechamentoFalhas] = useState<string[]>([]);
 
   useEffect(() => {
     if (empresaId !== null || empresas.length === 0) return;
@@ -194,6 +196,41 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
     () => urlDocumentoContabilAction({ funcionarioNome: nome, mesReferencia: String(ano), tipo }, accessToken),
     info => window.open(info.url, '_blank'));
 
+  // Fechar todos (pedido de 2026-12-03): os períodos em aberto prontos para
+  // fechar — com data de admissão, valor > 0 e, na base Holerite, com o recibo
+  // lido. Vale o total digitado na linha, se houver. Um por vez, pela mesma
+  // action do botão da linha (as travas do servidor continuam valendo).
+  const emAberto = linhasEmpresa.filter(l => !l.fechamento);
+  const prontasParaFechar = emAberto.filter(l => !!l.func.data_admissao && !faltaHoleriteContab(l) && totalExibido(l) > 0);
+  const fecharTodos = async () => {
+    if (!prontasParaFechar.length) return;
+    const fora = emAberto.length - prontasParaFechar.length;
+    const soma = prontasParaFechar.reduce((t, l) => t + totalExibido(l), 0);
+    const digitados = prontasParaFechar.filter(l => digitadoDe(l) !== null).length;
+    if (!(await confirmar(
+      `Fechar o pagamento de ${prontasParaFechar.length} férias em aberto?\n\nTotal: ${BRL(soma)}` +
+      (digitados ? `\n${digitados} com o total digitado na linha.` : '') +
+      (fora ? `\n\n⚠ ${fora} ficam de fora (sem data de admissão, sem recibo na base Holerite ou valor zerado).` : '') +
+      '\n\nDepois de fechado, o valor fica congelado até reabrir.'
+    ))) return;
+    const falhas: string[] = [];
+    const fechados: number[] = [];
+    setFechamentoFalhas([]);
+    let n = 0;
+    for (const l of prontasParaFechar) {
+      setFechandoTodos(`${++n} de ${prontasParaFechar.length}`);
+      try {
+        const r = await fecharPagamentoFeriasAction({ id: l.id, valorDigitado: digitadoDe(l), usuarioNome: usuarioAtual }, accessToken);
+        if (r.ok) fechados.push(l.id); else falhas.push(`${l.func.nome_completo}: ${r.erro}`);
+      } catch { falhas.push(`${l.func.nome_completo}: falha de conexão.`); }
+    }
+    setFechandoTodos(null);
+    setFechamentoFalhas(falhas);
+    setValorDigitado(prev => { const novo = { ...prev }; fechados.forEach(id => delete novo[id]); return novo; });
+    toast(`${fechados.length} de ${prontasParaFechar.length} férias fechada(s).${falhas.length ? ` ${falhas.length} falha(s) — veja a lista.` : ''}`, falhas.length ? 'error' : 'success');
+    carregar();
+  };
+
   // Envio em massa (mesmo modelo do 13º): Via Empresa fechadas e Via
   // Contabilidade com recibo, que ainda não foram enviadas (ou voltaram
   // rejeitadas/canceladas). Uma por vez.
@@ -264,7 +301,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
   };
 
   // A leitura (OCR) serve à Via Contabilidade e ao holerite + contrato da Via
-  // Empresa (o holerite de férias da contabilidade é descontado do contrato).
+  // Empresa (informação; na base Holerite é o próprio valor das férias).
   const temHoleriteParaLer = linhasContab.length > 0 || linhasEmpresa.some(l => l.modo === 'HOLERITE_MAIS_CONTRATO');
 
   // Teste/Real só aparece quando há holerite fechado esperando assinatura.
@@ -299,8 +336,15 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
               <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? '🧪 Teste' : '⚠ Real'}</span>
             </label>
           )}
+          {prontasParaFechar.length > 0 && (
+            <button onClick={fecharTodos} disabled={!!fechandoTodos || !!enviandoTodas || processando !== null}
+              title="Fecha todas as férias em aberto prontas para fechar (com data de admissão e valor; na base Holerite, com o recibo lido)"
+              className="bg-[#16A34A] hover:bg-[#15803D] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl disabled:opacity-50">
+              {fechandoTodos ? `⏳ Fechando ${fechandoTodos}` : `🔒 Fechar todos (${prontasParaFechar.length})`}
+            </button>
+          )}
           {totalParaEnviar > 0 && (
-            <button onClick={enviarTodasAssinaturas} disabled={!!enviandoTodas || processando !== null} className="bg-indigo-600 hover:bg-indigo-700 text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl disabled:opacity-50">
+            <button onClick={enviarTodasAssinaturas} disabled={!!enviandoTodas || !!fechandoTodos || processando !== null} className="bg-indigo-600 hover:bg-indigo-700 text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl disabled:opacity-50">
               {enviandoTodas ? `⏳ Enviando ${enviandoTodas}` : `📤 Enviar assinaturas (${totalParaEnviar})`}
             </button>
           )}
@@ -312,6 +356,13 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
           </button>
         </div>
       </div>
+
+      {fechamentoFalhas.length > 0 && (
+        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-xs text-red-700 font-medium space-y-1">
+          <strong className="block uppercase text-[10px] font-black mb-1">⚠ Não fechadas:</strong>
+          {fechamentoFalhas.map((f, i) => <div key={i}>{f}</div>)}
+        </div>
+      )}
 
       {envioFalhas.length > 0 && (
         <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-xs text-red-700 font-medium space-y-1">

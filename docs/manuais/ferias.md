@@ -117,6 +117,12 @@ Cada linha mostra o 📄 **Salário contrato**, o selo **Só contrato** ou **Hol
   - Só contrato: o nosso holerite.
   - Holerite + contrato: o nosso holerite + o aviso + o recibo da contabilidade, no mesmo PDF.
 - **🔒 Fechar:** congela o valor daquele período. Cada período fecha separado, porque as férias acontecem em datas diferentes.
+
+**🔒 Fechar todos (N)**, no alto da aba, fecha de uma vez as férias em aberto prontas para fechar. Antes, mostra quantas são e o total.
+
+- Vale o total digitado na linha, se houver.
+- Ficam de fora as linhas **sem data de admissão**, com **valor zerado** e, na base **Holerite**, as **sem recibo** lido. A confirmação diz quantas.
+- Se alguma falhar, aparece a lista **⚠ Não fechadas** com o motivo.
 - **📤 Assinatura:** envia o holerite pela Autentique (o mesmo pacote da Prévia). A ficha precisa ter CPF e celular ou e-mail.
 - **✓ Marcar paga:** para pagamento feito fora do lote. Dá para desfazer, menos quando foi pago pelo lote.
 - **↺ Reabrir:** pede o motivo e só funciona antes de pago.

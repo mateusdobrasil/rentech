@@ -1129,50 +1129,9 @@ export async function previaDocumentoAssinaturaAction(payload: {
   }
 }
 
-// ============================================================================
-// ATUALIZAR TODAS AS ASSINATURAS NÃO FINALIZADAS (de um mês + avulsos)
-// Consulta a Autentique para cada uma que ainda não está ASSINADA/REJEITADA.
-// ============================================================================
-export async function atualizarTodasAssinaturasAction(payload: {
-  mesReferencia: string;
-}, accessToken: string): Promise<Resultado> {
-  const acesso = await validarAcessoQualquerRota(accessToken);
-  if (!acesso.ok) return { ok: false, erro: acesso.message };
-
-  const db = supabaseAdmin();
-  try {
-    const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
-    let qPendentes = db
-      .from('folha_holerite_assinaturas')
-      .select('funcionario_nome, mes_referencia, status')
-      .or(`mes_referencia.eq.${payload.mesReferencia},mes_referencia.like.AVULSO-${payload.mesReferencia}-%`)
-      .not('status', 'in', '("ASSINADO","REJEITADO","CANCELADO")');
-    if (empresasPermitidas) qPendentes = qPendentes.or(`empresa_id.is.null,empresa_id.in.(${empresasPermitidas.join(',') || '0'})`);
-    const { data: pendentes } = await qPendentes;
-
-    if (!pendentes?.length) {
-      return { ok: true, info: { atualizados: 0, total: 0, mudancas: [] } };
-    }
-
-    const mudancas: string[] = [];
-    let atualizados = 0;
-
-    for (const p of pendentes) {
-      const antes = p.status;
-      const r = await consultarAssinaturaAction({ funcionarioNome: p.funcionario_nome, mesReferencia: p.mes_referencia }, accessToken);
-      if (r.ok) {
-        atualizados++;
-        if (r.info?.status && r.info.status !== antes) {
-          mudancas.push(`${p.funcionario_nome}: ${antes} → ${r.info.status}`);
-        }
-      }
-    }
-
-    return { ok: true, info: { atualizados, total: pendentes.length, mudancas } };
-  } catch (e: any) {
-    return { ok: false, erro: e.message };
-  }
-}
+// (A antiga atualizarTodasAssinaturasAction saiu em 2026-12-03: o
+// "↻ Atualizar Todas" de /admin/rh/assinaturas consulta uma por vez pela tela,
+// com consultarAssinaturaAction, só as Enviadas/Visualizadas dos filtros.)
 
 // ============================================================================
 // BAIXAR DOCUMENTO ASSINADO

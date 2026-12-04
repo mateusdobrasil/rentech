@@ -7,7 +7,7 @@ import { Analytics } from "@vercel/analytics/next";
 import
   {
     listarAssinaturasAction, consultarAssinaturaAction, enviarDocumentoAvulsoAction,
-    listarFuncionariosAtivosAction, baixarAssinadoAction, atualizarTodasAssinaturasAction,
+    listarFuncionariosAtivosAction, baixarAssinadoAction,
     cancelarAssinaturaAction
   } from '../actions/actions-assinatura';
 import { listarAssinaturasRescisaoAction } from '../actions/actions-rescisao';
@@ -74,7 +74,7 @@ export default function AssinaturasPage() {
   const [assinaturas, setAssinaturas] = useState<Assinatura[]>([]);
   const [atualizando, setAtualizando] = useState<string | null>(null);
   const [baixandoAssinado, setBaixandoAssinado] = useState<string | null>(null);
-  const [atualizandoTodas, setAtualizandoTodas] = useState(false);
+  const [atualizandoTodas, setAtualizandoTodas] = useState<string | null>(null); // progresso "3/12"
   const [filtro, setFiltro] = useState<'TODOS' | 'ENVIADO' | 'VISUALIZADO' | 'ASSINADO' | 'REJEITADO' | 'CANCELADO'>('TODOS');
   const [cancelando, setCancelando] = useState<string | null>(null);
   // Empresa: as actions já cortam o que o usuário não pode ver (servidor). Aqui é
@@ -393,23 +393,38 @@ export default function AssinaturasPage() {
     }
   };
 
+  // ↻ Atualizar Todas (Holerites) — mesmo modelo do 13º (pedido de
+  // 2026-12-03): consulta na Autentique, uma por vez, só as que faltam
+  // assinar (Enviado/Visualizado) da empresa e do colaborador filtrados; o
+  // botão mostra quantas são. Antes o servidor consultava todas as pendentes
+  // do mês de uma vez, ignorando os filtros e sem mostrar a quantidade.
   const atualizarTodas = async () => {
-    const pendentes = assinaturas.filter(a => a.status !== 'ASSINADO' && a.status !== 'REJEITADO' && a.status !== 'CANCELADO').length;
-    if (pendentes === 0) { toast('Não há assinaturas pendentes para atualizar.', 'info'); return; }
-
-    setAtualizandoTodas(true);
+    const pendentes = assinaturas.filter(daEmpresaEscolhida).filter(doFuncionario)
+      .filter(a => a.status === 'ENVIADO' || a.status === 'VISUALIZADO');
+    if (pendentes.length === 0) { toast('Não há assinaturas pendentes para atualizar.', 'info'); return; }
+    const mudancas: string[] = [];
+    const falhas: string[] = [];
     try {
-      const res = await atualizarTodasAssinaturasAction({ mesReferencia }, accessToken);
-      if (!res.ok) throw new Error(res.erro);
-      const mudancasMsg = res.info?.mudancas?.length
-        ? `\n\nMudanças:\n${res.info.mudancas.join('\n')}`
-        : '\n\nNenhuma mudança de status desde a última consulta.';
-      toast(`${res.info?.atualizados || 0} de ${res.info?.total || 0} assinatura(s) consultada(s).${mudancasMsg}`, 'success');
+      for (let i = 0; i < pendentes.length; i++) {
+        const a = pendentes[i];
+        setAtualizandoTodas(`${i + 1}/${pendentes.length}`);
+        try {
+          const res = await consultarAssinaturaAction({ funcionarioId: a.funcionario_id ?? null, funcionarioNome: a.funcionario_nome, mesReferencia: a.mes_referencia }, accessToken);
+          if (!res.ok) { falhas.push(`${a.funcionario_nome}: ${res.erro}`); continue; }
+          if (res.info?.status && res.info.status !== a.status) mudancas.push(`${a.funcionario_nome}: ${a.status} → ${res.info.status}`);
+        } catch (e: any) {
+          falhas.push(`${a.funcionario_nome}: ${e.message}`);
+        }
+      }
+      toast(
+        `${pendentes.length - falhas.length} de ${pendentes.length} assinatura(s) consultada(s).` +
+        (mudancas.length ? `\n\nMudanças:\n${mudancas.join('\n')}` : '\n\nNenhuma mudança de status desde a última consulta.') +
+        (falhas.length ? `\n\nNão consultadas (${falhas.length}):\n${falhas.join('\n')}` : ''),
+        falhas.length ? 'error' : 'success'
+      );
       carregar(mesReferencia);
-    } catch (e: any) {
-      toast('Erro ao atualizar as assinaturas: ' + e.message, 'error');
     } finally {
-      setAtualizandoTodas(false);
+      setAtualizandoTodas(null);
     }
   };
 
@@ -484,6 +499,7 @@ export default function AssinaturasPage() {
     daEmpresa.forEach(a => { if (a.status in c) (c as any)[a.status]++; });
     return c;
   }, [assinaturas, filtroEmpresa, filtroFuncionario]);
+  const contagemPendentes = contagem.ENVIADO + contagem.VISUALIZADO;
 
   // Cancelados saem do cálculo: não são nem pendência nem conclusão, são um
   // envio retratado — contá-los no total deprimiria o progresso artificialmente.
@@ -565,8 +581,8 @@ export default function AssinaturasPage() {
           </div>
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
             <input type="month" value={mesReferencia} onChange={e => setMesReferencia(e.target.value)} className="p-2.5 border border-[#CBD5E1] rounded-xl text-sm font-bold bg-[#F8FAFC] outline-none focus:border-[#336699]" />
-            <button onClick={atualizarTodas} disabled={atualizandoTodas} className="flex-grow sm:flex-initial bg-[#336699] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all disabled:opacity-50 text-center">
-              {atualizandoTodas ? '⏳ Atualizando...' : '↻ Atualizar Todas'}
+            <button onClick={atualizarTodas} disabled={atualizandoTodas !== null || contagemPendentes === 0} title="Consulta na Autentique só as que faltam assinar (Enviado/Visualizado), da empresa e do colaborador filtrados" className="flex-grow sm:flex-initial bg-[#336699] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all disabled:opacity-50 text-center">
+              {atualizandoTodas ? `⏳ Atualizando ${atualizandoTodas}` : `↻ Atualizar Todas (${contagemPendentes})`}
             </button>
             <button onClick={abrirUpload} className="flex-grow sm:flex-initial bg-indigo-600 text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-indigo-700 transition-all text-center">
               📎 Enviar Documento

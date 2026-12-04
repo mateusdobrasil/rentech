@@ -873,8 +873,16 @@ export default function HoleritePage() {
         return dataAdmissao.slice(0, 7) <= mesAno;
       };
 
+      // Desligado antes do mês não tem holerite nele, mesmo com a ficha ainda
+      // ativa (caso Alessandro, temporário desligado em 30/11/2026 aparecia em
+      // dezembro). Desligado DENTRO do mês continua: recebe o mês parcial.
+      const naoDesligadoAntesDoMes = (dataDesligamento: string | null) => {
+        if (!dataDesligamento) return true;
+        return dataDesligamento.slice(0, 7) >= mesAno;
+      };
+
       const lista: ItemLote[] = (funcs || [])
-        .filter(f => admitidoAteOMes(f.data_admissao))
+        .filter(f => admitidoAteOMes(f.data_admissao) && naoDesligadoAntesDoMes(f.data_desligamento))
         .map(f => {
           const regra = regrasContrato[f.tipo_contrato];
           const soDocumental = regra?.so_documental === true;

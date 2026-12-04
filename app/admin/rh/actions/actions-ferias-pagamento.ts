@@ -4,10 +4,12 @@
 // Pagamento de Férias em /admin/rh/ferias-afastamentos (pedido do usuário,
 // 2026-11-29 — mesmo modelo do 13º):
 // - "Via Empresa": contrato com ferias_pela_empresa=true e "Recebe fechamento
-//   (nossa folha)". Valor por período agendado, sobre o salário do CONTRATO:
-//   salário ÷ 30 × dias de gozo + 1/3, + abono pecuniário (dias vendidos) +
-//   1/3, sem INSS/IRRF; holerite + contrato desconta o holerite de férias da
-//   contabilidade (a empresa paga a diferença); ou um total digitado. Fechar congela
+//   (nossa folha)". Valor por período agendado, na base escolhida no Modelo
+//   de Contrato (ferias_base, app/lib/calculoFerias.ts — pedido de
+//   2026-12-03): Contrato (padrão) = salário do contrato ÷ 30 × dias; Contrato
+//   + 1/3; ou Holerite (vale o da contabilidade). Abono pecuniário na mesma
+//   base, sem INSS/IRRF; holerite + contrato desconta o holerite de férias da
+//   contabilidade (a empresa paga a diferença, nunca negativa); ou um total digitado. Fechar congela
 //   em folha_ferias (colunas pag_*); assinatura via Autentique reaproveitando
 //   folha_holerite_assinaturas com marcador "FERIAS-{id}"; pagamento pelo lote
 //   PIX do Financeiro RH (fonte FERIAS_EMPRESA) ou marcado à mão.
@@ -21,7 +23,7 @@ import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../
 import { registrarLogAuditoria } from '../../../actions';
 import { autentiqueCriarDocumento } from '../../../lib/autentique';
 import { gerarDemonstrativoPdf } from '../../../lib/gerarDemonstrativoPdf';
-import { calcularFerias, feriasComValorDigitado, type ResultadoFerias } from '../../../lib/calculoFerias';
+import { calcularFerias, feriasComValorDigitado, normalizarBaseFerias, type BaseFerias, type ResultadoFerias } from '../../../lib/calculoFerias';
 import { mergePdfs } from '../../../lib/mergePdf';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
@@ -71,7 +73,8 @@ async function nomeEmpresa(db: ReturnType<typeof supabaseAdmin>, empresaId: numb
 }
 
 // Regra das férias pelo contrato (pedido do usuário, 2026-11-29 — igual à do
-// pagamento): a base é sempre o salário do CONTRATO. Só contrato = férias
+// pagamento): o salário de referência é o do CONTRATO (com ou sem 1/3, ou só o
+// holerite, conforme ferias_base do Modelo de Contrato). Só contrato = férias
 // sobre o contrato; holerite + contrato = contrato total menos o holerite de
 // férias que a contabilidade paga; só holerite = Via Contabilidade.
 const salarioDe = (f: { salario_folha: number | null; salario_contrato: number | null }) =>
@@ -84,25 +87,28 @@ const ehHoleriteMaisContrato = (regra: any) => !!regra && regra.recebe_holerite 
 // Contexto de um período da Via Empresa: se é holerite + contrato e, nesse
 // caso, o valor lido do holerite de férias da contabilidade (ano do gozo).
 async function contextoFerias(db: ReturnType<typeof supabaseAdmin>, f: { nome_completo: string; tipo_contrato: string | null }, p: any) {
-  const { data: regra } = await db.from('folha_parametros').select('recebe_holerite, recebe_fechamento').eq('nome_regra', f.tipo_contrato || '').maybeSingle();
+  const { data: regra } = await db.from('folha_parametros').select('*').eq('nome_regra', f.tipo_contrato || '').maybeSingle();
   const holeriteMaisContrato = ehHoleriteMaisContrato(regra);
+  const base = normalizarBaseFerias(regra?.ferias_base);
   let valorHoleriteContab: number | null = null;
   if (holeriteMaisContrato && p.data_inicio_gozo) {
     const { data: doc } = await db.from('folha_documentos_contabeis').select('valor_ocr')
       .eq('tipo', 'FERIAS').eq('funcionario_nome', f.nome_completo).eq('mes_referencia', String(p.data_inicio_gozo).slice(0, 4)).maybeSingle();
     valorHoleriteContab = doc?.valor_ocr != null ? Number(doc.valor_ocr) : null;
   }
-  return { holeriteMaisContrato, valorHoleriteContab };
+  return { holeriteMaisContrato, valorHoleriteContab, base };
 }
 
 // Valores de um período: congelados se o pagamento já foi fechado; senão, o
 // cálculo ao vivo (ou o total digitado na tela, na prévia).
-function valoresDoPeriodo(p: any, salarioBase: number, valorDigitado?: number | null, descontoHoleriteContab = 0): ResultadoFerias {
+function valoresDoPeriodo(p: any, salarioBase: number, valorDigitado: number | null | undefined, descontoHoleriteContab: number, base: BaseFerias): ResultadoFerias {
   if (p.pag_fechado_em) {
     const componentes = Number(p.pag_valor_gozo || 0) + Number(p.pag_valor_terco || 0) + Number(p.pag_valor_abono || 0) + Number(p.pag_valor_terco_abono || 0);
     const total = Number(p.pag_valor_total || 0);
     return {
       salarioBase: Number(p.pag_salario_base), diasGozo: p.dias_gozo || 0, diasAbono: p.dias_abono || 0,
+      // Base congelada: com 1/3 gravado foi "Contrato + 1/3".
+      base: Number(p.pag_valor_terco || 0) > 0 ? 'CONTRATO_TERCO' : 'CONTRATO',
       valorGozo: Number(p.pag_valor_gozo || 0), valorTerco: Number(p.pag_valor_terco || 0),
       valorAbono: Number(p.pag_valor_abono || 0), valorTercoAbono: Number(p.pag_valor_terco_abono || 0),
       // Holerite + contrato: o desconto do holerite da contabilidade é o que
@@ -111,8 +117,8 @@ function valoresDoPeriodo(p: any, salarioBase: number, valorDigitado?: number | 
       valorTotal: total, manual: !!p.pag_manual
     };
   }
-  if (valorDigitado != null && valorDigitado > 0) return feriasComValorDigitado(salarioBase, p.dias_gozo || 0, p.dias_abono || 0, valorDigitado);
-  return calcularFerias(salarioBase, p.dias_gozo || 0, p.dias_abono || 0, descontoHoleriteContab);
+  if (valorDigitado != null && valorDigitado > 0) return feriasComValorDigitado(salarioBase, p.dias_gozo || 0, p.dias_abono || 0, valorDigitado, base);
+  return calcularFerias(salarioBase, p.dias_gozo || 0, p.dias_abono || 0, descontoHoleriteContab, base);
 }
 
 function pdfFerias(p: any, v: ResultadoFerias, ficha: { nome: string; cpf: string | null; cargo: string | null; tipoContrato: string | null }, empresaNome: string) {
@@ -147,7 +153,8 @@ export async function painelPagamentoFeriasAction(payload: { ano: number; empres
     const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
     if (!empresaPermitida(empresasPermitidas, empresaId)) return { ok: false, erro: 'Você não tem permissão para ver as férias desta empresa.' };
 
-    const { data: regras } = await db.from('folha_parametros').select('nome_regra, ferias_pela_empresa, recebe_holerite_contabilidade, recebe_holerite, recebe_fechamento');
+    // select('*'): ferias_base só existe depois do SQL folha_parametros_ferias_base.
+    const { data: regras } = await db.from('folha_parametros').select('*');
     // Via Empresa: "Recebe Férias pela empresa?" com "Recebe fechamento (nossa
     // folha)" (null conta como marcado). Só holerite fica na Via Contabilidade;
     // holerite + contrato é Via Empresa pagando a diferença.
@@ -202,16 +209,18 @@ export async function painelPagamentoFeriasAction(payload: { ano: number; empres
       const hc = ehHoleriteMaisContrato(regraPorNome[f.tipo_contrato]);
       const chaveDoc = `${f.nome_completo}|${String(p.data_inicio_gozo).slice(0, 4)}`;
       const holeriteContab = hc ? { importado: chaveDoc in docFeriasPorChave, valor: docFeriasPorChave[chaveDoc] ?? null, aviso: avisoPorChave.has(chaveDoc) } : null;
+      const base = normalizarBaseFerias(regraPorNome[f.tipo_contrato]?.ferias_base);
       return {
         id: p.id as number,
         modo: hc ? 'HOLERITE_MAIS_CONTRATO' : 'CONTRATO',
+        baseFerias: base,
         holeriteContab,
         func: { nome_completo: f.nome_completo, cargo: f.cargo, empresa_id: f.empresa_id, salario_contrato: salarioDe(f), data_admissao: f.data_admissao },
         periodo: {
           aquisitivoInicio: p.periodo_aquisitivo_inicio, aquisitivoFim: p.periodo_aquisitivo_fim,
           gozoInicio: p.data_inicio_gozo, gozoFim: p.data_fim_gozo, diasGozo: p.dias_gozo || 0, diasAbono: p.dias_abono || 0
         },
-        valores: valoresDoPeriodo(p, salarioDe(f), null, holeriteContab?.valor ?? 0),
+        valores: valoresDoPeriodo(p, salarioDe(f), null, holeriteContab?.valor ?? 0, base),
         fechamento: p.pag_fechado_em ? { fechadoEm: p.pag_fechado_em, fechadoPor: p.pag_fechado_por, pagoEm: p.pago_em, pagoLoteId: p.pago_lote_id } : null,
         statusAssinatura: assinaturaPorMarcador[marcadorAssinaturaFerias(p.id)] || null,
       };
@@ -308,8 +317,12 @@ export async function fecharPagamentoFeriasAction(payload: { id: number; valorDi
     if (ctx.holeriteMaisContrato && !digitado && ctx.valorHoleriteContab == null) {
       return { ok: false, erro: `${f.nome_completo} recebe holerite + contrato: importe e leia o holerite de férias da contabilidade de ${String(p.data_inicio_gozo).slice(0, 4)} antes de fechar (a empresa paga a diferença), ou digite o total.` };
     }
-    const v = valoresDoPeriodo(p, salarioDe(f), digitado, ctx.valorHoleriteContab ?? 0);
-    if (!(v.valorTotal > 0)) return { ok: false, erro: 'Valor zerado — digite o valor ou confira o salário na ficha antes de fechar.' };
+    const v = valoresDoPeriodo(p, salarioDe(f), digitado, ctx.valorHoleriteContab ?? 0, ctx.base);
+    if (!(v.valorTotal > 0)) {
+      if (!digitado && ctx.base === 'HOLERITE') return { ok: false, erro: `O Modelo de Contrato de ${f.nome_completo} usa a base "Holerite": vale o holerite de férias da contabilidade e a empresa não complementa — não há o que fechar (ou digite um total).` };
+      if (!digitado && ctx.holeriteMaisContrato && v.descontoHoleriteContab > 0) return { ok: false, erro: `O holerite de férias da contabilidade de ${f.nome_completo} já é maior que o valor pelo contrato — a empresa não complementa (ou digite um total).` };
+      return { ok: false, erro: 'Valor zerado — digite o valor ou confira o salário na ficha antes de fechar.' };
+    }
 
     const { error } = await db.from('folha_ferias').update({
       pag_salario_base: v.salarioBase, pag_valor_gozo: v.valorGozo, pag_valor_terco: v.valorTerco,
@@ -384,8 +397,8 @@ export async function marcarFeriasPagaAction(payload: { id: number; pago: boolea
 // holerite + o aviso e o recibo de férias da contabilidade, num PDF só.
 async function pacoteFeriasEmpresa(db: ReturnType<typeof supabaseAdmin>, p: any, f: any, valorDigitado: number | null): Promise<{ pdf: Uint8Array } | { erro: string }> {
   const ctx = await contextoFerias(db, f, p);
-  const v = valoresDoPeriodo(p, salarioDe(f), valorDigitado, ctx.valorHoleriteContab ?? 0);
-  if (!(v.valorTotal > 0)) return { erro: 'Valor zerado — não há holerite para mostrar.' };
+  const v = valoresDoPeriodo(p, salarioDe(f), valorDigitado, ctx.valorHoleriteContab ?? 0, ctx.base);
+  if (!(v.valorTotal > 0)) return { erro: ctx.holeriteMaisContrato ? 'A empresa não complementa estas férias (vale o holerite da contabilidade) — não há holerite nosso para mostrar.' : 'Valor zerado — não há holerite para mostrar.' };
   const nosso = await pdfFerias(p, v, { nome: f.nome_completo, cpf: f.cpf || null, cargo: f.cargo || null, tipoContrato: f.tipo_contrato || null }, await nomeEmpresa(db, f.empresa_id));
   if (!ctx.holeriteMaisContrato) return { pdf: nosso };
   const contab = await pdfHoleriteContabFerias(db, f.nome_completo, String(p.data_inicio_gozo).slice(0, 4));

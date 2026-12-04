@@ -4,6 +4,7 @@
 // Server actions para as gravações da tela de Parâmetros, com service role.
 import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcesso, obterEmpresasPermitidas } from '../../../lib/serverAuth';
+import { normalizarBaseFerias } from '../../../lib/calculoFerias';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -169,6 +170,10 @@ export async function salvarRegraAction(payload: {
   // = férias pela contabilidade; holerite + contrato = a empresa paga a
   // diferença até o contrato total (regra de 2026-11-29).
   if (regra.recebe_fechamento === false) regra.ferias_pela_empresa = false;
+  // Base do valor das férias (2026-12-03): "Holerite" só com holerite +
+  // contrato — sem holerite da contabilidade volta para "Contrato".
+  regra.ferias_base = normalizarBaseFerias(regra.ferias_base);
+  if (regra.ferias_base === 'HOLERITE' && regra.recebe_holerite === false) regra.ferias_base = 'CONTRATO';
 
   try {
     const estaRenomeando = nomeOriginal !== null && nomeOriginal !== nomeNormalizado;

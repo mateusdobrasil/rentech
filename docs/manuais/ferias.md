@@ -26,6 +26,16 @@ Em RH → Parâmetros, no Modelo de Contrato, três opções decidem como ficam 
 
 - **"Recebe Férias pela empresa?"** só habilita com **"Recebe fechamento (nossa folha)?"** marcado. Ao desmarcar o fechamento, a opção de férias desliga sozinha.
 - Ela é separada da opção do 13º. Um contrato pode receber férias pela empresa e não o 13º, por exemplo.
+- Com **"Recebe Férias pela empresa?"** marcado, aparece **Valor das férias**, a base do cálculo da Via Empresa:
+
+| Base | Valor das férias |
+| --- | --- |
+| **Contrato** (padrão) | Salário do contrato ÷ 30 × dias de gozo |
+| **Contrato + 1/3** | Salário do contrato ÷ 30 × dias de gozo, + 1/3 |
+| **Holerite** | Vale o holerite de férias da contabilidade; a empresa não complementa. Só habilita com "Recebe holerite (contabilidade)?" marcado |
+
+- Em qualquer base, se o **holerite de férias da contabilidade** for maior que o valor pelo contrato, vale o holerite e a empresa não paga diferença.
+- Trocar a base não muda férias já **fechadas**. Para recalcular, reabra o pagamento.
 
 ## Aba Férias: prazos e agendamento
 
@@ -92,13 +102,14 @@ Escolha a empresa e o **ano**. Aparece um item por período **agendado** com in�
 
 **Valor sugerido (sem INSS/IRRF: o total é o que a empresa paga):**
 
-- **Férias** = salário do contrato ÷ 30 × dias de gozo, + **1/3**.
-- **Abono** (dias vendidos) = salário do contrato ÷ 30 × dias, + **1/3**.
+- **Férias** = salário do contrato ÷ 30 × dias de gozo. Com a base **Contrato + 1/3**, soma **1/3** (a coluna mostra "com 1/3").
+- **Abono** (dias vendidos) = salário do contrato ÷ 30 × dias, na mesma base.
 - **Holerite + contrato:** do total sai o **recibo de férias da contabilidade** (coluna **Holerite contab.**). A empresa paga a diferença. Se o aviso não foi importado, aparece **⚠ sem aviso**.
+- **✔ Vale o holerite:** o recibo da contabilidade já cobre o valor das férias (ou a base é **Holerite**). A empresa não complementa e não há o que fechar. Para pagar algo mesmo assim, digite o total.
 
 **Digitar o valor:** o campo **Total** aceita o valor que a empresa vai pagar (ex.: `4.000,00`). Vazio = vale o sugerido.
 
-Cada linha mostra o 📄 **Salário contrato** e o selo **Só contrato** ou **Holerite + contrato**.
+Cada linha mostra o 📄 **Salário contrato**, o selo **Só contrato** ou **Holerite + contrato** e a **Base** (Contrato, Contrato + 1/3 ou Holerite), que muda em RH → Parâmetros.
 
 **Ações da linha:**
 
@@ -118,7 +129,7 @@ Cada linha mostra o 📄 **Salário contrato** e o selo **Só contrato** ou **Ho
 
 **🧪 Teste / ⚠ Real:** aparece quando há holerite para assinar. Em Teste (o padrão), o envio não gasta documento do plano Autentique.
 
-**O holerite** sai no mesmo modelo do holerite de salário ("Demonstrativo de Pagamento"), com o título "Férias - 05/01/2027 a 24/01/2027". Os créditos são Férias, 1/3, Abono e 1/3 sobre o abono; no holerite + contrato, o débito é "Holerite de férias (contabilidade)".
+**O holerite** sai no mesmo modelo do holerite de salário ("Demonstrativo de Pagamento"), com o título "Férias - 05/01/2027 a 24/01/2027". Os créditos são Férias e Abono (mais 1/3 e 1/3 sobre o abono, na base Contrato + 1/3); no holerite + contrato, o débito é "Holerite de férias (contabilidade)".
 
 **Pagamento:** em Financeiro → RH, monte o lote com a fonte **🏖️ Férias (empresa)** (grupo Avulsos). As férias saem do lote depois de pagas e voltam se o pagamento for reaberto para reenvio.
 

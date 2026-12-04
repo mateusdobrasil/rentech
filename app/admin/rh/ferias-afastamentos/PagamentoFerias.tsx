@@ -2,8 +2,9 @@
 
 // Aba "Pagamento" de /admin/rh/ferias-afastamentos (pedido do usuário,
 // 2026-11-29 — mesmo modelo do 13º): três listas do ano, de UMA empresa.
-// - Via Empresa: valor sugerido (salário ÷ 30 × dias + 1/3, + abono + 1/3,
-//   sem descontos) ou total digitado; Prévia, Fechar, Assinatura, Marcar paga
+// - Via Empresa: valor sugerido na base do Modelo de Contrato (Contrato =
+//   salário ÷ 30 × dias; Contrato + 1/3; ou Holerite — 2026-12-03), sem
+//   descontos, ou total digitado; Prévia, Fechar, Assinatura, Marcar paga
 //   e Reabrir. O pagamento sai pelo lote do Financeiro RH, fonte "Férias
 //   (empresa)".
 // - Via Contabilidade: aviso + recibo de férias do ano da contabilidade,
@@ -22,16 +23,18 @@ import { listarPdfsContabilidadeAction, processarOcrAwsAction } from '../actions
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
 import ImportarArquivosFerias from './ImportarArquivosFerias';
 import { formatarDataBR } from '../../../lib/formatadores';
+import { rotuloBaseFerias, type BaseFerias } from '../../../lib/calculoFerias';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtData = (d: string | null) => formatarDataBR(d);
 
-interface Valores { valorGozo: number; valorTerco: number; valorAbono: number; valorTercoAbono: number; descontoHoleriteContab: number; valorTotal: number; manual: boolean; diasGozo: number; diasAbono: number }
+interface Valores { base: BaseFerias; valorGozo: number; valorTerco: number; valorAbono: number; valorTercoAbono: number; descontoHoleriteContab: number; valorTotal: number; manual: boolean; diasGozo: number; diasAbono: number }
 interface LinhaEmpresa {
   id: number;
   // Só contrato = férias sobre o contrato; holerite + contrato = contrato
   // total menos o holerite de férias da contabilidade (a empresa paga a diferença).
   modo: 'CONTRATO' | 'HOLERITE_MAIS_CONTRATO';
+  baseFerias: BaseFerias; // escolhida no Modelo de Contrato (/admin/rh/parametros)
   holeriteContab: { importado: boolean; valor: number | null; aviso: boolean } | null;
   func: { nome_completo: string; cargo: string | null; salario_contrato: number | null; data_admissao: string | null };
   periodo: { aquisitivoInicio: string; aquisitivoFim: string; gozoInicio: string; gozoFim: string; diasGozo: number; diasAbono: number };
@@ -144,12 +147,14 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
 
   // Holerite + contrato sem o valor do holerite de férias lido: não dá pra
   // calcular a diferença (a não ser digitando o total).
+  const valeHolerite = (l: LinhaEmpresa) => l.modo === 'HOLERITE_MAIS_CONTRATO' && !l.fechamento && l.holeriteContab?.valor != null && digitadoDe(l) === null && !(l.valores.valorTotal > 0);
   const faltaHoleriteContab = (l: LinhaEmpresa) => l.modo === 'HOLERITE_MAIS_CONTRATO' && !l.fechamento && l.holeriteContab?.valor == null && digitadoDe(l) === null;
 
   const fechar = async (l: LinhaEmpresa) => {
     if (!l.func.data_admissao) { toast(`Preencha a data de admissão na ficha de ${l.func.nome_completo} antes de fechar.`, 'error'); return; }
     if (faltaHoleriteContab(l)) { toast(`${l.func.nome_completo} recebe holerite + contrato: importe e leia o holerite de férias da contabilidade antes de fechar, ou digite o total.`, 'error'); return; }
     const total = totalExibido(l);
+    if (valeHolerite(l)) { toast(`Vale o holerite de férias da contabilidade de ${l.func.nome_completo} — a empresa não complementa. Para pagar algo, digite o total.`, 'error'); return; }
     if (!(total > 0)) { toast('Valor zerado — digite o valor antes de fechar.', 'error'); return; }
     if (!(await confirmar(`Fechar o pagamento das férias de ${l.func.nome_completo} (${fmtData(l.periodo.gozoInicio)} a ${fmtData(l.periodo.gozoFim)})?\n\nValor: ${BRL(total)}\n\nDepois de fechado, o valor fica congelado até reabrir.`))) return;
     executar(`${l.id}::fechar`,
@@ -341,8 +346,8 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                 <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
                   <th className="p-4">Colaborador</th>
                   <th className="p-4">Gozo</th>
-                  <th className="p-4 text-right">Férias + 1/3</th>
-                  <th className="p-4 text-right">Abono + 1/3</th>
+                  <th className="p-4 text-right">Férias</th>
+                  <th className="p-4 text-right">Abono</th>
                   <th className="p-4 text-right">Holerite contab.</th>
                   <th className="p-4 text-right">Total</th>
                   <th className="p-4 text-center">Status</th>
@@ -364,13 +369,19 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                         <span className={`text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block mt-1 ${l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'bg-indigo-100 text-indigo-700' : 'bg-teal-100 text-teal-700'}`}>
                           {l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'Holerite + contrato' : 'Só contrato'}
                         </span>
+                        <span className="text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block mt-1 ml-1 bg-gray-100 text-gray-600" title="Base do valor das férias — muda em /admin/rh/parametros, no Modelo de Contrato">
+                          Base: {rotuloBaseFerias(l.fechamento ? v.base : l.baseFerias)}
+                        </span>
                       </td>
                       <td className="p-4 text-[11px] font-bold text-gray-600 whitespace-nowrap">
                         {fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}
                         <span className="text-[9px] text-gray-400 font-bold block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span>
                       </td>
-                      <td className="p-4 text-right tabular-nums">{manual ? '—' : BRL(v.valorGozo + v.valorTerco)}</td>
-                      <td className="p-4 text-right tabular-nums">{manual ? '—' : BRL(v.valorAbono + v.valorTercoAbono)}</td>
+                      <td className="p-4 text-right tabular-nums">
+                        {manual || v.base === 'HOLERITE' ? '—' : BRL(v.valorGozo + v.valorTerco)}
+                        {!manual && v.valorTerco > 0 && <span className="text-[9px] text-gray-400 font-bold block">com 1/3</span>}
+                      </td>
+                      <td className="p-4 text-right tabular-nums">{manual || v.base === 'HOLERITE' ? '—' : BRL(v.valorAbono + v.valorTercoAbono)}</td>
                       <td className="p-4 text-right tabular-nums">
                         {l.modo !== 'HOLERITE_MAIS_CONTRATO' || manual ? '—'
                           : l.fechamento ? <span className="text-red-600">−{BRL(v.descontoHoleriteContab)}</span>
@@ -394,6 +405,8 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                             ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Sem data de admissão</span>
                             : faltaHoleriteContab(l)
                               ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Falta recibo de férias</span>
+                            : valeHolerite(l)
+                              ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-indigo-100 text-indigo-700" title="O holerite de férias da contabilidade cobre o valor das férias — a empresa não complementa">✔ Vale o holerite</span>
                             : totalExibido(l) > 0
                               ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-amber-100 text-amber-700">⚠ Em aberto</span>
                               : <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Valor zerado</span>
@@ -441,7 +454,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
         )}
       </div>
       <p className="text-[10px] text-gray-400 font-bold tracking-wide text-center uppercase">
-        Sem INSS/IRRF: o total é o que a empresa paga. Base = salário do contrato: salário ÷ 30 × dias de gozo + 1/3, mais dias vendidos × salário ÷ 30 + 1/3. Holerite + contrato: desconta o holerite de férias da contabilidade (a empresa paga a diferença). Total digitado substitui o sugerido. Agende o gozo na aba Férias; sem data de admissão na ficha, não fecha.
+        Sem INSS/IRRF: o total é o que a empresa paga. Base no Modelo de Contrato (/admin/rh/parametros): Contrato = salário do contrato ÷ 30 × dias de gozo (+ dias vendidos); Contrato + 1/3 = o mesmo + 1/3; Holerite = vale o da contabilidade. Holerite + contrato: desconta o holerite de férias da contabilidade (a empresa paga a diferença; se o holerite for maior, vale ele). Total digitado substitui o sugerido. Agende o gozo na aba Férias; sem data de admissão na ficha, não fecha.
       </p>
 
       {/* ============ VIA CONTABILIDADE ============ */}

@@ -14,6 +14,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
+import { BASES_FERIAS, type BaseFerias } from '../../../lib/calculoFerias';
 import BuscarFeriados from './BuscarFeriados';
 
 interface RegraRH {
@@ -51,6 +52,9 @@ interface RegraRH {
   // opção separada da do 13º, com a mesma trava — só vale com "Recebe
   // holerite (contabilidade)?" desmarcado.
   ferias_pela_empresa: boolean;
+  // Base do valor das férias da Via Empresa (2026-12-03): Contrato (padrão),
+  // Contrato + 1/3 ou Holerite — ver app/lib/calculoFerias.ts.
+  ferias_base: BaseFerias;
 }
 
 interface ItemCatalogo { id: number; nome: string; recebe_fechamento?: boolean | null; recebe_holerite?: boolean | null; }
@@ -112,7 +116,8 @@ export default function ParametrosRH() {
     dias_base_mes: null,
     permite_reducao_sazonal: false,
     decimo_terceiro_integral: false,
-    ferias_pela_empresa: false
+    ferias_pela_empresa: false,
+    ferias_base: 'CONTRATO'
   };
   
   const [form, setForm] = useState<RegraRH>(formPadrao);
@@ -794,7 +799,7 @@ export default function ParametrosRH() {
 
                 <div className="px-4 py-3">
                   <label className="flex items-center gap-3 font-bold text-sm text-[#0C1D4D] cursor-pointer">
-                    <input type="checkbox" checked={form.recebe_holerite} onChange={e => setForm({ ...form, recebe_holerite: e.target.checked, decimo_terceiro_integral: e.target.checked ? false : form.decimo_terceiro_integral })} className="w-4 h-4 flex-shrink-0 accent-indigo-600" />
+                    <input type="checkbox" checked={form.recebe_holerite} onChange={e => setForm({ ...form, recebe_holerite: e.target.checked, decimo_terceiro_integral: e.target.checked ? false : form.decimo_terceiro_integral, ferias_base: !e.target.checked && form.ferias_base === 'HOLERITE' ? 'CONTRATO' : form.ferias_base })} className="w-4 h-4 flex-shrink-0 accent-indigo-600" />
                     Recebe holerite (contabilidade)?
                   </label>
                 </div>
@@ -830,10 +835,31 @@ export default function ParametrosRH() {
                       ? 'Só habilita com "Recebe fechamento (nossa folha)?" marcado — só holerite = férias pela contabilidade.'
                       : form.ferias_pela_empresa
                         ? (form.recebe_holerite
-                          ? 'Holerite + contrato: férias sobre o contrato total; a empresa paga a diferença além do holerite de férias da contabilidade (aba Pagamento, "Via Empresa").'
+                          ? 'Holerite + contrato: a empresa paga a diferença entre o valor das férias (base abaixo) e o holerite de férias da contabilidade (aba Pagamento, "Via Empresa").'
                           : 'Só contrato: férias sobre o salário do contrato (aba Pagamento, "Via Empresa": valor sem descontos, assinatura e pagamento).')
                         : 'Desmarcado = férias pela contabilidade (OCR do holerite de férias) — aba Pagamento, "Via Contabilidade", só leitura.'}
                   </p>
+                  {form.ferias_pela_empresa && form.recebe_fechamento && (
+                    <div className="pl-7 mt-3">
+                      <p className="text-[10px] font-black text-teal-700 uppercase tracking-wider mb-1.5">Valor das férias</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {BASES_FERIAS.map(b => {
+                          const bloqueado = b.valor === 'HOLERITE' && !form.recebe_holerite;
+                          const ativo = (form.ferias_base || 'CONTRATO') === b.valor;
+                          return (
+                            <button key={b.valor} type="button" disabled={bloqueado} title={bloqueado ? 'Só com "Recebe holerite (contabilidade)?" marcado' : b.descricao}
+                              onClick={() => setForm({ ...form, ferias_base: b.valor })}
+                              className={`text-[10px] font-black uppercase px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${ativo ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-teal-200 text-teal-700 hover:bg-teal-50'}`}>
+                              {b.rotulo}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <p className="text-[9px] font-bold mt-1.5 uppercase text-teal-600">
+                        {BASES_FERIAS.find(b => b.valor === (form.ferias_base || 'CONTRATO'))?.descricao}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
               <p className="text-[9px] font-bold text-gray-400 mt-2 uppercase">"Recebe fechamento/holerite" é o padrão do contrato — o cargo e a ficha do funcionário podem sobrescrever isso.</p>

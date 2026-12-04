@@ -7,8 +7,8 @@
 //   e Reabrir. O pagamento sai pelo lote do Financeiro RH, fonte "Férias
 //   (empresa)".
 // - Via Contabilidade: aviso + recibo de férias do ano da contabilidade,
-//   importados em lote pelo "📥 Importar Aviso + Recibo" (ImportarArquivosFerias)
-//   — o recibo também pode vir de Separar Holerites —, com leitura do valor
+//   importados em lote pelo "📥 Importar Aviso + Recibo" (ImportarArquivosFerias),
+//   com leitura do valor
 //   (OCR), "Ver" e assinatura (os dois num PDF só).
 // - Sem férias pagas aqui: conferência, com o motivo.
 import { useState, useEffect } from 'react';
@@ -521,7 +521,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
         )}
       </div>
       <p className="text-[10px] text-gray-400 font-bold tracking-wide text-center uppercase">
-        Via Contabilidade: valor = líquido do recibo de férias (📥 Importar Aviso + Recibo, ou Separar Holerites tipo "Férias"), por ano do início do gozo. A assinatura leva o aviso e o recibo num PDF só. O pagamento roda pela fonte "Férias (contabilidade)" do lote de /admin/financeiro/rh.
+        Via Contabilidade: valor = líquido do recibo de férias (📥 Importar Aviso + Recibo), por ano do início do gozo. A assinatura leva o aviso e o recibo num PDF só. O pagamento roda pela fonte "Férias (contabilidade)" do lote de /admin/financeiro/rh.
       </p>
 
       {/* ============ SEM FÉRIAS PAGAS AQUI ============ */}

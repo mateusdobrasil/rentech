@@ -126,8 +126,6 @@ Cada linha mostra o 📄 **Salário contrato** e o selo **Só contrato** ou **Ho
 
 **Importar:** pelo **📥 Importar Aviso + Recibo** (acima). É um aviso e um recibo por colaborador por ano.
 
-O recibo sozinho também pode entrar por RH → Holerites → **Separar Holerites** (ou Financeiro → RH): escolha o tipo **Férias** e informe só o **Ano**.
-
 Na lista aparecem o gozo agendado, o aviso e o recibo do ano:
 
 - **✓ Aviso 👁** abre o aviso; **⚠ Aviso não importado** se faltar.

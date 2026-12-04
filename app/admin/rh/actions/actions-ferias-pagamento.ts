@@ -12,7 +12,7 @@
 //   folha_holerite_assinaturas com marcador "FERIAS-{id}"; pagamento pelo lote
 //   PIX do Financeiro RH (fonte FERIAS_EMPRESA) ou marcado à mão.
 // - "Via Contabilidade": recebe_holerite_contabilidade=true (e não Via
-//   Empresa) — só leitura do holerite de férias importado em Separar Holerites
+//   Empresa) — só leitura do recibo de férias importado em "📥 Importar Aviso + Recibo"
 //   (folha_documentos_contabeis, tipo FERIAS, mes_referencia = ano).
 // - "Sem férias pagas aqui": os demais ativos, com o motivo.
 import { supabaseAdmin } from '../../../lib/supabase';
@@ -39,7 +39,7 @@ const marcadorAssinaturaFeriasContab = (ano: string | number) => `FERIAS-CONTAB-
 // (tipo AVISO_FERIAS, se importado) seguido do RECIBO (tipo FERIAS), num PDF
 // só — os dois vão juntos para assinatura (pedido de 2026-12-03). Sem recibo
 // devolve null (é ele que tem o valor). Importação em lote: aba Pagamento →
-// "📥 Importar Aviso + Recibo"; o recibo também entra por Separar Holerites.
+// "📥 Importar Aviso + Recibo" (Separar Holerites não tem mais o tipo Férias).
 async function pdfHoleriteContabFerias(db: ReturnType<typeof supabaseAdmin>, funcionarioNome: string, ano: string | number): Promise<Uint8Array | null> {
   const { data: docs } = await db.from('folha_documentos_contabeis').select('tipo, storage_path')
     .in('tipo', ['AVISO_FERIAS', 'FERIAS']).eq('funcionario_nome', funcionarioNome).eq('mes_referencia', String(ano));
@@ -217,7 +217,7 @@ export async function painelPagamentoFeriasAction(payload: { ano: number; empres
       };
     });
 
-    // ---- Via Contabilidade (holerite de férias do ano, importado em Separar Holerites) ----
+    // ---- Via Contabilidade (aviso + recibo de férias do ano, importados na aba Pagamento) ----
     const linhasContab: any[] = [];
     if (funcsContab.length) {
       const { data: docs } = await db.from('folha_documentos_contabeis')

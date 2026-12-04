@@ -34,11 +34,13 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
   const toast = useToast();
   const confirmar = useConfirm();
   const [competencia, setCompetencia] = useState(mesReferencia);
-  const [tipo, setTipo] = useState<'ADIANTAMENTO' | 'HOLERITE_MENSAL' | 'DECIMO_TERCEIRO' | 'FERIAS' | 'RESCISAO_CONTABILIDADE'>('ADIANTAMENTO');
-  // 13º e Férias não são por mês (pedidos do usuário de 2026-11-28): Férias é
-  // uma por ano; o 13º vem em 2 holerites (1ª e 2ª parcela), gravados como
-  // "AAAA-P1"/"AAAA-P2" — ver referenciaDocumento em actions-financeiro.ts.
-  const anoApenas = tipo === 'DECIMO_TERCEIRO' || tipo === 'FERIAS';
+  const [tipo, setTipo] = useState<'ADIANTAMENTO' | 'HOLERITE_MENSAL' | 'DECIMO_TERCEIRO' | 'RESCISAO_CONTABILIDADE'>('ADIANTAMENTO');
+  // O 13º não é por mês (pedido do usuário de 2026-11-28): vem em 2 holerites
+  // (1ª e 2ª parcela), gravados como "AAAA-P1"/"AAAA-P2" — ver
+  // referenciaDocumento em actions-financeiro.ts. Férias saiu daqui em
+  // 2026-12-03: aviso + recibo entram pelo "📥 Importar Aviso + Recibo" da aba
+  // Pagamento de /admin/rh/ferias-afastamentos (ImportarArquivosFerias).
+  const anoApenas = tipo === 'DECIMO_TERCEIRO';
   const [parcela13, setParcela13] = useState<1 | 2>(() => new Date().getMonth() === 11 ? 2 : 1);
   const referenciaGravacao = tipo === 'DECIMO_TERCEIRO' ? `${competencia}-P${parcela13}` : competencia;
   const [processando, setProcessando] = useState(false);
@@ -254,7 +256,7 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
               value={tipo}
               onChange={e => {
                 const novoTipo = e.target.value as typeof tipo;
-                const novoAnoApenas = novoTipo === 'DECIMO_TERCEIRO' || novoTipo === 'FERIAS';
+                const novoAnoApenas = novoTipo === 'DECIMO_TERCEIRO';
                 setTipo(novoTipo);
                 setCompetencia(prev => {
                   if (!prev) return prev;
@@ -268,13 +270,13 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
               <option value="ADIANTAMENTO">Adiantamento (dia 20)</option>
               <option value="HOLERITE_MENSAL">Holerite de pagamento mensal</option>
               <option value="DECIMO_TERCEIRO">Décimo Terceiro (13º)</option>
-              <option value="FERIAS">Férias</option>
               <option value="RESCISAO_CONTABILIDADE">Rescisão (recibo da contabilidade)</option>
             </select>
+            <span className="block text-[10px] font-bold text-gray-400 mt-1">Férias: o aviso e o recibo entram em RH → Férias e Afastamentos → aba Pagamento → 📥 Importar Aviso + Recibo.</span>
           </div>
         </div>
 
-        {/* Competência (editável): ano só pra 13º/Férias (1 por ano), mês +
+        {/* Competência (editável): ano só pro 13º (1 por parcela), mês +
             pagamento calculado pros demais tipos */}
         <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-4 flex flex-col sm:flex-row items-stretch sm:items-end gap-4">
           <div className="flex-1">
@@ -307,9 +309,7 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
           )}
           <div className="flex-[2] text-[11px] font-medium text-blue-700 pb-1">
             {anoApenas ? (
-              tipo === 'DECIMO_TERCEIRO'
-                ? <>13º de <strong>{competencia || '—'}</strong> — <strong>{parcela13}ª parcela</strong>. Importe a 1ª e a 2ª separadamente; uma não substitui a outra.</>
-                : <>Férias de <strong>{competencia || '—'}</strong> — um documento por ano (sem mês de competência).</>
+              <>13º de <strong>{competencia || '—'}</strong> — <strong>{parcela13}ª parcela</strong>. Importe a 1ª e a 2ª separadamente; uma não substitui a outra.</>
             ) : (
               <>Competência <strong>{mesBR(competencia) || '—'}</strong> será paga em <strong>{competencia ? mesPagamento(competencia) : '—'}</strong>.</>
             )}

@@ -389,7 +389,7 @@ export default function HoleritePage() {
   const [regrasContrato, setRegrasContrato] = useState<Record<string, RegraContrato>>({});
   const [beneficiosVrVt, setBeneficiosVrVt] = useState<Record<string, { vr: number; vt: number }>>({});
   const [funcionarioSelecionado, setFuncionarioSelecionado] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'BONUS_DESCONTOS' | 'HOLERITES'>('HOLERITES');
+  const [activeTab, setActiveTab] = useState<'BONUS_DESCONTOS' | 'HOLERITES' | 'SEPARAR'>('HOLERITES');
 
   const [listaFuncionarios, setListaFuncionarios] = useState<FuncionarioFin[]>([]);
   const [buscaGrid, setBuscaGrid] = useState('');
@@ -406,7 +406,6 @@ export default function HoleritePage() {
   const [gerandoPrevia, setGerandoPrevia] = useState<string | null>(null);
   const [sandboxAssinatura, setSandboxAssinatura] = useState(true);
   const [buscaHolerite, setBuscaHolerite] = useState('');
-  const [mostrarSepararHolerites, setMostrarSepararHolerites] = useState(false);
   // Holerites começam todos recolhidos — só nome/status/ações aparecem, o
   // documento em si só some na tela quando expandido (não some do DOM: a
   // classe print:block garante que "Imprimir Todos" continua imprimindo
@@ -1222,6 +1221,16 @@ export default function HoleritePage() {
             >
               📄 Holerites
             </button>
+            {/* Aba própria desde 2026-12-03 (antes era um botão na barra
+                lateral dos Holerites). Aqui só adiantamento e holerite
+                mensal: 13º, rescisão e férias são importados nas páginas
+                deles. */}
+            <button
+              onClick={() => setActiveTab('SEPARAR')}
+              className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-black uppercase tracking-wider rounded-lg transition-colors shadow-sm ${activeTab === 'SEPARAR' ? 'bg-[#0C1D4D] text-white' : 'text-gray-500 hover:text-[#0C1D4D]'}`}
+            >
+              📄 Separar Holerites
+            </button>
           </div>
         </div>
       </div>
@@ -1628,13 +1637,6 @@ export default function HoleritePage() {
             </button>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0]">
-            <button onClick={() => setMostrarSepararHolerites(true)} className="group w-full bg-white border-2 border-[#0C1D4D] text-[#0C1D4D] hover:bg-[#0C1D4D] hover:text-white font-black uppercase tracking-widest text-xs px-5 py-2.5 rounded-xl transition-all flex items-center justify-center gap-2">
-              📄 Separar Holerites
-              <span className="bg-black/10 group-hover:bg-white/25 px-2 py-0.5 rounded-full text-[10px]">{elegiveisContabilidade.length}</span>
-            </button>
-          </div>
-
           {totalFechados > 0 && (
             <div className="bg-indigo-50 border border-indigo-200 p-5 rounded-2xl space-y-2">
               <div className="flex items-center gap-2 mb-1">
@@ -1658,18 +1660,6 @@ export default function HoleritePage() {
 
         {/* GRID DE HOLERITES */}
         <main className="flex-grow flex flex-col items-center gap-4">
-          {mostrarSepararHolerites ? (
-            <div className="w-full print:hidden">
-              <SepararHolerites
-                mesReferencia={mesReferencia}
-                usuarioAtual={usuarioAtual}
-                accessToken={accessToken}
-                elegiveis={elegiveisContabilidade}
-                onFechar={() => setMostrarSepararHolerites(false)}
-              />
-            </div>
-          ) : (
-          <>
           <input
             type="text"
             placeholder="🔍 Buscar colaborador pelo nome..."
@@ -1791,10 +1781,20 @@ export default function HoleritePage() {
             ))
           )}
           </div>
-          </>
-          )}
         </main>
       </div>
+      )}
+
+      {activeTab === 'SEPARAR' && (
+        <div className="p-4 md:px-8 pt-6 pb-10 max-w-[1500px] mx-auto w-full print:hidden">
+          <SepararHolerites
+            key={mesReferencia}
+            mesReferencia={mesReferencia}
+            usuarioAtual={usuarioAtual}
+            accessToken={accessToken}
+            elegiveis={elegiveisContabilidade}
+          />
+        </div>
       )}
     </div>
   );

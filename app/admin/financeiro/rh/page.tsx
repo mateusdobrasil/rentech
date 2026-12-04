@@ -8,7 +8,7 @@ import {
   montarLoteSalariosAction, salvarLoteAction, listarLotesAction, enviarLoteAoBancoAction,
   listarPdfsContabilidadeAction, processarOcrAwsAction, alternarAtivoLoteAction, buscarLoteAction,
   consultarStatusAtualItauAction, buscarDetalhesOPAction, salvarValorOcrManualAction,
-  reabrirItemParaReenvioAction, listarElegiveisRescisaoContabilidadeAction
+  reabrirItemParaReenvioAction
 } from '../../rh/actions/actions-financeiro';
 import { listarIntegracoesAction } from '../../parametros/integracao/actions';
 import { sincronizarContasPagarP2sAction, salvarDadosPagamentoContaPagarAction } from '../contas-pagar/actions';
@@ -347,11 +347,8 @@ export default function FinanceiroPage() {
 
   // Funcionários elegíveis à separação de holerite (contrato com a flag
   // recebe_holerite_contabilidade ligada), em ordem alfabética — mesma
-  // lógica usada em /admin/rh/ponto. UNIÃO com quem tem uma rescisão NOSSA
-  // pendente (folha_rescisoes, HOMOLOGADA, ainda não paga) — esse segundo
-  // grupo é sempre gente já DESLIGADA (ativo=false), então não aparece na
-  // consulta acima; sem essa união, o dropdown de "Rescisão (contabilidade)"
-  // em Separar Holerites ficaria sem ninguém pra associar a página.
+  // lógica usada em /admin/rh/ponto. (A união com as rescisões pendentes
+  // foi para /admin/rh/rescisao, junto com o tipo "Rescisão".)
   const carregarElegiveisContabilidade = async () => {
     const { data: regrasData } = await supabase
       .from('folha_parametros')
@@ -367,13 +364,9 @@ export default function FinanceiroPage() {
     const elegiveis = (funcData || [])
       .filter(f => contratosComHolerite.has(f.tipo_contrato))
       .map(f => ({ nome_completo: f.nome_completo, tipo_contrato: f.tipo_contrato }));
-
-    const resRescisao = await listarElegiveisRescisaoContabilidadeAction(accessToken);
-    const nomesJaListados = new Set(elegiveis.map(e => e.nome_completo));
-    const elegiveisRescisao = (resRescisao.ok ? resRescisao.info.elegiveis : [])
-      .filter((e: { nome_completo: string }) => !nomesJaListados.has(e.nome_completo));
-
-    setElegiveisContabilidade([...elegiveis, ...elegiveisRescisao].sort((a, b) => a.nome_completo.localeCompare(b.nome_completo)));
+    // Só adiantamento e holerite mensal aqui (desde 2026-12-03): o recibo de
+    // rescisão é importado em /admin/rh/rescisao, com os desligados de lá.
+    setElegiveisContabilidade(elegiveis);
   };
 
   const montarLote = async () => {
@@ -1333,7 +1326,7 @@ export default function FinanceiroPage() {
         <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider mb-1">📄 Holerites da Contabilidade</h3>
-            <p className="text-[11px] text-gray-500">Importar e separar por funcionário os PDFs de adiantamento, pagamento, 13º e férias, para anexar à assinatura.</p>
+            <p className="text-[11px] text-gray-500">Importar e separar por funcionário os PDFs de adiantamento e pagamento mensal, para anexar à assinatura. 13º, rescisão e férias são importados nas páginas deles (RH).</p>
           </div>
           <button onClick={() => setViewMode('separar_holerites')} className="text-xs font-black bg-[#0C1D4D] hover:bg-[#284B8C] text-white px-5 py-2.5 rounded-lg uppercase tracking-wider flex items-center justify-center gap-2 shrink-0">
             📄 SEPARAR HOLERITES

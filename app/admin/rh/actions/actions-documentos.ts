@@ -12,10 +12,11 @@ import { extrairTextoPdf, identificarFuncionarioNoTexto } from '../../../lib/tex
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
 const BUCKET = 'documentos-folha';
-// Usado pela tela de separar holerites da contabilidade em /admin/rh/holerite,
-// pelo mesmo fluxo replicado em /admin/financeiro/rh, e pela seção "Via
-// Contabilidade" de /admin/rh/decimo-terceiro (só leitura do PDF/valor).
-const ROTAS_PERMITIDAS = ['/admin/rh/holerite', '/admin/financeiro/rh', '/admin/rh/decimo-terceiro', '/admin/rh/ferias-afastamentos'];
+// Usado pela tela de separar holerites da contabilidade (SepararHolerites):
+// aba de /admin/rh/holerite e /admin/financeiro/rh (adiantamento e mensal),
+// /admin/rh/decimo-terceiro (13º) e /admin/rh/rescisao (recibo de rescisão);
+// e pela leitura dos PDFs de férias em /admin/rh/ferias-afastamentos.
+const ROTAS_PERMITIDAS = ['/admin/rh/holerite', '/admin/financeiro/rh', '/admin/rh/decimo-terceiro', '/admin/rh/ferias-afastamentos', '/admin/rh/rescisao'];
 
 async function validarAcessoDocumentos(accessToken: string) {
   return validarAcessoAlgumaRota(accessToken, ROTAS_PERMITIDAS);
@@ -93,6 +94,32 @@ export async function salvarDocumentosContabeisAction(payload: {
     }
 
     return { ok: salvos.length > 0, info: { salvos: salvos.length, total: itens.length, falhas } };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+// ============================================================================
+// ELEGÍVEIS À SEPARAÇÃO — ativos cujo contrato recebe holerite da
+// contabilidade (null conta como sim, igual a /admin/financeiro/rh), em ordem
+// alfabética. Usado pelo Separar Holerites do 13º.
+// ============================================================================
+export async function listarElegiveisHoleriteContabAction(payload: { empresaId?: number | null }, accessToken: string): Promise<Resultado> {
+  const acesso = await validarAcessoDocumentos(accessToken);
+  if (!acesso.ok) return { ok: false, erro: acesso.message };
+  const db = supabaseAdmin();
+  try {
+    const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
+    const { data: regras } = await db.from('folha_parametros').select('nome_regra, recebe_holerite_contabilidade');
+    const contratos = new Set((regras || []).filter(r => r.recebe_holerite_contabilidade !== false).map(r => r.nome_regra));
+    let q = db.from('folha_funcionarios').select('nome_completo, tipo_contrato, empresa_id').eq('ativo', true).order('nome_completo');
+    if (payload.empresaId) q = q.eq('empresa_id', payload.empresaId);
+    const { data, error } = await q;
+    if (error) throw new Error(error.message);
+    const elegiveis = (data || [])
+      .filter(f => contratos.has(f.tipo_contrato) && empresaPermitida(empresasPermitidas, f.empresa_id))
+      .map(f => ({ nome_completo: f.nome_completo, tipo_contrato: f.tipo_contrato }));
+    return { ok: true, info: { elegiveis } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }

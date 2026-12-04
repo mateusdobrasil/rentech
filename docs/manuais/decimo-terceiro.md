@@ -61,9 +61,11 @@ Cada linha mostra o colaborador, o cargo e o **📄 Salário folha** (o salário
 
 A contabilidade manda **dois holerites**, um para cada parcela. Importe cada um separadamente:
 
-1. Em RH → Holerites → **Separar Holerites** (ou em Financeiro → RH), escolha o tipo **Décimo Terceiro (13º)**.
+1. Na tela do 13º, na seção **Via Contabilidade**, clique em **📄 Separar Holerites do 13º**. A lista de colaboradores é a da empresa escolhida no alto.
 2. Informe o **Ano** e a **Parcela** (1ª ou 2ª). Uma parcela não substitui a outra.
-3. Envie o PDF, confira o nome de cada página e salve, como nos outros holerites.
+3. Envie o PDF, confira o nome de cada página e salve. A lista do 13º se atualiza sozinha.
+
+O Separar Holerites de RH → Holerites não tem mais o tipo 13º.
 
 Na tela do 13º, cada colaborador mostra a **1ª Parcela** e a **2ª Parcela**:
 

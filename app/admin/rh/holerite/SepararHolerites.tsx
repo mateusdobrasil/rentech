@@ -20,21 +20,39 @@ interface PaginaSeparada {
   confianca: 'ALTA' | 'MEDIA' | 'MANUAL'; // ALTA/MEDIA = achado pelo OCR; MANUAL = chute posicional, precisa conferir
 }
 
+// Cada tela importa só os seus tipos (pedido do usuário, 2026-12-03):
+// /admin/rh/holerite (aba "📄 Separar Holerites") e /admin/financeiro/rh =
+// adiantamento e holerite mensal; /admin/rh/decimo-terceiro = 13º;
+// /admin/rh/rescisao = recibo de rescisão. Férias tem importador próprio
+// (ImportarArquivosFerias, em /admin/rh/ferias-afastamentos).
+export type TipoSeparacao = 'ADIANTAMENTO' | 'HOLERITE_MENSAL' | 'DECIMO_TERCEIRO' | 'RESCISAO_CONTABILIDADE';
+const ROTULO_TIPO: Record<TipoSeparacao, string> = {
+  ADIANTAMENTO: 'Adiantamento (dia 20)',
+  HOLERITE_MENSAL: 'Holerite de pagamento mensal',
+  DECIMO_TERCEIRO: 'Décimo Terceiro (13º)',
+  RESCISAO_CONTABILIDADE: 'Rescisão (recibo da contabilidade)',
+};
+
 interface Props {
+  // AAAA-MM; no 13º, o ano (AAAA).
   mesReferencia: string;
   usuarioAtual: string;
   accessToken: string;
   // Funcionários ativos cujo contrato tem recebe_holerite_contabilidade = true,
   // já em ordem alfabética. Vem da página de Ponto.
   elegiveis: FuncionarioElegivel[];
-  onFechar: () => void;
+  // Sem onFechar (aba própria), o botão "Voltar" não aparece.
+  onFechar?: () => void;
+  tipos?: TipoSeparacao[];
+  // Chamado depois de gravar (a tela recarrega o que mostra).
+  onSalvo?: () => void;
 }
 
-export default function SepararHolerites({ mesReferencia, usuarioAtual, accessToken, elegiveis, onFechar }: Props) {
+export default function SepararHolerites({ mesReferencia, usuarioAtual, accessToken, elegiveis, onFechar, tipos = ['ADIANTAMENTO', 'HOLERITE_MENSAL'], onSalvo }: Props) {
   const toast = useToast();
   const confirmar = useConfirm();
-  const [competencia, setCompetencia] = useState(mesReferencia);
-  const [tipo, setTipo] = useState<'ADIANTAMENTO' | 'HOLERITE_MENSAL' | 'DECIMO_TERCEIRO' | 'RESCISAO_CONTABILIDADE'>('ADIANTAMENTO');
+  const [competencia, setCompetencia] = useState(tipos[0] === 'DECIMO_TERCEIRO' ? mesReferencia.slice(0, 4) : mesReferencia);
+  const [tipo, setTipo] = useState<TipoSeparacao>(tipos[0]);
   // O 13º não é por mês (pedido do usuário de 2026-11-28): vem em 2 holerites
   // (1ª e 2ª parcela), gravados como "AAAA-P1"/"AAAA-P2" — ver
   // referenciaDocumento em actions-financeiro.ts. Férias saiu daqui em
@@ -228,7 +246,7 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
       setProgresso('');
       const falhasMsg = falhas.length ? `\n\nFalhas:\n${falhas.join('\n')}` : '';
       toast(`${salvos} de ${itens.length} documento(s) salvos.${falhasMsg}`, falhas.length ? 'error' : 'success');
-      if (salvos > 0) { setPaginas([]); setNomeArquivo(''); }
+      if (salvos > 0) { setPaginas([]); setNomeArquivo(''); onSalvo?.(); }
     } catch (e: any) {
       setProgresso('');
       toast('Erro ao salvar: ' + e.message, 'error');
@@ -245,13 +263,16 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
             <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">Separar Holerites da Contabilidade</h2>
             <p className="text-sm text-gray-500">Importa o PDF, separa por página e associa a cada funcionário.</p>
           </div>
-          <button onClick={onFechar} className="text-[10px] font-black bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-lg uppercase tracking-wider">⬅ Voltar</button>
+          {onFechar && <button onClick={onFechar} className="text-[10px] font-black bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-lg uppercase tracking-wider">⬅ Voltar</button>}
         </div>
 
         {/* Tipo de documento primeiro — decide se competência é mês ou ano */}
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end mb-4">
           <div className="flex-1">
             <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Tipo de documento</label>
+            {tipos.length === 1 ? (
+              <div className="w-full p-2.5 border border-gray-200 rounded-lg text-sm font-bold bg-gray-50 text-[#0C1D4D]">{ROTULO_TIPO[tipo]}</div>
+            ) : (
             <select
               value={tipo}
               onChange={e => {
@@ -267,12 +288,14 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
               disabled={paginas.length > 0}
               className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold bg-white disabled:opacity-50"
             >
-              <option value="ADIANTAMENTO">Adiantamento (dia 20)</option>
-              <option value="HOLERITE_MENSAL">Holerite de pagamento mensal</option>
-              <option value="DECIMO_TERCEIRO">Décimo Terceiro (13º)</option>
-              <option value="RESCISAO_CONTABILIDADE">Rescisão (recibo da contabilidade)</option>
+              {tipos.map(t => <option key={t} value={t}>{ROTULO_TIPO[t]}</option>)}
             </select>
-            <span className="block text-[10px] font-bold text-gray-400 mt-1">Férias: o aviso e o recibo entram em RH → Férias e Afastamentos → aba Pagamento → 📥 Importar Aviso + Recibo.</span>
+            )}
+            {!tipos.includes('DECIMO_TERCEIRO') && !tipos.includes('RESCISAO_CONTABILIDADE') && (
+              <span className="block text-[10px] font-bold text-gray-400 mt-1">
+                13º, rescisão e férias têm importação própria: RH → 13º Salário, RH → Rescisão e RH → Férias e Afastamentos (aba Pagamento).
+              </span>
+            )}
           </div>
         </div>
 
@@ -325,7 +348,7 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
         </div>
 
         <div className="mt-3 text-[11px] font-bold text-gray-500">
-          {elegiveis.length} funcionário(s) elegível(is) (contrato com holerite da contabilidade), em ordem alfabética.
+          {elegiveis.length} {tipo === 'RESCISAO_CONTABILIDADE' ? 'rescisão(ões) homologada(s) ainda não paga(s)' : 'funcionário(s) elegível(is) (contrato com holerite da contabilidade)'}, em ordem alfabética.
         </div>
 
         {processando && (

@@ -7,6 +7,8 @@ import {
   painelRescisoesAction, listarFuncionariosElegiveisRescisaoAction, criarRescisaoAction,
   type BaseSalarialRescisao
 } from '../actions/actions-rescisao';
+import { listarElegiveisRescisaoContabilidadeAction } from '../actions/actions-financeiro';
+import SepararHolerites from '../holerite/SepararHolerites';
 import type { MotivoRescisao, TipoAvisoPrevio } from '../../../lib/calculoRescisao';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
@@ -113,6 +115,18 @@ export default function RescisaoPage() {
   const [totais, setTotais] = useState({ emAndamento: 0, homologadasNoMes: 0, proprio: 0, contabilidade: 0 });
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState<'TODOS' | 'EM_ANDAMENTO' | 'HOMOLOGADAS' | 'CANCELADAS'>('TODOS');
+  // "📄 Separar Recibos da Contabilidade" (desde 2026-12-03; antes era o tipo
+  // "Rescisão" do Separar Holerites de /admin/rh/holerite e do Financeiro RH):
+  // quem pode receber a página = rescisões homologadas ainda não pagas.
+  // null = fechado.
+  const [elegiveisSeparar, setElegiveisSeparar] = useState<{ nome_completo: string; tipo_contrato: string }[] | null>(null);
+  const abrirSepararRecibos = async () => {
+    if (elegiveisSeparar) { setElegiveisSeparar(null); return; }
+    const res = await listarElegiveisRescisaoContabilidadeAction(accessToken);
+    if (!res.ok) { toast('Erro ao listar as rescisões: ' + res.erro, 'error'); return; }
+    setElegiveisSeparar(res.info.elegiveis || []);
+  };
+  const mesAtual = new Date().toISOString().slice(0, 7);
 
   const carregar = async () => {
     setLoading(true);
@@ -275,10 +289,29 @@ export default function RescisaoPage() {
               </select>
             )}
           </div>
-          <button onClick={abrirModal} className="text-[10px] font-black bg-[#0C1D4D] hover:bg-[#284B8C] text-white px-4 py-2.5 rounded-lg uppercase tracking-wider">
-            + Nova Rescisão
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button onClick={abrirSepararRecibos} className={`text-[10px] font-black px-4 py-2.5 rounded-lg uppercase tracking-wider border-2 ${elegiveisSeparar ? 'bg-[#0C1D4D] border-[#0C1D4D] text-white' : 'bg-white border-[#0C1D4D] text-[#0C1D4D] hover:bg-slate-50'}`}>
+              📄 Separar Recibos da Contabilidade
+            </button>
+            <button onClick={abrirModal} className="text-[10px] font-black bg-[#0C1D4D] hover:bg-[#284B8C] text-white px-4 py-2.5 rounded-lg uppercase tracking-wider">
+              + Nova Rescisão
+            </button>
+          </div>
         </div>
+
+        {elegiveisSeparar && (
+          <div className="mb-4">
+            <SepararHolerites
+              mesReferencia={mesAtual}
+              usuarioAtual={usuarioAtual}
+              accessToken={accessToken}
+              elegiveis={elegiveisSeparar}
+              tipos={['RESCISAO_CONTABILIDADE']}
+              onFechar={() => setElegiveisSeparar(null)}
+              onSalvo={() => carregar()}
+            />
+          </div>
+        )}
 
         <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
           {loading ? (

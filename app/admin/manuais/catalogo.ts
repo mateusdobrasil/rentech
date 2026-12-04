@@ -84,7 +84,7 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/feriados.md',
   },
   {
-    slug: 'decimo-terceiro', titulo: '13º Salário', grupo: 'SISTEMA', icone: '🎄', atualizadoEm: '2026-11-29',
+    slug: 'decimo-terceiro', titulo: '13º Salário', grupo: 'SISTEMA', icone: '🎄', atualizadoEm: '2026-12-03',
     descricao: 'Via Empresa (parcelas digitadas, fechamento, assinatura) e Via Contabilidade (os 2 holerites, leitura do valor, assinatura), envio de assinaturas para todos, pagamento pelo lote PIX com baixa na confirmação do Itaú e a lista de quem fica sem 13º.',
     fonte: 'docs/manuais/decimo-terceiro.md',
   },

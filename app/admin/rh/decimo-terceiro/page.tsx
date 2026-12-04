@@ -11,7 +11,8 @@
 //   PIX do Financeiro RH, fonte "13º Integral — 1ª/2ª Parcela").
 // - "Via Contabilidade": Modelo de Contrato com recebe_holerite_contabilidade
 //   =true (e não integral). Só leitura — o valor é exatamente o do holerite
-//   importado em /admin/rh/holerite → Separar Holerites. O pagamento já roda
+//   importado aqui mesmo, em "📄 Separar Holerites do 13º" (desde 2026-12-03;
+//   antes era em /admin/rh/holerite → Separar Holerites). O pagamento já roda
 //   pela fonte "DECIMO_TERCEIRO" do lote de Financeiro RH.
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -21,7 +22,8 @@ import {
   marcarParcela13PagaAction, enviarDecimoTerceiroAssinaturaAction, previaHolerite13Action,
   enviarDecimoTerceiroContabAssinaturaAction, conferirPagamentos13NoBancoAction
 } from '../actions/actions-decimo-terceiro';
-import { urlDocumentoContabilAction } from '../actions/actions-documentos';
+import { urlDocumentoContabilAction, listarElegiveisHoleriteContabAction } from '../actions/actions-documentos';
+import SepararHolerites from '../holerite/SepararHolerites';
 import { listarPdfsContabilidadeAction, processarOcrAwsAction } from '../actions/actions-financeiro';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
@@ -93,6 +95,8 @@ export default function DecimoTerceiroPage() {
   const [progressoLote, setProgressoLote] = useState<string | null>(null);
   const [lendoOcr, setLendoOcr] = useState(false);
   const [ocrFalhas, setOcrFalhas] = useState<string[]>([]);
+  // "📄 Separar Holerites do 13º" (Via Contabilidade): null = fechado.
+  const [elegiveisSeparar, setElegiveisSeparar] = useState<{ nome_completo: string; tipo_contrato: string }[] | null>(null);
   // 1ª/2ª parcela digitadas (Via Empresa), por nome — só valem enquanto o 13º
   // está em aberto; somem ao fechar (o snapshot fica congelado).
   const [parcelasDigitadas, setParcelasDigitadas] = useState<Record<string, { p1: string; p2: string }>>({});
@@ -102,6 +106,8 @@ export default function DecimoTerceiroPage() {
   // /admin/financeiro/rh (catálogo + vínculos do usuário via Supabase client),
   // revalidado no servidor em painelDecimoTerceiroAction.
   const [empresaSelecionada, setEmpresaSelecionada] = useState<number | null>(null);
+  // Trocou empresa ou ano: a lista de colaboradores do separador muda — fecha.
+  useEffect(() => { setElegiveisSeparar(null); }, [empresaSelecionada, ano]);
   const [empresasPermitidas, setEmpresasPermitidas] = useState<number[] | null>(null);
   const [empresasCatalogo, setEmpresasCatalogo] = useState<{ id: number; nome: string }[]>([]);
 
@@ -164,6 +170,13 @@ export default function DecimoTerceiroPage() {
   // Mesmo mecanismo (listarPdfsContabilidadeAction + processarOcrAwsAction,
   // AWS Textract) já usado lá; aqui só recarrega o painel no final, sem
   // montar lote.
+  const abrirSepararHolerites = async () => {
+    if (elegiveisSeparar) { setElegiveisSeparar(null); return; }
+    const res = await listarElegiveisHoleriteContabAction({ empresaId: empresaSelecionada }, accessToken);
+    if (!res.ok) { toast('Erro ao listar os colaboradores: ' + res.erro, 'error'); return; }
+    setElegiveisSeparar(res.info.elegiveis || []);
+  };
+
   const lerValoresContabilidade = async (forcar = false) => {
     setLendoOcr(true);
     setOcrFalhas([]);
@@ -498,7 +511,7 @@ export default function DecimoTerceiroPage() {
 
       <div className="bg-[#FEF3C7] border-b border-[#FDE68A] px-4 md:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-3 shadow-sm print:hidden">
         <p className="text-[#92400E] font-medium text-sm">
-          🎄 <strong>13º Salário</strong>. Via Empresa: você pode digitar a 1ª e a 2ª parcela (ou deixar o cálculo sugerido), fechamos, enviamos p/ assinatura e levamos ao lote PIX. Via Contabilidade: o valor é exatamente o do holerite importado em Separar Holerites — só leitura aqui.
+          🎄 <strong>13º Salário</strong>. Via Empresa: você pode digitar a 1ª e a 2ª parcela (ou deixar o cálculo sugerido), fechamos, enviamos p/ assinatura e levamos ao lote PIX. Via Contabilidade: o valor é exatamente o do holerite da contabilidade, importado aqui em 📄 Separar Holerites do 13º.
         </p>
         <button onClick={() => router.push('/admin/rh')} className="text-[10px] md:text-xs font-black bg-white hover:bg-amber-50 border border-[#FDE68A] text-[#92400E] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
           ⬅ VOLTAR AO RH
@@ -727,7 +740,10 @@ export default function DecimoTerceiroPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-4">
           <h2 className="text-xs font-black text-[#64748B] uppercase tracking-widest pl-1">🏢 Via Contabilidade</h2>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button onClick={abrirSepararHolerites} className={`text-[10px] font-black px-4 py-2 rounded-lg uppercase tracking-wider border-2 ${elegiveisSeparar ? 'bg-[#0C1D4D] border-[#0C1D4D] text-white' : 'bg-white border-[#0C1D4D] text-[#0C1D4D] hover:bg-slate-50'}`}>
+              📄 Separar Holerites do 13º
+            </button>
             <button onClick={() => lerValoresContabilidade(false)} disabled={lendoOcr || linhasContabilidade.length === 0} className="text-[10px] font-black bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
               {lendoOcr ? '⏳ Lendo...' : '🔍 Ler valores (OCR)'}
             </button>
@@ -736,6 +752,19 @@ export default function DecimoTerceiroPage() {
             </button>
           </div>
         </div>
+
+        {elegiveisSeparar && (
+          <SepararHolerites
+            key={`${ano}-${empresaSelecionada}`}
+            mesReferencia={String(ano)}
+            usuarioAtual={usuarioAtual}
+            accessToken={accessToken}
+            elegiveis={elegiveisSeparar}
+            tipos={['DECIMO_TERCEIRO']}
+            onFechar={() => setElegiveisSeparar(null)}
+            onSalvo={() => { if (empresaSelecionada) carregar(ano, empresaSelecionada); }}
+          />
+        )}
 
         {ocrFalhas.length > 0 && (
           <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-xs text-red-700 font-medium space-y-1">
@@ -823,7 +852,7 @@ export default function DecimoTerceiroPage() {
         </div>
 
         <p className="text-[10px] text-gray-400 font-bold tracking-wide mt-2 text-center uppercase">
-          Via Contabilidade: valor igual ao do holerite importado em /admin/rh/holerite → Separar Holerites (tipo "Décimo Terceiro", escolhendo a 1ª ou a 2ª parcela). Sem cálculo nosso; o pagamento roda pela fonte "13º Salário (contabilidade)" do lote de /admin/financeiro/rh, escolhendo a parcela.
+          Via Contabilidade: valor igual ao do holerite importado em 📄 Separar Holerites do 13º (escolhendo a 1ª ou a 2ª parcela). Sem cálculo nosso; o pagamento roda pela fonte "13º Salário (contabilidade)" do lote de /admin/financeiro/rh, escolhendo a parcela.
         </p>
 
         <h2 className="text-xs font-black text-[#64748B] uppercase tracking-widest pl-1 pt-4">🚫 Sem 13º Salário</h2>

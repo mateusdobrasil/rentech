@@ -879,8 +879,10 @@ export async function montarLoteSalariosAction(payload: {
 // RESCISAO acima. É o cenário descrito pelo usuário (2026-09-18): funcionário
 // com rescisão calculada por nós E um recibo à parte vindo da contabilidade.
 // ============================================================================
+// Usada pelo Separar Holerites de /admin/rh/rescisao (o recibo de rescisão
+// da contabilidade é importado lá desde 2026-12-03).
 export async function listarElegiveisRescisaoContabilidadeAction(accessToken: string): Promise<Resultado> {
-  const acesso = await validarAcesso(accessToken, ROTA);
+  const acesso = await validarAcessoAlgumaRota(accessToken, [ROTA, '/admin/rh/rescisao']);
   if (!acesso.ok) return { ok: false, erro: acesso.message };
 
   const db = supabaseAdmin();

@@ -15,7 +15,7 @@
 //   não fecha.
 // - "Via Contabilidade" (recebe_holerite_contabilidade=true e não integral):
 //   só leitura — o valor é exatamente o do holerite importado em
-//   /admin/rh/holerite → Separar Holerites (folha_documentos_contabeis.
+//   /admin/rh/decimo-terceiro → 📄 Separar Holerites do 13º (folha_documentos_contabeis.
 //   valor_ocr, tipo DECIMO_TERCEIRO), um documento por parcela
 //   (mes_referencia "AAAA-P1"/"AAAA-P2"). Sem cálculo nosso, sem assinatura
 //   por aqui; o pagamento roda pela fonte "DECIMO_TERCEIRO" do lote de
@@ -68,7 +68,7 @@ const marcadorAssinatura13 = (ano: number, parcela: 1 | 2) => `13-${ano}-P${parc
 //    (ao vivo ou snapshot congelado), fechar/assinatura/lote PIX, como antes.
 // 2) "linhasContabilidade" — contrato com recebe_holerite_contabilidade=true
 //    (e NÃO integral): só leitura, valor = exatamente o valor_ocr do
-//    documento DECIMO_TERCEIRO importado em /admin/rh/holerite → Separar
+//    documento DECIMO_TERCEIRO importado em /admin/rh/decimo-terceiro → Separar
 //    Holerites para o ano. Sem cálculo, sem assinatura por aqui — o
 //    pagamento já roda pela fonte "DECIMO_TERCEIRO" do lote de Financeiro RH.
 // ============================================================================

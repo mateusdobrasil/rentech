@@ -526,7 +526,7 @@ export async function notificarColaboradoresAction(params: { empresaId: number; 
     const semCelular: string[] = [];
     const falhas: string[] = [];
 
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+    const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
     for (const a of pendentes) {
       const celular = celularPorNome.get(a.funcionario_nome);

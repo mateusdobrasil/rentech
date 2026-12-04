@@ -173,7 +173,7 @@ export function gerarHtmlEmailOP(op: any, comBotaoConfirmacao: boolean): string 
       </div>
   `;
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
   const linkBaixa = `${baseUrl}/api/baixar-op?id=${op.id || op.numero_op}`;
 
   return htmlBase.replace('{{BOTAO_MÁGICO}}', comBotaoConfirmacao ? blocoBotaoConfirmacao(linkBaixa) : '');

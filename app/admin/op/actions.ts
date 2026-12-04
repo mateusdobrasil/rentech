@@ -276,7 +276,7 @@ export async function criarOP(data: NovaOPData, accessToken: string) {
     // e outra pra Diretoria).
     // =========================================================
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+      const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
       await dispararAutomacoesPorEventoWhatsApp('NOVA_OP', {
         numero_op: novaOp.numero_op || novaOp.id,
         os_numero: payload.os_numero || 'S/N',

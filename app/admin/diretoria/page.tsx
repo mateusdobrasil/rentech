@@ -381,6 +381,17 @@ export default function DiretoriaPage() {
   );
 }
 
+// O link do alerta é absoluto ("https://rentech.tech/admin/financeiro/ops"); a
+// tela navega só pelo caminho + busca. Barras repetidas no início viram uma
+// só: "//admin/..." seria lido pelo navegador como OUTRO site ("https://admin/...")
+// — foi o que aconteceu com os alertas gravados até 2026-12-03, quando
+// NEXT_PUBLIC_SITE_URL terminava com "/".
+function caminhoInterno(link: string): string {
+  let caminho = link;
+  try { const u = new URL(link); caminho = `${u.pathname}${u.search}`; } catch { /* já é um caminho */ }
+  return `/${caminho.replace(/^\/+/, '')}`;
+}
+
 function ListaAlertas({ alertas }: { alertas: Alerta[] | null }) {
   const router = useRouter();
   if (alertas === null) return <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 text-center text-sm text-gray-400">Carregando alertas…</div>;
@@ -403,7 +414,7 @@ function ListaAlertas({ alertas }: { alertas: Alerta[] | null }) {
               </p>
             </div>
             {a.link && (
-              <button onClick={() => { try { router.push(new URL(a.link!).pathname); } catch { router.push(a.link!); } }}
+              <button onClick={() => router.push(caminhoInterno(a.link!))}
                 className="text-[10px] font-black text-[#336699] uppercase tracking-wider hover:underline shrink-0">Abrir</button>
             )}
           </div>

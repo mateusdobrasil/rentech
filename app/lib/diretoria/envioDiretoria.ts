@@ -17,7 +17,10 @@ type DB = ReturnType<typeof supabaseAdmin>;
 
 export interface ResultadoEnvioDiretoria { texto: string; enviados: number }
 
-export const baseUrlSistema = () => process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+// Sem barra no fim: NEXT_PUBLIC_SITE_URL de produção é "https://rentech.tech/" e o
+// link virava "https://rentech.tech//admin/..." — o botão Abrir dos alertas ia
+// para "https://admin/..." (caminho com // é lido como outro site). 2026-12-03.
+export const baseUrlSistema = () => (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 export const dataBR = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 // FAMÍLIA DO CARD (2026-11-18): o card original (chave fixa, ex.

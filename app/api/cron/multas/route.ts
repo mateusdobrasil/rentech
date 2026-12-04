@@ -87,7 +87,7 @@ export async function GET(request: Request) {
     const corpo = `Total ${fmtBRL(valorNovos)}. Veja em Operacional → Multas e Débitos.`;
     try { await notificarPush(ROTA_TELA, titulo, corpo); } catch (e) { console.error('Push de multas novas falhou:', e); }
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+      const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
       await dispararAutomacoesPorEventoWhatsApp('NOVAS_MULTAS_FROTA', {
         quantidade: novosParaAviso.length,
         valor: fmtBRL(valorNovos),

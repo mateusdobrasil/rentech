@@ -6,7 +6,8 @@
 // mínimo, piso, adiantamento mínimo, teto do desconto de VT e aviso prévio.
 // Regras em app/lib/convencaoColetiva.ts; gravação em actions-convencao.ts.
 import { useState } from 'react';
-import { salvarConvencaoAction, excluirConvencaoAction } from '../actions/actions-convencao';
+import { salvarConvencaoAction, excluirConvencaoAction, urlUploadPdfConvencaoAction, lerPdfConvencaoAction, abrirPdfConvencaoAction } from '../actions/actions-convencao';
+import { supabase } from '../../../lib/supabase';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { convencaoNaData, type ConvencaoColetiva as Convencao } from '../../../lib/convencaoColetiva';
 import { formatarDataBR } from '../../../lib/formatadores';
@@ -23,7 +24,7 @@ const formVazio = (base?: Convencao | null): Form => {
     const inicio = ini.toISOString().slice(0, 10);
     const fim = new Date(ini); fim.setFullYear(fim.getFullYear() + 1); fim.setDate(fim.getDate() - 1);
     const a1 = inicio.slice(0, 4), a2 = String(Number(a1) + 1);
-    return { ...base, id: undefined, nome: `Convenção Coletiva ${a1}/${a2}`, vigencia_inicio: inicio, vigencia_fim: fim.toISOString().slice(0, 10), reajuste_pct: '', observacoes: '' };
+    return { ...base, id: undefined, nome: `Convenção Coletiva ${a1}/${a2}`, vigencia_inicio: inicio, vigencia_fim: fim.toISOString().slice(0, 10), reajuste_pct: '', observacoes: '', arquivo_path: null };
   }
   return {
     nome: '', sindicato: '', vigencia_inicio: '', vigencia_fim: '', reajuste_pct: '',
@@ -42,6 +43,62 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
   const [form, setForm] = useState<Form | null>(null);
   const [salvando, setSalvando] = useState(false);
   const vigente = convencaoNaData(convencoes, hojeIso());
+
+  // Leitura do PDF pela IA: sobe por URL assinada → IA lê → preenche o
+  // formulário. O RH confere antes de salvar.
+  const [lendoPdf, setLendoPdf] = useState(false);
+  const [leitura, setLeitura] = useState<{ avisos: string[]; regraFerias: string | null; custoUsd: number; preenchidos: number } | null>(null);
+
+  const CAMPOS_LIDOS = ['nome', 'sindicato', 'vigencia_inicio', 'vigencia_fim', 'reajuste_pct', 'extra_semana_pct', 'extra_sabado_pct', 'extra_dom_fer_pct',
+    'ferias_inicio_restrito', 'piso_salarial', 'piso_horas_mes', 'vr_minimo_dia', 'adiantamento_min_pct', 'vt_desconto_max_pct',
+    'aviso_dias_base', 'aviso_dias_por_ano', 'aviso_dias_max', 'aviso_especial_dias', 'aviso_especial_idade', 'aviso_especial_anos_casa'];
+
+  const carregarPdf = async (arquivo: File | undefined) => {
+    if (!arquivo || !form) return;
+    setLendoPdf(true);
+    setLeitura(null);
+    try {
+      const up = await urlUploadPdfConvencaoAction({ nomeArquivo: arquivo.name, tamanho: arquivo.size }, accessToken);
+      if (!up.ok) throw new Error(up.erro);
+      const { error: erroUpload } = await supabase.storage.from(up.info.bucket).uploadToSignedUrl(up.info.caminho, up.info.token, arquivo, { contentType: 'application/pdf' });
+      if (erroUpload) throw new Error(`Falha ao enviar o PDF: ${erroUpload.message}`);
+
+      const res = await lerPdfConvencaoAction({ caminho: up.info.caminho }, accessToken);
+      if (!res.ok) throw new Error(res.erro);
+      const d = res.info.dados;
+      if (!d.eh_convencao) throw new Error(`O PDF não parece uma convenção coletiva${d.avisos ? ': ' + d.avisos : '.'}`);
+
+      let preenchidos = 0;
+      const novo: Form = { ...form, arquivo_path: up.info.caminho };
+      for (const k of CAMPOS_LIDOS) {
+        if (d[k] === null || d[k] === undefined || d[k] === '') continue;
+        novo[k] = d[k];
+        preenchidos++;
+      }
+      // Aviso especial ausente no PDF: limpa os 3 campos (vieram da convenção anterior).
+      if (d.aviso_especial_dias == null) { novo.aviso_especial_dias = ''; novo.aviso_especial_idade = ''; novo.aviso_especial_anos_casa = ''; }
+      if (d.observacoes) novo.observacoes = d.observacoes;
+      setForm(novo);
+
+      const avisos: string[] = [];
+      if (d.avisos) avisos.push(d.avisos);
+      if (d.aviso_especial_dias != null && d.aviso_especial_soma_por_ano === false) {
+        avisos.push('Pela leitura, o aviso prévio especial SUBSTITUI os dias por ano. O sistema soma (especial + dias por ano, até o teto): confira a cláusula antes de usar.');
+      }
+      setLeitura({ avisos, regraFerias: d.ferias_inicio_regra || null, custoUsd: res.info.custoUsd, preenchidos });
+      toast(`PDF lido: ${preenchidos} campo(s) preenchido(s). Confira antes de salvar.`, 'success');
+    } catch (e: any) {
+      toast(e.message, 'error');
+    } finally {
+      setLendoPdf(false);
+    }
+  };
+
+  const verPdf = async (caminho: string) => {
+    const res = await abrirPdfConvencaoAction({ caminho }, accessToken);
+    if (!res.ok) { toast(res.erro || 'Não foi possível abrir o PDF.', 'error'); return; }
+    window.open(res.info.url, '_blank', 'noopener');
+  };
 
   const campo = (k: string) => (e: any) => setForm(f => ({ ...(f as Form), [k]: e.target.value }));
   const numInput = (k: string, label: string, opts: { step?: string; dica?: string } = {}) => (
@@ -85,7 +142,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
         <div className="bg-[#0C1D4D] p-5 rounded-2xl shadow-md text-white">
           <h2 className="font-black uppercase tracking-wider mb-2">Convenções Coletivas</h2>
           <p className="text-xs text-blue-200 mb-4">Uma por vigência. O sistema usa a convenção que vale na data de cada fato (agendamento, rescisão…).</p>
-          <button onClick={() => setForm(formVazio(convencoes[0] || null))} className="w-full bg-blue-500 hover:bg-blue-400 text-white font-black uppercase tracking-widest text-xs py-3 rounded-xl transition-all shadow-sm">
+          <button onClick={() => { setLeitura(null); setForm(formVazio(convencoes[0] || null)); }} className="w-full bg-blue-500 hover:bg-blue-400 text-white font-black uppercase tracking-widest text-xs py-3 rounded-xl transition-all shadow-sm">
             + NOVA CONVENÇÃO
           </button>
         </div>
@@ -93,7 +150,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
           {convencoes.length === 0 && <p className="p-6 text-center text-xs font-bold text-gray-400 uppercase">Nenhuma convenção cadastrada.</p>}
           {convencoes.map(c => (
             <div key={c.id} className={`p-4 border-b border-[#E2E8F0] hover:bg-gray-50 flex justify-between items-center gap-2 ${form?.id === c.id ? 'bg-blue-50' : ''}`}>
-              <button onClick={() => setForm({ ...c })} className="text-left w-full">
+              <button onClick={() => { setLeitura(null); setForm({ ...c }); }} className="text-left w-full">
                 <span className="font-black text-[#0C1D4D] uppercase text-sm block">{c.nome}</span>
                 <span className="text-[10px] font-bold text-gray-500 block">{formatarDataBR(c.vigencia_inicio)} a {formatarDataBR(c.vigencia_fim)}</span>
                 {vigente?.id === c.id && <span className="text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block mt-1 bg-emerald-100 text-emerald-700">✔ Vigente</span>}
@@ -119,7 +176,10 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
                 <div className="p-3 rounded-xl bg-gray-50 border border-gray-200"><b className="text-[10px] uppercase text-gray-500 block">Aviso prévio</b>{vigente.aviso_dias_base} + {vigente.aviso_dias_por_ano}/ano, até {vigente.aviso_dias_max}{vigente.aviso_especial_dias ? ` · Especial: ${vigente.aviso_especial_dias} dias (≥ ${vigente.aviso_especial_idade} anos e > ${vigente.aviso_especial_anos_casa} anos de casa)` : ''}</div>
               </div>
               {vigente.observacoes && <p className="text-xs text-gray-600 whitespace-pre-line">{vigente.observacoes}</p>}
-              <button onClick={() => setForm({ ...vigente })} className="text-xs font-black uppercase text-[#336699] hover:underline">✏️ Editar</button>
+              <div className="flex gap-4">
+                <button onClick={() => { setLeitura(null); setForm({ ...vigente }); }} className="text-xs font-black uppercase text-[#336699] hover:underline">✏️ Editar</button>
+                {vigente.arquivo_path && <button onClick={() => verPdf(vigente.arquivo_path!)} className="text-xs font-black uppercase text-[#336699] hover:underline">📄 Ver PDF</button>}
+              </div>
             </div>
           ) : (
             <p className="text-center text-sm font-bold text-amber-700 uppercase py-10">⚠ Nenhuma convenção vigente hoje — travas e avisos da convenção ficam desligados.</p>
@@ -127,6 +187,30 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
         ) : (
           <div className="space-y-6">
             <h2 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider border-b-2 border-[#E2E8F0] pb-4">{form.id ? `Editando: ${form.nome}` : 'Nova Convenção'}</h2>
+
+            <div className="border-2 border-dashed border-violet-300 bg-violet-50/60 p-4 rounded-xl space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="font-black text-violet-800 uppercase tracking-wider text-xs">📄 PDF da convenção</p>
+                  <p className="text-[10px] font-bold text-violet-600 uppercase">O agente de IA lê o PDF e preenche os campos abaixo. Confira antes de salvar.</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  {form.arquivo_path && <button type="button" onClick={() => verPdf(form.arquivo_path)} className="text-[10px] font-black uppercase text-violet-700 hover:underline">Ver PDF</button>}
+                  <label className={`text-[10px] font-black uppercase px-4 py-2.5 rounded-lg text-white cursor-pointer ${lendoPdf ? 'bg-violet-300 pointer-events-none' : 'bg-violet-600 hover:bg-violet-700'}`}>
+                    {lendoPdf ? '⏳ Lendo o PDF… (até 2 min)' : form.arquivo_path ? '📤 Carregar outro PDF' : '📤 Carregar PDF e ler com IA'}
+                    <input type="file" accept="application/pdf,.pdf" className="hidden" disabled={lendoPdf}
+                      onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; carregarPdf(f); }} />
+                  </label>
+                </div>
+              </div>
+              {leitura && (
+                <div className="text-[11px] text-violet-900 space-y-1 pt-1">
+                  <p className="font-bold">✔ {leitura.preenchidos} campo(s) preenchido(s) pela leitura{leitura.custoUsd ? ` · custo ≈ US$ ${leitura.custoUsd.toFixed(2)}` : ''}. As demais regras foram para Observações.</p>
+                  {leitura.regraFerias && <p><b>Início das férias:</b> {leitura.regraFerias}</p>}
+                  {leitura.avisos.map((a, i) => <p key={i} className="font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded p-2 whitespace-pre-line">⚠ {a}</p>)}
+                </div>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2">
@@ -193,7 +277,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
 
             <div>
               <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Observações</label>
-              <textarea value={form.observacoes || ''} onChange={campo('observacoes')} rows={3} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" />
+              <textarea value={form.observacoes || ''} onChange={campo('observacoes')} rows={form.observacoes && String(form.observacoes).length > 200 ? 10 : 3} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" />
             </div>
 
             <div className="flex gap-2 justify-end">

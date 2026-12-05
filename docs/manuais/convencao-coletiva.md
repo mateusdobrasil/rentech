@@ -28,9 +28,16 @@ Sem convenção cadastrada para a data, nada é travado nem avisado, e o aviso p
 
 ## Cadastrar a convenção do ano
 
-1. **+ Nova convenção** já vem preenchida com os números da anterior e a vigência seguinte (ex.: 2027/2028). Ajuste o que mudou.
-2. Preencha nome, sindicatos e vigência. Duas convenções **não podem ter vigências sobrepostas**.
-3. **💾 Salvar convenção**. A lista mostra **✔ Vigente** na que vale hoje.
+1. **+ Nova convenção** já vem preenchida com os números da anterior e a vigência seguinte (ex.: 2027/2028).
+2. No quadro **📄 PDF da convenção**, clique em **📤 Carregar PDF e ler com IA** e escolha o PDF assinado. O agente de IA lê o documento (cerca de 30 segundos a 2 minutos) e:
+   - preenche nome, sindicatos, vigência, reajuste, extras, piso, VR, adiantamento, VT e aviso prévio;
+   - mostra a regra do início das férias como está na cláusula;
+   - coloca em **Observações** as demais regras de folha e RH (banco de horas, contribuições, estabilidades, abonos, seguro), com o número da cláusula;
+   - lista em ⚠ o que ficou ambíguo ou precisa de conferência.
+3. **Confira** os campos com o PDF (botão **Ver PDF**) e ajuste o que precisar. Campo que a IA não encontrou fica como estava.
+4. Duas convenções **não podem ter vigências sobrepostas**. **💾 Salvar convenção** grava os números e guarda o PDF junto. A lista mostra **✔ Vigente** na que vale hoje, com **📄 Ver PDF**.
+
+Sem o PDF, dá para preencher tudo à mão. Cada leitura custa cerca de US$ 0,65 em IA.
 
 Para corrigir, clique na convenção e altere. **X** exclui; as travas e avisos do período deixam de valer.
 

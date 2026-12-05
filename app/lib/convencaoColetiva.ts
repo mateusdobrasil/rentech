@@ -33,6 +33,7 @@ export interface ConvencaoColetiva {
   aviso_especial_idade: number | null;
   aviso_especial_anos_casa: number | null;
   observacoes: string | null;
+  arquivo_path: string | null; // PDF da convenção (bucket documentos-funcionarios)
 }
 
 const num = (v: any): number | null => (v === null || v === undefined || v === '' ? null : Number(v));
@@ -50,6 +51,7 @@ export function normalizarConvencao(r: any): ConvencaoColetiva {
     aviso_dias_base: Number(r.aviso_dias_base ?? 30), aviso_dias_por_ano: Number(r.aviso_dias_por_ano ?? 3), aviso_dias_max: Number(r.aviso_dias_max ?? 90),
     aviso_especial_dias: num(r.aviso_especial_dias), aviso_especial_idade: num(r.aviso_especial_idade), aviso_especial_anos_casa: num(r.aviso_especial_anos_casa),
     observacoes: r.observacoes ?? null,
+    arquivo_path: r.arquivo_path ?? null,
   };
 }
 

@@ -85,7 +85,7 @@ export const MANUAIS: ManualCatalogo[] = [
   },
   {
     slug: 'convencao-coletiva', titulo: 'Convenção Coletiva', grupo: 'SISTEMA', icone: '📜', atualizadoEm: '2026-12-05',
-    descricao: 'Cadastro por vigência em RH → Parâmetros: extras mínimos dos Modelos de Contrato, trava do início das férias com exceção, piso, VR mínimo, adiantamento e o aviso prévio (inclusive o especial) na Rescisão.',
+    descricao: 'Cadastro por vigência em RH → Parâmetros (com leitura do PDF pela IA): extras mínimos dos Modelos de Contrato, trava do início das férias com exceção, piso, VR mínimo, adiantamento e o aviso prévio (inclusive o especial) na Rescisão.',
     fonte: 'docs/manuais/convencao-coletiva.md',
   },
   {

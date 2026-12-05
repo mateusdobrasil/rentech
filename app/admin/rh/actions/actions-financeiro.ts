@@ -146,6 +146,7 @@ function referenciaDocumento(mesReferencia: string, tipo: string, parcela13?: 1 
 // ============================================================================
 // MONTAR LOTE DE PAGAMENTO — 4 fontes selecionáveis por funcionário
 // ============================================================================
+const brlPensao = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 export type FonteLote = 'FOLHA' | 'ADIANTAMENTO' | 'PAGAMENTO' | 'BENEFICIOS' | 'DECIMO_TERCEIRO' | 'DECIMO_TERCEIRO_P1' | 'DECIMO_TERCEIRO_P2' | 'FERIAS' | 'FERIAS_EMPRESA' | 'RESCISAO_CONTABILIDADE' | 'RESCISAO' | 'OP' | 'CONTAS_PAGAR';
 
 export async function montarLoteSalariosAction(payload: {
@@ -344,18 +345,25 @@ export async function montarLoteSalariosAction(payload: {
     const decimo13P1IdPorNome: Record<string, number> = {};
     const decimo13P2PorNome: Record<string, number> = {};
     const decimo13P2IdPorNome: Record<string, number> = {};
+    // Pensão alimentícia descontada (pensao_parcela1/2, desde 2026-12-05): o
+    // lote paga parcela − pensão; o beneficiário recebe pela OP própria.
+    const notaPensao13P1PorNome: Record<string, string> = {};
+    const notaPensao13P2PorNome: Record<string, string> = {};
     if (fontes.includes('DECIMO_TERCEIRO_P1') || fontes.includes('DECIMO_TERCEIRO_P2')) {
-      const { data: linhas13 } = await db.from('folha_decimo_terceiro')
-        .select('id, funcionario_nome, parcela1_valor, parcela1_pago_em, parcela1_enviado_em, parcela2_valor, parcela2_pago_em, parcela2_enviado_em');
+      // select('*'): as colunas pensao_* só existem depois do SQL da pensão.
+      const { data: linhas13 } = await db.from('folha_decimo_terceiro').select('*');
       (linhas13 || []).forEach(l => {
+        const pensao1 = Number(l.pensao_parcela1 || 0), pensao2 = Number(l.pensao_parcela2 || 0);
         // Parcela zerada nunca entra no lote (fechamentos de antes da trava).
         // Paga ou já no banco (enviada pela API, aguardando o Itaú) também não.
         if (fontes.includes('DECIMO_TERCEIRO_P1') && !l.parcela1_pago_em && !l.parcela1_enviado_em && Number(l.parcela1_valor) > 0) {
-          decimo13P1PorNome[l.funcionario_nome] = Number(l.parcela1_valor || 0);
+          decimo13P1PorNome[l.funcionario_nome] = Math.round((Number(l.parcela1_valor || 0) - pensao1) * 100) / 100;
+          if (pensao1 > 0) notaPensao13P1PorNome[l.funcionario_nome] = `⚖️ Pensão alimentícia descontada: ${brlPensao(pensao1)} (paga por OP ao beneficiário)`;
           decimo13P1IdPorNome[l.funcionario_nome] = l.id;
         }
         if (fontes.includes('DECIMO_TERCEIRO_P2') && !l.parcela2_pago_em && !l.parcela2_enviado_em && Number(l.parcela2_valor) > 0) {
-          decimo13P2PorNome[l.funcionario_nome] = Number(l.parcela2_valor || 0);
+          decimo13P2PorNome[l.funcionario_nome] = Math.round((Number(l.parcela2_valor || 0) - pensao2) * 100) / 100;
+          if (pensao2 > 0) notaPensao13P2PorNome[l.funcionario_nome] = `⚖️ Pensão alimentícia descontada: ${brlPensao(pensao2)} (paga por OP ao beneficiário)`;
           decimo13P2IdPorNome[l.funcionario_nome] = l.id;
         }
       });
@@ -371,15 +379,19 @@ export async function montarLoteSalariosAction(payload: {
     // feriasViaEmpresa mais abaixo).
     const feriasEmpresaPorNome: Record<string, number> = {};
     const feriasEmpresaIdPorNome: Record<string, number> = {};
+    const notaPensaoFeriasPorNome: Record<string, string> = {};
     if (fontes.includes('FERIAS_EMPRESA') || fontes.includes('FERIAS')) {
+      // select('*'): pag_valor_pensao só existe depois do SQL da pensão.
       const { data: periodosPagos } = await db.from('folha_ferias')
-        .select('id, funcionario_nome, pag_valor_total, data_inicio_gozo')
+        .select('*')
         .not('pag_fechado_em', 'is', null).is('pago_em', null).gt('pag_valor_total', 0)
         .order('data_inicio_gozo');
       (periodosPagos || []).forEach(p => {
         if (feriasEmpresaIdPorNome[p.funcionario_nome] !== undefined) return;
-        feriasEmpresaPorNome[p.funcionario_nome] = Number(p.pag_valor_total);
+        const pensao = Number(p.pag_valor_pensao || 0);
+        feriasEmpresaPorNome[p.funcionario_nome] = Math.round((Number(p.pag_valor_total) - pensao) * 100) / 100;
         feriasEmpresaIdPorNome[p.funcionario_nome] = p.id;
+        if (pensao > 0) notaPensaoFeriasPorNome[p.funcionario_nome] = `⚖️ Pensão alimentícia descontada: ${brlPensao(pensao)} (paga por OP ao beneficiário)`;
       });
     }
 
@@ -679,17 +691,17 @@ export async function montarLoteSalariosAction(payload: {
       // cálculo nosso, não um documento da contabilidade) nem por
       // elegivelNoMes (não é escopado por mês de competência).
       if (fontes.includes('DECIMO_TERCEIRO_P1') && decimo13P1PorNome[nome] !== undefined) {
-        entradas.push({ fonte: 'DECIMO_TERCEIRO_P1', valor: decimo13P1PorNome[nome], decimoTerceiroId: decimo13P1IdPorNome[nome] });
+        entradas.push({ fonte: 'DECIMO_TERCEIRO_P1', valor: decimo13P1PorNome[nome], decimoTerceiroId: decimo13P1IdPorNome[nome], obs: notaPensao13P1PorNome[nome] || null });
       }
       if (fontes.includes('DECIMO_TERCEIRO_P2') && decimo13P2PorNome[nome] !== undefined) {
-        entradas.push({ fonte: 'DECIMO_TERCEIRO_P2', valor: decimo13P2PorNome[nome], decimoTerceiroId: decimo13P2IdPorNome[nome] });
+        entradas.push({ fonte: 'DECIMO_TERCEIRO_P2', valor: decimo13P2PorNome[nome], decimoTerceiroId: decimo13P2IdPorNome[nome], obs: notaPensao13P2PorNome[nome] || null });
       }
       // Férias (empresa) — mesmo raciocínio do 13º Integral acima.
       if (pagaFeriasEmpresaAqui) {
         const reciboContabFora = fontes.includes('FERIAS') && feriasViaEmpresa.has(nome) && temFerias.has(nome);
         entradas.push({
           fonte: 'FERIAS_EMPRESA', valor: feriasEmpresaPorNome[nome], feriasId: feriasEmpresaIdPorNome[nome],
-          obs: reciboContabFora ? 'Férias pela empresa: o recibo da contabilidade não entra à parte (valor já cheio).' : null
+          obs: [reciboContabFora ? 'Férias pela empresa: o recibo da contabilidade não entra à parte (valor já cheio).' : null, notaPensaoFeriasPorNome[nome] || null].filter(Boolean).join(' ') || null
         });
       }
       // RESCISÃO não passa pela hierarquia recebeFechamento/recebeHolerite —

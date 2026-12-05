@@ -53,6 +53,8 @@ Cada linha mostra o colaborador, o cargo e o **📄 Salário folha** (o salário
 
 **Pagamento:** em Financeiro → RH, monte o lote com a fonte **13º Integral — 1ª Parcela** ou **13º Integral — 2ª Parcela** (grupo Avulsos) e envie ao banco pela API PIX do Itaú. Parcela zerada não entra. Veja abaixo, em **Baixa do pagamento**, como a parcela passa a paga.
 
+**Pensão alimentícia:** quem tem pensão em percentual com "Desconta no 13º" mostra **⚖️ − R$ X pensão** abaixo da parcela. Ao fechar, a pensão de cada parcela fica gravada, o holerite traz o débito e o lote paga a parcela já sem ela. O beneficiário recebe por uma OP criada no fechamento (vence em 30/11 e 20/12). Veja o manual **Pensão Alimentícia**.
+
 **📤 Enviar assinaturas (todos de uma vez):** no topo da tela, escolha a **1ª parcela** ou a **2ª parcela** e clique em **📤 Enviar assinaturas**. O número no botão é quantos vão sair: todos os **fechados da Via Empresa** com aquela parcela ainda não paga e com valor, e todos da **Via Contabilidade** com o holerite daquela parcela importado. Quem já está **Enviado**, **Visualizado** ou **Assinado** fica de fora; Rejeitado e Cancelado entram de novo. Os envios saem um por vez, e no fim aparece quantos foram e a lista dos que não saíram, com o motivo (ficha sem CPF, sem celular e e-mail…). Vale o mesmo 🧪 Teste / ⚠ Real do topo.
 
 **Acompanhar as assinaturas:** RH → Assinaturas, aba **13º Salário**. O botão **↻ Atualizar Todas** consulta de uma vez, na Autentique, todas as parcelas ainda Enviadas ou Visualizadas (respeitando os filtros de empresa e colaborador) e mostra o que mudou. Para uma só, use o **↻ Consultar** da linha.

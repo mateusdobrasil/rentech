@@ -8,6 +8,7 @@
 // item 7. Regra nova de folha: mexer SÓ aqui.
 //
 // Funções puras, sem 'use client'/'use server' — servem pra tela e pro servidor.
+import { pensoesDoHolerite, totalPensoes, type PensaoCalculo, type PensaoNoHolerite } from './pensaoAlimenticia';
 
 // ============================================================================
 // TIPOS
@@ -82,6 +83,9 @@ export interface DadosHolerite {
   // true = mês de redução sazonal: base e complemento acima já estão pela metade
   reducaoSazonal?: boolean;
   bonusAtivos: Bonus[]; descontosAtivos: Desconto[];
+  // Pensão alimentícia (app/lib/pensaoAlimenticia.ts) — opcional: snapshots
+  // fechados antes de 2026-12-05 não têm. Entra em totalDebitos.
+  pensoes?: PensaoNoHolerite[]; totalPensao?: number;
   valorAdiantamento: number;
   qtdVr: number; qtdVt: number; diariaVr: number; diariaVt: number;
   totalVr: number; totalVt: number; modalidade: 'POR_DIA' | 'VALOR_FECHADO';
@@ -306,7 +310,9 @@ export const montarDadosHolerite = (
   // tem direito ao extra (direito_vr/direito_vt) e a modalidade (÷30 ou não).
   beneficios: { vr: number; vt: number } = { vr: 0, vt: 0 },
   // Gozos de férias do funcionário que tocam o mês (folha_ferias AGENDADA).
-  periodosFerias: PeriodoFerias[] = []
+  periodosFerias: PeriodoFerias[] = [],
+  // Pensões alimentícias do funcionário (folha_pensao_alimenticia)
+  pensoesFunc: PensaoCalculo[] = []
 ): DadosHolerite => {
   const regra = regras[func.tipo_contrato] || { ...REGRA_PADRAO, nome_regra: func.tipo_contrato || 'PADRÃO' };
 
@@ -389,7 +395,19 @@ export const montarDadosHolerite = (
   const totalDescontoBeneficios = descontoVrFaltas + descontoVtFaltas;
 
   const totalCreditos = salarioBaseExibido + complementoContratoExibido + totalBonusGrid + totalExtra60 + totalExtra100 + totalDiariasFdsFechada + totalDiariasExcedentes + totalAdicionais;
-  const totalDebitos = valorAdiantamento + totalDescontosGrid + valorDescontoFaltas + totalDescontoBeneficios;
+  // PENSÃO ALIMENTÍCIA — valor fixo ou % sobre a base escolhida em cada pensão:
+  // Salário (base + complemento do mês), só o Salário Folha, ou o bruto sem
+  // VR/VT (todos os créditos menos os benefícios). Faltas não reduzem a base.
+  // Contrato só documental: o pagamento é o holerite da contabilidade, então
+  // a pensão é descontada lá (aqui não desconta nem gera OP).
+  const pensoes = regra.so_documental ? [] : pensoesDoHolerite(pensoesFunc, mesRef, {
+    SALARIO: salarioBaseExibido + complementoContratoExibido,
+    SALARIO_FOLHA: salarioBaseExibido,
+    BRUTO: totalCreditos - totalAdicionais,
+  });
+  const totalPensao = totalPensoes(pensoes);
+
+  const totalDebitos = valorAdiantamento + totalDescontosGrid + valorDescontoFaltas + totalDescontoBeneficios + totalPensao;
   const valorLiquidoReceber = totalCreditos - totalDebitos;
 
   return {
@@ -400,6 +418,7 @@ export const montarDadosHolerite = (
     salarioBaseExibido, complementoContratoExibido, avosSalario, reducaoSazonal,
     diasFerias, valorAdiantamentoFicha: func.valor_adiantamento,
     bonusAtivos, descontosAtivos,
+    pensoes, totalPensao,
     valorAdiantamento,
     qtdVr, qtdVt, diariaVr, diariaVt, totalVr, totalVt, modalidade,
     descontoVrFaltas, descontoVtFaltas, totalDescontoBeneficios,

@@ -24,6 +24,7 @@ import { useToast, useConfirm, usePrompt } from '../../../components/ui/Notifica
 import ImportarArquivosFerias from './ImportarArquivosFerias';
 import { formatarDataBR } from '../../../lib/formatadores';
 import { rotuloBaseFerias, type BaseFerias } from '../../../lib/calculoFerias';
+import { pensoesSobrePagamento, totalPensoes, type PensaoCalculo } from '../../../lib/pensaoAlimenticia';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtData = (d: string | null) => formatarDataBR(d);
@@ -41,6 +42,9 @@ interface LinhaEmpresa {
   valores: Valores;
   fechamento: { fechadoEm: string; fechadoPor: string | null; pagoEm: string | null; pagoLoteId: number | null } | null;
   statusAssinatura: string | null;
+  // Pensão alimentícia: fechado = gravada; aberto = pensões em % para recalcular
+  pensaoValor?: number | null;
+  pensoesPercentuais?: PensaoCalculo[];
 }
 interface LinhaContab {
   func: { nome_completo: string; cargo: string | null };
@@ -119,6 +123,15 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
     const d = numeroDigitado(valorDigitado[l.id]);
     return d > 0 ? d : l.valores.valorTotal;
   };
+  // Pensão alimentícia descontada das férias (o lote paga total − pensão).
+  const pensaoDe = (l: LinhaEmpresa) => l.fechamento
+    ? Number(l.pensaoValor || 0)
+    : totalPensoes(pensoesSobrePagamento(l.pensoesPercentuais || [], l.periodo.gozoInicio.slice(0, 7), totalExibido(l), 'incide_ferias', ''));
+  const avisarOpsPensao = (info: any) => {
+    const ops = info?.opsPensao;
+    if (ops && (ops.criadas.length || ops.atualizadas.length)) toast(`Pensão alimentícia: ${[...ops.criadas, ...ops.atualizadas].map((n: number) => 'OP #' + n).join(', ')} gerada(s) para o beneficiário.`, 'success');
+    if (ops?.avisos?.length) toast(ops.avisos.join('\n'), 'error');
+  };
   const digitadoDe = (l: LinhaEmpresa) => { const d = numeroDigitado(valorDigitado[l.id]); return d > 0 ? d : null; };
 
   const abrirPdf = (base64: string) => {
@@ -159,7 +172,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
     if (!(await confirmar(`Fechar o pagamento das férias de ${l.func.nome_completo} (${fmtData(l.periodo.gozoInicio)} a ${fmtData(l.periodo.gozoFim)})?\n\nValor: ${BRL(total)}\n\nDepois de fechado, o valor fica congelado até reabrir.`))) return;
     executar(`${l.id}::fechar`,
       () => fecharPagamentoFeriasAction({ id: l.id, valorDigitado: digitadoDe(l), usuarioNome: usuarioAtual }, accessToken),
-      () => { setValorDigitado(prev => { const n = { ...prev }; delete n[l.id]; return n; }); carregar(); });
+      (info) => { avisarOpsPensao(info); setValorDigitado(prev => { const n = { ...prev }; delete n[l.id]; return n; }); carregar(); });
   };
 
   const reabrir = async (l: LinhaEmpresa) => {
@@ -221,7 +234,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
       setFechandoTodos(`${++n} de ${prontasParaFechar.length}`);
       try {
         const r = await fecharPagamentoFeriasAction({ id: l.id, valorDigitado: digitadoDe(l), usuarioNome: usuarioAtual }, accessToken);
-        if (r.ok) fechados.push(l.id); else falhas.push(`${l.func.nome_completo}: ${r.erro}`);
+        if (r.ok) { fechados.push(l.id); avisarOpsPensao(r.info); } else falhas.push(`${l.func.nome_completo}: ${r.erro}`);
       } catch { falhas.push(`${l.func.nome_completo}: falha de conexão.`); }
     }
     setFechandoTodos(null);
@@ -446,6 +459,9 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                             placeholder={BRL(v.valorTotal)} title="Digite o total a pagar. Vazio = valor sugerido (sem descontos)."
                             className="w-32 p-1.5 border border-[#CBD5E1] rounded-lg text-right text-sm font-bold bg-[#F8FAFC] outline-none focus:border-[#336699]" />
                         ) : BRL(v.valorTotal)}
+                        {pensaoDe(l) > 0 && (
+                          <span className="block text-[9px] font-black text-purple-700 mt-1 whitespace-nowrap" title={`Pensão alimentícia: o lote paga ${BRL(totalExibido(l) - pensaoDe(l))} e a OP do beneficiário ${BRL(pensaoDe(l))}`}>⚖️ − {BRL(pensaoDe(l))} pensão</span>
+                        )}
                       </td>
                       <td className="p-4 text-center">
                         {!l.fechamento ? (

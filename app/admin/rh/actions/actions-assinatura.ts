@@ -443,7 +443,10 @@ async function gerarResumoRecebimentosBytes(
       (dados.bonusAtivos || []).forEach((b: any) => add(b.descricao, Number(b.valor || 0)));
       add('Vale refeição (VR)', dados.totalVr || 0);
       add('Vale transporte (VT)', dados.totalVt || 0);
-      if ((dados.totalDebitos || 0) > 0) det.push({ descricao: '(-) Adiantamento, descontos e faltas', valor: dados.totalDebitos });
+      const pensao = Number(dados.totalPensao || 0);
+      const outrosDebitos = (dados.totalDebitos || 0) - pensao;
+      if (outrosDebitos > 0.004) det.push({ descricao: '(-) Adiantamento, descontos e faltas', valor: outrosDebitos });
+      if (pensao > 0) det.push({ descricao: '(-) Pensão alimentícia', valor: pensao });
       linha.detalhes = det;
     }
     salario.push(linha);

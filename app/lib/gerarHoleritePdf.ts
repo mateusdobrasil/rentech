@@ -33,6 +33,8 @@ export interface DadosHoleritePdf {
   reducaoSazonal?: boolean;
   bonusAtivos: { descricao: string; recorrencia: string; valor: number }[];
   descontosAtivos: { descricao: string; tipo: string; parcelas: number; mes_inicio: string; valor_parcela: number }[];
+  // Pensão alimentícia (snapshots desde 2026-12-05)
+  pensoes?: { descricao: string; valor: number }[];
   valorAdiantamento: number;
   qtdVr: number; qtdVt: number; diariaVr: number; diariaVt: number;
   totalVr: number; totalVt: number;
@@ -181,6 +183,7 @@ export async function gerarHoleritePdf(p: GerarPdfParams): Promise<Uint8Array> {
     const ref = d.tipo === 'FIXO' ? 'FIXO' : `${getParcelaAtual(d.mes_inicio, p.mesReferencia)}/${d.parcelas}`;
     debitos.push([d.descricao.toUpperCase().slice(0, 30), ref, d.valor_parcela]);
   });
+  (v.pensoes || []).forEach(pn => debitos.push([pn.descricao.toUpperCase().slice(0, 30), 'PENSÃO', pn.valor]));
   if (v.regra.desconta_faltas && v.valorDescontoFaltas > 0) debitos.push(['FALTAS (CONTRATO ÷ 30 POR DIA)', `${v.diasFaltas}D`, v.valorDescontoFaltas]);
   if (v.descontoVrFaltas > 0) debitos.push([`DESC. VR POR FALTA`, `${v.diasFaltas} ${v.diasFaltas === 1 ? 'DIA' : 'DIAS'}`, v.descontoVrFaltas]);
   if (v.descontoVtFaltas > 0) debitos.push([`DESC. VT POR FALTA`, `${v.diasFaltas} ${v.diasFaltas === 1 ? 'DIA' : 'DIAS'}`, v.descontoVtFaltas]);

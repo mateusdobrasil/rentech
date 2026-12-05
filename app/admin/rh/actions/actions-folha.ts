@@ -8,6 +8,9 @@ import { resolverFicha, filtrarPorFuncionario, filtrarFicha, camposVinculo } fro
 import { validarAcessoAlgumaRota, obterEmpresasPermitidas, empresaPermitida } from '../../../lib/serverAuth';
 import { registrarLogAuditoria } from '../../../actions';
 import { alinharPapeisDaFicha } from '../../../lib/cadastros/papeisRh';
+import { indexarFeriados, feriadosDaEmpresa } from '../../../lib/feriados';
+import { quintoDiaUtilAposCompetencia, referenciaPensaoFolha } from '../../../lib/pensaoAlimenticia';
+import { gerarOpsPensao, resultadoOpsVazio, juntarResultadosOps } from '../../../lib/opPensao';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -458,7 +461,36 @@ export async function fecharFolhaLoteAction(payload: {
       setor: 'RECURSOS HUMANOS / HOLERITES'
     });
 
-    return { ok: true, info: { fechados: registros.length } };
+    // PENSÃO ALIMENTÍCIA — o desconto já está no holerite (dados.pensoes);
+    // aqui nasce (ou é atualizada) a OP do beneficiário, com vencimento no 5º
+    // dia útil, a mesma data do pagamento do colaborador. Só pensões que são
+    // mesmo deste funcionário. Antes do SQL a tabela não existe: nada muda.
+    let opsPensao = resultadoOpsVazio();
+    const { data: pensoesFolha, error: errPensao } = await db.from('folha_pensao_alimenticia').select('id, funcionario_nome').in('funcionario_nome', nomes);
+    if (!errPensao && pensoesFolha && pensoesFolha.length > 0) {
+      const { data: fers } = await db.from('folha_feriados').select('*');
+      const indice = indexarFeriados(fers);
+      const idsPorNome: Record<string, number[]> = {};
+      pensoesFolha.forEach(p => { (idsPorNome[p.funcionario_nome] ||= []).push(p.id); });
+      const [ano, mes] = mesReferencia.split('-');
+      for (const l of linhas) {
+        const ids = idsPorNome[l.funcionario_nome];
+        if (!ids) continue;
+        const empresaId = empresaPorNome[l.funcionario_nome] ?? null;
+        const r = await gerarOpsPensao(db, {
+          referencia: referenciaPensaoFolha(mesReferencia),
+          rotuloPagamento: `Folha ${mes}/${ano}`,
+          vencimento: quintoDiaUtilAposCompetencia(mesReferencia, feriadosDaEmpresa(indice, empresaId)),
+          funcionario: { nome: l.funcionario_nome, empresaId },
+          linhas: (l.dados?.pensoes || []).filter((x: any) => ids.includes(Number(x.pensaoId))),
+          pensaoIdsDoFuncionario: ids,
+          solicitante: { nome: usuarioNome || acesso.perfil.nome, email: acesso.perfil.email },
+        });
+        opsPensao = juntarResultadosOps(opsPensao, r);
+      }
+    }
+
+    return { ok: true, info: { fechados: registros.length, opsPensao } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }
@@ -491,6 +523,22 @@ export async function reabrirFolhaAction(payload: {
       }
     }
 
+    // OP da pensão já gerada para estes holerites continua aberta: ao fechar
+    // de novo ela é atualizada (não duplica). Só avisa.
+    const { data: alvo } = await db.from('folha_holerites').select('funcionario_nome').in('id', ids);
+    const avisosPensao: string[] = [];
+    const nomesAlvo = (alvo || []).map(a => a.funcionario_nome);
+    if (nomesAlvo.length) {
+      const { data: pensoes } = await db.from('folha_pensao_alimenticia').select('id').in('funcionario_nome', nomesAlvo);
+      if (pensoes && pensoes.length) {
+        const { data: ops } = await db.from('op_ordens_pagamento').select('numero_op, status, pago_em')
+          .in('pensao_id', pensoes.map(p => p.id)).eq('pensao_referencia', mesReferencia).neq('status', 'REPROVADA');
+        (ops || []).forEach(o => avisosPensao.push(o.status === 'PENDENTE' && !o.pago_em
+          ? `OP #${o.numero_op} da pensão alimentícia continua aberta — ao fechar de novo ela é atualizada.`
+          : `OP #${o.numero_op} da pensão alimentícia já foi paga — se o valor mudar, acerte a diferença à parte.`));
+      }
+    }
+
     const { error } = await db.from('folha_holerites').delete().in('id', ids);
     if (error) throw new Error(error.message);
 
@@ -500,7 +548,7 @@ export async function reabrirFolhaAction(payload: {
       setor: 'RECURSOS HUMANOS / HOLERITES'
     });
 
-    return { ok: true, info: { reabertos: ids.length } };
+    return { ok: true, info: { reabertos: ids.length, avisosPensao } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }

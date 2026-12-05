@@ -89,7 +89,12 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/convencao-coletiva.md',
   },
   {
-    slug: 'decimo-terceiro', titulo: '13º Salário', grupo: 'SISTEMA', icone: '🎄', atualizadoEm: '2026-12-03',
+    slug: 'pensao-alimenticia', titulo: 'Pensão Alimentícia', grupo: 'SISTEMA', icone: '⚖️', atualizadoEm: '2026-12-05',
+    descricao: 'Cadastro na aba Bônus e Descontos do Holerite (valor fixo ou % sobre a base escolhida), desconto no holerite, no 13º e nas férias, e a OP do beneficiário criada no fechamento com vencimento na data do pagamento.',
+    fonte: 'docs/manuais/pensao-alimenticia.md',
+  },
+  {
+    slug: 'decimo-terceiro', titulo: '13º Salário', grupo: 'SISTEMA', icone: '🎄', atualizadoEm: '2026-12-05',
     descricao: 'Via Empresa (parcelas digitadas, fechamento, assinatura) e Via Contabilidade (os 2 holerites, leitura do valor, assinatura), envio de assinaturas para todos, pagamento pelo lote PIX com baixa na confirmação do Itaú e a lista de quem fica sem 13º.',
     fonte: 'docs/manuais/decimo-terceiro.md',
   },

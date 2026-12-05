@@ -22,6 +22,7 @@ import {
   marcarParcela13PagaAction, enviarDecimoTerceiroAssinaturaAction, previaHolerite13Action,
   enviarDecimoTerceiroContabAssinaturaAction, conferirPagamentos13NoBancoAction
 } from '../actions/actions-decimo-terceiro';
+import { pensoesSobrePagamento, totalPensoes, type PensaoCalculo } from '../../../lib/pensaoAlimenticia';
 import { urlDocumentoContabilAction, listarElegiveisHoleriteContabAction } from '../actions/actions-documentos';
 import SepararHolerites from '../holerite/SepararHolerites';
 import { listarPdfsContabilidadeAction, processarOcrAwsAction } from '../actions/actions-financeiro';
@@ -48,6 +49,10 @@ interface Linha13 {
   } | null;
   statusAssinaturaP1: string | null;
   statusAssinaturaP2: string | null;
+  // Pensão alimentícia (actions-decimo-terceiro.ts → calcularPensao13):
+  // fechado = congelada; aberto = pensões em % para recalcular na tela.
+  pensoesPercentuais?: PensaoCalculo[];
+  pensaoParcela1?: number; pensaoParcela2?: number;
 }
 
 interface LinhaSem13 {
@@ -265,6 +270,19 @@ export default function DecimoTerceiroPage() {
     return { ...l.dados, valorBruto: dig.parcela1 + dig.parcela2, parcela1Valor: dig.parcela1, parcela2Valor: dig.parcela2, inssValor: 0, irrfValor: 0 };
   };
 
+  // Pensão alimentícia descontada da parcela (o lote paga parcela − pensão).
+  const pensaoDaParcela = (l: Linha13, d: Linha13['dados'], parcela: 1 | 2) => {
+    if (l.fechamento) return Number((parcela === 1 ? l.pensaoParcela1 : l.pensaoParcela2) || 0);
+    const valor = parcela === 1 ? d.parcela1Valor : d.parcela2Valor;
+    return totalPensoes(pensoesSobrePagamento(l.pensoesPercentuais || [], `${ano}-${parcela === 1 ? '11' : '12'}`, valor, 'incide_13', ''));
+  };
+  const SeloPensao = ({ l, d, parcela }: { l: Linha13; d: Linha13['dados']; parcela: 1 | 2 }) => {
+    const v = pensaoDaParcela(l, d, parcela);
+    if (!(v > 0)) return null;
+    const valor = parcela === 1 ? d.parcela1Valor : d.parcela2Valor;
+    return <span className="block text-[9px] font-black text-purple-700 mt-1 whitespace-nowrap" title={`Pensão alimentícia: o lote paga ${BRL(valor - v)} e a OP do beneficiário ${BRL(v)}`}>⚖️ − {BRL(v)} pensão</span>;
+  };
+
   // Prévia do holerite das 2 parcelas, sem gravar nem enviar: aberto usa os
   // valores da tela (digitados ou sugeridos); fechado, os congelados.
   const previaHolerite = async (l: Linha13) => {
@@ -320,7 +338,11 @@ export default function DecimoTerceiroPage() {
       const ignoradosMsg = res.info?.ignorados?.length ? `\n\nIgnorados (já têm parcela paga): ${res.info.ignorados.join(', ')}` : '';
       const zeradosMsg = res.info?.zerados?.length ? `\n\nNão fechados (parcela zerada): ${res.info.zerados.join(', ')}` : '';
       const semAdmissaoMsg = res.info?.semAdmissao?.length ? `\n\nNão fechados (sem data de admissão): ${res.info.semAdmissao.join(', ')}` : '';
-      toast(`${res.info?.fechados || 0} fechado(s).${ignoradosMsg}${zeradosMsg}${semAdmissaoMsg}`, 'success');
+      const ops = res.info?.opsPensao;
+      const opsMsg = ops && (ops.criadas.length || ops.atualizadas.length)
+        ? `\n\nPensão alimentícia: ${[...ops.criadas, ...ops.atualizadas].map((n: number) => 'OP #' + n).join(', ')} (vencimento no prazo de cada parcela).` : '';
+      toast(`${res.info?.fechados || 0} fechado(s).${ignoradosMsg}${zeradosMsg}${semAdmissaoMsg}${opsMsg}`, 'success');
+      if (ops?.avisos?.length) toast(ops.avisos.join('\n'), 'error');
       setParcelasDigitadas({});
       carregar(ano, empresaSelecionada!);
     } catch (e: any) {
@@ -643,6 +665,7 @@ export default function DecimoTerceiroPage() {
                               className="w-28 p-1.5 border border-[#CBD5E1] rounded-lg text-right text-sm font-bold bg-[#F8FAFC] outline-none focus:border-[#336699]"
                             />
                           ) : BRL(d.parcela1Valor)}
+                          <SeloPensao l={l} d={d} parcela={1} />
                         </td>
                         <td className="p-4 text-right tabular-nums font-bold">
                           {!l.fechamento ? (
@@ -655,6 +678,7 @@ export default function DecimoTerceiroPage() {
                               className="w-28 p-1.5 border border-[#CBD5E1] rounded-lg text-right text-sm font-bold bg-[#F8FAFC] outline-none focus:border-[#336699]"
                             />
                           ) : BRL(d.parcela2Valor)}
+                          <SeloPensao l={l} d={d} parcela={2} />
                         </td>
                         <td className="p-4 text-center">
                           {!l.fechamento ? (

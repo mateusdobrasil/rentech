@@ -13,6 +13,10 @@ import { fecharFolhaLoteAction, reabrirFolhaAction, salvarBonusDescontosAction, 
 import { listarAbonosPendentesDoMesAction } from '../actions/actions-ponto-whatsapp';
 import { enviarHoleriteAssinaturaAction, enviarHoleritesLoteAction, previaDocumentoAssinaturaAction } from '../actions/actions-assinatura';
 import SepararHolerites from './SepararHolerites';
+import InputMoeda from './InputMoeda';
+import QuadroPensaoAlimenticia, { pensaoDoBanco, type PensaoForm, type OpPensaoResumo } from './PensaoAlimenticia';
+import type { PensaoCalculo } from '../../../lib/pensaoAlimenticia';
+import { listarPensoesFuncionarioAction, pensoesParaCalculoAction, salvarPensoesAction } from '../actions/actions-pensao';
 import logoColorido from '../../../../app/imgs/logo.png';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
@@ -34,36 +38,6 @@ import { convencaoNaData, avisoPisoSalarial, avisoAdiantamentoMinimo, type Conve
 const formatCurrency = formatarMoeda;
 
 const formatTimeStr = (totalMins: number) => `${Math.floor(totalMins / 60).toString().padStart(2, '0')}:${(totalMins % 60).toString().padStart(2, '0')}:00`;
-
-// ============================================================================
-// INPUT COM MÁSCARA DE MOEDA (R$) — digita os centavos da direita pra esquerda
-// ============================================================================
-function InputMoeda({ value, onChange, className, disabled, placeholder }: {
-  value: number;
-  onChange: (v: number) => void;
-  className?: string;
-  disabled?: boolean;
-  placeholder?: string;
-}) {
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const digitos = e.target.value.replace(/\D/g, '');
-    const centavos = digitos ? parseInt(digitos, 10) : 0;
-    onChange(centavos / 100);
-  };
-
-  return (
-    <input
-      type="text"
-      inputMode="numeric"
-      value={formatCurrency(value)}
-      onChange={handleChange}
-      disabled={disabled}
-      placeholder={placeholder}
-      className={className}
-    />
-  );
-}
-
 
 const formatarMesAnoBR = (mesAnoIso: string) => {
   if (!mesAnoIso) return '';
@@ -310,6 +284,14 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
                 )
               })}
 
+              {(v.pensoes || []).map((p, i) => (
+                <tr key={`pensao-${i}`}>
+                  <td className="p-1 truncate uppercase" title={p.formula}>{p.descricao}</td>
+                  <td className="p-1 text-center border-x border-gray-300 text-[10px] font-black">PENSÃO</td>
+                  <td className="p-1 text-right">{formatCurrency(p.valor)}</td>
+                </tr>
+              ))}
+
               {v.regra.desconta_faltas && (
                 v.valorDescontoFaltas > 0 ? (
                   <tr>
@@ -325,7 +307,7 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
               {v.descontoVrFaltas > 0 && <tr><td className="p-1">DESC. VR POR FALTA</td><td className="p-1 border-x border-gray-300 text-center text-[10px] font-black">{v.diasFaltas} {v.diasFaltas === 1 ? 'DIA' : 'DIAS'}</td><td className="p-1 text-right">{formatCurrency(v.descontoVrFaltas)}</td></tr>}
               {v.descontoVtFaltas > 0 && <tr><td className="p-1">DESC. VT POR FALTA</td><td className="p-1 border-x border-gray-300 text-center text-[10px] font-black">{v.diasFaltas} {v.diasFaltas === 1 ? 'DIA' : 'DIAS'}</td><td className="p-1 text-right">{formatCurrency(v.descontoVtFaltas)}</td></tr>}
 
-              {Array.from({ length: Math.max(0, 4 - v.descontosAtivos.length) }).map((_, i) => <tr key={`esp-deb-${i}`}><td className="p-1 text-transparent">_</td><td className="border-x border-gray-300"></td><td></td></tr>)}
+              {Array.from({ length: Math.max(0, 4 - v.descontosAtivos.length - (v.pensoes?.length || 0)) }).map((_, i) => <tr key={`esp-deb-${i}`}><td className="p-1 text-transparent">_</td><td className="border-x border-gray-300"></td><td></td></tr>)}
             </tbody>
           </table>
           <div className="mt-auto border-t-2 border-black bg-gray-100 flex justify-between p-1.5 font-black text-xs"><span>TOTAL DÉBITO</span><span>{formatCurrency(v.totalDebitos)}</span></div>
@@ -452,14 +434,20 @@ export default function HoleritePage() {
   const [descontosSelecionado, setDescontosSelecionado] = useState<Desconto[]>([]);
   const [bonusSelecionado, setBonusSelecionado] = useState<Bonus[]>([]);
   const [snapshotBonusDesc, setSnapshotBonusDesc] = useState('');
+  // Pensão alimentícia (actions-pensao.ts): do colaborador aberto (cadastro
+  // completo + OPs geradas) e de todos do lote (só campos do cálculo).
+  const [pensoesSelecionado, setPensoesSelecionado] = useState<PensaoForm[]>([]);
+  const [opsPensaoSelecionado, setOpsPensaoSelecionado] = useState<OpPensaoResumo[]>([]);
+  const [semTabelaPensao, setSemTabelaPensao] = useState(false);
+  const [pensoesPorFunc, setPensoesPorFunc] = useState<Record<string, PensaoCalculo[]>>({});
   const [mostrarQuitados, setMostrarQuitados] = useState(false);
   const [mostrarBonusEncerrados, setMostrarBonusEncerrados] = useState(false);
   const [alvoEncerramento, setAlvoEncerramento] = useState<{ tipo: 'desconto' | 'bonus'; idx: number } | null>(null);
   const [mesEncerramento, setMesEncerramento] = useState('');
 
   const fichaAtualSerializada = useMemo(
-    () => JSON.stringify({ descontosSelecionado, bonusSelecionado, dadosSalariais: extrairDadosSalariais(formSelecionado) }),
-    [descontosSelecionado, bonusSelecionado, formSelecionado]
+    () => JSON.stringify({ descontosSelecionado, bonusSelecionado, dadosSalariais: extrairDadosSalariais(formSelecionado), pensoes: pensoesSelecionado }),
+    [descontosSelecionado, bonusSelecionado, formSelecionado, pensoesSelecionado]
   );
   const temAlteracoesNaoSalvas = snapshotBonusDesc !== '' && fichaAtualSerializada !== snapshotBonusDesc;
 
@@ -615,6 +603,16 @@ export default function HoleritePage() {
     return { porFuncionario, indiceFeriados };
   };
 
+  const carregarPensoes = async (funcionarioId: string | null, nome: string): Promise<PensaoForm[]> => {
+    const res = await listarPensoesFuncionarioAction({ funcionarioId, funcionarioNome: nome }, accessToken);
+    const lista = res.ok ? (res.info.pensoes || []).map(pensaoDoBanco) : [];
+    setPensoesSelecionado(lista);
+    setOpsPensaoSelecionado(res.ok ? res.info.ops || [] : []);
+    setSemTabelaPensao(!!(res.ok && res.info.semTabela));
+    if (!res.ok) toast('Não foi possível carregar as pensões alimentícias: ' + res.erro, 'error');
+    return lista;
+  };
+
   const carregarDetalhes = async (nome: string, mesAno: string) => {
     setLoading(true);
 
@@ -646,7 +644,9 @@ export default function HoleritePage() {
     const bonusCarregados = bonusData || [];
     setBonusSelecionado(bonusCarregados);
 
-    setSnapshotBonusDesc(JSON.stringify({ descontosSelecionado: descontosCarregados, bonusSelecionado: bonusCarregados, dadosSalariais: extrairDadosSalariais(funcData) }));
+    const pensoesCarregadas = await carregarPensoes(funcData.id ?? null, nome);
+
+    setSnapshotBonusDesc(JSON.stringify({ descontosSelecionado: descontosCarregados, bonusSelecionado: bonusCarregados, dadosSalariais: extrairDadosSalariais(funcData), pensoes: pensoesCarregadas }));
 
     const { data: fechData } = await filtrarPorFuncionario(supabase
       .from('folha_holerites').select('*'), refFunc)
@@ -703,8 +703,20 @@ export default function HoleritePage() {
       }, accessToken);
       if (!resSalarial.ok) throw new Error(resSalarial.erro);
 
+      // Pensões só quando mudaram (a action registra auditoria a cada gravação).
+      let pensoesSalvas = pensoesSelecionado;
+      const pensoesAntes = snapshotBonusDesc ? JSON.stringify(JSON.parse(snapshotBonusDesc).pensoes || []) : '[]';
+      if (JSON.stringify(pensoesSelecionado) !== pensoesAntes) {
+        const resPensao = await salvarPensoesAction({
+          funcionarioId: formSelecionado.id ?? null, funcionarioNome: funcionarioSelecionado,
+          pensoes: pensoesSelecionado, usuarioNome: usuarioAtual
+        }, accessToken);
+        if (!resPensao.ok) throw new Error(resPensao.erro);
+        pensoesSalvas = await carregarPensoes(formSelecionado.id ?? null, funcionarioSelecionado);
+      }
+
       toast("Bônus, descontos e dados salariais guardados com sucesso!", 'success');
-      setSnapshotBonusDesc(JSON.stringify({ descontosSelecionado, bonusSelecionado, dadosSalariais: extrairDadosSalariais(formSelecionado) }));
+      setSnapshotBonusDesc(JSON.stringify({ descontosSelecionado, bonusSelecionado, dadosSalariais: extrairDadosSalariais(formSelecionado), pensoes: pensoesSalvas }));
       carregarListaFuncionarios();
       carregarLote(mesReferencia);
       return true;
@@ -865,6 +877,10 @@ export default function HoleritePage() {
         buscarPontoDoMes(mesAno, undefined, nomePorId)
       ]);
       const feriasMes = await buscarFeriasDoMes(mesAno);
+      const resPensoes = await pensoesParaCalculoAction(accessToken);
+      const pensoesLote: Record<string, PensaoCalculo[]> = {};
+      if (resPensoes.ok) (resPensoes.info.pensoes || []).forEach((p: any) => { (pensoesLote[chaveFunc(p)] ||= []).push(p); });
+      setPensoesPorFunc(pensoesLote);
 
       if (erroFuncs || erroDescs || erroBons || erroFechs || erroAssins) {
         if (erroFuncs) console.error('Erro ao buscar funcionários:', erroFuncs);
@@ -920,7 +936,8 @@ export default function HoleritePage() {
             f, regrasContrato,
             descPorFunc[f.nome_completo] || [],
             bonusPorFunc[f.nome_completo] || [],
-            apuracao, mesAno, beneficiosVrVt[f.nome_completo] || { vr: 0, vt: 0 }, periodosFerias
+            apuracao, mesAno, beneficiosVrVt[f.nome_completo] || { vr: 0, vt: 0 }, periodosFerias,
+            pensoesLote[f.nome_completo] || []
           );
           const fechamento = fechPorFunc[f.nome_completo] || null;
           const assinaturaEnviadoEm = assinEnviadoEmPorFunc[f.nome_completo] || null;
@@ -1036,6 +1053,11 @@ export default function HoleritePage() {
       if (!res.ok) throw new Error(res.erro);
 
       toast(`Folha de ${formatarMesAnoBR(mesReferencia)} fechada para ${abertos.length} funcionário(s)!`, 'success');
+      const ops = res.info?.opsPensao;
+      if (ops && (ops.criadas.length || ops.atualizadas.length)) {
+        toast(`Pensão alimentícia: ${ops.criadas.length ? `OP ${ops.criadas.map((n: number) => '#' + n).join(', ')} criada(s)` : ''}${ops.criadas.length && ops.atualizadas.length ? '; ' : ''}${ops.atualizadas.length ? `OP ${ops.atualizadas.map((n: number) => '#' + n).join(', ')} atualizada(s)` : ''} — vencimento no 5º dia útil.`, 'success');
+      }
+      if (ops?.avisos?.length) toast(ops.avisos.join('\n'), 'error');
       carregarLote(mesReferencia);
     } catch (e: any) {
       toast('Erro ao fechar a folha: ' + e.message, 'error');
@@ -1055,6 +1077,7 @@ export default function HoleritePage() {
         descricao: fech.funcionario_nome
       }, accessToken);
       if (!res.ok) throw new Error(res.erro);
+      if (res.info?.avisosPensao?.length) toast(res.info.avisosPensao.join('\n'), 'info');
       carregarLote(mesReferencia);
     } catch (e: any) {
       toast('Erro ao reabrir a folha: ' + e.message, 'error');
@@ -1083,6 +1106,7 @@ export default function HoleritePage() {
       if (!res.ok) throw new Error(res.erro);
 
       toast(`${fechados.length} folha(s) de ${formatarMesAnoBR(mesReferencia)} reaberta(s).`, 'success');
+      if (res.info?.avisosPensao?.length) toast(res.info.avisosPensao.join('\n'), 'info');
       carregarLote(mesReferencia);
     } catch (e: any) {
       toast('Erro ao reabrir as folhas: ' + e.message, 'error');
@@ -1183,7 +1207,7 @@ export default function HoleritePage() {
   };
 
   const dadosSelecionado = formSelecionado
-    ? montarDadosHolerite(formSelecionado, regrasContrato, descontosSelecionado, bonusSelecionado, apuracaoSelecionado, mesReferencia, beneficiosVrVt[formSelecionado.nome_completo] || { vr: 0, vt: 0 }, feriasSelecionado)
+    ? montarDadosHolerite(formSelecionado, regrasContrato, descontosSelecionado, bonusSelecionado, apuracaoSelecionado, mesReferencia, beneficiosVrVt[formSelecionado.nome_completo] || { vr: 0, vt: 0 }, feriasSelecionado, pensoesSelecionado)
     : null;
   const regraAtiva = dadosSelecionado?.regra || null;
   const beneficioSelecionado = (formSelecionado && beneficiosVrVt[formSelecionado.nome_completo]) || { vr: 0, vt: 0 };
@@ -1629,6 +1653,20 @@ export default function HoleritePage() {
                     )}
                   </div>
                 </div>
+
+                <QuadroPensaoAlimenticia
+                  pensoes={pensoesSelecionado}
+                  onChange={setPensoesSelecionado}
+                  ops={opsPensaoSelecionado}
+                  mesReferencia={mesReferencia}
+                  bases={dadosSelecionado ? {
+                    SALARIO: dadosSelecionado.salarioBaseExibido + dadosSelecionado.complementoContratoExibido,
+                    SALARIO_FOLHA: dadosSelecionado.salarioBaseExibido,
+                    BRUTO: dadosSelecionado.totalCreditos - dadosSelecionado.totalVr - dadosSelecionado.totalVt,
+                  } : null}
+                  soDocumental={!!regraAtiva?.so_documental}
+                  semTabela={semTabelaPensao}
+                />
               </div>
             )}
           </main>

@@ -140,6 +140,8 @@ Cada linha mostra o 📄 **Salário contrato**, o selo **Só contrato** ou **Hol
 
 **Pagamento:** em Financeiro → RH, monte o lote com a fonte **🏖️ Férias (empresa)** (grupo Avulsos). As férias saem do lote depois de pagas e voltam se o pagamento for reaberto para reenvio.
 
+**Pensão alimentícia:** quem tem pensão em percentual com "Desconta nas férias" mostra **⚖️ − R$ X pensão** abaixo do valor. Ao fechar, a pensão fica gravada, o holerite traz o débito e o lote paga as férias já sem ela. O beneficiário recebe por uma OP criada no fechamento (vence 2 dias antes do gozo). Veja o manual **Pensão Alimentícia**.
+
 ## Aba Pagamento: Via Contabilidade
 
 **Importar:** pelo **📥 Importar Aviso + Recibo** (acima). É um aviso e um recibo por colaborador por ano.

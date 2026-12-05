@@ -3,12 +3,9 @@
 import { createClient } from '@supabase/supabase-js';
 import { registrarLogAuditoria } from '../../actions';
 import { revalidatePath } from 'next/cache';
-import { exigirSmtp } from '../../lib/cofre/smtp';
-import { dispararAutomacoesPorEventoWhatsApp } from '../../lib/automacoes';
-import { notificarPush } from '../../lib/push';
 import { normalizarPermissao, ehAltaGestaoOP } from '../../lib/permissoes';
 import { obterEmpresasPermitidas, empresaPermitida, validarAcesso as validarAcessoCentral, validarAcessoAlgumaRota as validarAcessoAlgumaRotaCentral } from '../../lib/serverAuth';
-import { gerarHtmlEmailOP } from './emailTemplate';
+import { enviarEmailOP, dispararEfeitosNovaOP } from './efeitosNovaOp';
 import { ItemOPNormalizado, validarNovaOP, validarItensOP } from './utils';
 import { criarContaPagarParaOP, atualizarContaPagarParaOP } from '../financeiro/ops/enviarOpP2sCore';
 import { excluirObjeto } from '../../lib/p2s';
@@ -255,73 +252,9 @@ export async function criarOP(data: NovaOPData, accessToken: string) {
       equipamento_nome: `OS ${payload.os_numero || 'S/N'} — ${payload.empresa_recebedora}`,
     });
 
-    // =========================================================
-    // DISPARO AUTOMÁTICO DE E-MAIL NA CRIAÇÃO
-    // =========================================================
-    try {
-      // "payload" é o objeto ANTES do insert — nunca teve id/numero_op (quem
-      // gera isso é o banco). Sem mesclar novaOp aqui, o link de baixa do
-      // e-mail saía como ".../api/baixar-op?id=undefined".
-      await enviarEmailOPInterno({ ...payload, id: novaOp.id, numero_op: novaOp.numero_op }, payload.responsavel_email);
-    } catch (emailError) {
-      console.error("A OP foi criada, mas houve um erro no disparo do e-mail:", emailError);
-    }
-
-    // =========================================================
-    // DISPARO AUTOMÁTICO DE WHATSAPP NA CRIAÇÃO
-    // Respeita o toggle, os destinatários e o texto da mensagem de qualquer
-    // automação cadastrada em Agendamentos e Disparos com evento de sistema
-    // "Nova Ordem de Pagamento criada" — só passamos as variáveis do evento,
-    // o template é 100% dela. Pode haver mais de uma (ex: uma pra Operacional
-    // e outra pra Diretoria).
-    // =========================================================
-    try {
-      const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
-      await dispararAutomacoesPorEventoWhatsApp('NOVA_OP', {
-        numero_op: novaOp.numero_op || novaOp.id,
-        os_numero: payload.os_numero || 'S/N',
-        solicitante: payload.responsavel_nome,
-        favorecido: payload.empresa_recebedora,
-        valor: Number(payload.total_geral || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-        link: `${baseUrl}/api/baixar-op?id=${novaOp.id}`,
-      });
-    } catch (whatsappError) {
-      console.error("A OP foi criada, mas houve um erro no disparo do WhatsApp:", whatsappError);
-    }
-
-    // =========================================================
-    // DISPARO AUTOMÁTICO DE PUSH (app mobile) NA CRIAÇÃO
-    // Quem tem acesso a /admin/financeiro/ops (mesmo público que aprova pelo
-    // app) recebe o aviso — nunca bloqueia a criação da OP.
-    // =========================================================
-    try {
-      await notificarPush(
-        '/mobile/op',
-        'Nova OP aguardando pagamento',
-        `OP #${novaOp.numero_op} — ${payload.empresa_recebedora} — ${Number(payload.total_geral || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`,
-        { tipo: 'op', id: novaOp.id }
-      );
-    } catch (pushError) {
-      console.error("A OP foi criada, mas houve um erro no disparo do push:", pushError);
-    }
-
-    // =========================================================
-    // DISPARO AUTOMÁTICO PARA O PRIMESTART NA CRIAÇÃO
-    // Cria a Conta a Pagar correspondente no ERP assim que a OP é salva —
-    // decisão explícita do usuário em 2026-08-17 (antes só existia o botão
-    // manual em /admin/financeiro/ops, pra dar controle antes de gravar no
-    // ERP real; trocado pra eliminar a redigitação manual da OP lá). Se não
-    // achar o fornecedor pelo CNPJ/CPF (nem local, nem ao vivo na API),
-    // CADASTRA um Parceiro novo automaticamente — ver enviarOpP2sCore.ts. Se
-    // isso falhar (ERP fora do ar, CNPJ/CPF ausente etc.), a OP continua
-    // criada normalmente e o botão manual em /admin/financeiro/ops fica
-    // disponível como fallback (p2s_conta_pagar_oid continua nulo).
-    // =========================================================
-    try {
-      await criarContaPagarParaOP({ ...payload, id: novaOp.id, numero_op: novaOp.numero_op }, payload.responsavel_nome);
-    } catch (p2sError) {
-      console.error("A OP foi criada, mas houve um erro ao enviar pro PrimeStart:", p2sError);
-    }
+    // E-mail, WhatsApp, push e Conta a Pagar no PrimeStart — mesmo caminho da
+    // OP automática da pensão alimentícia (efeitosNovaOp.ts). Nenhum desfaz a OP.
+    await dispararEfeitosNovaOP({ ...payload, id: novaOp.id, numero_op: novaOp.numero_op });
 
     revalidatePath('/admin');
     return { success: true, id: novaOp.id };
@@ -627,35 +560,8 @@ export async function atualizarOP(opId: string, dadosAtualizados: Partial<NovaOP
 // arquivo (por criarOP, já validado, e pela action pública abaixo) — não tem
 // checagem de sessão própria porque não é, e não deve ser, exposta ao cliente.
 // ============================================================================
-async function enviarEmailOPInterno(op: any, emailSolicitante: string, apenasCopia: boolean = false) {
-  try {
-    const { transporter, remetente } = await exigirSmtp();
-
-    // 1. Envio para o Solicitante (Sem o Botão)
-    await transporter.sendMail({
-      from: `"Sistema Rentech" <${remetente}>`,
-      to: emailSolicitante,
-      subject: apenasCopia ? `[Segunda Via] Cópia da OP - OS: ${op.os_numero || 'S/N'}` : `[Cópia] Sua OP foi enviada - OS: ${op.os_numero || 'S/N'}`,
-      html: gerarHtmlEmailOP(op, false)
-    });
-
-    // 2. Envio para o Financeiro (COM o Botão)
-    if (!apenasCopia) {
-      await transporter.sendMail({
-        from: `"Sistema Rentech" <${remetente}>`,
-        to: process.env.FINANCEIRO_EMAIL || 'financeiro@locadorarentech.com.br',
-        subject: `[APROVAÇÃO] Nova OP Recebida - OS: ${op.os_numero || 'S/N'}`,
-        html: gerarHtmlEmailOP(op, true)
-      });
-    }
-
-    return { success: true };
-
-  } catch (error: any) {
-    console.error("Erro crítico no envio de email via SMTP:", error);
-    return { success: false, message: error.message || "Falha na conexão com o servidor de e-mail." };
-  }
-}
+// Movida para efeitosNovaOp.ts (compartilhada com a OP da pensão alimentícia).
+const enviarEmailOPInterno = enviarEmailOP;
 
 // Versão exposta como Server Action (usada pelos botões "Receber Cópia" e
 // "Reenviar" nas páginas responsavel/financeiro). Exige um access_token válido,

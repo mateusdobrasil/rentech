@@ -17,6 +17,8 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 // Motor da folha — o mesmo do holerite (fonte única)
 import { apurarPonto, montarDadosHolerite, mapearRegrasContrato, datasFeriasNoMes, type Desconto, type Bonus, type PeriodoFerias } from '../../../lib/motorFolha';
 import { feriasDoMesAction } from '../actions/actions-ferias-folha';
+import { pensoesParaCalculoAction } from '../actions/actions-pensao';
+import type { PensaoCalculo } from '../../../lib/pensaoAlimenticia';
 import { formatarMoeda } from '../../../lib/formatadores';
 import RelatorioColaboradores from './RelatorioColaboradores';
 
@@ -358,6 +360,10 @@ export default function RelatoriosRH() {
       // motor do holerite). Falha na leitura não trava o relatório.
       const resFerias = await feriasDoMesAction({ mesAno }, accessToken).catch(() => null);
       const feriasPorNome: Record<string, PeriodoFerias[]> = resFerias?.ok ? (resFerias.info.porNome || {}) : {};
+      // Pensão alimentícia (mesmo motor do holerite). Falha não trava o relatório.
+      const resPensoes = await pensoesParaCalculoAction(accessToken).catch(() => null);
+      const pensoesPorNome: Record<string, PensaoCalculo[]> = {};
+      if (resPensoes?.ok) (resPensoes.info.pensoes || []).forEach((p: any) => { (pensoesPorNome[p.funcionario_nome] ||= []).push(p); });
 
       const resultado: LinhaRelatorio[] = (funcs || []).filter(trabalhouNoMes).map((f: any) => {
         const periodosFerias = feriasPorNome[f.nome_completo] || [];
@@ -371,7 +377,7 @@ export default function RelatoriosRH() {
           totalCreditos = snap.totalCreditos; totalDebitos = snap.totalDebitos; liquido = snap.valorLiquidoReceber;
         } else {
           // Mesmo motor do holerite (app/lib/motorFolha.ts) — os números batem
-          const fin = montarDadosHolerite(f, regras, descPorFunc[f.nome_completo] || [], bonusPorFunc[f.nome_completo] || [], ap, mesAno, beneficiosVrVt[f.nome_completo] || { vr: 0, vt: 0 }, periodosFerias);
+          const fin = montarDadosHolerite(f, regras, descPorFunc[f.nome_completo] || [], bonusPorFunc[f.nome_completo] || [], ap, mesAno, beneficiosVrVt[f.nome_completo] || { vr: 0, vt: 0 }, periodosFerias, pensoesPorNome[f.nome_completo] || []);
           totalCreditos = fin.totalCreditos; totalDebitos = fin.totalDebitos; liquido = fin.valorLiquidoReceber;
         }
 

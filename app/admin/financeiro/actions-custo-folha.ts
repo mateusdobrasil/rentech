@@ -167,11 +167,27 @@ export async function relatorioCustoFolhaAction(payload: { ano: number; empresaI
     const { data: lotes } = await db.from('financeiro_lotes_pagamento')
       .select('mes_referencia, data_pagamento, empresa_id, itens, ativo')
       .or(`mes_referencia.like.${ano}-*,data_pagamento.gte.${inicioAno}`);
-    (lotes || []).filter(l => l.ativo !== false).forEach(l => {
+    // Pensão alimentícia: descontada do colaborador e paga ao beneficiário por
+    // OP (fonte OP do lote) — continua sendo custo da folha. Entra na categoria
+    // do pagamento de origem (pensao_referencia: '13-…' = 13º, 'FERIAS-…' =
+    // férias, senão salário). Antes do SQL a coluna não existe: ignora.
+    const lotesAtivos = (lotes || []).filter(l => l.ativo !== false);
+    const opIds = Array.from(new Set(lotesAtivos.flatMap(l => (Array.isArray(l.itens) ? l.itens : []).filter((it: any) => it.fonte === 'OP' && it.opId).map((it: any) => it.opId))));
+    const categoriaOpPensao: Record<string, keyof Categorias> = {};
+    for (let i = 0; i < opIds.length; i += 200) {
+      const { data: opsPensao, error: eOps } = await db.from('op_ordens_pagamento').select('id, pensao_referencia').in('id', opIds.slice(i, i + 200)).not('pensao_id', 'is', null);
+      if (eOps) break;
+      (opsPensao || []).forEach(o => {
+        const ref = String(o.pensao_referencia || '');
+        categoriaOpPensao[o.id] = ref.startsWith('13-') ? 'decimo' : ref.startsWith('FERIAS-') ? 'ferias' : 'salarios';
+      });
+    }
+
+    lotesAtivos.forEach(l => {
       const mesComp = l.mes_referencia;
       const mesCaixa = l.data_pagamento ? String(l.data_pagamento).slice(0, 7) : l.mes_referencia;
       (Array.isArray(l.itens) ? l.itens : []).forEach((it: any) => {
-        const cat = CATEGORIA_FONTE[it.fonte];
+        const cat = it.fonte === 'OP' ? (categoriaOpPensao[it.opId] || null) : CATEGORIA_FONTE[it.fonte];
         if (!cat) return;
         if (it.api_status === 'Erro') return; // não saiu
         if (!naEmpresa(it.empresa_id ?? l.empresa_id)) return;

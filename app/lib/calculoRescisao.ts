@@ -20,6 +20,8 @@ export interface DescontoAtivoResolvido {
   parcelaInfo: string; // texto exibido na fórmula, ex.: "3 parcela(s) restante(s) de 6"
 }
 
+import { diasAvisoComRegra, type RegraAvisoPrevio } from './convencaoColetiva';
+
 export interface EntradaCalculoRescisao {
   salarioBase: number;
   dataAdmissao: string;                       // ISO yyyy-mm-dd
@@ -30,6 +32,10 @@ export interface EntradaCalculoRescisao {
   feriasVencidasCount: number;                // qtd de períodos DISPONIVEL vencidos até dataDesligamento
   ultimoPeriodoAquisitivoFim: string | null;   // maior periodo_aquisitivo_fim em folha_ferias, ou null
   descontosAtivos: DescontoAtivoResolvido[];   // descontos de folha_descontos ainda em aberto, já liquidados
+  // Convenção Coletiva vigente no desligamento (dias base/por ano/teto e o
+  // aviso especial) + idade do empregado. Sem regra: Lei 12.506/2011.
+  regraAviso?: RegraAvisoPrevio | null;
+  idadeNoDesligamento?: number | null;
 }
 
 export interface ItemRescisao {
@@ -151,12 +157,28 @@ const moeda = (v: number): string => v.toLocaleString('pt-BR', { style: 'currenc
 // Funções exportadas
 // ============================================================================
 
-export function calcularDiasAvisoPrevio(dataAdmissao: string, dataDesligamento: string, motivo: MotivoRescisao): number {
-  if (motivo === 'JUSTA_CAUSA' || motivo === 'TERMINO_CONTRATO_EXPERIENCIA') return 0;
-  if (motivo === 'PEDIDO_DEMISSAO' || motivo === 'APOSENTADORIA') return 30;
-  // Lei 12.506/2011: 30 dias + 3 dias por ano completo de serviço, teto 90 dias.
+// Dias de aviso prévio. Justa causa / término de experiência = 0; pedido de
+// demissão / aposentadoria = 30. Demais motivos: regra da Convenção Coletiva
+// vigente (base + dias por ano completo, teto; aviso especial por idade e
+// anos de casa) ou, sem convenção, Lei 12.506/2011 (30 + 3/ano, teto 90).
+export function calcularAvisoPrevio(
+  dataAdmissao: string, dataDesligamento: string, motivo: MotivoRescisao,
+  regra?: RegraAvisoPrevio | null, idade?: number | null
+): { dias: number; especial: boolean; origem: string } {
+  const origem = regra?.origem || 'Lei 12.506/2011';
+  if (motivo === 'JUSTA_CAUSA' || motivo === 'TERMINO_CONTRATO_EXPERIENCIA') return { dias: 0, especial: false, origem };
+  if (motivo === 'PEDIDO_DEMISSAO' || motivo === 'APOSENTADORIA') return { dias: 30, especial: false, origem };
   const anos = anosCompletos(dataAdmissao, dataDesligamento);
-  return Math.min(90, 30 + 3 * anos);
+  const r: RegraAvisoPrevio = regra || { base: 30, porAno: 3, max: 90, especialDias: null, especialIdade: null, especialAnosCasa: null, origem };
+  const { dias, especial } = diasAvisoComRegra(anos, idade ?? null, r);
+  return { dias, especial, origem };
+}
+
+export function calcularDiasAvisoPrevio(
+  dataAdmissao: string, dataDesligamento: string, motivo: MotivoRescisao,
+  regra?: RegraAvisoPrevio | null, idade?: number | null
+): number {
+  return calcularAvisoPrevio(dataAdmissao, dataDesligamento, motivo, regra, idade).dias;
 }
 
 export function calcularPercentualMultaFgts(motivo: MotivoRescisao): number {
@@ -201,12 +223,14 @@ export function calcularIRRF(baseMensal: number, numeroDependentes: number): { v
 export function calcularRescisao(entrada: EntradaCalculoRescisao): ResultadoCalculoRescisao {
   const {
     salarioBase, dataAdmissao, dataDesligamento, motivo, tipoAvisoPrevio,
-    numeroDependentesIrrf, feriasVencidasCount, ultimoPeriodoAquisitivoFim, descontosAtivos
+    numeroDependentesIrrf, feriasVencidasCount, ultimoPeriodoAquisitivoFim, descontosAtivos,
+    regraAviso, idadeNoDesligamento
   } = entrada;
 
   const itens: ItemRescisao[] = [];
 
-  const diasAvisoPrevio = calcularDiasAvisoPrevio(dataAdmissao, dataDesligamento, motivo);
+  const aviso = calcularAvisoPrevio(dataAdmissao, dataDesligamento, motivo, regraAviso, idadeNoDesligamento);
+  const diasAvisoPrevio = aviso.dias;
   // Indenização de aviso prévio só é devida pelo empregador em dispensa sem
   // justa causa ou acordo mútuo (pela metade). Nos demais motivos não há
   // verba a pagar ao empregado por este item.
@@ -225,7 +249,7 @@ export function calcularRescisao(entrada: EntradaCalculoRescisao): ResultadoCalc
   // 2) Aviso prévio indenizado
   if (avisoIndenizadoDevido) {
     let valorAviso = (salarioBase / 30) * diasAvisoPrevio;
-    let formulaAviso = `(${moeda(salarioBase)} / 30) × ${diasAvisoPrevio} dias`;
+    let formulaAviso = `(${moeda(salarioBase)} / 30) × ${diasAvisoPrevio} dias — ${aviso.origem}${aviso.especial ? ' (aviso especial: idade + anos de casa)' : ''}`;
     if (motivo === 'ACORDO_MUTUO') {
       valorAviso = valorAviso / 2;
       formulaAviso += ' ÷ 2 (acordo mútuo — CLT art. 484-A)';

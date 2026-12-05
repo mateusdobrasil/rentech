@@ -18,6 +18,9 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarDataBR } from '../../../lib/formatadores';
 import PagamentoFerias from './PagamentoFerias';
+import { listarConvencoesAction } from '../actions/actions-convencao';
+import { convencaoNaData, motivoInicioFeriasVedado, type ConvencaoColetiva } from '../../../lib/convencaoColetiva';
+import { indexarFeriados, feriadosDaEmpresa, type LinhaFeriado } from '../../../lib/feriados';
 
 const fmtData = (d: string | null) => formatarDataBR(d);
 
@@ -30,6 +33,7 @@ interface PeriodoFerias {
   status: 'DISPONIVEL' | 'AGENDADA' | 'CANCELADA';
   statusExibicao: 'DISPONIVEL' | 'AGENDADA' | 'EM_GOZO' | 'CONCLUIDA' | 'CANCELADA';
   vencida: boolean; vencendo: boolean; observacao: string | null;
+  inicio_excecao_por?: string | null; inicio_excecao_em?: string | null;
   // Ciclo atual, ainda incompleto (férias proporcionais / coletivas).
   emAquisicao?: boolean; avos?: number;
 }
@@ -107,11 +111,16 @@ export default function FeriasAfastamentosPage() {
     return s;
   });
 
-  const [modalPeriodo, setModalPeriodo] = useState<{ periodo: PeriodoFerias; nome: string } | null>(null);
+  const [modalPeriodo, setModalPeriodo] = useState<{ periodo: PeriodoFerias; nome: string; empresaId: number | null } | null>(null);
   const [fDataInicio, setFDataInicio] = useState('');
   const [fDias, setFDias] = useState('30');
   const [fAbono, setFAbono] = useState('0');
   const [fObs, setFObs] = useState('');
+  // Convenção Coletiva: início em sexta/sábado/domingo/feriado só com a
+  // exceção "é dia normal de trabalho dele" (o servidor confere de novo).
+  const [fDiaNormal, setFDiaNormal] = useState(false);
+  const [convencoes, setConvencoes] = useState<ConvencaoColetiva[]>([]);
+  const [linhasFeriado, setLinhasFeriado] = useState<LinhaFeriado[]>([]);
   const [salvandoFerias, setSalvandoFerias] = useState(false);
 
   const carregarFerias = async () => {
@@ -126,8 +135,20 @@ export default function FeriasAfastamentosPage() {
 
   useEffect(() => { if (accessToken) carregarFerias(); }, [accessToken]);
 
-  const abrirAgendamento = (nome: string, periodo: PeriodoFerias) => {
-    setModalPeriodo({ periodo, nome });
+  useEffect(() => {
+    if (!accessToken) return;
+    listarConvencoesAction(accessToken).then(res => { if (res.ok) setConvencoes(res.info?.convencoes || []); });
+    supabase.from('folha_feriados').select('*').then(({ data }) => setLinhasFeriado(data || []));
+  }, [accessToken]);
+
+  const convencaoInicio = modalPeriodo && fDataInicio ? convencaoNaData(convencoes, fDataInicio) : null;
+  const motivoInicioVedado = modalPeriodo && fDataInicio
+    ? motivoInicioFeriasVedado(fDataInicio, feriadosDaEmpresa(indexarFeriados(linhasFeriado), modalPeriodo.empresaId), convencaoInicio)
+    : null;
+
+  const abrirAgendamento = (nome: string, periodo: PeriodoFerias, empresaId: number | null | undefined) => {
+    setModalPeriodo({ periodo, nome, empresaId: empresaId ?? null });
+    setFDiaNormal(!!periodo.inicio_excecao_por);
     setFDataInicio(periodo.data_inicio_gozo || '');
     setFDias(String(periodo.dias_gozo || 30));
     setFAbono(String(periodo.dias_abono || 0));
@@ -137,11 +158,13 @@ export default function FeriasAfastamentosPage() {
   const salvarAgendamento = async () => {
     if (!modalPeriodo) return;
     if (!fDataInicio) { toast('Escolha a data de início.', 'error'); return; }
+    if (motivoInicioVedado && !fDiaNormal) { toast(`Pela ${convencaoInicio?.nome}, as férias não podem começar em ${motivoInicioVedado}. Escolha outro dia ou marque "É dia normal de trabalho dele".`, 'error'); return; }
     setSalvandoFerias(true);
     try {
       const res = await agendarFeriasAction({
         id: modalPeriodo.periodo.id, dataInicioGozo: fDataInicio, diasGozo: Number(fDias),
-        diasAbono: Number(fAbono), observacao: fObs || null, usuarioNome: usuarioAtual
+        diasAbono: Number(fAbono), observacao: fObs || null, usuarioNome: usuarioAtual,
+        inicioDiaNormal: !!motivoInicioVedado && fDiaNormal
       }, accessToken);
       if (!res.ok) throw new Error(res.erro);
       setModalPeriodo(null);
@@ -508,11 +531,11 @@ export default function FeriasAfastamentosPage() {
                             <td className="p-3 text-center whitespace-nowrap">{badgeFerias(p)}</td>
                             <td className="p-3 text-center whitespace-nowrap">
                               {p.statusExibicao === 'DISPONIVEL' && (
-                                <button onClick={() => abrirAgendamento(l.nome, p)} className="text-[10px] font-black text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-lg uppercase">Agendar</button>
+                                <button onClick={() => abrirAgendamento(l.nome, p, l.empresaId)} className="text-[10px] font-black text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-lg uppercase">Agendar</button>
                               )}
                               {p.statusExibicao === 'AGENDADA' && (
                                 <div className="flex gap-1 justify-center">
-                                  <button onClick={() => abrirAgendamento(l.nome, p)} title="Editar" className="text-gray-400 hover:text-indigo-600 px-1">✏️</button>
+                                  <button onClick={() => abrirAgendamento(l.nome, p, l.empresaId)} title="Editar" className="text-gray-400 hover:text-indigo-600 px-1">✏️</button>
                                   <button onClick={() => cancelarAgendamento(p)} title="Cancelar" className="text-gray-400 hover:text-red-600 px-1">✕</button>
                                 </div>
                               )}
@@ -642,7 +665,17 @@ export default function FeriasAfastamentosPage() {
             <div className="space-y-3">
               <div>
                 <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Data de início do gozo</label>
-                <input type="date" value={fDataInicio} onChange={e => setFDataInicio(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold" />
+                <input type="date" value={fDataInicio} onChange={e => setFDataInicio(e.target.value)} className={`w-full p-2.5 border rounded-lg text-sm font-bold ${motivoInicioVedado && !fDiaNormal ? 'border-red-400 bg-red-50' : 'border-gray-300'}`} />
+                {motivoInicioVedado && (
+                  <div className={`mt-2 p-2.5 rounded-lg border text-[11px] ${fDiaNormal ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-red-50 border-red-200 text-red-700'}`}>
+                    <p className="font-bold">⚠ Pela {convencaoInicio?.nome}, as férias não podem começar em {motivoInicioVedado}.</p>
+                    <label className="flex items-center gap-2 mt-1.5 font-bold cursor-pointer">
+                      <input type="checkbox" checked={fDiaNormal} onChange={e => setFDiaNormal(e.target.checked)} className="w-4 h-4 accent-amber-600" />
+                      É dia normal de trabalho dele (exceção da convenção)
+                    </label>
+                    {fDiaNormal && <p className="text-[10px] mt-1">Fica registrado: marcado por {modalPeriodo.periodo.inicio_excecao_por && modalPeriodo.periodo.data_inicio_gozo === fDataInicio ? modalPeriodo.periodo.inicio_excecao_por : usuarioAtual}.</p>}
+                  </div>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>

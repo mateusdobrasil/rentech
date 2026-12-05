@@ -8,6 +8,8 @@
 import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../../lib/serverAuth';
 import { contarMesesProporcionais } from '../../../lib/calculoRescisao';
+import { indexarFeriados, feriadosDaEmpresa } from '../../../lib/feriados';
+import { listarConvencoes, convencaoNaData, motivoInicioFeriasVedado } from '../../../lib/convencaoColetiva';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -190,6 +192,9 @@ export async function agendarFeriasAction(payload: {
   diasAbono?: number;
   observacao?: string | null;
   usuarioNome: string;
+  // Convenção Coletiva: início em sexta/sábado/domingo/feriado só se o RH
+  // marcar que é dia normal de trabalho do empregado (fica registrado).
+  inicioDiaNormal?: boolean;
 }, accessToken: string): Promise<Resultado> {
   const acesso = await validarAcesso(accessToken, ROTA);
   if (!acesso.ok) return { ok: false, erro: acesso.message };
@@ -210,12 +215,35 @@ export async function agendarFeriasAction(payload: {
     // O valor do pagamento congelado depende dos dias: reabrir antes de mudar.
     if (periodo.pag_fechado_em) return { ok: false, erro: 'O pagamento destas férias já está fechado. Reabra o pagamento (aba Pagamento) antes de mudar o agendamento.' };
 
+    // Convenção Coletiva vigente na data de início: dia vedado bloqueia, salvo
+    // exceção marcada. Sem convenção cadastrada (ou antes do SQL), sem trava.
+    const convencoes = await listarConvencoes(db);
+    const convencao = convencaoNaData(convencoes, dataInicioGozo);
+    let motivoVedado: string | null = null;
+    if (convencao?.ferias_inicio_restrito) {
+      const { data: linhasFeriado } = await db.from('folha_feriados').select('*');
+      motivoVedado = motivoInicioFeriasVedado(dataInicioGozo, feriadosDaEmpresa(indexarFeriados(linhasFeriado), periodo.empresa_id), convencao);
+      if (motivoVedado && !payload.inicioDiaNormal) {
+        return { ok: false, erro: `Pela ${convencao.nome}, as férias não podem começar em ${motivoVedado}. Escolha outro dia ou marque "É dia normal de trabalho dele".` };
+      }
+    }
+
     const dataFimGozo = addDias(dataInicioGozo, diasGozo - 1);
-    const { error } = await db.from('folha_ferias').update({
+    const registro: any = {
       status: 'AGENDADA', data_inicio_gozo: dataInicioGozo, data_fim_gozo: dataFimGozo,
       dias_gozo: diasGozo, dias_abono: diasAbono, observacao: observacao || null,
       criado_por: usuarioNome, atualizado_em: new Date().toISOString()
-    }).eq('id', id);
+    };
+    // As colunas da exceção vêm no mesmo SQL da convenção: só grava com ele rodado.
+    if (convencoes.length) {
+      const excecao = !!motivoVedado && !!payload.inicioDiaNormal;
+      const { data: atual } = await db.from('folha_ferias').select('data_inicio_gozo, inicio_excecao_por, inicio_excecao_em').eq('id', id).maybeSingle();
+      // Mesma data já com exceção: mantém quem marcou primeiro.
+      const manter = excecao && atual?.inicio_excecao_por && atual.data_inicio_gozo === dataInicioGozo;
+      registro.inicio_excecao_por = excecao ? (manter ? atual!.inicio_excecao_por : usuarioNome) : null;
+      registro.inicio_excecao_em = excecao ? (manter ? atual!.inicio_excecao_em : new Date().toISOString()) : null;
+    }
+    const { error } = await db.from('folha_ferias').update(registro).eq('id', id);
     if (error) throw new Error(error.message);
     return { ok: true };
   } catch (e: any) {

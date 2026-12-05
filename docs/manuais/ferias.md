@@ -54,8 +54,9 @@ Cada colaborador tem uma linha por **período aquisitivo** (12 meses a partir da
 **Agendar:** botão **Agendar** no período.
 
 1. Informe a **data de início**, os **dias de gozo** (5 a 30) e os **dias vendidos** (abono, até 10). Gozo + abono não passa de 30.
-2. Para mudar, use ✏️; para cancelar, ✕.
-3. Depois que o pagamento é **fechado** na aba Pagamento, o agendamento fica travado. Reabra o pagamento para mudar ou cancelar.
+2. **Início em sexta, sábado, domingo ou feriado:** pela Convenção Coletiva, o sistema não grava. Se for dia normal de trabalho do colaborador, marque **É dia normal de trabalho dele**; fica registrado quem marcou. Veja o manual Convenção Coletiva.
+3. Para mudar, use ✏️; para cancelar, ✕.
+4. Depois que o pagamento é **fechado** na aba Pagamento, o agendamento fica travado. Reabra o pagamento para mudar ou cancelar.
 
 **Férias coletivas:** marque os filtros **Em aquisição** e **Disponível** para ver todo mundo que pode sair, e agende cada um. No período em aquisição, a lei dá 2,5 dias por mês trabalhado (7/12 ≈ 17 dias). O sistema não limita os dias, então confira antes de agendar 30.
 

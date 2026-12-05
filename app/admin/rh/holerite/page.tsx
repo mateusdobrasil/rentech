@@ -27,6 +27,8 @@ import {
 } from '../../../lib/motorFolha';
 import { feriasDoMesAction } from '../actions/actions-ferias-folha';
 import { formatarMoeda } from '../../../lib/formatadores';
+import { listarConvencoesAction } from '../actions/actions-convencao';
+import { convencaoNaData, avisoPisoSalarial, avisoAdiantamentoMinimo, type ConvencaoColetiva } from '../../../lib/convencaoColetiva';
 
 // Utilitários
 const formatCurrency = formatarMoeda;
@@ -487,6 +489,12 @@ export default function HoleritePage() {
       buscarBeneficiosVrVt().then(setBeneficiosVrVt),
     ])
   });
+
+  const [convencoes, setConvencoes] = useState<ConvencaoColetiva[]>([]);
+  useEffect(() => {
+    if (authLoading || acessoNegado || !accessToken) return;
+    listarConvencoesAction(accessToken).then(res => { if (res.ok) setConvencoes(res.info?.convencoes || []); });
+  }, [authLoading, acessoNegado, accessToken]);
 
   useEffect(() => {
     if (authLoading || acessoNegado) return;
@@ -1181,6 +1189,9 @@ export default function HoleritePage() {
   const beneficioSelecionado = (formSelecionado && beneficiosVrVt[formSelecionado.nome_completo]) || { vr: 0, vt: 0 };
   const salarioBaseCalculo = formSelecionado ? (formSelecionado.salario_folha > 0 ? formSelecionado.salario_folha : formSelecionado.salario_contrato) : 0;
   const valorHoraBase = salarioBaseCalculo / 220;
+  // Convenção Coletiva (hoje): ⚠ de piso e de adiantamento mínimo nos Dados Salariais.
+  const convencaoAtual = convencaoNaData(convencoes, new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }));
+  const salarioReferenciaCct = salarioBaseCalculo;
 
   const totalFechados = loteEscopo.filter(l => l.fechamento).length;
 
@@ -1335,7 +1346,9 @@ export default function HoleritePage() {
                 <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0]">
                   <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider border-b border-[#E2E8F0] pb-2 mb-4">Dados Salariais</h3>
                   <div className="grid grid-cols-2 gap-4">
-                    <div><label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Salário Folha</label><InputMoeda value={formSelecionado.salario_folha} onChange={v => setFormSelecionado({...formSelecionado, salario_folha: v})} className="w-full p-2 border border-gray-300 rounded text-sm font-bold text-[#0C1D4D]" /></div>
+                    <div><label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Salário Folha</label><InputMoeda value={formSelecionado.salario_folha} onChange={v => setFormSelecionado({...formSelecionado, salario_folha: v})} className="w-full p-2 border border-gray-300 rounded text-sm font-bold text-[#0C1D4D]" />
+                      {avisoPisoSalarial(salarioReferenciaCct, convencaoAtual) && <p className="text-[9px] font-black text-amber-700 mt-0.5 uppercase">⚠ {avisoPisoSalarial(salarioReferenciaCct, convencaoAtual)}</p>}
+                    </div>
                     <div><label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Salário Contrato Total</label><InputMoeda value={formSelecionado.salario_contrato} onChange={v => setFormSelecionado({...formSelecionado, salario_contrato: v})} className="w-full p-2 border border-gray-300 rounded text-sm font-bold text-[#16A34A]" /></div>
 
                     {regraAtiva && (regraAtiva.direito_vr || regraAtiva.direito_vt) ? (
@@ -1399,7 +1412,9 @@ export default function HoleritePage() {
                         <p className="text-[9px] font-bold text-violet-600 mt-0.5 uppercase">Pago por dia acima de {regraAtiva?.dias_base_mes}d no mês</p>
                       </div>
                     )}
-                    <div><label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Adiantamento (Dia 20)</label><InputMoeda value={formSelecionado.valor_adiantamento} onChange={v => setFormSelecionado({...formSelecionado, valor_adiantamento: v})} className="w-full p-2 border border-gray-300 rounded text-sm font-bold text-red-600" /></div>
+                    <div><label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Adiantamento (Dia 20)</label><InputMoeda value={formSelecionado.valor_adiantamento} onChange={v => setFormSelecionado({...formSelecionado, valor_adiantamento: v})} className="w-full p-2 border border-gray-300 rounded text-sm font-bold text-red-600" />
+                      {avisoAdiantamentoMinimo(Number(formSelecionado.valor_adiantamento) || 0, salarioReferenciaCct, convencaoAtual) && <p className="text-[9px] font-black text-amber-700 mt-0.5 uppercase">⚠ {avisoAdiantamentoMinimo(Number(formSelecionado.valor_adiantamento) || 0, salarioReferenciaCct, convencaoAtual)}</p>}
+                    </div>
                     {regraAtiva?.permite_reducao_sazonal && (
                       <div className={`col-span-2 p-3 rounded-lg border-2 ${formSelecionado.reducao_sazonal_ativa ? 'border-amber-300 bg-amber-50' : 'border-gray-200 bg-gray-50'}`}>
                         <label className="flex items-center gap-2 text-[11px] font-black text-[#0C1D4D] uppercase cursor-pointer">

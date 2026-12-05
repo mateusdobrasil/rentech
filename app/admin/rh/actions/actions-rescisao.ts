@@ -21,6 +21,7 @@ import {
   type MotivoRescisao, type TipoAvisoPrevio, type ItemRescisao
 } from '../../../lib/calculoRescisao';
 import { formatarMoeda } from '../../../lib/formatadores';
+import { convencaoVigente, regraAvisoPrevio, idadeEm, type RegraAvisoPrevio } from '../../../lib/convencaoColetiva';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -107,6 +108,16 @@ const getParcelaAtual = (mesInicio: string, mesRef: string): number => {
   return (anoR - anoI) * 12 + (mesR - mesI) + 1;
 };
 
+// Regra do aviso prévio: Convenção Coletiva vigente na data do desligamento
+// (sem ela, Lei 12.506/2011) + idade do empregado, para o aviso especial.
+async function regraAvisoDoFuncionario(db: ReturnType<typeof supabaseAdmin>, funcionario: RefFuncionario, dataDesligamento: string): Promise<{ regra: RegraAvisoPrevio; idade: number | null }> {
+  const [convencao, { data: ficha }] = await Promise.all([
+    convencaoVigente(db, dataDesligamento),
+    filtrarFicha(db.from('folha_funcionarios').select('data_nascimento'), funcionario).maybeSingle()
+  ]);
+  return { regra: regraAvisoPrevio(convencao), idade: idadeEm((ficha as any)?.data_nascimento, dataDesligamento) };
+}
+
 // ============================================================================
 // Monta a entrada do motor de cálculo a partir do estado atual do banco
 // (dependentes, períodos de férias, descontos ativos) para um funcionário PROPRIO.
@@ -117,10 +128,11 @@ async function montarCalculo(db: ReturnType<typeof supabaseAdmin>, params: {
 }) {
   const { funcionario, salarioBase, dataAdmissao, dataDesligamento, motivo, tipoAvisoPrevio } = params;
 
-  const [depRes, feriasRes, descontosRes] = await Promise.all([
+  const [depRes, feriasRes, descontosRes, aviso] = await Promise.all([
     filtrarPorFuncionario(db.from('folha_dependentes').select('id', { count: 'exact', head: true }), funcionario),
     filtrarPorFuncionario(db.from('folha_ferias').select('periodo_aquisitivo_fim, periodo_concessivo_fim, status'), funcionario),
-    filtrarPorFuncionario(db.from('folha_descontos').select('descricao, tipo, parcelas, mes_inicio, mes_fim, valor_parcela'), funcionario)
+    filtrarPorFuncionario(db.from('folha_descontos').select('descricao, tipo, parcelas, mes_inicio, mes_fim, valor_parcela'), funcionario),
+    regraAvisoDoFuncionario(db, funcionario, dataDesligamento)
   ]);
 
   const periodos = feriasRes.data || [];
@@ -162,7 +174,9 @@ async function montarCalculo(db: ReturnType<typeof supabaseAdmin>, params: {
     numeroDependentesIrrf: depRes.count || 0,
     feriasVencidasCount,
     ultimoPeriodoAquisitivoFim,
-    descontosAtivos
+    descontosAtivos,
+    regraAviso: aviso.regra,
+    idadeNoDesligamento: aviso.idade
   });
 }
 
@@ -295,7 +309,8 @@ export async function criarRescisaoAction(payload: {
       return { ok: false, erro: 'Este funcionário tem folha própria (cálculo automático), mas não tem data de admissão cadastrada na ficha. Preencha a data de admissão em Gestão de Funcionários antes de abrir a rescisão.' };
     }
 
-    const diasAvisoPrevio = calcularDiasAvisoPrevio(func.data_admissao || dataDesligamento, dataDesligamento, motivo);
+    const aviso = await regraAvisoDoFuncionario(db, ref, dataDesligamento);
+    const diasAvisoPrevio = calcularDiasAvisoPrevio(func.data_admissao || dataDesligamento, dataDesligamento, motivo, aviso.regra, aviso.idade);
 
     const registro: any = {
       ...camposVinculo(ref), empresa_id: func.empresa_id, cargo: func.cargo, departamento: func.departamento,
@@ -504,7 +519,7 @@ export async function recalcularRescisaoAction(
     const multaFgts = Math.round(estimativaFgts * (percentualAtual / 100) * 100) / 100;
 
     const { error: updErr } = await db.from('folha_rescisoes').update({
-      dados_calculo: resultado, valor_total_liquido: resultado.valorLiquido,
+      dados_calculo: resultado, valor_total_liquido: resultado.valorLiquido, dias_aviso_previo: resultado.diasAvisoPrevio,
       base_salarial_calculo: baseSalarialCalculo, base_salarial_valor: salarioBase,
       saldo_fgts_informado: estimativaFgts, fgts_valor_multa: multaFgts,
       atualizado_em: new Date().toISOString()

@@ -17,6 +17,8 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import BeneficiosPorMes from './BeneficiosPorMes';
 import Recessos from './Recessos';
 import { formatarMoeda } from '../../../lib/formatadores';
+import { listarConvencoesAction } from '../actions/actions-convencao';
+import { convencaoNaData, avisoVrAbaixoDoMinimo, type ConvencaoColetiva } from '../../../lib/convencaoColetiva';
 
 const BRL = formatarMoeda;
 
@@ -50,6 +52,9 @@ export default function BeneficiosPage() {
   const [formQtdDias, setFormQtdDias] = useState('');
   const [formObs, setFormObs] = useState('');
   const [salvando, setSalvando] = useState(false);
+  // Convenção Coletiva vigente hoje: ⚠ quando o VR/VA por dia fica abaixo do mínimo.
+  const [convencoes, setConvencoes] = useState<ConvencaoColetiva[]>([]);
+  const convencaoAtual = convencaoNaData(convencoes, new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }));
 
   const { usuarioAtual, emailUsuario, authLoading, acessoNegado, erro, tentarNovamente, accessToken, permissaoBruta } = usePageAccess({ nomeFallback: 'Equipe RH' });
 
@@ -267,6 +272,7 @@ export default function BeneficiosPage() {
 
   useEffect(() => {
     if (accessToken) carregar();
+    if (accessToken) listarConvencoesAction(accessToken).then(res => { if (res.ok) setConvencoes(res.info?.convencoes || []); });
   }, [accessToken]);
 
   const carregar = async () => {
@@ -647,6 +653,9 @@ export default function BeneficiosPage() {
                               <td className="p-3 text-right tabular-nums whitespace-nowrap">
                                 <span className="font-black text-[#0C1D4D]">{BRL(b.valor)}</span>
                                 <span className="text-[9px] text-gray-400 font-bold ml-1">{sufixo(b)}</span>
+                                {avisoVrAbaixoDoMinimo(b.tipo, b.valor, b.modalidade, convencaoAtual) && (
+                                  <span title={avisoVrAbaixoDoMinimo(b.tipo, b.valor, b.modalidade, convencaoAtual)!} className="block text-[9px] font-black text-amber-700">⚠ abaixo do mínimo da convenção</span>
+                                )}
                               </td>
                               <td className="p-3 text-center whitespace-nowrap">
                                 <button onClick={() => abrirEdicao(l.nome, b)} title="Editar" className="text-gray-400 hover:text-indigo-600 px-1">✏️</button>
@@ -925,6 +934,9 @@ export default function BeneficiosPage() {
                   </div>
                 )}
               </div>
+              {avisoVrAbaixoDoMinimo(tipos.find(t => String(t.id) === formTipo)?.nome, Number(formValor), formModalidade, convencaoAtual) && (
+                <p className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 uppercase">⚠ {avisoVrAbaixoDoMinimo(tipos.find(t => String(t.id) === formTipo)?.nome, Number(formValor), formModalidade, convencaoAtual)}</p>
+              )}
               {formModalidade === 'POR_DIARIA' && <p className="text-[10px] font-bold text-indigo-500 uppercase">Total do mês = diária × dias úteis (calculado por mês no grid/relatório).</p>}
               {formModalidade === 'VALOR_UNICO' && <p className="text-[10px] font-bold text-indigo-500 uppercase">Mês inteiro trabalhado = valor cheio. Mês incompleto (admissão, desligamento, férias ou recesso) = valor ÷ 22 × dias úteis trabalhados, até o valor cheio.</p>}
               {formModalidade === 'DIAS_FIXOS' && Number(formValor) > 0 && Number(formQtdDias) > 0 && (

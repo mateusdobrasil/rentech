@@ -16,6 +16,9 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { BASES_FERIAS, type BaseFerias } from '../../../lib/calculoFerias';
 import BuscarFeriados from './BuscarFeriados';
+import ConvencaoColetiva from './ConvencaoColetiva';
+import { listarConvencoesAction } from '../actions/actions-convencao';
+import { convencaoNaData, extrasAbaixoDaConvencao, type ConvencaoColetiva as Convencao } from '../../../lib/convencaoColetiva';
 
 interface RegraRH {
   id?: string;
@@ -74,7 +77,12 @@ export default function ParametrosRH() {
   const [deletando, setDeletando] = useState<string | null>(null);
 
   // Aba ativa: motor de regras, catálogos ou feriados
-  const [abaAtiva, setAbaAtiva] = useState<'regras' | 'padroes' | 'feriados'>('regras');
+  const [abaAtiva, setAbaAtiva] = useState<'regras' | 'padroes' | 'feriados' | 'convencao'>('regras');
+
+  // Convenção Coletiva (aba própria): a vigente hoje dá os extras mínimos dos
+  // Modelos de Contrato — modelo novo nasce com eles; abaixo = ⚠.
+  const [convencoes, setConvencoes] = useState<Convencao[]>([]);
+  const convencaoAtual = convencaoNaData(convencoes, new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }));
 
   // Catálogos de padronização (folha_cargo, folha_tipocontrato e folha_departamento)
   const [cargos, setCargos] = useState<ItemCatalogo[]>([]);
@@ -153,8 +161,13 @@ export default function ParametrosRH() {
     id === null ? 'Todas as empresas' : (empresasCatalogo.find(e => e.id === id)?.nome || 'Empresa removida');
 
   useEffect(() => {
-    if (!authLoading && !acessoNegado) { carregarRegras(); carregarCatalogos(); carregarFeriados(); }
+    if (!authLoading && !acessoNegado) { carregarRegras(); carregarCatalogos(); carregarFeriados(); carregarConvencoes(); }
   }, [authLoading, acessoNegado]);
+
+  const carregarConvencoes = async () => {
+    const res = await listarConvencoesAction(accessToken);
+    if (res.ok) setConvencoes(res.info?.convencoes || []);
+  };
 
   // ==========================================================================
   // FERIADOS (folha_feriados): listagem, adição, edição e exclusão
@@ -341,8 +354,14 @@ export default function ParametrosRH() {
     setNomeOriginal(r.nome_regra);
   };
 
+  // Modelo novo já nasce com os extras da convenção vigente (o RH pode subir).
   const prepararNovo = () => {
-    setForm(formPadrao);
+    setForm(convencaoAtual ? {
+      ...formPadrao,
+      percentual_extra_semana: convencaoAtual.extra_semana_pct,
+      percentual_extra_sabado: convencaoAtual.extra_sabado_pct,
+      percentual_extra_dom_fer: convencaoAtual.extra_dom_fer_pct
+    } : formPadrao);
     setNomeOriginal(null);
   };
 
@@ -386,6 +405,10 @@ export default function ParametrosRH() {
     const erroValidacao = validarRegra(payload);
     if (erroValidacao) return toast(erroValidacao, 'error');
 
+    // Abaixo do mínimo da Convenção: permite, mas pede confirmação.
+    const abaixo = extrasAbaixoDaConvencao(payload, convencaoAtual);
+    if (abaixo.length && !(await confirmar({ message: `Extras abaixo do mínimo da ${convencaoAtual?.nome}:\n\n${abaixo.join('\n')}\n\nSalvar assim mesmo?`, confirmLabel: 'Salvar assim mesmo' }))) return;
+
     setLoading(true);
     try {
       const res = await salvarRegraAction({ regra: payload, nomeOriginal }, accessToken);
@@ -398,8 +421,7 @@ export default function ParametrosRH() {
       }
 
       carregarRegras();
-      setForm(formPadrao);
-      setNomeOriginal(null);
+      prepararNovo();
     } catch (e: any) {
       toast(e.message, 'error');
     } finally {
@@ -479,8 +501,15 @@ export default function ParametrosRH() {
           <button onClick={() => setAbaAtiva('feriados')} className={`px-5 py-2.5 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'feriados' ? 'bg-amber-600 text-white shadow-sm' : 'text-[#64748B] hover:text-amber-600'}`}>
             📅 Feriados
           </button>
+          <button onClick={() => setAbaAtiva('convencao')} className={`px-5 py-2.5 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'convencao' ? 'bg-teal-700 text-white shadow-sm' : 'text-[#64748B] hover:text-teal-700'}`}>
+            📜 Convenção Coletiva
+          </button>
         </div>
       </div>
+
+      {abaAtiva === 'convencao' && (
+        <ConvencaoColetiva convencoes={convencoes} accessToken={accessToken} usuarioAtual={usuarioAtual} onAlterado={carregarConvencoes} />
+      )}
 
       {abaAtiva === 'feriados' && (
         <div className="p-4 md:px-8 pb-8 flex-grow max-w-[900px] mx-auto w-full">
@@ -720,6 +749,9 @@ export default function ParametrosRH() {
               <div key={r.nome_regra} className="p-4 border-b border-[#E2E8F0] hover:bg-gray-50 flex justify-between items-center transition-colors">
                 <button onClick={() => abrirParaEdicao(r)} className="text-left font-black text-[#0C1D4D] uppercase text-sm w-full">
                   {r.nome_regra}
+                  {extrasAbaixoDaConvencao(r, convencaoAtual).length > 0 && (
+                    <span title={`Abaixo da convenção: ${extrasAbaixoDaConvencao(r, convencaoAtual).join(', ')}`} className="ml-2 text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 normal-case">⚠ extras abaixo da convenção</span>
+                  )}
                 </button>
                 <button
                   onClick={() => deletarRegra(r.nome_regra)}
@@ -957,7 +989,15 @@ export default function ParametrosRH() {
                 {form.tipo_pagamento_fds === 'VALOR_DIARIA' && (
                   <span className="text-[9px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-black uppercase">Inativo: modelo por diária não paga hora extra</span>
                 )}
+                {convencaoAtual && form.tipo_pagamento_fds !== 'VALOR_DIARIA' && (
+                  <span className="text-[9px] bg-teal-50 text-teal-700 border border-teal-200 px-2 py-0.5 rounded font-black uppercase">Mínimo {convencaoAtual.nome}: {convencaoAtual.extra_semana_pct}% / {convencaoAtual.extra_sabado_pct}% / {convencaoAtual.extra_dom_fer_pct}%</span>
+                )}
               </div>
+              {extrasAbaixoDaConvencao(form, convencaoAtual).length > 0 && (
+                <p className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5 uppercase">
+                  ⚠ Abaixo do mínimo da convenção: {extrasAbaixoDaConvencao(form, convencaoAtual).join(' · ')}
+                </p>
+              )}
               
               <div className={`grid grid-cols-1 md:grid-cols-3 gap-4 ${form.tipo_pagamento_fds === 'VALOR_DIARIA' ? 'opacity-40' : ''}`}>
                 <div>

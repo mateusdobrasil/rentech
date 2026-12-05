@@ -23,6 +23,7 @@ Na linha do colaborador, **+ Add** (ou **+**, se ele já tem benefício) abre o 
 | **Dias fixos** | valor do dia × os dias informados, sem passar dos dias úteis trabalhados |
 | **Valor único** | o valor cheio no mês inteiro trabalhado; mês incompleto = valor ÷ 22 × dias úteis trabalhados, até o valor cheio |
 
+- **VR/VA abaixo do mínimo da Convenção Coletiva** (R$ 32,00/dia em 2026/2027) aparece com ⚠ no cadastro e na lista. O valor único mensal é comparado por ÷ 22. É só aviso; veja o manual Convenção Coletiva.
 - **✏️** edita, **🕐** mostra o histórico e **✕** remove. Remover só desativa e guarda o histórico; em **👁 Mostrar removidos** dá para **↺ Reativar** com os valores de antes.
 
 ## Como o valor do mês é calculado

@@ -19,7 +19,7 @@ import { gerarResumoRecebimentosPdf, LinhaResumo, OpResumo } from '../../../lib/
 import { mergePdfs } from '../../../lib/mergePdf';
 import { normalizarItensOP } from '../../op/utils';
 import { contextoEnvioItau, consultarPagamentoSispag, semAcento, STATUS_ITAU_EFETUADO } from '../../../lib/itauSispag';
-import { gravarStatusItauItemLote } from '../../../lib/loteStatusItau';
+import { gravarStatusItauItemLote, motivoRejeicaoItau } from '../../../lib/loteStatusItau';
 import { categoriaMeio, inicioDaCompetencia } from '../../../lib/beneficiosGeracoes';
 import { calcularBeneficiosMes } from './actions-beneficios';
 import { baixarAssinado } from './assinaturaDownloadCore';
@@ -546,7 +546,7 @@ async function rastrearPagamentoBeneficios(
             const { ok, data } = await consultarPagamentoSispag(ctx.ambiente, c.item.api_cod_pagamento);
             if (!ok) continue;
             const statusBruto = String((data?.data ?? data)?.dados_pagamento?.status || '');
-            await gravarStatusItauItemLote(db, c.lote.id, c.item.api_cod_pagamento, statusBruto);
+            await gravarStatusItauItemLote(db, c.lote.id, c.item.api_cod_pagamento, statusBruto, motivoRejeicaoItau((data?.data ?? data)?.dados_pagamento));
             c.item.itau_status_atual = statusBruto;
             if (efetuado(c)) { confirmado = c; break; }
           }

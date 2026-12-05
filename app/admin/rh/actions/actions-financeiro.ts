@@ -13,7 +13,7 @@ import { resolverFontesPagamento } from './actions-fontes-pagamento';
 import { extrairTextoPdf, extrairValorLiquido } from '../../../lib/textract';
 import { registrarLogAuditoria } from '../../../actions';
 import { enviarPixPorChave, enviarPixPorDadosBancarios, consultarPagamentoSispag, credenciaisItauConfiguradas, contextoEnvioItau, semAcento, STATUS_ITAU_EFETUADO, type PagadorSispag } from '../../../lib/itauSispag';
-import { gravarStatusItauItemLote } from '../../../lib/loteStatusItau';
+import { gravarStatusItauItemLote, motivoRejeicaoItau } from '../../../lib/loteStatusItau';
 import { gravarGeracaoBeneficios, beneficiosGeradosParaLote } from '../../../lib/beneficiosGeracoes';
 import { marcarContaPagarQuitada } from '../../../lib/p2s';
 import { opEmEmpresaCongelada, contaPagarEmEmpresaCongelada } from '../../../lib/virada/estado';
@@ -1958,7 +1958,7 @@ export async function consultarStatusAtualItauAction(payload: { idPagamentoSispa
     // Status real fica gravado no item do lote (vale pra qualquer fonte —
     // é o que o Resumo de Recebimentos do holerite lê pra BENEFÍCIOS).
     if (payload.loteId) {
-      await gravarStatusItauItemLote(supabaseAdmin(), payload.loteId, payload.idPagamentoSispag, String(pagamento?.dados_pagamento?.status || ''))
+      await gravarStatusItauItemLote(supabaseAdmin(), payload.loteId, payload.idPagamentoSispag, String(pagamento?.dados_pagamento?.status || ''), motivoRejeicaoItau(pagamento?.dados_pagamento))
         .catch(() => { /* não impede a consulta nem a baixa abaixo */ });
     }
     if (statusItau === STATUS_ITAU_EFETUADO && payload.loteId) {

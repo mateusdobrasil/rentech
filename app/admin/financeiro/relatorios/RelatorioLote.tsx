@@ -17,7 +17,7 @@ const semAcento = (s: string) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, 
 interface LoteLista { id: number; nome: string; mes: string; dataPagamento: string | null; valor: number; qtd: number; status: string; ativo: boolean; criadoEm: string; }
 interface ItemLote {
   seq: number; favorecido: string; fonte: string; referencia: string | null; metodo: string; destino: string; valor: number;
-  envio: string | null; envioErro: string | null; enviadoEm: string | null; banco: string | null; efetuadoEm: string | null; observacao: string | null;
+  envio: string | null; envioErro: string | null; enviadoEm: string | null; banco: string | null; bancoMotivo?: string | null; efetuadoEm: string | null; observacao: string | null;
   consultadoEm: string | null; codPagamento: string | null;
 }
 
@@ -37,11 +37,16 @@ function ChipEnvio({ item }: { item: ItemLote }) {
 }
 function ChipBanco({ item }: { item: ItemLote }) {
   if (!item.banco) return <span title="Situação ainda não consultada no Itaú — use Atualizar situação no Itaú" className="text-[10px] font-bold text-gray-300 cursor-help">não consultado</span>;
+  const falhou = ['NAO EFETUADO', 'REJEITADO', 'CANCELADO', 'ESTORNADO'].includes(semAcento(item.banco));
   return (
-    <span title={item.consultadoEm ? `Consultado no Itaú em ${fmtDataHora(item.consultadoEm)}` : ''}
-      className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase cursor-help ${ehEfetuado(item) ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
-      {item.banco}
-    </span>
+    <>
+      <span title={item.consultadoEm ? `Consultado no Itaú em ${fmtDataHora(item.consultadoEm)}` : ''}
+        className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase cursor-help ${ehEfetuado(item) ? 'bg-emerald-100 text-emerald-700' : falhou ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
+        {item.banco}
+      </span>
+      {item.bancoMotivo && <span className="block mt-0.5 text-[9px] font-bold text-red-600">{item.bancoMotivo}</span>}
+      {!item.bancoMotivo && falhou && <span className="block mt-0.5 text-[9px] text-gray-400">sem motivo gravado — atualize a situação</span>}
+    </>
   );
 }
 
@@ -131,7 +136,7 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
     const linhas = itensFiltrados.map(i => [
       i.seq, i.favorecido, i.fonte, i.referencia, i.metodo, i.destino, i.valor.toFixed(2).replace('.', ','),
       i.envio === 'Erro' ? `Recusado${i.envioErro ? ` (${i.envioErro})` : ''}` : i.envio ? 'Enviado' : 'Não enviado',
-      i.banco || '', i.observacao || ''
+      i.banco ? `${i.banco}${i.bancoMotivo ? ` (${i.bancoMotivo})` : ''}` : '', i.observacao || ''
     ].map(esc).join(';'));
     linhas.push(['', 'TOTAL', '', '', '', '', totalFiltrado.toFixed(2).replace('.', ','), '', '', ''].map(esc).join(';'));
     const blob = new Blob(['﻿' + [cab.map(esc).join(';'), ...linhas].join('\n')], { type: 'text/csv;charset=utf-8;' });

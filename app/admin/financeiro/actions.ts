@@ -10,6 +10,7 @@ import { supabaseAdmin } from '../../lib/supabase';
 import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../lib/serverAuth';
 import { contextoEnvioItau, consultarPagamentoSispag, semAcento, STATUS_ITAU_EFETUADO } from '../../lib/itauSispag';
 import { FONTES_13, confirmarItem13Pago } from '../../lib/baixa13Lote';
+import { motivoRejeicaoItau, aplicarStatusItauNoItem } from '../../lib/loteStatusItau';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -502,6 +503,10 @@ export async function detalheLoteRelatorioAction(payload: { loteId: number; empr
         envioErro: i.api_erro || (Array.isArray(i.api_motivo_recusa) && i.api_motivo_recusa.length ? i.api_motivo_recusa.map((m: any) => m?.descricao || m).join('; ') : null),
         enviadoEm: i.api_enviado_em || null,
         banco: i.itau_status_atual || null,      // status real no Itaú (ex.: Efetuado), se já consultado
+        // Motivo do Itaú na consulta (ex.: por que ficou "Não Efetuado"), "código - descrição".
+        bancoMotivo: Array.isArray(i.itau_motivo) && i.itau_motivo.length
+          ? i.itau_motivo.map((m: any) => [m?.codigo_motivo ?? m?.codigo, m?.descricao_motivo ?? m?.nome ?? m?.descricao].filter(Boolean).join(' - ')).filter(Boolean).join('; ') || null
+          : null,
         efetuadoEm: i.itau_efetuado_em || null,  // quando o sistema viu "Efetuado" (data da consulta, não do banco)
         consultadoEm: i.itau_consultado_em || null,
         codPagamento: i.api_cod_pagamento || null, // pra "Atualizar situação no Itaú"
@@ -551,13 +556,16 @@ export async function atualizarStatusItauLoteAction(payload: { loteId: number; c
 
     const itensLote: any[] = Array.isArray(lote.itens) ? lote.itens : [];
     const resultados: Record<string, string> = {};
+    const motivos: Record<string, any[] | null> = {};
     const falhas: string[] = [];
     for (const cod of codigos) {
       const item = itensLote.find(i => i.api_cod_pagamento === cod);
       if (!item || (lote.empresa_id == null && !dentro(item.empresa_id))) continue;
       const { ok, data } = await consultarPagamentoSispag(ctx.ambiente, cod);
       if (!ok) { falhas.push(item.funcionario_nome || cod); continue; }
-      resultados[cod] = String((data?.data ?? data)?.dados_pagamento?.status || '');
+      const dados = (data?.data ?? data)?.dados_pagamento;
+      resultados[cod] = String(dados?.status || '');
+      motivos[cod] = motivoRejeicaoItau(dados);
     }
 
     // Grava de uma vez, relendo o lote (pode ter mudado durante as consultas)
@@ -568,9 +576,7 @@ export async function atualizarStatusItauLoteAction(payload: { loteId: number; c
       itens.forEach(i => {
         const status = resultados[i.api_cod_pagamento];
         if (status === undefined) return;
-        i.itau_status_atual = status || null;
-        i.itau_consultado_em = agora;
-        if (semAcento(status) === STATUS_ITAU_EFETUADO && !i.itau_efetuado_em) i.itau_efetuado_em = agora;
+        aplicarStatusItauNoItem(i, status, motivos[i.api_cod_pagamento] ?? null, agora);
       });
       const { error } = await db.from('financeiro_lotes_pagamento').update({ itens }).eq('id', payload.loteId);
       if (error) throw new Error(error.message);

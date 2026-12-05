@@ -199,6 +199,11 @@ interface ItemLote {
   api_cod_pagamento?: string | null;
   api_numero_lote?: string | null;
   api_motivo_recusa?: { codigo?: string; nome?: string }[] | null;
+  // Situação real consultada depois no Itaú (app/lib/loteStatusItau.ts) e o
+  // motivo dado nessa consulta — o envio só diz "Sucesso" (aceito).
+  itau_status_atual?: string | null;
+  itau_consultado_em?: string | null;
+  itau_motivo?: { codigo_motivo?: string; descricao_motivo?: string }[] | null;
   api_erro?: string | null;
   api_enviado_em?: string | null;
   api_resposta_bruta?: any;
@@ -1167,6 +1172,11 @@ export default function FinanceiroPage() {
       const res = await consultarStatusAtualItauAction({ idPagamentoSispag: item.api_cod_pagamento, loteId: loteRetornoId ?? undefined }, accessToken);
       if (!res.ok) { toast(res.erro || 'Não foi possível consultar o status atual.', 'error'); return; }
       setStatusAtual({ item, ambiente: res.info.ambiente, pagamento: res.info.pagamento });
+      // O servidor já gravou status + motivo no item; reflete na tabela sem reabrir o lote.
+      const dp = res.info.pagamento?.dados_pagamento;
+      if (dp) setItensRetorno(lista => lista.map(i => i.api_cod_pagamento === item.api_cod_pagamento
+        ? { ...i, itau_status_atual: dp.status || null, itau_consultado_em: new Date().toISOString(), itau_motivo: Array.isArray(dp.motivo_rejeicao) && dp.motivo_rejeicao.length ? dp.motivo_rejeicao : null }
+        : i));
       // Confirmado "Efetuado" no Itaú — a OP/conta já saiu de PENDENTE pra
       // PAGO no servidor, e a Conta a Pagar correspondente já foi quitada no
       // PrimeStart também (ver consultarStatusAtualItauAction); só falta avisar.
@@ -1239,7 +1249,19 @@ export default function FinanceiroPage() {
       'Nao incluido': 'bg-amber-100 text-amber-700',
       'Erro': 'bg-red-100 text-red-600',
     };
-    return <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase ${cores[item.api_status] || 'bg-gray-100 text-gray-500'}`}>{item.api_status}</span>;
+    const envio = <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase ${cores[item.api_status] || 'bg-gray-100 text-gray-500'}`}>{item.api_status}</span>;
+    // Já consultado depois do envio: a situação real no Itaú é o que vale
+    // ("Sucesso" no envio só quer dizer aceito — lote #117, 2026-12-05).
+    if (!item.itau_status_atual) return envio;
+    const real = String(item.itau_status_atual).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    const corReal = real === 'efetuado' ? 'bg-emerald-100 text-emerald-700'
+      : ['nao efetuado', 'rejeitado', 'cancelado', 'estornado'].includes(real) ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-700';
+    return (
+      <span className="inline-flex flex-col items-center gap-0.5">
+        <span title={item.itau_consultado_em ? `Consultado no Itaú em ${fmtDataHora(item.itau_consultado_em)}` : ''} className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase cursor-help ${corReal}`}>{item.itau_status_atual}</span>
+        <span className="text-[8px] font-bold text-gray-400 uppercase">envio: {item.api_status}</span>
+      </span>
+    );
   };
 
   const badgeStatus = (s: string) => {
@@ -1918,6 +1940,12 @@ export default function FinanceiroPage() {
                           {item.api_erro && <span className="text-red-600 font-bold">{item.api_erro}</span>}
                           {fmtMotivos(item.api_motivo_recusa) && (
                             <span className="text-red-600">{fmtMotivos(item.api_motivo_recusa)}</span>
+                          )}
+                          {fmtMotivos(item.itau_motivo) && (
+                            <span className="block text-red-600 font-bold">{fmtMotivos(item.itau_motivo)}</span>
+                          )}
+                          {!fmtMotivos(item.itau_motivo) && ['nao efetuado', 'rejeitado', 'cancelado', 'estornado'].includes(String(item.itau_status_atual || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()) && (
+                            <span className="block text-gray-400">{item.itau_status_atual} no Itaú — clique em 🔄 Status atual para ver o motivo</span>
                           )}
                         </td>
                         <td className="p-3 text-[11px] text-gray-500">{item.api_enviado_em ? fmtDataHora(item.api_enviado_em) : '—'}</td>

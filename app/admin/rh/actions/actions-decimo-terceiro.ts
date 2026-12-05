@@ -29,7 +29,7 @@ import { autentiqueCriarDocumento } from '../../../lib/autentique';
 import { gerarRecibo13Pdf } from '../../../lib/gerarDemonstrativoPdf';
 import { mergePdfs } from '../../../lib/mergePdf';
 import { contextoEnvioItau, consultarPagamentoSispag, semAcento, STATUS_ITAU_EFETUADO } from '../../../lib/itauSispag';
-import { gravarStatusItauItemLote } from '../../../lib/loteStatusItau';
+import { gravarStatusItauItemLote, motivoRejeicaoItau } from '../../../lib/loteStatusItau';
 import { calcular13Integral, calcular13ComParcelasDigitadas, itensCalculo13, type ResultadoCalculo13 } from '../../../lib/calculo13Salario';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
@@ -645,7 +645,7 @@ export async function conferirPagamentos13NoBancoAction(payload: { ano: number; 
       const { ok, data } = await consultarPagamentoSispag(ctx.ambiente, item.api_cod_pagamento);
       if (!ok) { falhas.push(`${rotulo}: o Itaú não respondeu à consulta`); continue; }
       const statusBruto = String((data?.data ?? data)?.dados_pagamento?.status || '');
-      await gravarStatusItauItemLote(db, p.loteId, item.api_cod_pagamento, statusBruto);
+      await gravarStatusItauItemLote(db, p.loteId, item.api_cod_pagamento, statusBruto, motivoRejeicaoItau((data?.data ?? data)?.dados_pagamento));
       if (semAcento(statusBruto) === STATUS_ITAU_EFETUADO) pagos++;
       else aguardando.push(`${rotulo}: ${statusBruto || 'sem status'}`);
     }

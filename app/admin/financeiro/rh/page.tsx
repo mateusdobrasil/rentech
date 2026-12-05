@@ -70,6 +70,23 @@ const fmtMotivos = (motivos: any[] | null | undefined): string => {
     .join('; ');
 };
 
+// Situação de um item na aba "Retorno API Itaú": o api_status do envio só diz
+// que a API aceitou; a situação real vem da consulta (itau_status_atual).
+type SituacaoRetorno = 'efetuado' | 'falhou' | 'aguardando' | 'erro_envio';
+const situacaoRetorno = (item: { api_status?: string | null; api_cod_pagamento?: string | null; itau_status_atual?: string | null }): SituacaoRetorno => {
+  if (item.api_status === 'Erro' || !item.api_cod_pagamento) return 'erro_envio';
+  const st = String(item.itau_status_atual || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  if (st === 'efetuado') return 'efetuado';
+  if (['nao efetuado', 'rejeitado', 'cancelado', 'estornado'].includes(st)) return 'falhou';
+  return 'aguardando';
+};
+const ROTULO_SITUACAO: Record<SituacaoRetorno, { rotulo: string; cor: string }> = {
+  efetuado: { rotulo: '✓ Efetuado', cor: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  falhou: { rotulo: '✗ Não pago', cor: 'bg-red-50 text-red-700 border-red-200' },
+  aguardando: { rotulo: '⏳ Aguardando', cor: 'bg-amber-50 text-amber-700 border-amber-200' },
+  erro_envio: { rotulo: '⚠ Erro no envio', cor: 'bg-gray-100 text-gray-700 border-gray-300' },
+};
+
 interface Integracao {
   id: number; parceiro: string; nome_exibicao: string; tipo: string;
   ativo: boolean; ambiente: string; config: any;
@@ -292,6 +309,10 @@ export default function FinanceiroPage() {
   const [detalheBrutoItem, setDetalheBrutoItem] = useState<ItemLote | null>(null);
   const [consultandoStatusId, setConsultandoStatusId] = useState<string | null>(null);
   const [reabrindoId, setReabrindoId] = useState<string | null>(null);
+  // Botão "Situação no Itaú": consulta em sequência todos os pendentes do lote
+  const [atualizandoItau, setAtualizandoItau] = useState<{ feitos: number; total: number } | null>(null);
+  const [avisoItau, setAvisoItau] = useState<string | null>(null);
+  const [filtroSituacao, setFiltroSituacao] = useState<SituacaoRetorno | null>(null);
   const [statusAtual, setStatusAtual] = useState<{ item: ItemLote; ambiente: string; pagamento: any } | null>(null);
 
   // Popup "ver" de uma OP incluída no lote (fonte 'OP') — mostra os dados da
@@ -1210,6 +1231,44 @@ export default function FinanceiroPage() {
     }
   };
 
+  // Botão "Situação no Itaú": o mesmo 🔄 Status atual de cada linha, rodado em
+  // sequência para todos os pendentes (sem consulta ou ainda aguardando). Usa a
+  // mesma action, então além de gravar status + motivo dá baixa na OP / Conta
+  // a Pagar / 13º quando vier "Efetuado" — igual a clicar linha por linha.
+  const atualizarSituacaoItau = async () => {
+    if (!loteRetornoId) return;
+    const loteId = loteRetornoId;
+    const pendentes = itensRetorno.filter(i => situacaoRetorno(i) === 'aguardando');
+    if (pendentes.length === 0) return;
+    setAvisoItau(null);
+    setAtualizandoItau({ feitos: 0, total: pendentes.length });
+    const falhas: string[] = [];
+    const avisosP2s: string[] = [];
+    let baixas = 0;
+    for (let n = 0; n < pendentes.length; n++) {
+      const item = pendentes[n];
+      const res = await consultarStatusAtualItauAction({ idPagamentoSispag: item.api_cod_pagamento!, loteId }, accessToken);
+      if (!res.ok) {
+        // Sessão/permissão: não adianta seguir; erro do Itaú num item: segue com os outros.
+        if (/sess[aã]o|permiss|2FA/i.test(res.erro || '')) { setAvisoItau(`Parou no meio: ${res.erro}`); break; }
+        falhas.push(item.funcionario_nome);
+      } else {
+        const dp = res.info.pagamento?.dados_pagamento;
+        if (dp) setItensRetorno(lista => lista.map(i => i.api_cod_pagamento === item.api_cod_pagamento
+          ? { ...i, itau_status_atual: dp.status || null, itau_consultado_em: new Date().toISOString(), itau_motivo: Array.isArray(dp.motivo_rejeicao) && dp.motivo_rejeicao.length ? dp.motivo_rejeicao : null }
+          : i));
+        if (res.info.opBaixada || res.info.contaPagarBaixada) baixas++;
+        if (res.info.avisoP2s) avisosP2s.push(`${item.funcionario_nome}: ${res.info.avisoP2s}`);
+      }
+      setAtualizandoItau({ feitos: n + 1, total: pendentes.length });
+    }
+    setAtualizandoItau(null);
+    if (baixas > 0) { toast(`✓ ${baixas} pagamento(s) confirmados no Itaú e baixados (OP / Conta a Pagar).`, 'success'); carregar(); }
+    if (avisosP2s.length) toast(`⚠ ${avisosP2s.join(' · ')}`, 'error');
+    if (falhas.length) setAvisoItau(prev => prev ?? `O Itaú não respondeu para: ${falhas.join(', ')}. Tente de novo.`);
+    if (loteRetornoId === loteId) carregarRetornoLote(loteId);
+  };
+
   const abrirDetalhesOP = async (opId: string) => {
     setModalOP({ open: true, carregando: true, op: null, erro: null });
     const res = await buscarDetalhesOPAction({ opId }, accessToken);
@@ -1864,9 +1923,12 @@ export default function FinanceiroPage() {
                 <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Lote</label>
                 <select
                   value={loteRetornoId ?? ''}
+                  disabled={!!atualizandoItau}
                   onChange={e => {
                     const id = e.target.value ? Number(e.target.value) : null;
                     setLoteRetornoId(id);
+                    setFiltroSituacao(null);
+                    setAvisoItau(null);
                     if (id) carregarRetornoLote(id);
                     else setItensRetorno([]);
                   }}
@@ -1890,6 +1952,43 @@ export default function FinanceiroPage() {
                 ) : null;
               })()}
             </div>
+
+            {loteRetornoId && itensRetorno.length > 0 && (() => {
+              const contagem = itensRetorno.reduce((acc, i) => { acc[situacaoRetorno(i)]++; return acc; },
+                { efetuado: 0, falhou: 0, aguardando: 0, erro_envio: 0 } as Record<SituacaoRetorno, number>);
+              const pendentes = contagem.aguardando;
+              return (
+                <div className="mb-4 flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={atualizarSituacaoItau}
+                    disabled={!!atualizandoItau || pendentes === 0 || carregandoRetorno}
+                    title="Consulta no Itaú, um a um, todos os pagamentos ainda sem confirmação (o mesmo que clicar 🔄 Status atual em cada linha) — grava o motivo de quem não foi pago e dá baixa na OP / Conta a Pagar de quem foi."
+                    className="text-[11px] font-black bg-[#0C1D4D] hover:bg-[#284B8C] text-white px-4 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50"
+                  >
+                    {atualizandoItau
+                      ? `⏳ Consultando no Itaú... ${atualizandoItau.feitos}/${atualizandoItau.total}`
+                      : pendentes > 0 ? `🔄 Situação no Itaú (${pendentes})` : '✓ Situação no Itaú em dia'}
+                  </button>
+                  <span className="text-[10px] font-black text-gray-400 uppercase ml-2">Filtrar:</span>
+                  <button
+                    onClick={() => setFiltroSituacao(null)}
+                    className={`text-[10px] font-black px-2.5 py-1 rounded-full border uppercase ${filtroSituacao === null ? 'bg-[#0C1D4D] text-white border-[#0C1D4D]' : 'bg-white text-gray-600 border-gray-300'}`}
+                  >
+                    Todos ({itensRetorno.length})
+                  </button>
+                  {(Object.keys(ROTULO_SITUACAO) as SituacaoRetorno[]).filter(k => contagem[k] > 0).map(k => (
+                    <button
+                      key={k}
+                      onClick={() => setFiltroSituacao(filtroSituacao === k ? null : k)}
+                      className={`text-[10px] font-black px-2.5 py-1 rounded-full border uppercase ${ROTULO_SITUACAO[k].cor} ${filtroSituacao === k ? 'ring-2 ring-offset-1 ring-[#0C1D4D]' : ''}`}
+                    >
+                      {ROTULO_SITUACAO[k].rotulo} ({contagem[k]})
+                    </button>
+                  ))}
+                  {avisoItau && <span className="basis-full text-[11px] font-bold text-red-600">{avisoItau}</span>}
+                </div>
+              );
+            })()}
 
             {carregandoRetorno && (
               <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider">Carregando...</div>
@@ -1919,7 +2018,7 @@ export default function FinanceiroPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {itensRetorno.map((item, idx) => (
+                    {itensRetorno.filter(i => !filtroSituacao || situacaoRetorno(i) === filtroSituacao).map((item, idx) => (
                       <tr key={`${item.funcionario_nome}-${idx}`} className={`${idx % 2 === 1 ? 'bg-[#F8FAFC]' : 'bg-white'} border-b border-[#E2E8F0]`}>
                         <td className="p-3">
                           <span className="font-black text-[#0C1D4D] block">{item.funcionario_nome}</span>

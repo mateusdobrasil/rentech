@@ -13,6 +13,7 @@ import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { buscarColaboradoresParaOpAction, type ColaboradorParaOp } from '../../comercial/parceiros/actions';
 import { formatarMoeda } from '../../../lib/formatadores';
+import VisualizarOP from '../VisualizarOP';
 
 // Os itens em memória já chegam normalizados (ver normalizarItensOP) — não há
 // mais motivo para este tipo carregar os campos legados (description/quantity)
@@ -648,7 +649,7 @@ export default function PainelResponsavel() {
                       <td className="p-2.5 font-bold truncate max-w-[120px]" title={op.os_cliente}>{op.os_cliente}</td>
                       <td className="p-2.5">
                         <div className="font-semibold text-[#0A2A4A] truncate max-w-[150px] mb-1">{op.natureza_pagamento}</div>
-                        <button onClick={() => setModalDetalhes({ open: true, op })} className="text-[9px] font-black uppercase tracking-wider text-[#336699] hover:underline">Ver Detalhes</button>
+                        <button onClick={() => setModalDetalhes({ open: true, op })} className="text-[9px] font-black uppercase tracking-wider text-[#336699] hover:underline">🔍 Ver OP completa</button>
                       </td>
                       <td className="p-2.5 font-bold text-[#64748B] truncate max-w-[130px]" title={op.empresa_recebedora}>{op.empresa_recebedora}</td>
                       <td className="p-2.5 font-black text-[#0C1D4D] whitespace-nowrap">{formatarMoeda(op.total_geral)}</td>
@@ -694,32 +695,9 @@ export default function PainelResponsavel() {
         </div>
       </div>
 
-      {/* MODAL: VER DETALHES */}
-      {modalDetalhes.open && modalDetalhes.op && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
-            <div className="bg-[#336699] p-4 flex justify-between items-center text-white">
-              <h3 className="font-black uppercase tracking-wider text-sm">Resumo da Solicitação #{modalDetalhes.op.numero_op}</h3>
-              <button onClick={() => setModalDetalhes({ open: false, op: null })} className="text-white hover:text-red-400 text-xl leading-none">&times;</button>
-            </div>
-            <div className="p-6">
-              <div className="space-y-2 mb-4">
-                <div className="text-sm font-bold text-[#0A2A4A] border-b border-[#E2E8F0] pb-1 flex justify-between">
-                  <span>Itens Solicitados</span><span>Total</span>
-                </div>
-                {modalDetalhes.op.itens?.map((it, idx) => (
-                  <div key={idx} className="flex justify-between items-center text-xs py-1 border-b border-dashed border-[#F1F5F9]">
-                    <span className="text-[#64748B] font-semibold uppercase">{it.descricao} <span className="font-normal">(x{it.qtd})</span></span>
-                    <strong className="text-[#0C1D4D]">{formatarMoeda(it.total)}</strong>
-                  </div>
-                ))}
-              </div>
-              <div className="text-right text-xl font-black text-[#336699] pt-2">
-                TOTAL: {formatarMoeda(modalDetalhes.op.total_geral)}
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* OP COMPLETA (2026-12-07): todos os dados, anexos, assinatura, P2S, lote no banco e histórico */}
+      {modalDetalhes.open && modalDetalhes.op && perfil && (
+        <VisualizarOP op={modalDetalhes.op} accessToken={perfil.accessToken} onFechar={() => setModalDetalhes({ open: false, op: null })} />
       )}
 
       {/* MODAL: Banco de Talentos (freelancers) — "puxar dados" dentro da EDIÇÃO */}

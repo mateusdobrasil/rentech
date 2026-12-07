@@ -298,7 +298,9 @@ async function executarDisparoEmail(db: ReturnType<typeof supabaseAdmin>, automa
       empresa: nomeEmpresaPara(empresas, f.empresa_id, automacao.empresa_id),
       ...contexto,
     };
-    const texto = preencherTemplate(automacao.mensagem, vars);
+    // A mensagem do card é escrita para o WhatsApp: no e-mail (texto simples)
+    // tira o *negrito* para não sair com asteriscos.
+    const texto = preencherTemplate(automacao.mensagem, vars).replace(/\*([^*\n]+)\*/g, '$1');
 
     try {
       await transporter.sendMail({

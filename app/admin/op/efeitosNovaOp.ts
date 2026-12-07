@@ -8,7 +8,7 @@
 // SEM 'use server': nada aqui é endpoint. Quem chama já validou sessão e
 // permissão.
 import { exigirSmtp } from '../../lib/cofre/smtp';
-import { dispararAutomacoesPorEventoWhatsApp } from '../../lib/automacoes';
+import { dispararAutomacoesPorEventoWhatsApp, dispararAutomacoesPorEventoEmail } from '../../lib/automacoes';
 import { notificarPush } from '../../lib/push';
 import { gerarHtmlEmailOP } from './emailTemplate';
 import { criarContaPagarParaOP } from '../financeiro/ops/enviarOpP2sCore';
@@ -56,21 +56,28 @@ export async function dispararEfeitosNovaOP(op: any & { id: string; numero_op: n
     console.error("A OP foi criada, mas houve um erro no disparo do e-mail:", emailError);
   }
 
-  // WHATSAPP — respeita o toggle, os destinatários e o texto de cada automação
-  // cadastrada em Agendamentos e Disparos com o evento "Nova Ordem de
-  // Pagamento criada"; só passamos as variáveis do evento.
+  // AGENDAMENTOS — card(s) do evento "Nova Ordem de Pagamento criada", pelo
+  // WhatsApp e pelo E-mail; cada canal só sai se estiver marcado no card, e
+  // respeita o toggle, os destinatários e o texto. Até 2026-12-07 só o
+  // WhatsApp era chamado: card só com E-mail marcado não enviava nada.
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+  const contextoAgendamento = {
+    numero_op: op.numero_op || op.id,
+    os_numero: op.os_numero || 'S/N',
+    solicitante: op.responsavel_nome,
+    favorecido: op.empresa_recebedora,
+    valor: Number(op.total_geral || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
+    link: `${baseUrl}/api/baixar-op?id=${op.id}`,
+  };
   try {
-    const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
-    await dispararAutomacoesPorEventoWhatsApp('NOVA_OP', {
-      numero_op: op.numero_op || op.id,
-      os_numero: op.os_numero || 'S/N',
-      solicitante: op.responsavel_nome,
-      favorecido: op.empresa_recebedora,
-      valor: Number(op.total_geral || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-      link: `${baseUrl}/api/baixar-op?id=${op.id}`,
-    });
+    await dispararAutomacoesPorEventoWhatsApp('NOVA_OP', contextoAgendamento);
   } catch (whatsappError) {
     console.error("A OP foi criada, mas houve um erro no disparo do WhatsApp:", whatsappError);
+  }
+  try {
+    await dispararAutomacoesPorEventoEmail('NOVA_OP', contextoAgendamento, `Nova OP #${contextoAgendamento.numero_op} — OS ${contextoAgendamento.os_numero}`);
+  } catch (emailAgendamentoError) {
+    console.error("A OP foi criada, mas houve um erro no e-mail do agendamento:", emailAgendamentoError);
   }
 
   // PUSH (app mobile) — quem tem acesso a /admin/financeiro/ops.

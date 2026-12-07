@@ -26,7 +26,8 @@ A OP sai com a natureza **PENSÃO ALIMENTÍCIA** (03 - RH / 3.4 SALARIO), em nom
      - **Só o Salário Folha:** só o salário base CLT do mês.
      - **Bruto sem VR/VT:** todos os créditos do holerite (salário, horas extras, diárias, bônus), menos VR e VT.
    - **Competência inicial** e, se houver, **Competência final**. Sem final, vale até ser encerrada.
-   - **Desconta no 13º** e **Desconta nas férias** (só em percentual, marcados por padrão).
+   - **Usar o valor descontado pela contabilidade** (opcional): veja abaixo.
+   - **Desconta no 13º** e **Desconta nas férias** (em percentual ou com o valor da contabilidade; marcados por padrão).
    - **Beneficiário:** nome, CPF e celular (obrigatórios, porque a OP exige).
    - **Pagamento:** **PIX** (tipo da chave e chave) ou **Transferência** (banco, agência, conta e tipo de conta).
    - **Observação:** nº do processo, vara etc.
@@ -78,6 +79,21 @@ A regra de qual valor vale:
 - **Quem paga é a contabilidade** (contrato só documental; 13º/férias **Via Contabilidade**): ela desconta, e a OP sai com o valor lido. Na folha mensal a OP nasce ao fechar; se o holerite ainda não tinha sido importado, ou no 13º/férias, use **Gerar OP** na linha.
 
 **↻ Reler** lê o PDF de novo (ex.: depois de trocar o arquivo). Reimportar o documento também apaga a leitura anterior.
+
+## Usar o valor descontado pela contabilidade
+
+Quando a contabilidade calcula a pensão de um jeito que o nosso percentual não reproduz (ex.: 33,33% sobre o valor menos o INSS), marque **Usar o valor descontado pela contabilidade** na pensão. Em cada pagamento pela nossa folha:
+
+| Pagamento | Valor usado no desconto e na OP |
+| --- | --- |
+| Holerite do mês | Pensão lida no holerite da contabilidade do mês |
+| 13º (Via Empresa) | Pensão lida no holerite do 13º da parcela |
+| Férias (Via Empresa) | Pensão lida no recibo de férias da contabilidade do ano |
+
+- O documento precisa estar **importado antes de fechar** o pagamento. Sem ele, vale o percentual (ou o valor fixo, só no holerite do mês), e a fórmula avisa "documento da contabilidade ainda não lido".
+- Se o documento da contabilidade não tem pensão, o desconto fica zerado.
+- Com mais de uma pensão no colaborador, cada linha de pensão do documento vai para uma pensão, na ordem do cadastro. Se a quantidade não bater, vale o cálculo normal.
+- Se o pagamento já estava fechado, **reabra e feche de novo** para o novo valor valer. A OP pendente é atualizada.
 
 ## Dúvidas comuns
 

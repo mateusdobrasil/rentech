@@ -10,7 +10,7 @@ import { validarAcessoAlgumaRota, obterEmpresasPermitidas, empresaPermitida } fr
 import { resolverFicha, filtrarPorFuncionario, camposVinculo } from '../../../lib/funcionarioRef';
 import { registrarLogAuditoria } from '../../../actions';
 import { pensoesDoFuncionario } from '../../../lib/opPensao';
-import { conferirPensaoContabil, gerarOpPensaoPelaContabilidade, MSG_SQL_PENSAO_OCR, type TipoDocPensao } from '../../../lib/pensaoContabil';
+import { conferirPensaoContabil, gerarOpPensaoPelaContabilidade, anexarValoresContabil, MSG_SQL_PENSAO_OCR, type TipoDocPensao } from '../../../lib/pensaoContabil';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -20,10 +20,13 @@ const ROTAS_LEITURA = ['/admin/rh/holerite', '/admin/rh/relatorios'];
 const SETOR = 'RECURSOS HUMANOS / HOLERITES';
 
 const MSG_SQL = 'Rode o SQL .sql/Pendentes/folha_pensao_alimenticia.sql antes de cadastrar pensão alimentícia.';
-const erroTabela = (msg: string) => /folha_pensao_alimenticia|pensao_/.test(msg) ? MSG_SQL : msg;
+const MSG_SQL_OPCAO = 'Rode o SQL .sql/Pendentes/folha_pensao_usar_valor_contabilidade.sql (opção "Usar o valor descontado pela contabilidade").';
+const erroTabela = (msg: string) => /usar_valor_contabilidade/.test(msg) ? MSG_SQL_OPCAO : /folha_pensao_alimenticia|pensao_/.test(msg) ? MSG_SQL : msg;
 
 // Campos do cálculo (sem CPF/conta) — servem à tela do holerite em lote e aos relatórios.
 const CAMPOS_CALCULO = 'id, funcionario_id, funcionario_nome, descricao, beneficiario_nome, tipo_valor, valor, percentual, base_percentual, incide_13, incide_ferias, mes_inicio, mes_fim';
+// usar_valor_contabilidade só existe depois do SQL folha_pensao_usar_valor_contabilidade.sql.
+const CAMPOS_CALCULO_OPCAO = CAMPOS_CALCULO + ', usar_valor_contabilidade';
 
 // Pensões de um colaborador (cadastro completo + OPs geradas).
 export async function listarPensoesFuncionarioAction(payload: { funcionarioId?: string | null; funcionarioNome: string }, accessToken: string): Promise<Resultado> {
@@ -44,7 +47,7 @@ export async function listarPensoesFuncionarioAction(payload: { funcionarioId?: 
       .in('pensao_id', ids).order('data_vencimento', { ascending: false }).limit(60);
     ops = o || [];
   }
-  return { ok: true, info: { pensoes: data || [], ops } };
+  return { ok: true, info: { pensoes: await anexarValoresContabil(db, data || []), ops } };
 }
 
 // Conferência com a contabilidade (quadro ⚖️): lê a pensão nos holerites,
@@ -106,8 +109,10 @@ export async function pensoesParaCalculoAction(accessToken: string): Promise<Res
   const acesso = await validarAcessoAlgumaRota(accessToken, ROTAS_LEITURA);
   if (!acesso.ok) return { ok: false, erro: acesso.message };
   const db = supabaseAdmin();
-  const { data, error } = await db.from('folha_pensao_alimenticia').select(CAMPOS_CALCULO);
+  let { data, error }: { data: any[] | null; error: any } = await db.from('folha_pensao_alimenticia').select(CAMPOS_CALCULO_OPCAO);
+  if (error && /usar_valor_contabilidade/.test(error.message)) ({ data, error } = await db.from('folha_pensao_alimenticia').select(CAMPOS_CALCULO));
   if (error) return { ok: true, info: { pensoes: [] } };
+  data = await anexarValoresContabil(db, (data || []) as any[]);
   const empresas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
   if (empresas === null) return { ok: true, info: { pensoes: data || [] } };
   const nomes = Array.from(new Set((data || []).map(p => p.funcionario_nome)));
@@ -158,8 +163,10 @@ function validarPensao(p: any, i: number): { erro?: string; registro?: Record<st
       percentual: tipo === 'PERCENTUAL' ? percentual : null,
       base_percentual: tipo === 'PERCENTUAL' ? base : null,
       // 13º e férias: só em percentual (pensão em valor fixo é só mensal)
-      incide_13: tipo === 'PERCENTUAL' && p.incide_13 !== false,
-      incide_ferias: tipo === 'PERCENTUAL' && p.incide_ferias !== false,
+      // 13º e férias: em percentual, ou com o valor da contabilidade.
+      incide_13: (tipo === 'PERCENTUAL' || !!p.usar_valor_contabilidade) && p.incide_13 !== false,
+      incide_ferias: (tipo === 'PERCENTUAL' || !!p.usar_valor_contabilidade) && p.incide_ferias !== false,
+      usar_valor_contabilidade: !!p.usar_valor_contabilidade,
       mes_inicio: p.mes_inicio, mes_fim: mesFim,
       beneficiario_nome: beneficiario,
       beneficiario_cpf: digitos(p.beneficiario_cpf),

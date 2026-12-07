@@ -24,7 +24,7 @@ import { useToast, useConfirm, usePrompt } from '../../../components/ui/Notifica
 import ImportarArquivosFerias from './ImportarArquivosFerias';
 import { formatarDataBR } from '../../../lib/formatadores';
 import { rotuloBaseFerias, type BaseFerias } from '../../../lib/calculoFerias';
-import { pensoesSobrePagamento, totalPensoes, type PensaoCalculo } from '../../../lib/pensaoAlimenticia';
+import { pensoesSobrePagamento, totalPensoes, chaveContabilFerias, type PensaoCalculo } from '../../../lib/pensaoAlimenticia';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtData = (d: string | null) => formatarDataBR(d);
@@ -126,7 +126,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
   // Pensão alimentícia descontada das férias (o lote paga total − pensão).
   const pensaoDe = (l: LinhaEmpresa) => l.fechamento
     ? Number(l.pensaoValor || 0)
-    : totalPensoes(pensoesSobrePagamento(l.pensoesPercentuais || [], l.periodo.gozoInicio.slice(0, 7), totalExibido(l), 'incide_ferias', ''));
+    : totalPensoes(pensoesSobrePagamento(l.pensoesPercentuais || [], l.periodo.gozoInicio.slice(0, 7), totalExibido(l), 'incide_ferias', '', chaveContabilFerias(l.periodo.gozoInicio)));
   const avisarOpsPensao = (info: any) => {
     const ops = info?.opsPensao;
     if (ops && (ops.criadas.length || ops.atualizadas.length)) toast(`Pensão alimentícia: ${[...ops.criadas, ...ops.atualizadas].map((n: number) => 'OP #' + n).join(', ')} gerada(s) para o beneficiário.`, 'success');

@@ -32,6 +32,10 @@ export interface PensaoForm {
   banco_conta: string;
   banco_tipo: string;
   observacao: string;
+  // Usa o valor lido no documento da contabilidade de cada pagamento
+  // (contabil = valores lidos, preenchidos pelo servidor; não é salvo).
+  usar_valor_contabilidade: boolean;
+  contabil?: Record<string, number> | null;
 }
 
 export interface OpPensaoResumo {
@@ -51,6 +55,8 @@ export const pensaoDoBanco = (p: any): PensaoForm => ({
   pix_tipo: p.pix_tipo || 'CPF/CNPJ', pix_chave: p.pix_chave || '',
   banco_codigo: p.banco_codigo || '', banco_agencia: p.banco_agencia || '', banco_conta: p.banco_conta || '', banco_tipo: p.banco_tipo || 'CORRENTE',
   observacao: p.observacao || '',
+  usar_valor_contabilidade: !!p.usar_valor_contabilidade,
+  contabil: p.contabil || null,
 });
 
 const novaPensao = (mesReferencia: string): PensaoForm => ({
@@ -59,6 +65,7 @@ const novaPensao = (mesReferencia: string): PensaoForm => ({
   beneficiario_nome: '', beneficiario_cpf: '', beneficiario_celular: '',
   tipo_pagamento: 'PIX', pix_tipo: 'CPF/CNPJ', pix_chave: '',
   banco_codigo: '', banco_agencia: '', banco_conta: '', banco_tipo: 'CORRENTE', observacao: '',
+  usar_valor_contabilidade: false,
 });
 
 const mesBR = (m: string | null) => m ? `${m.slice(5, 7)}/${m.slice(0, 4)}` : '';
@@ -171,7 +178,19 @@ export default function QuadroPensaoAlimenticia({
                     {p.mes_fim && <button onClick={() => alterar(idx, { mes_fim: null })} title="Sem fim" className="text-[10px] font-black text-gray-500 px-1">✕</button>}
                   </div>
                 </div>
-                {p.tipo_valor === 'PERCENTUAL' ? (
+                <div className="col-span-2 md:col-span-4">
+                  <label className="flex items-start gap-1.5 text-[10px] font-bold uppercase text-gray-600 cursor-pointer">
+                    <input type="checkbox" className="mt-0.5" checked={p.usar_valor_contabilidade}
+                      onChange={e => alterar(idx, { usar_valor_contabilidade: e.target.checked, ...(e.target.checked ? { incide_13: true, incide_ferias: true } : {}) })} />
+                    <span>
+                      Usar o valor descontado pela contabilidade
+                      <span className="block text-[9px] font-medium normal-case text-gray-500">
+                        Em cada pagamento (holerite, 13º e férias), o desconto e a OP usam a pensão lida no documento da contabilidade. Sem o documento importado, vale o {p.tipo_valor === 'PERCENTUAL' ? 'percentual' : 'valor fixo'} acima.
+                      </span>
+                    </span>
+                  </label>
+                </div>
+                {p.tipo_valor === 'PERCENTUAL' || p.usar_valor_contabilidade ? (
                   <div className="col-span-2 flex items-end gap-4 pb-1">
                     <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-gray-600 cursor-pointer">
                       <input type="checkbox" checked={p.incide_13} onChange={e => alterar(idx, { incide_13: e.target.checked })} /> Desconta no 13º

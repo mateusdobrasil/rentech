@@ -22,7 +22,7 @@ import {
   marcarParcela13PagaAction, enviarDecimoTerceiroAssinaturaAction, previaHolerite13Action,
   enviarDecimoTerceiroContabAssinaturaAction, conferirPagamentos13NoBancoAction
 } from '../actions/actions-decimo-terceiro';
-import { pensoesSobrePagamento, totalPensoes, type PensaoCalculo } from '../../../lib/pensaoAlimenticia';
+import { pensoesSobrePagamento, totalPensoes, chaveContabil13, type PensaoCalculo } from '../../../lib/pensaoAlimenticia';
 import { urlDocumentoContabilAction, listarElegiveisHoleriteContabAction } from '../actions/actions-documentos';
 import SepararHolerites from '../holerite/SepararHolerites';
 import { listarPdfsContabilidadeAction, processarOcrAwsAction } from '../actions/actions-financeiro';
@@ -274,7 +274,7 @@ export default function DecimoTerceiroPage() {
   const pensaoDaParcela = (l: Linha13, d: Linha13['dados'], parcela: 1 | 2) => {
     if (l.fechamento) return Number((parcela === 1 ? l.pensaoParcela1 : l.pensaoParcela2) || 0);
     const valor = parcela === 1 ? d.parcela1Valor : d.parcela2Valor;
-    return totalPensoes(pensoesSobrePagamento(l.pensoesPercentuais || [], `${ano}-${parcela === 1 ? '11' : '12'}`, valor, 'incide_13', ''));
+    return totalPensoes(pensoesSobrePagamento(l.pensoesPercentuais || [], `${ano}-${parcela === 1 ? '11' : '12'}`, valor, 'incide_13', '', chaveContabil13(ano, parcela)));
   };
   const SeloPensao = ({ l, d, parcela }: { l: Linha13; d: Linha13['dados']; parcela: 1 | 2 }) => {
     const v = pensaoDaParcela(l, d, parcela);

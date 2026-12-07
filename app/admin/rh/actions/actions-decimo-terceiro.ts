@@ -31,9 +31,9 @@ import { mergePdfs } from '../../../lib/mergePdf';
 import { contextoEnvioItau, consultarPagamentoSispag, semAcento, STATUS_ITAU_EFETUADO } from '../../../lib/itauSispag';
 import { gravarStatusItauItemLote, motivoRejeicaoItau } from '../../../lib/loteStatusItau';
 import { calcular13Integral, calcular13ComParcelasDigitadas, itensCalculo13, type ResultadoCalculo13 } from '../../../lib/calculo13Salario';
-import { pensoesSobrePagamento, totalPensoes, vencimento13, referenciaPensao13, type PensaoNoHolerite } from '../../../lib/pensaoAlimenticia';
-import { gerarOpsPensao, pensoesDoFuncionario, resultadoOpsVazio, juntarResultadosOps } from '../../../lib/opPensao';
-import { avisoConferenciaPensao } from '../../../lib/pensaoContabil';
+import { pensoesSobrePagamento, totalPensoes, vencimento13, referenciaPensao13, chaveContabil13, type PensaoNoHolerite } from '../../../lib/pensaoAlimenticia';
+import { gerarOpsPensao, resultadoOpsVazio, juntarResultadosOps } from '../../../lib/opPensao';
+import { avisoConferenciaPensao, anexarValoresContabil, pensoesComValorContabil } from '../../../lib/pensaoContabil';
 import { indexarFeriados, feriadosDaEmpresa } from '../../../lib/feriados';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
@@ -69,8 +69,8 @@ async function nomeEmpresaDoFuncionario(db: ReturnType<typeof supabaseAdmin>, em
 export interface Pensao13 { p1: PensaoNoHolerite[]; p2: PensaoNoHolerite[] }
 function calcularPensao13(pensoes: any[], ano: number, parcela1: number, parcela2: number): Pensao13 {
   return {
-    p1: pensoesSobrePagamento(pensoes, `${ano}-11`, parcela1, 'incide_13', '1ª parcela do 13º'),
-    p2: pensoesSobrePagamento(pensoes, `${ano}-12`, parcela2, 'incide_13', '2ª parcela do 13º'),
+    p1: pensoesSobrePagamento(pensoes, `${ano}-11`, parcela1, 'incide_13', '1ª parcela do 13º', chaveContabil13(ano, 1)),
+    p2: pensoesSobrePagamento(pensoes, `${ano}-12`, parcela2, 'incide_13', '2ª parcela do 13º', chaveContabil13(ano, 2)),
   };
 }
 // Antes do SQL as colunas pensao_* não existem: o fechamento não as envia.
@@ -194,7 +194,7 @@ export async function painelDecimoTerceiroAction(payload: { ano: number; empresa
     const pensoesPorNome: Record<string, any[]> = {};
     {
       const { data: pens, error: ePens } = await db.from('folha_pensao_alimenticia').select('*').in('funcionario_nome', nomes);
-      if (!ePens) (pens || []).forEach(p => { (pensoesPorNome[p.funcionario_nome] ||= []).push(p); });
+      if (!ePens) (await anexarValoresContabil(db, pens || [])).forEach(p => { (pensoesPorNome[p.funcionario_nome] ||= []).push(p); });
     }
 
     const assinaturaPorChave: Record<string, string> = {};
@@ -223,8 +223,8 @@ export async function painelDecimoTerceiroAction(payload: { ano: number; empresa
       return {
         func: f, dados,
         // Pensões em % ativas (a tela recalcula sobre parcelas digitadas)
-        pensoesPercentuais: fechamento ? [] : (pensoesPorNome[f.nome_completo] || []).filter(p => p.tipo_valor === 'PERCENTUAL' && p.incide_13)
-          .map(p => ({ id: p.id, descricao: p.descricao, beneficiario_nome: p.beneficiario_nome, tipo_valor: p.tipo_valor, percentual: p.percentual, valor: null, base_percentual: p.base_percentual, incide_13: true, incide_ferias: p.incide_ferias, mes_inicio: p.mes_inicio, mes_fim: p.mes_fim })),
+        pensoesPercentuais: fechamento ? [] : (pensoesPorNome[f.nome_completo] || []).filter(p => (p.tipo_valor === 'PERCENTUAL' || p.usar_valor_contabilidade) && p.incide_13)
+          .map(p => ({ id: p.id, descricao: p.descricao, beneficiario_nome: p.beneficiario_nome, tipo_valor: p.tipo_valor, percentual: p.percentual, valor: null, base_percentual: p.base_percentual, incide_13: true, incide_ferias: p.incide_ferias, mes_inicio: p.mes_inicio, mes_fim: p.mes_fim, usar_valor_contabilidade: !!p.usar_valor_contabilidade, contabil: p.contabil || null })),
         pensao, pensaoParcela1: totalPensoes(pensao.p1), pensaoParcela2: totalPensoes(pensao.p2),
         fechamento: fechamento ? {
           id: fechamento.id, fechadoEm: fechamento.fechado_em, fechadoPor: fechamento.fechado_por,
@@ -298,7 +298,7 @@ export async function fecharDecimoTerceiroLoteAction(payload: {
       // Parcela zerada (sem salário cadastrado, 0 avos ou nada digitado) nunca
       // é fechada — senão viraria recibo/assinatura/lote de R$ 0,00.
       if (!(dados.parcela1Valor > 0) || !(dados.parcela2Valor > 0)) { zerados.push(f.nome_completo); continue; }
-      const pensoesFunc = comPensao ? await pensoesDoFuncionario(db, f.id, f.nome_completo) : [];
+      const pensoesFunc = comPensao ? await pensoesComValorContabil(db, f.id, f.nome_completo) : [];
       const pensao = calcularPensao13(pensoesFunc, ano, dados.parcela1Valor, dados.parcela2Valor);
       const colunasPensao = comPensao ? { pensao_parcela1: totalPensoes(pensao.p1), pensao_parcela2: totalPensoes(pensao.p2), pensao_detalhe: pensao } : {};
       const { error } = await db.from('folha_decimo_terceiro').upsert({
@@ -500,7 +500,7 @@ export async function previaHolerite13Action(payload: {
             salarioBase, dataAdmissao: f.data_admissao, dataDesligamento: f.data_desligamento, ano
           })
         : calcular13Integral({ salarioBase, dataAdmissao: f.data_admissao, dataDesligamento: f.data_desligamento, ano });
-      const pensoesFunc = await pensoesDoFuncionario(db, f.id, f.nome_completo);
+      const pensoesFunc = await pensoesComValorContabil(db, f.id, f.nome_completo);
       v = { ano, valor_bruto: d.valorBruto, parcela1_valor: d.parcela1Valor, parcela2_valor: d.parcela2Valor, inss_valor: d.inssValor, irrf_valor: d.irrfValor, fechado_em: null,
         pensao_detalhe: calcularPensao13(pensoesFunc, ano, d.parcela1Valor, d.parcela2Valor) };
     }

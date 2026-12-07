@@ -24,7 +24,7 @@ import {
   pensaoAtivaNoMes, rotuloPensao, quintoDiaUtilAposCompetencia, vencimento13, vencimentoFerias,
   referenciaPensaoFolha, referenciaPensao13, referenciaPensaoFerias, type PensaoNoHolerite,
 } from './pensaoAlimenticia';
-import { gerarOpsPensao, resultadoOpsVazio, type ResultadoOpsPensao } from './opPensao';
+import { gerarOpsPensao, resultadoOpsVazio, pensoesDoFuncionario, type ResultadoOpsPensao } from './opPensao';
 import { indexarFeriados, feriadosDaEmpresa } from './feriados';
 
 const BUCKET = 'documentos-folha';
@@ -422,4 +422,50 @@ export async function gerarOpPensaoPelaContabilidade(db: SupabaseClient, p: {
     pensaoIdsDoFuncionario: ids,
     solicitante: p.solicitante,
   });
+}
+
+// ---------------------------------------------------------------------------
+// "Usar o valor descontado pela contabilidade" (pedido de 2026-12-07)
+// ---------------------------------------------------------------------------
+// Preenche `contabil` (chave → valor) nas pensões com a opção marcada, a partir
+// dos documentos da contabilidade do funcionário (lê os pendentes). A regra
+// pura em app/lib/pensaoAlimenticia.ts usa esse valor no lugar do cálculo.
+// Rateio por documento: funcionário com UMA pensão fica com o total lido; com
+// várias, só se o documento tiver uma linha de pensão para cada uma (na ordem
+// do cadastro). Fora isso, o documento não entra e vale o cálculo normal.
+export async function anexarValoresContabil<T extends Record<string, any>>(db: SupabaseClient, pensoes: T[]): Promise<T[]> {
+  const comOpcao = pensoes.filter(p => p.usar_valor_contabilidade);
+  if (!comOpcao.length) return pensoes;
+  const chaveFunc = (p: any) => p.funcionario_id || `nome:${p.funcionario_nome}`;
+  const porFunc = new Map<string, T[]>();
+  pensoes.forEach(p => porFunc.set(chaveFunc(p), [...(porFunc.get(chaveFunc(p)) || []), p]));
+
+  const contabilPorId = new Map<number, Record<string, number>>();
+  for (const k of new Set(comOpcao.map(chaveFunc))) {
+    const doFunc = (porFunc.get(k) || []).slice().sort((a, b) => Number(a.id) - Number(b.id));
+    const ref: RefFuncionario = { funcionarioId: doFunc[0].funcionario_id || null, funcionarioNome: doFunc[0].funcionario_nome };
+    try {
+      const { leituras } = await leiturasPensaoContabil(db, ref, { lerPendentes: true });
+      for (const l of leituras) {
+        if (l.erro || l.total == null) continue;
+        const chave = `${l.tipo}:${l.mesReferencia}`;
+        doFunc.forEach((p, i) => {
+          if (!p.usar_valor_contabilidade) return;
+          const valor = doFunc.length === 1 ? l.total : (l.itens.length === doFunc.length ? l.itens[i].valor : null);
+          if (valor == null) return;
+          const reg = contabilPorId.get(Number(p.id)) || {};
+          reg[chave] = valor;
+          contabilPorId.set(Number(p.id), reg);
+        });
+      }
+    } catch (e) {
+      console.error('Pensão: falha ao ler os documentos da contabilidade de', ref.funcionarioNome, e);
+    }
+  }
+  return pensoes.map(p => p.usar_valor_contabilidade ? { ...p, contabil: contabilPorId.get(Number(p.id)) || {} } : p);
+}
+
+// pensoesDoFuncionario (opPensao.ts) + os valores da contabilidade.
+export async function pensoesComValorContabil(db: SupabaseClient, funcionarioId: string | null | undefined, funcionarioNome: string): Promise<any[]> {
+  return anexarValoresContabil(db, await pensoesDoFuncionario(db, funcionarioId, funcionarioNome));
 }

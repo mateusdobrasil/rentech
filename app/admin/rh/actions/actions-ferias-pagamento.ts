@@ -25,9 +25,9 @@ import { autentiqueCriarDocumento } from '../../../lib/autentique';
 import { gerarDemonstrativoPdf } from '../../../lib/gerarDemonstrativoPdf';
 import { calcularFerias, feriasComValorDigitado, normalizarBaseFerias, type BaseFerias, type ResultadoFerias } from '../../../lib/calculoFerias';
 import { mergePdfs } from '../../../lib/mergePdf';
-import { pensoesSobrePagamento, totalPensoes, vencimentoFerias, referenciaPensaoFerias, type PensaoNoHolerite } from '../../../lib/pensaoAlimenticia';
-import { gerarOpsPensao, pensoesDoFuncionario } from '../../../lib/opPensao';
-import { avisoConferenciaPensao } from '../../../lib/pensaoContabil';
+import { pensoesSobrePagamento, totalPensoes, vencimentoFerias, referenciaPensaoFerias, chaveContabilFerias, type PensaoNoHolerite } from '../../../lib/pensaoAlimenticia';
+import { gerarOpsPensao } from '../../../lib/opPensao';
+import { avisoConferenciaPensao, anexarValoresContabil, pensoesComValorContabil } from '../../../lib/pensaoContabil';
 import { indexarFeriados, feriadosDaEmpresa } from '../../../lib/feriados';
 
 // PENSÃO ALIMENTÍCIA nas férias (pedido do usuário, 2026-12-05): só pensões em
@@ -36,7 +36,7 @@ import { indexarFeriados, feriadosDaEmpresa } from '../../../lib/feriados';
 // pensão e a OP do beneficiário nasce no fechamento, vencendo 2 dias antes do
 // gozo (prazo do pagamento das férias).
 const pensaoDasFerias = (pensoes: any[], p: any, valorTotal: number): PensaoNoHolerite[] =>
-  pensoesSobrePagamento(pensoes, String(p.data_inicio_gozo || '').slice(0, 7), valorTotal, 'incide_ferias', 'férias');
+  pensoesSobrePagamento(pensoes, String(p.data_inicio_gozo || '').slice(0, 7), valorTotal, 'incide_ferias', 'férias', chaveContabilFerias(p.data_inicio_gozo));
 async function tabelaPensaoExiste(db: ReturnType<typeof supabaseAdmin>) {
   const { error } = await db.from('folha_pensao_alimenticia').select('id').limit(1);
   return !error;
@@ -197,7 +197,7 @@ export async function painelPagamentoFeriasAction(payload: { ano: number; empres
     const pensoesPorNome: Record<string, any[]> = {};
     if (periodosEmpresa.length) {
       const { data: pens, error: ePens } = await db.from('folha_pensao_alimenticia').select('*').in('funcionario_nome', Array.from(new Set(periodosEmpresa.map(p => p.funcionario_nome))));
-      if (!ePens) (pens || []).forEach(x => { (pensoesPorNome[x.funcionario_nome] ||= []).push(x); });
+      if (!ePens) (await anexarValoresContabil(db, pens || [])).forEach(x => { (pensoesPorNome[x.funcionario_nome] ||= []).push(x); });
     }
     const { data: assinaturas } = periodosEmpresa.length
       ? await db.from('folha_holerite_assinaturas').select('mes_referencia, status').in('mes_referencia', periodosEmpresa.map(p => marcadorAssinaturaFerias(p.id)))
@@ -241,8 +241,8 @@ export async function painelPagamentoFeriasAction(payload: { ano: number; empres
         // Pensão: fechado = gravada; aberto = pensões em % para a tela recalcular
         // sobre o total (sugerido ou digitado).
         pensaoValor: p.pag_fechado_em ? Number(p.pag_valor_pensao || 0) : null,
-        pensoesPercentuais: p.pag_fechado_em ? [] : (pensoesPorNome[f.nome_completo] || []).filter(x => x.tipo_valor === 'PERCENTUAL' && x.incide_ferias)
-          .map(x => ({ id: x.id, descricao: x.descricao, beneficiario_nome: x.beneficiario_nome, tipo_valor: x.tipo_valor, percentual: x.percentual, valor: null, base_percentual: x.base_percentual, incide_13: x.incide_13, incide_ferias: true, mes_inicio: x.mes_inicio, mes_fim: x.mes_fim })),
+        pensoesPercentuais: p.pag_fechado_em ? [] : (pensoesPorNome[f.nome_completo] || []).filter(x => (x.tipo_valor === 'PERCENTUAL' || x.usar_valor_contabilidade) && x.incide_ferias)
+          .map(x => ({ id: x.id, descricao: x.descricao, beneficiario_nome: x.beneficiario_nome, tipo_valor: x.tipo_valor, percentual: x.percentual, valor: null, base_percentual: x.base_percentual, incide_13: x.incide_13, incide_ferias: true, mes_inicio: x.mes_inicio, mes_fim: x.mes_fim, usar_valor_contabilidade: !!x.usar_valor_contabilidade, contabil: x.contabil || null })),
         fechamento: p.pag_fechado_em ? { fechadoEm: p.pag_fechado_em, fechadoPor: p.pag_fechado_por, pagoEm: p.pago_em, pagoLoteId: p.pago_lote_id } : null,
         statusAssinatura: assinaturaPorMarcador[marcadorAssinaturaFerias(p.id)] || null,
       };
@@ -343,7 +343,7 @@ export async function fecharPagamentoFeriasAction(payload: { id: number; valorDi
     if (!(v.valorTotal > 0)) return { ok: false, erro: 'Valor zerado — digite o valor ou confira o salário na ficha antes de fechar.' };
 
     const comPensao = await tabelaPensaoExiste(db);
-    const pensoesFunc = comPensao ? await pensoesDoFuncionario(db, f.id, f.nome_completo) : [];
+    const pensoesFunc = comPensao ? await pensoesComValorContabil(db, f.id, f.nome_completo) : [];
     const pensao = pensaoDasFerias(pensoesFunc, p, v.valorTotal);
 
     const { error } = await db.from('folha_ferias').update({
@@ -445,7 +445,7 @@ async function pacoteFeriasEmpresa(db: ReturnType<typeof supabaseAdmin>, p: any,
   if (!(v.valorTotal > 0)) return { erro: 'Valor zerado — não há holerite para mostrar.' };
   const pensao: PensaoNoHolerite[] = p.pag_fechado_em
     ? (p.pag_pensao_detalhe || [])
-    : pensaoDasFerias(await pensoesDoFuncionario(db, f.id, f.nome_completo), p, v.valorTotal);
+    : pensaoDasFerias(await pensoesComValorContabil(db, f.id, f.nome_completo), p, v.valorTotal);
   const nosso = await pdfFerias(p, v, { nome: f.nome_completo, cpf: f.cpf || null, cargo: f.cargo || null, tipoContrato: f.tipo_contrato || null }, await nomeEmpresa(db, f.empresa_id), pensao);
   if (!ctx.holeriteMaisContrato) return { pdf: nosso };
   const contab = await pdfHoleriteContabFerias(db, f.nome_completo, String(p.data_inicio_gozo).slice(0, 4));

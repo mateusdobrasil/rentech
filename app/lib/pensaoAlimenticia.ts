@@ -32,7 +32,28 @@ export interface PensaoCalculo {
   incide_ferias: boolean;
   mes_inicio: string;          // AAAA-MM (competência)
   mes_fim: string | null;      // AAAA-MM ou null = sem fim
+  // "Usar o valor descontado pela contabilidade" (pedido de 2026-12-07): o
+  // valor vem do documento da contabilidade do pagamento, lido por
+  // app/lib/pensaoContabil.ts (anexarValoresContabil preenche `contabil`,
+  // chave = chaveContabil(tipo, mesReferencia)). Sem o documento lido, cai no
+  // cálculo normal (percentual ou valor fixo).
+  usar_valor_contabilidade?: boolean | null;
+  contabil?: Record<string, number> | null;
 }
+
+// Chave do documento da contabilidade de cada pagamento:
+// 'HOLERITE_MENSAL:2026-12' | 'DECIMO_TERCEIRO:2026-P2' | 'FERIAS:2026'.
+export type TipoDocContabil = 'HOLERITE_MENSAL' | 'DECIMO_TERCEIRO' | 'FERIAS';
+export const chaveContabil = (tipo: TipoDocContabil, mesReferencia: string) => `${tipo}:${mesReferencia}`;
+export const chaveContabil13 = (ano: number, parcela: 1 | 2) => chaveContabil('DECIMO_TERCEIRO', `${ano}-P${parcela}`);
+export const chaveContabilFerias = (inicioGozo: string) => chaveContabil('FERIAS', String(inicioGozo || '').slice(0, 4));
+
+const SEM_CONTAB = ' — documento da contabilidade ainda não lido';
+const valorContabil = (p: PensaoCalculo, chave: string | undefined): number | null => {
+  if (!p.usar_valor_contabilidade || !chave) return null;
+  const v = p.contabil?.[chave];
+  return v != null && Number.isFinite(Number(v)) ? arred(Number(v)) : null;
+};
 
 // Linha da pensão no holerite (fica no snapshot do fechamento).
 export interface PensaoNoHolerite {
@@ -62,9 +83,14 @@ export function pensoesDoHolerite(
   return (pensoes || [])
     .filter(p => pensaoAtivaNoMes(p, mesRef))
     .map(p => {
+      const contab = valorContabil(p, chaveContabil('HOLERITE_MENSAL', mesRef));
+      if (contab != null) {
+        return { pensaoId: p.id ?? null, descricao: rotuloPensao(p), beneficiario: p.beneficiario_nome, valor: contab, formula: `Valor descontado pela contabilidade (holerite ${mesRef.slice(5, 7)}/${mesRef.slice(0, 4)})` };
+      }
+      const aviso = p.usar_valor_contabilidade ? SEM_CONTAB : '';
       if (p.tipo_valor === 'VALOR') {
         const valor = arred(Number(p.valor) || 0);
-        return { pensaoId: p.id ?? null, descricao: rotuloPensao(p), beneficiario: p.beneficiario_nome, valor, formula: 'Valor fixo' };
+        return { pensaoId: p.id ?? null, descricao: rotuloPensao(p), beneficiario: p.beneficiario_nome, valor, formula: 'Valor fixo' + aviso };
       }
       const base = p.base_percentual || 'SALARIO';
       const baseValor = Math.max(0, bases[base] || 0);
@@ -72,29 +98,37 @@ export function pensoesDoHolerite(
       return {
         pensaoId: p.id ?? null, descricao: rotuloPensao(p), beneficiario: p.beneficiario_nome,
         valor: arred(baseValor * perc / 100),
-        formula: `${pct(perc)} × ${moeda(baseValor)} (${ROTULO_BASE_PENSAO[base]})`
+        formula: `${pct(perc)} × ${moeda(baseValor)} (${ROTULO_BASE_PENSAO[base]})` + aviso
       };
     })
     .filter(l => l.valor > 0);
 }
 
-// 13º e férias: % do valor pago, só nas pensões em percentual que marcam a
-// incidência e estão ativas no mês do pagamento.
+// 13º e férias: % do valor pago, só nas pensões que marcam a incidência e
+// estão ativas no mês do pagamento — em percentual, ou com "usar o valor da
+// contabilidade" (aí vale o valor lido no documento do pagamento, chaveDoc;
+// sem ele, o percentual, e pensão em valor fixo fica de fora).
 export function pensoesSobrePagamento(
   pensoes: PensaoCalculo[] | null | undefined,
   mesRef: string,
   valorPago: number,
   incidencia: 'incide_13' | 'incide_ferias',
-  rotuloPagamento: string
+  rotuloPagamento: string,
+  chaveDoc?: string
 ): PensaoNoHolerite[] {
   return (pensoes || [])
-    .filter(p => pensaoAtivaNoMes(p, mesRef) && p.tipo_valor === 'PERCENTUAL' && p[incidencia])
+    .filter(p => pensaoAtivaNoMes(p, mesRef) && p[incidencia] && (p.tipo_valor === 'PERCENTUAL' || p.usar_valor_contabilidade))
     .map(p => {
+      const contab = valorContabil(p, chaveDoc);
+      if (contab != null) {
+        return { pensaoId: p.id ?? null, descricao: rotuloPensao(p), beneficiario: p.beneficiario_nome, valor: contab, formula: `Valor descontado pela contabilidade${rotuloPagamento ? ` (${rotuloPagamento})` : ''}` };
+      }
+      if (p.tipo_valor !== 'PERCENTUAL') return { pensaoId: p.id ?? null, descricao: rotuloPensao(p), beneficiario: p.beneficiario_nome, valor: 0, formula: '' };
       const perc = Number(p.percentual) || 0;
       return {
         pensaoId: p.id ?? null, descricao: rotuloPensao(p), beneficiario: p.beneficiario_nome,
         valor: arred(Math.max(0, valorPago) * perc / 100),
-        formula: `${pct(perc)} × ${moeda(valorPago)} (${rotuloPagamento})`
+        formula: `${pct(perc)} × ${moeda(valorPago)} (${rotuloPagamento})` + (p.usar_valor_contabilidade ? SEM_CONTAB : '')
       };
     })
     .filter(l => l.valor > 0);

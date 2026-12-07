@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { supabase } from '../../../lib/supabase';
@@ -8,10 +8,10 @@ import { filtrarPorFuncionario } from '../../../lib/funcionarioRef';
 import { buscarTodasPaginas } from '../../../lib/paginacao';
 import { Analytics } from "@vercel/analytics/next";
 import { registrarLogAuditoria } from '../../../actions';
-import { importarPontoAction, importarAbonosAction, lancarPontoManualAction, descartarPontoManualAction, abonarDiaManualAction } from '../actions/actions-ponto';
+import { lancarPontoManualAction, descartarPontoManualAction, abonarDiaManualAction } from '../actions/actions-ponto';
 import {
   estatisticasPontoWhatsappAction, listarLedgerPontoWhatsappAction,
-  listarSolicitacoesPendentesAction, aprovarSolicitacaoAction, rejeitarSolicitacaoAction,
+  listarSolicitacoesPendentesAction, aprovarSolicitacaoAction, rejeitarSolicitacaoAction, desconsiderarBatidaAction,
   listarHistoricoSolicitacoesAction, urlAnexoSolicitacaoAction,
   type EstatisticasPontoWhatsapp, type RegistroLedger, type SolicitacaoPendente, type SolicitacaoHistorico
 } from '../actions/actions-ponto-whatsapp';
@@ -27,6 +27,7 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import ExportarAfd from './ExportarAfd';
 import { feriasDoMesAction } from '../actions/actions-ferias-folha';
 import { datasFeriasNoMes, type PeriodoFerias } from '../../../lib/motorFolha';
+import { descreverBatidaSolicitada } from '../../../lib/ponto/marcacoesDia';
 
 interface RegistroDiario {
   id?: string;
@@ -99,8 +100,6 @@ export default function GestaoDePonto() {
   const nomeEmpresa = (id: number | null | undefined) =>
     id == null ? '—' : (empresasCatalogo.find(e => e.id === id)?.nome || 'Empresa removida');
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const abonoFileInputRef = useRef<HTMLInputElement>(null);
 
   const [registros, setRegistros] = useState<RegistroDiario[]>([]);
   const [abonos, setAbonos] = useState<Abono[]>([]);
@@ -109,7 +108,6 @@ export default function GestaoDePonto() {
   // depende de qual funcionário está sendo apurado.
   const [indiceFeriados, setIndiceFeriados] = useState<IndiceFeriados>(() => indexarFeriados([]));
   const [loading, setLoading] = useState(true);
-  const [isProcessing, setIsProcessing] = useState(false);
 
   const [abaPrincipal, setAbaPrincipal] = useState<'gestao' | 'registro_diario' | 'gestao_abonos' | 'inconsistencia_ponto'>('gestao');
   // Batidas ímpares/incompletas do mês (mesma regra usada para travar o
@@ -124,6 +122,7 @@ export default function GestaoDePonto() {
   const [funcionarioSelecionado, setFuncionarioSelecionado] = useState('');
   const [estatisticasWhatsapp, setEstatisticasWhatsapp] = useState<EstatisticasPontoWhatsapp | null>(null);
   const [ledgerWhatsapp, setLedgerWhatsapp] = useState<RegistroLedger[]>([]);
+  const [desconsiderandoNsr, setDesconsiderandoNsr] = useState<number | null>(null);
   const [carregandoLedger, setCarregandoLedger] = useState(false);
   const [abaWhatsapp, setAbaWhatsapp] = useState<'ledger' | 'solicitacoes' | 'historico' | 'folga'>('ledger');
   const [afdAberto, setAfdAberto] = useState(false);
@@ -141,7 +140,7 @@ export default function GestaoDePonto() {
   });
   const [abonosConsolidado, setAbonosConsolidado] = useState(false);
 
-  // Lançamento manual de ponto pelo RH (sem depender de CSV ou WhatsApp)
+  // Lançamento manual de ponto pelo RH (sem depender do WhatsApp)
   const [listaFuncionariosAtivos, setListaFuncionariosAtivos] = useState<string[]>([]);
   // Mesmos funcionários, com admissão/desligamento — usado só para calcular
   // faltas do mês (mesma regra de apurarPonto() em /admin/rh/holerite).
@@ -390,220 +389,6 @@ export default function GestaoDePonto() {
   const minutosAbonadosEfetivos = (abono: { minutos_abonados: number } | undefined, dataIso: string, nome: string) => {
     if (!abono) return 0;
     return isDiaNaoUtil(dataIso, nome) ? 0 : abono.minutos_abonados;
-  };
-
-  // Parser de CSV que respeita aspas, campos vazios, vírgulas e
-  // quebras de linha dentro de campos (ex.: observações longas do Pontomais)
-  const parseCsv = (text: string): string[][] => {
-    const rows: string[][] = [];
-    let row: string[] = [];
-    let cell = '';
-    let inQuotes = false;
-
-    for (let i = 0; i < text.length; i++) {
-      const char = text[i];
-      if (char === '"') {
-        if (inQuotes && text[i + 1] === '"') { cell += '"'; i++; }
-        else inQuotes = !inQuotes;
-      } else if (char === ',' && !inQuotes) {
-        row.push(cell.trim()); cell = '';
-      } else if ((char === '\n' || char === '\r') && !inQuotes) {
-        if (char === '\r' && text[i + 1] === '\n') i++;
-        row.push(cell.trim()); cell = '';
-        if (row.some(c => c !== '')) rows.push(row);
-        row = [];
-      } else {
-        cell += char;
-      }
-    }
-    row.push(cell.trim());
-    if (row.some(c => c !== '')) rows.push(row);
-    return rows;
-  };
-
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setIsProcessing(true);
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      try {
-        const text = e.target?.result as string;
-        const lines = text.split('\n');
-        
-        const startIndex = lines.findIndex(l => l.includes('Nome') && l.includes('Data') && l.includes('Hora'));
-        if (startIndex === -1) throw new Error('Formato de CSV inválido. Certifique-se de ser a exportação do Pontomais.');
-
-        const mapaPonto: Record<string, string[]> = {};
-        let anoRef = '';
-        let mesRef = '';
-
-        for (let i = startIndex + 1; i < lines.length; i++) {
-          const line = lines[i].trim();
-          if (!line) continue;
-
-          const match = line.match(/^([^,]+),"[^,]+,\s*([^"]+)",([0-9:]+)/);
-          if (match) {
-            const nome = match[1].trim();
-            const dataBr = match[2].trim(); 
-            const hora = match[3].trim(); 
-
-            const [dia, mes, ano] = dataBr.split('/');
-            const dataIso = `${ano}-${mes}-${dia}`;
-            
-            if (!anoRef) { anoRef = ano; mesRef = mes; }
-
-            const key = `${nome}|${dataIso}`;
-            if (!mapaPonto[key]) mapaPonto[key] = [];
-            mapaPonto[key].push(hora);
-          }
-        }
-
-        const registrosProcessados: Omit<RegistroDiario, 'id'>[] = [];
-        const nomesNoCsv = new Set<string>();
-
-        Object.keys(mapaPonto).forEach(key => {
-          const [nome, dataRegistro] = key.split('|');
-          const batidas = mapaPonto[key].sort(); 
-
-          nomesNoCsv.add(nome);
-
-          const e1 = batidas[0] || null;
-          const s1 = batidas[1] || null;
-          const e2 = batidas[2] || null;
-          const s2 = batidas[3] || null;
-
-          let minutosTrabalhados = 0;
-
-          if (e1 && s1 && !e2 && !s2) {
-            let mins = timeToMinutes(s1) - timeToMinutes(e1);
-            if (mins >= 360) mins = mins - 60; 
-            minutosTrabalhados = mins;
-          } else {
-            if (e1 && s1) minutosTrabalhados += (timeToMinutes(s1) - timeToMinutes(e1));
-            if (e2 && s2) minutosTrabalhados += (timeToMinutes(s2) - timeToMinutes(e2));
-          }
-
-          registrosProcessados.push({
-            funcionario_nome: nome, data_registro: dataRegistro,
-            entrada_1: e1, saida_1: s1, entrada_2: e2, saida_2: s2,
-            minutos_trabalhados: minutosTrabalhados
-          });
-        });
-
-        const res = await importarPontoAction({
-          registros: registrosProcessados,
-          nomes: Array.from(nomesNoCsv),
-          anoRef, mesRef,
-          usuarioNome: usuarioAtual,
-          nomeArquivo: file.name
-        }, accessToken);
-        if (!res.ok) throw new Error(res.erro);
-
-        toast(`Sucesso! ${res.info?.gravados ?? registrosProcessados.length} dias de trabalho importados.${res.info?.aviso ? `\n\n⚠️ ${res.info.aviso}` : ''}`, 'success');
-
-        const mesIdentificado = `${anoRef}-${mesRef}`;
-        setMesAnoSelecionado(mesIdentificado);
-        carregarAcessoEDados(mesIdentificado);
-        setViewMode('resumo');
-
-      } catch (error: any) { toast(error.message, 'error'); }
-      finally { setIsProcessing(false); if (fileInputRef.current) fileInputRef.current.value = ''; }
-    };
-    reader.readAsText(file);
-  };
-
-  const handleAbonoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setIsProcessing(true);
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      try {
-        const text = e.target?.result as string;
-        const rows = parseCsv(text);
-
-        // Localiza a linha de cabeçalho (o relatório do Pontomais tem linhas extras antes)
-        const headerIndex = rows.findIndex(r =>
-          r[0] === 'Nome' && r[1] === 'Data' && (r[2] || '').startsWith('Dia todo')
-        );
-        if (headerIndex === -1) {
-          throw new Error('Formato de CSV de abono inválido. Certifique-se de ser a exportação do Pontomais.');
-        }
-
-        const abonosProcessados: Omit<Abono, 'id'>[] = [];
-        const nomesNoCsv = new Set<string>();
-        let anoRef = '';
-        let mesRef = '';
-
-        for (let i = headerIndex + 1; i < rows.length; i++) {
-          const columns = rows[i];
-          if (columns.length < 13) continue;
-
-          const nome = columns[0];
-          const dataCompleta = columns[1];      // "Ter, 02/06/2026"
-          const diaTodo = columns[2] === 'Sim';
-          const horaInicio = columns[3] || null;
-          const horaFim = columns[4] || null;
-          const status = columns[6];
-          const motivo = columns[11] || null;
-
-          // Só importa abonos aprovados
-          if (status !== 'Aprovada') continue;
-
-          const dataBrMatch = dataCompleta.match(/(\d{2}\/\d{2}\/\d{4})/);
-          if (!nome || !dataBrMatch) continue;
-
-          const [dia, mes, ano] = dataBrMatch[0].split('/');
-          const dataAbono = `${ano}-${mes}-${dia}`;
-
-          if (!anoRef) { anoRef = ano; mesRef = mes; }
-          nomesNoCsv.add(nome);
-
-          let minutosAbonados = 0;
-          if (diaTodo) {
-            minutosAbonados = 480; // 8 horas (jornada padrão)
-          } else if (horaInicio && horaFim) {
-            minutosAbonados = timeToMinutes(horaFim) - timeToMinutes(horaInicio);
-          }
-
-          abonosProcessados.push({
-            funcionario_nome: nome,
-            data_abono: dataAbono,
-            dia_todo: diaTodo,
-            hora_inicio: horaInicio,
-            hora_fim: horaFim,
-            minutos_abonados: minutosAbonados,
-            motivo: motivo
-          });
-        }
-
-        if (abonosProcessados.length === 0) {
-          throw new Error('Nenhum registro de abono válido encontrado no arquivo.');
-        }
-
-        const res = await importarAbonosAction({
-          abonos: abonosProcessados,
-          nomes: Array.from(nomesNoCsv),
-          anoRef, mesRef,
-          usuarioNome: usuarioAtual,
-          nomeArquivo: file.name
-        }, accessToken);
-        if (!res.ok) throw new Error(res.erro);
-
-        toast(`Sucesso! ${res.info?.gravados ?? abonosProcessados.length} registros de abono importados.${res.info?.aviso ? `\n\n⚠️ ${res.info.aviso}` : ''}`, 'success');
-
-        const mesIdentificado = `${anoRef}-${mesRef}`;
-        setMesAnoSelecionado(mesIdentificado);
-        carregarAcessoEDados(mesIdentificado);
-        setViewMode('resumo');
-
-      } catch (error: any) { toast(`Erro ao processar arquivo de abonos: ${error.message}`, 'error'); }
-      finally { setIsProcessing(false); if (abonoFileInputRef.current) abonoFileInputRef.current.value = ''; }
-    };
-    reader.readAsText(file, 'UTF-8');
   };
 
   const handleLancarPontoManual = async () => {
@@ -856,8 +641,8 @@ export default function GestaoDePonto() {
   // hoje, dentro do período de contrato do funcionário (admissão/desligamento),
   // sem nenhuma batida trabalhada e sem abono. Mesma regra de apurarPonto()
   // em /admin/rh/holerite — só considera funcionários que já têm ao menos um
-  // registro/abono no mês (evita marcar falta em massa quando o CSV do mês
-  // ainda nem foi importado).
+  // registro/abono no mês (evita marcar falta em massa em quem ainda não
+  // começou a bater o ponto).
   const calcularFaltasDoMes = (): { funcionario_nome: string; data: string }[] => {
     const mapaDias: Record<string, { trabalhados: number; abonados: number }> = {};
     registrosEscopo.forEach(r => {
@@ -998,6 +783,26 @@ export default function GestaoDePonto() {
     const res = await listarLedgerPontoWhatsappAction(mesAnoAlvo || mesAnoWhatsapp, accessToken);
     if (res.ok) setLedgerWhatsapp(res.info || []);
     setCarregandoLedger(false);
+  };
+
+  // Desconsiderar/reativar uma batida do ledger: não apaga nada, grava um
+  // ajuste e recalcula o dia (entrada/saída pela ordem dos horários).
+  const desconsiderarBatida = async (r: RegistroLedger, reativar: boolean) => {
+    const hora = new Date(r.data_hora_batida).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+    const dataBR = r.data_referencia.split('-').reverse().join('/');
+    const motivo = await prompt(reativar
+      ? `Reativar a batida das ${hora} de ${r.funcionario_nome} em ${dataBR}? Ela volta a contar no dia. Motivo:`
+      : `Desconsiderar a batida das ${hora} de ${r.funcionario_nome} em ${dataBR}? Ela continua no ledger e no AFD, só deixa de contar no dia. Motivo (ex.: batida duplicada):`);
+    if (!motivo?.trim()) return;
+    setDesconsiderandoNsr(r.nsr);
+    try {
+      const res = await desconsiderarBatidaAction({ nsr: r.nsr, motivo: motivo.trim(), autorNome: usuarioAtual, reativar }, accessToken);
+      if (!res.ok) { toast(res.erro || 'Erro ao alterar a batida.', 'error'); return; }
+      toast(res.info?.aviso || (reativar ? 'Batida reativada. O dia foi recalculado.' : 'Batida desconsiderada. O dia foi recalculado.'), res.info?.aviso ? 'info' : 'success');
+      await Promise.all([carregarLedgerWhatsapp(), carregarAcessoEDados()]);
+    } finally {
+      setDesconsiderandoNsr(null);
+    }
   };
 
   const abrirLedgerWhatsapp = () => {
@@ -1357,20 +1162,6 @@ export default function GestaoDePonto() {
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#E2E8F0]">
-                <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider mb-2 border-b border-[#E2E8F0] pb-2">3. Importar Dados</h3>
-                <p className="text-xs text-[#64748B] mb-4">Carregue os CSVs para reescrever as batidas e abonos do mês.</p>
-                <div className="flex flex-col space-y-2">
-                  <input type="file" accept=".csv" className="hidden" ref={fileInputRef} onChange={handleFileUpload} />
-                  <button onClick={() => fileInputRef.current?.click()} disabled={isProcessing} className="w-full border-2 border-dashed border-[#336699] text-[#336699] font-black uppercase tracking-widest text-xs py-4 rounded-xl hover:bg-blue-50 transition-colors disabled:opacity-50">
-                    {isProcessing ? '⏳ Processando...' : '📥 PONTO (BATIDAS)'}
-                  </button>
-                  <input type="file" accept=".csv" className="hidden" ref={abonoFileInputRef} onChange={handleAbonoUpload} />
-                  <button onClick={() => abonoFileInputRef.current?.click()} disabled={isProcessing} className="w-full border-2 border-dashed border-green-600 text-green-600 font-black uppercase tracking-widest text-xs py-4 rounded-xl hover:bg-green-50 transition-colors disabled:opacity-50">
-                    {isProcessing ? '⏳ Processando...' : '➕ ABONOS (AUSÊNCIAS)'}
-                  </button>
-                </div>
-              </div>
             </aside>
 
             <main className="flex-grow bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden flex flex-col h-fit">
@@ -1488,7 +1279,7 @@ export default function GestaoDePonto() {
               <main className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden flex flex-col">
                 <div className="p-6 border-b border-[#E2E8F0] bg-[#F8FAFC]">
                   <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">Ledger de Ponto via WhatsApp</h2>
-                  <p className="text-sm text-[#64748B]">Registro append-only (imutável) das batidas confirmadas pelo funcionário. NSR e hash calculados no banco no momento da gravação.</p>
+                  <p className="text-sm text-[#64748B]">Registro append-only (imutável) das batidas confirmadas pelo funcionário. NSR e hash calculados no banco no momento da gravação. Entrada e saída saem da ordem dos horários do dia; batida duplicada ou feita sem querer pode ser desconsiderada (continua aqui e no AFD, só deixa de contar).</p>
                 </div>
 
                 <div className="overflow-x-auto">
@@ -1498,9 +1289,9 @@ export default function GestaoDePonto() {
                         <th className="p-4">NSR</th>
                         <th className="p-4">Colaborador</th>
                         <th className="p-4">Data</th>
-                        <th className="p-4">Tipo de Batida</th>
                         <th className="p-4">Horário</th>
                         <th className="p-4">Hash</th>
+                        <th className="p-4">Situação</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E2E8F0]">
@@ -1514,9 +1305,21 @@ export default function GestaoDePonto() {
                             <td className="p-4 font-mono font-bold text-[#0C1D4D]">{r.nsr}</td>
                             <td className="p-4 font-black text-[#0C1D4D]">{r.funcionario_nome}</td>
                             <td className="p-4">{r.data_referencia.split('-').reverse().join('/')}</td>
-                            <td className="p-4">{r.tipo_batida.replace('_', ' ')}</td>
-                            <td className="p-4 font-bold">{new Date(r.data_hora_batida).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}</td>
+                            <td className={`p-4 font-bold ${r.desconsiderada ? 'line-through text-gray-400' : ''}`}>
+                              {new Date(r.data_hora_batida).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}
+                              {new Date(r.data_hora_batida).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) > r.data_referencia && <span className="ml-1 text-[9px] text-indigo-600 font-black no-underline">📅 dia seguinte</span>}
+                            </td>
                             <td className="p-4 font-mono text-[10px] text-gray-400">{r.hash_registro.slice(0, 16)}…</td>
+                            <td className="p-4">
+                              {r.desconsiderada ? (
+                                <div className="flex items-center gap-2">
+                                  <span className="text-[9px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-black uppercase" title={`${r.desconsiderada.motivo || ''}${r.desconsiderada.autor ? ` — ${r.desconsiderada.autor}` : ''}`}>Desconsiderada</span>
+                                  <button disabled={desconsiderandoNsr !== null} onClick={() => desconsiderarBatida(r, true)} className="text-[10px] font-black text-[#336699] hover:underline disabled:opacity-50">Reativar</button>
+                                </div>
+                              ) : (
+                                <button disabled={desconsiderandoNsr !== null} onClick={() => desconsiderarBatida(r, false)} title="Batida duplicada ou feita sem querer: deixa de contar no dia, mas continua no ledger e no AFD" className="text-[10px] font-black text-red-600 hover:underline disabled:opacity-50">{desconsiderandoNsr === r.nsr ? '...' : 'Desconsiderar'}</button>
+                              )}
+                            </td>
                           </tr>
                         ))
                       )}
@@ -1561,7 +1364,7 @@ export default function GestaoDePonto() {
                                 : <span className="text-[9px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-black uppercase">Abono (dia todo)</span>}
                             </td>
                             <td className="p-4 font-bold">{s.data_referencia.split('-').reverse().join('/')}</td>
-                            <td className="p-4 text-xs">{s.tipo === 'JUSTIFICATIVA_BATIDA' ? `${(s.tipo_batida || '').replace('_', ' ')} às ${s.horario_solicitado}` : '—'}</td>
+                            <td className="p-4 text-xs">{s.tipo === 'JUSTIFICATIVA_BATIDA' ? `${descreverBatidaSolicitada(s)} às ${s.horario_solicitado}` : '—'}</td>
                             <td className="p-4 text-xs text-gray-600">{s.motivo}</td>
                             <td className="p-4 text-xs">
                               {s.anexo_nome
@@ -1672,7 +1475,7 @@ export default function GestaoDePonto() {
                 <div className="p-12 text-center text-[#94A3B8] font-bold">Carregando abonos...</div>
               ) : abonosEscopo.length === 0 ? (
                 <div className="p-12 text-center text-[#94A3B8] font-bold">
-                  Nenhum abono lançado para este mês. Importe o CSV de abonos na aba Gestão de Ponto.
+                  Nenhum abono lançado para este mês.
                 </div>
               ) : !abonosConsolidado ? (
                 <div className="overflow-x-auto">
@@ -1759,7 +1562,7 @@ export default function GestaoDePonto() {
             <aside className="w-full lg:w-80 flex-shrink-0 space-y-6">
               <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#E2E8F0]">
                 <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider mb-2 border-b border-[#E2E8F0] pb-2">Lançar Ponto Manual</h3>
-                <p className="text-xs text-[#64748B] mb-4">O RH pode lançar a batida de um dia direto por aqui, sem depender do CSV ou do WhatsApp.</p>
+                <p className="text-xs text-[#64748B] mb-4">O RH pode lançar a batida de um dia direto por aqui, sem depender do WhatsApp.</p>
                 <div className="flex flex-col gap-2">
                   <select value={manualFuncionario} onChange={e => setManualFuncionario(e.target.value)} className="w-full p-2.5 border border-[#CBD5E1] rounded-lg text-sm font-bold bg-[#F8FAFC] outline-none focus:border-[#336699]">
                     <option value="">Selecione o funcionário...</option>

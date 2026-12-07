@@ -14,23 +14,16 @@ import { filtrarPorFuncionario, type RefOuNome } from './funcionarioRef';
 import { registrarLogAuditoria } from '../actions';
 import { dispararAutomacoesPorEventoWhatsApp } from './automacoes';
 import { notificarPush } from './push';
+import {
+  carregarMarcacoesDia, classificarDia, rotuloPorPosicao, somarDiasIso,
+  MAX_MARCACOES_DIA, FIM_MADRUGADA, type Marcacao,
+} from './ponto/marcacoesDia';
 
-export type TipoBatida = 'ENTRADA_1' | 'SAIDA_1' | 'ENTRADA_2' | 'SAIDA_2';
+// Entrada/saída não é mais escolhida na hora da batida: o dia é lido pela
+// ordem dos horários (ver app/lib/ponto/marcacoesDia.ts). O bot só registra o
+// horário e diz qual batida do dia ela é (1ª, 2ª...).
+export type { TipoBatida } from './ponto/marcacoesDia';
 type Fluxo = 'MENU_INICIAL' | 'CONFIRMAR_BATIDA' | 'JUSTIFICAR' | 'ABONAR' | 'FOLGAR';
-
-const ORDEM_BATIDAS: TipoBatida[] = ['ENTRADA_1', 'SAIDA_1', 'ENTRADA_2', 'SAIDA_2'];
-
-// Rótulos propositalmente sem menção a "almoço" — estava confundindo
-// funcionários (achavam que Saída/Volta do almoço era opcional). ENTRADA_1
-// e ENTRADA_2 mostram o mesmo texto "Entrada", SAIDA_1 e SAIDA_2 mostram o
-// mesmo texto "Saída"; a ordem (1ª ou 2ª batida do tipo) some do texto mas
-// continua implícita na sequência ENTRADA_1→SAIDA_1→ENTRADA_2→SAIDA_2.
-const ROTULO_BATIDA: Record<TipoBatida, string> = {
-  ENTRADA_1: 'Entrada',
-  SAIDA_1: 'Saída',
-  ENTRADA_2: 'Entrada',
-  SAIDA_2: 'Saída',
-};
 
 const DIAS_SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
@@ -48,16 +41,20 @@ export interface ResultadoPonto {
 }
 
 interface Contexto {
-  tipo_batida?: TipoBatida;
+  // Conversas gravadas antes de dez/2026 (rótulo fixo da batida). Só lido
+  // como fallback do texto do lembrete; nada novo grava isso.
+  tipo_batida?: string;
   data_hora_proposta?: string; // ISO — usado no fluxo CONFIRMAR_BATIDA
-  data_referencia?: string;    // YYYY-MM-DD — usado em JUSTIFICAR/ABONAR/FOLGAR
+  data_referencia?: string;    // YYYY-MM-DD — usado em CONFIRMAR_BATIDA/JUSTIFICAR/ABONAR/FOLGAR
   data_referencia_fim?: string; // YYYY-MM-DD — fim do período, usado em FOLGAR
   horario?: string;            // HH:MM — usado em JUSTIFICAR
+  dia_seguinte?: boolean;      // JUSTIFICAR: o horário caiu na madrugada do dia seguinte
   motivo?: string;             // usado em ABONAR/FOLGAR, antes de gravar a solicitação
   // 'LEMBRETE' = conversa aberta por lembrete automático (lembretePontoIncompleto.ts):
-  // JUSTIFICAR já vem com dia e batida (só falta o horário); ABONAR já vem com o
+  // JUSTIFICAR já vem com o dia (só falta o horário); ABONAR já vem com o
   // dia e espera o "ABONAR" (confirmado) antes de aceitar o motivo.
   origem?: 'LEMBRETE';
+  batida_faltante?: 'entrada' | 'saída'; // texto do lembrete de ponto incompleto
   confirmado?: boolean;
 }
 
@@ -248,36 +245,37 @@ async function empresaIdDoFuncionario(db: Db, funcionarioNome: string): Promise<
   return data?.empresa_id ?? null;
 }
 
-// Batidas do dia ainda não registradas (nem no ledger, nem por ajuste
-// aprovado), na ordem E1→S1→E2→S2. Usada tanto para decidir a próxima
-// batida do fluxo PONTO quanto para montar o menu do fluxo JUSTIFICAR.
-async function batidasFaltantesNoDia(db: Db, funcionarioNome: string, dataReferencia: string): Promise<TipoBatida[]> {
-  const [{ data: batidas }, { data: ajustes }] = await Promise.all([
-    db.from('folha_ponto_whatsapp_registros').select('tipo_batida').eq('funcionario_nome', funcionarioNome).eq('data_referencia', dataReferencia),
-    db.from('folha_ponto_whatsapp_ajustes').select('tipo_batida').eq('funcionario_nome', funcionarioNome).eq('data_referencia', dataReferencia),
-  ]);
-
-  const jaFeitas = new Set<string>([
-    ...(batidas || []).map((b) => b.tipo_batida),
-    ...(ajustes || []).map((a) => a.tipo_batida),
-  ]);
-  return ORDEM_BATIDAS.filter(t => !jaFeitas.has(t));
+// "08:00, 18:00" — batidas do dia pra mostrar ao funcionário antes de pedir
+// o horário esquecido.
+function listarHorarios(marcacoes: Marcacao[], dataReferencia: string): string {
+  return marcacoes.map(m => horaHHMM(m.quando) + (dataReferenciaBR(m.quando) > dataReferencia ? ' (dia seguinte)' : '')).join(', ');
 }
 
 // Exportada porque app/portal/actions/actions-ponto.ts reaproveita o mesmo
 // dedupe antes de inserir uma solicitação nova (justificativa/abono criados
-// direto no Portal, não só via WhatsApp).
+// direto no Portal, não só via WhatsApp). Na justificativa o que repete é o
+// HORÁRIO pedido (a mesma batida enviada duas vezes) — dá pra pedir mais de
+// uma batida esquecida no mesmo dia.
 // funcionario: referência com ID (portal) ou só o nome (fluxo WhatsApp) — app/lib/funcionarioRef.ts
-export async function existeSolicitacaoPendente(db: Db, funcionario: RefOuNome, dataReferencia: string, tipo: 'JUSTIFICATIVA_BATIDA' | 'ABONO_DIA' | 'FOLGA_DIA', tipoBatida: TipoBatida | null): Promise<boolean> {
+export async function existeSolicitacaoPendente(db: Db, funcionario: RefOuNome, dataReferencia: string, tipo: 'JUSTIFICATIVA_BATIDA' | 'ABONO_DIA' | 'FOLGA_DIA', horario?: string | null): Promise<boolean> {
   let query = filtrarPorFuncionario(db.from('folha_ponto_whatsapp_solicitacoes')
     .select('id'), funcionario)
     .eq('data_referencia', dataReferencia)
     .eq('tipo', tipo)
     .eq('status', 'PENDENTE');
-  if (tipoBatida) query = query.eq('tipo_batida', tipoBatida);
+  if (horario) query = query.eq('horario_solicitado', horario);
 
   const { data } = await query.limit(1);
   return !!(data && data.length > 0);
+}
+
+// Batidas pendentes de aprovação + já valendo no dia: limite de 4 conta as duas.
+async function solicitacoesPendentesDoDia(db: Db, funcionarioNome: string, dataReferencia: string): Promise<number> {
+  const { count } = await db.from('folha_ponto_whatsapp_solicitacoes')
+    .select('id', { count: 'exact', head: true })
+    .eq('funcionario_nome', funcionarioNome).eq('data_referencia', dataReferencia)
+    .eq('tipo', 'JUSTIFICATIVA_BATIDA').eq('status', 'PENDENTE');
+  return count || 0;
 }
 
 async function salvarPendencia(db: Db, celular: string, funcionarioNome: string, fluxo: Fluxo, etapa: string, contexto: Contexto, agora: Date): Promise<void> {
@@ -321,14 +319,17 @@ async function buscarPendenciaValida(db: Db, celular: string, agora: Date, funci
   return data as PendenciaPonto;
 }
 
-// Reconstrói o dia (batidas do ledger + ajustes) e sobrescreve a linha
-// WHATSAPP de folha_ponto_diaria. Nunca toca em linhas de origem
-// CSV_PONTOMAIS: se o dia já tem ponto importado do Pontomais, a
+// Reconstrói o dia (batidas do ledger + ajustes, lidos pela ordem dos
+// horários — ver app/lib/ponto/marcacoesDia.ts) e sobrescreve a linha
+// WHATSAPP de folha_ponto_diaria. Nunca toca num dia que o RH lançou,
+// corrigiu ou descartou à mão (origem MANUAL_RH) nem nos dias antigos
+// vindos do Pontomais (CSV_PONTOMAIS, importação já desativada): a
 // consolidação é pulada e um aviso é logado para o RH conciliar (o registro
 // no ledger legal acontece de qualquer forma, isto só afeta o relatório).
 // Exportada porque também é chamada depois que o RH aprova uma justificativa
-// (novo ajuste some no dia, precisa recalcular o relatório).
-export async function consolidarDia(db: Db, funcionarioNome: string, dataReferencia: string): Promise<void> {
+// ou desconsidera uma batida (precisa recalcular o relatório).
+// Devolve false quando o dia ficou de fora por ter lançamento manual do RH.
+export async function consolidarDia(db: Db, funcionarioNome: string, dataReferencia: string): Promise<boolean> {
   const { data: existenteOutraOrigem } = await db
     .from('folha_ponto_diaria')
     .select('id')
@@ -340,71 +341,27 @@ export async function consolidarDia(db: Db, funcionarioNome: string, dataReferen
   if (existenteOutraOrigem) {
     await registrarLogAuditoria({
       usuario_nome: 'SISTEMA (WHATSAPP)',
-      acao: `CONFLITO DE PONTO: ${funcionarioNome} já tem ponto importado do Pontomais em ${dataReferencia}; batida via WhatsApp não sobrescreveu o relatório`,
+      acao: `CONFLITO DE PONTO: ${funcionarioNome} já tem ponto lançado/corrigido pelo RH em ${dataReferencia}; batida via WhatsApp não sobrescreveu o relatório`,
       setor: 'RECURSOS HUMANOS / PONTO WHATSAPP',
     });
-    return;
+    return false;
   }
 
-  const [{ data: batidas }, { data: ajustes }] = await Promise.all([
-    db.from('folha_ponto_whatsapp_registros')
-      .select('tipo_batida, data_hora_batida')
-      .eq('funcionario_nome', funcionarioNome)
-      .eq('data_referencia', dataReferencia)
-      .order('nsr', { ascending: true }),
-    db.from('folha_ponto_whatsapp_ajustes')
-      .select('tipo_batida, data_hora_ajustada')
-      .eq('funcionario_nome', funcionarioNome)
-      .eq('data_referencia', dataReferencia),
-  ]);
+  // Timestamps completos (não só HH:MM): uma batida que fecha um turno
+  // noturno fica sob a data de ontem com o horário real de hoje de madrugada
+  // — "01:57" do dia seguinte vem DEPOIS de "08:13", não antes.
+  const marcacoes = await carregarMarcacoesDia(db, funcionarioNome, dataReferencia);
+  const dia = classificarDia(marcacoes, dataReferencia);
+  const hhmm = (d: Date | null) => (d ? horaHHMM(d) : null);
+  const e1 = hhmm(dia.entrada_1), s1 = hhmm(dia.saida_1), e2 = hhmm(dia.entrada_2), s2 = hhmm(dia.saida_2);
+  const minutosTrabalhados = dia.minutosTrabalhados;
 
-  // Guarda o timestamp completo (não só HH:MM) porque uma batida que fecha
-  // um turno noturno (ver iniciarFluxoConfirmarBatida) é gravada sob a data
-  // de ontem com um horário real de hoje de madrugada — sem a data completa,
-  // "01:57" pareceria vir ANTES de "08:13" na comparação e inverteria o
-  // cálculo do período trabalhado.
-  const porTipoData: Partial<Record<TipoBatida, Date>> = {};
-  for (const b of (batidas || []) as { tipo_batida: TipoBatida; data_hora_batida: string }[]) {
-    if (!porTipoData[b.tipo_batida]) porTipoData[b.tipo_batida] = new Date(b.data_hora_batida);
-  }
-  // Ajustes do RH prevalecem sobre a batida original do ledger para o dia
-  for (const a of (ajustes || []) as { tipo_batida: TipoBatida; data_hora_ajustada: string }[]) {
-    porTipoData[a.tipo_batida] = new Date(a.data_hora_ajustada);
-  }
-
-  const e1Data = porTipoData.ENTRADA_1 || null;
-  const s1Data = porTipoData.SAIDA_1 || null;
-  const e2Data = porTipoData.ENTRADA_2 || null;
-  const s2Data = porTipoData.SAIDA_2 || null;
-
-  const e1 = e1Data ? horaHHMM(e1Data) : null;
-  const s1 = s1Data ? horaHHMM(s1Data) : null;
-  const e2 = e2Data ? horaHHMM(e2Data) : null;
-  const s2 = s2Data ? horaHHMM(s2Data) : null;
-
-  const diffMin = (inicio: Date, fim: Date): number => Math.round((fim.getTime() - inicio.getTime()) / 60000);
-
-  // Mesma regra de cálculo usada na importação do CSV do Pontomais
-  // (app/admin/rh/ponto/page.tsx) — com exatamente 2 batidas no dia
-  // (quaisquer duas, independente de em qual dos 4 campos caíram — ex.:
-  // ajuste de justificativa que deixa só ENTRADA_1 e SAIDA_2 preenchidos),
-  // elas são tratadas como entrada+saída, descontando 1h de almoço quando
-  // cobrem 6h ou mais corridas. Com as 4 preenchidas, soma os dois períodos.
-  let minutosTrabalhados = 0;
-  const qtdBatidas = [e1Data, s1Data, e2Data, s2Data].filter(Boolean).length;
-  if (qtdBatidas === 4) {
-    minutosTrabalhados = diffMin(e1Data!, s1Data!) + diffMin(e2Data!, s2Data!);
-  } else if (qtdBatidas === 2) {
-    const entrada = e1Data || e2Data;
-    const saida = s1Data || s2Data;
-    if (entrada && saida) {
-      let mins = diffMin(entrada, saida);
-      if (mins >= 360) mins -= 60;
-      minutosTrabalhados = mins;
-    }
-  } else {
-    if (e1Data && s1Data) minutosTrabalhados += diffMin(e1Data, s1Data);
-    if (e2Data && s2Data) minutosTrabalhados += diffMin(e2Data, s2Data);
+  if (dia.quantidade > MAX_MARCACOES_DIA) {
+    await registrarLogAuditoria({
+      usuario_nome: 'SISTEMA (WHATSAPP)',
+      acao: `PONTO COM MAIS DE ${MAX_MARCACOES_DIA} BATIDAS: ${funcionarioNome} em ${dataReferencia} (${dia.quantidade}) — só as ${MAX_MARCACOES_DIA} primeiras entraram no relatório; desconsidere a que sobra no Ledger`,
+      setor: 'RECURSOS HUMANOS / PONTO WHATSAPP',
+    });
   }
 
   await db.from('folha_ponto_diaria').delete()
@@ -420,12 +377,12 @@ export async function consolidarDia(db: Db, funcionarioNome: string, dataReferen
     minutos_trabalhados: minutosTrabalhados,
     origem: 'WHATSAPP',
   });
+  return true;
 }
 
 interface DadosConfirmacaoBatida {
   funcionario_nome: string;
   celular: string;
-  tipo_batida: TipoBatida;
   data_hora_proposta: string;
   // Normalmente a batida pertence ao dia calendário do próprio horário. Mas
   // numa batida de madrugada que fecha um turno noturno (ver
@@ -435,23 +392,30 @@ interface DadosConfirmacaoBatida {
   data_referencia: string;
 }
 
-async function confirmarBatida(db: Db, dados: DadosConfirmacaoBatida, messageId: string | null, payloadBruto: unknown): Promise<{ nsr: number; tipo_batida: TipoBatida; data_hora_batida: string }> {
+// Grava a batida no ledger e devolve qual batida do dia ela é (1ª, 2ª...).
+// O tipo_batida gravado é só a posição dela no dia quando chegou (a coluna é
+// obrigatória); entrada/saída sai da ordem dos horários na consolidação.
+async function confirmarBatida(db: Db, dados: DadosConfirmacaoBatida, messageId: string | null, payloadBruto: unknown): Promise<{ nsr: number; data_hora_batida: string; posicao: number }> {
+  const antes = await carregarMarcacoesDia(db, dados.funcionario_nome, dados.data_referencia);
+  const quando = new Date(dados.data_hora_proposta).getTime();
+  const posicao = antes.filter(m => m.quando.getTime() <= quando).length; // 0 = 1ª do dia
+
   const { data, error } = await db.from('folha_ponto_whatsapp_registros').insert({
     funcionario_nome: dados.funcionario_nome,
     empresa_id: await empresaIdDoFuncionario(db, dados.funcionario_nome),
     celular: dados.celular,
-    tipo_batida: dados.tipo_batida,
+    tipo_batida: rotuloPorPosicao(posicao),
     data_referencia: dados.data_referencia,
     data_hora_batida: dados.data_hora_proposta,
     zapi_message_id: messageId,
     payload_bruto: payloadBruto ?? null,
-  }).select('nsr, tipo_batida, data_hora_batida').single();
+  }).select('nsr, data_hora_batida').single();
 
   if (error) throw new Error(`Falha ao gravar a batida no ledger: ${error.message}`);
 
   await consolidarDia(db, dados.funcionario_nome, dados.data_referencia);
 
-  return data as { nsr: number; tipo_batida: TipoBatida; data_hora_batida: string };
+  return { ...(data as { nsr: number; data_hora_batida: string }), posicao: posicao + 1 };
 }
 
 // ============================================================================
@@ -466,33 +430,39 @@ const FIM_JANELA_MADRUGADA_MIN = 5 * 60 + 59; // 05:59
 
 async function iniciarFluxoConfirmarBatida(db: Db, funcionarioNome: string, celular: string, agora: Date): Promise<ResultadoPonto> {
   const dataReferencia = dataReferenciaBR(agora);
-  const faltantes = await batidasFaltantesNoDia(db, funcionarioNome, dataReferencia);
+  const marcacoesHoje = await carregarMarcacoesDia(db, funcionarioNome, dataReferencia);
 
   const minutosAgora = timeToMinutes(horaHHMM(agora));
   const naJanelaMadrugada = minutosAgora >= INICIO_JANELA_MADRUGADA_MIN && minutosAgora <= FIM_JANELA_MADRUGADA_MIN;
-  if (faltantes.length === 4 && naJanelaMadrugada) {
+  if (marcacoesHoje.length === 0 && naJanelaMadrugada) {
     await salvarPendencia(db, celular, funcionarioNome, 'CONFIRMAR_BATIDA', 'ESCOLHER_TIPO_MADRUGADA', {
       data_hora_proposta: agora.toISOString(),
     }, agora);
-    return { mensagem: `Essa batida das ${horaHHMM(agora)} é:\n1) Entrada (começando o turno de hoje)\n2) Saída (fechando o turno de ontem)\nResponda com o número.` };
+    return { mensagem: perguntaMadrugada(horaHHMM(agora)) };
   }
 
-  const proxima = faltantes[0];
-  if (!proxima) {
+  if (marcacoesHoje.length >= MAX_MARCACOES_DIA) {
     return { mensagem: 'Todas as batidas de hoje já foram registradas. Se precisar corrigir algo, envie qualquer mensagem para ver as opções.' };
   }
 
   await salvarPendencia(db, celular, funcionarioNome, 'CONFIRMAR_BATIDA', 'AGUARDANDO_CONFIRMACAO', {
-    tipo_batida: proxima,
     data_hora_proposta: agora.toISOString(),
     data_referencia: dataReferencia,
   }, agora);
 
-  return { mensagem: `Confirma ${ROTULO_BATIDA[proxima]} às ${horaHHMM(agora)}? Responda SIM ou NAO.` };
+  return { mensagem: `Confirma o registro do ponto às ${horaHHMM(agora)}? Responda SIM ou NAO.` };
 }
 
-// Resposta à pergunta de desambiguação da janela de madrugada: a batida
-// abre o turno de hoje (ENTRADA) ou fecha o turno noturno de ontem (SAÍDA)?
+function perguntaMadrugada(hora: string): string {
+  return `Essa batida das ${hora} é:
+1) Começando o turno de hoje
+2) Fechando o turno de ontem
+Responda com o número.`;
+}
+
+// Resposta à pergunta da janela de madrugada: a batida abre o turno de hoje
+// ou fecha o turno noturno de ontem? (decide o DIA; entrada/saída continua
+// vindo da ordem dos horários).
 async function avancarEscolherTipoMadrugada(db: Db, pendencia: PendenciaPonto, texto: string, agora: Date): Promise<ResultadoPonto> {
   const { data_hora_proposta } = pendencia.contexto;
   if (!data_hora_proposta) {
@@ -505,37 +475,34 @@ async function avancarEscolherTipoMadrugada(db: Db, pendencia: PendenciaPonto, t
   const horaBatida = horaHHMM(new Date(data_hora_proposta));
 
   if (escolha === '1') {
-    const faltantesHoje = await batidasFaltantesNoDia(db, pendencia.funcionario_nome, dataBatida);
-    const proxima = faltantesHoje[0];
-    if (!proxima) {
+    const hoje = await carregarMarcacoesDia(db, pendencia.funcionario_nome, dataBatida);
+    if (hoje.length >= MAX_MARCACOES_DIA) {
       await limparPendencia(db, pendencia.celular);
       return { mensagem: 'Todas as batidas de hoje já foram registradas. Se precisar corrigir algo, envie qualquer mensagem para ver as opções.' };
     }
     await salvarPendencia(db, pendencia.celular, pendencia.funcionario_nome, 'CONFIRMAR_BATIDA', 'AGUARDANDO_CONFIRMACAO', {
-      tipo_batida: proxima,
       data_hora_proposta,
       data_referencia: dataBatida,
     }, agora);
-    return { mensagem: `Confirma ${ROTULO_BATIDA[proxima]} às ${horaBatida}? Responda SIM ou NAO.` };
+    return { mensagem: `Confirma o registro do ponto às ${horaBatida}? Responda SIM ou NAO.` };
   }
 
   if (escolha === '2') {
     const ontem = subtrairDias(dataBatida, 1);
-    const faltantesOntem = await batidasFaltantesNoDia(db, pendencia.funcionario_nome, ontem);
-    const pendenteOntem = faltantesOntem[0];
-    if (pendenteOntem !== 'SAIDA_1' && pendenteOntem !== 'SAIDA_2') {
+    const marcacoesOntem = await carregarMarcacoesDia(db, pendencia.funcionario_nome, ontem);
+    // Turno em aberto = número ímpar de batidas (entrou e não saiu)
+    if (marcacoesOntem.length % 2 === 0 || marcacoesOntem.length >= MAX_MARCACOES_DIA) {
       await limparPendencia(db, pendencia.celular);
       return { mensagem: `Não encontramos um turno em aberto em ${formatarDataBR(ontem)} pra fechar. Envie uma nova mensagem pra bater o ponto normalmente.` };
     }
     await salvarPendencia(db, pendencia.celular, pendencia.funcionario_nome, 'CONFIRMAR_BATIDA', 'AGUARDANDO_CONFIRMACAO', {
-      tipo_batida: pendenteOntem,
       data_hora_proposta,
       data_referencia: ontem,
     }, agora);
-    return { mensagem: `Confirma ${ROTULO_BATIDA[pendenteOntem]} às ${horaBatida}, fechando o turno de ${formatarDataBR(ontem)}? Responda SIM ou NAO.` };
+    return { mensagem: `Confirma o registro do ponto às ${horaBatida}, fechando o turno de ${formatarDataBR(ontem)}? Responda SIM ou NAO.` };
   }
 
-  return { mensagem: `Não entendi. Essa batida das ${horaBatida} é:\n1) Entrada (começando o turno de hoje)\n2) Saída (fechando o turno de ontem)\nResponda com o número.` };
+  return { mensagem: `Não entendi. ${perguntaMadrugada(horaBatida)}` };
 }
 
 async function avancarConfirmarBatida(db: Db, pendencia: PendenciaPonto, texto: string, messageId: string | null, payloadBruto: unknown, agora: Date): Promise<ResultadoPonto> {
@@ -543,8 +510,8 @@ async function avancarConfirmarBatida(db: Db, pendencia: PendenciaPonto, texto: 
     return await avancarEscolherTipoMadrugada(db, pendencia, texto, agora);
   }
 
-  const { tipo_batida, data_hora_proposta, data_referencia } = pendencia.contexto;
-  if (!tipo_batida || !data_hora_proposta || !data_referencia) {
+  const { data_hora_proposta, data_referencia } = pendencia.contexto;
+  if (!data_hora_proposta || !data_referencia) {
     await limparPendencia(db, pendencia.celular);
     return { mensagem: 'Ocorreu um erro no fluxo. Envie qualquer mensagem para recomeçar.' };
   }
@@ -554,18 +521,19 @@ async function avancarConfirmarBatida(db: Db, pendencia: PendenciaPonto, texto: 
     const registro = await confirmarBatida(db, {
       funcionario_nome: pendencia.funcionario_nome,
       celular: pendencia.celular,
-      tipo_batida,
       data_hora_proposta,
       data_referencia,
     }, messageId, payloadBruto);
     await limparPendencia(db, pendencia.celular);
-    return { mensagem: `✅ Ponto registrado: ${ROTULO_BATIDA[registro.tipo_batida]} às ${horaHHMM(new Date(registro.data_hora_batida))} (NSR ${registro.nsr}).` };
+    const hora = horaHHMM(new Date(registro.data_hora_batida));
+    const diaDaBatida = dataReferenciaBR(new Date(registro.data_hora_batida)) === data_referencia ? 'do dia' : `de ${formatarDataBR(data_referencia)}`;
+    return { mensagem: `✅ Ponto registrado às ${hora} (${registro.posicao}ª batida ${diaDaBatida}) — NSR ${registro.nsr}.` };
   }
   if (resposta === 'NAO') {
     await limparPendencia(db, pendencia.celular);
     return { mensagem: 'Ok, registro cancelado. Envie uma nova mensagem quando quiser bater o ponto.' };
   }
-  return { mensagem: `Confirma ${ROTULO_BATIDA[tipo_batida]} às ${horaHHMM(new Date(data_hora_proposta))}? Responda SIM ou NAO.` };
+  return { mensagem: `Confirma o registro do ponto às ${horaHHMM(new Date(data_hora_proposta))}? Responda SIM ou NAO.` };
 }
 
 // ============================================================================
@@ -575,6 +543,27 @@ async function iniciarFluxoJustificar(db: Db, funcionarioNome: string, celular: 
   const itens = diasParaMenu(agora);
   await salvarPendencia(db, celular, funcionarioNome, 'JUSTIFICAR', 'ESCOLHER_DIA', {}, agora);
   return { mensagem: `Para qual dia é a justificativa? Responda com o número:\n${montarMenuDias(itens)}\n\nOu envie CANCELAR para desistir.` };
+}
+
+const PERGUNTA_HORARIO = 'A que horas foi a batida que você esqueceu? Responda no formato HH:MM (ex: 08:15).';
+
+function perguntaDiaSeguinte(horario: string, dataReferencia: string): string {
+  return `Essa batida das ${horario} foi:\n1) Na madrugada do próprio dia ${formatarDataBR(dataReferencia)}\n2) Na madrugada seguinte (${formatarDataBR(somarDiasIso(dataReferencia, 1))}), fechando o turno de ${formatarDataBR(dataReferencia)}\nResponda com o número.`;
+}
+
+// Confere o horário informado contra o dia: não pode repetir uma batida que
+// já existe nem passar de 4 batidas (contando os pedidos ainda pendentes).
+async function validarHorarioJustificado(db: Db, funcionarioNome: string, dataReferencia: string, horario: string, diaSeguinte: boolean): Promise<string | null> {
+  const marcacoes = await carregarMarcacoesDia(db, funcionarioNome, dataReferencia);
+  const pendentes = await solicitacoesPendentesDoDia(db, funcionarioNome, dataReferencia);
+  if (marcacoes.length + pendentes >= MAX_MARCACOES_DIA) {
+    return `O dia ${formatarDataBR(dataReferencia)} já tem ${MAX_MARCACOES_DIA} batidas (contando pedidos em análise). Se alguma está errada, fale com o RH.`;
+  }
+  const alvo = timestampBR(diaSeguinte ? somarDiasIso(dataReferencia, 1) : dataReferencia, horario);
+  if (marcacoes.some(m => m.quando.toISOString() === alvo)) {
+    return `Já existe uma batida às ${horario} em ${formatarDataBR(dataReferencia)}. Informe o horário da batida que ficou faltando.`;
+  }
+  return null;
 }
 
 async function avancarJustificar(db: Db, pendencia: PendenciaPonto, texto: string, agora: Date): Promise<ResultadoPonto> {
@@ -587,50 +576,41 @@ async function avancarJustificar(db: Db, pendencia: PendenciaPonto, texto: strin
       return { mensagem: `Não entendi. Responda com o número do dia:\n${montarMenuDias(itens)}` };
     }
 
-    const faltantes = await batidasFaltantesNoDia(db, pendencia.funcionario_nome, escolha.dataIso);
-    if (faltantes.length === 0) {
+    const marcacoes = await carregarMarcacoesDia(db, pendencia.funcionario_nome, escolha.dataIso);
+    if (marcacoes.length >= MAX_MARCACOES_DIA) {
       await limparPendencia(db, pendencia.celular);
-      return { mensagem: `O dia ${escolha.rotulo} já está com as 4 batidas completas. Nada para justificar.` };
+      return { mensagem: `O dia ${escolha.rotulo} já está com as ${MAX_MARCACOES_DIA} batidas completas. Nada para justificar.` };
     }
 
-    await salvarPendencia(db, pendencia.celular, pendencia.funcionario_nome, 'JUSTIFICAR', 'ESCOLHER_BATIDA', { data_referencia: escolha.dataIso }, agora);
-    const menuBatidas = faltantes.map((t, i) => `${i + 1}) ${ROTULO_BATIDA[t]}`).join('\n');
-    return { mensagem: `Qual batida falta em ${escolha.rotulo}?\n${menuBatidas}` };
+    await salvarPendencia(db, pendencia.celular, pendencia.funcionario_nome, 'JUSTIFICAR', 'INFORMAR_HORARIO', { data_referencia: escolha.dataIso }, agora);
+    const jaTem = marcacoes.length
+      ? `Batidas de ${escolha.rotulo}: ${listarHorarios(marcacoes, escolha.dataIso)}.`
+      : `Nenhuma batida em ${escolha.rotulo}. (Se faltou o dia todo, envie CANCELAR e use a opção 3) Abonar o dia.)`;
+    return { mensagem: `${jaTem}\n${PERGUNTA_HORARIO}` };
   }
 
+  // Conversa que estava no meio quando o bot mudou (escolha do tipo de batida
+  // não existe mais): segue direto pro horário.
   if (pendencia.etapa === 'ESCOLHER_BATIDA') {
-    const dataReferencia = contexto.data_referencia;
-    if (!dataReferencia) { await limparPendencia(db, pendencia.celular); return { mensagem: 'Ocorreu um erro no fluxo. Envie qualquer mensagem para recomeçar.' }; }
-
-    const faltantes = await batidasFaltantesNoDia(db, pendencia.funcionario_nome, dataReferencia);
-    const tipoEscolhido = faltantes[Number(texto.trim()) - 1];
-    if (!tipoEscolhido) {
-      const menuBatidas = faltantes.map((t, i) => `${i + 1}) ${ROTULO_BATIDA[t]}`).join('\n');
-      return { mensagem: `Não entendi. Responda com o número da batida:\n${menuBatidas}` };
-    }
-
-    await salvarPendencia(db, pendencia.celular, pendencia.funcionario_nome, 'JUSTIFICAR', 'INFORMAR_HORARIO', { ...contexto, tipo_batida: tipoEscolhido }, agora);
-    return { mensagem: `A que horas foi essa batida (${ROTULO_BATIDA[tipoEscolhido]})? Responda no formato HH:MM (ex: 08:15).` };
+    await salvarPendencia(db, pendencia.celular, pendencia.funcionario_nome, 'JUSTIFICAR', 'INFORMAR_HORARIO', { data_referencia: contexto.data_referencia }, agora);
+    return { mensagem: PERGUNTA_HORARIO };
   }
 
   if (pendencia.etapa === 'INFORMAR_HORARIO') {
     const horario = extrairHorario(texto);
+    const dataRef = contexto.data_referencia;
+    if (!dataRef) { await limparPendencia(db, pendencia.celular); return { mensagem: montarMenuInicial() }; }
 
     // Conversa aberta pelo lembrete automático ("não bateu a saída ontem,
-    // deseja justificar?"): dia e batida já vêm prontos e não pede motivo —
-    // só o horário. Aceita SIM/NÃO ou o horário direto. Qualquer outra coisa
+    // deseja justificar?"): o dia já vem pronto e não pede motivo — só o
+    // horário. Aceita SIM/NÃO ou o horário direto. Qualquer outra coisa
     // (ex.: "oi" pra bater o ponto de hoje) descarta o lembrete e segue o
     // atendimento normal, pra não prender o funcionário.
-    if (contexto.origem === 'LEMBRETE') {
+    if (contexto.origem === 'LEMBRETE' && !horario) {
       const t = texto.trim().toUpperCase();
-      const { data_referencia: dataRef, tipo_batida: tipoBatida } = contexto;
-      if (!dataRef || !tipoBatida) { await limparPendencia(db, pendencia.celular); return { mensagem: montarMenuInicial() }; }
-      const rotulo = `${ROTULO_BATIDA[tipoBatida].toLowerCase()} de ${formatarDataBR(dataRef)}`;
-      if (horario) {
-        return await criarSolicitacaoJustificativa(db, pendencia, dataRef, tipoBatida, horario, 'Batida esquecida — informada pelo lembrete automático do WhatsApp');
-      }
+      const faltante = contexto.batida_faltante || (contexto.tipo_batida?.startsWith('ENTRADA') ? 'entrada' : 'saída');
       if (['SIM', 'S', 'QUERO', 'OK'].includes(t)) {
-        return { mensagem: `A que horas foi a ${rotulo}? Responda no formato HH:MM (ex: 18:00).` };
+        return { mensagem: `A que horas foi a ${faltante} de ${formatarDataBR(dataRef)}? Responda no formato HH:MM (ex: 18:00).` };
       }
       if (['NAO', 'NÃO', 'N', 'CANCELAR'].includes(t)) {
         await limparPendencia(db, pendencia.celular);
@@ -643,8 +623,25 @@ async function avancarJustificar(db: Db, pendencia: PendenciaPonto, texto: strin
     if (!horario) {
       return { mensagem: 'Não entendi o horário. Responda no formato HH:MM (ex: 08:15).' };
     }
-    await salvarPendencia(db, pendencia.celular, pendencia.funcionario_nome, 'JUSTIFICAR', 'INFORMAR_MOTIVO', { ...contexto, horario }, agora);
-    return { mensagem: 'Qual o motivo? (ex: esqueci de bater, celular sem internet)' };
+
+    // Madrugada: pergunta se foi no próprio dia ou já no dia seguinte
+    // (fechando um turno noturno) — sem isso, 01:30 viraria a 1ª batida do dia.
+    if (horario < FIM_MADRUGADA) {
+      await salvarPendencia(db, pendencia.celular, pendencia.funcionario_nome, 'JUSTIFICAR', 'CONFIRMAR_MADRUGADA', { ...contexto, horario }, agora);
+      return { mensagem: perguntaDiaSeguinte(horario, dataRef) };
+    }
+
+    return await seguirComHorario(db, pendencia, { ...contexto, horario, dia_seguinte: false }, agora);
+  }
+
+  if (pendencia.etapa === 'CONFIRMAR_MADRUGADA') {
+    const { data_referencia: dataRef, horario } = contexto;
+    if (!dataRef || !horario) { await limparPendencia(db, pendencia.celular); return { mensagem: 'Ocorreu um erro no fluxo. Envie qualquer mensagem para recomeçar.' }; }
+    const escolha = texto.trim();
+    if (escolha !== '1' && escolha !== '2') {
+      return { mensagem: `Não entendi. ${perguntaDiaSeguinte(horario, dataRef)}` };
+    }
+    return await seguirComHorario(db, pendencia, { ...contexto, dia_seguinte: escolha === '2' }, agora);
   }
 
   if (pendencia.etapa === 'INFORMAR_MOTIVO') {
@@ -653,54 +650,78 @@ async function avancarJustificar(db: Db, pendencia: PendenciaPonto, texto: strin
       return { mensagem: 'Preciso de um motivo, mesmo que curto. Pode escrever?' };
     }
 
-    const { data_referencia: dataReferencia, tipo_batida: tipoBatida, horario } = contexto;
-    if (!dataReferencia || !tipoBatida || !horario) {
+    const { data_referencia: dataReferencia, horario } = contexto;
+    if (!dataReferencia || !horario) {
       await limparPendencia(db, pendencia.celular);
       return { mensagem: 'Ocorreu um erro no fluxo. Envie qualquer mensagem para recomeçar.' };
     }
 
-    return await criarSolicitacaoJustificativa(db, pendencia, dataReferencia, tipoBatida, horario, motivo);
+    return await criarSolicitacaoJustificativa(db, pendencia, dataReferencia, horario, !!contexto.dia_seguinte, motivo);
   }
 
   await limparPendencia(db, pendencia.celular);
   return { mensagem: 'Ocorreu um erro no fluxo. Envie qualquer mensagem para recomeçar.' };
 }
 
-// Fim do JUSTIFICAR (manual ou vindo do lembrete): cria a solicitação PENDENTE
-// pro RH aprovar — o funcionário nunca aprova a própria exceção.
-async function criarSolicitacaoJustificativa(db: Db, pendencia: PendenciaPonto, dataReferencia: string, tipoBatida: TipoBatida, horario: string, motivo: string): Promise<ResultadoPonto> {
-  const jaExiste = await existeSolicitacaoPendente(db, pendencia.funcionario_nome, dataReferencia, 'JUSTIFICATIVA_BATIDA', tipoBatida);
-  await limparPendencia(db, pendencia.celular);
-  if (jaExiste) {
-    return { mensagem: 'Você já tem uma solicitação pendente para esse dia/batida. Aguarde o RH analisar antes de enviar outra.' };
+// Horário (e dia) decididos: confere contra o dia e pede o motivo — ou, se a
+// conversa veio do lembrete automático, já envia sem motivo.
+async function seguirComHorario(db: Db, pendencia: PendenciaPonto, contexto: Contexto, agora: Date): Promise<ResultadoPonto> {
+  const { data_referencia: dataRef, horario } = contexto;
+  if (!dataRef || !horario) { await limparPendencia(db, pendencia.celular); return { mensagem: 'Ocorreu um erro no fluxo. Envie qualquer mensagem para recomeçar.' }; }
+
+  const erro = await validarHorarioJustificado(db, pendencia.funcionario_nome, dataRef, horario, !!contexto.dia_seguinte);
+  if (erro) {
+    await salvarPendencia(db, pendencia.celular, pendencia.funcionario_nome, 'JUSTIFICAR', 'INFORMAR_HORARIO', { ...contexto, horario: undefined, dia_seguinte: undefined }, agora);
+    return { mensagem: erro };
   }
 
-  await db.from('folha_ponto_whatsapp_solicitacoes').insert({
+  if (contexto.origem === 'LEMBRETE') {
+    return await criarSolicitacaoJustificativa(db, pendencia, dataRef, horario, !!contexto.dia_seguinte, 'Batida esquecida — informada pelo lembrete automático do WhatsApp');
+  }
+  await salvarPendencia(db, pendencia.celular, pendencia.funcionario_nome, 'JUSTIFICAR', 'INFORMAR_MOTIVO', contexto, agora);
+  return { mensagem: 'Qual o motivo? (ex: esqueci de bater, celular sem internet)' };
+}
+
+// Fim do JUSTIFICAR (manual ou vindo do lembrete): cria a solicitação PENDENTE
+// pro RH aprovar — o funcionário nunca aprova a própria exceção. A
+// solicitação é só "incluir uma batida às HH:MM" (tipo_batida vazio): se é
+// entrada ou saída sai da ordem dos horários depois de aprovada.
+async function criarSolicitacaoJustificativa(db: Db, pendencia: PendenciaPonto, dataReferencia: string, horario: string, diaSeguinte: boolean, motivo: string): Promise<ResultadoPonto> {
+  const jaExiste = await existeSolicitacaoPendente(db, pendencia.funcionario_nome, dataReferencia, 'JUSTIFICATIVA_BATIDA', horario);
+  await limparPendencia(db, pendencia.celular);
+  if (jaExiste) {
+    return { mensagem: `Você já tem uma solicitação pendente para a batida das ${horario} nesse dia. Aguarde o RH analisar.` };
+  }
+
+  const { error } = await db.from('folha_ponto_whatsapp_solicitacoes').insert({
     tipo: 'JUSTIFICATIVA_BATIDA',
     funcionario_nome: pendencia.funcionario_nome,
     empresa_id: await empresaIdDoFuncionario(db, pendencia.funcionario_nome),
     celular: pendencia.celular,
     data_referencia: dataReferencia,
-    tipo_batida: tipoBatida,
+    tipo_batida: null,
     horario_solicitado: horario,
+    dia_seguinte: diaSeguinte,
     motivo,
   });
+  if (error) throw new Error(`Falha ao gravar a solicitação: ${error.message}`);
 
+  const quando = `${horario}${diaSeguinte ? ' (madrugada seguinte)' : ''}`;
   await registrarLogAuditoria({
     usuario_nome: 'SISTEMA (WHATSAPP)',
-    acao: `SOLICITAÇÃO DE JUSTIFICATIVA: ${pendencia.funcionario_nome} — ${ROTULO_BATIDA[tipoBatida]} em ${dataReferencia}`,
+    acao: `SOLICITAÇÃO DE JUSTIFICATIVA: ${pendencia.funcionario_nome} — incluir batida às ${quando} em ${dataReferencia}`,
     setor: 'RECURSOS HUMANOS / PONTO WHATSAPP',
   });
 
   // Avisa quem tem a aba Ponto no app — falha aqui não pode derrubar a
   // confirmação pro funcionário, por isso o try/catch isolado.
   try {
-    await notificarPush('/mobile/ponto', 'Nova justificativa de ponto', `${pendencia.funcionario_nome} pediu justificativa de ${ROTULO_BATIDA[tipoBatida]} em ${formatarDataBR(dataReferencia)}.`, { tipo: 'ponto' });
+    await notificarPush('/mobile/ponto', 'Nova justificativa de ponto', `${pendencia.funcionario_nome} pediu a inclusão de uma batida às ${quando} em ${formatarDataBR(dataReferencia)}.`, { tipo: 'ponto' });
   } catch (e) {
     console.error('Falha ao notificar aprovadores sobre nova justificativa:', e);
   }
 
-  return { mensagem: `✅ Solicitação enviada ao RH: ${ROTULO_BATIDA[tipoBatida]} às ${horario} em ${formatarDataBR(dataReferencia)}. Você será avisado quando for analisada.` };
+  return { mensagem: `✅ Solicitação enviada ao RH: batida às ${quando} em ${formatarDataBR(dataReferencia)}. Você será avisado quando for analisada.` };
 }
 
 // Bucket privado já usado para documentos de funcionário (RH → Documentos) —

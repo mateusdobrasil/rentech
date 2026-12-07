@@ -17,7 +17,8 @@ import { supabaseAdmin } from '../../lib/supabase';
 import { resolverFuncionarioPortal } from './actions-acesso';
 import { gerarEspelhoPontoPdf } from '../../lib/gerarEspelhoPontoPdf';
 import { montarEspelhoDoMes } from '../lib/espelhoPonto';
-import { existeSolicitacaoPendente, validarPeriodoFolga, formatarPeriodoBR, MAX_DIAS_PERIODO_FOLGA, type TipoBatida } from '../../lib/pontoWhatsapp';
+import { existeSolicitacaoPendente, validarPeriodoFolga, formatarPeriodoBR, timestampBR, MAX_DIAS_PERIODO_FOLGA, type TipoBatida } from '../../lib/pontoWhatsapp';
+import { carregarMarcacoesDia, somarDiasIso, MAX_MARCACOES_DIA, FIM_MADRUGADA } from '../../lib/ponto/marcacoesDia';
 import { dispararAutomacoesPorEventoWhatsApp } from '../../lib/automacoes';
 import { notificarPush } from '../../lib/push';
 import { filtrarFicha, filtrarPorFuncionario, type RefOuNome } from '../../lib/funcionarioRef';
@@ -28,7 +29,6 @@ type Resultado = { ok: boolean; erro?: string; info?: any };
 const ERRO_SESSAO = 'Sessão inválida ou expirada. Faça login novamente.';
 const SETOR_AUDITORIA = 'RECURSOS HUMANOS / PONTO WHATSAPP';
 
-const ROTULO_BATIDA: Record<TipoBatida, string> = { ENTRADA_1: 'Entrada', SAIDA_1: 'Saída', ENTRADA_2: 'Entrada', SAIDA_2: 'Saída' };
 const formatarDataBR = (dataIso: string) => dataIso.split('-').reverse().join('/');
 
 // Hoje em São Paulo, como data pura (sem hora) — mesmo critério usado pro
@@ -77,8 +77,9 @@ export interface MinhaSolicitacaoPonto {
   id: number;
   tipo: 'JUSTIFICATIVA_BATIDA' | 'ABONO_DIA';
   data_referencia: string;
-  tipo_batida: TipoBatida | null;
+  tipo_batida: TipoBatida | null; // só nas antigas (rótulo fixo)
   horario_solicitado: string | null;
+  dia_seguinte: boolean | null;
   motivo: string;
   status: 'PENDENTE' | 'APROVADA' | 'REJEITADA';
   motivo_rejeicao: string | null;
@@ -101,7 +102,7 @@ export async function listarMinhasSolicitacoesPontoAction(accessToken: string, m
 
     const { data, error } = await filtrarPorFuncionario(db
       .from('folha_ponto_whatsapp_solicitacoes')
-      .select('id, tipo, data_referencia, tipo_batida, horario_solicitado, motivo, status, motivo_rejeicao'), func)
+      .select('id, tipo, data_referencia, tipo_batida, horario_solicitado, dia_seguinte, motivo, status, motivo_rejeicao'), func)
       .neq('tipo', 'FOLGA_DIA')
       .gte('data_referencia', dataInicio)
       .lte('data_referencia', dataFim);
@@ -122,30 +123,43 @@ async function celularEEmpresaDoFuncionario(db: ReturnType<typeof supabaseAdmin>
   return { celular: data?.celular || null, empresaId: data?.empresa_id ?? null };
 }
 
-const BATIDAS_VALIDAS: TipoBatida[] = ['ENTRADA_1', 'SAIDA_1', 'ENTRADA_2', 'SAIDA_2'];
-
 // Cria a solicitação de JUSTIFICATIVA_BATIDA pelo Portal — equivalente ao
-// fluxo JUSTIFICAR do WhatsApp (avancarJustificar em app/lib/pontoWhatsapp.ts),
-// só que o colaborador já escolhe a batida certa na tela em vez de navegar
-// por um menu numerado. Nunca grava o ajuste direto: só a fila de aprovação.
+// fluxo JUSTIFICAR do WhatsApp (avancarJustificar em app/lib/pontoWhatsapp.ts):
+// o colaborador informa só o HORÁRIO da batida esquecida (entrada ou saída
+// sai da ordem dos horários do dia, ver app/lib/ponto/marcacoesDia.ts). Nunca
+// grava o ajuste direto: só a fila de aprovação.
 export async function solicitarJustificativaBatidaAction(
-  payload: { dataReferencia: string; tipoBatida: TipoBatida; horario: string; motivo: string },
+  payload: { dataReferencia: string; horario: string; diaSeguinte?: boolean; motivo: string },
   accessToken: string
 ): Promise<Resultado> {
   const func = await resolverFuncionarioPortal(accessToken);
   if (!func) return { ok: false, erro: ERRO_SESSAO };
 
-  const { dataReferencia, tipoBatida, horario, motivo } = payload;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dataReferencia || '')) return { ok: false, erro: 'Data inválida.' };
+  const { dataReferencia, horario, motivo } = payload;
+  if (!/^d{4}-d{2}-d{2}$/.test(dataReferencia || '')) return { ok: false, erro: 'Data inválida.' };
   if (dataReferencia > hojeIsoSaoPaulo()) return { ok: false, erro: 'Não é possível justificar um dia futuro.' };
-  if (!BATIDAS_VALIDAS.includes(tipoBatida)) return { ok: false, erro: 'Batida inválida.' };
-  if (!/^\d{2}:\d{2}$/.test(horario || '')) return { ok: false, erro: 'Informe um horário válido.' };
+  if (!/^d{2}:d{2}$/.test(horario || '')) return { ok: false, erro: 'Informe um horário válido.' };
   if (!motivo?.trim()) return { ok: false, erro: 'Informe o motivo.' };
+  // "Madrugada seguinte" só faz sentido pra horário de madrugada
+  const diaSeguinte = !!payload.diaSeguinte && horario < FIM_MADRUGADA;
 
   const db = supabaseAdmin();
   try {
-    const jaExiste = await existeSolicitacaoPendente(db, func, dataReferencia, 'JUSTIFICATIVA_BATIDA', tipoBatida);
-    if (jaExiste) return { ok: false, erro: 'Você já tem uma solicitação pendente para esse dia/batida. Aguarde a análise.' };
+    const jaExiste = await existeSolicitacaoPendente(db, func, dataReferencia, 'JUSTIFICATIVA_BATIDA', horario);
+    if (jaExiste) return { ok: false, erro: `Você já tem uma solicitação pendente para a batida das ${horario} nesse dia. Aguarde a análise.` };
+
+    // Limite de 4 batidas no dia, contando os pedidos ainda em análise
+    const marcacoes = await carregarMarcacoesDia(db, func.funcionarioNome, dataReferencia);
+    const { count: pendentes } = await filtrarPorFuncionario(db.from('folha_ponto_whatsapp_solicitacoes')
+      .select('id', { count: 'exact', head: true }), func)
+      .eq('data_referencia', dataReferencia).eq('tipo', 'JUSTIFICATIVA_BATIDA').eq('status', 'PENDENTE');
+    if (marcacoes.length + (pendentes || 0) >= MAX_MARCACOES_DIA) {
+      return { ok: false, erro: `Esse dia já tem ${MAX_MARCACOES_DIA} batidas (contando pedidos em análise). Se alguma está errada, fale com o RH.` };
+    }
+    const alvo = timestampBR(diaSeguinte ? somarDiasIso(dataReferencia, 1) : dataReferencia, horario);
+    if (marcacoes.some(m => m.quando.toISOString() === alvo)) {
+      return { ok: false, erro: `Já existe uma batida às ${horario} nesse dia. Informe o horário da batida que ficou faltando.` };
+    }
 
     const { celular, empresaId } = await celularEEmpresaDoFuncionario(db, func);
     const { error } = await db.from('folha_ponto_whatsapp_solicitacoes').insert({
@@ -155,20 +169,22 @@ export async function solicitarJustificativaBatidaAction(
       empresa_id: empresaId,
       celular,
       data_referencia: dataReferencia,
-      tipo_batida: tipoBatida,
+      tipo_batida: null,
       horario_solicitado: horario,
+      dia_seguinte: diaSeguinte,
       motivo: motivo.trim(),
     });
     if (error) throw new Error(error.message);
 
+    const quando = `${horario}${diaSeguinte ? ' (madrugada seguinte)' : ''}`;
     await registrarLogAuditoria({
       usuario_nome: `${func.funcionarioNome} (PORTAL)`,
-      acao: `SOLICITAÇÃO DE JUSTIFICATIVA: ${func.funcionarioNome} — ${ROTULO_BATIDA[tipoBatida]} em ${dataReferencia}`,
+      acao: `SOLICITAÇÃO DE JUSTIFICATIVA: ${func.funcionarioNome} — incluir batida às ${quando} em ${dataReferencia}`,
       setor: SETOR_AUDITORIA,
     });
 
     try {
-      await notificarPush('/mobile/ponto', 'Nova justificativa de ponto', `${func.funcionarioNome} pediu justificativa de ${ROTULO_BATIDA[tipoBatida]} em ${formatarDataBR(dataReferencia)}.`, { tipo: 'ponto' });
+      await notificarPush('/mobile/ponto', 'Nova justificativa de ponto', `${func.funcionarioNome} pediu a inclusão de uma batida às ${quando} em ${formatarDataBR(dataReferencia)}.`, { tipo: 'ponto' });
     } catch (e) {
       console.error('Falha ao notificar aprovadores sobre nova justificativa (Portal):', e);
     }
@@ -219,7 +235,7 @@ export async function urlUploadAtestadoAction(
 
   const db = supabaseAdmin();
   try {
-    if (await existeSolicitacaoPendente(db, func, payload.dataReferencia, 'ABONO_DIA', null)) {
+    if (await existeSolicitacaoPendente(db, func, payload.dataReferencia, 'ABONO_DIA')) {
       return { ok: false, erro: 'Você já tem uma solicitação de abono pendente para esse dia. Aguarde a análise.' };
     }
     const extensao = (nomeArquivo.includes('.') ? nomeArquivo.split('.').pop() || '' : '').toLowerCase();
@@ -265,7 +281,7 @@ export async function solicitarAbonoDiaAction(
   };
 
   try {
-    const jaExiste = await existeSolicitacaoPendente(db, func, dataReferencia, 'ABONO_DIA', null);
+    const jaExiste = await existeSolicitacaoPendente(db, func, dataReferencia, 'ABONO_DIA');
     if (jaExiste) {
       await descartarAnexo();
       return { ok: false, erro: 'Você já tem uma solicitação de abono pendente para esse dia. Aguarde a análise.' };
@@ -343,7 +359,7 @@ export async function solicitarFolgaAction(
 
   const db = supabaseAdmin();
   try {
-    if (await existeSolicitacaoPendente(db, func, inicio, 'FOLGA_DIA', null)) {
+    if (await existeSolicitacaoPendente(db, func, inicio, 'FOLGA_DIA')) {
       return { ok: false, erro: 'Você já tem uma solicitação de folga pendente começando nessa data. Aguarde a análise.' };
     }
 

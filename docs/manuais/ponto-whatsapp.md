@@ -16,7 +16,7 @@ O funcionário bate o ponto, justifica uma batida esquecida, pede abono de um di
 
 **Quem usa o WhatsApp:** só o funcionário com o campo **📲 Bate ponto pelo WhatsApp** marcado na Ficha do RH e o celular preenchido. Quem está com o campo desligado não aparece nos controles do ponto, mesmo com registros antigos.
 
-**Convivência com o Pontomais:** a importação do CSV do Pontomais (RH → Ponto, card 3. Importar Dados) continua funcionando e nunca apaga um dia que já tenha batida ou abono vindo do WhatsApp. Esses dias são mantidos, com aviso na tela.
+**Pontomais:** a importação de CSV do Pontomais foi desativada. Os meses antigos importados continuam no relatório com o selo 📄 Pontomais, só para consulta.
 
 ## Como o funcionário usa o WhatsApp
 
@@ -32,20 +32,27 @@ Nada é gravado sem confirmação. Em justificar, abonar e folga, **CANCELAR** d
 
 ### 1) Registrar ponto
 
-As batidas seguem a ordem Entrada, Saída almoço, Volta do almoço e Saída. O bot propõe a próxima e pede SIM ou NÃO.
+O bot registra só o horário e pede SIM ou NÃO. Ele não pergunta se é entrada ou saída: isso sai da **ordem dos horários** do dia (veja Regras do cálculo).
 
-> Confirma Entrada às 08:03? Responda SIM ou NAO.
-> ✅ Ponto registrado: Entrada às 08:03 (NSR 000482).
+> Confirma o registro do ponto às 08:03? Responda SIM ou NAO.
+> ✅ Ponto registrado às 08:03 (1ª batida do dia) — NSR 000482.
 
-**Turno noturno:** se a batida cair entre 00:01 e 05:59, o bot pergunta se é **Entrada** (começando o turno de hoje) ou **Saída** (fechando o turno de ontem). Escolhendo Saída, a batida fica no dia de ontem, com o horário real. No relatório aparece o selo **📅 dia seguinte**.
+Valem até 4 batidas por dia. Na 5ª, o bot avisa que o dia já está completo.
+
+**Turno noturno:** se a batida cair entre 00:01 e 05:59 e ainda não houver batida no dia, o bot pergunta se ela está **começando o turno de hoje** ou **fechando o turno de ontem**. Escolhendo fechar o turno de ontem, a batida fica no dia de ontem, com o horário real, e conta como a última batida daquele turno. No relatório aparece o selo **📅 dia seguinte**.
 
 ### 2) Justificar batida esquecida
 
 1. Escolha o dia: hoje e os 6 dias anteriores aparecem numerados.
-2. Escolha a batida que faltou.
-3. Informe o horário (HH:MM) e o motivo.
+2. O bot mostra as batidas que o dia já tem e pergunta **a que horas foi a batida esquecida**. Não é preciso dizer se era entrada ou saída.
+3. Se o horário for antes das 06:00, o bot pergunta se foi na madrugada do próprio dia ou na **madrugada seguinte**, fechando o turno.
+4. Informe o motivo.
 
-A justificativa fica **pendente** até o RH aprovar.
+A justificativa fica **pendente** até o RH aprovar. Aprovada, o horário entra no dia e o sistema reorganiza entrada e saída pela ordem dos horários.
+
+**Exemplo:** o colaborador esqueceu a entrada e bateu só às 18:00. A batida aparece como saída. Ele justifica 08:00 e, aprovado, o dia fica entrada 08:00 e saída 18:00.
+
+Dá para pedir mais de uma batida no mesmo dia (cada uma com seu horário), até o limite de 4 contando as que estão em análise.
 
 ### 3) Abonar o dia
 
@@ -75,12 +82,12 @@ Dois lembretes saem por WhatsApp no horário marcado na automação, para quem e
 
 | Lembrete | Quem recebe | O que o funcionário responde | O que acontece |
 | --- | --- | --- | --- |
-| Ponto incompleto ontem | Quem bateu só a entrada ou só a saída de um par | Só o horário da batida que faltou (ou SIM para o bot pedir o horário) | Vira justificativa pendente, com o motivo "Batida esquecida — informada pelo lembrete automático" |
+| Ponto incompleto ontem | Quem tem número ímpar de batidas ontem | Só o horário da batida que faltou (ou SIM para o bot pedir o horário) | Vira justificativa pendente, com o motivo "Batida esquecida — informada pelo lembrete automático" |
 | Sem ponto ontem | Quem não bateu nada num dia em que deveria trabalhar | **ABONAR**, depois o motivo e o atestado | Vira abono pendente |
 
 **Quem fica de fora:**
 
-- quem já tem solicitação pendente para aquela batida ou aquele dia, ou já tem abono;
+- quem já tem justificativa ou abono pendente para aquele dia, ou já tem abono;
 - quem está em conversa com o bot naquele momento;
 - quem está de férias ou afastado (no lembrete de sem ponto).
 
@@ -88,14 +95,14 @@ Dois lembretes saem por WhatsApp no horário marcado na automação, para quem e
 
 Respondendo **NÃO**, a conversa termina. Qualquer outra resposta descarta o lembrete e mostra o menu normal. Na segunda-feira, o lembrete olha só o domingo.
 
-**Onde liga:** Parâmetros → Agendamentos, numa automação do tipo Agendamento (Cron). O público é "Ponto incompleto ontem" ou "Sem ponto ontem". A mensagem pode usar {{primeiro_nome}} e {{data}}; no incompleto, também {{batida}}. Pela Meta, fora da janela de 24 horas, o envio precisa de um modelo de mensagem aprovado com essas variáveis.
+**Onde liga:** Parâmetros → Agendamentos, numa automação do tipo Agendamento (Cron). O público é "Ponto incompleto ontem" ou "Sem ponto ontem". A mensagem pode usar {{primeiro_nome}} e {{data}}; no incompleto, também {{batida}} ("entrada" ou "saída": com uma batida só, antes do meio-dia falta a saída e do meio-dia em diante falta a entrada). Pela Meta, fora da janela de 24 horas, o envio precisa de um modelo de mensagem aprovado com essas variáveis.
 
 ## Pelo Portal e pelo app
 
 **Portal do Funcionário, aba Espelho de Ponto:** mostra o mês com as batidas, as horas e os abonos. Um dia incompleto ou com falta é clicável.
 
-- **Dia incompleto (batidas em número ímpar):** Justificar, escolhendo a batida que falta, o horário e o motivo.
-- **Falta (nenhuma batida):** Pedir abono do dia, ou Justificar com qualquer das 4 batidas.
+- **Dia incompleto (batidas em número ímpar):** **Incluir batida esquecida**, informando só o horário e o motivo. Horário antes das 06:00 mostra a opção "Foi na madrugada seguinte". As justificativas já enviadas aparecem com o status.
+- **Falta (nenhuma batida):** Pedir abono do dia, ou Incluir batida esquecida.
 
 No abono, o funcionário pode anexar a **foto ou o PDF do atestado** (até 10 MB). O arquivo vai para a mesma pasta privada dos atestados do WhatsApp e só o RH abre, pelo 📎 Ver anexo.
 
@@ -113,14 +120,14 @@ Tudo entra na mesma fila do WhatsApp, e a resposta do RH chega pelo WhatsApp.
 
 | Aba | Para que serve |
 | --- | --- |
-| 📊 Gestão de Ponto | Mês de competência, card do WhatsApp, importação do Pontomais, consolidado da equipe e Espelho de Ponto Eletrônico para imprimir e assinar |
+| 📊 Gestão de Ponto | Mês de competência, card do WhatsApp, consolidado da equipe e Espelho de Ponto Eletrônico para imprimir e assinar |
 | 🕒 Registro de Ponto (Dia a Dia) | Lançar Ponto Manual e Descartar o ponto do dia |
 | 🗓️ Gestão de Abonos | Abonar um dia inteiro ou parte dele, direto pelo RH |
 | ⚠️ Inconsistência no Ponto | Pontos ímpar (batidas incompletas) do mês, com Copiar p/ Grupo |
 
 **Card "2. Ponto via WhatsApp"** (aba Gestão de Ponto):
 
-- **📲 Ledger:** todas as batidas confirmadas no mês, com NSR, colaborador, tipo, horário e o início do hash.
+- **📲 Ledger:** todas as batidas confirmadas no mês, com NSR, colaborador, horário, o início do hash e a situação. **Desconsiderar** serve para batida duplicada ou feita sem querer: pede o motivo, recalcula o dia e a batida continua no ledger e no AFD, só deixa de contar. **Reativar** desfaz. Com a folha do mês já fechada, o sistema recusa e pede para reabrir a folha antes. Num dia com lançamento manual do RH, vale o lançamento manual.
 - **Solicitações Pendentes:** justificativas e abonos esperando análise, com motivo e anexo (📎 Ver anexo). **Aprovar** grava o ajuste ou o abono e avisa o funcionário; **Rejeitar** pede o motivo e também avisa.
 - **📜 Histórico:** as solicitações já analisadas, com quem decidiu e quando.
 - **🏖️ Solicitação Folga:** pendentes e decididas numa lista só. Aprovar cria um abono para cada dia do período; dia de fim de semana ou feriado não soma horas.
@@ -133,7 +140,11 @@ Tudo entra na mesma fila do WhatsApp, e a resposta do RH chega pelo WhatsApp.
 
 ## Regras do cálculo
 
+- **Ordem dos horários:** as batidas do dia (WhatsApp + justificativas aprovadas − desconsideradas) são ordenadas pelo horário. 1ª = entrada, 2ª = saída, 3ª = entrada, 4ª = saída. É o que a Portaria 671 prevê: o registro guarda só o horário e o tratamento do ponto diz o que é entrada ou saída.
+- **Batida sozinha no dia:** antes do meio-dia aparece como entrada; do meio-dia em diante (ou já na madrugada seguinte) aparece como saída.
 - **Par ou ímpar:** quantidade par de batidas no dia está certa; ímpar é inconsistência e aparece em Pontos Ímpar.
+- **Horas:** 2 batidas = entrada até saída, descontando 1h de almoço quando passam de 6h; 4 batidas = soma dos dois períodos.
+- **Justificativas antigas (até dez/2026):** continuam com a regra da época (substituíam a batida do mesmo rótulo), para não mudar meses já fechados.
 - **Dia seguinte:** a batida depois da meia-noite que fecha o turno de ontem mostra o selo 📅 dia seguinte. A ordem dos horários indica isso; não há campo à parte.
 - **Abono em dia não útil:** fim de semana ou feriado dentro de um período de folga ou abono não gera crédito de horas.
 - **Feriados:** valem os nacionais e os municipais da empresa do funcionário. Como cadastrar e buscar os feriados do ano está no manual **Feriados**.

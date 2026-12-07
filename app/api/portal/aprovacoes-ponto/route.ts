@@ -6,6 +6,14 @@ import {
   listarSolicitacoesFolgaAction,
   type SolicitacaoHistorico,
 } from '../../../admin/rh/actions/actions-ponto-whatsapp';
+import { descreverBatidaSolicitada } from '../../../lib/ponto/marcacoesDia';
+
+// O app mostra "${tipo_batida} · ${horario_solicitado}" no detalhe. Justificativa
+// nova não tem rótulo (é só incluir um horário — entrada/saída sai da ordem
+// dos horários), então o texto vai pronto daqui e o app instalado não muda.
+function comRotuloBatida<T extends { tipo: string; tipo_batida: string | null; dia_seguinte?: boolean | null }>(lista: T[]): T[] {
+  return lista.map(s => (s.tipo === 'JUSTIFICATIVA_BATIDA' ? { ...s, tipo_batida: descreverBatidaSolicitada(s) } : s));
+}
 
 // GET /api/portal/aprovacoes-ponto?filtro=pendentes|resolvidas
 // Authorization: Bearer <access_token>
@@ -44,7 +52,7 @@ export async function GET(request: Request) {
     if (!resultado.ok) return NextResponse.json(resultado, { status: 401 });
     const pendentesFolga = listaFolgas.filter(s => s.status === 'PENDENTE');
     const info = [...(resultado.info || []), ...pendentesFolga].sort((a, b) => a.criado_em.localeCompare(b.criado_em));
-    return NextResponse.json({ ok: true, info });
+    return NextResponse.json({ ok: true, info: comRotuloBatida(info) });
   }
 
   const resultado = await executarPeloApp('/mobile/ponto', () => listarHistoricoSolicitacoesAction(undefined, accessToken));
@@ -52,5 +60,5 @@ export async function GET(request: Request) {
   const resolvidas = (resultado.info || []).filter(s => s.status !== 'PENDENTE');
   const resolvidasFolga = listaFolgas.filter(s => s.status !== 'PENDENTE');
   const info = [...resolvidas, ...resolvidasFolga].sort((a, b) => b.criado_em.localeCompare(a.criado_em));
-  return NextResponse.json({ ok: true, info });
+  return NextResponse.json({ ok: true, info: comRotuloBatida(info) });
 }

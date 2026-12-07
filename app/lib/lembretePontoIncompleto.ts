@@ -2,8 +2,9 @@
 // /admin/parametros/agendamentos). Depois do envio fica gravada uma conversa
 // (folha_ponto_whatsapp_pendencias) já no meio do fluxo certo do bot
 // (pontoWhatsapp.ts), com a data de ontem — o funcionário só responde:
-//   - 'PONTO_INCOMPLETO_ONTEM': bateu só a entrada ou só a saída de um par →
-//     "deseja justificar?" → fluxo JUSTIFICAR, etapa INFORMAR_HORARIO.
+//   - 'PONTO_INCOMPLETO_ONTEM': número ímpar de batidas (entrada/saída pela
+//     ordem dos horários, ver ponto/marcacoesDia.ts) → "deseja justificar?" →
+//     fluxo JUSTIFICAR, etapa INFORMAR_HORARIO.
 //   - 'SEM_PONTO_ONTEM': não registrou nada num dia em que deveria trabalhar →
 //     "deseja abonar?" → fluxo ABONAR, etapa INFORMAR_MOTIVO (+ atestado).
 // Nos dois casos sai uma solicitação PENDENTE pro RH aprovar, igual ao manual.
@@ -12,12 +13,9 @@
 // pontoWhatsapp.ts já importa automacoes.ts (evita import circular).
 import { supabaseAdmin } from './supabase';
 import { indexarFeriados, feriadosDaEmpresa } from './feriados';
+import { montarMarcacoes, batidaFaltante, type RegistroLedgerDia, type AjusteDia } from './ponto/marcacoesDia';
 
 type Db = ReturnType<typeof supabaseAdmin>;
-type TipoBatida = 'ENTRADA_1' | 'SAIDA_1' | 'ENTRADA_2' | 'SAIDA_2';
-
-// Pares entrada/saída do dia — "ponto incompleto" é um par com só uma das pontas
-const PARES: [TipoBatida, TipoBatida][] = [['ENTRADA_1', 'SAIDA_1'], ['ENTRADA_2', 'SAIDA_2']];
 
 export interface DestinatarioLembretePonto {
   nome_completo: string;
@@ -27,7 +25,7 @@ export interface DestinatarioLembretePonto {
   // {{batida}} ("entrada"/"saída")
   vars: Record<string, string>;
   dataReferencia: string; // AAAA-MM-DD (ontem)
-  tipoBatida?: TipoBatida; // a batida que falta — só no lembrete de ponto incompleto
+  batidaFaltante?: 'entrada' | 'saída'; // só no lembrete de ponto incompleto
 }
 
 const dataBRT = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
@@ -52,30 +50,32 @@ export async function listarPontoIncompletoOntem(db: Db, empresaId: number | nul
   // Batidas de ontem: ledger + ajustes já aprovados. Justificativa ainda
   // pendente e dia abonado também tiram a pessoa do lembrete.
   const [{ data: registros }, { data: ajustes }, { data: pendentes }, { data: abonos }] = await Promise.all([
-    db.from('folha_ponto_whatsapp_registros').select('funcionario_nome, tipo_batida').eq('data_referencia', ontem).in('funcionario_nome', nomes),
-    db.from('folha_ponto_whatsapp_ajustes').select('funcionario_nome, tipo_batida').eq('data_referencia', ontem).in('funcionario_nome', nomes),
-    db.from('folha_ponto_whatsapp_solicitacoes').select('funcionario_nome, tipo_batida, tipo')
-      .eq('data_referencia', ontem).eq('status', 'PENDENTE').in('funcionario_nome', nomes),
+    db.from('folha_ponto_whatsapp_registros').select('funcionario_nome, nsr, tipo_batida, data_hora_batida').eq('data_referencia', ontem).in('funcionario_nome', nomes),
+    db.from('folha_ponto_whatsapp_ajustes').select('funcionario_nome, id, tipo_batida, data_hora_ajustada, acao, nsr_alvo, ajuste_alvo_id, criado_em').eq('data_referencia', ontem).in('funcionario_nome', nomes),
+    db.from('folha_ponto_whatsapp_solicitacoes').select('funcionario_nome')
+      .eq('data_referencia', ontem).eq('status', 'PENDENTE').in('tipo', ['JUSTIFICATIVA_BATIDA', 'ABONO_DIA']).in('funcionario_nome', nomes),
     db.from('folha_ponto_abono').select('funcionario_nome').eq('data_abono', ontem).in('funcionario_nome', nomes),
   ]);
 
-  const feitas: Record<string, Set<string>> = {};
-  [...(registros || []), ...(ajustes || [])].forEach(b => { (feitas[b.funcionario_nome] ||= new Set()).add(b.tipo_batida); });
+  const regsPorNome: Record<string, RegistroLedgerDia[]> = {};
+  (registros || []).forEach(r => { (regsPorNome[r.funcionario_nome] ||= []).push(r); });
+  const ajustesPorNome: Record<string, AjusteDia[]> = {};
+  (ajustes || []).forEach(a => { (ajustesPorNome[a.funcionario_nome] ||= []).push(a); });
   const abonados = new Set((abonos || []).map(a => a.funcionario_nome));
-  const jaPedido = new Set((pendentes || []).map(p => `${p.funcionario_nome}|${p.tipo === 'ABONO_DIA' ? '*' : p.tipo_batida}`));
+  // Qualquer pedido pendente do dia (justificativa ou abono): já está com o RH
+  const jaPedido = new Set((pendentes || []).map(p => p.funcionario_nome));
 
   const lista: DestinatarioLembretePonto[] = [];
   for (const f of funcs) {
-    const fez = feitas[f.nome_completo];
-    if (!fez || fez.size === 0 || abonados.has(f.nome_completo) || jaPedido.has(`${f.nome_completo}|*`)) continue;
-    const par = PARES.find(([e, s]) => fez.has(e) !== fez.has(s));
-    if (!par) continue; // dia sem par incompleto (2 ou 4 batidas certinhas)
-    const faltante = fez.has(par[0]) ? par[1] : par[0];
-    if (jaPedido.has(`${f.nome_completo}|${faltante}`)) continue;
+    if (abonados.has(f.nome_completo) || jaPedido.has(f.nome_completo)) continue;
+    const marcacoes = montarMarcacoes(regsPorNome[f.nome_completo] || [], ajustesPorNome[f.nome_completo] || []);
+    if (marcacoes.length === 0) continue; // sem nenhuma batida: é o lembrete "sem ponto"
+    const faltante = batidaFaltante(marcacoes, ontem);
+    if (!faltante) continue; // dia par (2 ou 4 batidas)
     lista.push({
       nome_completo: f.nome_completo, celular: f.celular, empresa_id: f.empresa_id ?? null,
-      vars: { batida: faltante.startsWith('ENTRADA') ? 'entrada' : 'saída', data: ontem.split('-').reverse().join('/') },
-      dataReferencia: ontem, tipoBatida: faltante,
+      vars: { batida: faltante, data: ontem.split('-').reverse().join('/') },
+      dataReferencia: ontem, batidaFaltante: faltante,
     });
   }
   return lista;
@@ -174,8 +174,8 @@ export async function gravarConversaLembrete(db: Db, d: DestinatarioLembretePont
     funcionario_nome: d.nome_completo,
     empresa_id: d.empresa_id,
     // Com batida faltando → justificar (só o horário); dia inteiro → abonar
-    ...(d.tipoBatida
-      ? { fluxo: 'JUSTIFICAR', etapa: 'INFORMAR_HORARIO', contexto: { data_referencia: d.dataReferencia, tipo_batida: d.tipoBatida, origem: 'LEMBRETE' } }
+    ...(d.batidaFaltante
+      ? { fluxo: 'JUSTIFICAR', etapa: 'INFORMAR_HORARIO', contexto: { data_referencia: d.dataReferencia, batida_faltante: d.batidaFaltante, origem: 'LEMBRETE' } }
       : { fluxo: 'ABONAR', etapa: 'INFORMAR_MOTIVO', contexto: { data_referencia: d.dataReferencia, origem: 'LEMBRETE' } }),
     expira_em: fimDoDia,
   });

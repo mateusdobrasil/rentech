@@ -2,13 +2,14 @@
 
 // app/portal/JustificarPonto.tsx
 // Modal aberto a partir de um dia clicável do Espelho de Ponto (ver
-// EspelhoPonto.tsx): ponto incompleto (ímpar) só oferece Justificar; falta
-// (nenhuma batida) oferece Justificar OU Pedir abono. Em qualquer dos dois
+// EspelhoPonto.tsx): ponto incompleto (ímpar) oferece incluir a batida
+// esquecida; falta (nenhuma batida) oferece incluir batida OU pedir abono.
+// O colaborador informa só o HORÁRIO: entrada ou saída sai da ordem dos
+// horários do dia (ver app/lib/ponto/marcacoesDia.ts). Em qualquer dos dois
 // casos só cria uma solicitação PENDENTE em folha_ponto_whatsapp_solicitacoes
 // — a mesma fila/aprovação do fluxo WhatsApp (app/admin/rh/ponto,
 // app/admin/operacional/registro-ponto) — nunca grava o ajuste/abono direto.
 import { useState } from 'react';
-import type { TipoBatida } from '../lib/pontoWhatsapp';
 import { solicitarJustificativaBatidaAction, solicitarAbonoDiaAction, urlUploadAtestadoAction, type MinhaSolicitacaoPonto } from './actions/actions-ponto';
 import { supabase } from '../lib/supabase';
 import type { RegistroDia } from './EspelhoPonto';
@@ -16,23 +17,8 @@ import type { RegistroDia } from './EspelhoPonto';
 const LIMITE_ATESTADO_MB = 10;
 
 const CAMPOS = ['entrada_1', 'saida_1', 'entrada_2', 'saida_2'] as const;
-type Campo = (typeof CAMPOS)[number];
-
-const TIPO_BATIDA_POR_CAMPO: Record<Campo, TipoBatida> = {
-  entrada_1: 'ENTRADA_1', saida_1: 'SAIDA_1', entrada_2: 'ENTRADA_2', saida_2: 'SAIDA_2',
-};
-
-// entrada_1 e entrada_2 só têm um sentido possível (Entrada / Retorno do
-// almoço); saida_1 muda de rótulo dependendo se há almoço no dia ou não —
-// mesma leitura que a tabela do Espelho já usa pra decidir em qual coluna
-// mostrar cada batida (ver temIntervalo em EspelhoPonto.tsx).
-function labelCampo(campo: Campo, reg: RegistroDia | undefined): string {
-  if (campo === 'entrada_1') return 'Entrada';
-  if (campo === 'entrada_2') return 'Retorno do almoço';
-  if (campo === 'saida_2') return 'Saída';
-  const temAlmoco = !!(reg?.entrada_2 || reg?.saida_2);
-  return temAlmoco ? 'Saída para o almoço' : 'Saída';
-}
+const MAX_BATIDAS_DIA = 4;
+const FIM_MADRUGADA = '06:00';
 
 const STATUS_LABEL: Record<MinhaSolicitacaoPonto['status'], string> = {
   PENDENTE: 'Pendente — aguardando análise',
@@ -55,8 +41,8 @@ interface Props {
 
 export default function JustificarPonto({ accessToken, dataIso, reg, falta, solicitacoesDoDia, onClose, onEnviado }: Props) {
   const [modo, setModo] = useState<'menu' | 'justificar' | 'abono'>('menu');
-  const [campoEscolhido, setCampoEscolhido] = useState<Campo | null>(null);
   const [horario, setHorario] = useState('');
+  const [diaSeguinte, setDiaSeguinte] = useState(false);
   const [motivo, setMotivo] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
@@ -64,24 +50,30 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
   const [atestado, setAtestado] = useState<File | null>(null);
 
   const dataBR = dataIso.split('-').reverse().join('/');
-  const camposFaltantes = CAMPOS.filter(c => !reg?.[c]);
-
-  const statusDoCampo = (campo: Campo) => solicitacoesDoDia.find(s => s.tipo === 'JUSTIFICATIVA_BATIDA' && s.tipo_batida === TIPO_BATIDA_POR_CAMPO[campo]);
+  // Batidas que já valem no dia, em ordem de horário
+  const batidasDoDia = CAMPOS.map(c => reg?.[c]).filter((h): h is string => !!h);
+  const justificativas = solicitacoesDoDia.filter(s => s.tipo === 'JUSTIFICATIVA_BATIDA');
+  const pendentes = justificativas.filter(s => s.status === 'PENDENTE').length;
+  const podeIncluir = batidasDoDia.length + pendentes < MAX_BATIDAS_DIA;
   const statusAbono = solicitacoesDoDia.find(s => s.tipo === 'ABONO_DIA');
+  const madrugada = !!horario && horario < FIM_MADRUGADA;
+  const dataSeguinteBR = (() => {
+    const [a, m, d] = dataIso.split('-').map(Number);
+    const dt = new Date(Date.UTC(a, m - 1, d + 1));
+    return dt.toISOString().slice(0, 10).split('-').reverse().join('/');
+  })();
 
-  const escolherCampo = (campo: Campo) => {
-    setCampoEscolhido(campo);
-    setHorario(''); setMotivo(''); setErro('');
+  const abrirInclusao = () => {
+    setHorario(''); setDiaSeguinte(false); setMotivo(''); setErro('');
     setModo('justificar');
   };
 
   const enviarJustificativa = async () => {
-    if (!campoEscolhido) return;
     if (!horario) { setErro('Informe o horário.'); return; }
     if (!motivo.trim()) { setErro('Informe o motivo.'); return; }
     setEnviando(true); setErro('');
     const res = await solicitarJustificativaBatidaAction(
-      { dataReferencia: dataIso, tipoBatida: TIPO_BATIDA_POR_CAMPO[campoEscolhido], horario, motivo },
+      { dataReferencia: dataIso, horario, diaSeguinte: madrugada && diaSeguinte, motivo },
       accessToken
     );
     setEnviando(false);
@@ -137,29 +129,34 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
           <div className="space-y-2">
             <p className="text-xs text-gray-500 font-medium mb-3">
               {falta
-                ? 'Você pode pedir abono do dia inteiro, ou justificar uma entrada/saída específica.'
-                : 'Escolha qual batida você quer justificar.'}
+                ? 'Você pode pedir abono do dia inteiro, ou incluir uma batida que esqueceu de registrar.'
+                : 'Informe o horário da batida que você esqueceu. O sistema organiza entrada e saída pela ordem dos horários.'}
             </p>
 
-            {camposFaltantes.length === 0 && !falta && (
-              <p className="text-xs text-gray-400 font-medium">Não há batida faltante para justificar neste dia.</p>
+            {batidasDoDia.length > 0 && (
+              <p className="text-xs text-[#0C1D4D] font-bold mb-2">Batidas do dia: {batidasDoDia.join(', ')}</p>
             )}
 
-            {camposFaltantes.map(campo => {
-              const sol = statusDoCampo(campo);
-              const bloqueado = sol?.status === 'PENDENTE';
-              return (
-                <button
-                  key={campo}
-                  disabled={bloqueado}
-                  onClick={() => escolherCampo(campo)}
-                  className="w-full text-left p-3 rounded-xl border border-[#E2E8F0] hover:border-[#336699] hover:bg-[#F8FAFC] transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-[#E2E8F0] disabled:hover:bg-white"
-                >
-                  <span className="block text-sm font-bold text-[#0C1D4D]">Justificar {labelCampo(campo, reg)}</span>
-                  {sol && <span className={`block text-[10px] font-bold uppercase mt-0.5 ${STATUS_COR[sol.status]}`}>{STATUS_LABEL[sol.status]}</span>}
-                </button>
-              );
-            })}
+            {justificativas.map(sol => (
+              <div key={sol.id} className="p-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]">
+                <span className="block text-sm font-bold text-[#0C1D4D]">
+                  Batida às {sol.horario_solicitado}{sol.dia_seguinte ? ' (madrugada seguinte)' : ''}
+                </span>
+                <span className={`block text-[10px] font-bold uppercase mt-0.5 ${STATUS_COR[sol.status]}`}>{STATUS_LABEL[sol.status]}</span>
+                {sol.status === 'REJEITADA' && sol.motivo_rejeicao && <span className="block text-[11px] text-gray-500 mt-0.5">{sol.motivo_rejeicao}</span>}
+              </div>
+            ))}
+
+            {podeIncluir ? (
+              <button
+                onClick={abrirInclusao}
+                className="w-full text-left p-3 rounded-xl border border-[#E2E8F0] hover:border-[#336699] hover:bg-[#F8FAFC] transition-colors"
+              >
+                <span className="block text-sm font-bold text-[#0C1D4D]">Incluir batida esquecida</span>
+              </button>
+            ) : !falta && (
+              <p className="text-xs text-gray-400 font-medium">O dia já tem {MAX_BATIDAS_DIA} batidas (contando pedidos em análise). Se alguma está errada, fale com o RH.</p>
+            )}
 
             {falta && (
               <button
@@ -174,14 +171,21 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
           </div>
         ) : modo === 'justificar' ? (
           <div className="space-y-3">
-            <p className="text-xs text-gray-500 font-bold uppercase">{campoEscolhido && labelCampo(campoEscolhido, reg)}</p>
+            <p className="text-xs text-gray-500 font-bold uppercase">Incluir batida esquecida</p>
+            {batidasDoDia.length > 0 && <p className="text-xs text-gray-500">Batidas do dia: {batidasDoDia.join(', ')}</p>}
             <div>
-              <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Horário correto</label>
+              <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Horário da batida</label>
               <input
                 type="time" value={horario} onChange={e => setHorario(e.target.value)}
                 className="w-full p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-semibold focus:border-[#336699] outline-none"
               />
             </div>
+            {madrugada && (
+              <label className="flex items-start gap-2 p-3 rounded-lg border-2 border-[#E2E8F0] text-xs font-semibold text-[#0C1D4D] cursor-pointer">
+                <input type="checkbox" checked={diaSeguinte} onChange={e => setDiaSeguinte(e.target.checked)} className="mt-0.5" />
+                <span>Foi na madrugada seguinte ({dataSeguinteBR}), fechando o turno deste dia</span>
+              </label>
+            )}
             <div>
               <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Motivo</label>
               <textarea

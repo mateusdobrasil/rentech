@@ -715,3 +715,45 @@ export async function consultarPedagiosSenatran(params: { cnpj: string; dataInic
   const incompleto = totalPaginas > maxPaginas;
   return { ok: true, erro: incompleto ? `Há ${totalPaginas} páginas; foram lidas só ${maxPaginas}.` : undefined, passagens, paginas, totalRegistros, preco: Math.round(preco * 100) / 100, respostas, codigo };
 }
+
+// ===========================================================================
+// SENATRAN – Boleto da Infração (senatran/boleto-infracao)
+// Boleto de qualquer órgão do SNE pela chave_infracao (vem em
+// senatran/infracoes). Com obter_desconto=1, só devolve se houver o boleto
+// com 40% de desconto do SNE. ~R$ 0,38 por chamada.
+// ===========================================================================
+export interface BoletoSenatran {
+  codigo_barras: string | null; valor: number | null; valor_a_pagar: number | null;
+  vencimento: string | null; pdf_url: string | null; orgao: string | null;
+}
+
+export async function baixarBoletoInfracaoSenatran(params: { chave: string; placa: string; cnpj?: string | null; comDesconto: boolean }): Promise<ResultadoChamadaInfosimples & { boleto: BoletoSenatran | null }> {
+  const servico = 'senatran/boleto-infracao';
+  const login = await camposLoginGovBr();
+  if (!login) return { ok: false, servico, codigo: null, mensagem: 'Falta o login GOV.BR (certificado A1) no servidor.', preco: null, dados: [], resposta: null, boleto: null };
+  const campos: Record<string, string> = {
+    chave_infracao: params.chave,
+    placa: params.placa.replace(/[^A-Za-z0-9]/g, '').toUpperCase(),
+    obter_desconto: params.comDesconto ? '1' : '0',
+    ...login,
+  };
+  const cnpj = soDigitosLocal(params.cnpj || '');
+  if (cnpj.length === 14) campos.cnpj = cnpj;
+
+  const r = await chamarInfosimples(servico, campos);
+  const d = r.dados[0];
+  if (!r.ok || !d) return { ...r, boleto: null };
+  const json = r.resposta as Registro;
+  const receipts = Array.isArray(json?.site_receipts) ? (json.site_receipts as unknown[]) : [];
+  return {
+    ...r,
+    boleto: {
+      codigo_barras: soDigitosLocal(String(d.codigo_barras ?? '')) || null,
+      valor: d.normalizado_valor != null ? valorNumerico(d.normalizado_valor) : (d.valor != null ? valorNumerico(d.valor) : null),
+      valor_a_pagar: d.normalizado_valor_a_pagar != null ? valorNumerico(d.normalizado_valor_a_pagar) : (d.valor_a_pagar != null ? valorNumerico(d.valor_a_pagar) : null),
+      vencimento: dataBrParaIso(d.vencimento_data),
+      pdf_url: texto(d.site_receipt) || texto(receipts[0]),
+      orgao: texto(d.orgao_competente),
+    },
+  };
+}

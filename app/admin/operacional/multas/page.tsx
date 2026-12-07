@@ -268,6 +268,32 @@ export default function MultasDebitosPage() {
     router.push(`/admin/op/nova?multaIds=${selecionadosLista.map(d => d.id).join(',')}`);
   };
 
+  // Busca de boletos em lote (SENATRAN primeiro, com 40% do SNE quando houver).
+  const [boletosLote, setBoletosLote] = useState<{ feitos: number; total: number } | null>(null);
+  const buscarBoletosSelecionados = async () => {
+    const alvos = selecionadosLista.filter(d => d.tipo === 'MULTA');
+    if (alvos.length === 0) { toast('Selecione ao menos uma multa.', 'info'); return; }
+    if (!(await confirm({
+      message: `Buscar o boleto de ${alvos.length} multa(s) na SENATRAN (tenta primeiro com 40% de desconto do SNE)? Cada consulta é cobrada pela Infosimples (~R$ 0,38; até 2 por multa se o desconto não estiver disponível) e pode levar até 1 minuto.`,
+      confirmLabel: 'Buscar boletos',
+    }))) return;
+    let ok = 0;
+    const falhas: string[] = [];
+    setBoletosLote({ feitos: 0, total: alvos.length });
+    for (let k = 0; k < alvos.length; k++) {
+      const d = alvos[k];
+      const res = await buscarBoletoAction({ debitoId: d.id }, accessToken);
+      if (res.ok && res.info?.atualizados) ok++;
+      else falhas.push(`${d.auto_infracao || d.descricao}: ${res.ok ? 'sem boleto disponível' : res.erro}`);
+      setBoletosLote({ feitos: k + 1, total: alvos.length });
+    }
+    setBoletosLote(null);
+    toast(`${ok} de ${alvos.length} boleto(s) encontrado(s) e guardado(s).`, ok ? 'success' : 'info');
+    falhas.slice(0, 3).forEach(f => toast(f, 'error'));
+    if (falhas.length > 3) toast(`… e mais ${falhas.length - 3} sem boleto.`, 'info');
+    await carregar();
+  };
+
   // --------------------------------------------------------------------------
   // Consulta automática (só veículos PRÓPRIOS)
   // --------------------------------------------------------------------------
@@ -808,7 +834,11 @@ export default function MultasDebitosPage() {
             <p className="text-sm font-black text-[#0C1D4D]">{selecionadosLista.length} selecionado(s) · {fmtBRL(totalSelecionado)}</p>
             <button onClick={() => setSelecionados(new Set())} className="text-[10px] font-black uppercase text-gray-500 underline">Limpar</button>
             <span className="flex-1" />
-            <button onClick={gerarOpSelecionados} className="px-4 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider bg-indigo-600 text-white hover:bg-indigo-700">
+            <button onClick={buscarBoletosSelecionados} disabled={!!boletosLote}
+              className="px-4 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider bg-[#0C1D4D] text-white hover:bg-[#284B8C] disabled:opacity-60">
+              {boletosLote ? `Buscando ${boletosLote.feitos}/${boletosLote.total}...` : `🧾 Buscar boletos (${selecionadosLista.filter(d => d.tipo === 'MULTA').length})`}
+            </button>
+            <button onClick={gerarOpSelecionados}className="px-4 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider bg-indigo-600 text-white hover:bg-indigo-700">
               💳 Gerar uma OP com {selecionadosLista.length}
             </button>
           </div>
@@ -1404,14 +1434,17 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
   };
 
   const buscarBoleto = async () => {
-    const fonte = ehPrefeituraSP ? 'na Prefeitura de São Paulo' : 'no DER-SP (o PDF da notificação é lido pela IA)';
-    if (!(await confirm({ message: `Buscar o boleto ${fonte}? A consulta é cobrada pela Infosimples e pode levar até 1 minuto.`, confirmLabel: 'Buscar' }))) return;
+    const reserva = ehPrefeituraSP ? ' (se não houver, tenta a Prefeitura de São Paulo)' : ehDerSP ? ' (se não houver, tenta o DER-SP)' : '';
+    if (!(await confirm({ message: `Buscar o boleto na SENATRAN, primeiro com 40% de desconto do SNE${reserva}? Cada consulta é cobrada pela Infosimples (~R$ 0,38; até 2 se o desconto não estiver disponível) e pode levar até 1 minuto.`, confirmLabel: 'Buscar' }))) return;
     setBuscandoBoleto(true);
     const res = await buscarBoletoAction({ debitoId: d.id }, accessToken);
     setBuscandoBoleto(false);
     if (!res.ok) { toast(res.erro || 'Falha ao buscar o boleto.', 'error'); return; }
     const i = res.info;
-    if (i.atualizados) toast(`${i.atualizados} boleto(s) encontrado(s) e guardado(s).`, 'success');
+    if (i.fonte === 'SENATRAN') {
+      const valor = i.valorAPagar ?? i.valor;
+      toast(`Boleto da SENATRAN guardado${valor != null ? ` — ${fmtBRL(valor)}` : ''}${i.vencimento ? `, vence ${fmtData(i.vencimento)}` : ''}${i.comDesconto ? ' (com 40% de desconto do SNE)' : ' (sem desconto)'}.`, 'success');
+    } else if (i.atualizados) toast(`${i.atualizados} boleto(s) encontrado(s) e guardado(s).`, 'success');
     else if (!i.viaSne?.length) toast('Nenhum boleto disponível no órgão para esta multa.', 'info');
     // Aviso do SNE vem primeiro na lista (empresa aderida: paga pelo app, com 40% de desconto).
     (i.avisos || []).slice(0, 2).forEach((a: string) => toast(a, 'info'));
@@ -1648,9 +1681,16 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[9px] font-black uppercase tracking-wider text-gray-400">Linha digitável</span>
-                  {d.boleto_fonte && <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{d.boleto_fonte === 'PREFEITURA_SP' ? 'Prefeitura SP' : d.boleto_fonte === 'DER_SP' ? 'DER-SP (lido do PDF)' : d.boleto_fonte === 'ESCANEADO' ? 'Escaneado' : 'Digitado'}</span>}
+                  {d.boleto_fonte && <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{d.boleto_fonte === 'SENATRAN' ? 'SENATRAN (SNE)' : d.boleto_fonte === 'PREFEITURA_SP' ? 'Prefeitura SP' : d.boleto_fonte === 'DER_SP' ? 'DER-SP (lido do PDF)' : d.boleto_fonte === 'ESCANEADO' ? 'Escaneado' : 'Digitado'}</span>}
                   {boletoAtual && !boletoAtual.valido && <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">⚠ DV não confere</span>}
+                  {d.boleto_com_desconto && <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">40% SNE</span>}
                 </div>
+                {(d.boleto_valor != null || d.boleto_vencimento) && (
+                  <p className="text-xs text-gray-600">
+                    {d.boleto_valor != null && <>A pagar: <b className="text-[#0C1D4D]">{fmtBRL(d.boleto_valor)}</b>{d.boleto_com_desconto && Number(d.valor) > Number(d.boleto_valor) && <span className="text-gray-400"> (de {fmtBRL(d.valor)})</span>}</>}
+                    {d.boleto_vencimento && <>{d.boleto_valor != null ? ' · ' : ''}Vence <b className={diasAte(d.boleto_vencimento) < 0 ? 'text-red-600' : 'text-[#0C1D4D]'}>{fmtData(d.boleto_vencimento)}</b></>}
+                  </p>
+                )}
                 <p className="font-mono text-sm font-bold text-[#0C1D4D] break-all">{formatarLinhaDigitavel(d.linha_digitavel)}</p>
                 <div className="flex flex-wrap gap-3 text-[10px] font-black uppercase">
                   <button onClick={copiarLinha} className="text-[#336699] underline">📋 Copiar</button>
@@ -1663,13 +1703,10 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
             )}
             {d.status === 'ABERTO' && (
               <div className="flex flex-wrap items-center gap-2 mt-2">
-                {(ehPrefeituraSP || ehDerSP) && (
-                  <button onClick={buscarBoleto} disabled={buscandoBoleto || (ehPrefeituraSP && !prefeituraOk)}
-                    title={ehPrefeituraSP && !prefeituraOk ? 'Falta configurar o login da Prefeitura de SP no servidor' : ''}
-                    className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-[#0C1D4D] text-white hover:bg-[#284B8C] disabled:opacity-50">
-                    {buscandoBoleto ? 'Buscando...' : d.linha_digitavel ? '🔄 Atualizar boleto' : `🔎 Buscar boleto (${ehPrefeituraSP ? 'Prefeitura SP' : 'DER-SP'})`}
-                  </button>
-                )}
+                <button onClick={buscarBoleto} disabled={buscandoBoleto}
+                  className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-[#0C1D4D] text-white hover:bg-[#284B8C] disabled:opacity-50">
+                  {buscandoBoleto ? 'Buscando...' : d.linha_digitavel ? '🔄 Atualizar boleto' : '🔎 Buscar boleto (SENATRAN)'}
+                </button>
                 <input value={linhaEditada} onChange={e => setLinhaEditada(e.target.value)} inputMode="numeric"
                   className="flex-1 min-w-[220px] p-1.5 border border-[#E2E8F0] rounded-lg text-xs font-mono" placeholder="ou cole a linha digitável aqui" />
                 {linhaEditada.replace(/\D/g, '') !== (d.linha_digitavel || '') && (
@@ -1680,7 +1717,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
               </div>
             )}
             {ehPrefeituraSP && !prefeituraOk && d.status === 'ABERTO' && (
-              <p className="text-[10px] text-gray-400 mt-1">Busca na Prefeitura de SP ainda não configurada (login do portal no servidor).</p>
+              <p className="text-[10px] text-gray-400 mt-1">A reserva pela Prefeitura de SP ainda não está configurada (login do portal no servidor) — a busca usa só a SENATRAN.</p>
             )}
           </div>
         )}

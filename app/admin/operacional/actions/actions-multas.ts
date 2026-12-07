@@ -18,9 +18,9 @@
 import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcessoAlgumaRota, obterEmpresasPermitidas, empresaPermitida, possuiAcessoRota } from '../../../lib/serverAuth';
 import { registrarLogAuditoria } from '../../../actions';
-import { provedorConfigurado, validadeCertificadoA1, prefeituraSpConfigurada, consultarBoletosPrefeituraSP, consultarPenalidadesDerSP } from '../../../lib/consultaDebitosVeiculares';
+import { provedorConfigurado, validadeCertificadoA1, prefeituraSpConfigurada, consultarBoletosPrefeituraSP, consultarPenalidadesDerSP, baixarBoletoInfracaoSenatran } from '../../../lib/consultaDebitosVeiculares';
 import { normalizarBoleto, formatarLinhaDigitavel } from '../../../lib/boletoMulta';
-import { executarConsultaVeiculo, vincularNics, enviarAvisoCondutor, atualizarPrazosSenatran, sincronizarPagamentoOps, atualizarPedagios } from '../../../lib/multasCore';
+import { executarConsultaVeiculo, vincularNics, enviarAvisoCondutor, atualizarPrazosSenatran, sincronizarPagamentoOps, atualizarPedagios, preencherChavesSenatranDoLog } from '../../../lib/multasCore';
 import { lerNotificacaoMulta, leituraConfigurada, custoLeituraUsd } from '../../../lib/leituraNotificacaoMulta';
 import { extrairTextoNativoPdf } from '../../../lib/textract';
 import { formatarMoeda } from '../../../lib/formatadores';
@@ -69,6 +69,7 @@ export interface DebitoMulta {
   notificacao_url: string | null; codigo_infracao: string | null;
   codigo_barras: string | null; linha_digitavel: string | null; boleto_url: string | null;
   boleto_fonte: string | null; boleto_atualizado_em: string | null;
+  senatran_chave: string | null; boleto_valor: number | null; boleto_vencimento: string | null; boleto_com_desconto: boolean | null;
   prazo_defesa: string | null; recurso_status: 'PROTOCOLADO' | 'DEFERIDO' | 'INDEFERIDO' | null; recurso_protocolo: string | null;
   recurso_atualizado_em: string | null; recurso_atualizado_por: string | null;
   op: { id: string; numero_op: number | null; status: string | null; pago_em: string | null } | null;
@@ -89,7 +90,7 @@ export interface ConsultaMulta {
   provedor: string | null; servico: string | null;
 }
 
-const COLUNAS_DEBITO = 'id, empresa_id, veiculo_id, tipo, origem, fonte, descricao, auto_infracao, orgao_autuador, data_infracao, hora_infracao, local_infracao, municipio, exercicio, cota, valor, data_vencimento, status, baixa_automatica, pago_em, status_alterado_por, condutor_nome, condutor_checklist_id, condutor_confirmado_em, condutor_confirmado_por, desconto_descricao, desconto_parcelas, desconto_mes_inicio, desconto_valor_parcela, desconto_lancado_em, desconto_lancado_por, observacao, primeira_consulta_em, ultima_consulta_em, criado_por, created_at, updated_at, eh_nic, multa_origem_id, condutor_avisado_em, condutor_avisado_por, prazo_indicacao_condutor, condutor_indicado_em, condutor_indicado_por, notificacao_url, codigo_infracao, codigo_barras, linha_digitavel, boleto_url, boleto_fonte, boleto_atualizado_em, prazo_defesa, recurso_status, recurso_protocolo, recurso_atualizado_em, recurso_atualizado_por';
+const COLUNAS_DEBITO = 'id, empresa_id, veiculo_id, tipo, origem, fonte, descricao, auto_infracao, orgao_autuador, data_infracao, hora_infracao, local_infracao, municipio, exercicio, cota, valor, data_vencimento, status, baixa_automatica, pago_em, status_alterado_por, condutor_nome, condutor_checklist_id, condutor_confirmado_em, condutor_confirmado_por, desconto_descricao, desconto_parcelas, desconto_mes_inicio, desconto_valor_parcela, desconto_lancado_em, desconto_lancado_por, observacao, primeira_consulta_em, ultima_consulta_em, criado_por, created_at, updated_at, eh_nic, multa_origem_id, condutor_avisado_em, condutor_avisado_por, prazo_indicacao_condutor, condutor_indicado_em, condutor_indicado_por, notificacao_url, codigo_infracao, codigo_barras, linha_digitavel, boleto_url, boleto_fonte, boleto_atualizado_em, senatran_chave, boleto_valor, boleto_vencimento, boleto_com_desconto, prazo_defesa, recurso_status, recurso_protocolo, recurso_atualizado_em, recurso_atualizado_por';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -614,10 +615,10 @@ export async function obterDadosPagamentoMultaAction(params: { ids: string[] }, 
   const itens = debitos.map(d => {
     const v = veicPorId.get(d.veiculo_id);
     const rotulo = d.tipo === 'MULTA' ? `MULTA AIT ${d.auto_infracao || 'S/N'}${d.eh_nic ? ' (NÃO IDENT. CONDUTOR)' : ''}` : (d.descricao || d.tipo);
-    return { descricao: `${rotulo}${v?.placa ? ` - ${v.placa}` : ''}${orgaos.length > 1 ? ` - ${orgaoDe(d)}` : ''}`.toUpperCase(), valor: Number(d.valor) || 0 };
+    return { descricao: `${rotulo}${v?.placa ? ` - ${v.placa}` : ''}${orgaos.length > 1 ? ` - ${orgaoDe(d)}` : ''}${d.boleto_com_desconto ? ' (C/ DESCONTO SNE)' : ''}`.toUpperCase(), valor: Number(d.boleto_valor ?? d.valor) || 0 };
   });
 
-  const vencimentos = debitos.map(d => d.data_vencimento).filter((x): x is string => !!x).sort();
+  const vencimentos = debitos.map(d => d.boleto_vencimento || d.data_vencimento).filter((x): x is string => !!x).sort();
 
   // Dados de pagamento (tipo BOLETO): linha digitável de cada débito que já tem boleto.
   const comBoleto = debitos.filter(d => d.linha_digitavel);
@@ -867,13 +868,66 @@ export async function buscarBoletoAction(params: { debitoId: string }, accessTok
     }]);
   };
 
+  // ---------------- SENATRAN (qualquer órgão do SNE) ----------------
+  // Caminho principal desde 2026-12-07: emite o boleto pela chave da infração,
+  // tentando primeiro com os 40% de desconto do SNE. Prefeitura/DER abaixo
+  // ficam como alternativa pra multa sem chave na SENATRAN.
+  let chave = alvo.senatran_chave;
+  if (!chave) {
+    await preencherChavesSenatranDoLog(db);
+    const { data: rel } = await db.from('frota_multas_debitos').select('senatran_chave').eq('id', alvo.id).maybeSingle();
+    chave = (rel?.senatran_chave as string | null) || null;
+  }
+  const avisosSenatran: string[] = [];
+  if (chave) {
+    let cnpj: string | null = null;
+    if (veiculo.empresa_id) {
+      const { data: emp } = await db.from('empresas').select('cnpj').eq('id', veiculo.empresa_id).maybeSingle();
+      cnpj = (emp?.cnpj as string | null) || null;
+    }
+    let comDesconto = true;
+    let res = await baixarBoletoInfracaoSenatran({ chave, placa: veiculo.placa, cnpj, comDesconto });
+    // Sem boleto com desconto disponível → tenta o boleto cheio. Não repete em
+    // erro de acesso/instabilidade (603 serviço não habilitado, 609/615 fonte fora).
+    if (!res.ok && ![603, 609, 615].includes(res.codigo ?? 0)) {
+      await registrar(res.servico, false, res.codigo, `AIT ${alvo.auto_infracao}: boleto com desconto indisponível — ${res.mensagem}`, res.preco, 0, 0, res.resposta);
+      comDesconto = false;
+      res = await baixarBoletoInfracaoSenatran({ chave, placa: veiculo.placa, cnpj, comDesconto });
+    }
+    const b = res.boleto;
+    const norm = b?.codigo_barras ? normalizarBoleto(b.codigo_barras) : null;
+    await registrar(res.servico, res.ok, res.codigo,
+      res.ok ? `AIT ${alvo.auto_infracao}: boleto ${comDesconto ? 'com desconto' : 'sem desconto'} — ${b?.valor_a_pagar ?? '?'}` : res.mensagem,
+      res.preco, res.ok ? 1 : 0, norm ? 1 : 0, res.resposta);
+    if (res.ok && b && norm) {
+      const pdf = b.pdf_url ? await guardarPdfRemoto(db, b.pdf_url, `multas/boletos/senatran-${normAitLocal(alvo.auto_infracao) || alvo.id}.pdf`) : null;
+      const { error } = await db.from('frota_multas_debitos').update({
+        ...camposBoleto(norm.codigo, 'SENATRAN'),
+        boleto_url: pdf?.url || b.pdf_url,
+        boleto_valor: b.valor_a_pagar ?? b.valor,
+        boleto_vencimento: b.vencimento,
+        boleto_com_desconto: comDesconto && b.valor_a_pagar != null && b.valor != null && b.valor_a_pagar < b.valor,
+        ...(b.vencimento && !alvo.data_vencimento ? { data_vencimento: b.vencimento } : {}),
+        updated_at: agora,
+      }).eq('id', alvo.id);
+      if (error) return { ok: false, erro: `Boleto obtido, mas falhou ao gravar: ${error.message}` };
+      registrarLogAuditoria({
+        usuario_nome: usuario, acao: 'BUSCOU BOLETO DE MULTA (SENATRAN)', setor: 'OPERACIONAL',
+        equipamento_id: alvo.id, equipamento_nome: `AIT ${alvo.auto_infracao} — ${veiculo.apelido} (${veiculo.placa}) — ${b.valor_a_pagar ?? b.valor}${comDesconto ? ' c/ desconto' : ''}`,
+      });
+      return { ok: true, info: { fonte: 'SENATRAN', atualizados: 1, semBoleto: [], avisos: [], comDesconto, valor: b.valor, valorAPagar: b.valor_a_pagar, vencimento: b.vencimento, preco: res.preco } };
+    }
+    avisosSenatran.push(`SENATRAN: ${res.ok ? 'boleto veio sem código de barras' : res.mensagem}`);
+    if (!ehMultaPrefeituraSP(alvo) && !ehMultaDerSP(alvo)) return { ok: false, erro: avisosSenatran[0] };
+  }
+
   // ---------------- Prefeitura de SP ----------------
   if (ehMultaPrefeituraSP(alvo)) {
     const municipais = abertas.filter(ehMultaPrefeituraSP);
     const res = await consultarBoletosPrefeituraSP({ placa: veiculo.placa, renavam: veiculo.renavam, aits: municipais.map(m => normAitLocal(m.auto_infracao)).filter(Boolean) });
     if (!res.ok) {
       await registrar(res.servico, false, res.codigo, res.mensagem, res.preco, 0, 0, res.resposta);
-      return { ok: false, erro: res.mensagem };
+      return { ok: false, erro: [avisosSenatran[0], `Prefeitura: ${res.mensagem}`].filter(Boolean).join(' · ') };
     }
     let atualizados = 0;
     const semBoleto: string[] = [];
@@ -955,7 +1009,7 @@ export async function buscarBoletoAction(params: { debitoId: string }, accessTok
     return { ok: true, info: { fonte: 'DER_SP', atualizados, semBoleto, avisos, viaSne, preco: res.preco } };
   }
 
-  return { ok: false, erro: 'Busca automática de boleto disponível só para multas da Prefeitura de São Paulo e do DER-SP. Para as demais, escaneie a notificação ou cole a linha digitável.' };
+  return { ok: false, erro: avisosSenatran[0] || 'Esta multa ainda não tem chave na SENATRAN — rode "⏳ Prazos de indicação (Senatran)" do veículo e tente de novo, ou cole a linha digitável.' };
 }
 
 // ---------------------------------------------------------------------------

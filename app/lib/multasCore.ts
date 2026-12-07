@@ -396,6 +396,10 @@ async function atualizarPrazosSenatranInterno(db: Db, veiculo: VeiculoConsulta, 
     }
   }
 
+  // Guarda a chave da SENATRAN de cada multa (usada pra emitir o boleto em
+  // senatran/boleto-infracao) — sem custo, vem nesta mesma lista.
+  await gravarChavesSenatran(db, veiculo.id, lista.infracoes.map(i => ({ ait: i.ait, chave: i.chave })));
+
   // Histórico: infrações já pagas na Senatran. Sem custo extra (vêm na mesma
   // lista). Pagas que o sistema não conhecia entram como PAGO (completa
   // relatório/ranking); as que estavam ABERTAS aqui foram pagas fora do sistema.
@@ -602,4 +606,42 @@ export async function montarContextoPedagiosAPagar(empresaId: number | null): Pr
   if (!linhas.length) return null;
   const lista = linhas.map(p => `• ${p.placa} — ${p.concessionaria || 'concessionária'} (${p.portico || 'pórtico'}) — ${p.valor != null ? fmtBRL(Number(p.valor)) : 'valor em processamento'} — pagar até ${fmtDataBR(p.data_limite_pagamento)}`).join('\n');
   return { lista, quantidade: linhas.length };
+}
+
+// ---------------------------------------------------------------------------
+// Chave da infração na SENATRAN (senatran_chave) — necessária pro boleto.
+// Tolerante: sem a coluna (SQL não rodado) não faz nada.
+// ---------------------------------------------------------------------------
+export async function gravarChavesSenatran(db: Db, veiculoId: string | null, itens: { ait: string; chave: string }[]): Promise<number> {
+  let gravadas = 0;
+  for (const it of itens) {
+    if (!it.ait || !it.chave) continue;
+    let q = db.from('frota_multas_debitos').update({ senatran_chave: it.chave }, { count: 'exact' })
+      .eq('auto_infracao', it.ait).is('senatran_chave', null);
+    if (veiculoId) q = q.eq('veiculo_id', veiculoId);
+    const { error, count } = await q;
+    if (error) return gravadas; // coluna ainda não existe
+    gravadas += count || 0;
+  }
+  return gravadas;
+}
+
+// Preenche as chaves a partir das respostas da SENATRAN já gravadas no log
+// (frota_multas_consultas) — sem nenhuma consulta nova.
+export async function preencherChavesSenatranDoLog(db: Db): Promise<number> {
+  const { data } = await db.from('frota_multas_consultas')
+    .select('veiculo_id, resposta').eq('servico', 'senatran/infracoes').eq('status', 'OK')
+    .order('consultado_em', { ascending: false }).limit(200);
+  const porAit = new Map<string, { chave: string; veiculo_id: string | null }>();
+  for (const c of (data || []) as { veiculo_id: string | null; resposta: { data?: { infracoes?: { auto_infracao?: string; chave_infracao?: string }[] }[] } | null }[]) {
+    for (const d of c.resposta?.data || []) {
+      for (const i of d.infracoes || []) {
+        const ait = String(i.auto_infracao || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (ait && i.chave_infracao && !porAit.has(ait)) porAit.set(ait, { chave: i.chave_infracao, veiculo_id: c.veiculo_id });
+      }
+    }
+  }
+  let total = 0;
+  for (const [ait, v] of porAit) total += await gravarChavesSenatran(db, v.veiculo_id, [{ ait, chave: v.chave }]);
+  return total;
 }

@@ -742,7 +742,11 @@ export async function emitirBoletoSenatran(db: Db, debito: DebitoBoletoSenatran,
     return { r, b, norm };
   };
 
-  let comDesconto = !debito.boleto_desconto_indisponivel;
+  // Os 40% do SNE só valem até o vencimento: multa vencida vai direto ao
+  // boleto cheio (economiza a consulta do desconto, que o órgão recusaria).
+  const hoje = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10); // dia em Brasília
+  const vencida = !!debito.data_vencimento && debito.data_vencimento < hoje;
+  let comDesconto = !debito.boleto_desconto_indisponivel && !vencida;
   let t = await tentar(comDesconto);
 
   if (comDesconto && !(t.r.ok && t.norm)) {

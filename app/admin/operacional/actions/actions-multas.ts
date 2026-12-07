@@ -881,6 +881,12 @@ export async function buscarBoletoAction(params: { debitoId: string }, accessTok
     return { ok: true, info: { fonte: 'SENATRAN', atualizados: 0, solicitado: true, solicitadoEm: sen.solicitadoEm, comDesconto: sen.comDesconto, semBoleto: [], avisos: [], preco: sen.preco } };
   }
   if (sen.status === 'ERRO') {
+    // Instabilidade da SENATRAN (609 tentativas excedidas / 615 fonte pausada —
+    // não cobradas): é só esperar. Não cai no DER/Prefeitura, que não dariam o
+    // boleto (empresa aderida ao SNE) e ainda cobrariam a consulta.
+    if (sen.codigo === 609 || sen.codigo === 615) {
+      return { ok: false, erro: `A SENATRAN está instável agora ("${sen.mensagem}"). Essa tentativa não foi cobrada e não quer dizer que a multa não tenha boleto — tente de novo em alguns minutos.` };
+    }
     avisosSenatran.push(`SENATRAN: ${sen.mensagem}`);
     if (!ehMultaPrefeituraSP(alvo) && !ehMultaDerSP(alvo)) return { ok: false, erro: avisosSenatran[0] };
   }

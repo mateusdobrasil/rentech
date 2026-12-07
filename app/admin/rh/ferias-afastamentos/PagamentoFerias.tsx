@@ -53,6 +53,8 @@ interface LinhaContab {
   aviso: boolean;                                // aviso de férias importado
   statusAssinatura: string | null;
 }
+const porNome = (a: string, b: string) => (a || '').localeCompare(b || '', 'pt-BR', { sensitivity: 'base' });
+
 interface LinhaSem { func: { nome_completo: string; cargo: string | null; tipo_contrato: string | null }; motivo: string }
 
 const SELO_ASSINATURA: Record<string, string> = {
@@ -104,9 +106,9 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
     try {
       const res = await painelPagamentoFeriasAction({ ano, empresaId }, accessToken);
       if (!res.ok) throw new Error(res.erro);
-      setLinhasEmpresa(res.info.linhasEmpresa || []);
-      setLinhasContab(res.info.linhasContab || []);
-      setLinhasSem(res.info.linhasSem || []);
+      setLinhasEmpresa([...(res.info.linhasEmpresa || [])].sort((a: LinhaEmpresa, b: LinhaEmpresa) => porNome(a.func.nome_completo, b.func.nome_completo)));
+      setLinhasContab([...(res.info.linhasContab || [])].sort((a: LinhaContab, b: LinhaContab) => porNome(a.func.nome_completo, b.func.nome_completo)));
+      setLinhasSem([...(res.info.linhasSem || [])].sort((a: LinhaSem, b: LinhaSem) => porNome(a.func.nome_completo, b.func.nome_completo)));
       setSemRegraConfigurada(!!res.info.semRegraConfigurada);
     } catch (e: any) {
       toast('Erro ao carregar o pagamento de férias: ' + e.message, 'error');

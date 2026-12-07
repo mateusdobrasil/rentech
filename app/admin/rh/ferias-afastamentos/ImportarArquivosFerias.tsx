@@ -17,6 +17,8 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+const porNome = (a: string, b: string) => (a || '').localeCompare(b || '', 'pt-BR', { sensitivity: 'base' });
+
 type Linha = PedacoArquivoFerias & { chave: string; incluir: boolean };
 
 const paraBase64 = async (file: File) => {
@@ -42,7 +44,7 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
   const [arrastando, setArrastando] = useState(false);
 
   useEffect(() => {
-    colaboradoresArquivosFeriasAction(accessToken).then(r => { if (r.ok) setColaboradores(r.info.colaboradores || []); });
+    colaboradoresArquivosFeriasAction(accessToken).then(r => { if (r.ok) setColaboradores([...(r.info.colaboradores || [])].sort((a, b) => porNome(a.nome, b.nome))); });
   }, [accessToken]);
 
   const nomeEmpresa = (id: number | null) => empresas.find(e => e.id === id)?.nome || '—';

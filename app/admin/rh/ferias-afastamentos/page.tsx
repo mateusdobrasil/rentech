@@ -37,6 +37,8 @@ interface PeriodoFerias {
   // Ciclo atual, ainda incompleto (férias proporcionais / coletivas).
   emAquisicao?: boolean; avos?: number;
 }
+const porNome = (a: string, b: string) => (a || '').localeCompare(b || '', 'pt-BR', { sensitivity: 'base' });
+
 interface LinhaFerias { nome: string; cargo: string | null; departamento: string | null; ativo: boolean; periodos: PeriodoFerias[]; temVencida: boolean; temVencendo: boolean; empresaId?: number | null; }
 
 interface Afastamento {
@@ -127,7 +129,7 @@ export default function FeriasAfastamentosPage() {
     setLoadingFerias(true);
     try {
       const res = await painelFeriasAction(accessToken);
-      if (res.ok) setLinhasFerias(res.info.linhas);
+      if (res.ok) setLinhasFerias([...(res.info.linhas || [])].sort((a: LinhaFerias, b: LinhaFerias) => porNome(a.nome, b.nome)));
       else toast('Erro ao carregar férias: ' + res.erro, 'error');
     } catch (e: any) { toast('Erro ao carregar férias: ' + e.message, 'error'); }
     finally { setLoadingFerias(false); }
@@ -258,7 +260,7 @@ export default function FeriasAfastamentosPage() {
     setLoadingAfast(true);
     try {
       const [painel, tipos] = await Promise.all([painelAfastamentosAction(accessToken), listarTiposAfastamentoAction(accessToken)]);
-      if (painel.ok) { setAfastamentos(painel.info.linhas); setTotaisAfast(painel.info.totais); }
+      if (painel.ok) { setAfastamentos([...(painel.info.linhas || [])].sort((a: Afastamento, b: Afastamento) => porNome(a.funcionario_nome, b.funcionario_nome))); setTotaisAfast(painel.info.totais); }
       if (tipos.ok) setTiposAfast(tipos.info.tipos);
     } catch (e: any) { toast('Erro ao carregar afastamentos: ' + e.message, 'error'); }
     finally { setLoadingAfast(false); }

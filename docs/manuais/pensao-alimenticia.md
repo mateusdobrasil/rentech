@@ -44,7 +44,7 @@ Ao **fechar a folha**, a tela mostra as OPs criadas. Se a folha for **reaberta**
 
 Se a pensão deixou de valer (encerrada ou excluída) e a folha foi fechada de novo, a OP antiga **continua aberta** e o sistema avisa: reprove-a em OPs.
 
-**Faltas** não reduzem a base da pensão. Em **contrato só documental**, a pensão não é descontada aqui nem gera OP: o holerite vem pronto da contabilidade, que deve fazer o desconto.
+**Faltas** não reduzem a base da pensão. Em **contrato só documental**, a pensão não é descontada aqui: o holerite vem pronto da contabilidade, que faz o desconto. Ao fechar a folha, a OP do beneficiário sai com o **valor lido no holerite da contabilidade** (veja Conferência com a contabilidade).
 
 ## No 13º e nas férias
 
@@ -54,7 +54,30 @@ Só valem as pensões em **percentual** com **Desconta no 13º** / **Desconta na
 - O holerite (prévia e assinatura) mostra a pensão nos débitos, e o líquido já vem descontado.
 - No lote do Financeiro → RH, a parcela do 13º e as férias entram **já sem a pensão**, com a observação do desconto. O beneficiário recebe pela OP.
 
-Via Contabilidade (13º e férias) não passa por aqui: o desconto é feito no holerite da contabilidade.
+Via Contabilidade (13º e férias): o desconto é feito no holerite da contabilidade, e a OP do beneficiário é gerada com o valor lido, pelo botão **Gerar OP** da conferência.
+
+## Conferência com a contabilidade
+
+No fim do quadro **⚖️ Pensão Alimentícia** fica a tabela **🔍 Conferência com a contabilidade**. O sistema lê a linha de pensão (e o INSS) nos PDFs da contabilidade já importados:
+
+- **Holerite mensal:** os 6 últimos meses;
+- **13º:** 1ª e 2ª parcela;
+- **Recibo de férias:** do ano.
+
+A primeira leitura acontece ao abrir o colaborador. A tabela mostra, para cada pagamento:
+
+| Coluna | O que é |
+| --- | --- |
+| Contabilidade | Pensão descontada no PDF, com o percentual (referência) e o INSS |
+| Nosso / OP | O que o nosso pagamento fechado descontou (pensões + desconto lançado à mão com "PENSÃO" na descrição). Quando quem paga é a contabilidade, o valor da OP |
+| Diferença | ✓ bate, ou ⚠ com a diferença (contabilidade − nosso) |
+
+A regra de qual valor vale:
+
+- **Recebe pela nossa folha** (e 13º/férias **Via Empresa**): o desconto é o nosso e a OP sai com o nosso valor. Uma ⚠ indica que o cadastro da pensão (percentual, base, "Desconta no 13º/férias") está diferente do que a contabilidade aplicou. Ao fechar a folha, o 13º ou as férias, o sistema também avisa se o documento da contabilidade já estiver importado e a pensão diferir.
+- **Quem paga é a contabilidade** (contrato só documental; 13º/férias **Via Contabilidade**): ela desconta, e a OP sai com o valor lido. Na folha mensal a OP nasce ao fechar; se o holerite ainda não tinha sido importado, ou no 13º/férias, use **Gerar OP** na linha.
+
+**↻ Reler** lê o PDF de novo (ex.: depois de trocar o arquivo). Reimportar o documento também apaga a leitura anterior.
 
 ## Dúvidas comuns
 

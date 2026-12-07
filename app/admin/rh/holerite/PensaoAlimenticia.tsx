@@ -84,7 +84,7 @@ const inp = 'w-full p-1.5 border border-gray-200 rounded text-xs disabled:bg-gra
 const lbl = 'text-[9px] font-bold uppercase text-gray-500 block mb-0.5';
 
 export default function QuadroPensaoAlimenticia({
-  pensoes, onChange, ops, mesReferencia, bases, soDocumental, semTabela,
+  pensoes, onChange, ops, mesReferencia, bases, soDocumental, semTabela, conferencia,
 }: {
   pensoes: PensaoForm[];
   onChange: (p: PensaoForm[]) => void;
@@ -94,6 +94,8 @@ export default function QuadroPensaoAlimenticia({
   bases: Record<BasePensao, number> | null;
   soDocumental: boolean;
   semTabela: boolean;
+  // Conferência com a contabilidade (ConferenciaPensaoContabil), no fim do quadro.
+  conferencia?: React.ReactNode;
 }) {
   const alterar = (idx: number, campos: Partial<PensaoForm>) => onChange(pensoes.map((p, i) => i === idx ? { ...p, ...campos } : p));
   const remover = (idx: number) => onChange(pensoes.filter((_, i) => i !== idx));
@@ -111,7 +113,7 @@ export default function QuadroPensaoAlimenticia({
       </p>
       {semTabela && <p className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-3">⚠ Rode o SQL .sql/Pendentes/folha_pensao_alimenticia.sql para cadastrar pensão.</p>}
       {soDocumental && pensoes.length > 0 && (
-        <p className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-3">⚠ Contrato só documental: o holerite vem pronto da contabilidade — a pensão não é descontada aqui nem gera OP. Informe a contabilidade.</p>
+        <p className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-3">⚠ Contrato só documental: quem desconta a pensão é a contabilidade, no holerite dela. Ao fechar a folha, a OP do beneficiário sai com o valor lido nesse holerite (veja a conferência abaixo).</p>
       )}
 
       <div className="space-y-3">
@@ -250,7 +252,7 @@ export default function QuadroPensaoAlimenticia({
 
                 <div className="col-span-2 md:col-span-4 bg-purple-50 border border-purple-200 rounded-lg px-2 py-1.5">
                   {soDocumental ? (
-                    <p className="text-[9px] font-black text-amber-700 uppercase">Contrato só documental: sem desconto aqui</p>
+                    <p className="text-[9px] font-black text-amber-700 uppercase">Contrato só documental: desconto no holerite da contabilidade</p>
                   ) : linhaMes ? (
                     <p className="text-[9px] font-black text-purple-800 uppercase leading-tight">
                       💸 Desconto em {mesBR(mesReferencia)}: {formatarMoeda(linhaMes.valor)} <span className="font-bold text-purple-600 normal-case">({linhaMes.formula})</span>
@@ -276,6 +278,7 @@ export default function QuadroPensaoAlimenticia({
         })}
         {pensoes.length === 0 && <p className="text-[11px] text-gray-400 font-medium text-center py-2 uppercase">Nenhuma pensão alimentícia cadastrada</p>}
       </div>
+      {pensoes.some(p => p.id) && conferencia}
     </div>
   );
 }

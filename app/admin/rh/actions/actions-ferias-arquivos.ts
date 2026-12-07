@@ -19,6 +19,7 @@ import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../
 import { registrarLogAuditoria } from '../../../actions';
 import { extrairTextoNativoPorPagina, extrairTextoPdf, identificarFuncionarioNoTexto } from '../../../lib/textract';
 import { lerArquivoFerias, type TipoArquivoFerias } from '../../../lib/arquivosFeriasContab';
+import { zerarLeituraPensao } from '../../../lib/pensaoContabil';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -192,6 +193,7 @@ export async function salvarArquivosFeriasContabAction(payload: {
         ocr_processado_em: liquido != null ? new Date().toISOString() : null
       }, { onConflict: 'funcionario_nome,mes_referencia,tipo' });
       if (dbErr) { falhas.push(`${rotulo}: ${dbErr.message}`); continue; }
+      await zerarLeituraPensao(db, item.funcionarioNome, String(item.ano), tipo);
       salvos.push(rotulo);
     }
 

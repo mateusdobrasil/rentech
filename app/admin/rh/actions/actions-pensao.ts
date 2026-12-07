@@ -10,6 +10,7 @@ import { validarAcessoAlgumaRota, obterEmpresasPermitidas, empresaPermitida } fr
 import { resolverFicha, filtrarPorFuncionario, camposVinculo } from '../../../lib/funcionarioRef';
 import { registrarLogAuditoria } from '../../../actions';
 import { pensoesDoFuncionario } from '../../../lib/opPensao';
+import { conferirPensaoContabil, gerarOpPensaoPelaContabilidade, MSG_SQL_PENSAO_OCR, type TipoDocPensao } from '../../../lib/pensaoContabil';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -44,6 +45,59 @@ export async function listarPensoesFuncionarioAction(payload: { funcionarioId?: 
     ops = o || [];
   }
   return { ok: true, info: { pensoes: data || [], ops } };
+}
+
+// Conferência com a contabilidade (quadro ⚖️): lê a pensão nos holerites,
+// 13º e recibos de férias importados que ainda não foram lidos (`reler` força
+// um documento) e confronta com o nosso pagamento / a OP.
+export async function conferirPensaoContabilAction(payload: {
+  funcionarioId?: string | null; funcionarioNome: string; reler?: { tipo: string; mesReferencia: string } | null;
+}, accessToken: string): Promise<Resultado> {
+  const acesso = await validarAcessoAlgumaRota(accessToken, ROTAS_LEITURA);
+  if (!acesso.ok) return { ok: false, erro: acesso.message };
+  const db = supabaseAdmin();
+  const { ref, ficha } = await resolverFicha(db, payload);
+  const empresas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
+  if (!ficha || !empresaPermitida(empresas, ficha.empresa_id)) return { ok: false, erro: 'Funcionário não encontrado.' };
+  try {
+    const { data: pensoes, error } = await filtrarPorFuncionario(db.from('folha_pensao_alimenticia').select('id, mes_inicio, mes_fim'), ref);
+    if (error || !pensoes?.length) return { ok: true, info: { linhas: [], semColuna: false } };
+    const r = await conferirPensaoContabil(db, { ref, pensoes, lerPendentes: true, forcar: payload.reler || null });
+    return { ok: true, info: { ...r, msgSql: r.semColuna ? MSG_SQL_PENSAO_OCR : null } };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+// Pagamento feito pela contabilidade (contrato só documental; 13º ou férias
+// Via Contabilidade): gera a OP do beneficiário com o valor lido. Cria OP real
+// (e-mail, WhatsApp, push, PrimeStart) — só por clique do usuário.
+export async function gerarOpPensaoContabilAction(payload: {
+  funcionarioId?: string | null; funcionarioNome: string; tipo: TipoDocPensao; mesReferencia: string; usuarioNome: string;
+}, accessToken: string): Promise<Resultado> {
+  const acesso = await validarAcessoAlgumaRota(accessToken, ROTAS_CADASTRO);
+  if (!acesso.ok) return { ok: false, erro: acesso.message };
+  if (!['HOLERITE_MENSAL', 'DECIMO_TERCEIRO', 'FERIAS'].includes(payload.tipo)) return { ok: false, erro: 'Tipo de documento inválido.' };
+  const db = supabaseAdmin();
+  const { ref, ficha } = await resolverFicha(db, payload);
+  const empresas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
+  if (!ficha || !empresaPermitida(empresas, ficha.empresa_id)) return { ok: false, erro: 'Você não tem permissão para alterar dados deste funcionário.' };
+  try {
+    const r = await gerarOpPensaoPelaContabilidade(db, {
+      ref, tipo: payload.tipo, mesReferencia: payload.mesReferencia,
+      solicitante: { nome: payload.usuarioNome || acesso.perfil.nome, email: acesso.perfil.email },
+    });
+    if (r.criadas.length || r.atualizadas.length) {
+      await registrarLogAuditoria({
+        usuario_nome: payload.usuarioNome || acesso.perfil.nome,
+        acao: `OP DA PENSÃO PELO VALOR DA CONTABILIDADE (${payload.tipo} ${payload.mesReferencia}): ${ref.funcionarioNome} — OP ${[...r.criadas, ...r.atualizadas].map(n => '#' + n).join(', ')}`,
+        setor: SETOR,
+      });
+    }
+    return { ok: true, info: r };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
 }
 
 // Pensões (só campos do cálculo) de todos os funcionários das empresas do

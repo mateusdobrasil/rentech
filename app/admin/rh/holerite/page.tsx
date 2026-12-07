@@ -16,7 +16,8 @@ import SepararHolerites from './SepararHolerites';
 import InputMoeda from './InputMoeda';
 import QuadroPensaoAlimenticia, { pensaoDoBanco, type PensaoForm, type OpPensaoResumo } from './PensaoAlimenticia';
 import type { PensaoCalculo } from '../../../lib/pensaoAlimenticia';
-import { listarPensoesFuncionarioAction, pensoesParaCalculoAction, salvarPensoesAction } from '../actions/actions-pensao';
+import { listarPensoesFuncionarioAction, pensoesParaCalculoAction, salvarPensoesAction, conferirPensaoContabilAction, gerarOpPensaoContabilAction } from '../actions/actions-pensao';
+import ConferenciaPensaoContabil, { type LinhaConferenciaPensaoUI } from './ConferenciaPensaoContabil';
 import logoColorido from '../../../../app/imgs/logo.png';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
@@ -439,6 +440,9 @@ export default function HoleritePage() {
   const [pensoesSelecionado, setPensoesSelecionado] = useState<PensaoForm[]>([]);
   const [opsPensaoSelecionado, setOpsPensaoSelecionado] = useState<OpPensaoResumo[]>([]);
   const [semTabelaPensao, setSemTabelaPensao] = useState(false);
+  // Conferência com a contabilidade (pensão lida nos PDFs importados).
+  const [conferenciaPensao, setConferenciaPensao] = useState<{ linhas: LinhaConferenciaPensaoUI[]; msgSql: string | null; carregando: boolean }>({ linhas: [], msgSql: null, carregando: false });
+  const [acaoConferencia, setAcaoConferencia] = useState<string | null>(null);
   const [pensoesPorFunc, setPensoesPorFunc] = useState<Record<string, PensaoCalculo[]>>({});
   const [mostrarQuitados, setMostrarQuitados] = useState(false);
   const [mostrarBonusEncerrados, setMostrarBonusEncerrados] = useState(false);
@@ -605,12 +609,48 @@ export default function HoleritePage() {
 
   const carregarPensoes = async (funcionarioId: string | null, nome: string): Promise<PensaoForm[]> => {
     const res = await listarPensoesFuncionarioAction({ funcionarioId, funcionarioNome: nome }, accessToken);
-    const lista = res.ok ? (res.info.pensoes || []).map(pensaoDoBanco) : [];
+    const lista: PensaoForm[] = res.ok ? (res.info.pensoes || []).map(pensaoDoBanco) : [];
     setPensoesSelecionado(lista);
     setOpsPensaoSelecionado(res.ok ? res.info.ops || [] : []);
     setSemTabelaPensao(!!(res.ok && res.info.semTabela));
     if (!res.ok) toast('Não foi possível carregar as pensões alimentícias: ' + res.erro, 'error');
+    // Conferência em segundo plano: a 1ª vez lê os PDFs da contabilidade.
+    if (lista.some(p => p.id)) carregarConferenciaPensao(funcionarioId, nome);
+    else setConferenciaPensao({ linhas: [], msgSql: null, carregando: false });
     return lista;
+  };
+
+  const carregarConferenciaPensao = async (funcionarioId: string | null, nome: string, reler?: { tipo: string; mesReferencia: string }) => {
+    if (!reler) setConferenciaPensao(c => ({ ...c, linhas: [], carregando: true }));
+    const res = await conferirPensaoContabilAction({ funcionarioId, funcionarioNome: nome, reler: reler || null }, accessToken);
+    if (!res.ok) {
+      toast('Conferência da pensão com a contabilidade: ' + res.erro, 'error');
+      setConferenciaPensao(c => ({ ...c, carregando: false }));
+      return;
+    }
+    setConferenciaPensao({ linhas: res.info.linhas || [], msgSql: res.info.msgSql || null, carregando: false });
+  };
+
+  const relerConferenciaPensao = async (l: LinhaConferenciaPensaoUI) => {
+    if (!funcionarioSelecionado) return;
+    setAcaoConferencia(l.chave);
+    await carregarConferenciaPensao(formSelecionado?.id ?? null, funcionarioSelecionado, { tipo: l.tipo, mesReferencia: l.mesReferencia });
+    setAcaoConferencia(null);
+  };
+
+  const gerarOpConferenciaPensao = async (l: LinhaConferenciaPensaoUI) => {
+    if (!funcionarioSelecionado) return;
+    if (!(await confirmar(`Gerar a OP da pensão de ${funcionarioSelecionado} (${l.rotulo}) com ${l.leitura.total != null ? formatarMoeda(l.leitura.total) : ''}, o valor descontado pela contabilidade?\n\n` +
+      'A OP nasce como qualquer OP nova: avisa por e-mail, WhatsApp e push e vai para o PrimeStart.'))) return;
+    setAcaoConferencia(l.chave);
+    const res = await gerarOpPensaoContabilAction({ funcionarioId: formSelecionado?.id ?? null, funcionarioNome: funcionarioSelecionado, tipo: l.tipo, mesReferencia: l.mesReferencia, usuarioNome: usuarioAtual }, accessToken);
+    setAcaoConferencia(null);
+    if (!res.ok) { toast(res.erro || 'Falha ao gerar a OP.', 'error'); return; }
+    const r = res.info;
+    if (r.criadas.length) toast(`OP da pensão criada: ${r.criadas.map((n: number) => '#' + n).join(', ')}.`, 'success');
+    if (r.atualizadas.length) toast(`OP da pensão atualizada: ${r.atualizadas.map((n: number) => '#' + n).join(', ')}.`, 'success');
+    (r.avisos || []).forEach((a: string) => toast(a, 'info'));
+    await carregarPensoes(formSelecionado?.id ?? null, funcionarioSelecionado);
   };
 
   const carregarDetalhes = async (nome: string, mesAno: string) => {
@@ -1666,6 +1706,16 @@ export default function HoleritePage() {
                   } : null}
                   soDocumental={!!regraAtiva?.so_documental}
                   semTabela={semTabelaPensao}
+                  conferencia={
+                    <ConferenciaPensaoContabil
+                      linhas={conferenciaPensao.linhas}
+                      carregando={conferenciaPensao.carregando}
+                      msgSql={conferenciaPensao.msgSql}
+                      ocupado={acaoConferencia}
+                      onReler={relerConferenciaPensao}
+                      onGerarOp={gerarOpConferenciaPensao}
+                    />
+                  }
                 />
               </div>
             )}

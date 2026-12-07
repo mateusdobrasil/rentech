@@ -11,6 +11,7 @@ import { alinharPapeisDaFicha } from '../../../lib/cadastros/papeisRh';
 import { indexarFeriados, feriadosDaEmpresa } from '../../../lib/feriados';
 import { quintoDiaUtilAposCompetencia, referenciaPensaoFolha } from '../../../lib/pensaoAlimenticia';
 import { gerarOpsPensao, resultadoOpsVazio, juntarResultadosOps } from '../../../lib/opPensao';
+import { gerarOpPensaoPelaContabilidade, avisoConferenciaPensao } from '../../../lib/pensaoContabil';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -473,10 +474,24 @@ export async function fecharFolhaLoteAction(payload: {
       const idsPorNome: Record<string, number[]> = {};
       pensoesFolha.forEach(p => { (idsPorNome[p.funcionario_nome] ||= []).push(p.id); });
       const [ano, mes] = mesReferencia.split('-');
+      // Contrato só documental: quem desconta é a contabilidade; a OP sai com
+      // o valor lido no holerite dela (app/lib/pensaoContabil.ts).
+      const { data: regrasDoc } = await db.from('folha_parametros').select('nome_regra, so_documental');
+      const documentais = new Set((regrasDoc || []).filter(r => r.so_documental === true).map(r => r.nome_regra));
+      const solicitante = { nome: usuarioNome || acesso.perfil.nome, email: acesso.perfil.email };
       for (const l of linhas) {
         const ids = idsPorNome[l.funcionario_nome];
         if (!ids) continue;
         const empresaId = empresaPorNome[l.funcionario_nome] ?? null;
+        const refFunc = { funcionarioId: null, funcionarioNome: l.funcionario_nome };
+        if (documentais.has(l.dados?.tipoContrato)) {
+          const r = await gerarOpPensaoPelaContabilidade(db, { ref: refFunc, tipo: 'HOLERITE_MENSAL', mesReferencia, solicitante });
+          opsPensao = juntarResultadosOps(opsPensao, r);
+          continue;
+        }
+        const descontado = (l.dados?.pensoes || []).reduce((s: number, x: any) => s + (Number(x.valor) || 0), 0);
+        const aviso = await avisoConferenciaPensao(db, refFunc, 'HOLERITE_MENSAL', mesReferencia, descontado, `holerite de ${mes}/${ano}`);
+        if (aviso) opsPensao.avisos.push(aviso);
         const r = await gerarOpsPensao(db, {
           referencia: referenciaPensaoFolha(mesReferencia),
           rotuloPagamento: `Folha ${mes}/${ano}`,
@@ -484,7 +499,7 @@ export async function fecharFolhaLoteAction(payload: {
           funcionario: { nome: l.funcionario_nome, empresaId },
           linhas: (l.dados?.pensoes || []).filter((x: any) => ids.includes(Number(x.pensaoId))),
           pensaoIdsDoFuncionario: ids,
-          solicitante: { nome: usuarioNome || acesso.perfil.nome, email: acesso.perfil.email },
+          solicitante,
         });
         opsPensao = juntarResultadosOps(opsPensao, r);
       }

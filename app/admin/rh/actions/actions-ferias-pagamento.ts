@@ -27,6 +27,7 @@ import { calcularFerias, feriasComValorDigitado, normalizarBaseFerias, type Base
 import { mergePdfs } from '../../../lib/mergePdf';
 import { pensoesSobrePagamento, totalPensoes, vencimentoFerias, referenciaPensaoFerias, type PensaoNoHolerite } from '../../../lib/pensaoAlimenticia';
 import { gerarOpsPensao, pensoesDoFuncionario } from '../../../lib/opPensao';
+import { avisoConferenciaPensao } from '../../../lib/pensaoContabil';
 import { indexarFeriados, feriadosDaEmpresa } from '../../../lib/feriados';
 
 // PENSÃO ALIMENTÍCIA nas férias (pedido do usuário, 2026-12-05): só pensões em
@@ -370,6 +371,10 @@ export async function fecharPagamentoFeriasAction(payload: { id: number; valorDi
         pensaoIdsDoFuncionario: pensoesFunc.map(x => x.id),
         solicitante: { nome: payload.usuarioNome || acesso.perfil.nome, email: acesso.perfil.email },
       });
+      // Confronto com o recibo de férias da contabilidade do ano, se já importado.
+      const aviso = await avisoConferenciaPensao(db, { funcionarioId: f.id, funcionarioNome: f.nome_completo }, 'FERIAS',
+        String(p.data_inicio_gozo).slice(0, 4), totalPensoes(pensao), `férias de ${dataBR(p.data_inicio_gozo)}`);
+      if (aviso) opsPensao.avisos.push(aviso);
     }
     return { ok: true, info: { opsPensao } };
   } catch (e: any) {

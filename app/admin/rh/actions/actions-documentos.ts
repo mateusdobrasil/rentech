@@ -8,6 +8,7 @@
 import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcessoAlgumaRota, obterEmpresasPermitidas, empresaPermitida } from '../../../lib/serverAuth';
 import { extrairTextoPdf, identificarFuncionarioNoTexto } from '../../../lib/textract';
+import { zerarLeituraPensao } from '../../../lib/pensaoContabil';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -89,6 +90,7 @@ export async function salvarDocumentosContabeisAction(payload: {
         ocr_processado_em: null
       }, { onConflict: 'funcionario_nome,mes_referencia,tipo' });
       if (dbErr) { falhas.push(`${item.funcionarioNome}: ${dbErr.message}`); continue; }
+      await zerarLeituraPensao(db, item.funcionarioNome, mesReferencia, tipo);
 
       salvos.push(item.funcionarioNome);
     }

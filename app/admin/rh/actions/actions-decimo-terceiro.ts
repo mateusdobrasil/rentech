@@ -33,6 +33,7 @@ import { gravarStatusItauItemLote, motivoRejeicaoItau } from '../../../lib/loteS
 import { calcular13Integral, calcular13ComParcelasDigitadas, itensCalculo13, type ResultadoCalculo13 } from '../../../lib/calculo13Salario';
 import { pensoesSobrePagamento, totalPensoes, vencimento13, referenciaPensao13, type PensaoNoHolerite } from '../../../lib/pensaoAlimenticia';
 import { gerarOpsPensao, pensoesDoFuncionario, resultadoOpsVazio, juntarResultadosOps } from '../../../lib/opPensao';
+import { avisoConferenciaPensao } from '../../../lib/pensaoContabil';
 import { indexarFeriados, feriadosDaEmpresa } from '../../../lib/feriados';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
@@ -326,6 +327,10 @@ export async function fecharDecimoTerceiroLoteAction(payload: {
             solicitante: { nome: usuarioNome || acesso.perfil.nome, email: acesso.perfil.email },
           });
           opsPensao = juntarResultadosOps(opsPensao, r);
+          // Confronto com o holerite do 13º da contabilidade, se já importado.
+          const aviso = await avisoConferenciaPensao(db, { funcionarioId: f.id, funcionarioNome: f.nome_completo }, 'DECIMO_TERCEIRO', `${ano}-P${parcela}`,
+            totalPensoes(parcela === 1 ? pensao.p1 : pensao.p2), `13º ${ano} (${parcela}ª parcela)`);
+          if (aviso) opsPensao.avisos.push(aviso);
         }
       }
     }

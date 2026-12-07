@@ -93,10 +93,12 @@ Resultado esperado: **4+**.
 
 ### Capturas de tela
 
-- **Prontas em `mobile/store/apple-iphone-6.5/`** (6 imagens de 1284 × 2778, na ordem 01 → 06): Início, Carga,
+- **Prontas em `mobile/store/apple-iphone-6.3/`** (6 imagens de 1206 × 2622, na ordem 01 → 06): Início, Carga,
   conferência por item, checklist de veículo, frota e Perfil. Feitas em 07/12/2026 na conta de demonstração, com
   cargas fictícias (já apagadas do banco) e as placas dos veículos borradas.
-- No App Store Connect, enviar no espaço do **iPhone 6,5"**.
+- No App Store Connect, enviar no espaço **iPhone com Dynamic Island (tela média)** — 6,1"/6,3", o único
+  obrigatório desde 2026 (a Apple reduz para os tamanhos menores). O antigo 6,5" (1284 × 2778) é recusado nesse
+  espaço.
 - Capturas de iPad **não** são pedidas: o `app.json` está com `supportsTablet: false` (o app abre no iPad no modo
   iPhone). Se um dia ligar o iPad, a Apple passa a exigir capturas de iPad 13".
 

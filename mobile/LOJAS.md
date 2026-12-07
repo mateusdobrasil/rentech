@@ -93,9 +93,10 @@ Resultado esperado: **4+**.
 
 ### Capturas de tela
 
-- iPhone 6,9" (1320 × 2868) ou 6,5" (1284 × 2778): de 3 a 10 imagens. Sugestão: Início, Checklist de veículo,
-  Conferência de carga, Meu Ponto, Aprovações.
-- Tirar **logado na conta de demonstração** — nada de nome, CPF ou salário de funcionário real.
+- **Prontas em `mobile/store/apple-iphone-6.5/`** (6 imagens de 1284 × 2778, na ordem 01 → 06): Início, Carga,
+  conferência por item, checklist de veículo, frota e Perfil. Feitas em 07/12/2026 na conta de demonstração, com
+  cargas fictícias (já apagadas do banco) e as placas dos veículos borradas.
+- No App Store Connect, enviar no espaço do **iPhone 6,5"**.
 - Capturas de iPad **não** são pedidas: o `app.json` está com `supportsTablet: false` (o app abre no iPad no modo
   iPhone). Se um dia ligar o iPad, a Apple passa a exigir capturas de iPad 13".
 
@@ -104,8 +105,8 @@ Resultado esperado: **4+**.
 | Campo | Valor |
 |---|---|
 | Login obrigatório | Sim |
-| Usuário | _(e-mail da conta de demonstração)_ |
-| Senha | _(senha da conta de demonstração)_ |
+| Usuário | `revisao.app@locadorarentech.com.br` |
+| Senha | _(fora do repositório — guardada com o responsável pelas lojas)_ |
 | Contato | nome, telefone e e-mail de quem responde à Apple |
 
 Notas (em inglês, que é o que o revisor lê mais rápido):
@@ -113,7 +114,7 @@ Notas (em inglês, que é o que o revisor lê mais rápido):
 ```
 Rentech is an internal workforce app used only by the employees of Rentech and Alfa Light (Brazilian equipment-rental companies). Accounts are created by the company's HR/admin team; there is no public sign-up, so there is no in-app account creation. Account deletion requests are handled by e-mail as described at https://rentech.tech/privacidade#exclusao.
 
-Demo account: on the login screen choose "Equipe" and sign in with the credentials above. The demo account has the vehicle checklist, cargo check and approvals modules enabled, with test data only.
+Demo account: on the login screen choose "Equipe" and sign in with the credentials above. The demo account has the vehicle checklist (Frota) and cargo check (Carga) modules enabled. It runs against our live system, so please browse freely but avoid saving a vehicle checklist or a cargo check: saving notifies our warehouse team.
 
 Permissions:
 - Location: read once, only while the app is open, when the user registers a vehicle departure/return in the vehicle checklist. No background location.
@@ -174,7 +175,7 @@ Rentech is an internal app used only by the employees of Rentech and Alfa Light.
 | Descrição completa | a descrição completa da seção 1 |
 | Ícone | 512 × 512 PNG (a partir de `assets/images/icon.png`) |
 | Recurso gráfico | 1024 × 500 PNG/JPG — obrigatório (logo sobre fundo escuro serve) |
-| Capturas de celular | de 2 a 8 imagens, as mesmas da Apple, tiradas na conta de demonstração |
+| Capturas de celular | **prontas em `mobile/store/google-play/`** (6 imagens de 1080 × 1920, ordem 01 → 06) |
 
 ### Configurações da loja
 
@@ -191,7 +192,7 @@ Rentech is an internal app used only by the employees of Rentech and Alfa Light.
 |---|---|
 | Política de privacidade | `https://rentech.tech/privacidade` |
 | Anúncios | O app **não** contém anúncios |
-| Acesso ao app | **Todas ou algumas funcionalidades são restritas** → informar usuário e senha da conta de demonstração e: "Na tela de login, escolha 'Equipe'. Conta de teste da empresa, só com dados de teste." |
+| Acesso ao app | **Todas ou algumas funcionalidades são restritas** → usuário `revisao.app@locadorarentech.com.br`, a senha e: "Na tela de login, escolha 'Equipe'. A conta mostra os módulos Frota e Carga do sistema em uso; por favor, não salve checklists, porque isso avisa a equipe do depósito." |
 | Classificação do conteúdo | Categoria **Utilitário, produtividade, comunicação ou outro** → **Não** em tudo. Resultado esperado: Livre |
 | Público-alvo | **18 anos ou mais** (só essa faixa). Não atrai crianças. |
 | App de notícias | Não |
@@ -248,8 +249,16 @@ app e desempenho (crash/diagnóstico), dados de pagamento.
 
 ## 4. Conta de demonstração (para os revisores)
 
-- Conta de **equipe** (login por e-mail), cargo com acesso a Frota, Carga e às aprovações — sem acesso ao financeiro
-  real nem a dados de funcionários.
-- Precisa ter alguma coisa para mostrar: um veículo de teste no checklist e uma conferência de carga de teste.
-- Não pode ter 2FA obrigatório no login do app (o revisor não recebe o código).
-- Mesma conta nas duas lojas; trocar a senha depois que os apps forem aprovados é opcional.
+Criada em 07/12/2026.
+
+- Login: `revisao.app@locadorarentech.com.br` (aba **Equipe**). A senha não fica no repositório.
+- Cargo próprio **DEMONSTRACAO** (cadastrado em Parâmetros → Permissões), liberado **só** em `/mobile/frota` e
+  `/mobile/carga`. Não vê Ponto, OP, financeiro nem dados de funcionários no app. No sistema web, nenhuma rota libera esse cargo.
+- Vinculada à empresa Rentech: vê as cargas e os veículos reais. As cargas fictícias usadas nas capturas já foram
+  apagadas.
+- Sem 2FA (o revisor não recebe código).
+- Precisa do app com `mobile/lib/permissoes.ts` atualizado (setores livres passam intactos). No build 3 do TestFlight
+  (0.1.0) essa conta entra mas não vê nenhuma aba.
+- Depois que as duas lojas aprovarem, dá para desativar a conta em Permissões e reativar só em cada nova revisão.
+- Para refazer as capturas: emulador Android `Pixel_7` com `-memory 4096` + Expo Go do SDK 54 + `expo start --go
+  --no-dev`; nunca salvar checklist (salvar a saída de uma carga manda push para a equipe de Carga).

@@ -4,7 +4,8 @@
 // (/admin/operacional/multas via actions-multas.ts). Sem "use server" de
 // propósito: quem chama é responsável por validar acesso/empresa antes.
 import { supabaseAdmin } from './supabase';
-import { consultarDebitosVeiculo, consultarInfracoesSenatran, baixarInfracaoSenatran, consultarPedagiosSenatran, validadeCertificadoA1, type DebitoConsultado } from './consultaDebitosVeiculares';
+import { consultarDebitosVeiculo, consultarInfracoesSenatran, baixarInfracaoSenatran, consultarPedagiosSenatran, baixarBoletoInfracaoSenatran, validadeCertificadoA1, type DebitoConsultado } from './consultaDebitosVeiculares';
+import { normalizarBoleto } from './boletoMulta';
 import { resolverProvedor, enviarComJanela, type TemplateMeta } from './whatsapp';
 import { registrarLogAuditoria } from '../actions';
 import { formatarMoeda, formatarDataBR } from './formatadores';
@@ -644,4 +645,139 @@ export async function preencherChavesSenatranDoLog(db: Db): Promise<number> {
   let total = 0;
   for (const [ait, v] of porAit) total += await gravarChavesSenatran(db, v.veiculo_id, [{ ait, chave: v.chave }]);
   return total;
+}
+
+// ---------------------------------------------------------------------------
+// Boleto pela SENATRAN (senatran/boleto-infracao) — usado pela tela (botão e
+// lote) e pelo cron diário /api/cron/multas-boletos.
+//
+// Fluxo observado em 2026-12-07:
+//  • com desconto → 620 "não é possível solicitar boleto com desconto de 40%"
+//    quando o órgão não aceita o reconhecimento: marca
+//    boleto_desconto_indisponivel e não tenta mais o desconto (economiza R$ 0,38);
+//  • 611 "boleto foi solicitado com sucesso, mas ainda não está disponível"
+//    → o órgão tem até 72h; grava boleto_solicitado_em e o cron busca de novo.
+// ---------------------------------------------------------------------------
+export type DebitoBoletoSenatran = {
+  id: string; auto_infracao: string | null; data_vencimento: string | null; senatran_chave: string | null;
+  boleto_desconto_indisponivel?: boolean | null; boleto_solicitado_em?: string | null;
+};
+export type VeiculoBoletoSenatran = { id: string; apelido: string | null; placa: string; empresa_id: number | null };
+export type ResultadoBoletoSenatran =
+  | { status: 'EMITIDO'; comDesconto: boolean; valor: number | null; valorAPagar: number | null; vencimento: string | null; preco: number }
+  | { status: 'SOLICITADO'; comDesconto: boolean; solicitadoEm: string; mensagem: string; preco: number }
+  | { status: 'SEM_CHAVE'; preco: number }
+  | { status: 'ERRO'; codigo: number | null; mensagem: string; preco: number };
+
+const DIAS_REABRIR_SOLICITACAO = 7;
+
+function ehBoletoSolicitado(r: { codigo: number | null; mensagem: string }): boolean {
+  return r.codigo === 611 && /solicitad/i.test(r.mensagem);
+}
+
+async function copiarPdfParaStorage(db: Db, url: string, caminho: string): Promise<string | null> {
+  try {
+    const resp = await fetch(url, { cache: 'no-store' });
+    if (!resp.ok) return null;
+    const buffer = Buffer.from(await resp.arrayBuffer());
+    if (buffer.length === 0 || buffer.length > 25 * 1024 * 1024) return null;
+    const { error } = await db.storage.from('frota').upload(caminho, buffer, { contentType: 'application/pdf', upsert: true });
+    if (error) return null;
+    return db.storage.from('frota').getPublicUrl(caminho).data.publicUrl;
+  } catch {
+    return null;
+  }
+}
+
+export async function emitirBoletoSenatran(db: Db, debito: DebitoBoletoSenatran, veiculo: VeiculoBoletoSenatran, usuario: string): Promise<ResultadoBoletoSenatran> {
+  let preco = 0;
+  const ait = (debito.auto_infracao || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  let chave = debito.senatran_chave;
+  if (!chave) {
+    await preencherChavesSenatranDoLog(db);
+    const { data: rel } = await db.from('frota_multas_debitos').select('senatran_chave').eq('id', debito.id).maybeSingle();
+    chave = (rel?.senatran_chave as string | null) || null;
+  }
+  if (!chave) return { status: 'SEM_CHAVE', preco };
+
+  let cnpj: string | null = null;
+  if (veiculo.empresa_id) {
+    const { data: emp } = await db.from('empresas').select('cnpj').eq('id', veiculo.empresa_id).maybeSingle();
+    cnpj = (emp?.cnpj as string | null) || null;
+  }
+
+  const registrar = async (r: { servico: string; ok: boolean; codigo: number | null; preco: number | null; resposta: unknown }, mensagem: string, atualizados: number) => {
+    preco += r.preco || 0;
+    await db.from('frota_multas_consultas').insert([{
+      empresa_id: veiculo.empresa_id, veiculo_id: veiculo.id, provedor: 'INFOSIMPLES', servico: r.servico,
+      status: r.ok ? 'OK' : 'ERRO', codigo: r.codigo, mensagem: `AIT ${ait}: ${mensagem}`.slice(0, 2000),
+      encontrados: r.ok ? 1 : 0, novos: atualizados, baixados: 0, preco: r.preco, resposta: r.resposta, consultado_por: usuario,
+    }]);
+  };
+  const agora = new Date().toISOString();
+
+  // Pedido "solicitado" (órgão vai liberar em até 72h): guarda a data do 1º
+  // pedido — ou recomeça se o anterior passou de 7 dias sem liberar.
+  const marcarSolicitado = async (comDesconto: boolean, mensagem: string): Promise<ResultadoBoletoSenatran> => {
+    const anterior = debito.boleto_solicitado_em;
+    const reabrir = !anterior || Date.now() - new Date(anterior).getTime() > DIAS_REABRIR_SOLICITACAO * 86400000;
+    const solicitadoEm = reabrir ? agora : anterior!;
+    await db.from('frota_multas_debitos').update({
+      boleto_solicitado_em: solicitadoEm, boleto_solicitado_com_desconto: comDesconto, boleto_tentativa_em: agora, updated_at: agora,
+    }).eq('id', debito.id);
+    return { status: 'SOLICITADO', comDesconto, solicitadoEm, mensagem, preco };
+  };
+
+  const tentar = async (comDesconto: boolean) => {
+    const r = await baixarBoletoInfracaoSenatran({ chave: chave!, placa: veiculo.placa, cnpj, comDesconto });
+    const b = r.boleto;
+    const norm = b?.codigo_barras ? normalizarBoleto(b.codigo_barras) : null;
+    const tipo = comDesconto ? 'com 40% de desconto' : 'sem desconto';
+    if (r.ok && b && norm) {
+      await registrar(r, `boleto ${tipo} — ${b.valor_a_pagar ?? b.valor ?? '?'}`, 1);
+    } else {
+      await registrar(r, r.ok ? `boleto ${tipo} veio sem código de barras` : `boleto ${tipo}: ${r.mensagem}`, 0);
+    }
+    return { r, b, norm };
+  };
+
+  let comDesconto = !debito.boleto_desconto_indisponivel;
+  let t = await tentar(comDesconto);
+
+  if (comDesconto && !(t.r.ok && t.norm)) {
+    if (ehBoletoSolicitado(t.r)) return marcarSolicitado(true, t.r.mensagem);
+    if ([603, 609, 615].includes(t.r.codigo ?? 0)) {
+      await db.from('frota_multas_debitos').update({ boleto_tentativa_em: agora }).eq('id', debito.id);
+      return { status: 'ERRO', codigo: t.r.codigo, mensagem: t.r.mensagem, preco };
+    }
+    // Órgão recusou o desconto → não tenta mais o desconto nesta multa.
+    if (t.r.codigo === 620) await db.from('frota_multas_debitos').update({ boleto_desconto_indisponivel: true }).eq('id', debito.id);
+    comDesconto = false;
+    t = await tentar(false);
+  }
+
+  if (t.r.ok && t.b && t.norm) {
+    const b = t.b;
+    const pdf = b.pdf_url ? await copiarPdfParaStorage(db, b.pdf_url, `multas/boletos/senatran-${ait || debito.id}.pdf`) : null;
+    const { error } = await db.from('frota_multas_debitos').update({
+      linha_digitavel: t.norm.linha, codigo_barras: t.norm.codigo, boleto_fonte: 'SENATRAN', boleto_atualizado_em: agora,
+      boleto_url: pdf || b.pdf_url,
+      boleto_valor: b.valor_a_pagar ?? b.valor,
+      boleto_vencimento: b.vencimento,
+      boleto_com_desconto: comDesconto && b.valor_a_pagar != null && b.valor != null && b.valor_a_pagar < b.valor,
+      boleto_solicitado_em: null, boleto_solicitado_com_desconto: null, boleto_tentativa_em: agora,
+      ...(b.vencimento && !debito.data_vencimento ? { data_vencimento: b.vencimento } : {}),
+      updated_at: agora,
+    }).eq('id', debito.id);
+    if (error) return { status: 'ERRO', codigo: null, mensagem: `Boleto obtido, mas falhou ao gravar: ${error.message}`, preco };
+    registrarLogAuditoria({
+      usuario_nome: usuario, acao: 'BUSCOU BOLETO DE MULTA (SENATRAN)', setor: 'OPERACIONAL',
+      equipamento_id: debito.id, equipamento_nome: `AIT ${ait} — ${veiculo.apelido} (${veiculo.placa}) — ${b.valor_a_pagar ?? b.valor}${comDesconto ? ' c/ desconto' : ''}`,
+    });
+    return { status: 'EMITIDO', comDesconto, valor: b.valor, valorAPagar: b.valor_a_pagar, vencimento: b.vencimento, preco };
+  }
+  if (ehBoletoSolicitado(t.r)) return marcarSolicitado(comDesconto, t.r.mensagem);
+  await db.from('frota_multas_debitos').update({ boleto_tentativa_em: agora }).eq('id', debito.id);
+  return { status: 'ERRO', codigo: t.r.codigo, mensagem: t.r.ok ? 'O boleto veio sem código de barras.' : t.r.mensagem, preco };
 }

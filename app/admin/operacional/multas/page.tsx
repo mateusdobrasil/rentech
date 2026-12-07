@@ -278,17 +278,20 @@ export default function MultasDebitosPage() {
       confirmLabel: 'Buscar boletos',
     }))) return;
     let ok = 0;
+    let solicitados = 0;
     const falhas: string[] = [];
     setBoletosLote({ feitos: 0, total: alvos.length });
     for (let k = 0; k < alvos.length; k++) {
       const d = alvos[k];
       const res = await buscarBoletoAction({ debitoId: d.id }, accessToken);
       if (res.ok && res.info?.atualizados) ok++;
+      else if (res.ok && res.info?.solicitado) solicitados++;
       else falhas.push(`${d.auto_infracao || d.descricao}: ${res.ok ? 'sem boleto disponível' : res.erro}`);
       setBoletosLote({ feitos: k + 1, total: alvos.length });
     }
     setBoletosLote(null);
     toast(`${ok} de ${alvos.length} boleto(s) encontrado(s) e guardado(s).`, ok ? 'success' : 'info');
+    if (solicitados) toast(`${solicitados} boleto(s) solicitado(s) à SENATRAN — o órgão tem até 72h; o sistema busca de novo sozinho todo dia às 9h.`, 'info');
     falhas.slice(0, 3).forEach(f => toast(f, 'error'));
     if (falhas.length > 3) toast(`… e mais ${falhas.length - 3} sem boleto.`, 'info');
     await carregar();
@@ -687,6 +690,7 @@ export default function MultasDebitosPage() {
                           <td className="p-3 whitespace-nowrap">
                             <span className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-black uppercase ${s.cls}`}>{s.label}</span>
                             {d.linha_digitavel && !(d.op && d.op.status !== 'REPROVADA') && d.status === 'ABERTO' && <div className="text-[10px] text-emerald-700 font-bold mt-0.5">🧾 boleto pronto</div>}
+                            {!d.linha_digitavel && d.boleto_solicitado_em && d.status === 'ABERTO' && <div className="text-[10px] text-amber-700 font-bold mt-0.5">⏳ boleto solicitado</div>}
                             {d.op && d.op.status !== 'REPROVADA' && <div className="text-[10px] text-indigo-600 font-bold mt-0.5">💳 OP #{d.op.numero_op} · {d.op.status}</div>}
                           </td>
                         </tr>
@@ -1441,7 +1445,9 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
     setBuscandoBoleto(false);
     if (!res.ok) { toast(res.erro || 'Falha ao buscar o boleto.', 'error'); return; }
     const i = res.info;
-    if (i.fonte === 'SENATRAN') {
+    if (i.fonte === 'SENATRAN' && i.solicitado) {
+      toast(`Boleto solicitado à SENATRAN${i.comDesconto ? ' (com 40% de desconto)' : ' (sem desconto — o órgão não ofereceu os 40%)'}. O órgão tem até 72h para liberar; o sistema busca de novo sozinho todo dia às 9h.`, 'info');
+    } else if (i.fonte === 'SENATRAN') {
       const valor = i.valorAPagar ?? i.valor;
       toast(`Boleto da SENATRAN guardado${valor != null ? ` — ${fmtBRL(valor)}` : ''}${i.vencimento ? `, vence ${fmtData(i.vencimento)}` : ''}${i.comDesconto ? ' (com 40% de desconto do SNE)' : ' (sem desconto)'}.`, 'success');
     } else if (i.atualizados) toast(`${i.atualizados} boleto(s) encontrado(s) e guardado(s).`, 'success');
@@ -1699,13 +1705,24 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-gray-500 mb-2">Sem boleto guardado para esta multa.</p>
+              d.boleto_solicitado_em ? (
+                <div className="mb-2 p-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                  ⏳ <b>Boleto solicitado à SENATRAN</b> em {fmtDataHora(d.boleto_solicitado_em)}
+                  {d.boleto_solicitado_com_desconto ? ' (com 40% de desconto)' : ' (sem desconto)'}. O órgão tem até 72h para liberar; o sistema busca de novo sozinho todo dia às 9h
+                  {d.boleto_tentativa_em && d.boleto_tentativa_em !== d.boleto_solicitado_em ? ` (última tentativa ${fmtDataHora(d.boleto_tentativa_em)})` : ''}.
+                </div>
+              ) : (
+                <p className="text-xs text-gray-500 mb-2">Sem boleto guardado para esta multa.</p>
+              )
+            )}
+            {d.boleto_desconto_indisponivel && !d.boleto_com_desconto && d.status === 'ABERTO' && (
+              <p className="text-[10px] text-gray-400 mb-1">O órgão autuador não ofereceu o boleto com 40% do SNE para esta multa.</p>
             )}
             {d.status === 'ABERTO' && (
               <div className="flex flex-wrap items-center gap-2 mt-2">
                 <button onClick={buscarBoleto} disabled={buscandoBoleto}
                   className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-[#0C1D4D] text-white hover:bg-[#284B8C] disabled:opacity-50">
-                  {buscandoBoleto ? 'Buscando...' : d.linha_digitavel ? '🔄 Atualizar boleto' : '🔎 Buscar boleto (SENATRAN)'}
+                  {buscandoBoleto ? 'Buscando...' : d.linha_digitavel ? '🔄 Atualizar boleto' : d.boleto_solicitado_em ? '🔄 Ver se já liberou' : '🔎 Buscar boleto (SENATRAN)'}
                 </button>
                 <input value={linhaEditada} onChange={e => setLinhaEditada(e.target.value)} inputMode="numeric"
                   className="flex-1 min-w-[220px] p-1.5 border border-[#E2E8F0] rounded-lg text-xs font-mono" placeholder="ou cole a linha digitável aqui" />

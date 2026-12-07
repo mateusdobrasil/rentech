@@ -3,7 +3,7 @@
     "name": "Rentech",
     "slug": "rentech-mobile",
     "scheme": "rentech",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "userInterfaceStyle": "automatic",
@@ -15,7 +15,7 @@
       "backgroundColor": "#000000"
     },
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "br.com.rentech.mobile",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false

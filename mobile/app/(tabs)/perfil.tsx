@@ -8,6 +8,7 @@ import {
   GlobeIcon,
   CloudArrowDownIcon,
   LifebuoyIcon,
+  ShieldCheckIcon,
   CaretRightIcon,
   SignOutIcon,
 } from 'phosphor-react-native';
@@ -18,6 +19,8 @@ import { baixarParaOffline } from '../../lib/baixarOffline';
 
 const SUPORTE_EMAIL = 'contato@locadorarentech.com.br';
 const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL;
+// A Apple exige o link da política dentro do app (diretriz 5.1.1). Página em app/privacidade/page.tsx do site.
+const PRIVACIDADE_URL = `${SITE_URL || 'https://rentech.tech'}/privacidade`;
 
 function iniciais(nome: string): string {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
@@ -153,6 +156,12 @@ export default function Perfil() {
         <Pressable style={styles.linha} onPress={() => Linking.openURL(`mailto:${SUPORTE_EMAIL}`)}>
           <LifebuoyIcon size={18} color={colors.accent} weight="regular" />
           <Text style={styles.linhaTexto}>Suporte</Text>
+          <CaretRightIcon size={16} color={colors.textMuted} weight="regular" />
+        </Pressable>
+
+        <Pressable style={styles.linha} onPress={() => Linking.openURL(PRIVACIDADE_URL)}>
+          <ShieldCheckIcon size={18} color={colors.accent} weight="regular" />
+          <Text style={styles.linhaTexto}>Política de privacidade</Text>
           <CaretRightIcon size={16} color={colors.textMuted} weight="regular" />
         </Pressable>
       </View>

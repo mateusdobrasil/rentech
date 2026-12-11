@@ -1624,6 +1624,10 @@ export async function enviarLoteAoBancoAction(payload: { loteId: number; dataPag
         item.api_status = 'Erro'; item.api_erro = resultado.erro;
         comErro++;
       } else {
+        // Reenvio de item que tinha dado erro: o erro antigo não vale mais
+        // (caso Julia, OPs 693/694, lote 124 — chave corrigida, aceito no
+        // reenvio, mas a aba Retorno seguia mostrando "chave não encontrada").
+        item.api_erro = null;
         item.api_status = resultado.statusPagamento || null;
         item.api_cod_pagamento = resultado.codPagamento || null;
         item.api_numero_lote = resultado.numeroLote || null;

@@ -1110,11 +1110,14 @@ export default function FinanceiroPage() {
     URL.revokeObjectURL(url);
   };
 
-  const enviarLote = async (loteId: number) => {
-    if (!(await confirmar(`Enviar os pagamentos deste lote via API do Itaú (Pix por chave, ou por dados bancários pra quem não tem chave cadastrada), com data de pagamento ${dataPagamento.split('-').reverse().join('/')}?\n\nIsso move dinheiro de verdade (ou do sandbox, conforme o Ambiente configurado em Integrações). Se algum favorecido não tiver chave PIX nem conta bancária cadastrada, ou o banco não for reconhecido, esse item fica pendente pra exportação manual (CNAB).`))) return;
+  // A data é a do LOTE SALVO (o servidor faz igual) — não a do campo "Data de
+  // pagamento" da montagem, que pode estar com outro dia (caso de 2026-12-11).
+  const enviarLote = async (loteId: number, dataDoLote: string | null) => {
+    const dataEnvio = dataDoLote || dataPagamento;
+    if (!(await confirmar(`Enviar os pagamentos deste lote via API do Itaú (Pix por chave, ou por dados bancários pra quem não tem chave cadastrada), com data de pagamento ${dataEnvio.split('-').reverse().join('/')}?\n\nIsso move dinheiro de verdade (ou do sandbox, conforme o Ambiente configurado em Integrações). Se algum favorecido não tiver chave PIX nem conta bancária cadastrada, ou o banco não for reconhecido, esse item fica pendente pra exportação manual (CNAB).`))) return;
     setEnviandoLoteId(loteId);
     try {
-      const res = await enviarLoteAoBancoAction({ loteId, dataPagamento, usuarioNome: usuarioAtual }, accessToken);
+      const res = await enviarLoteAoBancoAction({ loteId, dataPagamento: dataEnvio, usuarioNome: usuarioAtual }, accessToken);
       if (res.info) {
         const { sucesso, rejeitado, comErro, total } = res.info;
         toast(`Envio concluído: ${sucesso}/${total} pagos, ${rejeitado} rejeitados pelo banco, ${comErro} com erro.` + (res.erro ? `\n\n${res.erro}` : ''), 'success');
@@ -1893,7 +1896,7 @@ export default function FinanceiroPage() {
                             <button onClick={() => abrirLoteParaExportar(l)} disabled={abrindoLote === l.id} className="text-[10px] font-black text-emerald-700 bg-white border border-emerald-600 hover:bg-emerald-600 hover:text-white px-3 py-1.5 rounded-lg uppercase transition-colors disabled:opacity-50">
                               {abrindoLote === l.id ? '⏳ Abrindo...' : '📤 Abrir p/ Exportar'}
                             </button>
-                            <button onClick={() => enviarLote(l.id)} disabled={l.ativo === false || enviandoLoteId === l.id} className="text-[10px] font-black text-[#0C1D4D] bg-white border border-[#0C1D4D] hover:bg-[#0C1D4D] hover:text-white px-3 py-1.5 rounded-lg uppercase transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-[#0C1D4D]">
+                            <button onClick={() => enviarLote(l.id, l.data_pagamento)} disabled={l.ativo === false || enviandoLoteId === l.id} className="text-[10px] font-black text-[#0C1D4D] bg-white border border-[#0C1D4D] hover:bg-[#0C1D4D] hover:text-white px-3 py-1.5 rounded-lg uppercase transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-[#0C1D4D]">
                               {enviandoLoteId === l.id ? '⏳ Enviando...' : '↗ Enviar ao banco'}
                             </button>
                             {l.ativo === false ? (

@@ -1368,7 +1368,7 @@ export async function enviarLoteAoBancoAction(payload: { loteId: number; dataPag
   const db = supabaseAdmin();
   try {
     const { data: lote, error: loteErr } = await db.from('financeiro_lotes_pagamento')
-      .select('id, parceiro, mes_referencia, tipo_lote, itens, status').eq('id', payload.loteId).maybeSingle();
+      .select('id, parceiro, mes_referencia, tipo_lote, itens, status, data_pagamento').eq('id', payload.loteId).maybeSingle();
     if (loteErr) throw new Error(loteErr.message);
     if (!lote) return { ok: false, erro: 'Lote não encontrado.' };
     if (lote.status === 'ENVIANDO') {
@@ -1562,7 +1562,11 @@ export async function enviarLoteAoBancoAction(payload: { loteId: number; dataPag
       // passou: usa o vencimento só quando ele ainda não venceu, senão cai
       // pra hoje.
       const hojeIso = new Date().toISOString().slice(0, 10);
-      const dataBasePagamento = item.dataPagamento || payload.dataPagamento;
+      // Data do LOTE SALVO antes da digitada na tela (caso de 2026-12-11: o
+      // lote 126 salvo para 18/12 foi enviado com a data do campo da tela,
+      // 11/12, e o Itaú agendou para o dia). A da tela só vale para lote
+      // antigo sem data gravada.
+      const dataBasePagamento = item.dataPagamento || lote.data_pagamento || payload.dataPagamento;
       const dataPagamentoItem = dataBasePagamento && dataBasePagamento >= hojeIso ? dataBasePagamento : hojeIso;
 
       let resultado;

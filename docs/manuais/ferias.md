@@ -168,7 +168,13 @@ A terceira lista da aba Pagamento mostra os ativos da empresa que não estão em
 ## Assinaturas e Portal
 
 - No **Portal do Funcionário**, o holerite assinado aparece como **"Férias"** (Via Empresa) ou **"Férias 2026"** (contabilidade).
-- Em RH → Assinaturas, aba **Por Colaborador**, há o filtro **Férias**.
+- Em RH → Assinaturas, aba **🏖️ Férias**, ficam todas as férias enviadas para assinatura:
+  - **Via Empresa:** uma linha por período, com as datas do gozo.
+  - **Via Contabilidade:** uma linha por ano (aviso + recibo).
+  - **↻ Atualizar Todas** consulta na Autentique as ainda Enviadas ou Visualizadas, respeitando os filtros de empresa e colaborador. Para uma só, use o **↻ Consultar** da linha.
+  - Cada linha tem **🔗 Link**, **🚫 Cancelar** e, depois de assinada, **⬇ Obter PDF**.
+  - O número vermelho na aba mostra quantas ainda faltam assinar.
+- Na aba **Por Colaborador** também há o filtro **Férias**.
 
 ## Onde as férias aparecem em outras telas
 

@@ -19,7 +19,7 @@
 // - "Sem férias pagas aqui": os demais ativos, com o motivo.
 import { supabaseAdmin } from '../../../lib/supabase';
 import { filtrarFicha } from '../../../lib/funcionarioRef';
-import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../../lib/serverAuth';
+import { validarAcesso, validarAcessoAlgumaRota, obterEmpresasPermitidas, empresaPermitida } from '../../../lib/serverAuth';
 import { registrarLogAuditoria } from '../../../actions';
 import { autentiqueCriarDocumento } from '../../../lib/autentique';
 import { gerarDemonstrativoPdf } from '../../../lib/gerarDemonstrativoPdf';
@@ -561,6 +561,55 @@ export async function enviarFeriasContabAssinaturaAction(payload: {
 
     await registrarLogAuditoria({ usuario_nome: payload.usuarioNome || 'Sistema', acao: `ENVIOU HOLERITE DE FÉRIAS ${payload.ano} (CONTABILIDADE) PARA ASSINATURA (AUTENTIQUE)`, setor: SETOR, equipamento_nome: f.nome_completo });
     return { ok: true, info: { link: doc.linkAssinatura } };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+// ============================================================================
+// LISTAGEM PARA A ABA "FÉRIAS" DE /admin/rh/assinaturas (pedido de 2026-12-11,
+// no modelo da aba 13º). Marcadores: "FERIAS-{id}" (Via Empresa, um por
+// período) e "FERIAS-CONTAB-{ano}" (Via Contabilidade, aviso + recibo do ano).
+// ============================================================================
+export async function listarAssinaturasFeriasAction(accessToken: string): Promise<Resultado> {
+  const acesso = await validarAcessoAlgumaRota(accessToken, [ROTA, '/admin/rh/assinaturas']);
+  if (!acesso.ok) return { ok: false, erro: acesso.message };
+
+  const db = supabaseAdmin();
+  try {
+    const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
+    let q = db.from('folha_holerite_assinaturas').select('*').like('mes_referencia', 'FERIAS-%').order('enviado_em', { ascending: false });
+    if (empresasPermitidas) q = q.or(`empresa_id.is.null,empresa_id.in.(${empresasPermitidas.join(',') || '0'})`);
+    const { data, error } = await q;
+    if (error) throw new Error(error.message);
+
+    const linhas = (data || []).map(a => {
+      const marcador = String(a.mes_referencia);
+      const contab = marcador.match(/^FERIAS-CONTAB-(\d{4})$/);
+      const empresa = marcador.match(/^FERIAS-(\d+)$/);
+      return {
+        ...a,
+        viaFerias: contab ? 'CONTABILIDADE' : empresa ? 'EMPRESA' : null,
+        feriasId: empresa ? Number(empresa[1]) : null,
+        anoFerias: contab ? Number(contab[1]) : null as number | null,
+        gozoInicio: null as string | null, gozoFim: null as string | null
+      };
+    });
+
+    const ids = Array.from(new Set(linhas.map(l => l.feriasId).filter((x): x is number => x != null)));
+    if (ids.length) {
+      const { data: periodos } = await db.from('folha_ferias').select('id, data_inicio_gozo, data_fim_gozo').in('id', ids);
+      const porId: Record<number, any> = {};
+      (periodos || []).forEach(p => { porId[p.id] = p; });
+      linhas.forEach(l => {
+        const p = l.feriasId != null ? porId[l.feriasId] : null;
+        if (!p) return;
+        l.gozoInicio = p.data_inicio_gozo; l.gozoFim = p.data_fim_gozo;
+        l.anoFerias = p.data_inicio_gozo ? Number(String(p.data_inicio_gozo).slice(0, 4)) : null;
+      });
+    }
+
+    return { ok: true, info: { assinaturas: linhas } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }

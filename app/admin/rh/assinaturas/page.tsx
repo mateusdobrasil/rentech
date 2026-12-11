@@ -12,6 +12,7 @@ import
   } from '../actions/actions-assinatura';
 import { listarAssinaturasRescisaoAction } from '../actions/actions-rescisao';
 import { listarAssinaturas13Action } from '../actions/actions-decimo-terceiro';
+import { listarAssinaturasFeriasAction } from '../actions/actions-ferias-pagamento';
 import logoColorido from '../../../../app/imgs/logo.png';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
@@ -59,7 +60,7 @@ export default function AssinaturasPage() {
   const toast = useToast();
   const confirmar = useConfirm();
   const { usuarioAtual, emailUsuario, authLoading, acessoNegado, erro, tentarNovamente, accessToken, permissaoBruta } = usePageAccess({ nomeFallback: 'Equipe RH' });
-  const [aba, setAba] = useState<'HOLERITES' | 'RESCISAO' | 'DECIMO_TERCEIRO' | 'COLABORADOR'>('HOLERITES');
+  const [aba, setAba] = useState<'HOLERITES' | 'RESCISAO' | 'DECIMO_TERCEIRO' | 'FERIAS' | 'COLABORADOR'>('HOLERITES');
   // ?aba=colaborador&funcionario=<id> — atalho "Ver assinaturas" da Ficha do Funcionário
   const [funcionarioInicial, setFuncionarioInicial] = useState<string | null>(null);
   useEffect(() => {
@@ -331,6 +332,134 @@ export default function AssinaturasPage() {
     }
   };
 
+  // ==========================================================================
+  // ABA FÉRIAS — mesmo mecanismo da aba 13º (pedido de 2026-12-11). Marcadores
+  // "FERIAS-{id}" (Via Empresa, um por período de gozo) e
+  // "FERIAS-CONTAB-{ano}" (Via Contabilidade, aviso + recibo do ano).
+  // ==========================================================================
+  type AssinaturaFerias = Assinatura & { viaFerias: 'EMPRESA' | 'CONTABILIDADE' | null; feriasId: number | null; anoFerias: number | null; gozoInicio: string | null; gozoFim: string | null };
+  const [assinaturasFerias, setAssinaturasFerias] = useState<AssinaturaFerias[]>([]);
+  const [loadingFerias, setLoadingFerias] = useState(true);
+  const [atualizandoFerias, setAtualizandoFerias] = useState<string | null>(null);
+  const [baixandoFerias, setBaixandoFerias] = useState<string | null>(null);
+  const [cancelandoFerias, setCancelandoFerias] = useState<string | null>(null);
+  const [filtroFerias, setFiltroFerias] = useState<'TODOS' | 'ENVIADO' | 'VISUALIZADO' | 'ASSINADO' | 'REJEITADO' | 'CANCELADO'>('TODOS');
+  const [filtroFuncionarioFerias, setFiltroFuncionarioFerias] = useState('');
+
+  const carregarFerias = async () => {
+    setLoadingFerias(true);
+    try {
+      const res = await listarAssinaturasFeriasAction(accessToken);
+      if (!res.ok) throw new Error(res.erro);
+      setAssinaturasFerias(res.info.assinaturas);
+    } catch (e: any) {
+      toast('Erro ao carregar assinaturas de férias: ' + e.message, 'error');
+    } finally {
+      setLoadingFerias(false);
+    }
+  };
+
+  useEffect(() => { if (accessToken) carregarFerias(); }, [accessToken]);
+
+  const chaveLinhaFerias = (a: AssinaturaFerias) => `${a.funcionario_nome}::${a.mes_referencia}`;
+  const dataCurta = (iso: string | null) => iso ? iso.split('-').reverse().join('/') : '—';
+  const rotuloFerias = (a: AssinaturaFerias) => a.viaFerias === 'CONTABILIDADE'
+    ? `Férias ${a.anoFerias ?? ''} — Via Contabilidade (aviso + recibo)`
+    : a.gozoInicio
+      ? `Férias — Via Empresa · gozo ${dataCurta(a.gozoInicio)} a ${dataCurta(a.gozoFim)}`
+      : 'Férias — Via Empresa';
+
+  const atualizarStatusFerias = async (a: AssinaturaFerias) => {
+    setAtualizandoFerias(chaveLinhaFerias(a));
+    try {
+      const res = await consultarAssinaturaAction({ funcionarioId: a.funcionario_id ?? null, funcionarioNome: a.funcionario_nome, mesReferencia: a.mes_referencia }, accessToken);
+      if (!res.ok) throw new Error(res.erro);
+      carregarFerias();
+    } catch (e: any) {
+      toast('Erro ao atualizar status: ' + e.message, 'error');
+    } finally {
+      setAtualizandoFerias(null);
+    }
+  };
+
+  const cancelarEnvioFerias = async (a: AssinaturaFerias) => {
+    if (!(await confirmar(`Cancelar o envio de "${rotuloFerias(a)}" de ${a.funcionario_nome}?\n\n` +
+      `O link de assinatura deixa de funcionar e o registro fica marcado como CANCELADO (não é apagado).`))) return;
+    setCancelandoFerias(chaveLinhaFerias(a));
+    try {
+      const res = await cancelarAssinaturaAction({ funcionarioId: a.funcionario_id ?? null, funcionarioNome: a.funcionario_nome, mesReferencia: a.mes_referencia, canceladoPor: usuarioAtual }, accessToken);
+      if (!res.ok) throw new Error(res.erro);
+      toast('Envio cancelado.', 'success');
+      carregarFerias();
+    } catch (e: any) {
+      toast('Erro ao cancelar: ' + e.message, 'error');
+    } finally {
+      setCancelandoFerias(null);
+    }
+  };
+
+  const abrirAssinadoFerias = async (a: AssinaturaFerias) => {
+    setBaixandoFerias(chaveLinhaFerias(a));
+    try {
+      const res = await baixarAssinadoAction({ funcionarioId: a.funcionario_id ?? null, funcionarioNome: a.funcionario_nome, mesReferencia: a.mes_referencia }, accessToken);
+      if (!res.ok) throw new Error(res.erro);
+      window.open(res.info.url, '_blank', 'noopener,noreferrer');
+    } catch (e: any) {
+      toast('Erro ao abrir o documento assinado: ' + e.message, 'error');
+    } finally {
+      setBaixandoFerias(null);
+    }
+  };
+
+  const doFuncionarioFerias = (a: AssinaturaFerias) => !filtroFuncionarioFerias || a.funcionario_nome === filtroFuncionarioFerias;
+  const nomesFerias = useMemo(() => nomesUnicos(assinaturasFerias), [assinaturasFerias, filtroEmpresa]);
+
+  const filtradasFerias = useMemo(() =>
+    assinaturasFerias.filter(daEmpresaEscolhida).filter(doFuncionarioFerias).filter(a => filtroFerias === 'TODOS' || a.status === filtroFerias),
+    [assinaturasFerias, filtroFerias, filtroEmpresa, filtroFuncionarioFerias]);
+
+  const contagemFerias = useMemo(() => {
+    const daEmpresa = assinaturasFerias.filter(daEmpresaEscolhida).filter(doFuncionarioFerias);
+    const c = { total: daEmpresa.length, ENVIADO: 0, VISUALIZADO: 0, ASSINADO: 0, REJEITADO: 0, CANCELADO: 0 };
+    daEmpresa.forEach(a => { if (a.status in c) (c as any)[a.status]++; });
+    return c;
+  }, [assinaturasFerias, filtroEmpresa, filtroFuncionarioFerias]);
+  const contagemFeriasPendentes = contagemFerias.ENVIADO + contagemFerias.VISUALIZADO;
+
+  // ↻ Atualizar Todas (Férias): consulta na Autentique, uma por vez, as
+  // pendentes (Enviado/Visualizado) da empresa e do colaborador filtrados.
+  const [atualizandoTodasFerias, setAtualizandoTodasFerias] = useState<string | null>(null);
+  const atualizarTodasFerias = async () => {
+    const pendentes = assinaturasFerias.filter(daEmpresaEscolhida).filter(doFuncionarioFerias)
+      .filter(a => a.status === 'ENVIADO' || a.status === 'VISUALIZADO');
+    if (pendentes.length === 0) { toast('Não há assinaturas de férias pendentes para atualizar.', 'info'); return; }
+    const mudancas: string[] = [];
+    const falhas: string[] = [];
+    try {
+      for (let i = 0; i < pendentes.length; i++) {
+        const a = pendentes[i];
+        setAtualizandoTodasFerias(`${i + 1}/${pendentes.length}`);
+        const rotulo = `${a.funcionario_nome} (${rotuloFerias(a)})`;
+        try {
+          const res = await consultarAssinaturaAction({ funcionarioId: a.funcionario_id ?? null, funcionarioNome: a.funcionario_nome, mesReferencia: a.mes_referencia }, accessToken);
+          if (!res.ok) { falhas.push(`${rotulo}: ${res.erro}`); continue; }
+          if (res.info?.status && res.info.status !== a.status) mudancas.push(`${rotulo}: ${a.status} → ${res.info.status}`);
+        } catch (e: any) {
+          falhas.push(`${rotulo}: ${e.message}`);
+        }
+      }
+      toast(
+        `${pendentes.length - falhas.length} de ${pendentes.length} assinatura(s) de férias consultada(s).` +
+        (mudancas.length ? `\n\nMudanças:\n${mudancas.join('\n')}` : '\n\nNenhuma mudança de status desde a última consulta.') +
+        (falhas.length ? `\n\nNão consultadas (${falhas.length}):\n${falhas.join('\n')}` : ''),
+        falhas.length ? 'error' : 'success'
+      );
+      carregarFerias();
+    } finally {
+      setAtualizandoTodasFerias(null);
+    }
+  };
+
   // Upload avulso
   const [mostrarUpload, setMostrarUpload] = useState(false);
   const [funcionarios, setFuncionarios] = useState<{ nome_completo: string; cpf: string | null }[]>([]);
@@ -537,7 +666,7 @@ export default function AssinaturasPage() {
 
       <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-3 shadow-sm print:hidden">
         <p className="text-[#0369A1] font-medium text-sm">
-          ✍️ <strong>Assinaturas do RH</strong>. Holerites, documentos avulsos e rescisões via Autentique — e, em <strong>Por Colaborador</strong>, tudo de uma pessoa num lugar só.
+          ✍️ <strong>Assinaturas do RH</strong>. Holerites, documentos avulsos, rescisões, 13º e férias via Autentique — e, em <strong>Por Colaborador</strong>, tudo de uma pessoa num lugar só.
         </p>
         <button onClick={() => router.push('/admin/rh')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
           ⬅ VOLTAR AO RH
@@ -556,6 +685,9 @@ export default function AssinaturasPage() {
           </button>
           <button onClick={() => setAba('DECIMO_TERCEIRO')} className={`px-5 py-2.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${aba === 'DECIMO_TERCEIRO' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:bg-gray-50'}`}>
             🎄 13º Salário {contagemDecimo13Pendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{contagemDecimo13Pendentes}</span>}
+          </button>
+          <button onClick={() => setAba('FERIAS')} className={`px-5 py-2.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${aba === 'FERIAS' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:bg-gray-50'}`}>
+            🏖️ Férias {contagemFeriasPendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{contagemFeriasPendentes}</span>}
           </button>
           <button onClick={() => setAba('COLABORADOR')} className={`px-5 py-2.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${aba === 'COLABORADOR' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:bg-gray-50'}`}>
             👤 Por Colaborador
@@ -1080,6 +1212,161 @@ export default function AssinaturasPage() {
                               {a.status === 'ASSINADO' && (
                                 <button onClick={() => abrirAssinadoDecimo13(a)} disabled={baixandoDecimo13 !== null} className="text-[10px] font-black text-green-700 uppercase tracking-wider hover:bg-green-50 px-2.5 py-1.5 rounded-lg border border-green-200 disabled:opacity-50 bg-white transition-colors">
                                   {baixandoDecimo13 === chaveLinha(a) ? '...' : '⬇ Obter PDF'}
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </>)}
+        {aba === 'FERIAS' && (<>
+          <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+            <div>
+              <h1 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider">Assinaturas de Férias</h1>
+              <p className="text-sm text-[#64748B] font-medium mt-1">{contagemFerias.total} férias enviada(s) para assinatura</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                onClick={atualizarTodasFerias}
+                disabled={atualizandoTodasFerias !== null || atualizandoFerias !== null || contagemFeriasPendentes === 0}
+                title="Consulta na Autentique todas as férias Enviadas/Visualizadas (respeita os filtros de empresa e colaborador)"
+                className="bg-[#336699] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all disabled:opacity-50 text-center"
+              >
+                {atualizandoTodasFerias ? `⏳ Atualizando ${atualizandoTodasFerias}` : `↻ Atualizar Todas (${contagemFeriasPendentes})`}
+              </button>
+              <button onClick={() => router.push('/admin/rh/ferias-afastamentos')} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all text-center">
+                Ir para Férias
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
+            {[
+              { k: 'total', lbl: 'Total Enviados', val: contagemFerias.total, cor: '#0C1D4D', bg: 'border-t-[#0C1D4D]' },
+              { k: 'ENVIADO', lbl: 'Aguardando', val: contagemFerias.ENVIADO, cor: '#4F46E5', bg: 'border-t-[#4F46E5]' },
+              { k: 'VISUALIZADO', lbl: 'Visualizados', val: contagemFerias.VISUALIZADO, cor: '#2563EB', bg: 'border-t-[#2563EB]' },
+              { k: 'ASSINADO', lbl: 'Assinados', val: contagemFerias.ASSINADO, cor: '#16A34A', bg: 'border-t-[#16A34A]' },
+              { k: 'REJEITADO', lbl: 'Rejeitados', val: contagemFerias.REJEITADO, cor: '#DC2626', bg: 'border-t-[#DC2626]' },
+              { k: 'CANCELADO', lbl: 'Cancelados', val: contagemFerias.CANCELADO, cor: '#94A3B8', bg: 'border-t-[#94A3B8]' },
+            ].map(c => (
+              <div key={c.k} className={`bg-white rounded-2xl shadow-sm border border-[#E2E8F0] border-t-4 ${c.bg} p-4 text-center`}>
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{c.lbl}</p>
+                <p className="text-3xl font-black" style={{ color: c.cor }}>{c.val}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex bg-white p-1 rounded-xl border border-[#E2E8F0] w-fit shadow-sm gap-1 flex-wrap">
+              {(['TODOS', 'ENVIADO', 'VISUALIZADO', 'ASSINADO', 'REJEITADO', 'CANCELADO'] as const).map(f => (
+                <button key={f} onClick={() => setFiltroFerias(f)} className={`px-4 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtroFerias === f ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0C1D4D] hover:bg-gray-50'}`}>
+                  {f === 'TODOS' ? 'Todos' : STATUS_INFO[f].label}
+                </button>
+              ))}
+            </div>
+            {empresasCatalogoVisivel.length > 1 && (
+              <select
+                value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
+                className="p-2.5 border border-[#E2E8F0] rounded-xl text-xs font-black uppercase tracking-wider bg-white text-[#0C1D4D] shadow-sm cursor-pointer"
+              >
+                <option value="TODAS">🏭 Todas as empresas</option>
+                {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
+              </select>
+            )}
+            <select
+              value={filtroFuncionarioFerias} onChange={e => setFiltroFuncionarioFerias(e.target.value)}
+              className="p-2.5 border border-[#E2E8F0] rounded-xl text-xs font-black uppercase tracking-wider bg-white text-[#0C1D4D] shadow-sm cursor-pointer max-w-full"
+            >
+              <option value="">👤 Todos os colaboradores</option>
+              {(filtroFuncionarioFerias && !nomesFerias.includes(filtroFuncionarioFerias) ? [filtroFuncionarioFerias, ...nomesFerias] : nomesFerias)
+                .map(n => <option key={n} value={n}>{n}</option>)}
+            </select>
+            {filtroFuncionarioFerias && (
+              <button onClick={() => setFiltroFuncionarioFerias('')} className="text-[10px] font-black uppercase tracking-wider text-[#64748B] hover:text-red-600 underline">Limpar</button>
+            )}
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+            {loadingFerias ? (
+              <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider flex flex-col items-center justify-center gap-3">
+                <div className="w-8 h-8 border-4 border-[#0C1D4D] border-t-transparent rounded-full animate-spin"></div>
+                Buscando registros técnicos...
+              </div>
+            ) : filtradasFerias.length === 0 ? (
+              <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+                {assinaturasFerias.length === 0
+                  ? 'Nenhuma férias enviada para assinatura ainda. Envie pela aba Pagamento de Férias e Afastamentos (depois de fechada).'
+                  : 'Nenhuma assinatura com este status.'}
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left border-collapse">
+                  <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
+                    <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
+                      <th className="p-4">Colaborador</th>
+                      <th className="p-4 text-center w-36">Status</th>
+                      <th className="p-4">Enviado em</th>
+                      <th className="p-4">Visualizado em</th>
+                      <th className="p-4">Assinado em</th>
+                      <th className="p-4 text-center w-56">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0] font-medium">
+                    {filtradasFerias.map(a => {
+                      const info = STATUS_INFO[a.status] || STATUS_INFO.PENDENTE;
+                      return (
+                        <tr key={chaveLinhaFerias(a)} className="hover:bg-[#F8FAFC] transition-colors">
+                          <td className="p-4">
+                            <span className="font-black text-[#0C1D4D] text-sm block">{a.funcionario_nome}</span>
+                            <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">{rotuloFerias(a)}</span>
+                            <span className="text-[10px] text-gray-500 font-medium block mt-0.5">
+                              CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-black bg-amber-50 px-1.5 py-0.5 rounded text-[8px]">AMB. TESTE</span>}
+                            </span>
+                            {empresasCatalogoVisivel.length > 1 && (
+                              <span className={`text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
+                                🏭 {nomeEmpresa(a.empresa_id)}
+                              </span>
+                            )}
+                          </td>
+                          <td className="p-4 text-center">
+                            <span className="text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
+                              {info.icone} {info.label}
+                            </span>
+                          </td>
+                          <td className="p-4 text-[11px] text-gray-600">{dataHora(a.enviado_em)}</td>
+                          <td className="p-4 text-[11px] text-gray-600">{dataHora(a.visualizado_em)}</td>
+                          <td className="p-4 text-[11px] text-gray-600">{dataHora(a.assinado_em)}</td>
+                          <td className="p-4 text-center">
+                            <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                              {(a.feriasId || a.viaFerias === 'CONTABILIDADE') && (
+                                <button onClick={() => router.push('/admin/rh/ferias-afastamentos')} className="text-[10px] font-black text-gray-600 uppercase tracking-wider hover:bg-gray-100 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white transition-colors">
+                                  ↗ Férias
+                                </button>
+                              )}
+                              {a.status !== 'ASSINADO' && a.status !== 'REJEITADO' && a.status !== 'CANCELADO' && (
+                                <button onClick={() => atualizarStatusFerias(a)} disabled={atualizandoFerias !== null} className="text-[10px] font-black text-[#336699] uppercase tracking-wider hover:bg-blue-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50 border border-blue-200 bg-white transition-colors">
+                                  {atualizandoFerias === chaveLinhaFerias(a) ? '...' : '↻ Consultar'}
+                                </button>
+                              )}
+                              {a.link_assinatura && a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
+                                <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[10px] font-black text-indigo-600 uppercase tracking-wider hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
+                                  🔗 Link
+                                </a>
+                              )}
+                              {a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
+                                <button onClick={() => cancelarEnvioFerias(a)} disabled={cancelandoFerias !== null} className="text-[10px] font-black text-red-600 uppercase tracking-wider hover:bg-red-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50 border border-red-200 bg-white transition-colors">
+                                  {cancelandoFerias === chaveLinhaFerias(a) ? '...' : '🚫 Cancelar'}
+                                </button>
+                              )}
+                              {a.status === 'ASSINADO' && (
+                                <button onClick={() => abrirAssinadoFerias(a)} disabled={baixandoFerias !== null} className="text-[10px] font-black text-green-700 uppercase tracking-wider hover:bg-green-50 px-2.5 py-1.5 rounded-lg border border-green-200 disabled:opacity-50 bg-white transition-colors">
+                                  {baixandoFerias === chaveLinhaFerias(a) ? '...' : '⬇ Obter PDF'}
                                 </button>
                               )}
                             </div>

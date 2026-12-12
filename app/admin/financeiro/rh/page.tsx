@@ -290,7 +290,7 @@ export default function FinanceiroPage() {
   // Lote do histórico reaberto só pra exportar de novo (não é um lote sendo
   // montado do zero) — enquanto ativo, esconde os controles de montagem/OCR/
   // Gerar Lote pra não criar um lote duplicado sem querer.
-  const [loteReaberto, setLoteReaberto] = useState<{ id: number; nome: string } | null>(null);
+  const [loteReaberto, setLoteReaberto] = useState<{ id: number; nome: string; dataMontagem: string } | null>(null);
   const [abrindoLote, setAbrindoLote] = useState<number | null>(null);
   const [enviandoLoteId, setEnviandoLoteId] = useState<number | null>(null);
 
@@ -672,13 +672,19 @@ export default function FinanceiroPage() {
   const [salvandoPagamentoCP, setSalvandoPagamentoCP] = useState(false);
 
   // OP e CONTAS_PAGAR (P2S) têm vencimento próprio (item.dataPagamento =
-  // data_vencimento), diferente das demais fontes (funcionário), que sempre
-  // usam a "Data de pagamento" escolhida no topo. Um item com vencimento
+  // data_vencimento). Ele só decide se o item ENTRA no lote — o pagamento de
+  // todos os itens sai na "Data de pagamento" do lote (envio pela API e
+  // arquivos CNAB, pedido de 2026-12-12). Um item com vencimento
   // futuro (ex.: vence dia 21, mas o usuário está montando o lote pra pagar
   // dia 18) fica fora do grid até a data escolhida alcançar o vencimento dele
   // — mas um item vencido (vencimento no passado) sempre aparece, pra não
   // passar batido.
   const FONTES_COM_VENCIMENTO_PROPRIO: FonteLote[] = ['OP', 'CONTAS_PAGAR'];
+  // Data que vai no arquivo CNAB: a "Data de pagamento" do lote (com lote do
+  // histórico reaberto, o campo fica travado na data salva dele). O Itaú
+  // recusa data no passado (código 580) — se o dia já passou, vai hoje.
+  const hojeLocalIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const dataPagamentoArquivo = () => { const hoje = hojeLocalIso(); return dataPagamento < hoje ? hoje : dataPagamento; };
   const dentroDoFiltroData = (it: ItemLote) => !FONTES_COM_VENCIMENTO_PROPRIO.includes(it.fonte) || !it.dataPagamento || it.dataPagamento <= dataPagamento;
   // Busca por texto, só afeta CONTAS_PAGAR (reaproveita o mesmo campo de
   // busca da tela /admin/financeiro/contas-pagar: descrição/fornecedor/
@@ -794,10 +800,9 @@ export default function FinanceiroPage() {
     const dataGeracao = padL(hoje.getDate(), 2) + padL(hoje.getMonth() + 1, 2) + hoje.getFullYear();
     const horaGeracao = padL(hoje.getHours(), 2) + padL(hoje.getMinutes(), 2) + padL(hoje.getSeconds(), 2);
 
-    // Data de pagamento é escolhida pelo usuário (pode ser diferente do dia
-    // de geração do arquivo, ex.: gerar hoje para pagar daqui a alguns dias)
-    // — exceto para itens de OP, que usam a própria data de vencimento da OP
-    // (item.dataPagamento), nunca a digitada nesta tela.
+    // Data de pagamento é a do lote (pode ser diferente do dia de geração do
+    // arquivo, ex.: gerar hoje para pagar daqui a alguns dias) — para TODOS os
+    // itens, inclusive OP/Contas a Pagar (ver dataPagamentoArquivo).
     const formatarDataPagamentoCnab = (dataStr: string) => {
       const [ano, mes, dia] = dataStr.split('-').map(Number);
       return padL(dia, 2) + padL(mes, 2) + String(ano);
@@ -835,7 +840,7 @@ export default function FinanceiroPage() {
       const nomeFuncionario = padR(formataTexto(item.funcionario_nome), 30);
       const idPagamento = padR(`PGTO${index + 1}`, 20);
       const valorStr = padL(valorCentavos, 15);
-      const dataPagamentoStr = formatarDataPagamentoCnab(item.dataPagamento || dataPagamento);
+      const dataPagamentoStr = formatarDataPagamentoCnab(dataPagamentoArquivo());
 
       sequencialRegistro++;
 
@@ -938,8 +943,7 @@ export default function FinanceiroPage() {
     const hoje = new Date();
     const dataGeracao = padL(hoje.getDate(), 2) + padL(hoje.getMonth() + 1, 2) + hoje.getFullYear();
     const horaGeracao = padL(hoje.getHours(), 2) + padL(hoje.getMinutes(), 2) + padL(hoje.getSeconds(), 2);
-    // Itens de OP usam a própria data de vencimento da OP (item.dataPagamento),
-    // nunca a digitada nesta tela — ver formatarDataPagamentoCnab acima.
+    // Todos os itens vão na data do lote — ver dataPagamentoArquivo.
     const formatarDataPagamentoCnab = (dataStr: string) => {
       const [ano, mes, dia] = dataStr.split('-').map(Number);
       return padL(dia, 2) + padL(mes, 2) + String(ano);
@@ -985,7 +989,7 @@ export default function FinanceiroPage() {
         const nomeFuncionario = padR(formataTexto(item.funcionario_nome), 30);
         const idPagamento = padR(`PGTO${index + 1}`, 20);
         const valorStr = padL(valorCentavos, 15);
-        const dataPagamentoStr = formatarDataPagamentoCnab(item.dataPagamento || dataPagamento);
+        const dataPagamentoStr = formatarDataPagamentoCnab(dataPagamentoArquivo());
         const bancoFavorecido = padL(limpaNum(item.banco_codigo || ''), 3);
         const contaFavorecidoSep = separarContaDac(item.banco_conta);
 
@@ -1066,14 +1070,12 @@ export default function FinanceiroPage() {
       return;
     }
 
-    // Boleto vencido não pode ir com data de pagamento no passado — vai pra hoje.
-    const hojeIso = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+    // Todos os boletos são pagos na data do lote; o vencimento do boleto
+    // segue só como informação (vencimentoPadrao). Data no passado vai hoje.
     const pagamentos: PagamentoBoletoCnab[] = [];
-    let ajustadosParaHoje = 0;
+    const dataPag = dataPagamentoArquivo();
+    const ajustadosParaHoje = dataPag !== dataPagamento ? itensBoleto.length : 0;
     itensBoleto.forEach(item => {
-      const dataItem = item.dataPagamento || dataPagamento;
-      const dataPag = dataItem < hojeIso ? hojeIso : dataItem;
-      if (dataPag !== dataItem) ajustadosParaHoje++;
       const ref = item.fonte === 'OP' ? `OP${item.numeroOp ?? ''}` : `CP${item.contaPagarId ?? ''}`;
       const boletos = item.boletos || [];
       boletos.forEach((b, idx) => pagamentos.push({
@@ -1099,7 +1101,7 @@ export default function FinanceiroPage() {
     } catch (e) { toast(`Não foi possível gerar o arquivo: ${e instanceof Error ? e.message : String(e)}`, 'error'); return; }
 
     const resumo = resultado.lotes.map(l => `${l.rotulo}: ${l.qtd} (${BRL(l.total)})`).join(' · ');
-    if (!(await confirmar(`Gerar arquivo SISPAG com ${pagamentos.length} boleto(s) — ${resumo}.${ajustadosParaHoje ? ` ${ajustadosParaHoje} item(ns) com vencimento já passado vão com data de pagamento de hoje.` : ''} Depois de enviar no Itaú Empresas, dê baixa nas OPs/contas quando o banco efetivar.`))) return;
+    if (!(await confirmar(`Gerar arquivo SISPAG com ${pagamentos.length} boleto(s) — ${resumo}. Data de pagamento: ${dataPag.split('-').reverse().join('/')}${ajustadosParaHoje ? ' (a data do lote já passou, vai com a de hoje)' : ''}. Depois de enviar no Itaú Empresas, dê baixa nas OPs/contas quando o banco efetivar.`))) return;
 
     const blob = new Blob([resultado.conteudo], { type: 'text/plain;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -1154,7 +1156,10 @@ export default function FinanceiroPage() {
       if (itensSalvos.length === 0) { toast('Este lote não tem itens salvos para exportar.', 'info'); return; }
       setItens(itensSalvos);
       setMesReferencia(res.info.lote.mes_referencia);
-      setLoteReaberto({ id: lote.id, nome: lote.nome_lote || lote.tipo_lote });
+      // Exportar um lote do histórico usa a data de pagamento SALVA nele —
+      // o campo fica travado nela; ao fechar, volta a data que estava na tela.
+      setLoteReaberto({ id: lote.id, nome: lote.nome_lote || lote.tipo_lote, dataMontagem: dataPagamento });
+      if (lote.data_pagamento) setDataPagamento(String(lote.data_pagamento).slice(0, 10));
       setViewMode('resumo');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
@@ -1164,6 +1169,7 @@ export default function FinanceiroPage() {
 
   const fecharLoteReaberto = () => {
     setItens([]);
+    if (loteReaberto) setDataPagamento(loteReaberto.dataMontagem);
     setLoteReaberto(null);
   };
 
@@ -1565,7 +1571,8 @@ export default function FinanceiroPage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Data de pagamento</label>
-                  <input type="date" value={dataPagamento} onChange={e => setDataPagamento(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-xs font-bold bg-[#F8FAFC]" />
+                  <input type="date" value={dataPagamento} onChange={e => setDataPagamento(e.target.value)} disabled={!!loteReaberto} title={loteReaberto ? 'Data de pagamento salva no lote — é a que vai nos arquivos.' : 'Todos os pagamentos do lote saem nesta data (inclusive OP e Contas a Pagar).'} className="w-full p-2.5 border border-gray-300 rounded-lg text-xs font-bold bg-[#F8FAFC] disabled:opacity-70 disabled:cursor-not-allowed" />
+                  <span className="block mt-1 text-[10px] text-gray-500">{loteReaberto ? 'Data salva no lote.' : 'Vale para todos os pagamentos do lote.'}</span>
                 </div>
 
                 <div className="flex flex-col gap-2">

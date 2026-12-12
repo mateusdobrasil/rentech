@@ -819,9 +819,9 @@ export async function montarLoteSalariosAction(payload: {
         metodo,
         pix_tipo: ehPix ? (op.chave_pix || null) : null,
         pix_chave: ehPix ? (op.dados_pagamento || null) : null,
-        // Data de pagamento da OP é a própria data de vencimento dela, nunca
-        // a digitada na tela de montagem do lote — ver enviarLoteAoBancoAction
-        // e a exportação CNAB no front, que preferem este campo quando presente.
+        // Vencimento da OP: decide se ela entra no lote (dentroDoFiltroData na
+        // tela). O pagamento sai na data do LOTE, não aqui — ver
+        // enviarLoteAoBancoAction e a exportação CNAB (2026-12-12).
         dataPagamento: op.data_vencimento || null,
         banco_codigo: ehTed ? op.banco_codigo : null,
         banco_agencia: ehTed ? op.banco_agencia : null,
@@ -883,8 +883,8 @@ export async function montarLoteSalariosAction(payload: {
         pix_tipo: temPix ? c.pix_tipo : null,
         pix_chave: temPix ? c.pix_chave : null,
         // Vencimento da própria conta — mesmo papel de item.dataPagamento na
-        // OP: usado no lugar da "Data de pagamento" digitada na tela, tanto
-        // no filtro client-side (dentroDoFiltroData) quanto no envio/CNAB.
+        // OP: só decide se ela entra no lote (dentroDoFiltroData); o
+        // pagamento sai na data do LOTE (2026-12-12).
         dataPagamento: c.data_vencimento || null,
         banco_codigo: temConta ? c.banco_codigo : null,
         banco_agencia: temConta ? c.banco_agencia : null,
@@ -1552,21 +1552,19 @@ export async function enviarLoteAoBancoAction(payload: { loteId: number; dataPag
       const referencia_empresa = textoSispag(`FOLHA ${lote.mes_referencia}`, 20);
       const identificacao_comprovante = textoSispag(`Pagamento - ${item.funcionario_nome}`, 60);
       const informacoes_entre_usuarios = textoSispag(`Pagamento de ${item.fonte_rotulo || 'folha'} - ${lote.mes_referencia}`, 100);
-      // Itens de OP/Contas a Pagar usam a própria data de vencimento
-      // (item.dataPagamento) em vez da digitada na tela de montagem do lote
-      // — ver montarLoteSalariosAction. CONFIRMADO EM PRODUÇÃO (2026-09-22):
-      // o Itaú recusa com motivo_recusa código 580 "Data pagamento - repasse
-      // invalido" quando essa data cai no passado — o que é comum pra Contas
-      // a Pagar (P2S) já VENCIDAS (justamente o caso de conta esquecida que
-      // se paga atrasada). Nunca manda o SISPAG agendar num dia que já
-      // passou: usa o vencimento só quando ele ainda não venceu, senão cai
-      // pra hoje.
-      const hojeIso = new Date().toISOString().slice(0, 10);
-      // Data do LOTE SALVO antes da digitada na tela (caso de 2026-12-11: o
-      // lote 126 salvo para 18/12 foi enviado com a data do campo da tela,
-      // 11/12, e o Itaú agendou para o dia). A da tela só vale para lote
-      // antigo sem data gravada.
-      const dataBasePagamento = item.dataPagamento || lote.data_pagamento || payload.dataPagamento;
+      // TODOS os itens vão com a data de pagamento do LOTE SALVO — inclusive
+      // OP e Contas a Pagar (pedido do usuário 2026-12-12: o lote paga no dia
+      // escolhido no campo "Data de pagamento"; o vencimento do item só serve
+      // pra decidir se ele entra no lote, ver dentroDoFiltroData na tela).
+      // Antes, OP/Contas a Pagar iam no próprio vencimento, e o lote 126 de
+      // 18/12 chegou a ser agendado pela data do campo da tela (11/12). A data
+      // da tela só vale para lote antigo sem data gravada.
+      // CONFIRMADO EM PRODUÇÃO (2026-09-22): o Itaú recusa com código 580
+      // "Data pagamento - repasse invalido" data no passado — lote reenviado
+      // depois do dia vai para hoje. "Hoje" no fuso de Brasília: em UTC, depois
+      // das 21h o dia já virou e o pagamento seria agendado para amanhã.
+      const hojeIso = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+      const dataBasePagamento = String(lote.data_pagamento || payload.dataPagamento || '').slice(0, 10);
       const dataPagamentoItem = dataBasePagamento && dataBasePagamento >= hojeIso ? dataBasePagamento : hojeIso;
 
       let resultado;

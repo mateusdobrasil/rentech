@@ -40,10 +40,13 @@ export async function enviarFotos(arquivos: File[], accessToken: string): Promis
   return caminhos;
 }
 
-export default function FormAvaria({ empresaId, accessToken, itemInicial, checklistId, onSalvo, onFechar }: {
+export default function FormAvaria({ empresaId, accessToken, itemInicial, checklistId, permitirSemMovimento, onSalvo, onFechar }: {
   empresaId: number; accessToken: string; itemInicial?: ItemAvaria | null; checklistId?: string | null;
+  /** Mostra "Não movimentar estoque" (só a tela Avarias e Manutenção). */
+  permitirSemMovimento?: boolean;
   onSalvo: (r: { avariaId: number; manutencaoId: number | null }) => void; onFechar: () => void;
 }) {
+  const [semMovimento, setSemMovimento] = useState(false);
   const [item, setItem] = useState<ItemAvaria | null>(itemInicial || null);
   const [quantidade, setQuantidade] = useState('1');
   const [gravidade, setGravidade] = useState<'LEVE' | 'MEDIA' | 'GRAVE' | 'PERDA_TOTAL'>('MEDIA');
@@ -89,6 +92,7 @@ export default function FormAvaria({ empresaId, accessToken, itemInicial, checkl
         descricao, fotos: caminhos, ficha_id: ficha ? Number(ficha.id) : null, parceiro_id: (ficha?.extra as any)?.parceiro_id || null,
         checklist_id: checklistId || null, status_cobranca: cobranca, valor_cobranca: v,
         abrir_os: gravidade !== 'PERDA_TOTAL' && abrirOS ? { tipo: tipoOS, fornecedor_id: fornecedor ? Number(fornecedor.id) : null } : null,
+        sem_movimento_estoque: !!permitirSemMovimento && semMovimento,
       }, accessToken);
       if (!r.ok) throw new Error(r.erro || 'Erro ao registrar.');
       onSalvo(r.info);
@@ -157,11 +161,30 @@ export default function FormAvaria({ empresaId, accessToken, itemInicial, checkl
         </div>
         <div><label className={labelCls}>Valor a cobrar</label><input value={valor} onChange={e => setValor(e.target.value)} inputMode="decimal" placeholder="R$" className={inputCls} /></div>
       </div>
+      {permitirSemMovimento && (
+        <div className={`rounded-xl p-3 border-2 ${semMovimento ? 'border-amber-400 bg-amber-50' : 'border-[#E2E8F0]'}`}>
+          <label className="flex items-center gap-2 text-sm font-bold text-[#0C1D4D]">
+            <input type="checkbox" checked={semMovimento} onChange={e => setSemMovimento(e.target.checked)} />
+            Não movimentar estoque
+          </label>
+          {semMovimento ? (
+            <div role="alert" className="mt-2 text-xs text-amber-900 space-y-1">
+              <p className="font-black">⚠ Atenção: este lançamento NÃO vai mexer no estoque.</p>
+              <p>Use só para registrar o que já está em manutenção/avaria sem controle. {item?.patrimonio_id ? 'O patrimônio não muda de situação' : 'O saldo não muda'}{gravidade === 'PERDA_TOTAL' ? ' e não há baixa' : ''}, a disponibilidade continua a mesma e, se abrir OS, concluir ou encerrar essa OS também não devolve nem baixa nada.</p>
+              <p>Se a peça ainda conta como disponível no estoque, acerte o saldo/situação pela contagem (inventário) — não por aqui.</p>
+            </div>
+          ) : (
+            <p className="text-[10px] text-gray-500 mt-1">Para registrar itens que já estão parados em manutenção/avaria sem controle, sem interferir na contagem do estoque.</p>
+          )}
+        </div>
+      )}
       {gravidade === 'PERDA_TOTAL' ? (
-        <p className="text-xs bg-red-50 border border-red-200 text-red-700 rounded-lg p-3">Perda total: {item?.patrimonio_id ? 'o patrimônio é BAIXADO' : 'a quantidade sai do saldo'} ao registrar.</p>
+        semMovimento && permitirSemMovimento
+          ? <p className="text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-3">Perda total só como registro: nada é baixado do estoque.</p>
+          : <p className="text-xs bg-red-50 border border-red-200 text-red-700 rounded-lg p-3">Perda total: {item?.patrimonio_id ? 'o patrimônio é BAIXADO' : 'a quantidade sai do saldo'} ao registrar.</p>
       ) : (
         <div className="border border-[#E2E8F0] rounded-xl p-3 space-y-2">
-          <label className="flex items-center gap-2 text-sm font-bold text-[#0C1D4D]"><input type="checkbox" checked={abrirOS} onChange={e => setAbrirOS(e.target.checked)} />Abrir OS de manutenção agora (tira da disponibilidade)</label>
+          <label className="flex items-center gap-2 text-sm font-bold text-[#0C1D4D]"><input type="checkbox" checked={abrirOS} onChange={e => setAbrirOS(e.target.checked)} />{semMovimento && permitirSemMovimento ? 'Abrir OS de manutenção agora (só registro — não tira da disponibilidade)' : 'Abrir OS de manutenção agora (tira da disponibilidade)'}</label>
           {abrirOS && (
             <div className="grid md:grid-cols-2 gap-2">
               <select value={tipoOS} onChange={e => setTipoOS(e.target.value as any)} className={inputCls}>

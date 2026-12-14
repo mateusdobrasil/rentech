@@ -4,6 +4,9 @@
 // Efeitos no estoque (a disponibilidade/agenda/inventário já respeitam):
 //   patrimônio  → situacao MANUTENCAO enquanto a OS está aberta
 //   quantidade  → locacao_saldos.quantidade_manutencao (local PRINCIPAL)
+// sem_movimento_estoque (2026-12-14, "Não movimentar estoque" no Registrar
+// avaria): avaria/OS só de registro, para o que já está parado sem controle —
+// nenhum desses efeitos acontece, nem ao abrir nem ao encerrar a OS.
 import type { supabaseAdmin } from '../supabase';
 
 type Db = ReturnType<typeof supabaseAdmin>;
@@ -37,6 +40,7 @@ export interface DadosAbrirOS {
   previsao?: string | null;
   fotos?: string[];
   observacoes?: string | null;
+  sem_movimento_estoque?: boolean;
 }
 
 export async function abrirManutencao(db: Db, d: DadosAbrirOS, usuario: string): Promise<number> {
@@ -44,6 +48,7 @@ export async function abrirManutencao(db: Db, d: DadosAbrirOS, usuario: string):
   let situacaoAnterior: string | null = null;
   const qtd = d.patrimonio_id ? 1 : Math.max(0, n(d.quantidade) || 1);
   if (!(qtd > 0)) throw new Error('Quantidade inválida.');
+  const semMov = !!d.sem_movimento_estoque;
 
   if (d.patrimonio_id) {
     const { data: p } = await db.from('locacao_patrimonios').select('id, empresa_id, produto_id, situacao, numero_patrimonio').eq('id', d.patrimonio_id).maybeSingle();
@@ -54,7 +59,7 @@ export async function abrirManutencao(db: Db, d: DadosAbrirOS, usuario: string):
       .eq('patrimonio_id', p.id).in('status', STATUS_OS_ABERTOS);
     if ((count || 0) > 0) throw new Error(`${p.numero_patrimonio} já tem OS de manutenção aberta.`);
     situacaoAnterior = p.situacao;
-  } else {
+  } else if (!semMov) {
     // Quantidade: só cabe o que está fora de manutenção no saldo. Sem isso o
     // ajuste "capava" a manutenção no total e, ao fechar a OS, subtraía a
     // quantidade cheia — a contagem de manutenção ficava menor que a real.
@@ -69,10 +74,13 @@ export async function abrirManutencao(db: Db, d: DadosAbrirOS, usuario: string):
     origem: d.origem, tipo: d.tipo, fornecedor_id: d.tipo === 'TERCEIRO' ? d.fornecedor_id || null : null,
     problema: d.problema.trim(), responsavel: d.responsavel?.trim() || null, previsao: d.previsao || null,
     fotos: d.fotos || [], observacoes: d.observacoes?.trim() || null, situacao_anterior: situacaoAnterior, aberta_por: usuario,
+    sem_movimento_estoque: semMov,
   }).select('id').single();
   if (error) throw error;
 
-  if (d.patrimonio_id) {
+  if (semMov) {
+    // só registro: patrimônio e saldo ficam como estão
+  } else if (d.patrimonio_id) {
     await db.from('locacao_patrimonios').update({ situacao: 'MANUTENCAO', updated_at: new Date().toISOString() }).eq('id', d.patrimonio_id);
   } else {
     await ajustarSaldo(db, d.empresa_id, d.produto_id, +qtd, 0, `OS de manutenção #${os.id} aberta`);
@@ -104,7 +112,9 @@ export async function mudarStatusManutencao(
       campos.concluida_por = usuario;
       campos.concluida_em = agora;
       const q = n(os.quantidade);
-      if (os.patrimonio_id) {
+      if (os.sem_movimento_estoque) {
+        // OS só de registro: não devolve nem baixa nada no estoque
+      } else if (os.patrimonio_id) {
         const situacao = novo === 'CONCLUIDA' ? 'ATIVO' : novo === 'SEM_CONSERTO' ? 'BAIXADO' : (os.situacao_anterior && os.situacao_anterior !== 'MANUTENCAO' ? os.situacao_anterior : 'ATIVO');
         await db.from('locacao_patrimonios').update({
           situacao, updated_at: agora,
@@ -135,12 +145,15 @@ export interface DadosAvaria {
   status_cobranca?: 'A_DEFINIR' | 'COBRAR' | 'NAO_COBRAR';
   valor_cobranca?: number | null;
   abrir_os?: { tipo: 'INTERNA' | 'TERCEIRO'; fornecedor_id?: number | null } | null;
+  /** "Não movimentar estoque": avaria (e a OS dela) só como registro. */
+  sem_movimento_estoque?: boolean;
 }
 
 /** Registra a avaria e, se pedido, abre a OS de manutenção (origem AVARIA). */
 export async function registrarAvaria(db: Db, d: DadosAvaria, usuario: string): Promise<{ avariaId: number; manutencaoId: number | null }> {
   if (!d.descricao?.trim()) throw new Error('Descreva a avaria.');
   const qtd = d.patrimonio_id ? 1 : Math.max(0, n(d.quantidade) || 1);
+  const semMov = !!d.sem_movimento_estoque;
   // cliente: o da ficha, se não veio
   let parceiroId = d.parceiro_id || null;
   if (!parceiroId && d.ficha_id) {
@@ -152,11 +165,14 @@ export async function registrarAvaria(db: Db, d: DadosAvaria, usuario: string): 
     gravidade: d.gravidade, descricao: d.descricao.trim(), fotos: d.fotos || [], ficha_id: d.ficha_id || null, parceiro_id: parceiroId,
     checklist_id: d.checklist_id || null, status_cobranca: d.status_cobranca || 'A_DEFINIR',
     valor_cobranca: d.valor_cobranca ?? null, registrada_por: usuario,
+    sem_movimento_estoque: semMov,
   }).select('id').single();
   if (error) throw error;
 
   let manutencaoId: number | null = null;
-  if (d.gravidade === 'PERDA_TOTAL' && d.patrimonio_id) {
+  if (d.gravidade === 'PERDA_TOTAL' && semMov) {
+    // perda total só de registro: não baixa patrimônio nem saldo
+  } else if (d.gravidade === 'PERDA_TOTAL' && d.patrimonio_id) {
     await db.from('locacao_patrimonios').update({ situacao: 'BAIXADO', observacoes: `Perda total — avaria #${av.id}`, updated_at: new Date().toISOString() }).eq('id', d.patrimonio_id);
   } else if (d.gravidade === 'PERDA_TOTAL') {
     await ajustarSaldo(db, d.empresa_id, d.produto_id, 0, -qtd, `Perda total — avaria #${av.id}`);
@@ -164,6 +180,7 @@ export async function registrarAvaria(db: Db, d: DadosAvaria, usuario: string): 
     manutencaoId = await abrirManutencao(db, {
       empresa_id: d.empresa_id, produto_id: d.produto_id, patrimonio_id: d.patrimonio_id, quantidade: qtd, origem: 'AVARIA',
       tipo: d.abrir_os.tipo, fornecedor_id: d.abrir_os.fornecedor_id, problema: d.descricao, fotos: d.fotos,
+      sem_movimento_estoque: semMov,
     }, usuario);
     await db.from('locacao_avarias').update({ manutencao_id: manutencaoId }).eq('id', av.id);
   }

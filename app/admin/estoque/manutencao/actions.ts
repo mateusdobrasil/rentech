@@ -184,9 +184,14 @@ export async function registrarAvariaAction(dados: DadosAvaria, accessToken: str
   if (!acesso.ok) return { ok: false, erro: acesso.message };
   const permitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
   if (!empresaPermitida(permitidas, dados.empresa_id)) return { ok: false, erro: 'Você não tem acesso a esta empresa.' };
+  // "Não movimentar estoque" só existe na tela de Avarias e Manutenção (a
+  // conferência da Expedição registra o retorno real, que mexe no estoque).
+  if (dados.sem_movimento_estoque && !(await validarAcesso(accessToken, ROTA)).ok) {
+    return { ok: false, erro: '"Não movimentar estoque" é só pela tela Avarias e Manutenção.' };
+  }
   try {
     const r = await registrarAvaria(supabaseAdmin(), dados, acesso.perfil.nome);
-    log(acesso.perfil.nome, 'REGISTROU AVARIA', `#${r.avariaId} ${dados.gravidade} produto ${dados.produto_id}${r.manutencaoId ? ` → OS #${r.manutencaoId}` : ''}`);
+    log(acesso.perfil.nome, 'REGISTROU AVARIA', `#${r.avariaId} ${dados.gravidade} produto ${dados.produto_id}${r.manutencaoId ? ` → OS #${r.manutencaoId}` : ''}${dados.sem_movimento_estoque ? ' (sem movimentar estoque)' : ''}`);
     return { ok: true, info: r };
   } catch (e: any) {
     return { ok: false, erro: e.message };

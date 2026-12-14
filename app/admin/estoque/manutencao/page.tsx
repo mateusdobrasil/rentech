@@ -193,7 +193,7 @@ export default function ManutencaoPage() {
                       {osVis.map(o => (
                         <tr key={o.id} onClick={() => setOsEdit(o)} className="border-b border-[#F1F5F9] hover:bg-[#F8FAFC] cursor-pointer align-top">
                           <td className="p-2 font-black text-[#0C1D4D] whitespace-nowrap">#{o.id}<span className="block text-[9px] text-gray-400 font-bold">{formatarDataBR(o.aberta_em?.slice(0, 10))}</span></td>
-                          <td className="p-2 min-w-[200px]"><p className="font-bold">{o.patrimonio_numero ? `${o.patrimonio_numero} · ` : `${qtd(o.quantidade)}× `}{o.produto_nome}</p>
+                          <td className="p-2 min-w-[200px]"><p className="font-bold">{o.patrimonio_numero ? `${o.patrimonio_numero} · ` : `${qtd(o.quantidade)}× `}{o.produto_nome}{o.sem_movimento_estoque && <SeloSemMovimento />}</p>
                             <p className="text-[10px] text-gray-400">{o.origem === 'AVARIA' ? 'avaria' : o.origem.toLowerCase()} · <span className={`px-1 rounded ${corSeloEmpresa(o.empresa_id)}`}>{nomeEmpresa(o.empresa_id)}</span></p></td>
                           <td className="p-2 max-w-[260px]"><p className="line-clamp-2">{o.problema}</p></td>
                           <td className="p-2 whitespace-nowrap">{o.tipo === 'TERCEIRO' ? (o.fornecedor_nome || 'Fornecedor') : 'Interna'}{o.responsavel && <span className="block text-[10px] text-gray-400">{o.responsavel}</span>}</td>
@@ -217,7 +217,7 @@ export default function ManutencaoPage() {
                       {avVis.map(a => (
                         <tr key={a.id} onClick={() => setAvEdit(a)} className="border-b border-[#F1F5F9] hover:bg-[#F8FAFC] cursor-pointer align-top">
                           <td className="p-2 whitespace-nowrap">{formatarDataBR(a.registrada_em?.slice(0, 10))}<span className="block text-[9px] text-gray-400">{a.registrada_por}</span></td>
-                          <td className="p-2 min-w-[200px] font-bold">{a.patrimonio_numero ? `${a.patrimonio_numero} · ` : `${qtd(a.quantidade)}× `}{a.produto_nome}</td>
+                          <td className="p-2 min-w-[200px] font-bold">{a.patrimonio_numero ? `${a.patrimonio_numero} · ` : `${qtd(a.quantidade)}× `}{a.produto_nome}{a.sem_movimento_estoque && <SeloSemMovimento />}</td>
                           <td className="p-2 max-w-[260px]"><span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase mr-1 ${a.gravidade === 'PERDA_TOTAL' || a.gravidade === 'GRAVE' ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-700'}`}>{GRAV[a.gravidade]}</span><span className="line-clamp-2">{a.descricao}</span></td>
                           <td className="p-2">{a.cliente_nome || '—'}{a.ficha_numero && <span className="block text-[10px] text-gray-400">{a.ficha_numero}</span>}</td>
                           <td className="p-2">{a.manutencao_id ? <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase ${STATUS_OS[a.manutencao_status as StatusOS]?.cls}`}>#{a.manutencao_id} {STATUS_OS[a.manutencao_status as StatusOS]?.r}</span> : '—'}</td>
@@ -235,7 +235,7 @@ export default function ManutencaoPage() {
       </div>
 
       {novaAvaria && (
-        <FormAvaria empresaId={empresaNovo} accessToken={accessToken} onFechar={() => setNovaAvaria(false)}
+        <FormAvaria empresaId={empresaNovo} accessToken={accessToken} permitirSemMovimento onFechar={() => setNovaAvaria(false)}
           onSalvo={r => { setNovaAvaria(false); toast(`Avaria #${r.avariaId} registrada${r.manutencaoId ? ` — OS #${r.manutencaoId} aberta` : ''}.`, 'success'); carregar(); }} />
       )}
       {novaOS && <ModalNovaOS empresaId={empresaNovo} accessToken={accessToken} onFechar={() => setNovaOS(false)} onSalvo={id => { setNovaOS(false); toast(`OS #${id} aberta.`, 'success'); carregar(); }} />}
@@ -246,7 +246,14 @@ export default function ManutencaoPage() {
 }
 
 // ============================================================================
-const labelCls = 'block text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1';
+function SeloSemMovimento() {
+  return (
+    <span title="Registrado com “Não movimentar estoque”: não mexeu na situação do patrimônio nem no saldo"
+      className="ml-1 text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 uppercase whitespace-nowrap">sem mov. estoque</span>
+  );
+}
+
+const labelCls ='block text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1';
 const inputCls = 'w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#336699] disabled:bg-[#F8FAFC]';
 
 function ModalNovaOS({ empresaId, accessToken, onFechar, onSalvo }: { empresaId: number; accessToken: string; onFechar: () => void; onSalvo: (id: number) => void }) {
@@ -358,8 +365,9 @@ function ModalOS({ os, accessToken, onFechar, onSalvo }: { os: any; accessToken:
         <select value={status} onChange={e => setStatus(e.target.value as StatusOS)} disabled={!aberta} className={inputCls}>
           {(aberta ? Object.keys(STATUS_OS) : [os.status]).map(s => <option key={s} value={s}>{STATUS_OS[s as StatusOS].r}</option>)}
         </select>
-        {aberta && status === 'CONCLUIDA' && <p className="text-[10px] text-emerald-700 mt-1">Ao salvar, volta para a disponibilidade.</p>}
-        {aberta && status === 'SEM_CONSERTO' && <p className="text-[10px] text-red-600 mt-1">Ao salvar, {os.patrimonio_id ? 'o patrimônio é BAIXADO' : 'a quantidade sai do saldo'}.</p>}
+        {os.sem_movimento_estoque && <p className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-1">OS só de registro (“Não movimentar estoque”): encerrar não devolve nem baixa nada no estoque.</p>}
+        {aberta && !os.sem_movimento_estoque && status === 'CONCLUIDA' && <p className="text-[10px] text-emerald-700 mt-1">Ao salvar, volta para a disponibilidade.</p>}
+        {aberta && !os.sem_movimento_estoque && status === 'SEM_CONSERTO' && <p className="text-[10px] text-red-600 mt-1">Ao salvar, {os.patrimonio_id ? 'o patrimônio é BAIXADO' : 'a quantidade sai do saldo'}.</p>}
       </div>
       <div><label className={labelCls}>Serviço executado</label><textarea value={servico} onChange={e => setServico(e.target.value)} rows={3} className={inputCls} /></div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

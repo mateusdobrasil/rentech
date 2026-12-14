@@ -94,6 +94,31 @@ Concluir é o passo que muda o estoque de verdade e não tem volta pela tela. S�
 
 Na dúvida sobre os extraviados, deixe a caixa desmarcada: dá para procurar as peças e fazer um novo inventário só daquelas categorias.
 
+## Itens parados em manutenção ou avaria sem registro
+
+Para registrar no sistema os itens que já estão parados em manutenção ou com avaria, sem mexer na contagem do estoque, use a opção **Não movimentar estoque** no registro da avaria. Ela fica em **Estoque → Avarias e Manutenção** (`/admin/estoque/manutencao`).
+
+1. Clique em **⚠ Registrar avaria**.
+2. Escolha o equipamento e a gravidade, e descreva o que aconteceu.
+3. Marque **Não movimentar estoque**. A opção vem desmarcada; marcada, a caixa fica amarela com o alerta "este lançamento NÃO vai mexer no estoque".
+4. Para acompanhar o conserto, deixe **Abrir OS de manutenção agora** marcado. A OS é aberta só como registro.
+5. Clique em **Registrar**. A avaria e a OS aparecem nas listas com o selo **sem mov. estoque**.
+
+| | Com "Não movimentar estoque" | Sem a opção (padrão) |
+| --- | --- | --- |
+| Patrimônio | Continua na situação em que estava (ex.: ATIVO). | Vai para MANUTENÇÃO enquanto a OS estiver aberta. |
+| Produto de quantidade | O saldo não muda. | A quantidade entra em manutenção e sai da disponibilidade. |
+| Perda total | Nada é baixado. | O patrimônio é baixado ou a quantidade sai do saldo. |
+| Concluir, "sem conserto" ou cancelar a OS | Não devolve nem baixa nada. | Devolve para a disponibilidade ou dá baixa. |
+
+A opção só aparece nessa tela. Na conferência de retorno da Expedição o material está voltando de verdade, e a avaria registrada ali sempre mexe no estoque.
+
+**Como isso aparece no inventário:** a avaria registrada com a opção não muda o que o inventário espera. A peça continua contando como disponível no depósito.
+
+- **Peça no depósito, mesmo quebrada:** conte ou leia normalmente.
+- **Produto de quantidade fora do depósito (no conserto ou no fornecedor):** some essas unidades à quantidade contada. Se ficarem de fora, o saldo cai ao concluir.
+- **Patrimônio fora do depósito:** como continua ATIVO, a peça aparece em **Patrimônios não lidos**. Se você concluir com a caixa **Marcar como EXTRAVIADO** marcada, ela vira EXTRAVIADO. Antes de concluir, confira na aba **⚠ Avarias** as peças com o selo **sem mov. estoque** e deixe a caixa desmarcada se alguma estiver fora.
+
 ## Cancelar, erros comuns e dicas
 
 **Cancelar** encerra o inventário sem mexer em nada no estoque: use em testes, em contagens interrompidas ou quando a contagem saiu errada e vai ser refeita. Depois de cancelado ou concluído, o inventário fica só para consulta.
@@ -104,6 +129,7 @@ Na dúvida sobre os extraviados, deixe a caixa desmarcada: dá para procurar as 
 | Li a peça errada | Clique em **desfazer** na leitura. |
 | A câmera não aparece | Use o Chrome no Android, um leitor USB/Bluetooth ou digite o número. |
 | Muitos patrimônios não lidos | Confira se estão com cliente, no conserto ou em outro local antes de marcar como extraviados. |
+| Peça parada em manutenção sem nenhum registro | Registre a avaria com **Não movimentar estoque** (seção acima) e conte a peça normalmente. |
 | Concluí um teste sem querer | Avise o administrador do sistema: o ajuste só é desfeito direto no banco. |
 
 **Inventário completo da virada do P2S:** siga o roteiro em Manuais → Inventário da virada. A ordem é obrigatória: congelar o P2S, migrar as OS e só então abrir o inventário (todos os locais e categorias).

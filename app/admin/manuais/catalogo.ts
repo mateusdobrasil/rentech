@@ -54,8 +54,8 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/relatorios.md',
   },
   {
-    slug: 'inventario-estoque', titulo: 'Inventário de Estoque', grupo: 'SISTEMA', icone: '📦', atualizadoEm: '2026-11-23',
-    descricao: 'Passo a passo da contagem do depósito: abrir o inventário, contar por quantidade, ler os patrimônios, conferir as divergências e aplicar.',
+    slug: 'inventario-estoque', titulo: 'Inventário de Estoque', grupo: 'SISTEMA', icone: '📦', atualizadoEm: '2026-12-14',
+    descricao: 'Passo a passo da contagem do depósito: abrir o inventário, contar por quantidade, ler os patrimônios, conferir as divergências e aplicar — e como registrar itens parados em manutenção/avaria com "Não movimentar estoque".',
     fonte: 'docs/manuais/inventario-estoque.md',
   },
   {

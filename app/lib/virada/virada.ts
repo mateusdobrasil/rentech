@@ -44,6 +44,22 @@ async function emLotesPag<T>(ids: (number | string)[], tam: number, montar: (lot
 // ============================================================================
 // ESTADO / LOG
 // ============================================================================
+// Checagem da virada: os códigos da NFS-e que a contabilidade passa (2026-12-15).
+// Rota NACIONAL (padrão): cTribNac, NBS, cIndOp, CST e cClassTrib de IBS/CBS para
+// serviço e locação + % de tributos do Simples. Rota MUNICIPAL (antiga): item da
+// lista de serviço e alíquota do ISS.
+function checarCodigosNfse(p: Record<string, any>): { ok: boolean; detalhe: string } {
+  const tem = (k: string) => p[k] !== null && p[k] !== undefined && String(p[k]).trim() !== '';
+  if ((p.nfse_rota || 'NACIONAL') === 'MUNICIPAL') {
+    const ok = tem('nfse_item_lista_servico') && tem('nfse_aliquota');
+    return { ok, detalhe: ok ? `rota da prefeitura · serviço ${p.nfse_item_lista_servico} · ISS ${p.nfse_aliquota}%` : 'rota da prefeitura: faltam item da lista de serviço e alíquota do ISS' };
+  }
+  const campos: [string, string][] = [['codigo_tributacao_nacional', 'cTribNac'], ['codigo_nbs', 'NBS'], ['codigo_indicador_operacao', 'cIndOp'], ['ibs_cbs_situacao_tributaria', 'CST'], ['ibs_cbs_classificacao_tributaria', 'cClassTrib']];
+  const falta = (pre: string, rot: string) => { const f = campos.filter(([k]) => !tem(pre + k)).map(([, r]) => r); return f.length ? `${rot}: ${f.join(', ')}` : null; };
+  const faltas = [falta('nfse_', 'serviço'), falta('nfse_locacao_', 'locação'), p.regime === 'SIMPLES_NACIONAL' && !tem('nfse_percentual_tributos_simples') ? '% de tributos do Simples' : null].filter(Boolean);
+  return { ok: !faltas.length, detalhe: faltas.length ? `NFS-e Nacional — faltam ${faltas.join(' · ')}` : 'NFS-e Nacional: códigos de serviço e de locação preenchidos' };
+}
+
 export async function estadoVirada(db: Db, empresaId: number) {
   const { data, error } = await db.from('parametros_virada').select('*').eq('empresa_id', empresaId).maybeSingle();
   if (error) throw new Error('Rode o SQL virada_chave.sql (tabela parametros_virada).');
@@ -174,7 +190,7 @@ export async function checklistVirada(db: Db, empresaId: number) {
   const [inv, contas, fiscal, regras, prods, ultimaFicha] = await Promise.all([
     inventarioDaVirada(db, empresaId),
     db.from('financeiro_contas').select('id, nome, saldo_inicial, data_saldo_inicial').eq('empresa_id', empresaId).eq('ativa', true),
-    db.from('fiscal_parametros').select('ativo, ambiente, nfse_item_lista_servico, nfse_aliquota').eq('empresa_id', empresaId).maybeSingle(),
+    db.from('fiscal_parametros').select('*').eq('empresa_id', empresaId).maybeSingle(),
     db.from('comercial_comissao_vendedores').select('vendedor_id, pct_locacao, ativo'),
     db.from('produtos').select('id, valor_indenizacao, custo_reposicao').eq('habilitado_para_locacao', true).eq('flag_em_desuso', false),
     db.from('locacao_fichas_reserva').select('p2s_sincronizado_em').eq('empresa_id', empresaId).eq('origem', 'P2S').not('p2s_sincronizado_em', 'is', null).order('p2s_sincronizado_em', { ascending: false }).limit(1),
@@ -194,7 +210,7 @@ export async function checklistVirada(db: Db, empresaId: number) {
     { chave: 'ensaio', titulo: 'Ensaio da fase paralela limpo', ok: etapa !== 'PREPARACAO' || (!!ensaio && pendEnsaio === 0), detalhe: etapa !== 'PREPARACAO' ? 'feito antes do congelamento' : !ensaio ? 'não consegui contar' : pendEnsaio ? `${pendEnsaio} item(ns) de teste ainda ativos — use Limpar o ensaio, abaixo` : 'nenhum item de teste ativo', link: null },
     { chave: 'valor_bem', titulo: 'Valor do bem nos equipamentos (remessa, retorno, reposição)', ok: semValor === 0, detalhe: `${semValor} equipamento(s) de locação sem valor de indenização nem custo de reposição`, link: '/admin/estoque/equipamentos' },
     ...(fiscal.data?.ativo ? [
-      { chave: 'fiscal', titulo: 'Fiscal: código de serviço e alíquota do ISS', ok: !!fiscal.data.nfse_item_lista_servico && fiscal.data.nfse_aliquota !== null, detalhe: fiscal.data.nfse_item_lista_servico ? `serviço ${fiscal.data.nfse_item_lista_servico} · ISS ${fiscal.data.nfse_aliquota ?? '—'}%` : 'faltam (Fiscal › Parâmetros)', link: '/admin/financeiro/fiscal' },
+      { chave: 'fiscal', titulo: 'Fiscal: códigos da NFS-e passados pela contabilidade', ...checarCodigosNfse(fiscal.data), link: '/admin/fiscal/parametros' },
       { chave: 'focus_token', titulo: 'Token de produção da Focus válido', ok: tokenOk, detalhe: tokenOk ? 'respondeu' : 'não respondeu como esperado', link: null },
     ] : []),
   ];

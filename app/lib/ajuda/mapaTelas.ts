@@ -128,9 +128,9 @@ export const MAPA_TELAS: TelaMapa[] = [
     "descricao": "Notas de Débito das locações devolvidas: fila a faturar, emissão individual ou em lote, parcelas e envio por e-mail, WhatsApp e Portal do Cliente."
   },
   {
-    "rota": "/admin/financeiro/fiscal",
-    "caminho": "Painel → Financeiro → Fiscal (NF-e / NFS-e)",
-    "descricao": "Notas fiscais pela Focus NFe: NFS-e de serviço ou de locação sob pedido, NF-e de remessa/retorno de equipamento e de venda. DANFE, XML, cancelamento e carta de correção."
+    "rota": "/admin/fiscal",
+    "caminho": "Painel → Financeiro → Fiscal",
+    "descricao": "Atalho para o hub Fiscal: Notas Fiscais (NF-e / NFS-e), MDF-e das viagens, Parâmetros Fiscais e o relatório de notas."
   },
   {
     "rota": "/admin/financeiro/fluxo",
@@ -161,6 +161,26 @@ export const MAPA_TELAS: TelaMapa[] = [
     "rota": "/admin/financeiro/titulos-receber",
     "caminho": "Painel → Financeiro → Títulos a Receber (Locação)",
     "descricao": "Títulos das fichas de reserva (parcelas), das avarias cobradas e avulsos — baixa, vencidos e recebido no mês. Ensaio enquanto o P2S for oficial."
+  },
+  {
+    "rota": "/admin/fiscal/mdfe",
+    "caminho": "Painel → Fiscal → MDF-e (viagens)",
+    "descricao": "Manifesto da carga das viagens: emitir com veículo e motoristas, incluir motorista, encerrar e baixar o DAMDFE."
+  },
+  {
+    "rota": "/admin/fiscal/notas",
+    "caminho": "Painel → Fiscal → Notas Fiscais",
+    "descricao": "Emitir NF-e e NFS-e (serviço, locação, remessa, retorno, venda) e acompanhar as emitidas: DANFE, XML, cancelamento e carta de correção."
+  },
+  {
+    "rota": "/admin/fiscal/parametros",
+    "caminho": "Painel → Fiscal → Parâmetros Fiscais",
+    "descricao": "Ambiente (homologação × produção), regime, códigos da NFS-e passados pela contabilidade, operações da NF-e (CFOP/CST) e dados do MDF-e."
+  },
+  {
+    "rota": "/admin/relatorios/notas-fiscais",
+    "caminho": "Painel → Fiscal → Relatório de Notas Fiscais",
+    "descricao": "NF-e e NFS-e emitidas por tipo e período: autorizadas, canceladas e com erro."
   },
   {
     "rota": "/admin/locacoes",
@@ -351,11 +371,6 @@ export const MAPA_TELAS: TelaMapa[] = [
     "rota": "/admin/relatorios/financeiro",
     "caminho": "Painel → Relatórios → Financeiro",
     "descricao": "Recebido × pago por mês, a receber e a pagar, inadimplência por idade, maiores devedores e despesas por categoria."
-  },
-  {
-    "rota": "/admin/relatorios/notas-fiscais",
-    "caminho": "Painel → Relatórios → Notas Fiscais",
-    "descricao": "NF-e e NFS-e emitidas por tipo e período: autorizadas, canceladas e com erro."
   },
   {
     "rota": "/admin/relatorios/ocupacao",

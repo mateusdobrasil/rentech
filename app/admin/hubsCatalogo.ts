@@ -45,6 +45,14 @@ export const MODULOS_SISTEMA: ModuloCard[] = [
     bgIcon: 'bg-emerald-50 text-emerald-600'
   },
   {
+    titulo: 'Fiscal',
+    descricao: 'NF-e, NFS-e e MDF-e pela Focus NFe: emissão e acompanhamento, manifesto das viagens e parâmetros fiscais.',
+    icone: '🏛️',
+    link: '/admin/fiscal',
+    cor: 'border-slate-500/50 hover:border-slate-500',
+    bgIcon: 'bg-slate-50 text-slate-600'
+  },
+  {
     titulo: 'Comercial',
     descricao: 'Documentos da empresa e da frota, parceiros e cadastro de eventos/feiras.',
     icone: '🤝',
@@ -319,9 +327,9 @@ export const modulosFinanceiro: ModuloCard[] = [
     cor: 'bg-teal-50 border-teal-200 text-teal-700', hover: 'hover:border-teal-500'
   },
   {
-    titulo: 'Fiscal (NF-e / NFS-e)',
-    descricao: 'Notas fiscais pela Focus NFe: NFS-e de serviço ou de locação sob pedido, NF-e de remessa/retorno de equipamento e de venda. DANFE, XML, cancelamento e carta de correção.',
-    icone: '🏛️', link: '/admin/financeiro/fiscal',
+    titulo: 'Fiscal',
+    descricao: 'Atalho para o hub Fiscal: Notas Fiscais (NF-e / NFS-e), MDF-e das viagens, Parâmetros Fiscais e o relatório de notas.',
+    icone: '🏛️', link: '/admin/fiscal',
     cor: 'bg-slate-50 border-slate-200 text-slate-700', hover: 'hover:border-slate-500'
   }
 ];
@@ -649,6 +657,38 @@ export const modulosRh: ModuloCard[] = [
   }
 ];
 
+// Hub Fiscal (2026-12-15): antes era uma página só em Financeiro › Fiscal, com o
+// MDF-e e os Parâmetros em abas (Parâmetros só para o Administrador). Virou hub
+// para separar quem emite (Notas Fiscais), quem cuida da viagem (MDF-e) e quem
+// configura (Parâmetros Fiscais — contador/gestor), cada um com a sua rota em
+// Permissões. O relatório é o mesmo de Relatórios › Notas Fiscais.
+export const modulosFiscal: ModuloCard[] = [
+  {
+    titulo: 'Notas Fiscais',
+    descricao: 'Emitir NF-e e NFS-e (serviço, locação, remessa, retorno, venda) e acompanhar as emitidas: DANFE, XML, cancelamento e carta de correção.',
+    icone: '🧾', link: '/admin/fiscal/notas',
+    cor: 'bg-slate-50 border-slate-200 text-slate-700', hover: 'hover:border-slate-500'
+  },
+  {
+    titulo: 'MDF-e (viagens)',
+    descricao: 'Manifesto da carga das viagens: emitir com veículo e motoristas, incluir motorista, encerrar e baixar o DAMDFE.',
+    icone: '🚚', link: '/admin/fiscal/mdfe',
+    cor: 'bg-amber-50 border-amber-200 text-amber-700', hover: 'hover:border-amber-500'
+  },
+  {
+    titulo: 'Parâmetros Fiscais',
+    descricao: 'Ambiente (homologação × produção), regime, códigos da NFS-e passados pela contabilidade, operações da NF-e (CFOP/CST) e dados do MDF-e.',
+    icone: '⚙️', link: '/admin/fiscal/parametros',
+    cor: 'bg-purple-50 border-purple-200 text-purple-700', hover: 'hover:border-purple-500'
+  },
+  {
+    titulo: 'Relatório de Notas Fiscais',
+    descricao: 'NF-e e NFS-e emitidas por tipo e período: autorizadas, canceladas e com erro.',
+    icone: '📊', link: '/admin/relatorios/notas-fiscais',
+    cor: 'bg-sky-50 border-sky-200 text-sky-700', hover: 'hover:border-sky-500'
+  },
+];
+
 export interface HubCatalogo { rota: string; nome: string; modulos: ModuloCard[] }
 
 export const HUBS: HubCatalogo[] = [
@@ -656,6 +696,7 @@ export const HUBS: HubCatalogo[] = [
   { rota: '/admin/comercial', nome: 'Comercial', modulos: modulosComercial },
   { rota: '/admin/estoque', nome: 'Estoque', modulos: modulosEstoque },
   { rota: '/admin/financeiro', nome: 'Financeiro', modulos: modulosFinanceiro },
+  { rota: '/admin/fiscal', nome: 'Fiscal', modulos: modulosFiscal },
   { rota: '/admin/locacoes', nome: 'Locações', modulos: modulosLocacoes },
   { rota: '/admin/op', nome: 'OP (Ordem de Pagamento)', modulos: modulosOp },
   { rota: '/admin/operacional', nome: 'Operacional', modulos: modulosOperacional },

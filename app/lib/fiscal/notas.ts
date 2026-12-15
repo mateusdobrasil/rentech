@@ -107,10 +107,17 @@ export async function dadosParceiro(db: Db, parceiroId: number) {
 type Vinculos = { fichaReservaId?: number | null; fichaLocacaoId?: number | null; faturaId?: number | null; notaReferenciadaId?: number | null };
 const vinculos = (a: Vinculos): Vinculos => ({ fichaReservaId: a.fichaReservaId || null, fichaLocacaoId: a.fichaLocacaoId || null, faturaId: a.faturaId || null, notaReferenciadaId: a.notaReferenciadaId || null });
 
+/**
+ * Rota da Focus de cada nota, pela referência: NF-e → nfe; NFS-e pela rota da
+ * Prefeitura ("rt?s-") → nfse; NFS-e pela rota nacional ("rt?n-", desde 2026-12-15) → nfsen.
+ */
+export const rotaFocus = (tipo: string, ref: string) => (tipo === 'NFE' ? 'nfe' : /^rt[ph]n-/.test(ref) ? 'nfsen' : 'nfse');
+
 async function gravarEEnviar(db: Db, base: {
-  empresaId: number; tipo: 'NFE' | 'NFSE'; operacao: string; ambiente: AmbienteFiscal; parceiroId: number; valor: number; payload: any; usuario: string;
+  empresaId: number; tipo: 'NFE' | 'NFSE'; operacao: string; ambiente: AmbienteFiscal; parceiroId: number; valor: number; payload: any; usuario: string; nacional?: boolean;
 } & Vinculos) {
-  const ref = `rt${base.ambiente === 'PRODUCAO' ? 'p' : 'h'}${base.tipo === 'NFE' ? 'e' : 's'}-${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
+  const letra = base.tipo === 'NFE' ? 'e' : base.nacional ? 'n' : 's';
+  const ref = `rt${base.ambiente === 'PRODUCAO' ? 'p' : 'h'}${letra}-${Date.now().toString(36)}${randomBytes(3).toString('hex')}`;
   const { data: nota, error } = await db.from('fiscal_notas').insert({
     empresa_id: base.empresaId, tipo: base.tipo, operacao: base.operacao, ambiente: base.ambiente, ref, status: 'PROCESSANDO',
     parceiro_id: base.parceiroId, ficha_reserva_id: base.fichaReservaId || null, ficha_locacao_id: base.fichaLocacaoId || null,
@@ -120,7 +127,7 @@ async function gravarEEnviar(db: Db, base: {
   if (error) throw error;
   let r;
   try {
-    r = await focus(base.ambiente, 'POST', `/v2/${base.tipo === 'NFE' ? 'nfe' : 'nfse'}?ref=${ref}`, base.payload, base.empresaId);
+    r = await focus(base.ambiente, 'POST', `/v2/${rotaFocus(base.tipo, ref)}?ref=${ref}`, base.payload, base.empresaId);
   } catch (e: any) {
     // falha de rede: a nota pode ter chegado — fica PROCESSANDO e a consulta resolve
     await db.from('fiscal_notas').update({ mensagem: `Sem resposta da Focus (${e.message}). Consulte de novo em instantes.`, atualizado_em: new Date().toISOString() }).eq('id', nota.id);
@@ -132,14 +139,19 @@ async function gravarEEnviar(db: Db, base: {
     return { id: nota.id as number, status: 'ERRO', mensagem: msg };
   }
   await aplicarResposta(db, nota.id, base.ambiente, r.corpo);
-  // tenta já buscar o resultado (NFS-e de SP e NF-e costumam sair em segundos)
-  await new Promise(res => setTimeout(res, 2500));
-  const c = await consultarNota(db, nota.id).catch(() => null);
+  // tenta já buscar o resultado (NF-e sai em segundos; a NFS-e Nacional levou de 4 a 8 s
+  // em homologação). O que ainda ficar em processamento o cron resolve em até 10 min.
+  let c: { status: string; mensagem: string | null } | null = null;
+  for (let i = 0; i < (base.nacional ? 4 : 1); i++) {
+    await new Promise(res => setTimeout(res, base.nacional ? 3000 : 2500));
+    c = await consultarNota(db, nota.id).catch(() => null);
+    if (c && c.status !== 'PROCESSANDO') break;
+  }
   return { id: nota.id as number, status: c?.status || 'PROCESSANDO', mensagem: c?.mensagem || null };
 }
 
 const STATUS: Record<string, string> = {
-  processando_autorizacao: 'PROCESSANDO', autorizado: 'AUTORIZADA', cancelado: 'CANCELADA', erro_autorizacao: 'ERRO', denegado: 'ERRO',
+  processando_autorizacao: 'PROCESSANDO', autorizado: 'AUTORIZADA', cancelado: 'CANCELADA', erro_autorizacao: 'ERRO', denegado: 'ERRO', negado: 'ERRO',
 };
 async function aplicarResposta(db: Db, id: number, _amb: AmbienteFiscal, c: any) {
   const status = STATUS[c?.status] || null;
@@ -162,7 +174,7 @@ async function aplicarResposta(db: Db, id: number, _amb: AmbienteFiscal, c: any)
 export async function consultarNota(db: Db, id: number) {
   const { data: f } = await db.from('fiscal_notas').select('id, empresa_id, tipo, ambiente, ref, status').eq('id', id).maybeSingle();
   if (!f) throw new Error('Nota não encontrada.');
-  const r = await focus(f.ambiente, 'GET', `/v2/${f.tipo === 'NFE' ? 'nfe' : 'nfse'}/${f.ref}`, undefined, f.empresa_id);
+  const r = await focus(f.ambiente, 'GET', `/v2/${rotaFocus(f.tipo, f.ref)}/${f.ref}`, undefined, f.empresa_id);
   if (r.http === 404) {
     if (f.status === 'PROCESSANDO') await db.from('fiscal_notas').update({ status: 'ERRO', mensagem: 'A Focus não recebeu esta nota (não encontrada). Emita de novo.', atualizado_em: new Date().toISOString() }).eq('id', id);
     return { status: f.status === 'PROCESSANDO' ? 'ERRO' : f.status, mensagem: 'Nota não encontrada na Focus.' };
@@ -202,12 +214,14 @@ export async function cancelarNota(db: Db, id: number, justificativa: string, us
   if (!f) throw new Error('Nota não encontrada.');
   if (f.status !== 'AUTORIZADA') throw new Error('Só nota autorizada pode ser cancelada.');
   if (f.tipo === 'NFE') { const aviso = await avisoNfeEmMdfe(db, id); if (aviso) throw new Error(aviso); }
-  const r = await focus(f.ambiente, 'DELETE', `/v2/${f.tipo === 'NFE' ? 'nfe' : 'nfse'}/${f.ref}`, { justificativa: j }, f.empresa_id);
-  if (r.http >= 400 || r.corpo?.status !== 'cancelado') throw new Error(`A ${f.tipo === 'NFE' ? 'SEFAZ' : 'Prefeitura'} não cancelou: ${mensagemFocus(r.corpo)}`);
+  const r = await focus(f.ambiente, 'DELETE', `/v2/${rotaFocus(f.tipo, f.ref)}/${f.ref}`, { justificativa: j }, f.empresa_id);
+  if (r.http >= 400 || r.corpo?.status !== 'cancelado') throw new Error(`A ${f.tipo === 'NFE' ? 'SEFAZ' : rotaFocus(f.tipo, f.ref) === 'nfsen' ? 'Receita (NFS-e Nacional)' : 'Prefeitura'} não cancelou: ${mensagemFocus(r.corpo)}`);
   await db.from('fiscal_notas').update({
     status: 'CANCELADA', cancelada_em: new Date().toISOString(), cancelada_por: usuario, motivo_cancelamento: j,
     caminho_xml_cancelamento: r.corpo.caminho_xml_cancelamento || null, atualizado_em: new Date().toISOString(),
   }).eq('id', id);
+  // NFS-e Nacional: o DELETE não traz o XML do cancelamento; a consulta seguinte traz
+  if (!r.corpo.caminho_xml_cancelamento) await consultarNota(db, id).catch(() => null);
 }
 
 export async function cartaCorrecao(db: Db, id: number, correcao: string, usuario: string) {
@@ -249,6 +263,8 @@ export async function emitirNfse(db: Db, a: {
   const disc = limpo(a.discriminacao);
   if (disc.length < 5) throw new Error('Informe a discriminação do serviço.');
   const loc = a.operacao === 'LOCACAO';
+  // rota nacional (padrão desde 2026-12-15); a da Prefeitura só se escolhida em Parâmetros
+  if ((par.nfse_rota || 'NACIONAL') !== 'MUNICIPAL') return emitirNfseNacional(db, a, par, emi, valor, disc, usuario);
   const item = limpo(loc ? par.nfse_locacao_item_lista_servico : par.nfse_item_lista_servico);
   if (!item) throw new Error(`Falta o código de serviço da Prefeitura para ${loc ? 'a NFS-e de locação' : 'a NFS-e de serviço'} (Fiscal › Parâmetros).`);
   if (!emi.im) throw new Error('Falta a inscrição municipal da empresa.');
@@ -286,6 +302,62 @@ export async function emitirNfse(db: Db, a: {
     prestador: { cnpj: emi.cnpj, inscricao_municipal: emi.im, codigo_municipio: par.codigo_municipio }, tomador, servico,
   };
   return gravarEEnviar(db, { empresaId: a.empresaId, tipo: 'NFSE', operacao: a.operacao, ambiente: par.ambiente, parceiroId: a.parceiroId, valor, payload, usuario, ...vinculos(a) });
+}
+
+/**
+ * NFS-e pelo Sistema Nacional da NFS-e (Focus POST /v2/nfsen) — 2026-12-15.
+ * Formato e regras descobertos em homologação (NFS-e nº 1 autorizada e cancelada):
+ * • o schema exige o grupo IBS/CBS (indDest fica nele) → NBS, cIndOp, CST e cClassTrib
+ *   são obrigatórios (E0322, E0860), e o cIndOp exige tomador (E0187);
+ * • o tomador precisa existir na Receita (E0207);
+ * • ME/EPP não pode mandar indicador_total_tributacao (E0712): vai o percentual do Simples;
+ * • data_emissao no fuso de Brasília e com folga de 1 min (E0008: não pode passar da hora do servidor).
+ * Os códigos vêm de Fiscal › Parâmetros (contabilidade), um jogo para serviço e outro para locação.
+ */
+async function emitirNfseNacional(db: Db, a: {
+  empresaId: number; operacao: 'SERVICO' | 'LOCACAO'; parceiroId: number; issRetido?: boolean;
+} & Vinculos, par: any, emi: Awaited<ReturnType<typeof emitente>>, valor: number, disc: string, usuario: string) {
+  const loc = a.operacao === 'LOCACAO';
+  const p = (k: string) => par[`${loc ? 'nfse_locacao_' : 'nfse_'}${k}`];
+  const simples = regimeVigente(par) === 'SIMPLES_NACIONAL';
+  const cod = {
+    tribNac: dig(p('codigo_tributacao_nacional')), nbs: dig(p('codigo_nbs')), indOp: dig(p('codigo_indicador_operacao')),
+    cst: dig(p('ibs_cbs_situacao_tributaria')), cClass: dig(p('ibs_cbs_classificacao_tributaria')),
+  };
+  const faltas = [
+    cod.tribNac.length !== 6 && 'código de tributação nacional (6 dígitos)', !cod.nbs && 'código NBS', cod.indOp.length !== 6 && 'indicador de operação (cIndOp, 6 dígitos)',
+    cod.cst.length !== 3 && 'CST de IBS/CBS (3 dígitos)', cod.cClass.length !== 6 && 'cClassTrib (6 dígitos)',
+    simples && (par.nfse_percentual_tributos_simples === null || par.nfse_percentual_tributos_simples === undefined) && '% aproximado de tributos do Simples',
+  ].filter(Boolean);
+  if (faltas.length) throw new Error(`NFS-e ${loc ? 'de locação' : 'de serviço'}: falta ${faltas.join(', ')} em Fiscal › Parâmetros (códigos da contabilidade).`);
+
+  const t = await dadosParceiro(db, a.parceiroId);
+  if (!t.cnpj && !t.cpf) throw new Error('Cliente sem CNPJ/CPF: a NFS-e Nacional exige o tomador (e ele precisa existir na Receita).');
+  const codMun = t.cidade && t.uf ? await codigoIbge(t.cidade, t.uf) : null;
+  const tributacao = n(p('tributacao_iss')) || (loc ? 4 : 1);
+  // hora de Brasília com 1 min de folga (o Sistema Nacional recusa emissão "no futuro")
+  const dataEmissao = new Date(Date.now() - 60_000 - 3 * 3_600_000).toISOString().slice(0, 19) + '-03:00';
+
+  const payload: any = {
+    data_emissao: dataEmissao, data_competencia: hojeISO(), codigo_municipio_emissora: par.codigo_municipio,
+    cnpj_prestador: emi.cnpj, ...(emi.im ? { inscricao_municipal_prestador: emi.im } : {}),
+    codigo_opcao_simples_nacional: simples ? 3 : 1, ...(simples ? { regime_tributario_simples_nacional: 1 } : {}), regime_especial_tributacao: 0,
+    finalidade_emissao: 0, consumidor_final: t.cnpj ? 0 : 1, indicador_destinatario: 0,
+    ...(t.cnpj ? { cnpj_tomador: t.cnpj } : { cpf_tomador: t.cpf }), razao_social_tomador: t.nome.slice(0, 150),
+    codigo_municipio_prestacao: par.codigo_municipio, codigo_tributacao_nacional_iss: cod.tribNac, codigo_nbs: cod.nbs, codigo_indicador_operacao: cod.indOp,
+    descricao_servico: disc.slice(0, 2000), valor_servico: valor, tributacao_iss: tributacao, tipo_retencao_iss: a.issRetido ? 2 : 1,
+    ibs_cbs_situacao_tributaria: cod.cst, ibs_cbs_classificacao_tributaria: cod.cClass,
+    ...(simples ? { percentual_total_tributos_simples_nacional: n(par.nfse_percentual_tributos_simples) } : { indicador_total_tributacao: 0 }),
+  };
+  if (codMun && t.cep.length === 8 && t.logradouro) Object.assign(payload, {
+    codigo_municipio_tomador: codMun, cep_tomador: t.cep, logradouro_tomador: t.logradouro.slice(0, 255), numero_tomador: t.numero.slice(0, 60),
+    bairro_tomador: t.bairro.slice(0, 60), ...(t.complemento ? { complemento_tomador: t.complemento.slice(0, 156) } : {}),
+  });
+  if (t.email) payload.email_tomador = t.email;
+  if (t.telefone.length >= 10) payload.telefone_tomador = t.telefone;
+  if (!loc && limpo(par.nfse_codigo_tributario_municipio)) payload.codigo_tributacao_municipal_iss = limpo(par.nfse_codigo_tributario_municipio);
+
+  return gravarEEnviar(db, { empresaId: a.empresaId, tipo: 'NFSE', operacao: a.operacao, ambiente: par.ambiente, parceiroId: a.parceiroId, valor, payload, usuario, nacional: true, ...vinculos(a) });
 }
 
 // ============================================================================

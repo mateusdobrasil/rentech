@@ -40,7 +40,7 @@ Faz uma vez, antes das outras partes.
 - [ ] **Acesso de locação por usuário:** em Parâmetros → Permissões, editar cada vendedor, seção Locação: vendedor (marcado na Ficha do RH), escopo Carteira ou Todas, limite de desconto e quem aprova desconto. Esperado: um vendedor de teste com escopo Carteira e desconto máximo de 5%.
 - [ ] **Vendedores na Ficha do RH:** abrir a ficha de um vendedor em RH → Ficha do Funcionário. Esperado: painel Papéis comerciais com Vendedor marcado. Marcar Vendedor num funcionário de teste e conferir que ele aparece na lista de vendedores de Comercial → Carteira.
 - [ ] **Cadastros próprios:** em Comercial → Parceiros, + Novo cliente / fornecedor com o CNPJ de um cliente que já existe. Esperado: o sistema recusa e mostra o cadastro existente. Cadastrar um evento de teste em Comercial → Eventos e Feiras (+ Novo evento) e conferir que ele aparece no orçamento.
-- [ ] **Parâmetros fiscais:** Financeiro → Fiscal → Parâmetros, conferir ambiente em **Homologação**, CEP de saída do MDF-e e produto predominante. Esperado: nada em Produção.
+- [ ] **Parâmetros fiscais:** Fiscal → Parâmetros Fiscais, conferir ambiente em **Homologação**, CEP de saída do MDF-e e produto predominante. Esperado: nada em Produção.
 - [ ] **Caixa e bancos:** Financeiro → Caixa e Bancos, conferir as contas financeiras e o saldo inicial de cada uma. Esperado: saldo do Itaú igual ao do extrato no dia do saldo inicial.
 
 ## 2. Comercial: orçamento, proposta e contrato
@@ -135,9 +135,9 @@ Nota de Débito só na série ENSAIO; NF-e e MDF-e só em homologação. Use a O
 - [ ] **Faturar:** Faturar a OS. Esperado: Nota de Débito série ENSAIO, PDF com itens e vencimentos, parcelas em Títulos a Receber.
 - [ ] **Enviar:** e-mail, WhatsApp e link. Esperado: ENSAIO só vai para o seu e-mail; o link abre o PDF sem login.
 - [ ] **Cancelar:** cancelar uma Nota de Débito sem nada recebido e tentar cancelar outra com parcela recebida. Esperado: a primeira cancela as parcelas em aberto; a segunda é recusada.
-- [ ] **NF-e de remessa:** na FL da parte 4, 🏛️ NF-e de remessa. Esperado: NF-e autorizada com selo "homologação" e DANFE em Financeiro → Fiscal.
-- [ ] **Retorno, correção e cancelamento:** em Fiscal, Retorno na remessa; Corrigir (carta de correção) numa nota; cancelar outra com justificativa. Esperado: retorno referencia a remessa; CC-e baixável; nota cancelada.
-- [ ] **MDF-e fora de SP:** remessa para cliente de outro estado. Esperado: botão amarelo "MDF-e obrigatório" e aviso na aba MDF-e. Emitir com o caminhão e o motorista, baixar o DAMDFE, ➕ Motorista e Encerrar. Esperado: "✓ MDF-e" na nota.
+- [ ] **NF-e de remessa:** na FL da parte 4, 🏛️ NF-e de remessa. Esperado: NF-e autorizada com selo "homologação" e DANFE em Fiscal → Notas Fiscais.
+- [ ] **Retorno, correção e cancelamento:** em Fiscal → Notas Fiscais, Retorno na remessa; Corrigir (carta de correção) numa nota; cancelar outra com justificativa. Esperado: retorno referencia a remessa; CC-e baixável; nota cancelada.
+- [ ] **MDF-e fora de SP:** remessa para cliente de outro estado. Esperado: botão amarelo "MDF-e obrigatório" e aviso em Fiscal → MDF-e (viagens). Emitir com o caminhão e o motorista, baixar o DAMDFE, ➕ Motorista e Encerrar. Esperado: "✓ MDF-e" na nota.
 - [ ] **MDF-e dentro de SP:** remessa para cliente em SP. Esperado: botão comum "MDF-e" (opcional), sem aviso.
 - [ ] **NFS-e:** não testar por enquanto (bloqueada pela Focus no erro 1002 de São Paulo).
 

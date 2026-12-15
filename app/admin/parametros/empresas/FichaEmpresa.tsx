@@ -202,7 +202,7 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
             </div>
             <C rotulo="Outros CNPJs no P2S" k="cnpjs_p2s" col={2} ph="Ex.: 34.075.821/0001-09" ajuda="Centros do P2S que também são desta empresa. Separe por vírgula." />
             <Texto rotulo="Observações internas" k="observacoes" linhas={3} />
-            <p className="sm:col-span-3 text-[11px] text-gray-400">Série, ambiente e alíquotas das notas ficam em Financeiro → Fiscal.</p>
+            <p className="sm:col-span-3 text-[11px] text-gray-400">Série, ambiente e alíquotas das notas ficam em Fiscal → Parâmetros Fiscais.</p>
           </div>
         )}
 

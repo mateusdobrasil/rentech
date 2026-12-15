@@ -678,7 +678,7 @@ export default function PainelControleFrota() {
               {/* Dados do MDF-e (manifesto da viagem com NF-e) — do CRLV */}
               <div>
                 <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-3">Dados para o MDF-e</h4>
-                <p className="text-[11px] text-[#64748B] mb-3">Do CRLV. Usados no manifesto quando o veículo leva NF-e (Financeiro › Fiscal › MDF-e).</p>
+                <p className="text-[11px] text-[#64748B] mb-3">Do CRLV. Usados no manifesto quando o veículo leva NF-e (Fiscal › MDF-e).</p>
                 <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
                   <div>
                     <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Tara (kg)</label>

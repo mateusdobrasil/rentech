@@ -6,17 +6,17 @@ import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
-import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { hojeISO } from '../../../lib/locacao/datas';
 import {
   painelFiscalAction, buscarClientesAction, dadosClienteAction, buscarProdutosAction, itemProdutoAction, buscarFichasLocacaoAction,
   prepararRemessaAction, prepararRetornoAction, prepararNfseFaturaAction, emitirNfseAction, emitirNfeAction, consultarNotaAction,
-  cancelarNotaAction, cartaCorrecaoAction, arquivoNotaAction, salvarParametrosFiscaisAction, salvarOperacaoFiscalAction,
-} from './actions';
-import MdfeAba from './MdfeAba';
+  cancelarNotaAction, cartaCorrecaoAction, arquivoNotaAction,
+} from '../actions';
+import { btn, mini, inp, lbl, num, numBR, baixar, CabecalhoFiscal, AcessoNegadoFiscal, Carregando } from '../ui';
 
-// Fiscal — NF-e / NFS-e pela Focus NFe (2026-11-21). Só a Rentech emite.
+// Fiscal › Notas Fiscais — NF-e / NFS-e pela Focus NFe (2026-11-21; hub Fiscal 2026-12-15).
+// MDF-e e Parâmetros têm páginas próprias no hub (/admin/fiscal/mdfe, /admin/fiscal/parametros).
 // Enquanto o P2S for oficial, o ambiente fica em HOMOLOGAÇÃO (sem valor fiscal).
 const STATUS: Record<string, { rot: string; cls: string }> = {
   PROCESSANDO: { rot: 'processando', cls: 'bg-blue-100 text-blue-700' }, AUTORIZADA: { rot: 'autorizada', cls: 'bg-emerald-100 text-emerald-700' },
@@ -36,20 +36,6 @@ const MODOS: { m: Modo; rot: string; dica: string }[] = [
 ];
 const FORMAS: [string, string][] = [['15', 'Boleto'], ['17', 'PIX'], ['18', 'Transferência'], ['16', 'Depósito'], ['03', 'Cartão de crédito'], ['01', 'Dinheiro'], ['99', 'Outros']];
 const FRETES: [number, string][] = [[0, 'Por conta do emitente'], [1, 'Por conta do destinatário'], [2, 'Terceiros'], [9, 'Sem frete']];
-const num = (s: string | number) => { const x = Number(String(s ?? '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
-const numBR = (v: number, c = 2) => (Number.isFinite(v) ? v : 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: c });
-const btn = 'text-[10px] md:text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
-const mini = 'text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-md border border-[#E2E8F0] hover:bg-[#F1F5F9] disabled:opacity-40';
-// Cor e fundo explícitos: sem eles o campo herdava a cor clara do tema escuro do
-// sistema (globals.css) e o texto ficava branco sobre branco.
-const inp = 'mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm bg-white text-[#0A2A4A] placeholder:text-gray-400';
-const lbl = 'text-[11px] font-black uppercase tracking-wider text-gray-500';
-
-function baixar(base64: string, nome: string, tipo: string) {
-  const bin = atob(base64); const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
-  const url = URL.createObjectURL(new Blob([b], { type: tipo })); const a = document.createElement('a'); a.href = url; a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
-}
-
 interface Item { produto_id?: number | null; codigo: string; descricao: string; ncm: string; unidade: string; quantidade: string; valor_unitario: string; origem?: string | null }
 const paraItem = (i: any): Item => ({ produto_id: i.produto_id ?? null, codigo: String(i.codigo || ''), descricao: String(i.descricao || ''), ncm: String(i.ncm || ''), unidade: String(i.unidade || 'UN'), quantidade: numBR(Number(i.quantidade), 4), valor_unitario: numBR(Number(i.valor_unitario), 2), origem: i.origem ?? '0' });
 
@@ -60,8 +46,7 @@ function Conteudo() {
   const confirmar = useConfirm();
   const pedir = usePrompt();
   const { authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
-  const [aba, setAba] = useState<'notas' | 'emitir' | 'mdfe' | 'parametros'>('notas');
-  const [notaMdfe, setNotaMdfe] = useState<number | null>(null);
+  const [aba, setAba] = useState<'notas' | 'emitir'>('notas');
   const [de, setDe] = useState(`${hojeISO().slice(0, 8)}01`);
   const [ate, setAte] = useState(hojeISO());
   const [busca, setBusca] = useState('');
@@ -116,12 +101,11 @@ function Conteudo() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pFatura, pRemessa, accessToken, authLoading, acessoNegado]);
 
-  if (authLoading) return <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16"><div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin" /></div>;
+  if (authLoading) return <Carregando />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
-  if (acessoNegado) return <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4"><div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200"><div className="text-5xl mb-4">⛔</div><h2 className="text-xl font-black text-red-600 uppercase mb-4">Acesso Restrito</h2><button onClick={() => router.push('/admin/financeiro')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full">Voltar ao Financeiro</button></div></div>;
+  if (acessoNegado) return <AcessoNegadoFiscal />;
 
   const tok = accessToken as string;
-  const limparNotaMdfe = () => setNotaMdfe(null);
   const atualizar = () => setRecarregar(v => v + 1);
   const emissoras: any[] = info?.emissoras || [];
   const emissora = emissoras.find(e => e.id === empresaId) || emissoras[0];
@@ -228,7 +212,7 @@ function Conteudo() {
     if (!r.ok) { toast(r.erro || 'Falha ao emitir.', 'error'); return; }
     const st = r.info.status;
     toast(st === 'AUTORIZADA' ? 'Nota autorizada.' : st === 'ERRO' ? `Recusada: ${r.info.mensagem}` : 'Enviada — aguardando autorização (atualize em instantes).', st === 'ERRO' ? 'error' : st === 'AUTORIZADA' ? 'success' : 'info');
-    if (st !== 'ERRO') { limparForm(); setAba('notas'); if (pFatura || pRemessa) router.replace('/admin/financeiro/fiscal'); }
+    if (st !== 'ERRO') { limparForm(); setAba('notas'); if (pFatura || pRemessa) router.replace('/admin/fiscal/notas'); }
     atualizar();
   }
 
@@ -239,7 +223,7 @@ function Conteudo() {
     if (n.tipo === 'NFE' && n.mdfe_status) {
       const mdfe = `MDF-e nº ${n.mdfe_numero}`;
       if (n.mdfe_status !== 'ENCERRADO') {
-        if (await confirmar({ title: `NF-e nº ${n.numero} está no ${mdfe}`, message: `A SEFAZ não cancela NF-e que está em MDF-e.\n\n1. Cancele primeiro o ${mdfe} (aba MDF-e — até 24h da autorização e antes de encerrar).\n2. Depois cancele esta NF-e.`, confirmLabel: 'Ir para o MDF-e', cancelLabel: 'Fechar' })) setAba('mdfe');
+        if (await confirmar({ title: `NF-e nº ${n.numero} está no ${mdfe}`, message: `A SEFAZ não cancela NF-e que está em MDF-e.\n\n1. Cancele primeiro o ${mdfe} (Fiscal › MDF-e — até 24h da autorização e antes de encerrar).\n2. Depois cancele esta NF-e.`, confirmLabel: 'Ir para o MDF-e', cancelLabel: 'Fechar' })) router.push('/admin/fiscal/mdfe');
       } else if (await confirmar({ title: `NF-e nº ${n.numero} não pode ser cancelada`, message: `Ela está no ${mdfe}, já encerrado. A SEFAZ não cancela NF-e que está em MDF-e e não cancela MDF-e encerrado.\n\nPara corrigir, use a carta de correção (não vale para valores, impostos, emitente/destinatário e datas) ou fale com o contador.`, confirmLabel: 'Carta de correção', cancelLabel: 'Fechar' })) cce(n);
       return;
     }
@@ -262,39 +246,11 @@ function Conteudo() {
   return (
     <div className="min-h-screen bg-[#F0F4F8] text-[#0A2A4A] pt-20 pb-16 px-3 md:px-8">
       <div className="max-w-7xl mx-auto space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <button onClick={() => router.push('/admin/financeiro')} className="text-xs font-bold text-[#336699] hover:underline">← Financeiro</button>
-            <h1 className="text-2xl font-black text-[#0C1D4D] uppercase tracking-tight">Fiscal · NF-e, NFS-e e MDF-e</h1>
-            <p className="text-xs text-gray-500">Emissão pela Focus NFe. A locação segue na Nota de Débito; aqui saem as notas fiscais.</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Empresa ativa (Emitir, MDF-e e Parâmetros). Travada enquanto a nota
-                em preparo está ligada a ficha/remessa/Nota de Débito de uma empresa. */}
-            {emissoras.length > 1 && <span className="text-[10px] font-black uppercase text-gray-400">Empresa:</span>}
-            {emissoras.map(e => {
-              const ativa = emissora?.id === e.id;
-              const travada = emissoras.length < 2 || (!ativa && !!vinculo.rotulo);
-              return (
-                <button key={e.id} type="button" disabled={travada} onClick={() => setEmpresaId(e.id)}
-                  title={emissoras.length < 2 ? undefined : travada ? `A nota em preparo é da ${emissora?.nome} (${vinculo.rotulo}) — limpe o formulário para trocar de empresa.` : 'Usar esta empresa em Emitir, MDF-e e Parâmetros'}
-                  className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${corSeloEmpresa(e.id)} ${emissoras.length > 1 ? (ativa ? 'ring-2 ring-offset-1 ring-[#0C1D4D]' : 'opacity-50 hover:opacity-100 disabled:hover:opacity-50 disabled:cursor-not-allowed') : 'cursor-default'}`}>
-                  {e.nome} · {e.ambiente === 'PRODUCAO' ? 'produção' : 'homologação'}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {homolog && emissora && (
-          <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs rounded-xl px-4 py-3">
-            <strong>Homologação:</strong> as notas emitidas aqui não têm valor fiscal (o P2S continua oficial). A troca para produção fica em Parâmetros, só para o Administrador.
-          </div>
-        )}
+        <CabecalhoFiscal titulo="Notas Fiscais" subtitulo="NF-e e NFS-e pela Focus NFe. A locação segue na Nota de Débito; aqui saem as notas fiscais." emissoras={emissoras} ativaId={emissora?.id ?? null} onEscolher={setEmpresaId} travaMotivo={vinculo.rotulo ? `A nota em preparo é da ${emissora?.nome} (${vinculo.rotulo})` : null} />
         {!carregando && !emissoras.length && <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 text-sm text-gray-600">Nenhuma empresa sua emite nota fiscal pelo sistema (rode o SQL <code>fiscal_notas.sql</code>; só a Rentech emite).</div>}
 
         <div className="flex gap-1 border-b border-[#E2E8F0]">
-          {([['notas', 'Notas emitidas'], ['emitir', 'Emitir'], ['mdfe', 'MDF-e (viagem)'], ...(info?.admin ? [['parametros', 'Parâmetros']] : [])] as [typeof aba, string][]).map(([k, r]) => (
+          {([['notas', 'Notas emitidas'], ['emitir', 'Emitir']] as [typeof aba, string][]).map(([k, r]) => (
             <button key={k} onClick={() => setAba(k)} className={`px-4 py-2 text-xs font-black uppercase tracking-wider rounded-t-lg ${aba === k ? 'bg-white border border-b-white border-[#E2E8F0] text-[#0C1D4D] -mb-px' : 'text-gray-500 hover:text-[#0C1D4D]'}`}>{r}</button>
           ))}
         </div>
@@ -335,8 +291,8 @@ function Conteudo() {
                             {x.status === 'AUTORIZADA' && x.operacao === 'REMESSA_LOCACAO' && <button disabled={ocupado} onClick={() => abrirRetorno(x)} className={`${mini} text-[#336699]`}>Retorno</button>}
                             {x.status === 'AUTORIZADA' && ['REMESSA_LOCACAO', 'RETORNO_LOCACAO', 'VENDA_ATIVO', 'VENDA_MERCADORIA'].includes(x.operacao) && (
                               x.mdfe_status ? <span className="text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-md bg-emerald-50 text-emerald-700" title={`MDF-e ${x.mdfe_status.toLowerCase()}`}>✓ MDF-e</span>
-                              : x.mdfe_pendente ? <button disabled={ocupado} onClick={() => { setNotaMdfe(x.id); setAba('mdfe'); }} className={`${mini} bg-amber-50 border-amber-300 text-amber-800`} title={`Viagem para ${x.uf_destino}: MDF-e obrigatório`}>MDF-e obrigatório</button>
-                              : <button disabled={ocupado} onClick={() => { setNotaMdfe(x.id); setAba('mdfe'); }} className={mini} title="Dentro de SP o MDF-e é opcional">MDF-e</button>
+                              : x.mdfe_pendente ? <button disabled={ocupado} onClick={() => router.push(`/admin/fiscal/mdfe?nota=${x.id}`)} className={`${mini} bg-amber-50 border-amber-300 text-amber-800`} title={`Viagem para ${x.uf_destino}: MDF-e obrigatório`}>MDF-e obrigatório</button>
+                              : <button disabled={ocupado} onClick={() => router.push(`/admin/fiscal/mdfe?nota=${x.id}`)} className={mini} title="Dentro de SP o MDF-e é opcional">MDF-e</button>
                             )}
                             {x.status === 'AUTORIZADA' && x.tipo === 'NFE' && <button disabled={ocupado} onClick={() => cce(x)} className={mini}>Corrigir</button>}
                             {x.status === 'AUTORIZADA' && <button disabled={ocupado} onClick={() => cancelar(x)} className={`${mini} text-red-700`}>Cancelar</button>}
@@ -465,125 +421,14 @@ function Conteudo() {
         )}
 
         {/* ============================== MDF-e ============================== */}
-        {aba === 'mdfe' && emissora && <MdfeAba tok={tok} empresaId={emissora.id} homolog={homolog} notaInicial={notaMdfe} onNotaUsada={limparNotaMdfe} />}
 
         {/* ============================== PARÂMETROS ============================== */}
-        {aba === 'parametros' && info?.admin && emissora && <Parametros key={emissora.id} empresaId={emissora.id} info={info} tok={tok} onSalvo={atualizar} />}
       </div>
     </div>
   );
 }
 
-function Parametros({ empresaId, info, tok, onSalvo }: { empresaId: number; info: any; tok: string; onSalvo: () => void }) {
-  const toast = useToast();
-  const confirmar = useConfirm();
-  // Parâmetros da empresa escolhida nos selos do topo (antes: sempre a 1ª, a Rentech).
-  const doEmpresa = () => (info.parametros || []).find((x: any) => x.empresa_id === empresaId);
-  const [p, setP] = useState<any>(() => ({ ...(doEmpresa() || {}) }));
-  const [ops, setOps] = useState<any[]>(() => info.operacoes.map((o: any) => ({ ...o })));
-  const [salvando, setSalvando] = useState(false);
-  if (!doEmpresa()) return null;
-  const empresa = info.emissoras.find((e: any) => e.id === p.empresa_id);
-  const campo = (k: string, rot: string, dica?: string) => (
-    <label className="text-xs"><span className={lbl}>{rot}</span><input value={p[k] ?? ''} onChange={e => setP((x: any) => ({ ...x, [k]: e.target.value }))} className={inp} />{dica && <span className="text-[10px] text-gray-400">{dica}</span>}</label>
-  );
-  const salvar = async () => {
-    const original = doEmpresa() || {};
-    if (p.ambiente === 'PRODUCAO' && original.ambiente !== 'PRODUCAO' && !(await confirmar({ title: 'Ir para PRODUÇÃO', message: 'A partir daqui as notas têm valor fiscal. Confirme que o contador validou códigos, alíquotas e CFOPs, e que o P2S deixou de emitir notas para esta empresa.', confirmLabel: 'Ir para produção' }))) return;
-    setSalvando(true);
-    const r = await salvarParametrosFiscaisAction(p.empresa_id, p, tok);
-    setSalvando(false);
-    if (!r.ok) { toast(r.erro || 'Falha.', 'error'); return; }
-    toast('Parâmetros salvos.', 'success'); onSalvo();
-  };
-  const salvarOp = async (o: any) => {
-    setSalvando(true);
-    const r = await salvarOperacaoFiscalAction(o.codigo, o, tok);
-    setSalvando(false);
-    if (!r.ok) { toast(r.erro || 'Falha.', 'error'); return; }
-    toast(`${o.nome} salva.`, 'success'); onSalvo();
-  };
-  const setOp = (k: number, c: string, v: string) => setOps(l => l.map((o, i) => (i === k ? { ...o, [c]: v } : o)));
-  return (
-    <div className="space-y-4">
-      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-black uppercase text-[#0C1D4D]">{empresa?.nome} — emissão</h2>
-          <div className="flex flex-wrap gap-3">
-          <label className="text-xs flex items-center gap-2"><span className={lbl}>Regime</span>
-            <select value={p.regime || 'SIMPLES_NACIONAL'} onChange={e => setP((x: any) => ({ ...x, regime: e.target.value }))} className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm font-bold">
-              <option value="SIMPLES_NACIONAL">Simples Nacional</option><option value="LUCRO_PRESUMIDO">Lucro Presumido</option>
-            </select>
-          </label>
-          <label className="text-xs flex items-center gap-2"><span className={lbl}>Lucro Presumido a partir de</span>
-            <input type="date" value={p.lucro_presumido_desde || ''} onChange={e => setP((x: any) => ({ ...x, lucro_presumido_desde: e.target.value }))} className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm" />
-          </label>
-          <label className="text-xs flex items-center gap-2"><span className={lbl}>Ambiente</span>
-            <select value={p.ambiente} onChange={e => setP((x: any) => ({ ...x, ambiente: e.target.value }))} className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm font-bold">
-              <option value="HOMOLOGACAO">Homologação (teste)</option><option value="PRODUCAO">Produção (valor fiscal)</option>
-            </select>
-          </label>
-          </div>
-        </div>
-        <p className="text-[11px] text-gray-500">O regime tem de bater com a Prefeitura, a SEFAZ e o cadastro na Focus. Com a data preenchida, o sistema passa sozinho a emitir como Lucro Presumido nesse dia (antes dela a SEFAZ recusa CST e exige CSOSN) — lembre de mudar o regime também no painel da Focus.</p>
-        <p className="text-xs font-black uppercase text-gray-500">NFS-e de serviço (técnico, montagem, operação)</p>
-        <div className="grid md:grid-cols-4 gap-3">
-          {campo('nfse_item_lista_servico', 'Código de serviço (Prefeitura)', 'SP: 5 dígitos — o mesmo das NFS-e nº 68/70')}
-          {campo('nfse_aliquota', 'Alíquota ISS (%)', 'ex.: 5')}
-          {campo('nfse_codigo_cnae', 'CNAE (opcional)')}
-          {campo('nfse_codigo_tributario_municipio', 'Cód. tributário municipal (opcional)')}
-        </div>
-        <p className="text-xs font-black uppercase text-gray-500">NFS-e de locação (sob pedido do cliente)</p>
-        <div className="grid md:grid-cols-4 gap-3">
-          {campo('nfse_locacao_item_lista_servico', 'Código de serviço (Prefeitura)')}
-          {campo('nfse_locacao_aliquota', 'Alíquota ISS (%)', 'vazio = não informa')}
-          <div className="md:col-span-2">{campo('nfse_locacao_discriminacao_padrao', 'Texto padrão')}</div>
-        </div>
-        <p className="text-xs font-black uppercase text-gray-500">NFS-e no Lucro Presumido com IBS/CBS (leiaute 2 de SP)</p>
-        <div className="grid md:grid-cols-4 gap-3">
-          {campo('nfse_codigo_nbs', 'Código NBS')}
-          {campo('nfse_codigo_indicador_operacao', 'Indicador de operação (cIndOp)')}
-          {campo('nfse_ibs_cbs_situacao_tributaria', 'CST IBS/CBS')}
-          {campo('nfse_ibs_cbs_classificacao_tributaria', 'cClassTrib')}
-        </div>
-        <p className="text-xs font-black uppercase text-gray-500">MDF-e (manifesto da viagem)</p>
-        <div className="grid md:grid-cols-4 gap-3">
-          {campo('mdfe_cep_carregamento', 'CEP de saída da carga', 'endereço da Rentech — exigido quando a viagem leva 1 NF-e')}
-          <label className="text-xs"><span className={lbl}>Tipo de carga</span><select value={p.mdfe_tipo_carga || '05'} onChange={e => setP((x: any) => ({ ...x, mdfe_tipo_carga: e.target.value }))} className={inp}><option value="05">Carga geral</option><option value="04">Conteinerizada</option><option value="11">Perigosa (carga geral)</option></select></label>
-          <div className="md:col-span-2">{campo('mdfe_produto_predominante', 'Produto predominante')}</div>
-          {campo('mdfe_ncm', 'NCM predominante (opcional)')}
-          {campo('mdfe_seguradora_nome', 'Seguradora da carga (opcional)')}
-          {campo('mdfe_seguradora_cnpj', 'CNPJ da seguradora')}
-          {campo('mdfe_apolice', 'Nº da apólice')}
-          {campo('mdfe_averbacao', 'Nº de averbação (opcional)')}
-        </div>
-        <p className="text-[11px] text-gray-500">Seguro da carga é opcional para carga própria; preenchido (apólice + CNPJ da seguradora), vai em todo MDF-e.</p>
-        <label className="text-xs flex items-center gap-2"><input type="checkbox" checked={!!p.enviar_ibs_cbs} onChange={e => setP((x: any) => ({ ...x, enviar_ibs_cbs: e.target.checked }))} /> Enviar campos IBS/CBS (reforma tributária) — só no Lucro Presumido</label>
-        <div className="flex justify-end"><button onClick={salvar} disabled={salvando} className={`${btn} bg-[#0C1D4D] text-white`}>Salvar parâmetros</button></div>
-      </div>
-
-      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 space-y-3">
-        <h2 className="text-sm font-black uppercase text-[#0C1D4D]">Operações da NF-e <span className="text-[10px] font-bold normal-case text-gray-400">— valem para todas as empresas</span></h2>
-        <p className="text-xs text-gray-500">CST/alíquotas valem no Lucro Presumido; CSOSN e PIS/COFINS (Simples) valem enquanto a empresa for do Simples. Ponto de partida — o contador confere antes de ir para produção.</p>
-        {ops.map((o, k) => (
-          <div key={o.codigo} className="border border-[#E2E8F0] rounded-xl p-3 space-y-2">
-            <div className="flex flex-wrap justify-between gap-2"><strong className="text-sm">{o.nome}</strong><span className="text-[10px] font-black uppercase text-gray-400">{o.tipo_documento === 0 ? 'entrada' : 'saída'} · valor {o.valor_base === 'BEM' ? 'do bem' : 'informado'}</span></div>
-            <div className="grid grid-cols-2 md:grid-cols-8 gap-2">
-              {([['natureza_operacao', 'Natureza', 'md:col-span-2'], ['cfop_interno', 'CFOP SP'], ['cfop_interestadual', 'CFOP fora'], ['icms_situacao_tributaria', 'CST ICMS'], ['pis_situacao_tributaria', 'CST PIS'], ['cofins_situacao_tributaria', 'CST COFINS'], ['icms_aliquota_interna', 'ICMS % SP'],
-                 ['icms_aliquota_interestadual', 'ICMS % fora'], ['pis_aliquota', 'PIS %'], ['cofins_aliquota', 'COFINS %'], ['ibs_cbs_situacao_tributaria', 'CST IBS/CBS'], ['ibs_cbs_classificacao_tributaria', 'cClassTrib'], ['icms_csosn', 'CSOSN (Simples)'], ['pis_cst_simples', 'PIS (Simples)'], ['cofins_cst_simples', 'COFINS (Simples)']] as [string, string, string?][]).map(([c, r, cls]) => (
-                <label key={c} className={`text-xs ${cls || ''}`}><span className="text-[10px] font-black uppercase text-gray-500">{r}</span><input value={o[c] ?? ''} onChange={e => setOp(k, c, e.target.value)} className="mt-0.5 w-full border border-[#E2E8F0] rounded px-2 py-1 text-xs" /></label>
-              ))}
-              <label className="text-xs col-span-2 md:col-span-5"><span className="text-[10px] font-black uppercase text-gray-500">Informações padrão</span><input value={o.informacoes_padrao ?? ''} onChange={e => setOp(k, 'informacoes_padrao', e.target.value)} className="mt-0.5 w-full border border-[#E2E8F0] rounded px-2 py-1 text-xs" /></label>
-            </div>
-            <div className="flex justify-end"><button onClick={() => salvarOp(o)} disabled={salvando} className={mini}>Salvar</button></div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export default function FiscalPage() {
+export default function NotasFiscaisPage() {
   return (
     <Suspense fallback={null}>
       <Conteudo />

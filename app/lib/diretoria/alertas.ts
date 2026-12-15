@@ -211,7 +211,7 @@ async function detectarMdfeAbertos(db: DB, E: number, hoje: string): Promise<Nov
       empresa_id: E, tipo: 'MDFE_ABERTO' as const, chave: `${E}:mdfe-aberto:${m.id}`,
       titulo: `MDF-e nº ${m.numero} aberto: ${m.placa}`,
       detalhe: `Emitido em ${dm(String(m.criado_em).slice(0, 10))}${destino ? ` para ${destino}` : ''}, há ${diasEntre(String(m.criado_em).slice(0, 10), hoje)} dia(s) sem encerrar. Enquanto estiver aberto, a SEFAZ recusa outro MDF-e para esta placa.`,
-      valor: num(m.valor_carga) || null, link: `${baseUrlSistema()}/admin/financeiro/fiscal`,
+      valor: num(m.valor_carga) || null, link: `${baseUrlSistema()}/admin/fiscal/mdfe`,
     };
   });
 }
@@ -225,8 +225,8 @@ async function detectarMdfePendente(db: DB, E: number, hoje: string): Promise<No
   return notas.filter(n => n.emitida_em < limite).map(n => ({
     empresa_id: E, tipo: 'MDFE_PENDENTE' as const, chave: `${E}:mdfe-pendente:${n.id}`,
     titulo: `NF-e nº ${n.numero} para ${n.uf} sem MDF-e`,
-    detalhe: `${n.cliente} — viagem interestadual exige MDF-e antes de o caminhão sair (Financeiro › Fiscal › MDF-e).`,
-    valor: n.valor || null, link: `${baseUrlSistema()}/admin/financeiro/fiscal`,
+    detalhe: `${n.cliente} — viagem interestadual exige MDF-e antes de o caminhão sair (Fiscal › MDF-e).`,
+    valor: n.valor || null, link: `${baseUrlSistema()}/admin/fiscal/mdfe`,
   }));
 }
 

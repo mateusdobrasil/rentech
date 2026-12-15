@@ -11,7 +11,7 @@ import { hojeISO } from '../../../lib/locacao/datas';
 import {
   painelMdfeAction, percursoMdfeAction, emitirMdfeAction, consultarMdfeAction, encerrarMdfeAction, cancelarMdfeAction,
   incluirCondutorMdfeAction, arquivoMdfeAction,
-} from './actions';
+} from '../actions';
 
 const STATUS: Record<string, { rot: string; cls: string }> = {
   PROCESSANDO: { rot: 'processando', cls: 'bg-blue-100 text-blue-700' }, AUTORIZADO: { rot: 'aberto', cls: 'bg-emerald-100 text-emerald-700' },

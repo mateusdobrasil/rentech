@@ -1,38 +1,39 @@
 'use server';
 
-// app/admin/financeiro/fiscal/actions.ts
+// app/admin/fiscal/actions.ts — hub Fiscal (2026-12-15): Notas Fiscais, MDF-e e Parâmetros Fiscais são
+// páginas separadas, cada uma com a sua rota em Permissões; cada action confere a rota da página que a usa.
 // Fiscal — NF-e / NFS-e pela Focus NFe (2026-11-21). Regras em app/lib/fiscal/notas.ts.
-import { supabaseAdmin } from '../../../lib/supabase';
-import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../../lib/serverAuth';
-import { registrarLogAuditoria } from '../../../actions';
-import { ehAdministradorGlobal } from '../../../lib/permissoes';
-import { buscarTodasPaginas } from '../../../lib/paginacao';
-import { dataValida } from '../../../lib/locacao/datas';
-import { numeroFicha } from '../../../lib/locacao/fichaNumero';
-import { numeroExibicao } from '../../../lib/financeiro/faturamento';
+import { supabaseAdmin } from '../../lib/supabase';
+import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../lib/serverAuth';
+import { registrarLogAuditoria } from '../../actions';
+import { buscarTodasPaginas } from '../../lib/paginacao';
+import { dataValida } from '../../lib/locacao/datas';
+import { numeroFicha } from '../../lib/locacao/fichaNumero';
+import { numeroExibicao } from '../../lib/financeiro/faturamento';
 import {
   emitirNfse, emitirNfe, consultarNota, cancelarNota, cartaCorrecao, arquivoNota, atualizarProcessando, operacoesNfe,
   itensRemessaDaFicha, itensRetornoDaRemessa, itemDoProduto, dadosParceiro, type ItemNfe, type VolumeNfe,
-} from '../../../lib/fiscal/notas';
+} from '../../lib/fiscal/notas';
 import {
   notasParaMdfe, emitirMdfe, consultarMdfe, atualizarMdfeProcessando, encerrarMdfe, cancelarMdfe, incluirCondutorMdfe, arquivoMdfe, percursoSugerido,
   UFS, TIPOS_RODADO, TIPOS_CARROCERIA, TIPOS_CARGA, type SentidoMdfe, type VeiculoMdfe, type CondutorMdfe,
-} from '../../../lib/fiscal/mdfe';
+} from '../../lib/fiscal/mdfe';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
-const ROTA = '/admin/financeiro/fiscal';
+export type PaginaFiscal = 'NOTAS' | 'MDFE' | 'PARAMETROS';
+const ROTAS: Record<PaginaFiscal, string> = { NOTAS: '/admin/fiscal/notas', MDFE: '/admin/fiscal/mdfe', PARAMETROS: '/admin/fiscal/parametros' };
 const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
 const limpo = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim();
 
-async function contexto(accessToken: string) {
-  const v = await validarAcesso(accessToken, ROTA);
+async function contexto(accessToken: string, pagina: PaginaFiscal) {
+  const v = await validarAcesso(accessToken, ROTAS[pagina]);
   if (!v.ok) return { erro: v.message } as const;
   const permitidas = await obterEmpresasPermitidas(v.perfil.id, v.perfil.permissaoNormalizada);
   const db = supabaseAdmin();
   const { data } = await db.from('fiscal_parametros').select('*, empresa:empresas(nome, nome_curto)').eq('ativo', true).order('empresa_id');
   const emissoras = ((data || []) as any[]).filter(p => empresaPermitida(permitidas, p.empresa_id))
     .map(p => ({ id: p.empresa_id as number, nome: limpo(p.empresa?.nome_curto || p.empresa?.nome), ambiente: p.ambiente as string, parametros: p }));
-  return { perfil: v.perfil, permitidas, emissoras, db, admin: ehAdministradorGlobal(v.perfil.permissaoBruta) } as const;
+  return { perfil: v.perfil, permitidas, emissoras, db } as const;
 }
 type Ctx = Exclude<Awaited<ReturnType<typeof contexto>>, { erro: string }>;
 const podeEmpresa = (ctx: Ctx, id: number) => ctx.emissoras.some(e => e.id === id);
@@ -59,7 +60,7 @@ function situacaoMdfe(x: any) {
 // PAINEL
 // ============================================================================
 export async function painelFiscalAction(f: { de: string; ate: string }, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   if (!dataValida(f.de) || !dataValida(f.ate)) return { ok: false, erro: 'Período inválido.' };
   try {
@@ -70,11 +71,11 @@ export async function painelFiscalAction(f: { de: string; ate: string }, accessT
       .in('empresa_id', ids.length ? ids : [0]).gte('criado_em', `${f.de}T00:00:00-03:00`).lte('criado_em', `${f.ate}T23:59:59-03:00`)
       .order('id', { ascending: false }).range(d, a), 1000, 20000);
     if (error) throw error;
-    const ops = await operacoesNfe(ctx.db);
     return {
       ok: true, info: {
-        admin: ctx.admin, emissoras: ctx.emissoras.map(e => ({ id: e.id, nome: e.nome, ambiente: e.ambiente })),
-        parametros: ctx.admin ? ctx.emissoras.map(e => e.parametros) : [], operacoes: ops,
+        emissoras: ctx.emissoras.map(e => ({ id: e.id, nome: e.nome, ambiente: e.ambiente })),
+        // a emissão só precisa do texto padrão da NFS-e de locação (o resto dos parâmetros fica na página deles)
+        parametros: ctx.emissoras.map(e => ({ empresa_id: e.id, nfse_locacao_discriminacao_padrao: e.parametros?.nfse_locacao_discriminacao_padrao || null })),
         notas: (notas || []).map((x: any) => ({
           ...x, cliente: x.parceiro ? limpo(x.parceiro.nome_exibicao || x.parceiro.nome_completo) : '—', parceiro: undefined,
           os: x.os ? numeroFicha(x.os) : null, fl: x.fl?.numero || null, fatura: x.fatura ? numeroExibicao(x.fatura) : null,
@@ -92,7 +93,7 @@ export async function painelFiscalAction(f: { de: string; ate: string }, accessT
 // BUSCAS (cliente, produto, ficha de locação, fatura)
 // ============================================================================
 export async function buscarClientesAction(termo: string, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const t = limpo(termo).replace(/[%,()]/g, ' ').trim();
   if (t.length < 2) return { ok: true, info: [] };
@@ -105,7 +106,7 @@ export async function buscarClientesAction(termo: string, accessToken: string): 
 }
 
 export async function dadosClienteAction(parceiroId: number, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   try {
     const d = await dadosParceiro(ctx.db, parceiroId);
@@ -114,7 +115,7 @@ export async function dadosClienteAction(parceiroId: number, accessToken: string
 }
 
 export async function buscarProdutosAction(termo: string, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const t = limpo(termo).replace(/[%,()]/g, ' ').trim();
   if (t.length < 2) return { ok: true, info: [] };
@@ -124,13 +125,13 @@ export async function buscarProdutosAction(termo: string, accessToken: string): 
 }
 
 export async function itemProdutoAction(produtoId: number, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   try { return { ok: true, info: await itemDoProduto(ctx.db, produtoId) }; } catch (e) { return falha(e); }
 }
 
 export async function buscarFichasLocacaoAction(termo: string, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const t = limpo(termo).replace(/[%,()]/g, '');
   if (t.length < 2) return { ok: true, info: [] };
@@ -143,7 +144,7 @@ export async function buscarFichasLocacaoAction(termo: string, accessToken: stri
 
 /** Remessa: itens (com o cliente ou previstos) + cliente + avisos. */
 export async function prepararRemessaAction(fichaLocacaoId: number, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   try {
     const r = await itensRemessaDaFicha(ctx.db, fichaLocacaoId);
@@ -154,7 +155,7 @@ export async function prepararRemessaAction(fichaLocacaoId: number, accessToken:
 }
 
 export async function prepararRetornoAction(remessaId: number, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const v = await notaVisivel(ctx, remessaId);
   if (!v) return { ok: false, erro: 'Nota não encontrada.' };
@@ -163,7 +164,7 @@ export async function prepararRetornoAction(remessaId: number, accessToken: stri
 
 /** NFS-e a partir de uma Nota de Débito: cliente, valores de serviço/locação e texto. */
 export async function prepararNfseFaturaAction(faturaId: number, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const { data: f } = await ctx.db.from('financeiro_faturas').select('id, empresa_id, serie, numero, parceiro_id, ficha_reserva_id, itens, valor_total, status, evento:locacao_fichas_reserva(evento:eventos_feiras(nome))').eq('id', faturaId).maybeSingle();
   if (!f || !empresaPermitida(ctx.permitidas, f.empresa_id)) return { ok: false, erro: 'Fatura não encontrada.' };
@@ -186,7 +187,7 @@ export async function prepararNfseFaturaAction(faturaId: number, accessToken: st
 // EMISSÃO
 // ============================================================================
 export async function emitirNfseAction(a: { empresaId: number; operacao: 'SERVICO' | 'LOCACAO'; parceiroId: number; valor: number; discriminacao: string; issRetido?: boolean; fichaReservaId?: number | null; faturaId?: number | null }, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   if (!podeEmpresa(ctx, a.empresaId)) return { ok: false, erro: 'Esta empresa não emite nota fiscal pelo sistema.' };
   if (!['SERVICO', 'LOCACAO'].includes(a.operacao)) return { ok: false, erro: 'Operação inválida.' };
@@ -201,7 +202,7 @@ export async function emitirNfeAction(a: {
   empresaId: number; operacao: string; parceiroId: number; itens: ItemNfe[]; informacoes?: string | null; volumes?: VolumeNfe | null; modalidadeFrete?: number; formaPagamento?: string | null;
   fichaReservaId?: number | null; fichaLocacaoId?: number | null; notaReferenciadaId?: number | null;
 }, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   if (!podeEmpresa(ctx, a.empresaId)) return { ok: false, erro: 'Esta empresa não emite nota fiscal pelo sistema.' };
   try {
@@ -219,14 +220,14 @@ export async function emitirNfeAction(a: {
 // AÇÕES SOBRE A NOTA
 // ============================================================================
 export async function consultarNotaAction(id: number, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   if (!(await notaVisivel(ctx, id))) return { ok: false, erro: 'Nota não encontrada.' };
   try { return { ok: true, info: await consultarNota(ctx.db, id) }; } catch (e) { return falha(e); }
 }
 
 export async function cancelarNotaAction(id: number, justificativa: string, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const v = await notaVisivel(ctx, id);
   if (!v) return { ok: false, erro: 'Nota não encontrada.' };
@@ -238,7 +239,7 @@ export async function cancelarNotaAction(id: number, justificativa: string, acce
 }
 
 export async function cartaCorrecaoAction(id: number, correcao: string, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const v = await notaVisivel(ctx, id);
   if (!v) return { ok: false, erro: 'Nota não encontrada.' };
@@ -250,7 +251,7 @@ export async function cartaCorrecaoAction(id: number, correcao: string, accessTo
 }
 
 export async function arquivoNotaAction(id: number, qual: 'pdf' | 'xml' | 'cce', accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'NOTAS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   if (!(await notaVisivel(ctx, id))) return { ok: false, erro: 'Nota não encontrada.' };
   try {
@@ -260,32 +261,86 @@ export async function arquivoNotaAction(id: number, qual: 'pdf' | 'xml' | 'cce',
 }
 
 // ============================================================================
-// PARÂMETROS (só Administrador)
+// PARÂMETROS (página Parâmetros Fiscais — quem tem a rota edita tudo, inclusive o ambiente; decisão 2026-12-15)
 // ============================================================================
+// ============================================================================
+// EMPRESAS (selos do topo de cada página) · PARÂMETROS · HUB
+// ============================================================================
+/** Empresas que emitem nota e que o usuário enxerga — para os selos de empresa de cada página. */
+export async function emissorasFiscaisAction(pagina: PaginaFiscal, accessToken: string): Promise<Resultado> {
+  if (!(pagina in ROTAS)) return { ok: false, erro: 'Página inválida.' };
+  const ctx = await contexto(accessToken, pagina);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  return { ok: true, info: ctx.emissoras.map(e => ({ id: e.id, nome: e.nome, ambiente: e.ambiente })) };
+}
+
+/** Parâmetros Fiscais: tudo da empresa (ambiente, regime, códigos da NFS-e, MDF-e) + operações da NF-e. */
+export async function painelParametrosFiscaisAction(accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken, 'PARAMETROS');
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  try {
+    return { ok: true, info: { emissoras: ctx.emissoras.map(e => ({ id: e.id, nome: e.nome, ambiente: e.ambiente })), parametros: ctx.emissoras.map(e => e.parametros), operacoes: await operacoesNfe(ctx.db) } };
+  } catch (e) { return falha(e); }
+}
+
+/** Pendências do hub Fiscal: notas com erro/processando no mês, MDF-e abertos e NF-e interestaduais sem MDF-e. */
+export async function painelHubFiscalAction(accessToken: string): Promise<Resultado> {
+  const v = await validarAcesso(accessToken, '/admin/fiscal');
+  if (!v.ok) return { ok: false, erro: v.message };
+  try {
+    const permitidas = await obterEmpresasPermitidas(v.perfil.id, v.perfil.permissaoNormalizada);
+    const db = supabaseAdmin();
+    const { data: pars } = await db.from('fiscal_parametros').select('empresa_id, ambiente').eq('ativo', true);
+    const emis = ((pars || []) as any[]).filter(p => empresaPermitida(permitidas, p.empresa_id));
+    const ids = emis.length ? emis.map(p => p.empresa_id) : [0];
+    const inicioMes = `${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }).slice(0, 8)}01T00:00:00-03:00`;
+    const [mes, abertos, interest] = await Promise.all([
+      db.from('fiscal_notas').select('status').in('empresa_id', ids).gte('criado_em', inicioMes),
+      db.from('fiscal_mdfe').select('id', { count: 'exact', head: true }).in('empresa_id', ids).eq('status', 'AUTORIZADO'),
+      db.from('fiscal_notas').select('id, mdfes:fiscal_mdfe_notas(mdfe:fiscal_mdfe(status)), uf:payload->>uf_destinatario').in('empresa_id', ids).eq('tipo', 'NFE').eq('status', 'AUTORIZADA')
+        .in('operacao', OPS_TRANSPORTE).gte('criado_em', new Date(Date.now() - 30 * 86_400_000).toISOString()),
+    ]);
+    const st = ((mes.data || []) as any[]).map(x => x.status);
+    const semMdfe = ((interest.data || []) as any[]).filter(x => x.uf && String(x.uf).toUpperCase() !== 'SP'
+      && !((x.mdfes || []) as any[]).some((l: any) => ['PROCESSANDO', 'AUTORIZADO', 'ENCERRADO'].includes(l.mdfe?.status))).length;
+    return {
+      ok: true, info: {
+        homologacao: emis.some(p => p.ambiente !== 'PRODUCAO'), autorizadasMes: st.filter(s => s === 'AUTORIZADA').length,
+        comErro: st.filter(s => s === 'ERRO').length, processando: st.filter(s => s === 'PROCESSANDO').length,
+        mdfeAbertos: abertos.count || 0, mdfePendentes: semMdfe,
+      },
+    };
+  } catch (e) { return falha(e); }
+}
+
 const CAMPOS_PARAM = ['ambiente', 'regime', 'lucro_presumido_desde', 'nfse_codigo_nbs', 'nfse_codigo_indicador_operacao', 'nfse_ibs_cbs_situacao_tributaria', 'nfse_ibs_cbs_classificacao_tributaria', 'nfse_item_lista_servico', 'nfse_codigo_tributario_municipio', 'nfse_codigo_cnae', 'nfse_aliquota', 'nfse_natureza_operacao', 'nfse_discriminacao_padrao',
   'nfse_locacao_item_lista_servico', 'nfse_locacao_aliquota', 'nfse_locacao_discriminacao_padrao', 'enviar_ibs_cbs',
+  'nfse_rota', 'nfse_codigo_tributacao_nacional', 'nfse_tributacao_iss', 'nfse_percentual_tributos_simples', 'nfse_locacao_codigo_tributacao_nacional', 'nfse_locacao_tributacao_iss',
+  'nfse_locacao_codigo_nbs', 'nfse_locacao_codigo_indicador_operacao', 'nfse_locacao_ibs_cbs_situacao_tributaria', 'nfse_locacao_ibs_cbs_classificacao_tributaria',
   'mdfe_cep_carregamento', 'mdfe_tipo_carga', 'mdfe_produto_predominante', 'mdfe_ncm', 'mdfe_seguradora_nome', 'mdfe_seguradora_cnpj', 'mdfe_apolice', 'mdfe_averbacao'] as const;
 export async function salvarParametrosFiscaisAction(empresaId: number, p: Record<string, any>, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'PARAMETROS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
-  if (!ctx.admin) return { ok: false, erro: 'Só o Administrador altera os parâmetros fiscais.' };
   if (!podeEmpresa(ctx, empresaId)) return { ok: false, erro: 'Empresa sem emissão fiscal.' };
   if (p.ambiente && !['HOMOLOGACAO', 'PRODUCAO'].includes(p.ambiente)) return { ok: false, erro: 'Ambiente inválido.' };
   if (p.regime && !['SIMPLES_NACIONAL', 'LUCRO_PRESUMIDO'].includes(p.regime)) return { ok: false, erro: 'Regime inválido.' };
+  if (p.nfse_rota && !['NACIONAL', 'MUNICIPAL'].includes(p.nfse_rota)) return { ok: false, erro: 'Rota da NFS-e inválida.' };
+  for (const k of ['nfse_tributacao_iss', 'nfse_locacao_tributacao_iss']) if (k in p && ![1, 2, 3, 4].includes(Number(p[k]))) return { ok: false, erro: 'Tipo de tributação do ISS inválido.' };
   if (p.lucro_presumido_desde && !dataValida(String(p.lucro_presumido_desde))) return { ok: false, erro: 'Data do Lucro Presumido inválida.' };
   const upd: any = { atualizado_em: new Date().toISOString(), atualizado_por: ctx.perfil.nome };
   for (const k of CAMPOS_PARAM) if (k in p) {
     const v = p[k];
-    upd[k] = k === 'enviar_ibs_cbs' ? !!v : /aliquota/.test(k) ? (v === '' || v === null ? null : n(String(v).replace(',', '.'))) : (limpo(v) || null);
+    upd[k] = k === 'enviar_ibs_cbs' ? !!v : /aliquota|percentual|tributacao_iss$/.test(k) ? (v === '' || v === null ? null : n(String(v).replace(',', '.'))) : (limpo(v) || null);
   }
   if (upd.nfse_natureza_operacao === null) delete upd.nfse_natureza_operacao;
   if (upd.ambiente === null) delete upd.ambiente;
   if (upd.regime === null) delete upd.regime;
+  for (const k of ['nfse_rota', 'nfse_tributacao_iss', 'nfse_locacao_tributacao_iss']) if (upd[k] === null) delete upd[k];
   if (upd.mdfe_tipo_carga === null) delete upd.mdfe_tipo_carga;
   for (const k of ['mdfe_cep_carregamento', 'mdfe_seguradora_cnpj', 'mdfe_ncm'] as const) if (upd[k]) upd[k] = String(upd[k]).replace(/\D/g, '');
   if (upd.mdfe_cep_carregamento && upd.mdfe_cep_carregamento.length !== 8) return { ok: false, erro: 'O CEP de carregamento do MDF-e tem 8 dígitos.' };
   const { error } = await ctx.db.from('fiscal_parametros').update(upd).eq('empresa_id', empresaId);
-  if (error) return { ok: false, erro: error.message };
+  if (error) return { ok: false, erro: /nfse_(rota|codigo_tributacao_nacional|tributacao_iss|percentual|locacao_(codigo|ibs|tributacao))/.test(error.message) ? 'Falta rodar o SQL da NFS-e Nacional (.sql/Pendentes/fiscal_nfse_nacional.sql).' : error.message };
   log(ctx.perfil.nome, 'PARÂMETROS FISCAIS', `empresa ${empresaId}${p.ambiente ? ` · ambiente ${p.ambiente}` : ''}${p.regime ? ` · regime ${p.regime}` : ''}`);
   return { ok: true };
 }
@@ -293,9 +348,8 @@ export async function salvarParametrosFiscaisAction(empresaId: number, p: Record
 const CAMPOS_OP = ['nome', 'natureza_operacao', 'cfop_interno', 'cfop_interestadual', 'icms_situacao_tributaria', 'icms_aliquota_interna', 'icms_aliquota_interestadual',
   'pis_situacao_tributaria', 'pis_aliquota', 'cofins_situacao_tributaria', 'cofins_aliquota', 'ibs_cbs_situacao_tributaria', 'ibs_cbs_classificacao_tributaria', 'informacoes_padrao', 'icms_csosn', 'pis_cst_simples', 'cofins_cst_simples'] as const;
 export async function salvarOperacaoFiscalAction(codigo: string, p: Record<string, any>, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'PARAMETROS');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
-  if (!ctx.admin) return { ok: false, erro: 'Só o Administrador altera os parâmetros fiscais.' };
   const upd: any = { atualizado_em: new Date().toISOString(), atualizado_por: ctx.perfil.nome };
   for (const k of CAMPOS_OP) if (k in p) {
     const v = p[k];
@@ -319,7 +373,7 @@ async function mdfeVisivel(ctx: Ctx, id: number) {
 }
 
 export async function painelMdfeAction(empresaId: number | null, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'MDFE');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const emissora = ctx.emissoras.find(e => e.id === empresaId) || ctx.emissoras[0];
   if (!emissora) return { ok: true, info: { mdfes: [], notas: [], veiculos: [], condutores: [] } };
@@ -355,7 +409,7 @@ export async function painelMdfeAction(empresaId: number | null, accessToken: st
 }
 
 export async function percursoMdfeAction(inicio: string, fim: string, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'MDFE');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   return { ok: true, info: percursoSugerido(inicio, fim) };
 }
@@ -364,7 +418,7 @@ export async function emitirMdfeAction(a: {
   empresaId: number; sentido: SentidoMdfe; notaIds: number[]; veiculoId: string; veiculo?: VeiculoMdfe | null; funcionarioIds: string[];
   percurso?: string[] | null; pesoKg?: number | null; dataViagem?: string | null; informacoes?: string | null;
 }, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'MDFE');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   if (!podeEmpresa(ctx, a.empresaId)) return { ok: false, erro: 'Esta empresa não emite documento fiscal pelo sistema.' };
   try {
@@ -381,14 +435,14 @@ export async function emitirMdfeAction(a: {
 }
 
 export async function consultarMdfeAction(id: number, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'MDFE');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   if (!(await mdfeVisivel(ctx, id))) return { ok: false, erro: 'MDF-e não encontrado.' };
   try { return { ok: true, info: await consultarMdfe(ctx.db, id) }; } catch (e) { return falha(e); }
 }
 
 export async function encerrarMdfeAction(id: number, e: { data?: string | null; uf?: string | null; municipio?: string | null }, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'MDFE');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const v = await mdfeVisivel(ctx, id);
   if (!v) return { ok: false, erro: 'MDF-e não encontrado.' };
@@ -401,7 +455,7 @@ export async function encerrarMdfeAction(id: number, e: { data?: string | null; 
 }
 
 export async function cancelarMdfeAction(id: number, justificativa: string, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'MDFE');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const v = await mdfeVisivel(ctx, id);
   if (!v) return { ok: false, erro: 'MDF-e não encontrado.' };
@@ -413,7 +467,7 @@ export async function cancelarMdfeAction(id: number, justificativa: string, acce
 }
 
 export async function incluirCondutorMdfeAction(id: number, funcionarioId: string, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'MDFE');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const v = await mdfeVisivel(ctx, id);
   if (!v) return { ok: false, erro: 'MDF-e não encontrado.' };
@@ -427,7 +481,7 @@ export async function incluirCondutorMdfeAction(id: number, funcionarioId: strin
 }
 
 export async function arquivoMdfeAction(id: number, qual: 'pdf' | 'xml', accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
+  const ctx = await contexto(accessToken, 'MDFE');
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   if (!(await mdfeVisivel(ctx, id))) return { ok: false, erro: 'MDF-e não encontrado.' };
   try {

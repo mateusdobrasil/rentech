@@ -321,7 +321,7 @@ export default function ViradaPage() {
             <div className={card}>
               <h2 className="text-sm font-black uppercase tracking-wider text-[#0C1D4D] mb-2">Fiscal</h2>
               {info?.fiscal?.ativo ? (
-                <p className="text-xs text-gray-600">Ambiente atual: <strong>{info.fiscal.ambiente === 'PRODUCAO' ? 'produção' : 'homologação'}</strong>. A troca para produção fica em <Link href="/admin/financeiro/fiscal" className="text-[#336699] font-bold hover:underline">Financeiro › Fiscal › Parâmetros</Link> (depois de ajustar a numeração no painel da Focus). Regime: {info.fiscal.lucro_presumido_desde ? `Simples até ${dataBR(info.fiscal.lucro_presumido_desde)}, depois Lucro Presumido (automático)` : (info.fiscal.regime || '—').toLowerCase().replace('_', ' ')}.</p>
+                <p className="text-xs text-gray-600">Ambiente atual: <strong>{info.fiscal.ambiente === 'PRODUCAO' ? 'produção' : 'homologação'}</strong>. A troca para produção fica em <Link href="/admin/fiscal/parametros" className="text-[#336699] font-bold hover:underline">Fiscal › Parâmetros Fiscais</Link> (depois de ajustar a numeração no painel da Focus). Regime: {info.fiscal.lucro_presumido_desde ? `Simples até ${dataBR(info.fiscal.lucro_presumido_desde)}, depois Lucro Presumido (automático)` : (info.fiscal.regime || '—').toLowerCase().replace('_', ' ')}.</p>
               ) : <p className="text-xs text-gray-600">Esta empresa não emite nota fiscal pelo sistema.</p>}
             </div>
 

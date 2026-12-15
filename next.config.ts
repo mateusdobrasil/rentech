@@ -30,6 +30,11 @@ const nextConfig: NextConfig = {
   // termina de rodar — sintoma: WebView presa em "Entrando...", nada
   // acontece. Só entra em efeito com o dev server reiniciado.
   allowedDevOrigins: ['192.168.15.40'],
+  // Financeiro › Fiscal virou o hub Fiscal (2026-12-15): o endereço antigo (favoritos,
+  // links já enviados) cai em Notas Fiscais. A query (?fatura=, ?remessa=) é repassada.
+  async redirects() {
+    return [{ source: '/admin/financeiro/fiscal', destination: '/admin/fiscal/notas', permanent: false }];
+  },
 };
 
 export default nextConfig;

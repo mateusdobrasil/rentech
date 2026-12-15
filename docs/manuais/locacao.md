@@ -161,7 +161,7 @@ No exemplo, a saída de 2 microfones e 2 caixas foi registrada em 23/11/2026 e a
 
 - **Troca:** peça com defeito volta e outra sai, com motivo e gravidade da avaria.
 - **Prorrogar** e **Complemento** ficam com o Comercial, na OS, porque mudam o valor. O complemento abre uma nova FL (/B).
-- **NF-e de remessa:** abre o Fiscal (Financeiro → Fiscal) já preenchido com a FL. Se o destino for fora de SP, a nota pede MDF-e.
+- **NF-e de remessa:** abre Fiscal → Notas Fiscais já preenchido com a FL. Se o destino for fora de SP, a nota pede MDF-e.
 
 ## 5. Retorno do material
 

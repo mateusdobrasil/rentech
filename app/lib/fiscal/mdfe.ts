@@ -22,6 +22,7 @@ const arred = (v: number, c = 2) => Math.round(v * 10 ** c) / 10 ** c;
 const limpo = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim();
 const dig = (v: unknown) => String(v ?? '').replace(/\D/g, '');
 const UF = (v: unknown) => limpo(v).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().slice(0, 2);
+const cpfFmt = (v: unknown) => { const d = dig(v); return d.length === 11 ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : d; };
 
 export const TIPOS_RODADO: Record<string, string> = { '01': 'Truck', '02': 'Toco', '03': 'Cavalo mecânico', '04': 'Van', '05': 'Utilitário', '06': 'Outros' };
 export const TIPOS_CARROCERIA: Record<string, string> = { '00': 'Não aplicável', '01': 'Aberta', '02': 'Fechada / baú', '03': 'Granelera', '04': 'Porta container', '05': 'Sider' };
@@ -211,7 +212,11 @@ export async function emitirMdfe(db: Db, a: {
       numero_apolice: limpo(par.mdfe_apolice).slice(0, 20), ...(limpo(par.mdfe_averbacao) ? { numero_averbacao: limpo(par.mdfe_averbacao).slice(0, 40) } : {}),
     }];
   }
-  if (limpo(a.informacoes)) payload.informacao_complementar = limpo(a.informacoes).slice(0, 5000);
+  // O DAMDFE da Focus imprime só o 1º condutor do XML: com mais de um, todos vão
+  // também nas Observações (infCpl), que o DAMDFE mostra.
+  const obsCondutores = condutores.length > 1 ? `Condutores: ${condutores.map(c => `${c.nome} (CPF ${cpfFmt(c.cpf)})`).join('; ')}.` : '';
+  const infCpl = [obsCondutores, limpo(a.informacoes)].filter(Boolean).join(' ');
+  if (infCpl) payload.informacao_complementar = infCpl.slice(0, 5000);
 
   if (Object.keys(ajuste).length) await db.from('frota_veiculos').update(ajuste).eq('id', v.id);
 
@@ -332,7 +337,11 @@ export async function incluirCondutorMdfe(db: Db, id: number, c: CondutorMdfe, u
   if (r.http >= 400 || r.corpo?.status !== 'incluido') throw new Error(`A SEFAZ não incluiu o motorista: ${mensagemFocus(r.corpo)}`);
   await db.from('fiscal_mdfe').update({
     condutores: [...((m.condutores || []) as any[]), { nome, cpf, funcionario_id: c.funcionario_id || null, incluido_depois: true }],
-    eventos: evento(m, { tipo: 'INCLUSAO_CONDUTOR', por: usuario, nome, caminho_xml: r.corpo?.caminho_xml || null }), atualizado_em: new Date().toISOString(),
+    eventos: evento(m, {
+      tipo: 'INCLUSAO_CONDUTOR', por: usuario, nome, cpf, caminho_xml: r.corpo?.caminho_xml || null,
+      protocolo: typeof r.corpo?.protocolo === 'string' ? r.corpo.protocolo : r.corpo?.protocolo?.protocolo || null,
+      data_evento: r.corpo?.data_evento || r.corpo?.protocolo?.data_evento || null,
+    }), atualizado_em: new Date().toISOString(),
   }).eq('id', id);
 }
 
@@ -341,7 +350,79 @@ export async function arquivoMdfe(db: Db, id: number, qual: 'pdf' | 'xml') {
   const caminho = qual === 'pdf' ? m.caminho_pdf : m.caminho_xml;
   if (!caminho) throw new Error(qual === 'pdf' ? 'DAMDFE ainda não disponível.' : 'XML ainda não disponível.');
   const a = await baixarArquivo(m.ambiente, caminho, m.empresa_id);
-  return { ...a, nome: `mdfe-${m.numero || id}.${qual === 'xml' ? 'xml' : 'pdf'}` };
+  const nome = `mdfe-${m.numero || id}.${qual === 'xml' ? 'xml' : 'pdf'}`;
+  if (qual === 'pdf' && ((m.condutores || []) as any[]).length > 1) {
+    try { return { bytes: await anexarFolhaCondutores(m, a.bytes), tipo: 'application/pdf', nome }; } catch { /* sem a folha, segue o DAMDFE puro */ }
+  }
+  return { ...a, nome };
+}
+
+/**
+ * Folha "Condutores do manifesto" juntada ao DAMDFE: o DAMDFE da Focus imprime só o
+ * 1º condutor do XML e nenhum incluído depois por evento. Lista todos — os da
+ * emissão e os incluídos (com data e protocolo da SEFAZ, lidos da Focus).
+ */
+async function anexarFolhaCondutores(m: any, damdfe: Buffer): Promise<Buffer> {
+  const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
+  // protocolo/data de cada inclusão: da Focus (completa=1); sem resposta, do que foi gravado
+  const protFocus = new Map<string, { protocolo: string | null; data: string | null }>();
+  try {
+    const r = await focus(m.ambiente, 'GET', `/v2/mdfe/${m.ref}?completa=1`, undefined, m.empresa_id);
+    for (const x of (r.corpo?.condutores_incluidos || []) as any[]) {
+      const cpf = dig(x?.requisicao?.cpf);
+      if (cpf) protFocus.set(cpf, { protocolo: x?.protocolo?.protocolo || null, data: x?.protocolo?.data_evento || x?.requisicao?.data_evento || null });
+    }
+  } catch { /* segue com o gravado */ }
+  const eventos = ((m.eventos || []) as any[]).filter(e => e.tipo === 'INCLUSAO_CONDUTOR');
+  const dataBR = (s: string | null | undefined) => {
+    if (!s) return '';
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  };
+  const linhas = ((m.condutores || []) as any[]).map(c => {
+    const cpf = dig(c.cpf);
+    if (!c.incluido_depois) return { cpf: cpfFmt(cpf), nome: limpo(c.nome), origem: 'Na emissão', protocolo: '' };
+    const ev = eventos.find(e => dig(e.cpf) === cpf || limpo(e.nome) === limpo(c.nome));
+    const p = protFocus.get(cpf);
+    const prot = p?.protocolo || ev?.protocolo || null;
+    const quando = dataBR(p?.data || ev?.data_evento || ev?.em);
+    return { cpf: cpfFmt(cpf), nome: limpo(c.nome), origem: `Incluído${quando ? ` em ${quando}` : ' por evento'}`, protocolo: prot || '' };
+  });
+
+  const pdf = await PDFDocument.load(damdfe);
+  const [larg, alt] = (() => { const s = pdf.getPage(0).getSize(); return [s.width, s.height]; })();
+  const pg = pdf.addPage([larg, alt]);
+  const f = await pdf.embedFont(StandardFonts.Helvetica), fb = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const cor = rgb(0, 0, 0), cinza = rgb(0.35, 0.35, 0.35), M = 36;
+  let y = alt - M;
+  const txt = (t: string, x: number, tam: number, fonte = f, c = cor) => pg.drawText(t, { x, y, size: tam, font: fonte, color: c });
+  // corta o texto na largura da coluna
+  const caber = (t: string, w: number, tam: number, fonte = f) => { let s = t; while (s && fonte.widthOfTextAtSize(s, tam) > w) s = s.slice(0, -1); return s === t ? s : s.slice(0, -1) + '…'; };
+
+  txt('CONDUTORES DO MANIFESTO', M, 14, fb); y -= 16;
+  txt('Folha anexa ao DAMDFE', M, 9, f, cinza); y -= 22;
+  const chave = dig(m.chave).replace(/(\d{4})(?=\d)/g, '$1.');
+  txt(`MDF-e nº ${m.numero || '-'}  ·  Série ${m.serie || '-'}  ·  Placa ${m.placa || '-'}${m.ambiente === 'HOMOLOGACAO' ? '  ·  HOMOLOGAÇÃO - SEM VALOR FISCAL' : ''}`, M, 10, fb); y -= 14;
+  if (chave) { txt(`Chave de acesso: ${chave}`, M, 9); y -= 20; }
+
+  const cols = [{ t: 'CPF', w: 80 }, { t: 'Nome', w: larg - 2 * M - 300 }, { t: 'Origem', w: 135 }, { t: 'Protocolo SEFAZ', w: 85 }];
+  const linhaTabela = (vals: string[], fonte = f, tam = 9) => {
+    let x = M;
+    vals.forEach((v, i) => { pg.drawText(caber(v, cols[i].w - 6, tam, fonte), { x: x + 3, y, size: tam, font: fonte, color: cor }); x += cols[i].w; });
+    pg.drawLine({ start: { x: M, y: y - 5 }, end: { x: larg - M, y: y - 5 }, thickness: 0.5, color: cinza });
+    y -= 17;
+  };
+  pg.drawLine({ start: { x: M, y: y + 12 }, end: { x: larg - M, y: y + 12 }, thickness: 0.8, color: cor });
+  linhaTabela(cols.map(c => c.t), fb);
+  for (const l of linhas) linhaTabela([l.cpf, l.nome, l.origem, l.protocolo]);
+
+  y -= 12;
+  for (const t of [
+    'O DAMDFE acima imprime só o primeiro condutor do manifesto. Esta folha lista todos os condutores: os informados',
+    'na emissão (no XML autorizado) e os incluídos depois por evento de Inclusão de Condutor registrado na SEFAZ.',
+    'Confira a autenticidade pela chave de acesso no portal do MDF-e.',
+  ]) { txt(t, M, 8, f, cinza); y -= 11; }
+  return Buffer.from(await pdf.save());
 }
 
 /** MDF-e autorizados e ainda abertos há mais de `horas` (padrão 24h). */

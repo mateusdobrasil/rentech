@@ -86,7 +86,10 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
   }, [notaInicial, info, onNotaUsada, toast]);
 
   const notas: any[] = useMemo(() => (info?.notas || []).filter((x: any) => x.sentido === sentido), [info, sentido]);
+  // a seleção guarda as NF-e das duas abas (Ida e Volta); o MDF-e leva só as da aba aberta
   const escolhidas = notas.filter(x => sel.includes(x.id));
+  const idsAba = escolhidas.map(x => x.id as number);
+  const marcadas = (s: 'IDA' | 'VOLTA') => (info?.notas || []).filter((x: any) => x.sentido === s && sel.includes(x.id)).length;
   const ufsCli = [...new Set(escolhidas.map(x => x.uf).filter(Boolean))];
   const ufIni = sentido === 'IDA' ? 'SP' : ufsCli[0] || '';
   const ufFim = sentido === 'IDA' ? ufsCli[0] || '' : 'SP';
@@ -126,15 +129,15 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
   const alternar = (id: number) => setSel(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
 
   async function emitir() {
-    if (!sel.length) { toast('Marque as NF-e da viagem.', 'error'); return; }
+    if (!idsAba.length) { toast('Marque as NF-e da viagem.', 'error'); return; }
     if (ufsCli.length > 1) { toast('As notas são de UFs diferentes — um MDF-e por UF.', 'error'); return; }
     if (!veiculoId) { toast('Escolha o veículo.', 'error'); return; }
     if (!motoristas.length) { toast('Escolha o motorista.', 'error'); return; }
     const amb = homolog ? 'HOMOLOGAÇÃO (sem valor fiscal)' : 'PRODUÇÃO — documento com valor fiscal';
-    if (!(await confirmar({ title: 'Emitir MDF-e', message: `${veiculo?.placa} · ${sel.length} NF-e · ${ufIni} → ${ufFim}${percurso.length ? ` (via ${percurso.join(', ')})` : ''} · ${formatarMoeda(valorNotas)}\nAmbiente: ${amb}.`, confirmLabel: 'Emitir' }))) return;
+    if (!(await confirmar({ title: 'Emitir MDF-e', message: `${veiculo?.placa} · ${idsAba.length} NF-e · ${ufIni} → ${ufFim}${percurso.length ? ` (via ${percurso.join(', ')})` : ''} · ${formatarMoeda(valorNotas)}\nAmbiente: ${amb}.`, confirmLabel: 'Emitir' }))) return;
     setOcupado(true);
     const r = await emitirMdfeAction({
-      empresaId, sentido, notaIds: sel, veiculoId, funcionarioIds: motoristas, percurso, pesoKg: num(peso), dataViagem: dataViagem || null, informacoes: infoAd || null,
+      empresaId, sentido, notaIds: idsAba, veiculoId, funcionarioIds: motoristas, percurso, pesoKg: num(peso), dataViagem: dataViagem || null, informacoes: infoAd || null,
       veiculo: { tara_kg: num(veic.tara_kg) || null, capacidade_kg: num(veic.capacidade_kg) || null, capacidade_m3: num(veic.capacidade_m3) || null, tipo_rodado: veic.tipo_rodado || null, tipo_carroceria: veic.tipo_carroceria || null, uf_licenciamento: veic.uf_licenciamento || null },
     }, tok);
     setOcupado(false);
@@ -268,7 +271,7 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-black uppercase text-[#0C1D4D]">Novo MDF-e</h2>
             <div className="flex gap-1 bg-[#F1F5F9] rounded-lg p-1">
-              {(['IDA', 'VOLTA'] as const).map(s => <button key={s} onClick={() => { setSentido(s); setSel([]); }} className={`px-3 py-1.5 text-[11px] font-black uppercase rounded-md ${sentido === s ? 'bg-white shadow text-[#0C1D4D]' : 'text-gray-500'}`}>{s === 'IDA' ? 'Ida (remessa / venda)' : 'Volta (retorno)'}</button>)}
+              {(['IDA', 'VOLTA'] as const).map(s => <button key={s} onClick={() => setSentido(s)} className={`px-3 py-1.5 text-[11px] font-black uppercase rounded-md ${sentido === s ? 'bg-white shadow text-[#0C1D4D]' : 'text-gray-500'}`}>{s === 'IDA' ? 'Ida (remessa / venda)' : 'Volta (retorno)'}{marcadas(s) > 0 ? ` · ${marcadas(s)}` : ''}</button>)}
             </div>
           </div>
 
@@ -291,12 +294,12 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
                 </table>
               </div>
             )}
-            {sel.length > 0 && (
+            {idsAba.length > 0 && (
               <div className={`mt-2 text-xs rounded-lg px-3 py-2 ${ufsCli.length > 1 ? 'bg-red-50 border border-red-200 text-red-700' : interestadual ? 'bg-amber-50 border border-amber-200 text-amber-800' : 'bg-[#F1F5F9] text-gray-600'}`}>
                 {ufsCli.length > 1 ? `As notas marcadas são de UFs diferentes (${ufsCli.join(', ')}) — emita um MDF-e por UF.`
                   : interestadual ? <><strong>Obrigatório:</strong> viagem {ufIni} → {ufFim}.</>
                   : <>Viagem dentro de {ufIni}: o MDF-e é <strong>opcional</strong>.</>}
-                {' '}{sel.length} NF-e · {formatarMoeda(valorNotas)}.
+                {' '}{idsAba.length} NF-e · {formatarMoeda(valorNotas)}.
               </div>
             )}
           </div>
@@ -346,7 +349,7 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
           </label>
           <div className="flex flex-wrap items-center justify-end gap-3">
             <span className="text-xs text-gray-500">{homolog ? 'Homologação — sem valor fiscal' : 'PRODUÇÃO — documento com valor fiscal'}</span>
-            <button onClick={emitir} disabled={ocupado || !sel.length || ufsCli.length > 1 || !veiculoId || !motoristas.length} className={`${btn} ${homolog ? 'bg-[#0C1D4D]' : 'bg-red-700'} text-white`}>{ocupado ? 'Enviando…' : 'Emitir MDF-e'}</button>
+            <button onClick={emitir} disabled={ocupado || !idsAba.length || ufsCli.length > 1 || !veiculoId || !motoristas.length} className={`${btn} ${homolog ? 'bg-[#0C1D4D]' : 'bg-red-700'} text-white`}>{ocupado ? 'Enviando…' : 'Emitir MDF-e'}</button>
           </div>
         </div>
       )}

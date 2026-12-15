@@ -329,8 +329,8 @@ export async function painelMdfeAction(empresaId: number | null, accessToken: st
       ctx.db.from('fiscal_mdfe').select('id, ambiente, status, numero, serie, chave, placa, condutores, uf_inicio, uf_fim, percurso, municipio_carregamento, municipios_descarregamento, valor_carga, peso_kg, interestadual, mensagem, criado_em, criado_por, encerrado_em, encerramento_municipio, motivo_cancelamento, caminho_pdf, caminho_xml, notas:fiscal_mdfe_notas(nota:fiscal_notas(numero))')
         .eq('empresa_id', emissora.id).gte('criado_em', desde).order('id', { ascending: false }).limit(300),
       notasParaMdfe(ctx.db, emissora.id, emissora.ambiente as any),
-      ctx.db.from('frota_veiculos').select('id, apelido, placa, tipo, modelo, renavam, propriedade, status, tara_kg, capacidade_kg, capacidade_m3, tipo_rodado, tipo_carroceria, uf_licenciamento').eq('empresa_id', emissora.id).neq('status', 'VENDIDO').order('apelido'),
-      ctx.db.from('folha_funcionarios').select('id, nome_completo, cpf, cargo').eq('empresa_id', emissora.id).eq('ativo', true).order('nome_completo'),
+      ctx.db.from('frota_veiculos').select('id, apelido, placa, tipo, modelo, renavam, propriedade, status, tara_kg, capacidade_kg, capacidade_m3, tipo_rodado, tipo_carroceria, uf_licenciamento').eq('empresa_id', emissora.id).eq('exibir_na_frota', true).neq('status', 'VENDIDO').order('apelido'),
+      ctx.db.from('folha_funcionarios').select('id, nome_completo, cpf, cargo').eq('empresa_id', emissora.id).eq('ativo', true).eq('pode_dirigir', true).order('nome_completo'),
     ]);
     if (mdfes.error) throw mdfes.error;
     const cargoMotorista = (c: unknown) => /MOTORISTA/i.test(String(c || ''));

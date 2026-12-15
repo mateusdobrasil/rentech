@@ -101,7 +101,7 @@ Respondendo **NÃO**, a conversa termina. Qualquer outra resposta descarta o lem
 
 **Portal do Funcionário, aba Espelho de Ponto:** mostra o mês com as batidas, as horas e os abonos. Um dia incompleto ou com falta é clicável.
 
-- **Dia incompleto (batidas em número ímpar):** **Incluir batida esquecida**, informando só o horário e o motivo. Horário antes das 06:00 mostra a opção "Foi na madrugada seguinte". As justificativas já enviadas aparecem com o status.
+- **Dia incompleto (batidas em número ímpar):** aparece como **Ponto incompleto**, não como falta, e não entra na conta de faltas. Clique em **Incluir batida esquecida** e informe só o horário e o motivo. As batidas do dia aparecem em HH:MM. Horário antes das 06:00 mostra a opção "Foi na madrugada seguinte". As justificativas já enviadas aparecem com o status.
 - **Falta (nenhuma batida):** Pedir abono do dia, ou Incluir batida esquecida.
 
 No abono, o funcionário pode anexar a **foto ou o PDF do atestado** (até 10 MB). O arquivo vai para a mesma pasta privada dos atestados do WhatsApp e só o RH abre, pelo 📎 Ver anexo.

@@ -59,6 +59,21 @@ Todo pedido vira uma Ficha de Reserva (FR), que é a OS da locação. Ela nasce 
 
 ![Orçamento FR-58109 criado a partir do pedido do portal](img/locacao/07-orcamento-do-pedido.png)
 
+### Tabelas de preço
+
+**Onde fica:** Locações → Tabelas de Preço. Abra uma tabela para ver e editar a grade: uma coluna por faixa de dias, mais diária extra, mensal e indenização.
+
+- **Reajustar preços:** aplica um percentual em todos os preços da tabela aberta de uma vez (faixas, diária extra e mensal).
+  - Aceita decimal e negativo: -5 reduz 5%.
+  - O arredondamento pode ser em centavos ou em real inteiro.
+  - Antes de aplicar, a tela mostra a prévia de antes → depois.
+  - O reajuste fica anotado nas observações da tabela.
+  - Orçamentos e fichas já lançados não mudam.
+- **Exportar Excel:** baixa a tabela aberta em duas abas.
+  - **Preços:** código, produto, categoria, unidade, R$/dia de cada faixa, diária extra, mensal, indenização e em desuso.
+  - **Tabela:** nome, tipo, empresa, vigência e situação.
+- **Cuidados:** salve a grade antes de reajustar, porque com alteração não salva o reajuste não abre. Numa tabela importada do P2S, uma nova importação substitui o reajuste.
+
 ### Montar o orçamento
 
 1. **Cliente e evento:** cliente (obrigatório), evento ou feira (opcional; evento novo é cadastrado em Comercial → Eventos e Feiras, botão + Novo evento), contato, telefone, e-mail, local de entrega e estande.
@@ -389,5 +404,13 @@ Para cada equipamento, mostra estoque, número de locações, utilização, rece
 **Marquei devolução final com item faltando.** O que não voltou virou extravio e cobrança de reposição. O Financeiro pode cancelar essa cobrança em Títulos a Receber; a avaria fica como "não cobrar".
 
 **Cancelar ou excluir uma ficha?** Excluir apaga de vez, com itens e histórico, e só aparece em Orçamento, Enviado, Perdido ou Cancelada. Ficha que teve reserva ou saída deve ser cancelada, com motivo, para manter o histórico.
+
+**O MDF-e não mostra o caminhão ou o motorista.** O manifesto lista só os veículos com **Exibir na Frota** marcado e só os funcionários com **Pode dirigir veículos da frota** marcado na Ficha do Funcionário. Marque lá e abra o MDF-e de novo.
+
+**O MDF-e tem mais de um motorista, mas o DAMDFE mostra um só.** O DAMDFE da SEFAZ imprime só o primeiro condutor. Os outros vão nas Observações do manifesto. O PDF baixado pelo sistema ganha a folha **Condutores do manifesto** com todos eles, com data e protocolo: os da emissão e os incluídos depois por ➕ Motorista.
+
+**Ida e Volta no MDF-e.** Cada aba guarda as NF-e marcadas nela, e o contador aparece na aba. O manifesto leva só as notas da aba aberta.
+
+**Cancelar uma NF-e que está num MDF-e.** A SEFAZ recusa, mesmo com o manifesto encerrado. Se o MDF-e ainda está aberto, cancele o MDF-e primeiro (o aviso leva à aba). Se o MDF-e já foi encerrado, a nota não se cancela mais: use a carta de correção.
 
 **Preciso cancelar uma Nota de Débito com parcela paga.** Estorne o recebimento da parcela em Títulos a Receber e depois cancele a nota.

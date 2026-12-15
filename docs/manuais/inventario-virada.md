@@ -32,14 +32,14 @@ Antes da migração, o que está com cliente pelo P2S **não aparece** como "em 
     - **Nome:** "Inventário da virada — Rentech" (ou Alfa Light);
     - **Empresa:** a que está virando. Cada empresa tem o seu inventário;
     - **Local:** **Todos os locais**;
-    - **Categorias:** **nenhuma marcada** (todas).
+    - **Categorias:** **nenhuma marcada** (todas) ou **só as categorias da empresa** (Alfa Light: as dela, 50 em diante). Vale desde que cubra todas as categorias em que a empresa tem saldo, patrimônio ou item locado.
 
-    Inventário parcial (um local ou algumas categorias) não vale para a virada.
+    Inventário parcial (um local, ou faltando alguma categoria da empresa) não vale para a virada.
 5. **Contar** — aba **Contar** para os produtos por quantidade (digite 0 para o que não existe) e aba **Patrimônios** para ler as etiquetas. Deixe a **Contagem cega** ligada.
 6. **Conferir as divergências** — aba **Divergências**: reconte as maiores diferenças em valor primeiro. Patrimônio não lido pode estar com cliente (produto com peças em locação) ou no conserto.
 7. **Exportar o Excel** e guardar: é o registro oficial da contagem da virada.
 8. **Concluir e aplicar.** Na primeira vez, deixe **desmarcado** "Marcar como EXTRAVIADO"; procure as peças que faltaram e, se não aparecerem, faça um inventário parcial só daquelas categorias.
-9. **Voltar à Virada da chave**: o Passo 4 fica verde. Siga para o Passo 5 (contas em aberto) e o Passo 6 (concluir).
+9. **Voltar à Virada da chave**: o Passo 4 fica verde. Um inventário concluído **sem nenhuma quantidade lançada** não vale, porque não mudou o estoque. Nesse caso o Passo 4 fica vermelho e mostra o aviso. Siga para o Passo 5 (contas em aberto) e o Passo 6 (concluir).
 
 ## Durante a contagem
 
@@ -62,4 +62,5 @@ Antes da migração, o que está com cliente pelo P2S **não aparece** como "em 
 | A prévia da migração mostra menos "na rua" do que a equipe sabe | Rode de novo a leitura "Fichas de locação" no Passo 1 (antes de congelar) ou confira as OS com aviso na tabela da prévia. |
 | A contagem foi interrompida | O inventário continua aberto: retome depois. Se a contagem ficou comprometida, cancele e recomece. |
 | Concluí com um erro grande | Avise o administrador do sistema: o ajuste só é desfeito direto no banco. |
+| Concluí o inventário sem contar nada | Ele não vale, porque o estoque não mudou. Abra outro, lance as quantidades e conclua. Se a contagem vai ficar para depois, o Administrador clica em **Liberar sem contagem** no Passo 4, com a empresa já congelada. A virada segue, o estoque continua com o saldo que veio do P2S até o próximo inventário, e a decisão fica no log da virada. |
 | Rentech e Alfa Light viram no mesmo dia | Faça um inventário para cada empresa, depois da migração das OS de cada uma. |

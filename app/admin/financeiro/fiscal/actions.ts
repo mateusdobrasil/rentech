@@ -360,7 +360,7 @@ export async function percursoMdfeAction(inicio: string, fim: string, accessToke
 }
 
 export async function emitirMdfeAction(a: {
-  empresaId: number; sentido: SentidoMdfe; notaIds: number[]; veiculoId: string; veiculo?: VeiculoMdfe | null; funcionarioIds: number[];
+  empresaId: number; sentido: SentidoMdfe; notaIds: number[]; veiculoId: string; veiculo?: VeiculoMdfe | null; funcionarioIds: string[];
   percurso?: string[] | null; pesoKg?: number | null; dataViagem?: string | null; informacoes?: string | null;
 }, accessToken: string): Promise<Resultado> {
   const ctx = await contexto(accessToken);
@@ -368,7 +368,7 @@ export async function emitirMdfeAction(a: {
   if (!podeEmpresa(ctx, a.empresaId)) return { ok: false, erro: 'Esta empresa não emite documento fiscal pelo sistema.' };
   try {
     // nome e CPF do motorista saem da Ficha do Funcionário (nunca do que vem da tela)
-    const ids = [...new Set((a.funcionarioIds || []).map(Number))];
+    const ids = [...new Set((a.funcionarioIds || []).map(String).filter(Boolean))];
     const { data } = ids.length ? await ctx.db.from('folha_funcionarios').select('id, nome_completo, cpf, empresa_id').in('id', ids) : { data: [] as any[] };
     const f = new Map(((data || []) as any[]).filter(x => x.empresa_id === a.empresaId).map(x => [x.id, x]));
     if (ids.some(id => !f.has(id))) return { ok: false, erro: 'Motorista não encontrado entre os funcionários da empresa.' };

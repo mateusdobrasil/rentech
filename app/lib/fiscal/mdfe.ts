@@ -107,7 +107,7 @@ export async function notasParaMdfe(db: Db, empresaId: number, ambiente: Ambient
 // ============================================================================
 // EMISSÃO
 // ============================================================================
-export interface CondutorMdfe { nome: string; cpf: string; funcionario_id?: number | null }
+export interface CondutorMdfe { nome: string; cpf: string; funcionario_id?: string | null }
 export interface VeiculoMdfe { tara_kg?: number | null; capacidade_kg?: number | null; capacidade_m3?: number | null; tipo_rodado?: string | null; tipo_carroceria?: string | null; uf_licenciamento?: string | null }
 
 export async function emitirMdfe(db: Db, a: {

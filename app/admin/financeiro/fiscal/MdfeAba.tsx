@@ -52,7 +52,7 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
   const [sel, setSel] = useState<number[]>([]);
   const [veiculoId, setVeiculoId] = useState('');
   const [veic, setVeic] = useState<Veic>(veicDe(null));
-  const [motoristas, setMotoristas] = useState<number[]>([]);
+  const [motoristas, setMotoristas] = useState<string[]>([]);
   const [percursoEditado, setPercurso] = useState<string[]>([]);
   const [peso, setPeso] = useState('');
   const [pesoTocado, setPesoTocado] = useState(false);
@@ -326,7 +326,7 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
               <div className="flex flex-wrap gap-1">
                 {motoristas.map(id => { const c = (info.condutores || []).find((x: any) => x.id === id); return <span key={id} className="text-xs bg-[#EFF6FF] border border-[#BFDBFE] rounded-full px-2 py-1">{c?.nome || id} <button onClick={() => setMotoristas(p => p.filter(x => x !== id))} className="text-red-600 font-black ml-1">×</button></span>; })}
               </div>
-              <select value="" onChange={e => { const id = Number(e.target.value); if (id && !motoristas.includes(id)) setMotoristas(p => [...p, id].slice(0, 10)); }} className={inp}>
+              <select value="" onChange={e => { const id = e.target.value; if (id && !motoristas.includes(id)) setMotoristas(p => [...p, id].slice(0, 10)); }} className={inp}>
                 <option value="">+ adicionar motorista</option>
                 {(info.condutores || []).filter((c: any) => !motoristas.includes(c.id)).map((c: any) => <option key={c.id} value={c.id}>{c.nome}{c.cargo ? ` · ${c.cargo.toLowerCase()}` : ''}</option>)}
               </select>

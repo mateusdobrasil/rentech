@@ -61,6 +61,9 @@ async function registrar(db: Db, empresaId: number, por: string, acao: string, d
 }
 
 export async function salvarConfirmacoes(db: Db, empresaId: number, confirmacoes: Record<string, boolean>, contasDesde: string | null, por: string) {
+  // A liberação do inventário sem contagem só sai pelo próprio botão — a tela não a apaga ao salvar a conferência.
+  const atuais = (await estadoVirada(db, empresaId)).confirmacoes || {};
+  for (const [k, v] of Object.entries(atuais)) if (k.startsWith('inventario_sem_contagem_') && v) confirmacoes = { ...confirmacoes, [k]: true };
   await registrar(db, empresaId, por, 'CONFERÊNCIA', `${Object.values(confirmacoes).filter(Boolean).length} item(ns) marcados`, { confirmacoes, contas_desde: contasDesde || null });
 }
 
@@ -111,13 +114,37 @@ export async function inventarioDaVirada(db: Db, empresaId: number) {
     if ((count || 0) > 0) { valido = i; break; }
     semContagem ??= i;
   }
+  // Liberado pelo Administrador sem contagem (2026-12-15, Alfa Light): o estoque
+  // fica como veio do P2S até um próximo inventário — decisão registrada no log.
+  const liberadoSemContagem = !valido && !!semContagem && !!(est.confirmacoes || {})[chaveSemContagem(semContagem.id)];
+  if (liberadoSemContagem) valido = semContagem;
   return {
     desde,
     valido,
-    semContagem,
+    semContagem: liberadoSemContagem ? null : semContagem,
+    liberadoSemContagem,
     aberto: lista.find(i => i.status === 'ABERTO') || null,
     abertoAntesDaMigracao: lista.some(i => i.status === 'ABERTO' && completo(i) && !depois(i)),
   };
+}
+
+const chaveSemContagem = (inventarioId: number) => `inventario_sem_contagem_${inventarioId}`;
+
+/**
+ * O Administrador aceita, para a virada, o inventário completo concluído SEM
+ * contagem: o estoque não muda (segue o saldo do P2S) e a contagem real vem num
+ * inventário posterior. Fica nas confirmações e no log da virada.
+ */
+export async function liberarInventarioSemContagem(db: Db, empresaId: number, por: string) {
+  const est = await estadoVirada(db, empresaId);
+  if (est.etapa !== 'CONGELADA') throw new Error('Só dá para liberar o inventário com a empresa congelada e as OS migradas.');
+  const inv = await inventarioDaVirada(db, empresaId);
+  if (inv.valido) throw new Error('O inventário da virada já está ok.');
+  if (!inv.semContagem) throw new Error('Não há inventário completo concluído depois da migração das OS para liberar — abra um e conclua (mesmo sem contar).');
+  await registrar(db, empresaId, por, 'LIBEROU INVENTÁRIO SEM CONTAGEM',
+    `"${inv.semContagem.nome}" (nº ${inv.semContagem.id}) aceito sem contagem: estoque segue o saldo do P2S até o próximo inventário`,
+    { confirmacoes: { ...(est.confirmacoes || {}), [chaveSemContagem(inv.semContagem.id)]: true } });
+  return { inventarioId: inv.semContagem.id, nome: inv.semContagem.nome };
 }
 
 /** Categorias (normalizadas) em que a empresa tem saldo, patrimônio ativo ou item locado. */
@@ -160,7 +187,7 @@ export async function checklistVirada(db: Db, empresaId: number) {
   const regrasAtivas = ((regras.data || []) as any[]).filter(r => r.ativo && n(r.pct_locacao) > 0).length;
   const ultimaLeitura = ((ultimaFicha.data || []) as any[])[0]?.p2s_sincronizado_em || null;
   const itens = [
-    { chave: 'inventario', titulo: 'Inventário da virada combinado (data, equipe, etiquetas)', ok: etapa === 'PREPARACAO' ? null : !!inv.valido, detalhe: etapa === 'PREPARACAO' ? 'é feito no dia, DEPOIS de migrar as OS (Passo 4) — veja o roteiro em Manuais' : inv.valido ? `concluído em ${String(inv.valido.concluido_em || '').slice(0, 10).split('-').reverse().join('/')}` : inv.semContagem ? `"${inv.semContagem.nome}" foi concluído sem contagem — refazer (Passo 4)` : 'pendente (Passo 4)', link: '/admin/manuais/inventario-virada' },
+    { chave: 'inventario', titulo: 'Inventário da virada combinado (data, equipe, etiquetas)', ok: etapa === 'PREPARACAO' ? null : !!inv.valido, detalhe: etapa === 'PREPARACAO' ? 'é feito no dia, DEPOIS de migrar as OS (Passo 4) — veja o roteiro em Manuais' : inv.valido ? `concluído em ${String(inv.valido.concluido_em || '').slice(0, 10).split('-').reverse().join('/')}${inv.liberadoSemContagem ? ' — liberado sem contagem' : ''}` : inv.semContagem ? `"${inv.semContagem.nome}" foi concluído sem contagem — refazer (Passo 4)` : 'pendente (Passo 4)', link: '/admin/manuais/inventario-virada' },
     { chave: 'contas', titulo: 'Contas de Caixa e Bancos criadas', ok: ((contas.data || []) as any[]).length > 0, detalhe: `${((contas.data || []) as any[]).length} conta(s) ativa(s)`, link: '/admin/financeiro/caixa' },
     { chave: 'leitura', titulo: 'Última leitura do P2S recente', ok: !!ultimaLeitura && ultimaLeitura.slice(0, 10) >= somarDias(hoje, -1), detalhe: ultimaLeitura ? `fichas lidas em ${new Date(ultimaLeitura).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}` : 'nunca', link: null },
     { chave: 'comissao', titulo: 'Regras de comissão preenchidas', ok: regrasAtivas > 0, detalhe: `${regrasAtivas} vendedor(es) com % de locação`, link: '/admin/comercial/comissoes' },

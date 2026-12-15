@@ -10,7 +10,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda } from '../../../lib/formatadores';
-import { painelViradaAction, salvarConferenciaAction, lerP2sAgoraAction, simularViradaAction, executarViradaAction, previaEnsaioAction, limparEnsaioAction } from './actions';
+import { painelViradaAction, salvarConferenciaAction, lerP2sAgoraAction, simularViradaAction, executarViradaAction, previaEnsaioAction, limparEnsaioAction, liberarInventarioSemContagemAction } from './actions';
 
 const ROTA = '/admin/parametros/virada';
 const ETAPA: Record<string, { rot: string; cls: string }> = {
@@ -129,6 +129,13 @@ export default function ViradaPage() {
       toast(r.info.erros.length ? `${n} item(ns) limpos; ${r.info.erros.length} com erro: ${r.info.erros.slice(0, 2).join('; ')}` : `Ensaio limpo: ${n} item(ns).`, r.info.erros.length ? 'error' : 'success');
       await verEnsaio(); carregar(empresaId);
     }
+  };
+  const liberarSemContagem = async () => {
+    const inv = info?.inventario?.semContagem;
+    if (!inv) return;
+    if (!(await confirmar({ title: 'Liberar sem contagem', message: `${empresa?.nome}: o inventário "${inv.nome}" vale para a virada SEM contagem. O estoque NÃO muda — segue o saldo que veio do P2S — até um próximo inventário lançar os números reais. A decisão fica no log da virada. Continuar?`, confirmLabel: 'Liberar sem contagem' }))) return;
+    const r = await rodar('inv-liberar', () => liberarInventarioSemContagemAction(empresaId!, tok), 'Inventário liberado para a virada.');
+    if (r) carregar(empresaId);
   };
   const executar = async (passo: 'congelar' | 'descongelar' | 'os' | 'receber' | 'pagar' | 'concluir', titulo: string, mensagem: string) => {
     if (!(await confirmar({ title: titulo, message: mensagem, confirmLabel: titulo }))) return;
@@ -265,11 +272,16 @@ export default function ViradaPage() {
             <Passo n={4} titulo="Inventário da virada" feito={!!info?.inventario?.valido} ativo={etapa === 'CONGELADA' && !!est.resultado_os && !info?.inventario?.valido}>
               <p className="text-xs text-gray-600">Contagem completa do estoque de {empresa?.nome}, <strong>depois de migrar as OS</strong>: só então o que está com cliente aparece como &quot;em locação&quot; e o saldo novo fica certo (contado no depósito + em locação). Abra um inventário de <strong>todos os locais e todas as categorias da empresa</strong> (marcar só as categorias dela vale), conte, confira as divergências e conclua. Passo a passo em <Link href="/admin/manuais/inventario-virada" className="text-[#336699] font-bold hover:underline">Manuais › Inventário da virada</Link>.</p>
               {info?.inventario?.valido ? (
-                <p className="text-xs mt-2 text-emerald-700 font-bold">✔ {info.inventario.valido.nome} concluído em {quando(info.inventario.valido.concluido_em)} por {info.inventario.valido.concluido_por}.</p>
+                <p className="text-xs mt-2 text-emerald-700 font-bold">✔ {info.inventario.valido.nome} concluído em {quando(info.inventario.valido.concluido_em)} por {info.inventario.valido.concluido_por}.{info.inventario.liberadoSemContagem && <span className="text-amber-700"> Liberado SEM contagem — o estoque segue o saldo do P2S até o próximo inventário.</span>}</p>
               ) : (
                 <>
                   {!est.resultado_os && <p className="text-xs mt-2 text-gray-500">Disponível depois do Passo 3.</p>}
-                  {info?.inventario?.semContagem && <p className="text-xs mt-2 text-red-700 font-bold">⚠ {info.inventario.semContagem.nome} (concluído em {quando(info.inventario.semContagem.concluido_em)}) não tem nenhuma quantidade contada — não mudou o estoque e não vale para a virada. Abra outro, lance as contagens e conclua.</p>}
+                  {info?.inventario?.semContagem && (
+                    <div className="mt-2 space-y-2">
+                      <p className="text-xs text-red-700 font-bold">⚠ {info.inventario.semContagem.nome} (concluído em {quando(info.inventario.semContagem.concluido_em)}) não tem nenhuma quantidade contada — não mudou o estoque. Abra outro, lance as contagens e conclua — ou, se a contagem fica para depois, libere sem contagem (o estoque segue o saldo do P2S).</p>
+                      {etapa === 'CONGELADA' && <button onClick={liberarSemContagem} disabled={!!ocupado} className="text-[11px] font-black uppercase px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 disabled:opacity-50">{ocupado === 'inv-liberar' ? 'Liberando…' : 'Liberar sem contagem'}</button>}
+                    </div>
+                  )}
                   {info?.inventario?.abertoAntesDaMigracao && <p className="text-xs mt-2 text-red-700 font-bold">⚠ Há um inventário completo aberto ANTES da migração das OS: ele não enxerga o que está com cliente. Cancele e abra outro.</p>}
                   {info?.inventario?.aberto && !info?.inventario?.abertoAntesDaMigracao && <p className="text-xs mt-2 text-amber-800 font-bold">Em andamento: {info.inventario.aberto.nome} (aberto em {quando(info.inventario.aberto.criado_em)}).</p>}
                 </>

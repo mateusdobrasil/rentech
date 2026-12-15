@@ -13,7 +13,7 @@ import { sincronizarContasReceberCore } from '../../financeiro/contas-receber/co
 import { sincronizarContasPagarCore } from '../../financeiro/contas-pagar/contasPagarCore';
 import { fontesDasEmpresas } from '../../../lib/financeiro/caixa';
 import {
-  estadoVirada, checklistVirada, inventarioDaVirada, salvarConfirmacoes, migrarOs, finalizadasDesdePadrao, migrarContasReceber, migrarContasPagar, congelar, descongelar, concluir,
+  estadoVirada, checklistVirada, inventarioDaVirada, liberarInventarioSemContagem, salvarConfirmacoes, migrarOs, finalizadasDesdePadrao, migrarContasReceber, migrarContasPagar, congelar, descongelar, concluir,
 } from '../../../lib/virada/virada';
 import { previaEnsaio, limparEnsaio, CATEGORIAS_ENSAIO, type CategoriaEnsaio } from '../../../lib/virada/ensaio';
 
@@ -89,6 +89,17 @@ export async function simularViradaAction(empresaId: number, parte: 'os' | 'rece
       : parte === 'receber' ? await migrarContasReceber(ctx.db, empresaId, desde, u, true)
       : await migrarContasPagar(ctx.db, empresaId, desde, u, true);
     return { ok: true, info };
+  } catch (e) { return falha(e); }
+}
+
+/** Passo 4: aceitar o inventário completo concluído sem contagem (estoque segue o saldo do P2S). */
+export async function liberarInventarioSemContagemAction(empresaId: number, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  try {
+    const r = await liberarInventarioSemContagem(ctx.db, empresaId, ctx.perfil.nome);
+    log(ctx.perfil.nome, 'VIRADA: LIBEROU INVENTÁRIO SEM CONTAGEM', `empresa ${empresaId} · inventário ${r.inventarioId}`);
+    return { ok: true, info: r };
   } catch (e) { return falha(e); }
 }
 

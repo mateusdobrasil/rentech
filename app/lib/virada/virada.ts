@@ -91,14 +91,51 @@ export async function inventarioDaVirada(db: Db, empresaId: number) {
     .eq('empresa_id', empresaId).in('status', ['ABERTO', 'CONCLUIDO']).order('criado_em', { ascending: false }).limit(30);
   if (error) throw error;
   const lista = (data || []) as { id: number; nome: string; status: string; local: string | null; categorias: string[] | null; criado_em: string; concluido_em: string | null; concluido_por: string | null }[];
-  const completo = (i: (typeof lista)[number]) => !i.local && !(i.categorias || []).length;
+  // Completo = todos os locais e todas as categorias ONDE A EMPRESA TEM ESTOQUE
+  // (2026-12-15: produtos 01–49 são da Rentech e 50–90 da Alfa Light — marcar só
+  // as categorias da empresa é um inventário completo dela).
+  const categoriasComEstoque = lista.some(i => (i.categorias || []).length) ? await categoriasComEstoqueDaEmpresa(db, empresaId) : new Set<string>();
+  const norm = (c: string) => c.trim().toUpperCase();
+  const completo = (i: (typeof lista)[number]) => {
+    if (i.local) return false;
+    const cats = new Set((i.categorias || []).map(norm));
+    return !cats.size || [...categoriasComEstoque].every(c => cats.has(c));
+  };
   const depois = (i: (typeof lista)[number]) => !!desde && i.criado_em >= desde;
+  // Concluído sem nenhuma contagem lançada não é inventário (não muda saldo nenhum).
+  const candidatos = lista.filter(i => i.status === 'CONCLUIDO' && completo(i) && depois(i));
+  let valido: (typeof lista)[number] | null = null;
+  let semContagem: (typeof lista)[number] | null = null;
+  for (const i of candidatos) {
+    const { count } = await db.from('estoque_inventario_itens').select('id', { count: 'exact', head: true }).eq('inventario_id', i.id).not('contado', 'is', null);
+    if ((count || 0) > 0) { valido = i; break; }
+    semContagem ??= i;
+  }
   return {
     desde,
-    valido: lista.find(i => i.status === 'CONCLUIDO' && completo(i) && depois(i)) || null,
+    valido,
+    semContagem,
     aberto: lista.find(i => i.status === 'ABERTO') || null,
     abertoAntesDaMigracao: lista.some(i => i.status === 'ABERTO' && completo(i) && !depois(i)),
   };
+}
+
+/** Categorias (normalizadas) em que a empresa tem saldo, patrimônio ativo ou item locado. */
+async function categoriasComEstoqueDaEmpresa(db: Db, empresaId: number): Promise<Set<string>> {
+  const [s, p, a] = await Promise.all([
+    buscarTodasPaginas<any>((de, ate) => db.from('locacao_saldos').select('produto_id').eq('empresa_id', empresaId).gt('quantidade_total', 0).order('produto_id').range(de, ate)),
+    buscarTodasPaginas<any>((de, ate) => db.from('locacao_patrimonios').select('produto_id').eq('empresa_id', empresaId).in('situacao', ['ATIVO', 'MANUTENCAO']).order('id').range(de, ate)),
+    buscarTodasPaginas<any>((de, ate) => db.from('locacao_alocacoes').select('produto_id').eq('empresa_id', empresaId).eq('status', 'LOCADO').order('id').range(de, ate)),
+  ]);
+  for (const r of [s, p, a]) if (r.error) throw r.error;
+  const ids = [...new Set([...s.data, ...p.data, ...a.data].map(x => x.produto_id).filter(Boolean))];
+  const cats = new Set<string>();
+  for (let i = 0; i < ids.length; i += 300) {
+    const { data, error } = await db.from('produtos').select('categoria_nome').in('id', ids.slice(i, i + 300));
+    if (error) throw error;
+    for (const x of (data || []) as any[]) if (x.categoria_nome) cats.add(String(x.categoria_nome).trim().toUpperCase());
+  }
+  return cats;
 }
 
 export async function checklistVirada(db: Db, empresaId: number) {
@@ -123,7 +160,7 @@ export async function checklistVirada(db: Db, empresaId: number) {
   const regrasAtivas = ((regras.data || []) as any[]).filter(r => r.ativo && n(r.pct_locacao) > 0).length;
   const ultimaLeitura = ((ultimaFicha.data || []) as any[])[0]?.p2s_sincronizado_em || null;
   const itens = [
-    { chave: 'inventario', titulo: 'Inventário da virada combinado (data, equipe, etiquetas)', ok: etapa === 'PREPARACAO' ? null : !!inv.valido, detalhe: etapa === 'PREPARACAO' ? 'é feito no dia, DEPOIS de migrar as OS (Passo 4) — veja o roteiro em Manuais' : inv.valido ? `concluído em ${String(inv.valido.concluido_em || '').slice(0, 10).split('-').reverse().join('/')}` : 'pendente (Passo 4)', link: '/admin/manuais/inventario-virada' },
+    { chave: 'inventario', titulo: 'Inventário da virada combinado (data, equipe, etiquetas)', ok: etapa === 'PREPARACAO' ? null : !!inv.valido, detalhe: etapa === 'PREPARACAO' ? 'é feito no dia, DEPOIS de migrar as OS (Passo 4) — veja o roteiro em Manuais' : inv.valido ? `concluído em ${String(inv.valido.concluido_em || '').slice(0, 10).split('-').reverse().join('/')}` : inv.semContagem ? `"${inv.semContagem.nome}" foi concluído sem contagem — refazer (Passo 4)` : 'pendente (Passo 4)', link: '/admin/manuais/inventario-virada' },
     { chave: 'contas', titulo: 'Contas de Caixa e Bancos criadas', ok: ((contas.data || []) as any[]).length > 0, detalhe: `${((contas.data || []) as any[]).length} conta(s) ativa(s)`, link: '/admin/financeiro/caixa' },
     { chave: 'leitura', titulo: 'Última leitura do P2S recente', ok: !!ultimaLeitura && ultimaLeitura.slice(0, 10) >= somarDias(hoje, -1), detalhe: ultimaLeitura ? `fichas lidas em ${new Date(ultimaLeitura).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}` : 'nunca', link: null },
     { chave: 'comissao', titulo: 'Regras de comissão preenchidas', ok: regrasAtivas > 0, detalhe: `${regrasAtivas} vendedor(es) com % de locação`, link: '/admin/comercial/comissoes' },
@@ -453,7 +490,9 @@ export async function concluir(db: Db, empresaId: number, usuario: string) {
   const faltam = [!est.resultado_os && 'OS', !est.resultado_receber && 'contas a receber', !est.resultado_pagar && 'contas a pagar'].filter(Boolean);
   if (faltam.length) throw new Error(`Falta migrar: ${faltam.join(', ')}.`);
   const inv = await inventarioDaVirada(db, empresaId);
-  if (!inv.valido) throw new Error('Falta o inventário da virada (Passo 4): um inventário completo — todos os locais e categorias — aberto DEPOIS de migrar as OS e concluído.');
+  if (!inv.valido) throw new Error(inv.semContagem
+    ? `O inventário "${inv.semContagem.nome}" foi concluído sem nenhuma contagem lançada — não mudou o estoque. Abra outro inventário da virada, lance as quantidades contadas e conclua (Passo 4).`
+    : 'Falta o inventário da virada (Passo 4): um inventário completo — todos os locais e todas as categorias em que a empresa tem estoque — aberto DEPOIS de migrar as OS, contado e concluído.');
   const { error } = await db.from('financeiro_parametros').upsert({ empresa_id: empresaId, fonte: 'SISTEMA', atualizado_em: new Date().toISOString(), atualizado_por: usuario }, { onConflict: 'empresa_id' });
   if (error) throw error;
   await registrar(db, empresaId, usuario, 'CONCLUIU A VIRADA', 'Financeiro na fonte SISTEMA; Nota de Débito na série oficial', { etapa: 'CONCLUIDA' as EtapaVirada, concluida_em: new Date().toISOString(), concluida_por: usuario });

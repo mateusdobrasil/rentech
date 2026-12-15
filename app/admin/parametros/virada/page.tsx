@@ -263,12 +263,13 @@ export default function ViradaPage() {
             </Passo>
 
             <Passo n={4} titulo="Inventário da virada" feito={!!info?.inventario?.valido} ativo={etapa === 'CONGELADA' && !!est.resultado_os && !info?.inventario?.valido}>
-              <p className="text-xs text-gray-600">Contagem completa do estoque de {empresa?.nome}, <strong>depois de migrar as OS</strong>: só então o que está com cliente aparece como &quot;em locação&quot; e o saldo novo fica certo (contado no depósito + em locação). Abra um inventário de <strong>todos os locais e todas as categorias</strong>, conte, confira as divergências e conclua. Passo a passo em <Link href="/admin/manuais/inventario-virada" className="text-[#336699] font-bold hover:underline">Manuais › Inventário da virada</Link>.</p>
+              <p className="text-xs text-gray-600">Contagem completa do estoque de {empresa?.nome}, <strong>depois de migrar as OS</strong>: só então o que está com cliente aparece como &quot;em locação&quot; e o saldo novo fica certo (contado no depósito + em locação). Abra um inventário de <strong>todos os locais e todas as categorias da empresa</strong> (marcar só as categorias dela vale), conte, confira as divergências e conclua. Passo a passo em <Link href="/admin/manuais/inventario-virada" className="text-[#336699] font-bold hover:underline">Manuais › Inventário da virada</Link>.</p>
               {info?.inventario?.valido ? (
                 <p className="text-xs mt-2 text-emerald-700 font-bold">✔ {info.inventario.valido.nome} concluído em {quando(info.inventario.valido.concluido_em)} por {info.inventario.valido.concluido_por}.</p>
               ) : (
                 <>
                   {!est.resultado_os && <p className="text-xs mt-2 text-gray-500">Disponível depois do Passo 3.</p>}
+                  {info?.inventario?.semContagem && <p className="text-xs mt-2 text-red-700 font-bold">⚠ {info.inventario.semContagem.nome} (concluído em {quando(info.inventario.semContagem.concluido_em)}) não tem nenhuma quantidade contada — não mudou o estoque e não vale para a virada. Abra outro, lance as contagens e conclua.</p>}
                   {info?.inventario?.abertoAntesDaMigracao && <p className="text-xs mt-2 text-red-700 font-bold">⚠ Há um inventário completo aberto ANTES da migração das OS: ele não enxerga o que está com cliente. Cancele e abra outro.</p>}
                   {info?.inventario?.aberto && !info?.inventario?.abertoAntesDaMigracao && <p className="text-xs mt-2 text-amber-800 font-bold">Em andamento: {info.inventario.aberto.nome} (aberto em {quando(info.inventario.aberto.criado_em)}).</p>}
                 </>

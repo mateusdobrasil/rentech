@@ -235,6 +235,14 @@ function Conteudo() {
   const consultar = async (n: any) => { setOcupado(true); const r = await consultarNotaAction(n.id, tok); setOcupado(false); if (!r.ok) toast(r.erro || 'Falha.', 'error'); else if (r.info.mensagem) toast(r.info.mensagem, r.info.status === 'ERRO' ? 'error' : 'info'); atualizar(); };
   const arquivo = async (n: any, qual: 'pdf' | 'xml' | 'cce') => { setOcupado(true); const r = await arquivoNotaAction(n.id, qual, tok); setOcupado(false); if (!r.ok) { toast(r.erro || 'Falha.', 'error'); return; } baixar(r.info.base64, r.info.nome, r.info.tipo); };
   const cancelar = async (n: any) => {
+    // NF-e em MDF-e: a SEFAZ recusa o cancelamento (mesmo com o MDF-e encerrado) — avisa antes de pedir a justificativa
+    if (n.tipo === 'NFE' && n.mdfe_status) {
+      const mdfe = `MDF-e nº ${n.mdfe_numero}`;
+      if (n.mdfe_status !== 'ENCERRADO') {
+        if (await confirmar({ title: `NF-e nº ${n.numero} está no ${mdfe}`, message: `A SEFAZ não cancela NF-e que está em MDF-e.\n\n1. Cancele primeiro o ${mdfe} (aba MDF-e — até 24h da autorização e antes de encerrar).\n2. Depois cancele esta NF-e.`, confirmLabel: 'Ir para o MDF-e', cancelLabel: 'Fechar' })) setAba('mdfe');
+      } else if (await confirmar({ title: `NF-e nº ${n.numero} não pode ser cancelada`, message: `Ela está no ${mdfe}, já encerrado. A SEFAZ não cancela NF-e que está em MDF-e e não cancela MDF-e encerrado.\n\nPara corrigir, use a carta de correção (não vale para valores, impostos, emitente/destinatário e datas) ou fale com o contador.`, confirmLabel: 'Carta de correção', cancelLabel: 'Fechar' })) cce(n);
+      return;
+    }
     const j = await pedir({ title: `Cancelar ${n.tipo === 'NFE' ? 'NF-e' : 'NFS-e'} nº ${n.numero || ''}`, message: 'Justificativa (15 a 255 caracteres). A NF-e só pode ser cancelada em até 24h da autorização.', defaultValue: '', confirmLabel: 'Cancelar nota' });
     if (!j) return;
     setOcupado(true); const r = await cancelarNotaAction(n.id, j, tok); setOcupado(false);

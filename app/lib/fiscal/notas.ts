@@ -180,12 +180,28 @@ export async function atualizarProcessando(db: Db, limite = 30) {
   return ok;
 }
 
+/**
+ * A SEFAZ recusa cancelar NF-e que está em MDF-e ("Pedido de Cancelamento para NF-e
+ * com CT-e ou MDF-e" — visto em homologação 2026-12-15), mesmo com o MDF-e encerrado,
+ * e MDF-e encerrado não se cancela. Devolve o aviso (ou null) antes de ir à SEFAZ.
+ */
+export async function avisoNfeEmMdfe(db: Db, notaId: number): Promise<string | null> {
+  const { data } = await db.from('fiscal_mdfe_notas').select('mdfe:fiscal_mdfe(id, numero, status)').eq('nota_id', notaId);
+  const ms = ((data || []) as any[]).map(l => l.mdfe).filter((m: any) => m && ['PROCESSANDO', 'AUTORIZADO', 'ENCERRADO'].includes(m.status));
+  if (!ms.length) return null;
+  const nome = (m: any) => `MDF-e nº ${m.numero || '#' + m.id}`;
+  const abertos = ms.filter((m: any) => m.status !== 'ENCERRADO'), encerrados = ms.filter((m: any) => m.status === 'ENCERRADO');
+  if (abertos.length) return `Esta NF-e está no ${abertos.map(nome).join(', ')}, ainda aberto, e a SEFAZ não cancela NF-e que está em MDF-e. Cancele primeiro o MDF-e (aba MDF-e; até 24h da autorização e antes de encerrar) e depois cancele a NF-e.`;
+  return `Esta NF-e está no ${encerrados.map(nome).join(', ')}, já encerrado. A SEFAZ não cancela NF-e que está em MDF-e e não cancela MDF-e encerrado, então esta NF-e não pode mais ser cancelada. Para corrigir, use a carta de correção (não vale para valores, impostos, emitente/destinatário e datas) ou fale com o contador.`;
+}
+
 export async function cancelarNota(db: Db, id: number, justificativa: string, usuario: string) {
   const j = limpo(justificativa);
   if (j.length < 15 || j.length > 255) throw new Error('A justificativa precisa ter entre 15 e 255 caracteres.');
   const { data: f } = await db.from('fiscal_notas').select('id, empresa_id, tipo, ambiente, ref, status').eq('id', id).maybeSingle();
   if (!f) throw new Error('Nota não encontrada.');
   if (f.status !== 'AUTORIZADA') throw new Error('Só nota autorizada pode ser cancelada.');
+  if (f.tipo === 'NFE') { const aviso = await avisoNfeEmMdfe(db, id); if (aviso) throw new Error(aviso); }
   const r = await focus(f.ambiente, 'DELETE', `/v2/${f.tipo === 'NFE' ? 'nfe' : 'nfse'}/${f.ref}`, { justificativa: j }, f.empresa_id);
   if (r.http >= 400 || r.corpo?.status !== 'cancelado') throw new Error(`A ${f.tipo === 'NFE' ? 'SEFAZ' : 'Prefeitura'} não cancelou: ${mensagemFocus(r.corpo)}`);
   await db.from('fiscal_notas').update({

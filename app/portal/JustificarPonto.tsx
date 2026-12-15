@@ -51,7 +51,8 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
 
   const dataBR = dataIso.split('-').reverse().join('/');
   // Batidas que já valem no dia, em ordem de horário
-  const batidasDoDia = CAMPOS.map(c => reg?.[c]).filter((h): h is string => !!h);
+  // (a coluna é time: vem "15:29:00" — mostra só HH:MM)
+  const batidasDoDia = CAMPOS.map(c => reg?.[c]).filter((h): h is string => !!h).map(h => h.slice(0, 5));
   const justificativas = solicitacoesDoDia.filter(s => s.tipo === 'JUSTIFICATIVA_BATIDA');
   const pendentes = justificativas.filter(s => s.status === 'PENDENTE').length;
   const podeIncluir = batidasDoDia.length + pendentes < MAX_BATIDAS_DIA;

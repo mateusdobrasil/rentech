@@ -125,7 +125,9 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
       let alerta = false;
       if (isFeriado) observacao = temRegistro ? 'Trabalhado (feriado)' : 'Feriado';
       else if (diaSemana === 0) observacao = temRegistro ? 'Trabalhado (DSR)' : 'DSR';
-      else if (!temRegistro && diaSemana !== 6) { observacao = 'Falta'; alerta = true; }
+      // Dia com batida ímpar (ex.: só 15:29) tem 0 min trabalhados, mas não é
+      // falta: é ponto incompleto — não conta nas Faltas nem abre como "Falta".
+      else if (!temRegistro && !incompleto && diaSemana !== 6) { observacao = 'Falta'; alerta = true; }
       if (incompleto) observacao = 'Ponto incompleto';
       if (abonados > 0) observacao = `Abono ${hhmm(abonados)}${reg?.motivoAbono ? ` — ${reg.motivoAbono}` : ''}`;
 

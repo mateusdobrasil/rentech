@@ -51,6 +51,10 @@ interface Abono {
   motivo: string | null;
 }
 
+// Botões do card "2. Ponto via WhatsApp" — todos no mesmo padrão neutro
+// (pedido de 2026-12-15: estavam coloridos demais).
+const BOTAO_CARD_WHATSAPP = 'w-full bg-white border-2 border-[#CBD5E1] text-[#334155] hover:border-[#0C1D4D] hover:text-[#0C1D4D] font-black uppercase tracking-widest text-xs py-4 rounded-xl transition-colors flex items-center justify-center gap-2';
+
 export default function GestaoDePonto() {
   const router = useRouter();
   const toast = useToast();
@@ -1138,25 +1142,25 @@ export default function GestaoDePonto() {
                   <span className="text-[9px] font-black px-2 py-0.5 rounded-full uppercase bg-gray-100 text-gray-600">{estatisticasWhatsapp?.batidasMes ?? '…'} no mês</span>
                 </div>
                 <div className="flex flex-col gap-2">
-                  <button onClick={abrirLedgerWhatsapp} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase tracking-widest text-xs py-4 rounded-xl transition-colors flex items-center justify-center gap-2">
+                  <button onClick={abrirLedgerWhatsapp} className={BOTAO_CARD_WHATSAPP}>
                     📲 VER LEDGER DO MÊS
                   </button>
-                  <button onClick={abrirSolicitacoesPendentes} className="w-full bg-amber-500 hover:bg-amber-600 text-white font-black uppercase tracking-widest text-xs py-4 rounded-xl transition-colors flex items-center justify-center gap-2">
+                  <button onClick={abrirSolicitacoesPendentes} className={BOTAO_CARD_WHATSAPP}>
                     🔔 SOLICITAÇÕES PENDENTES
                     {!!estatisticasWhatsapp?.solicitacoesPendentes && (
-                      <span className="bg-white/25 px-2 py-0.5 rounded-full text-[10px]">{estatisticasWhatsapp.solicitacoesPendentes}</span>
+                      <span className="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-[10px]">{estatisticasWhatsapp.solicitacoesPendentes}</span>
                     )}
                   </button>
-                  <button onClick={abrirHistoricoSolicitacoes} className="w-full bg-white border-2 border-[#0C1D4D] text-[#0C1D4D] hover:bg-[#0C1D4D] hover:text-white font-black uppercase tracking-widest text-xs py-4 rounded-xl transition-colors flex items-center justify-center gap-2">
+                  <button onClick={abrirHistoricoSolicitacoes} className={BOTAO_CARD_WHATSAPP}>
                     📜 HISTÓRICO DE SOLICITAÇÕES
                   </button>
-                  <button onClick={abrirFolga} className="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-black uppercase tracking-widest text-xs py-4 rounded-xl transition-colors flex items-center justify-center gap-2">
+                  <button onClick={abrirFolga} className={BOTAO_CARD_WHATSAPP}>
                     🏖️ SOLICITAÇÃO FOLGA
                     {!!estatisticasWhatsapp?.folgasPendentes && (
-                      <span className="bg-white/25 px-2 py-0.5 rounded-full text-[10px]">{estatisticasWhatsapp.folgasPendentes}</span>
+                      <span className="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-[10px]">{estatisticasWhatsapp.folgasPendentes}</span>
                     )}
                   </button>
-                  <button onClick={() => setAfdAberto(true)} className="w-full bg-white border-2 border-[#CBD5E1] text-[#334155] hover:border-[#0C1D4D] hover:text-[#0C1D4D] font-black uppercase tracking-widest text-xs py-4 rounded-xl transition-colors flex items-center justify-center gap-2">
+                  <button onClick={() => setAfdAberto(true)} className={BOTAO_CARD_WHATSAPP}>
                     📄 AFD (PORTARIA 671)
                   </button>
                 </div>

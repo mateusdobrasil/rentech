@@ -136,9 +136,9 @@ export async function solicitarJustificativaBatidaAction(
   if (!func) return { ok: false, erro: ERRO_SESSAO };
 
   const { dataReferencia, horario, motivo } = payload;
-  if (!/^d{4}-d{2}-d{2}$/.test(dataReferencia || '')) return { ok: false, erro: 'Data inválida.' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dataReferencia || '')) return { ok: false, erro: 'Data inválida.' };
   if (dataReferencia > hojeIsoSaoPaulo()) return { ok: false, erro: 'Não é possível justificar um dia futuro.' };
-  if (!/^d{2}:d{2}$/.test(horario || '')) return { ok: false, erro: 'Informe um horário válido.' };
+  if (!/^\d{2}:\d{2}$/.test(horario || '')) return { ok: false, erro: 'Informe um horário válido.' };
   if (!motivo?.trim()) return { ok: false, erro: 'Informe o motivo.' };
   // "Madrugada seguinte" só faz sentido pra horário de madrugada
   const diaSeguinte = !!payload.diaSeguinte && horario < FIM_MADRUGADA;

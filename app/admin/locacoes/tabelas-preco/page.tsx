@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import {
-  listarTabelasPrecoAction, salvarTabelaPrecoAction, excluirTabelaPrecoAction, duplicarTabelaPrecoAction,
+  listarTabelasPrecoAction, salvarTabelaPrecoAction, excluirTabelaPrecoAction, duplicarTabelaPrecoAction, reajustarTabelaPrecoAction,
   carregarTabelaPrecoAction, salvarPrecosTabelaAction, removerProdutosTabelaAction,
   buscarProdutosLocacaoAction, buscarClientesAction, buscarEventosAction, importarTabelasP2sAction,
   type DadosTabelaPreco, type LinhaPrecoEntrada,
@@ -90,6 +90,10 @@ export default function TabelasPrecoPage() {
   const [modalDuplicar, setModalDuplicar] = useState<TabelaLista | null>(null);
   const [dup, setDup] = useState({ nome: '', reajuste: '0', inicio: '', fim: '' });
   const [duplicando, setDuplicando] = useState(false);
+  // ---------------- reajuste da tabela inteira ----------------
+  const [modalReajuste, setModalReajuste] = useState(false);
+  const [reaj, setReaj] = useState<{ pct: string; arred: 'CENTAVO' | 'REAL' }>({ pct: '', arred: 'CENTAVO' });
+  const [reajustando, setReajustando] = useState(false);
 
   // ---------------- editor ----------------
   const [aberta, setAberta] = useState<TabelaLista | null>(null);
@@ -242,6 +246,45 @@ export default function TabelasPrecoPage() {
       extra: mostrarValor(l.valor_diaria_extra), mensal: mostrarValor(l.valor_mensal),
       novo: false, alterado: false,
     })));
+  };
+
+  const abrirReajuste = () => {
+    if (alteracoesPendentes) { toast('Salve ou descarte as alterações da grade antes de reajustar.', 'error'); return; }
+    if (!linhas.length) { toast('Esta tabela ainda não tem produtos.', 'error'); return; }
+    setReaj({ pct: '', arred: 'CENTAVO' });
+    setModalReajuste(true);
+  };
+
+  // Prévia: o mesmo cálculo do banco (valor × (1 + %), arredondado)
+  const pctReajuste = lerValor(reaj.pct);
+  const reajusteValido = pctReajuste !== null && !Number.isNaN(pctReajuste) && pctReajuste !== 0 && pctReajuste > -100 && pctReajuste <= 1000;
+  const reajustar = (v: number) => {
+    const casas = reaj.arred === 'REAL' ? 0 : 2;
+    const f = 10 ** casas;
+    return Math.round(v * (1 + (pctReajuste || 0) / 100) * f) / f;
+  };
+  const previaReajuste = linhas.flatMap(l => {
+    const f = faixasDaLinha(l).sort((a, b) => a.dias - b.dias)[0];
+    return f ? [{ nome: l.nome, dias: f.dias, antes: f.valor_diaria, depois: reajustar(f.valor_diaria) }] : [];
+  }).slice(0, 4);
+  const qtdFaixas = linhas.reduce((s, l) => s + faixasDaLinha(l).length, 0);
+
+  const confirmarReajuste = async () => {
+    if (!aberta || !reajusteValido) return;
+    const sinal = (pctReajuste as number) > 0 ? '+' : '';
+    const ok = await confirmar({
+      title: `Reajustar ${sinal}${reaj.pct}% em "${aberta.nome}"`,
+      confirmLabel: 'Reajustar',
+      message: `Muda TODOS os preços desta tabela: ${linhas.length} produto(s), ${qtdFaixas} faixa(s), diária extra e mensal. Orçamentos e fichas já lançados não mudam.\n\nAplicar o percentual contrário depois não volta exatamente ao preço de antes. Para guardar a tabela atual, use "Duplicar" com o reajuste.`,
+    });
+    if (!ok) return;
+    setReajustando(true);
+    const r = await reajustarTabelaPrecoAction(aberta.id, { pct: pctReajuste as number, arredondamento: reaj.arred }, accessToken);
+    setReajustando(false);
+    if (!r.ok) return toast(r.erro || 'Erro ao reajustar.', 'error');
+    toast(`Reajuste aplicado: ${r.info.produtos} produto(s), ${r.info.faixas} faixa(s).`, 'success');
+    setModalReajuste(false);
+    abrirTabela(aberta);
   };
 
   const fecharEditor = async (forcar = false) => {
@@ -542,6 +585,7 @@ export default function TabelasPrecoPage() {
                   <div className="flex flex-wrap gap-2">
                     <button onClick={() => abrirEdicaoCabecalho(aberta)} className="bg-white border border-[#CBD5E1] hover:border-[#336699] text-[#0C1D4D] px-4 py-2 rounded-lg font-bold uppercase text-[10px] tracking-wider">Editar dados</button>
                     <button onClick={() => abrirDuplicar(aberta)} className="bg-white border border-[#CBD5E1] hover:border-[#336699] text-[#0C1D4D] px-4 py-2 rounded-lg font-bold uppercase text-[10px] tracking-wider">Duplicar</button>
+                    <button onClick={abrirReajuste} className="bg-white border border-[#CBD5E1] hover:border-[#336699] text-[#0C1D4D] px-4 py-2 rounded-lg font-bold uppercase text-[10px] tracking-wider">📈 Reajustar preços</button>
                   </div>
                 </div>
               </div>
@@ -788,6 +832,56 @@ export default function TabelasPrecoPage() {
             <input type="date" value={dup.fim} onChange={e => setDup({ ...dup, fim: e.target.value })} className={inputCls} />
           </div>
         </div>
+      </Modal>
+
+      {/* ===================== MODAL REAJUSTE ===================== */}
+      <Modal open={modalReajuste} onClose={() => setModalReajuste(false)} title="Reajustar preços da tabela"
+        footer={
+          <div className="flex justify-end gap-2">
+            <button onClick={() => setModalReajuste(false)} className="px-4 py-2 rounded-lg text-xs font-bold uppercase text-gray-500 border border-[#E2E8F0]">Cancelar</button>
+            <button onClick={confirmarReajuste} disabled={reajustando || !reajusteValido}
+              className="bg-[#0C1D4D] hover:bg-[#284B8C] disabled:opacity-50 text-white px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider">
+              {reajustando ? 'Reajustando...' : 'Aplicar reajuste'}
+            </button>
+          </div>
+        }>
+        <p className="text-xs text-[#64748B]">
+          Aplica o percentual em <strong>todos</strong> os preços de <strong>{aberta?.nome}</strong>: {linhas.length} produto(s), {qtdFaixas} faixa(s) de dias, diária extra e mensal.
+          Orçamentos e fichas já lançados continuam com o preço que tinham.
+        </p>
+        {aberta?.p2s_origem && <p className="text-[11px] text-amber-700 font-bold">Tabela importada do P2S: se reimportar, os preços do P2S substituem o reajuste.</p>}
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className={labelCls}>Reajuste (%)</label>
+            <input value={reaj.pct} onChange={e => setReaj({ ...reaj, pct: e.target.value })} inputMode="decimal" placeholder="Ex.: 8,5" autoFocus className={inputCls} />
+            <p className="text-[10px] text-gray-400 mt-1">Negativo reduz (ex.: -5).</p>
+          </div>
+          <div>
+            <label className={labelCls}>Arredondamento</label>
+            <select value={reaj.arred} onChange={e => setReaj({ ...reaj, arred: e.target.value as 'CENTAVO' | 'REAL' })} className={inputCls}>
+              <option value="CENTAVO">Centavos (R$ 108,54)</option>
+              <option value="REAL">Real inteiro (R$ 109,00)</option>
+            </select>
+          </div>
+        </div>
+        {reajusteValido && previaReajuste.length > 0 && (
+          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3">
+            <p className="text-[10px] font-black uppercase text-gray-500 mb-2">Prévia (menor faixa de cada produto)</p>
+            <table className="w-full text-xs">
+              <tbody>
+                {previaReajuste.map(p => (
+                  <tr key={p.nome} className="border-t border-[#E2E8F0] first:border-t-0">
+                    <td className="py-1 pr-2 text-[#334155] truncate max-w-[220px]">{p.nome} <span className="text-gray-400">· {p.dias} dia(s)</span></td>
+                    <td className="py-1 text-right text-gray-500 whitespace-nowrap">{formatarMoeda(p.antes)}</td>
+                    <td className="py-1 px-2 text-gray-400">→</td>
+                    <td className="py-1 text-right font-black text-[#0C1D4D] whitespace-nowrap">{formatarMoeda(p.depois)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {pctReajuste !== null && !reajusteValido && <p className="text-[11px] text-red-600 font-bold">Percentual inválido: diferente de zero, maior que -100 e até 1000.</p>}
       </Modal>
 
       {/* ===================== MODAL PRODUTOS ===================== */}

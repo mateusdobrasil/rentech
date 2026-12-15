@@ -230,6 +230,47 @@ export async function duplicarTabelaPrecoAction(
 }
 
 // ============================================================================
+// REAJUSTE DA TABELA INTEIRA (2026-12-15)
+// ============================================================================
+// Aplica o percentual em todos os valores da própria tabela (faixas, diária
+// extra, mensal) numa transação só — função locacao_reajustar_tabela no banco.
+// Orçamentos/fichas já lançados não mudam: cada item guarda o preço do momento.
+export async function reajustarTabelaPrecoAction(
+  id: number,
+  opcoes: { pct: number; arredondamento: 'CENTAVO' | 'REAL' },
+  accessToken: string
+): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  const pct = Math.round(Number(opcoes.pct) * 100) / 100;
+  if (!Number.isFinite(pct) || pct === 0) return { ok: false, erro: 'Informe o percentual de reajuste (diferente de zero).' };
+  if (pct <= -100 || pct > 1000) return { ok: false, erro: 'Reajuste fora do limite (maior que -100% e até 1000%).' };
+  const casas = opcoes.arredondamento === 'REAL' ? 0 : 2;
+  const db = supabaseAdmin();
+  try {
+    const atual = await tabelaDoUsuario(id, ctx.permitidas);
+    if ('erro' in atual) return { ok: false, erro: atual.erro };
+    const { data, error } = await db.rpc('locacao_reajustar_tabela', { p_tabela_id: id, p_pct: pct, p_casas: casas });
+    if (error) {
+      if (/locacao_reajustar_tabela/.test(error.message) && /function|exist|schema cache/i.test(error.message)) {
+        return { ok: false, erro: 'Falta rodar o SQL do reajuste (.sql/Pendentes/locacao_reajustar_tabela.sql).' };
+      }
+      throw error;
+    }
+    const r = (data || {}) as { produtos?: number; faixas?: number };
+    const hoje = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+    const sinal = pct > 0 ? '+' : '';
+    const nota = `Reajuste de ${sinal}${String(pct).replace('.', ',')}% em ${hoje} por ${ctx.perfil.nome}${casas === 0 ? ' (arredondado ao real)' : ''}.`;
+    const obs = [atual.tabela.observacoes, nota].filter(Boolean).join('\n');
+    await db.from('locacao_tabelas_preco').update({ observacoes: obs }).eq('id', id);
+    log(ctx.perfil.nome, 'REAJUSTOU TABELA DE PREÇO', `${atual.tabela.nome} (#${id}): ${sinal}${pct}%, ${r.produtos ?? 0} produto(s), ${r.faixas ?? 0} faixa(s)`);
+    return { ok: true, info: { produtos: r.produtos ?? 0, faixas: r.faixas ?? 0 } };
+  } catch (e) {
+    return { ok: false, erro: (e as Error).message };
+  }
+}
+
+// ============================================================================
 // PRODUTOS E FAIXAS DA TABELA
 // ============================================================================
 export async function carregarTabelaPrecoAction(id: number, accessToken: string): Promise<Resultado> {

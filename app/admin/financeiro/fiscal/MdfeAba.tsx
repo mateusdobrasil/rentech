@@ -166,7 +166,7 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
   async function incluir() {
     if (!incluindo?.funcionarioId) return;
     setOcupado(true);
-    const r = await incluirCondutorMdfeAction(incluindo.id, Number(incluindo.funcionarioId), tok);
+    const r = await incluirCondutorMdfeAction(incluindo.id, incluindo.funcionarioId, tok);
     setOcupado(false);
     if (!r.ok) { toast(r.erro || 'Falha.', 'error'); return; }
     toast('Motorista incluído no MDF-e.', 'success'); setIncluindo(null); atualizar();

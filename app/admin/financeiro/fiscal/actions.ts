@@ -411,7 +411,7 @@ export async function cancelarMdfeAction(id: number, justificativa: string, acce
   } catch (e) { return falha(e); }
 }
 
-export async function incluirCondutorMdfeAction(id: number, funcionarioId: number, accessToken: string): Promise<Resultado> {
+export async function incluirCondutorMdfeAction(id: number, funcionarioId: string, accessToken: string): Promise<Resultado> {
   const ctx = await contexto(accessToken);
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const v = await mdfeVisivel(ctx, id);

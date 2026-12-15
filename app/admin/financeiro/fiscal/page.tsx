@@ -268,10 +268,21 @@ function Conteudo() {
             <h1 className="text-2xl font-black text-[#0C1D4D] uppercase tracking-tight">Fiscal · NF-e, NFS-e e MDF-e</h1>
             <p className="text-xs text-gray-500">Emissão pela Focus NFe. A locação segue na Nota de Débito; aqui saem as notas fiscais.</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {emissoras.map(e => (
-              <span key={e.id} className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${corSeloEmpresa(e.id)}`}>{e.nome} · {e.ambiente === 'PRODUCAO' ? 'produção' : 'homologação'}</span>
-            ))}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Empresa ativa (Emitir, MDF-e e Parâmetros). Travada enquanto a nota
+                em preparo está ligada a ficha/remessa/Nota de Débito de uma empresa. */}
+            {emissoras.length > 1 && <span className="text-[10px] font-black uppercase text-gray-400">Empresa:</span>}
+            {emissoras.map(e => {
+              const ativa = emissora?.id === e.id;
+              const travada = emissoras.length < 2 || (!ativa && !!vinculo.rotulo);
+              return (
+                <button key={e.id} type="button" disabled={travada} onClick={() => setEmpresaId(e.id)}
+                  title={emissoras.length < 2 ? undefined : travada ? `A nota em preparo é da ${emissora?.nome} (${vinculo.rotulo}) — limpe o formulário para trocar de empresa.` : 'Usar esta empresa em Emitir, MDF-e e Parâmetros'}
+                  className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${corSeloEmpresa(e.id)} ${emissoras.length > 1 ? (ativa ? 'ring-2 ring-offset-1 ring-[#0C1D4D]' : 'opacity-50 hover:opacity-100 disabled:hover:opacity-50 disabled:cursor-not-allowed') : 'cursor-default'}`}>
+                  {e.nome} · {e.ambiente === 'PRODUCAO' ? 'produção' : 'homologação'}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -398,7 +409,7 @@ function Conteudo() {
 
                 {!ehNfe && (
                   <label className="text-xs block"><span className={lbl}>Discriminação</span>
-                    <textarea value={disc} onChange={e => setDisc(e.target.value)} rows={4} className={inp} placeholder={modo === 'LOCACAO' ? (info?.parametros?.[0]?.nfse_locacao_discriminacao_padrao || '') : 'Descreva o serviço prestado'} />
+                    <textarea value={disc} onChange={e => setDisc(e.target.value)} rows={4} className={inp} placeholder={modo === 'LOCACAO' ? ((info?.parametros || []).find((x: any) => x.empresa_id === emissora?.id)?.nfse_locacao_discriminacao_padrao || '') : 'Descreva o serviço prestado'} />
                   </label>
                 )}
 
@@ -457,25 +468,27 @@ function Conteudo() {
         {aba === 'mdfe' && emissora && <MdfeAba tok={tok} empresaId={emissora.id} homolog={homolog} notaInicial={notaMdfe} onNotaUsada={limparNotaMdfe} />}
 
         {/* ============================== PARÂMETROS ============================== */}
-        {aba === 'parametros' && info?.admin && <Parametros info={info} tok={tok} onSalvo={atualizar} />}
+        {aba === 'parametros' && info?.admin && emissora && <Parametros key={emissora.id} empresaId={emissora.id} info={info} tok={tok} onSalvo={atualizar} />}
       </div>
     </div>
   );
 }
 
-function Parametros({ info, tok, onSalvo }: { info: any; tok: string; onSalvo: () => void }) {
+function Parametros({ empresaId, info, tok, onSalvo }: { empresaId: number; info: any; tok: string; onSalvo: () => void }) {
   const toast = useToast();
   const confirmar = useConfirm();
-  const [p, setP] = useState<any>(() => ({ ...(info.parametros?.[0] || {}) }));
+  // Parâmetros da empresa escolhida nos selos do topo (antes: sempre a 1ª, a Rentech).
+  const doEmpresa = () => (info.parametros || []).find((x: any) => x.empresa_id === empresaId);
+  const [p, setP] = useState<any>(() => ({ ...(doEmpresa() || {}) }));
   const [ops, setOps] = useState<any[]>(() => info.operacoes.map((o: any) => ({ ...o })));
   const [salvando, setSalvando] = useState(false);
-  if (!info.parametros?.length) return null;
+  if (!doEmpresa()) return null;
   const empresa = info.emissoras.find((e: any) => e.id === p.empresa_id);
   const campo = (k: string, rot: string, dica?: string) => (
     <label className="text-xs"><span className={lbl}>{rot}</span><input value={p[k] ?? ''} onChange={e => setP((x: any) => ({ ...x, [k]: e.target.value }))} className={inp} />{dica && <span className="text-[10px] text-gray-400">{dica}</span>}</label>
   );
   const salvar = async () => {
-    const original = info.parametros[0];
+    const original = doEmpresa() || {};
     if (p.ambiente === 'PRODUCAO' && original.ambiente !== 'PRODUCAO' && !(await confirmar({ title: 'Ir para PRODUÇÃO', message: 'A partir daqui as notas têm valor fiscal. Confirme que o contador validou códigos, alíquotas e CFOPs, e que o P2S deixou de emitir notas para esta empresa.', confirmLabel: 'Ir para produção' }))) return;
     setSalvando(true);
     const r = await salvarParametrosFiscaisAction(p.empresa_id, p, tok);
@@ -550,7 +563,7 @@ function Parametros({ info, tok, onSalvo }: { info: any; tok: string; onSalvo: (
       </div>
 
       <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 space-y-3">
-        <h2 className="text-sm font-black uppercase text-[#0C1D4D]">Operações da NF-e</h2>
+        <h2 className="text-sm font-black uppercase text-[#0C1D4D]">Operações da NF-e <span className="text-[10px] font-bold normal-case text-gray-400">— valem para todas as empresas</span></h2>
         <p className="text-xs text-gray-500">CST/alíquotas valem no Lucro Presumido; CSOSN e PIS/COFINS (Simples) valem enquanto a empresa for do Simples. Ponto de partida — o contador confere antes de ir para produção.</p>
         {ops.map((o, k) => (
           <div key={o.codigo} className="border border-[#E2E8F0] rounded-xl p-3 space-y-2">

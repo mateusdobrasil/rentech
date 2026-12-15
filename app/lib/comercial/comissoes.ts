@@ -11,6 +11,14 @@
 //             recalculado aqui contra a tabela (valoresTabelaLote);
 //   prazo:    dias do evento − dias cobrados (ficha do P2S: 0, o P2S já cobra
 //             pelos dias do item — prazo menor aparece como desconto).
+// QUITAÇÃO (2026-12-15, fonte SISTEMA): o BV só é liberado com o faturamento
+// da OS quitado pelo cliente — ver quitacaoFichas() no fim do arquivo.
+// SUBLOCAÇÃO (2026-12-15, só fichas daqui — o P2S será descontinuado): a
+// comissão é sobre (valor cobrado − custo da sublocação). Custo = itens +
+// frete + avaria cobrada pelo parceiro das sublocações não canceladas da OS,
+// mesmo com a OP ainda não paga. Abatido de forma proporcional em cada
+// recebimento: sai da base de locação (o excedente, dos serviços) em valor
+// líquido. A linha informa que consta sublocação na ficha.
 // Fontes de recebimento na fase paralela:
 //   P2S     financeiro_contas_receber quitados; a ficha vem da descrição
 //           ("Ficha Loc. 027666 /A", "Fichas 022556/A, 022803/A…"); título com
@@ -25,6 +33,8 @@ import { numeroFicha } from '../locacao/fichaNumero';
 import { diasInclusivos } from '../locacao/datas';
 import { valoresTabelaLote, type Modalidade } from '../locacao/precificacao';
 import { pctLocacaoAplicada, normalizarFaixasDesconto, normalizarFaixasPrazo, type RegraComissao } from './regraComissao';
+// mesmo formato de numeroSublocacao (locacao/sublocacao.ts, que puxa disponibilidade/PDF)
+const numeroSublocacao = (id: number) => `SL-${String(id).padStart(5, '0')}`;
 
 type Db = ReturnType<typeof supabaseAdmin>;
 const arred = (v: number) => Math.round(v * 100) / 100;
@@ -48,6 +58,12 @@ export interface LinhaComissao {
   desconto_pct: number;
   dias_nao_cobrados: number;
   regra_motivo: string;
+  /** Custo total das sublocações da ficha (0 = não consta sublocação). */
+  valor_sublocacao: number;
+  /** Números das sublocações da ficha (SL-00001, …), separados por vírgula. */
+  sublocacoes: string | null;
+  /** Fonte SISTEMA: data em que o faturamento da OS ficou quitado (BV liberado). */
+  ficha_quitada_em: string | null;
 }
 
 export interface Pendencia { fonte: 'P2S' | 'SISTEMA'; titulo_ref: string; descricao: string; cliente: string; recebido_em: string; valor: number; motivo: string }
@@ -65,6 +81,29 @@ interface FichaComissao {
   id: number; chave: string; numero: string; vendedor_id: number | null; valor_total: number; cliente: string;
   baseLoc: number; baseServ: number; bruto: number;
   descontoPct: number; diasNaoCobrados: number;
+  custoSub: number; sublocacoes: string[];
+}
+
+/** Custo das sublocações não canceladas por OS (itens + frete + avaria cobrada pelo parceiro). */
+async function custoSublocacoes(db: Db, fichaIds: number[]): Promise<Map<number, { custo: number; numeros: string[] }>> {
+  const out = new Map<number, { custo: number; numeros: string[] }>();
+  if (!fichaIds.length) return out;
+  const { data: subs, error } = await db.from('locacao_sublocacoes')
+    .select('id, ficha_reserva_id, valor_frete, itens:locacao_sublocacao_itens(valor_total)')
+    .in('ficha_reserva_id', fichaIds).neq('status', 'CANCELADO').order('id');
+  if (error) throw error;
+  if (!subs?.length) return out;
+  const { data: avs, error: eA } = await db.from('locacao_avarias').select('sublocacao_id, valor_parceiro').in('sublocacao_id', (subs as any[]).map(s => s.id));
+  if (eA) throw eA;
+  const avPorSub = new Map<number, number>();
+  for (const a of (avs || []) as any[]) avPorSub.set(a.sublocacao_id, (avPorSub.get(a.sublocacao_id) || 0) + n(a.valor_parceiro));
+  for (const s of subs as any[]) {
+    const custo = ((s.itens || []) as any[]).reduce((a, i) => a + n(i.valor_total), 0) + n(s.valor_frete) + (avPorSub.get(s.id) || 0);
+    const x = out.get(s.ficha_reserva_id) || { custo: 0, numeros: [] };
+    x.custo = arred(x.custo + custo); x.numeros.push(numeroSublocacao(s.id));
+    out.set(s.ficha_reserva_id, x);
+  }
+  return out;
 }
 
 async function carregarFichas(db: Db, filtro: { coluna: 'p2s_numero' | 'id'; valores: (string | number)[] }): Promise<FichaComissao[]> {
@@ -118,6 +157,8 @@ async function carregarFichas(db: Db, filtro: { coluna: 'p2s_numero' | 'id'; val
       return ref > 0.009 ? Math.max(0, Math.round(((ref - n(f.valor_total)) / ref) * 10000) / 100) : 0;
     };
 
+    const subPorFicha = await custoSublocacoes(db, ((fichas || []) as any[]).filter(f => f.origem === 'SISTEMA').map(f => f.id));
+
     for (const f of (fichas || []) as any[]) {
       let b = porFicha.get(f.id);
       // sem itens gravados: usa o cabeçalho
@@ -129,6 +170,7 @@ async function carregarFichas(db: Db, filtro: { coluna: 'p2s_numero' | 'id'; val
         baseLoc: b.loc, baseServ: b.serv, bruto: b.bruto,
         descontoPct: f.origem === 'P2S' ? descontoP2s(f) : n(f.desconto_pct),
         diasNaoCobrados: f.origem === 'P2S' || !f.data_inicio || !f.data_fim || !f.dias_cobrados ? 0 : Math.max(0, diasInclusivos(f.data_inicio, f.data_fim) - n(f.dias_cobrados)),
+        custoSub: subPorFicha.get(f.id)?.custo || 0, sublocacoes: subPorFicha.get(f.id)?.numeros || [],
       });
     }
   }
@@ -154,11 +196,12 @@ export async function inicioComissoes(db: Db): Promise<string> {
  * Recebimentos ainda não fechados, de `inicio` até `ate` (inclusive).
  * vendedorId: só as linhas desse vendedor (visão do vendedor padrão).
  */
-export async function calcularComissoesAbertas(db: Db, ate: string, vendedorId?: number | null): Promise<{ linhas: LinhaComissao[]; pendencias: Pendencia[]; inicio: string }> {
+export async function calcularComissoesAbertas(db: Db, ate: string, vendedorId?: number | null): Promise<{ linhas: LinhaComissao[]; pendencias: Pendencia[]; aguardando: LinhaAguardando[]; inicio: string }> {
   const inicio = await inicioComissoes(db);
   const linhas: LinhaComissao[] = [];
   const pendencias: Pendencia[] = [];
-  if (ate < inicio) return { linhas, pendencias, inicio };
+  const aguardando: LinhaAguardando[] = [];
+  if (ate < inicio) return { linhas, pendencias, aguardando, inicio };
   const regras = await regrasVendedores(db);
 
   // ---------------- P2S ----------------
@@ -177,6 +220,7 @@ export async function calcularComissoesAbertas(db: Db, ate: string, vendedorId?:
   if (e2) throw e2;
   const fichasSis = await carregarFichas(db, { coluna: 'id', valores: recSis.map(r => r.ficha_id) });
   const porId = new Map(fichasSis.map(f => [f.id, f]));
+  const quitacao = await quitacaoFichas(db, fichasSis.map(f => f.id));
 
   // já fechados
   const fechados = new Set<string>();
@@ -188,7 +232,7 @@ export async function calcularComissoesAbertas(db: Db, ate: string, vendedorId?:
     for (const l of (data || []) as any[]) fechados.add(`${l.fonte}|${l.titulo_ref}|${l.ficha_chave}`);
   }
 
-  const empurrar = (fonte: 'P2S' | 'SISTEMA', ref: string, f: FichaComissao, valor: number, recebidoEm: string, descricao: string, clienteTitulo: string, rateio: boolean) => {
+  const empurrar = (fonte: 'P2S' | 'SISTEMA', ref: string, f: FichaComissao, valor: number, recebidoEm: string, descricao: string, clienteTitulo: string, rateio: boolean, espera?: QuitacaoFicha) => {
     if (fechados.has(`${fonte}|${ref}|${f.chave}`)) return;
     if (!f.vendedor_id) { pendencias.push({ fonte, titulo_ref: ref, descricao, cliente: clienteTitulo || f.cliente, recebido_em: recebidoEm, valor, motivo: `${f.numero} sem vendedor` }); return; }
     if (vendedorId && f.vendedor_id !== vendedorId) return;
@@ -196,13 +240,29 @@ export async function calcularComissoesAbertas(db: Db, ate: string, vendedorId?:
     if (r && !r.ativo) return;
     const regra = r || { pct_locacao: 0, pct_servicos: 0, faixas_desconto: [], faixas_prazo: [] };
     const loc = pctLocacaoAplicada(regra, f.descontoPct, f.diasNaoCobrados);
-    const pct = f.bruto > 0.009 ? (f.baseLoc * loc.pct + f.baseServ * regra.pct_servicos) / f.bruto : 0;
-    linhas.push({
-      pct_locacao_aplicada: loc.pct, desconto_pct: f.descontoPct, dias_nao_cobrados: f.diasNaoCobrados, regra_motivo: loc.motivo,
+    // Sublocação: comissão sobre (cobrado − custo). Os recebimentos somam o
+    // valor líquido da ficha, e a % é sobre o bruto dos itens → o custo entra
+    // na base bruta escalado por bruto/líquido; sai da locação e, se passar
+    // dela, dos serviços. Proporcional em cada recebimento.
+    let baseLoc = f.baseLoc, baseServ = f.baseServ, motivo = loc.motivo;
+    if (f.custoSub > 0.009) {
+      const abater = f.valor_total > 0.009 ? f.custoSub * f.bruto / f.valor_total : f.bruto;
+      const daLoc = Math.min(baseLoc, abater);
+      baseLoc -= daLoc;
+      baseServ = Math.max(0, baseServ - (abater - daLoc));
+      motivo = `${motivo} · sublocação ${f.sublocacoes.join(', ')}: custo R$ ${f.custoSub.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} abatido`;
+    }
+    const pct = f.bruto > 0.009 ? (baseLoc * loc.pct + baseServ * regra.pct_servicos) / f.bruto : 0;
+    const linha: LinhaComissao = {
+      pct_locacao_aplicada: loc.pct, desconto_pct: f.descontoPct, dias_nao_cobrados: f.diasNaoCobrados, regra_motivo: motivo,
+      valor_sublocacao: f.custoSub, sublocacoes: f.sublocacoes.length ? f.sublocacoes.join(', ') : null,
       fonte, titulo_ref: ref, ficha_chave: f.chave, ficha_id: f.id, ficha_numero: f.numero, cliente: f.cliente || clienteTitulo,
       descricao, recebido_em: recebidoEm, valor_recebido: arred(valor), pct_efetivo: Math.round(pct * 10000) / 10000,
       valor_comissao: arred(valor * pct / 100), vendedor_id: f.vendedor_id, rateio,
-    });
+      ficha_quitada_em: fonte === 'SISTEMA' ? (quitacao.get(f.id)?.quitadaEm ?? null) : null,
+    };
+    if (espera) aguardando.push({ ...linha, os_total: espera.total, os_faturado: espera.faturado, os_pago: espera.pago, motivo_espera: espera.motivo });
+    else linhas.push(linha);
   };
 
   for (const r of recP2s) {
@@ -227,11 +287,61 @@ export async function calcularComissoesAbertas(db: Db, ate: string, vendedorId?:
     const recebido = Math.max(0, (n(r.valor_pago) || n(r.valor)) - n(r.juros_multa));
     if (recebido <= 0) continue;
     const cli = r.cliente ? (r.cliente.nome_exibicao || r.cliente.nome_completo || '') : '';
-    empurrar('SISTEMA', String(r.id), f, recebido, r.data_pagamento, r.descricao || '', cli, false);
+    // BV só com o faturamento da OS quitado (e quitado até o fim do período)
+    const q = quitacao.get(f.id);
+    const espera = !q || !q.quitada || (q.quitadaEm && q.quitadaEm > ate) ? (q || { quitada: false, quitadaEm: null, total: f.valor_total, faturado: 0, pago: 0, motivo: 'OS sem faturamento' }) : undefined;
+    empurrar('SISTEMA', String(r.id), f, recebido, r.data_pagamento, r.descricao || '', cli, false, espera);
   }
 
   linhas.sort((a, b) => a.recebido_em.localeCompare(b.recebido_em) || a.ficha_numero.localeCompare(b.ficha_numero));
-  return { linhas, pendencias, inicio };
+  aguardando.sort((a, b) => a.ficha_numero.localeCompare(b.ficha_numero) || a.recebido_em.localeCompare(b.recebido_em));
+  return { linhas, pendencias, aguardando, inicio };
+}
+
+// ============================================================================
+// QUITAÇÃO DA OS (2026-12-15): o vendedor só recebe o BV da OS com o
+// faturamento quitado pelo cliente. Quitada = nada a faturar (total da OS +
+// prorrogações − títulos FICHA não cancelados − descontos de faturas −
+// faturado no P2S, como em financeiro/faturamento.ts) E todos os títulos FICHA
+// não cancelados PAGOS. Data da quitação = último pagamento. Os recebimentos
+// da OS esperam ("aguardando quitação") e entram juntos no mês da quitação.
+// Só a fonte SISTEMA (títulos daqui); o P2S segue por recebimento até congelar.
+// ============================================================================
+export interface QuitacaoFicha { quitada: boolean; quitadaEm: string | null; total: number; faturado: number; pago: number; motivo: string }
+export type LinhaAguardando = LinhaComissao & { os_total: number; os_faturado: number; os_pago: number; motivo_espera: string };
+
+export async function quitacaoFichas(db: Db, fichaIds: number[]): Promise<Map<number, QuitacaoFicha>> {
+  const out = new Map<number, QuitacaoFicha>();
+  const ids = [...new Set(fichaIds)];
+  const brl = (v: number) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  for (let i = 0; i < ids.length; i += 300) {
+    const lote = ids.slice(i, i + 300);
+    const [rF, rT, rP, rD] = await Promise.all([
+      db.from('locacao_fichas_reserva').select('id, valor_total, valor_faturado_p2s').in('id', lote),
+      db.from('financeiro_titulos_receber').select('ficha_id, valor, valor_pago, status, data_pagamento').in('ficha_id', lote).eq('origem', 'FICHA').neq('status', 'CANCELADO'),
+      db.from('locacao_prorrogacoes').select('ficha_reserva_id, valor_estimado').in('ficha_reserva_id', lote),
+      db.from('financeiro_faturas').select('ficha_reserva_id, valor_desconto').in('ficha_reserva_id', lote).neq('status', 'CANCELADA'),
+    ]);
+    for (const r of [rF, rT, rP, rD]) if (r.error) throw r.error;
+    for (const f of (rF.data || []) as any[]) {
+      const tits = ((rT.data || []) as any[]).filter(t => t.ficha_id === f.id);
+      const prorr = ((rP.data || []) as any[]).filter(p => p.ficha_reserva_id === f.id).reduce((a, p) => a + Math.max(0, n(p.valor_estimado)), 0);
+      const descontos = ((rD.data || []) as any[]).filter(d => d.ficha_reserva_id === f.id).reduce((a, d) => a + n(d.valor_desconto), 0);
+      const total = arred(n(f.valor_total) + prorr);
+      const faturado = arred(tits.reduce((a, t) => a + n(t.valor), 0) + descontos + n(f.valor_faturado_p2s));
+      const pagos = tits.filter(t => t.status === 'PAGO');
+      const pago = arred(pagos.reduce((a, t) => a + (n(t.valor_pago) || n(t.valor)), 0));
+      const abertos = tits.length - pagos.length;
+      const saldoFaturar = arred(total - faturado);
+      const quitada = tits.length > 0 && abertos === 0 && saldoFaturar <= 0.009;
+      const quitadaEm = quitada ? pagos.map(t => String(t.data_pagamento || '').slice(0, 10)).sort().pop() || null : null;
+      const motivo = quitada ? 'quitada'
+        : !tits.length ? 'OS ainda não faturada'
+          : [abertos ? `${abertos} título(s) em aberto` : '', saldoFaturar > 0.009 ? `R$ ${brl(saldoFaturar)} a faturar` : ''].filter(Boolean).join(' · ');
+      out.set(f.id, { quitada, quitadaEm, total, faturado, pago, motivo });
+    }
+  }
+  return out;
 }
 
 export const primeiroDiaMes = (iso: string) => `${iso.slice(0, 7)}-01`;

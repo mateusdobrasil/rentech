@@ -55,6 +55,7 @@ export default function PainelSublocacoes({ fichaId, accessToken, versao, podeSu
             </tbody>
           </table>
           <p className="text-[10px] text-gray-400 mt-2">Receita = preço unitário do equipamento nesta OS × quantidade sublocada. Custo = equipamentos + frete + avarias cobradas pelo parceiro.</p>
+          {m.custo > 0 && <p className="text-[11px] font-bold text-violet-700 bg-violet-50 rounded-lg px-3 py-2 mt-2">🤝 Consta sublocação nesta ficha: a comissão do vendedor é sobre o valor cobrado menos o custo da sublocação ({formatarMoeda(m.custo)}).</p>}
         </div>
       )}
     </div>

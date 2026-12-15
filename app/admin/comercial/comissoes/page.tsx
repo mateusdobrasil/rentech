@@ -11,7 +11,16 @@ import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import {
   painelComissoesAction, fecharMesComissoesAction, reabrirFechamentoAction, marcarComissaoPagaAction,
   salvarTaxaVendedorAction, salvarInicioComissoesAction,
+  demonstrativoBvAction, enviarAssinaturaBvAction, atualizarAssinaturaBvAction, cancelarAssinaturaBvAction, baixarBvAssinadoAction,
 } from './actions';
+
+const ASSIN: Record<string, { rotulo: string; cor: string }> = {
+  ENVIADO: { rotulo: 'aguardando assinatura', cor: 'bg-amber-100 text-amber-700' },
+  VISUALIZADO: { rotulo: 'visualizado pelo vendedor', cor: 'bg-amber-100 text-amber-700' },
+  ASSINADO: { rotulo: 'demonstrativo assinado', cor: 'bg-emerald-100 text-emerald-700' },
+  REJEITADO: { rotulo: 'assinatura recusada', cor: 'bg-red-100 text-red-700' },
+  CANCELADO: { rotulo: 'envio cancelado', cor: 'bg-slate-100 text-slate-600' },
+};
 
 // Comissões de Vendas (2026-11-17): % por vendedor sobre o valor líquido
 // (locação e serviços; frete fora), liberada conforme o cliente paga.
@@ -76,6 +85,13 @@ function EditorRegra({ t, salvando, onSalvar, onMudar }: { t: any; salvando: boo
   );
 }
 
+/** "N ficha(s) com sublocação" no cabeçalho do vendedor (comissão sobre cobrado − custo). */
+function SeloSublocacao({ linhas }: { linhas: any[] }) {
+  const fichas = new Set((linhas || []).filter(l => Number(l.valor_sublocacao) > 0).map(l => l.ficha_chave));
+  if (!fichas.size) return null;
+  return <span className="ml-2 text-[9px] font-black px-2 py-0.5 rounded-full bg-violet-100 text-violet-700 normal-case" title="Comissão sobre o valor cobrado menos o custo da sublocação">🤝 {fichas.size} ficha(s) com sublocação</span>;
+}
+
 function TabelaLinhas({ linhas }: { linhas: any[] }) {
   return (
     <div className="overflow-x-auto mt-3">
@@ -93,6 +109,7 @@ function TabelaLinhas({ linhas }: { linhas: any[] }) {
               <td className="p-1.5 whitespace-nowrap font-bold text-[#0C1D4D]">
                 {l.ficha_id ? <Link href={`/admin/locacoes/reservas/${l.ficha_id}`} className="hover:underline">{l.ficha_numero}</Link> : l.ficha_numero}
                 {l.rateio && <span className="ml-1 text-[8px] font-black px-1 py-0.5 rounded bg-slate-100 text-slate-600" title="Título com mais de uma ficha: rateado pelo valor das fichas">rateio</span>}
+                {Number(l.valor_sublocacao) > 0 && <span className="ml-1 text-[8px] font-black px-1 py-0.5 rounded bg-violet-100 text-violet-700 whitespace-nowrap" title={`Consta sublocação na ficha (${l.sublocacoes || ''}): comissão sobre o valor cobrado menos o custo de ${formatarMoeda(Number(l.valor_sublocacao))}`}>🤝 sublocação</span>}
               </td>
               <td className="p-1.5 min-w-[160px]">{l.cliente}</td>
               <td className="p-1.5"><span className={`text-[8px] font-black px-1.5 py-0.5 rounded uppercase ${l.fonte === 'P2S' ? 'bg-orange-100 text-orange-700' : 'bg-blue-50 text-blue-700'}`}>{l.fonte === 'P2S' ? 'P2S' : 'sistema'}</span></td>
@@ -124,6 +141,7 @@ export default function ComissoesPage() {
   const [inicio, setInicio] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [recarregar, setRecarregar] = useState(0);
+  const [modoTeste, setModoTeste] = useState(false);
 
   useEffect(() => {
     if (authLoading || acessoNegado || erro || !accessToken) return;
@@ -185,6 +203,47 @@ export default function ComissoesPage() {
     setRecarregar(x => x + 1);
   };
 
+  // ---------- fechamento do BV: demonstrativo → assinatura → OP ----------
+  const baixarDemonstrativo = async (f: any) => {
+    setSalvando(true);
+    const r = await demonstrativoBvAction(f.id, accessToken);
+    setSalvando(false);
+    if (!r.ok) return toast(r.erro || 'Erro ao gerar o demonstrativo.', 'error');
+    const bytes = Uint8Array.from(atob(r.info.base64), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
+
+  const enviarAssinatura = async (f: any) => {
+    if (!(await confirmar({
+      title: modoTeste ? 'Enviar para assinatura (TESTE)' : 'Enviar para assinatura',
+      confirmLabel: 'Enviar',
+      message: modoTeste
+        ? `Cria o demonstrativo de ${f.vendedor} (${formatarMoeda(Number(f.valor_comissao))}) na Autentique em modo TESTE (sandbox): nada é enviado ao vendedor — você recebe o link para abrir e assinar.`
+        : `Envia o demonstrativo do BV de ${f.vendedor} (${formatarMoeda(Number(f.valor_comissao))}) para assinatura na Autentique. O link vai pelo WhatsApp (ou e-mail) da Ficha do RH, e só o CPF dele(a) assina. A OP só pode ser gerada depois da assinatura.`,
+    }))) return;
+    setSalvando(true);
+    const r = await enviarAssinaturaBvAction(f.id, modoTeste, accessToken);
+    setSalvando(false);
+    if (!r.ok) return toast(r.erro || 'Erro ao enviar.', 'error');
+    toast(r.info.teste ? 'Demonstrativo de TESTE criado — use "Abrir link" para assinar.' : `Demonstrativo enviado por ${r.info.canal}.`, 'success');
+    setRecarregar(x => x + 1);
+  };
+
+  const acaoAssinatura = async (f: any, tipo: 'atualizar' | 'cancelar' | 'baixar') => {
+    if (tipo === 'cancelar' && !(await confirmar({ title: 'Cancelar envio', danger: true, confirmLabel: 'Cancelar envio', message: `O link de assinatura de ${f.vendedor} deixa de valer. Depois dá para enviar de novo.` }))) return;
+    setSalvando(true);
+    const r = tipo === 'atualizar' ? await atualizarAssinaturaBvAction(f.id, accessToken)
+      : tipo === 'cancelar' ? await cancelarAssinaturaBvAction(f.id, accessToken)
+        : await baixarBvAssinadoAction(f.id, accessToken);
+    setSalvando(false);
+    if (!r.ok) return toast(r.erro || 'Erro.', 'error');
+    if (tipo === 'baixar') { window.open(r.info.url, '_blank'); return; }
+    toast(tipo === 'atualizar' ? `Situação: ${ASSIN[r.info.status]?.rotulo || r.info.status}.` : 'Envio cancelado.', 'success');
+    setRecarregar(x => x + 1);
+  };
+
   const salvarTaxa = async (t: any) => {
     setSalvando(true);
     const r = await salvarTaxaVendedorAction({
@@ -217,6 +276,7 @@ export default function ComissoesPage() {
                 <h1 className="text-2xl font-black text-[#0C1D4D] uppercase tracking-tight">Comissões de Vendas</h1>
                 <p className="text-xs text-gray-500 mt-1 max-w-2xl">
                   % do vendedor sobre o valor líquido da ficha (locação e serviços; frete fora), liberada conforme o cliente paga.
+                  Ficha com sublocação: sobre o valor cobrado menos o custo da sublocação (🤝). Fichas daqui: o BV só é liberado com o faturamento da OS quitado.
                   Recebimentos do P2S (título com o nº da ficha) e títulos das fichas daqui. Vendedor da ficha = quem recebe.
                 </p>
               </div>
@@ -263,6 +323,7 @@ export default function ComissoesPage() {
                           <span className="font-black text-[#0C1D4D] uppercase text-sm">{aberto === chave ? '▾' : '▸'} {g.vendedor}
                             {g.jaFechadoNoMes && <span className="ml-2 text-[9px] font-black px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 normal-case">já fechado neste mês — entra no próximo</span>}
                             {g.deMesesAnteriores > 0 && <span className="ml-2 text-[9px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 normal-case">{g.deMesesAnteriores} de mês anterior</span>}
+                            <SeloSublocacao linhas={g.linhas} />
                           </span>
                           <span className="text-xs text-gray-500">{g.linhas.length} receb. · {formatarMoeda(g.recebido)} → <strong className="text-[#0C1D4D] text-sm">{formatarMoeda(g.comissao)}</strong></span>
                         </button>
@@ -274,7 +335,15 @@ export default function ComissoesPage() {
               </div>
 
               <div className={card}>
-                <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider mb-3">Fechamentos de {nomeMes(mes)}</h2>
+                <div className="flex flex-col md:flex-row justify-between md:items-center gap-2 mb-3">
+                  <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">Fechamentos de {nomeMes(mes)}</h2>
+                  {gestao && fechamentos.length > 0 && (
+                    <label className="flex items-center gap-2 text-[10px] font-bold text-gray-500 uppercase" title="Assinatura em modo teste (sandbox da Autentique): nada é enviado ao vendedor, você recebe o link">
+                      <input type="checkbox" checked={modoTeste} onChange={e => setModoTeste(e.target.checked)} className="w-4 h-4" /> Assinatura em modo teste
+                    </label>
+                  )}
+                </div>
+                <p className="text-[10px] text-gray-400 mb-3">Fluxo do BV: 📄 conferir o demonstrativo → ✍️ enviar para o vendedor assinar → 💸 gerar a OP (RH — 3.20 BV), liberada só depois da assinatura. A OP paga marca o BV como pago.</p>
                 {fechamentos.length === 0 && <p className="text-sm text-gray-400 py-4 text-center">Nenhum fechamento neste mês.</p>}
                 <div className="space-y-2">
                   {fechamentos.map(f => {
@@ -285,24 +354,90 @@ export default function ComissoesPage() {
                           <button onClick={() => setAberto(aberto === chave ? null : chave)} className="text-left font-black text-[#0C1D4D] uppercase text-sm">
                             {aberto === chave ? '▾' : '▸'} {f.vendedor}
                             <span className={`ml-2 text-[9px] font-black px-2 py-0.5 rounded-full ${f.status === 'PAGO' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'}`}>{f.status === 'PAGO' ? `pago${f.pago_em ? ` em ${new Date(f.pago_em).toLocaleDateString('pt-BR')}` : ''}` : 'fechado'}</span>
+                            {f.assinatura_status && <span className={`ml-2 text-[9px] font-black px-2 py-0.5 rounded-full normal-case ${ASSIN[f.assinatura_status]?.cor || ''}`}>✍️ {ASSIN[f.assinatura_status]?.rotulo || f.assinatura_status}{f.assinatura_sandbox ? ' (teste)' : ''}</span>}
+                            {f.op && <span className="ml-2 text-[9px] font-black px-2 py-0.5 rounded-full normal-case bg-indigo-100 text-indigo-700">💸 OP #{f.op.numero_op} · {String(f.op.status).toLowerCase()}</span>}
+                            <SeloSublocacao linhas={f.lancamentos} />
                           </button>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center justify-end gap-2">
                             <span className="text-xs text-gray-500">{f.qtd_lancamentos} receb. · {formatarMoeda(Number(f.valor_recebido))} → <strong className="text-[#0C1D4D] text-sm">{formatarMoeda(Number(f.valor_comissao))}</strong></span>
+                            <button onClick={() => baixarDemonstrativo(f)} disabled={salvando} className={`${btn} bg-white border border-[#CBD5E1] text-[#0C1D4D]`}>📄 Demonstrativo</button>
+                            {f.assinatura_status === 'ASSINADO' && f.pdf_assinado_path && <button onClick={() => acaoAssinatura(f, 'baixar')} disabled={salvando} className={`${btn} bg-white border border-emerald-200 text-emerald-700`}>⬇ Assinado</button>}
                             {gestao && f.status === 'FECHADO' && (
                               <>
-                                <button onClick={() => acaoFechamento(f, 'pagar')} disabled={salvando} className={`${btn} bg-emerald-600 text-white`}>Marcar paga</button>
-                                <button onClick={() => acaoFechamento(f, 'reabrir')} disabled={salvando} className={`${btn} bg-white border border-red-200 text-red-600`}>Reabrir</button>
+                                {(!f.assinatura_status || ['REJEITADO', 'CANCELADO'].includes(f.assinatura_status)) && (
+                                  <button onClick={() => enviarAssinatura(f)} disabled={salvando} className={`${btn} bg-[#0C1D4D] text-white`}>✍️ Enviar p/ assinatura{modoTeste ? ' (teste)' : ''}</button>
+                                )}
+                                {['ENVIADO', 'VISUALIZADO'].includes(f.assinatura_status) && (
+                                  <>
+                                    {f.assinatura_link && <a href={f.assinatura_link} target="_blank" rel="noreferrer" className={`${btn} bg-white border border-amber-200 text-amber-700`}>🔗 Abrir link</a>}
+                                    <button onClick={() => acaoAssinatura(f, 'atualizar')} disabled={salvando} className={`${btn} bg-white border border-[#CBD5E1] text-gray-600`}>↻ Atualizar</button>
+                                    <button onClick={() => acaoAssinatura(f, 'cancelar')} disabled={salvando} className={`${btn} bg-white border border-red-200 text-red-600`}>Cancelar envio</button>
+                                  </>
+                                )}
+                                {f.assinatura_status === 'ASSINADO' && !f.op && (
+                                  <button onClick={() => router.push(`/admin/op/nova?comissaoFechamentoId=${f.id}`)} disabled={salvando} className={`${btn} bg-indigo-600 text-white`}>💸 Gerar OP</button>
+                                )}
+                                {!f.op && <button onClick={() => acaoFechamento(f, 'pagar')} disabled={salvando} className={`${btn} bg-white border border-emerald-200 text-emerald-700`} title="Só para BV pago por fora, sem OP">Marcar paga</button>}
+                                {!f.op && <button onClick={() => acaoFechamento(f, 'reabrir')} disabled={salvando} className={`${btn} bg-white border border-red-200 text-red-600`}>Reabrir</button>}
                               </>
                             )}
                           </div>
                         </div>
-                        <p className="text-[10px] text-gray-400 mt-1">Fechado por {f.fechado_por} em {new Date(f.fechado_em).toLocaleString('pt-BR')}{f.pago_por ? ` · pago por ${f.pago_por}` : ''}</p>
+                        <p className="text-[10px] text-gray-400 mt-1">
+                          Fechado por {f.fechado_por} em {new Date(f.fechado_em).toLocaleString('pt-BR')}
+                          {f.assinatura_enviada_em ? ` · enviado p/ assinatura por ${f.assinatura_enviada_por} em ${new Date(f.assinatura_enviada_em).toLocaleString('pt-BR')}` : ''}
+                          {f.assinado_em ? ` · assinado em ${new Date(f.assinado_em).toLocaleString('pt-BR')}` : ''}
+                          {f.pago_por ? ` · pago por ${f.pago_por}` : ''}
+                        </p>
                         {aberto === chave && <TabelaLinhas linhas={f.lancamentos} />}
                       </div>
                     );
                   })}
                 </div>
               </div>
+
+              {(painel.aguardando || []).length > 0 && (() => {
+                const porFicha = new Map<string, any[]>();
+                for (const l of painel.aguardando as any[]) porFicha.set(l.ficha_chave, [...(porFicha.get(l.ficha_chave) || []), l]);
+                const totalPrevisto = (painel.aguardando as any[]).reduce((s, l) => s + Number(l.valor_comissao), 0);
+                return (
+                  <div className={`${card} border-sky-200`}>
+                    <button onClick={() => setAberto(aberto === 'aguard' ? null : 'aguard')} className="w-full text-left">
+                      <h2 className="text-sm font-black text-sky-700 uppercase tracking-wider">{aberto === 'aguard' ? '▾' : '▸'} BV aguardando quitação da OS ({porFicha.size} OS · previsto {formatarMoeda(totalPrevisto)})</h2>
+                      <p className="text-[10px] text-gray-500 mt-1">O BV só é liberado quando o faturamento da OS estiver quitado pelo cliente (nada a faturar e todos os títulos pagos). Os recebimentos abaixo entram juntos no mês da quitação.</p>
+                    </button>
+                    {aberto === 'aguard' && (
+                      <div className="overflow-x-auto mt-3">
+                        <table className="w-full text-[11px]">
+                          <thead><tr className="text-left text-[9px] font-black text-gray-500 uppercase border-b border-[#E2E8F0]">
+                            <th className="p-1.5">Ficha</th><th className="p-1.5">Cliente</th><th className="p-1.5">Vendedor</th><th className="p-1.5 text-right">Total da OS</th><th className="p-1.5 text-right">Faturado</th><th className="p-1.5 text-right">Recebido</th><th className="p-1.5">Falta</th><th className="p-1.5 text-right">BV previsto</th>
+                          </tr></thead>
+                          <tbody>
+                            {[...porFicha.values()].map(ls => {
+                              const l0 = ls[0];
+                              return (
+                                <tr key={l0.ficha_chave} className="border-b border-[#F1F5F9]">
+                                  <td className="p-1.5 whitespace-nowrap font-bold text-[#0C1D4D]">
+                                    {l0.ficha_id ? <Link href={`/admin/locacoes/reservas/${l0.ficha_id}`} className="hover:underline">{l0.ficha_numero}</Link> : l0.ficha_numero}
+                                    {Number(l0.valor_sublocacao) > 0 && <span className="ml-1 text-[8px] font-black px-1 py-0.5 rounded bg-violet-100 text-violet-700" title={`Sublocação ${l0.sublocacoes || ''}: custo ${formatarMoeda(Number(l0.valor_sublocacao))} abatido`}>🤝</span>}
+                                  </td>
+                                  <td className="p-1.5 min-w-[150px]">{l0.cliente}</td>
+                                  <td className="p-1.5 whitespace-nowrap">{l0.vendedor}</td>
+                                  <td className="p-1.5 text-right whitespace-nowrap">{formatarMoeda(Number(l0.os_total))}</td>
+                                  <td className="p-1.5 text-right whitespace-nowrap">{formatarMoeda(Number(l0.os_faturado))}</td>
+                                  <td className="p-1.5 text-right whitespace-nowrap">{formatarMoeda(Number(l0.os_pago))}</td>
+                                  <td className="p-1.5 text-sky-700 font-bold whitespace-nowrap">{l0.motivo_espera}</td>
+                                  <td className="p-1.5 text-right whitespace-nowrap font-black text-[#0C1D4D]">{formatarMoeda(ls.reduce((s, l) => s + Number(l.valor_comissao), 0))}</td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {gestao && (painel.pendencias.length > 0 || painel.pendenciasAnteriores > 0) && (
                 <div className={`${card} border-amber-200`}>

@@ -11,6 +11,7 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { obterDadosPagamentoRescisaoAction } from '../../rh/actions/actions-rescisao';
 import { obterDadosPagamentoMultaAction } from '../../operacional/actions/actions-multas';
 import { dadosOpSublocacaoAction } from '../../locacoes/sublocacoes/actions';
+import { dadosOpComissaoAction } from '../../comercial/comissoes/actions';
 import { listarNaturezasPagamentoParaSelectAction } from '../actions-naturezas';
 import { buscarColaboradoresParaOpAction, type ColaboradorParaOp } from '../../comercial/parceiros/actions';
 
@@ -80,6 +81,12 @@ function NovaOrdemPagamentoForm() {
   // para a sublocação (status da OP).
   const sublocacaoId = parametrosUrl.get('sublocacaoId');
   const [opSublocacaoBloqueada, setOpSublocacaoBloqueada] = useState<string | null>(null);
+  // BV (2026-12-15): botão "Gerar OP" do fechamento em /admin/comercial/comissoes
+  // (?comissaoFechamentoId=) — só com o demonstrativo assinado; natureza
+  // "RH — 3.20 BV", favorecido = vendedor pela Ficha do RH. Grava
+  // op_ordens_pagamento.comissao_fechamento_id; OP paga → BV pago.
+  const comissaoFechamentoId = parametrosUrl.get('comissaoFechamentoId');
+  const [opComissaoBloqueada, setOpComissaoBloqueada] = useState<string | null>(null);
 
   // Sessão + permissão da rota, resolvidas pelo hook compartilhado do módulo.
   const { authLoading, acessoNegado, perfil } = useAcessoRota('/admin/op/nova');
@@ -556,6 +563,27 @@ function NovaOrdemPagamentoForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sublocacaoId, perfil?.accessToken]);
 
+  useEffect(() => {
+    if (!comissaoFechamentoId || !perfil?.accessToken) return;
+    (async () => {
+      const res = await dadosOpComissaoAction(Number(comissaoFechamentoId), perfil.accessToken);
+      if (!res.ok) { setOpComissaoBloqueada(res.erro || 'Não foi possível carregar o BV.'); return; }
+      const d = res.info;
+      setNatureza(d.natureza);
+      if (d.empresaId) setEmpresaId(d.empresaId);
+      selecionarFuncionario({
+        nome_completo: d.favorecido, cpf: d.cpf, endereco: d.endereco, celular: d.celular, pix_tipo: d.pixTipo, pix_chave: d.pixChave,
+        banco_codigo: d.bancoCodigo, banco_agencia: d.bancoAgencia, banco_conta: d.bancoConta, banco_tipo: d.bancoTipo,
+      } as unknown as FuncionarioBusca);
+      setObs(d.observacao);
+      const base = Date.now();
+      setItens((d.itens as { descricao: string; qtd: number; valor: number }[]).map((it, i) => ({ id: base + i, descricao: it.descricao, qtd: it.qtd, valorUnitario: it.valor })));
+      setDataVencimento(prev => prev || new Date().toISOString().slice(0, 10));
+      toast('BV carregado (demonstrativo assinado) — confira a forma de pagamento e o vencimento antes de enviar.', 'info');
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [comissaoFechamentoId, perfil?.accessToken]);
+
   const funcionariosFiltrados = useMemo(() => {
     if (!termoBuscaFunc) return listaFuncionarios;
     const termo = termoBuscaFunc.toLowerCase();
@@ -728,6 +756,7 @@ function NovaOrdemPagamentoForm() {
       rescisao_id: rescisaoId ? Number(rescisaoId) : null,
       ...(multaIds.length ? { multa_debito_ids: multaIds } : {}),
       ...(sublocacaoId ? { sublocacao_id: Number(sublocacaoId) } : {}),
+      ...(comissaoFechamentoId ? { comissao_fechamento_id: Number(comissaoFechamentoId) } : {}),
     };
 
     const resposta = await criarOP(payload, perfil?.accessToken || '');
@@ -788,6 +817,21 @@ function NovaOrdemPagamentoForm() {
           <p className="text-sm text-gray-500 mb-6">{opSublocacaoBloqueada}</p>
           <button onClick={() => router.push(`/admin/locacoes/sublocacoes/${sublocacaoId}`)} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
             ⬅ Voltar para a sublocação
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (opComissaoBloqueada) {
+    return (
+      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-amber-200">
+          <div className="text-5xl mb-4">🔒</div>
+          <h2 className="text-xl font-black text-amber-600 uppercase tracking-wider mb-2">Não dá pra gerar OP</h2>
+          <p className="text-sm text-gray-500 mb-6">{opComissaoBloqueada}</p>
+          <button onClick={() => router.push('/admin/comercial/comissoes')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
+            ⬅ Voltar para Comissões
           </button>
         </div>
       </div>

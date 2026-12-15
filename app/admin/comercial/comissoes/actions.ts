@@ -5,11 +5,18 @@
 // Gestão (escopo TODAS em Permissões → Locação) vê todos os vendedores, fecha
 // o mês, marca como pago e ajusta as %. Vendedor padrão (CARTEIRA) só vê a
 // própria comissão.
+// Fechamento do BV (2026-12-15): demonstrativo → assinatura do vendedor na
+// Autentique → OP "RH — 3.20 BV" (só depois de assinado) → OP paga = PAGO.
+// Núcleo em app/lib/comercial/fechamentoBv.ts.
 import { supabaseAdmin } from '../../../lib/supabase';
-import { validarAcesso } from '../../../lib/serverAuth';
+import { validarAcesso, validarAcessoAlgumaRota } from '../../../lib/serverAuth';
 import { registrarLogAuditoria } from '../../../actions';
 import { acessoLocacao, MSG_SEM_VENDEDOR } from '../../../lib/locacao/acessoFichas';
 import { calcularComissoesAbertas, primeiroDiaMes, ultimoDiaMes, type LinhaComissao } from '../../../lib/comercial/comissoes';
+import { autentiqueCriarDocumento, autentiqueCancelarDocumento } from '../../../lib/autentique';
+import {
+  pdfDemonstrativo, processarEventoComissao, sincronizarPagosPorOp, opDoFechamento, dadosOpComissao, celularE164, funcionarioDoVendedor, BUCKET_BV,
+} from '../../../lib/comercial/fechamentoBv';
 import { hojeISO, dataValida } from '../../../lib/locacao/datas';
 import { normalizarFaixasDesconto, normalizarFaixasPrazo, type FaixaDesconto, type FaixaPrazo } from '../../../lib/comercial/regraComissao';
 
@@ -53,6 +60,17 @@ export async function painelComissoesAction(mes: string, accessToken: string): P
     ]);
     if (rFech.error) throw rFech.error;
     if (rTaxas.error) throw rTaxas.error;
+    // OP do BV paga → fechamento PAGO (lido do status da OP)
+    const idsFech = ((rFech.data || []) as any[]).map(f => f.id as number);
+    const pendentesPgto = ((rFech.data || []) as any[]).filter(f => f.status === 'FECHADO').map(f => f.id as number);
+    if (pendentesPgto.length) {
+      await sincronizarPagosPorOp(db, pendentesPgto);
+      const { data: atual } = await db.from('comercial_comissao_fechamentos').select('id, status, pago_por, pago_em').in('id', pendentesPgto);
+      for (const a of (atual || []) as any[]) { const f = (rFech.data as any[]).find(x => x.id === a.id); if (f) Object.assign(f, a); }
+    }
+    const { data: ops } = idsFech.length
+      ? await db.from('op_ordens_pagamento').select('id, numero_op, status, comissao_fechamento_id, data_criacao').in('comissao_fechamento_id', idsFech).order('data_criacao', { ascending: false })
+      : { data: [] as any[] };
     const nomeDe = (id: number) => nomes.get(id)?.nome || `#${id}`;
     const fechadosNoMes = new Set(((rFech.data || []) as any[]).map(f => f.vendedor_id as number));
 
@@ -68,16 +86,22 @@ export async function painelComissoesAction(mes: string, accessToken: string): P
       linhas,
     })).sort((a, b) => b.comissao - a.comissao);
 
-    const fechamentos = ((rFech.data || []) as any[]).map(f => ({
-      ...f, vendedor: nomeDe(f.vendedor_id),
-      lancamentos: ((f.lancamentos || []) as any[]).sort((a, b) => String(a.recebido_em).localeCompare(String(b.recebido_em))),
-    }));
+    const fechamentos = ((rFech.data || []) as any[]).map(f => {
+      const op = ((ops || []) as any[]).find(o => o.comissao_fechamento_id === f.id && o.status !== 'REPROVADA') || null;
+      return {
+        ...f, vendedor: nomeDe(f.vendedor_id), op: op ? { id: op.id, numero_op: op.numero_op, status: op.status } : null,
+        lancamentos: ((f.lancamentos || []) as any[]).sort((a, b) => String(a.recebido_em).localeCompare(String(b.recebido_em))),
+      };
+    });
+
+    // BV aguardando a quitação do faturamento da OS (até o fim do mês), por vendedor
+    const aguardando = abertas.aguardando.map(l => ({ ...l, vendedor: nomeDe(l.vendedor_id) }));
 
     return {
       ok: true,
       info: {
         gestao: ctx.gestao, mes, inicio: abertas.inicio, hoje: hojeISO(),
-        emAberto, fechamentos,
+        emAberto, fechamentos, aguardando,
         pendencias: ctx.gestao ? abertas.pendencias.filter(p => p.recebido_em >= competencia) : [],
         pendenciasAnteriores: ctx.gestao ? abertas.pendencias.filter(p => p.recebido_em < competencia).length : 0,
         taxas: ctx.gestao
@@ -127,6 +151,7 @@ export async function fecharMesComissoesAction(mes: string, accessToken: string)
         ficha_numero: l.ficha_numero, cliente: l.cliente, descricao: l.descricao, recebido_em: l.recebido_em,
         valor_recebido: l.valor_recebido, pct_efetivo: l.pct_efetivo, valor_comissao: l.valor_comissao,
         pct_locacao_aplicada: l.pct_locacao_aplicada, desconto_pct: l.desconto_pct, dias_nao_cobrados: l.dias_nao_cobrados, regra_motivo: l.regra_motivo,
+        valor_sublocacao: l.valor_sublocacao || null, sublocacoes: l.sublocacoes, ficha_quitada_em: l.ficha_quitada_em,
       }));
       for (let i = 0; i < rows.length; i += 500) {
         const { error: eL } = await db.from('comercial_comissao_lancamentos').insert(rows.slice(i, i + 500));
@@ -149,6 +174,12 @@ export async function reabrirFechamentoAction(id: number, accessToken: string): 
   const { data: f } = await db.from('comercial_comissao_fechamentos').select('*').eq('id', id).maybeSingle();
   if (!f) return { ok: false, erro: 'Fechamento não encontrado.' };
   if (f.status === 'PAGO') return { ok: false, erro: 'Comissão já paga — não dá para reabrir.' };
+  const op = await opDoFechamento(db, id);
+  if (op) return { ok: false, erro: `Existe a OP #${op.numero_op} (${op.status}) deste BV — reprove-a antes de reabrir.` };
+  // assinatura em andamento: cancela na Autentique (o documento deixa de valer)
+  if (f.autentique_doc_id && ['ENVIADO', 'VISUALIZADO'].includes(f.assinatura_status)) {
+    try { await autentiqueCancelarDocumento(f.autentique_doc_id); } catch (e: any) { console.error('[comissoes] cancelar assinatura ao reabrir:', e?.message); }
+  }
   const { error } = await db.from('comercial_comissao_fechamentos').delete().eq('id', id);
   if (error) return { ok: false, erro: error.message };
   registrarLogAuditoria({ usuario_nome: ctx.perfil.nome, acao: 'REABRIU FECHAMENTO DE COMISSÃO', setor: 'COMERCIAL', equipamento_nome: `${String(f.competencia).slice(0, 7)} · vendedor #${f.vendedor_id} · ${f.valor_comissao}` });
@@ -166,6 +197,127 @@ export async function marcarComissaoPagaAction(id: number, accessToken: string):
   if (!data?.length) return { ok: false, erro: 'Fechamento não encontrado ou já pago.' };
   registrarLogAuditoria({ usuario_nome: ctx.perfil.nome, acao: 'MARCOU COMISSÃO COMO PAGA', setor: 'COMERCIAL', equipamento_nome: `${String(data[0].competencia).slice(0, 7)} · vendedor #${data[0].vendedor_id} · ${data[0].valor_comissao}` });
   return { ok: true };
+}
+
+// ============================================================================
+// FECHAMENTO DO BV: demonstrativo → assinatura → OP (2026-12-15)
+// ============================================================================
+
+/** Fechamento visível: gestão vê todos; vendedor padrão só o próprio. */
+async function fechamentoVisivel(ctx: { vendedorId: number | null }, id: number) {
+  const { data: f } = await supabaseAdmin().from('comercial_comissao_fechamentos').select('*').eq('id', id).maybeSingle();
+  if (!f || (ctx.vendedorId && f.vendedor_id !== ctx.vendedorId)) return null;
+  return f as any;
+}
+
+/** PDF do demonstrativo (prévia) — o original assinado tem botão próprio. */
+export async function demonstrativoBvAction(id: number, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  if (!(await fechamentoVisivel(ctx, id))) return { ok: false, erro: 'Fechamento não encontrado.' };
+  try {
+    const r = await pdfDemonstrativo(supabaseAdmin(), id);
+    return { ok: true, info: { base64: Buffer.from(r.pdf).toString('base64'), nome: r.nomeArquivo } };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+/**
+ * Envia o demonstrativo para o vendedor assinar (Autentique, CPF travado).
+ * teste = documento sandbox da Autentique, SEM WhatsApp/e-mail e sem trava de
+ * CPF: só devolve o link para abrir e assinar à mão (nada chega ao vendedor).
+ */
+export async function enviarAssinaturaBvAction(id: number, teste: boolean, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  if (!ctx.gestao) return { ok: false, erro: SO_GESTAO };
+  const db = supabaseAdmin();
+  const f = await fechamentoVisivel(ctx, id);
+  if (!f) return { ok: false, erro: 'Fechamento não encontrado.' };
+  if (f.status !== 'FECHADO') return { ok: false, erro: 'Este BV já está pago.' };
+  if (['ENVIADO', 'VISUALIZADO', 'ASSINADO'].includes(f.assinatura_status)) return { ok: false, erro: f.assinatura_status === 'ASSINADO' ? 'O demonstrativo já foi assinado.' : 'O demonstrativo já está com o vendedor para assinar — cancele o envio antes de mandar de novo.' };
+  try {
+    const r = await pdfDemonstrativo(db, id);
+    if (!r.func) {
+      const fv = await funcionarioDoVendedor(db, f.vendedor_id);
+      return { ok: false, erro: fv.ok ? 'Vendedor sem Ficha do RH.' : fv.erro };
+    }
+    const cel = teste ? null : celularE164(r.func.celular);
+    const email = teste ? null : (r.func.email || null);
+    if (!teste && !cel && !email) return { ok: false, erro: `Informe celular ou e-mail de ${r.func.nome} na Ficha do RH para enviar o link de assinatura.` };
+    const doc = await autentiqueCriarDocumento({
+      // teste: sem trava de CPF, para quem testa conseguir assinar pelo link
+      nomeDocumento: `${teste ? '[TESTE] ' : ''}${r.titulo}`, signatarioNome: r.func.nome, signatarioCpf: teste ? undefined : r.func.cpf,
+      signatarioCelular: cel || undefined, signatarioEmail: cel ? undefined : (email || undefined),
+      pdfBuffer: r.pdf, pdfNomeArquivo: r.nomeArquivo, sandbox: teste,
+    });
+    const { error } = await db.from('comercial_comissao_fechamentos').update({
+      assinatura_status: 'ENVIADO', autentique_doc_id: doc.docId, assinatura_link: doc.linkAssinatura, assinatura_sandbox: teste,
+      assinatura_enviada_por: ctx.perfil.nome, assinatura_enviada_em: new Date().toISOString(), assinado_em: null, pdf_assinado_path: null,
+    }).eq('id', id);
+    if (error) throw new Error(`Documento criado na Autentique (${doc.docId}), mas falhou ao gravar no fechamento: ${error.message}`);
+    registrarLogAuditoria({ usuario_nome: ctx.perfil.nome, acao: `ENVIOU DEMONSTRATIVO DE BV PARA ASSINATURA${teste ? ' (TESTE)' : ''}`, setor: 'COMERCIAL', equipamento_nome: `${String(f.competencia).slice(0, 7)} · ${r.func.nome} · ${f.valor_comissao}` });
+    return { ok: true, info: { link: doc.linkAssinatura, teste, canal: teste ? 'link' : cel ? 'WhatsApp' : 'e-mail' } };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+/** Consulta a Autentique agora (o webhook faz isso sozinho; serve de "atualizar"). */
+export async function atualizarAssinaturaBvAction(id: number, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  const f = await fechamentoVisivel(ctx, id);
+  if (!f?.autentique_doc_id) return { ok: false, erro: 'Este BV não foi enviado para assinatura.' };
+  try {
+    await processarEventoComissao(supabaseAdmin(), f.autentique_doc_id);
+    const { data } = await supabaseAdmin().from('comercial_comissao_fechamentos').select('assinatura_status').eq('id', id).single();
+    return { ok: true, info: { status: data?.assinatura_status } };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+export async function cancelarAssinaturaBvAction(id: number, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  if (!ctx.gestao) return { ok: false, erro: SO_GESTAO };
+  const f = await fechamentoVisivel(ctx, id);
+  if (!f?.autentique_doc_id) return { ok: false, erro: 'Este BV não foi enviado para assinatura.' };
+  if (f.assinatura_status === 'ASSINADO') {
+    const op = await opDoFechamento(supabaseAdmin(), id);
+    if (op) return { ok: false, erro: `Existe a OP #${op.numero_op} (${op.status}) deste BV — reprove-a antes.` };
+  }
+  try {
+    if (['ENVIADO', 'VISUALIZADO'].includes(f.assinatura_status)) await autentiqueCancelarDocumento(f.autentique_doc_id);
+  } catch (e: any) {
+    return { ok: false, erro: `Não foi possível cancelar na Autentique: ${e.message}` };
+  }
+  await supabaseAdmin().from('comercial_comissao_fechamentos').update({ assinatura_status: 'CANCELADO' }).eq('id', id);
+  registrarLogAuditoria({ usuario_nome: ctx.perfil.nome, acao: 'CANCELOU ASSINATURA DO DEMONSTRATIVO DE BV', setor: 'COMERCIAL', equipamento_nome: `${String(f.competencia).slice(0, 7)} · vendedor #${f.vendedor_id}` });
+  return { ok: true };
+}
+
+export async function baixarBvAssinadoAction(id: number, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  const f = await fechamentoVisivel(ctx, id);
+  if (!f?.pdf_assinado_path) return { ok: false, erro: 'O PDF assinado ainda não está arquivado — clique em Atualizar.' };
+  const { data, error } = await supabaseAdmin().storage.from(BUCKET_BV).createSignedUrl(f.pdf_assinado_path, 600, { download: f.pdf_assinado_path.split('/').pop() });
+  if (error) return { ok: false, erro: error.message };
+  return { ok: true, info: { url: data.signedUrl } };
+}
+
+/** Pré-preenchimento de /admin/op/nova?comissaoFechamentoId= (quem chega pela tela da OP ou de Comissões). */
+export async function dadosOpComissaoAction(id: number, accessToken: string): Promise<Resultado> {
+  const v = await validarAcessoAlgumaRota(accessToken, ['/admin/op/nova', ROTA]);
+  if (!v.ok) return { ok: false, erro: v.message };
+  try {
+    return { ok: true, info: await dadosOpComissao(supabaseAdmin(), id) };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
 }
 
 export async function salvarTaxaVendedorAction(t: {

@@ -946,6 +946,7 @@ export default function EditorFichaPage() {
                     <p className="font-black uppercase text-[10px]">Comissão prevista{cab.vendedor_nome ? ` · ${cab.vendedor_nome}` : ''}</p>
                     <p>Locação <strong>{comissaoPrevista.pct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong>{comissaoPrevista.pct < regraVend.pct_locacao - 0.0001 ? ` (cheia: ${regraVend.pct_locacao.toLocaleString('pt-BR')}%)` : ''} · serviços {regraVend.pct_servicos.toLocaleString('pt-BR')}%</p>
                     <p className="text-[10px] opacity-80">{comissaoPrevista.motivo}</p>
+                    <p className="text-[10px] opacity-80">Liberada quando o faturamento da OS estiver quitado pelo cliente; com sublocação, sobre o cobrado menos o custo.</p>
                   </div>
                 )}
               </div>

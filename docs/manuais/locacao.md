@@ -121,6 +121,7 @@ A falta aparece em três lugares: no Verificar disponibilidade da ficha, na list
 - A sublocação registra o parceiro, os equipamentos, o período, o custo, a entrada (veio do parceiro) e a devolução (voltou para ele). A situação vai de Solicitada a Confirmada e fica Encerrada quando tudo foi devolvido.
 - Confirmada pelo parceiro, a quantidade sublocada deixa de pesar no nosso estoque e a ficha pode ser reservada.
 - O pagamento ao parceiro sai por OP já preenchida (sem OP, OP parcial, em OP, pago). A tela também mostra a margem da OS (receita do item × custo da sublocação). Os cartões mostram o que está com a gente agora e o que falta pagar fora de OP.
+- **Comissão:** ficha com sublocação comissiona sobre o valor cobrado menos o custo da sublocação (equipamentos + frete + avaria cobrada pelo parceiro, mesmo antes de a OP ser paga). O custo é abatido proporcionalmente em cada recebimento. Em Comercial → Comissões a ficha aparece com o selo 🤝 sublocação.
 - A aba Ranking de parceiros e produtos mostra com quem e o que mais se subloca.
 
 ## 4. Saída do material
@@ -308,6 +309,20 @@ No exemplo, a parcela 1/2 (R$ 875,00) foi recebida em 23/11/2026 por boleto. O c
 Depois da virada, cada baixa entra no extrato como entrada na conta escolhida, ou na primeira conta bancária ativa da empresa. Na fase paralela a baixa fica só registrada, e o Caixa mostra os movimentos vindos do P2S.
 
 **Na fase paralela:** a cobrança real é feita no P2S; os títulos daqui são o ensaio. Todos podem simular boletos, mas só o Administrador emite, e é um boleto de verdade: cuidado para não cobrar duas vezes o que já foi cobrado pelo P2S.
+
+### BV do vendedor (comissão)
+
+**Onde fica:** Comercial → Comissões.
+
+- **Quando o BV é liberado:** só com o faturamento da OS **quitado** pelo cliente, ou seja, nada a faturar e todos os títulos da OS pagos. Até lá, os recebimentos ficam no quadro "BV aguardando quitação da OS", com o BV previsto e o que falta. Quando a OS quita, todos os recebimentos dela entram juntos no mês da quitação.
+- **Sublocação:** a OS com sublocação comissiona sobre o valor cobrado menos o custo da sublocação (selo 🤝).
+- **Fechamento do mês:** 🔒 Fechar grava o BV de cada vendedor. Depois, em cada fechamento:
+  1. **📄 Demonstrativo:** o PDF com as fichas, os recebimentos, a % aplicada e o total.
+  2. **✍️ Enviar p/ assinatura:** o vendedor recebe o link da Autentique pelo WhatsApp (ou e-mail) da Ficha do RH, e só o CPF dele assina. Com "Assinatura em modo teste" marcado nada é enviado: você abre o link e assina.
+  3. **💸 Gerar OP:** só aparece depois de assinado. Abre a Nova OP preenchida com a natureza **RH — 3.20 BV**, o vendedor como favorecido e o Pix ou a conta da Ficha do RH.
+  4. Quando a OP é paga, o fechamento fica **pago** sozinho. **Marcar paga** serve só para BV pago por fora, sem OP.
+- **Reabrir** desfaz o fechamento e cancela a assinatura pendente. Fica bloqueado enquanto houver OP não reprovada.
+- O vendedor precisa estar ligado à Ficha do RH (caixa **Vendedor** na Ficha do Funcionário), com CPF e celular ou e-mail.
 
 ## 8. Portal do Cliente, indicadores e relatórios
 

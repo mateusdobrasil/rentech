@@ -163,6 +163,9 @@ Exige 2FA. Use a ficha reservada da parte 2 com condição de pagamento "50% + 5
 - [ ] **Regra de comissão:** Comercial → Comissões, Regra de comissão por vendedor: % cheia e faixas de desconto e de prazo. Esperado: a comissão prevista da parte 2 segue essas faixas.
 - [ ] **Mês em aberto:** escolher o mês passado. Esperado: recebimentos do P2S e do sistema ligados às fichas; título com mais de uma ficha rateado. Conferir 3 vendedores com a planilha usada hoje.
 - [ ] **Fechar e reabrir:** Marcar paga num vendedor e depois Reabrir. Esperado: lançamento gravado e desfeito.
+- [ ] **Sublocação:** ficha do sistema com sublocação de custo conhecido e todos os títulos pagos. Esperado: selo 🤝 sublocação na linha e comissão = % × (cobrado − custo), proporcional ao recebido.
+- [ ] **Quitação:** ficha com só parte faturada ou paga. Esperado: aparece em "BV aguardando quitação da OS" e não entra no fechamento; paga a última parcela, o BV inteiro é liberado no mês.
+- [ ] **Assinatura e OP:** com "Assinatura em modo teste", enviar o demonstrativo, assinar pelo link e clicar Atualizar. Esperado: "demonstrativo assinado", ⬇ Assinado baixa o PDF e 💸 Gerar OP abre a Nova OP com RH — 3.20 BV e o Pix do vendedor (não enviar a OP no teste).
 - [ ] **Relatórios:** abrir os 12 relatórios em 90 dias e baixar o Excel de cada um. Esperado: nenhum erro; vendedor de teste vê só a carteira em Clientes, Eventos e Comissão.
 - [ ] **Bate com o P2S:** comparar faturamento do mês passado e os 5 maiores clientes do ano com o P2S. Esperado: diferença explicada ou zero.
 

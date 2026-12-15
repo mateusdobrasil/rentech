@@ -77,6 +77,10 @@ export interface NovaOPData {
   // OP de pagamento ao parceiro de uma sublocação (?sublocacaoId= na tela) —
   // coluna de .sql/Pendentes/locacao_sublocacao.sql. Só vai no payload quando preenchido.
   sublocacao_id?: number | null;
+  // OP do BV (comissão de vendas) de um fechamento — botão "Gerar OP" de
+  // /admin/comercial/comissoes (?comissaoFechamentoId=), só com o demonstrativo
+  // assinado. OP paga → fechamento PAGO. Só vai no payload quando preenchido.
+  comissao_fechamento_id?: number | null;
 }
 
 // ============================================================================
@@ -223,6 +227,19 @@ export async function criarOP(data: NovaOPData, accessToken: string) {
     if (!['CONFIRMADO', 'ENCERRADO'].includes(sub.status)) return { success: false, message: 'A sublocação precisa estar confirmada para gerar OP.' };
   } else {
     delete data.sublocacao_id;
+  }
+
+  // BV: fechamento assinado, ainda não pago e sem outra OP não reprovada.
+  if (data.comissao_fechamento_id) {
+    const { data: fech } = await supabaseAdmin.from('comercial_comissao_fechamentos').select('id, status, assinatura_status').eq('id', data.comissao_fechamento_id).maybeSingle();
+    if (!fech) return { success: false, message: 'Fechamento de BV de origem não encontrado.' };
+    if (fech.status === 'PAGO') return { success: false, message: 'Este BV já está pago.' };
+    if (fech.assinatura_status !== 'ASSINADO') return { success: false, message: 'O demonstrativo do BV ainda não foi assinado pelo vendedor.' };
+    const { data: opExistente } = await supabaseAdmin.from('op_ordens_pagamento').select('numero_op, status')
+      .eq('comissao_fechamento_id', data.comissao_fechamento_id).neq('status', 'REPROVADA').limit(1).maybeSingle();
+    if (opExistente) return { success: false, message: `Já existe a OP #${opExistente.numero_op} (${opExistente.status}) para este BV. Reprove-a antes de criar uma nova.` };
+  } else {
+    delete data.comissao_fechamento_id;
   }
 
   try {

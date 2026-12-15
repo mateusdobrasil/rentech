@@ -15,6 +15,7 @@ import { supabaseAdmin } from '../../../lib/supabase';
 import { finalizarAssinaturaOP } from '../../../admin/op/assinaturaOpCore';
 import { processarEventoProposta } from '../../../admin/locacoes/reservas/propostaCore';
 import { processarEventoContrato } from '../../../admin/locacoes/reservas/contratoCore';
+import { processarEventoComissao } from '../../../lib/comercial/fechamentoBv';
 
 type Extraido = {
   docId: string | null;
@@ -169,6 +170,15 @@ export async function POST(req: NextRequest) {
       if (tratado) return NextResponse.json({ ok: true, status, origem: 'PROPOSTA_LOCACAO' });
     } catch (e: any) {
       console.error('Webhook Autentique — falha ao processar proposta de locação:', e.message);
+      return NextResponse.json({ ok: false, erro: e.message }, { status: 200 });
+    }
+
+    // 3c) Demonstrativo do BV (comissão de vendas, 2026-12-15) — assinou:
+    // arquiva o PDF e libera o "Gerar OP" (app/lib/comercial/fechamentoBv.ts).
+    try {
+      if (await processarEventoComissao(db, dados.docId)) return NextResponse.json({ ok: true, status, origem: 'DEMONSTRATIVO_BV' });
+    } catch (e: any) {
+      console.error('Webhook Autentique — falha ao processar demonstrativo de BV:', e.message);
       return NextResponse.json({ ok: false, erro: e.message }, { status: 200 });
     }
 

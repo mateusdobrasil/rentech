@@ -154,7 +154,16 @@ function Conteudo() {
   const cancelar = async (f: any) => {
     const motivo = await pedir({ title: `Cancelar Nota de Débito ${f.numero}`, message: 'Motivo do cancelamento (as parcelas em aberto também são canceladas):', confirmLabel: 'Cancelar nota' });
     if (!motivo) return;
-    const r = await cancelarFaturaAction(f.id, motivo, tok);
+    let r = await cancelarFaturaAction(f.id, motivo, tok);
+    // parcela com boleto que o Itaú não deixou baixar: pergunta se cancela mesmo assim
+    if (!r.ok && r.info?.baixaFalhou) {
+      const mesmoAssim = await confirmar({
+        title: 'Boleto não foi baixado no Itaú', danger: true, confirmLabel: 'Cancelar mesmo assim',
+        message: `${r.erro} — Se cancelar mesmo assim, o boleto continua ativo no banco e o cliente ainda consegue pagar. Dê baixa no Itaú Empresas (Cobrança → instrução "Baixar"), ou tente de novo pelo botão 🧾 Boleto em Títulos a Receber.`,
+      });
+      if (!mesmoAssim) return;
+      r = await cancelarFaturaAction(f.id, motivo, tok, true);
+    }
     if (!r.ok) { toast(r.erro || 'Falha.', 'error'); return; }
     toast('Nota de Débito cancelada — a OS volta para a fila a faturar.', 'success'); atualizar();
   };

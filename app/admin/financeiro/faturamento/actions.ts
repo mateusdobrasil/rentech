@@ -7,7 +7,7 @@ import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../
 import { registrarLogAuditoria } from '../../../actions';
 import {
   filaAFaturar, composicaoOs, emitirFatura, cancelarFatura, dadosFatura, enviarFaturaEmail, mensagemWhatsapp, parcelasPadrao,
-  numeroExibicao, linkFatura, VENCIMENTO_PADRAO_DIAS, type ParcelaFatura,
+  numeroExibicao, linkFatura, VENCIMENTO_PADRAO_DIAS, ErroBaixaBoleto, type ParcelaFatura,
 } from '../../../lib/financeiro/faturamento';
 import { gerarFaturaPdf } from '../../../lib/financeiro/gerarFaturaPdf';
 import { fontesDasEmpresas } from '../../../lib/financeiro/caixa';
@@ -146,17 +146,18 @@ export async function emitirLoteAction(reservaIds: number[], diasVencimento: num
   return { ok: true, info: { emitidas: ok, falhas } };
 }
 
-export async function cancelarFaturaAction(id: number, motivo: string, accessToken: string): Promise<Resultado> {
+/** Parcelas com boleto emitido são baixadas no Itaú antes; se a baixa falhar, devolve info.baixaFalhou e não cancela (cancelarSemBaixa = cancela assim mesmo). */
+export async function cancelarFaturaAction(id: number, motivo: string, accessToken: string, cancelarSemBaixa = false): Promise<Resultado> {
   const ctx = await contexto(accessToken);
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   try {
     const f = await faturaVisivel(ctx, id);
     if (!f) return { ok: false, erro: 'Fatura não encontrada.' };
-    await cancelarFatura(ctx.db, id, motivo, ctx.perfil.nome);
-    log(ctx.perfil.nome, 'CANCELOU NOTA DE DÉBITO', `${numeroExibicao(f as any)}: ${motivo}`);
+    await cancelarFatura(ctx.db, id, motivo, ctx.perfil.nome, cancelarSemBaixa);
+    log(ctx.perfil.nome, 'CANCELOU NOTA DE DÉBITO', `${numeroExibicao(f as any)}: ${motivo}${cancelarSemBaixa ? ' (sem baixa de boleto no Itaú)' : ''}`);
     return { ok: true };
   } catch (e: any) {
-    return { ok: false, erro: e.message };
+    return { ok: false, erro: e.message, info: e instanceof ErroBaixaBoleto ? { baixaFalhou: true } : undefined };
   }
 }
 

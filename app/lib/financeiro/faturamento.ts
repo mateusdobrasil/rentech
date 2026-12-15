@@ -21,6 +21,7 @@ import { numeroFicha } from '../locacao/fichaNumero';
 import { fontesDasEmpresas } from './caixa';
 import { randomBytes } from 'crypto';
 import { exigirSmtp } from '../cofre/smtp';
+import { baixarBoletoNoItau, marcarBaixaPendente } from './bolecodeEmissao';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
@@ -192,13 +193,28 @@ export async function emitirFatura(db: Db, reservaId: number, o: { parcelas: Par
   return { id: fat.id as number, numero: nf, serie, total };
 }
 
-export async function cancelarFatura(db: Db, id: number, motivo: string, usuario: string) {
+/** Erro de cancelamento por boleto que não baixou no Itaú (a tela pergunta se cancela mesmo assim). */
+export class ErroBaixaBoleto extends Error { baixaFalhou = true; }
+
+export async function cancelarFatura(db: Db, id: number, motivo: string, usuario: string, cancelarSemBaixa = false) {
   if (!limpo(motivo)) throw new Error('Informe o motivo.');
   const { data: f } = await db.from('financeiro_faturas').select('id, status, serie, numero, ficha_reserva_id').eq('id', id).maybeSingle();
   if (!f) throw new Error('Fatura não encontrada.');
   if (f.status === 'CANCELADA') throw new Error('Fatura já cancelada.');
-  const { data: tits } = await db.from('financeiro_titulos_receber').select('id, status').eq('fatura_id', id);
+  const { data: tits } = await db.from('financeiro_titulos_receber').select('id, status, parcela, boleto_status, boleto_nosso_numero').eq('fatura_id', id);
   if (((tits || []) as any[]).some(t => t.status === 'PAGO')) throw new Error('Há parcela já recebida — estorne o recebimento antes de cancelar a fatura.');
+  // Parcela com boleto emitido: baixa no Itaú antes (ver bolecodeEmissao.baixarBoletoNoItau)
+  const comBoleto = ((tits || []) as any[]).filter(t => t.status === 'ABERTO' && t.boleto_status === 'EMITIDO');
+  const falhas: { id: number; erro: string }[] = [];
+  const baixados: string[] = [];
+  for (const t of comBoleto) {
+    const b = await baixarBoletoNoItau(db, t.id, usuario);
+    if (b.ok) baixados.push(String(t.boleto_nosso_numero)); else falhas.push({ id: t.id, erro: b.erro });
+  }
+  if (falhas.length && !cancelarSemBaixa) {
+    throw new ErroBaixaBoleto(`${falhas[0].erro}${falhas.length > 1 ? ` (e mais ${falhas.length - 1} boleto(s))` : ''}${baixados.length ? ` — já baixados: ${baixados.join(', ')}` : ''}`);
+  }
+  for (const x of falhas) await marcarBaixaPendente(db, x.id, x.erro, usuario);
   await db.from('financeiro_titulos_receber').update({ status: 'CANCELADO', motivo_cancelamento: `Nota de Débito ${numeroExibicao(f as any)} cancelada: ${limpo(motivo)}`, atualizado_em: new Date().toISOString() }).eq('fatura_id', id).eq('status', 'ABERTO');
   await db.from('financeiro_faturas').update({ status: 'CANCELADA', cancelada_em: new Date().toISOString(), cancelada_por: usuario, motivo_cancelamento: limpo(motivo) }).eq('id', id);
   if (f.ficha_reserva_id) await db.from('locacao_fichas_reserva_historico').insert({ ficha_id: f.ficha_reserva_id, usuario, acao: 'FATURA_CANCELADA', detalhe: `Nota de Débito ${numeroExibicao(f as any)}: ${limpo(motivo)}` });

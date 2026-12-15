@@ -266,7 +266,25 @@ No exemplo ficaram três títulos: as duas parcelas de R$ 875,00 da ENS-0001 e a
 
 - **Cartões:** a vencer, vencidos, em aberto e recebido no mês.
 - **Filtros:** situação, origem, busca (cliente, descrição, ficha, número) e empresa. O botão Excel exporta a lista.
-- **Em cada título:** Receber e Cancelar quando está em aberto; Estornar quando já foi recebido.
+- **Em cada título:** Boleto, Receber e Cancelar quando está em aberto; Estornar quando já foi recebido.
+
+### Boleto com PIX (BoleCode Itaú)
+
+O boleto sai registrado no Itaú com um QR Code de PIX. O cliente paga pelo boleto ou pelo PIX, e o título baixa sozinho quando o Itaú avisa o pagamento.
+
+1. Clique em **Boleto** na linha do título.
+2. Confira o pagador. O nome, o CPF/CNPJ e o endereço vêm do cadastro do cliente. Se faltar algum dado, corrija em Comercial → Parceiros e abra o boleto de novo.
+3. Confira o vencimento. Ele não pode ser no passado. Se você mudar a data, o vencimento do título muda junto na emissão.
+4. Clique em **Simular** para o Itaú validar os dados. Nada é registrado.
+5. Clique em **Emitir boleto** para registrar o boleto no Itaú. Esse botão é só do Administrador.
+
+Com o boleto emitido, a linha mostra o selo 🧾 Boleto emitido. O botão **🧾 Boleto** mostra a linha digitável e o PIX copia e cola, com botões para copiar, e baixa o **PDF do boleto** (recibo do pagador, QR Code do PIX e ficha de compensação).
+
+**Vários de uma vez:** marque os títulos na primeira coluna e use **Simular boletos** ou **Emitir boletos**. Cada boleto sai com o vencimento do próprio título. Títulos já vencidos ficam de fora; emita esses pela linha, com a nova data.
+
+**Regras do boleto:** multa de 2% e juros de 1% ao mês depois do vencimento, sem protesto e sem negativação. O banco não aceita valor diferente do calculado.
+
+**Cancelar título com boleto:** ao cancelar, o sistema primeiro dá baixa no boleto no Itaú, para o cliente não conseguir mais pagar. Isso vale também para as parcelas de uma Nota de Débito cancelada. Se o Itaú não aceitar a baixa, o título não é cancelado e a tela mostra o motivo. Você pode desistir ou clicar em **Cancelar mesmo assim**. Nesse caso o título fica com o selo ⚠ Boleto ativo — baixar no Itaú. Para resolver, use **Baixar no Itaú** no botão 🧾 Boleto ou dê baixa no Itaú Empresas.
 
 ### Dar baixa (registrar o recebimento)
 
@@ -289,7 +307,7 @@ No exemplo, a parcela 1/2 (R$ 875,00) foi recebida em 23/11/2026 por boleto. O c
 
 Depois da virada, cada baixa entra no extrato como entrada na conta escolhida, ou na primeira conta bancária ativa da empresa. Na fase paralela a baixa fica só registrada, e o Caixa mostra os movimentos vindos do P2S.
 
-**Na fase paralela:** a cobrança real é feita no P2S; os títulos daqui são o ensaio. O boleto com Pix pela API de Cobrança do Itaú entra quando o banco liberar a credencial e a especificação.
+**Na fase paralela:** a cobrança real é feita no P2S; os títulos daqui são o ensaio. Todos podem simular boletos, mas só o Administrador emite, e é um boleto de verdade: cuidado para não cobrar duas vezes o que já foi cobrado pelo P2S.
 
 ## 8. Portal do Cliente, indicadores e relatórios
 

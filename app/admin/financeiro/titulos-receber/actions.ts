@@ -3,8 +3,8 @@
 // app/admin/financeiro/titulos-receber/actions.ts
 // Contas a Receber de LOCAÇÃO (2026-11-17, Fase 3a). Títulos das fichas
 // próprias (parcelas), das avarias e avulsos; baixa manual por enquanto —
-// emissão do Bolecode/baixa automática pela API de Cobrança do Itaú entram
-// quando houver especificação + credencial (campos boleto_* já existem).
+// boleto (BoleCode Itaú) pelas actions de BOLETO no fim do arquivo (2026-12-15):
+// simular = todos com acesso à tela; emitir de verdade = só Administrador.
 // Fase paralela: ENSAIO — a cobrança oficial segue no P2S.
 import { supabaseAdmin } from '../../../lib/supabase';
 import { registrarBaixaTituloReceber } from '../../../lib/financeiro/baixaTituloReceber';
@@ -16,6 +16,9 @@ import { sugerirParcelas } from '../../../lib/financeiro/parcelas';
 import { dataValida, hojeISO } from '../../../lib/locacao/datas';
 import { numeroFicha } from '../../../lib/locacao/fichaNumero';
 import { acessoLocacao, podeVerCliente, MSG_FICHA_FORA_CARTEIRA } from '../../../lib/locacao/acessoFichas';
+import { ehAdministradorGlobal } from '../../../lib/permissoes';
+import { prepararBolecode, simularBolecode, emitirBolecode, espiarProximoNossoNumero, baixarBoletoNoItau, marcarBaixaPendente } from '../../../lib/financeiro/bolecodeEmissao';
+import { gerarBoletoPdf } from '../../../lib/financeiro/gerarBoletoPdf';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTA = '/admin/financeiro/titulos-receber';
@@ -60,7 +63,13 @@ export async function listarTitulosAction(accessToken: string): Promise<Resultad
       ok: true,
       info: {
         empresas,
-        titulos: data.map(t => ({ ...t, cliente: undefined, ficha: undefined, cliente_nome: t.cliente?.nome_exibicao || t.cliente?.nome_completo || '—', ficha_numero: t.ficha ? numeroFicha(t.ficha) : null })),
+        podeEmitirBoleto: ehAdministradorGlobal(ctx.perfil.permissaoBruta),
+        titulos: data.map(t => ({
+          ...t, cliente: undefined, ficha: undefined, boleto_resposta: undefined,
+          boleto_erro: t.boleto_status === 'ERRO' ? (t.boleto_resposta?.erro || null) : null,
+          boleto_baixa_pendente: t.boleto_status === 'EMITIDO' ? (t.boleto_resposta?.baixa_pendente?.erro || null) : null,
+          cliente_nome: t.cliente?.nome_exibicao || t.cliente?.nome_completo || '—', ficha_numero: t.ficha ? numeroFicha(t.ficha) : null,
+        })),
       },
     };
   } catch (e: any) {
@@ -236,7 +245,13 @@ export async function estornarBaixaAction(id: number, accessToken: string): Prom
   return { ok: true };
 }
 
-export async function cancelarTituloAction(id: number, motivo: string, accessToken: string): Promise<Resultado> {
+/**
+ * Título com boleto EMITIDO: primeiro dá baixa no Itaú (o cliente não consegue
+ * mais pagar). Se a baixa falhar, NÃO cancela e devolve info.baixaFalhou — a
+ * tela pergunta; `cancelarSemBaixa` cancela assim mesmo e marca a baixa como
+ * pendente no título (selo na lista + botão para tentar de novo).
+ */
+export async function cancelarTituloAction(id: number, motivo: string, accessToken: string, cancelarSemBaixa = false): Promise<Resultado> {
   const ctx = await contexto(accessToken);
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   if (!motivo?.trim()) return { ok: false, erro: 'Informe o motivo.' };
@@ -244,6 +259,16 @@ export async function cancelarTituloAction(id: number, motivo: string, accessTok
   const a = await tituloDoUsuario(id, ctx.permitidas);
   if ('erro' in a) return { ok: false, erro: a.erro };
   if (a.t.status !== 'ABERTO') return { ok: false, erro: 'Só título em aberto pode ser cancelado (estorne a baixa antes).' };
+  let notaBoleto = '';
+  if (a.t.boleto_status === 'EMITIDO') {
+    const b = await baixarBoletoNoItau(db, id, ctx.perfil.nome);
+    if (b.ok) notaBoleto = ` · boleto ${a.t.boleto_nosso_numero} baixado no Itaú`;
+    else if (!cancelarSemBaixa) return { ok: false, erro: b.erro, info: { baixaFalhou: true } };
+    else {
+      await marcarBaixaPendente(db, id, b.erro, ctx.perfil.nome);
+      notaBoleto = ` · SEM baixa do boleto ${a.t.boleto_nosso_numero} no Itaú (${b.erro})`;
+    }
+  }
   await db.from('financeiro_titulos_receber').update({ status: 'CANCELADO', motivo_cancelamento: motivo.trim(), atualizado_em: new Date().toISOString() }).eq('id', id);
   // reposição (extravio) cancelada = decisão de NÃO cobrar: fica só no histórico
   // (decisão do usuário 2026-11-20); avaria comum volta para "a cobrar"
@@ -252,6 +277,113 @@ export async function cancelarTituloAction(id: number, motivo: string, accessTok
       ? { status_cobranca: 'NAO_COBRAR', observacao_cobranca: `Reposição cancelada pelo Financeiro: ${motivo.trim()}`, atualizado_em: new Date().toISOString() }
       : { status_cobranca: 'COBRAR', atualizado_em: new Date().toISOString() }).eq('id', a.t.avaria_id);
   }
-  log(ctx.perfil.nome, 'CANCELOU TÍTULO A RECEBER', `#${id} ${a.t.descricao}: ${motivo.trim()}`);
-  return { ok: true };
+  log(ctx.perfil.nome, 'CANCELOU TÍTULO A RECEBER', `#${id} ${a.t.descricao}: ${motivo.trim()}${notaBoleto}`);
+  return { ok: true, info: { boletoBaixado: a.t.boleto_status === 'EMITIDO' && !cancelarSemBaixa } };
+}
+
+/** Tenta de novo a baixa no Itaú de um título CANCELADO cujo boleto ficou ativo. */
+export async function baixarBoletoItauAction(id: number, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  const db = supabaseAdmin();
+  const a = await tituloDoUsuario(id, ctx.permitidas);
+  if ('erro' in a) return { ok: false, erro: a.erro };
+  if (a.t.status !== 'CANCELADO') return { ok: false, erro: 'A baixa avulsa do boleto é para título cancelado. Para os demais, cancele o título (a baixa vai junto).' };
+  const b = await baixarBoletoNoItau(db, id, ctx.perfil.nome);
+  if (!b.ok) {
+    await marcarBaixaPendente(db, id, b.erro, ctx.perfil.nome);
+    return { ok: false, erro: b.erro };
+  }
+  if (b.baixou) log(ctx.perfil.nome, 'BAIXOU BOLETO NO ITAÚ (TÍTULO CANCELADO)', `#${id} nosso número ${a.t.boleto_nosso_numero}`);
+  return { ok: true, info: { baixou: b.baixou } };
+}
+
+// ============================================================================
+// BOLETO (BoleCode Itaú) — regras em app/lib/financeiro/bolecodeEmissao.ts
+// ============================================================================
+const MSG_SO_ADMIN = 'Emitir boleto de verdade é só do Administrador enquanto o P2S for oficial (a simulação está liberada).';
+
+/** Prévia do modal: pagador como vai para o banco, o que falta no cadastro e o próximo nosso número. */
+export async function previaBoletoAction(id: number, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  const db = supabaseAdmin();
+  try {
+    const a = await tituloDoUsuario(id, ctx.permitidas);
+    if ('erro' in a) return { ok: false, erro: a.erro };
+    const prep = await prepararBolecode(db, id);
+    if ('erro' in prep) return { ok: false, erro: prep.erro };
+    const hoje = hojeISO();
+    return {
+      ok: true,
+      info: {
+        pagador: prep.pagador,
+        faltas: prep.faltas,
+        parceiroId: prep.t.parceiro_id,
+        erroConta: 'erro' in prep.conta ? prep.conta.erro : null,
+        idBeneficiario: 'erro' in prep.conta ? null : prep.conta.idBeneficiario,
+        chavePix: prep.chavePix,
+        proximoNossoNumero: prep.t.boleto_nosso_numero || String(await espiarProximoNossoNumero(db, prep.t.empresa_id)),
+        pendenteConfirmacao: !!(prep.t.boleto_nosso_numero && prep.t.boleto_status === 'ERRO'),
+        vencimentoSugerido: prep.t.vencimento >= hoje ? prep.t.vencimento : hoje,
+        podeEmitir: ehAdministradorGlobal(ctx.perfil.permissaoBruta),
+        ultimoErro: prep.t.boleto_status === 'ERRO' ? prep.t.boleto_resposta?.erro || null : null,
+      },
+    };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+/** Valida no Itaú (etapa "simulacao") — nada é registrado nem gravado. */
+export async function simularBoletoAction(id: number, vencimento: string, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  const a = await tituloDoUsuario(id, ctx.permitidas);
+  if ('erro' in a) return { ok: false, erro: a.erro };
+  try {
+    const r = await simularBolecode(supabaseAdmin(), id, vencimento);
+    log(ctx.perfil.nome, 'SIMULOU BOLETO (BOLECODE)', `#${id} venc. ${vencimento}: ${r.ok ? 'aprovado pelo Itaú' : r.erro}`);
+    return r.ok ? { ok: true, info: r } : { ok: false, erro: r.erro };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+/** Registra o boleto no Itaú (de verdade). Só Administrador. */
+export async function emitirBoletoAction(id: number, vencimento: string, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  if (!ehAdministradorGlobal(ctx.perfil.permissaoBruta)) return { ok: false, erro: MSG_SO_ADMIN };
+  const a = await tituloDoUsuario(id, ctx.permitidas);
+  if ('erro' in a) return { ok: false, erro: a.erro };
+  try {
+    const r = await emitirBolecode(supabaseAdmin(), id, vencimento, ctx.perfil.nome);
+    log(ctx.perfil.nome, r.ok ? 'EMITIU BOLETO (BOLECODE)' : 'ERRO AO EMITIR BOLETO (BOLECODE)',
+      `#${id} ${a.t.descricao} R$ ${n(a.t.valor).toFixed(2)} venc. ${vencimento}: ${r.ok ? `nosso número ${r.nossoNumero}${r.recuperado ? ' (confirmado na consulta)' : ''}` : r.erro}`);
+    return r.ok ? { ok: true, info: r } : { ok: false, erro: r.erro };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+/** PDF do boleto emitido (recibo do pagador + ficha de compensação + QR do PIX). */
+export async function pdfBoletoAction(id: number, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  const db = supabaseAdmin();
+  try {
+    const a = await tituloDoUsuario(id, ctx.permitidas);
+    if ('erro' in a) return { ok: false, erro: a.erro };
+    if (!['EMITIDO', 'BAIXADO'].includes(a.t.boleto_status) || !a.t.boleto_linha_digitavel) return { ok: false, erro: 'Este título não tem boleto emitido.' };
+    const prep = await prepararBolecode(db, id);
+    if ('erro' in prep) return { ok: false, erro: prep.erro };
+    const bytes = await gerarBoletoPdf({
+      titulo: prep.t, empresa: prep.empresa, parceiro: prep.parceiro,
+      idBeneficiario: 'erro' in prep.conta ? '' : prep.conta.idBeneficiario,
+    });
+    return { ok: true, info: { base64: Buffer.from(bytes).toString('base64'), nome: `boleto-${a.t.boleto_nosso_numero || id}.pdf` } };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
 }

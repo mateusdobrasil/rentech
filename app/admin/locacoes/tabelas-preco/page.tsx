@@ -302,6 +302,48 @@ export default function TabelasPrecoPage() {
     return [...s].sort((a, b) => Number(a) - Number(b));
   }, [linhas, faixasExtras]);
 
+  // Exporta a tabela aberta (todos os produtos, não só o filtro da tela) para
+  // Excel: aba "Preços" com uma coluna por faixa de dias, em número; aba
+  // "Tabela" com os dados do cabeçalho.
+  const exportarExcel = async () => {
+    if (!aberta || !linhas.length) { toast('Esta tabela ainda não tem produtos.', 'error'); return; }
+    const XLSX = await import('xlsx');
+    const num = (s: string) => { const v = lerValor(s); return v === null || Number.isNaN(v) ? null : v; };
+    const rotuloFaixa = (d: string) => `${d} ${d === '1' ? 'dia' : 'dias'} (R$/dia)`;
+    const ordenadas = [...linhas].sort((a, b) => String(a.codigo || '').localeCompare(String(b.codigo || ''), 'pt-BR', { numeric: true }) || a.nome.localeCompare(b.nome, 'pt-BR'));
+    const precos = ordenadas.map(l => {
+      const linha: Record<string, string | number | null> = { 'Código': l.codigo || '', 'Produto': l.nome, 'Categoria': l.categoria || '', 'Unidade': l.unidade || '' };
+      for (const d of colunasFaixa) linha[rotuloFaixa(d)] = num(l.faixas[d] ?? '');
+      linha['Diária extra (R$)'] = num(l.extra);
+      linha['Mensal (R$)'] = num(l.mensal);
+      linha['Indenização (R$)'] = l.valor_indenizacao ?? null;
+      linha['Em desuso'] = l.em_desuso ? 'Sim' : '';
+      return linha;
+    });
+    const wsPrecos = XLSX.utils.json_to_sheet(precos);
+    // largura das colunas: produto largo, valores estreitos
+    wsPrecos['!cols'] = Object.keys(precos[0]).map(k => ({ wch: k === 'Produto' ? 48 : k === 'Categoria' ? 28 : k === 'Código' ? 12 : Math.max(10, k.length + 2) }));
+    const empresa = empresas.find(e => e.id === aberta.empresa_id)?.nome || String(aberta.empresa_id);
+    const vigencia = aberta.vigencia_inicio || aberta.vigencia_fim
+      ? `${aberta.vigencia_inicio ? formatarDataBR(aberta.vigencia_inicio) : '…'} a ${aberta.vigencia_fim ? formatarDataBR(aberta.vigencia_fim) : '…'}`
+      : 'Sem prazo';
+    const wsTabela = XLSX.utils.aoa_to_sheet([
+      ['Tabela', aberta.nome], ['Tipo', ROTULO_TIPO[aberta.tipo]], ['Empresa', empresa],
+      ...(aberta.parceiro_nome ? [['Cliente', aberta.parceiro_nome]] : []),
+      ...(aberta.evento_nome ? [['Evento', aberta.evento_nome]] : []),
+      ['Vigência', vigencia], ['Situação', aberta.ativa ? 'Ativa' : 'Inativa'], ['Produtos', linhas.length],
+      ['Exportada em', new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })],
+      ['Observações', aberta.observacoes || ''],
+    ]);
+    wsTabela['!cols'] = [{ wch: 16 }, { wch: 80 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, wsPrecos, 'Preços');
+    XLSX.utils.book_append_sheet(wb, wsTabela, 'Tabela');
+    const nomeArquivo = `tabela-preco-${aberta.nome.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || aberta.id}.xlsx`;
+    XLSX.writeFile(wb, nomeArquivo);
+    if (alteracoesPendentes) toast('Exportado com as alterações da tela, que ainda não foram salvas.', 'success');
+  };
+
   const editarCelula = (produtoId: number, campo: 'extra' | 'mensal' | { faixa: string }, valor: string) => {
     setLinhas(prev => prev.map(l => {
       if (l.produto_id !== produtoId) return l;
@@ -586,6 +628,7 @@ export default function TabelasPrecoPage() {
                     <button onClick={() => abrirEdicaoCabecalho(aberta)} className="bg-white border border-[#CBD5E1] hover:border-[#336699] text-[#0C1D4D] px-4 py-2 rounded-lg font-bold uppercase text-[10px] tracking-wider">Editar dados</button>
                     <button onClick={() => abrirDuplicar(aberta)} className="bg-white border border-[#CBD5E1] hover:border-[#336699] text-[#0C1D4D] px-4 py-2 rounded-lg font-bold uppercase text-[10px] tracking-wider">Duplicar</button>
                     <button onClick={abrirReajuste} className="bg-white border border-[#CBD5E1] hover:border-[#336699] text-[#0C1D4D] px-4 py-2 rounded-lg font-bold uppercase text-[10px] tracking-wider">📈 Reajustar preços</button>
+                    <button onClick={exportarExcel} disabled={carregandoGrade || !linhas.length} className="bg-white border border-[#CBD5E1] hover:border-[#16A34A] text-[#166534] px-4 py-2 rounded-lg font-bold uppercase text-[10px] tracking-wider disabled:opacity-40">⬇ Exportar Excel</button>
                   </div>
                 </div>
               </div>

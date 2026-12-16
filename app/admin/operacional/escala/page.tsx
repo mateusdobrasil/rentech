@@ -1212,7 +1212,7 @@ export default function EscalaPage() {
                   ) : (
                     <button
                       onClick={() => setNovoLocalAberto(true)}
-                      className={`${botaoCls('secundario', 'md')} justify-center`}
+                      className="rounded-lg border-2 border-dashed border-line-strong bg-white p-3 min-h-[140px] flex items-center justify-center text-subtle hover:text-accent hover:border-accent transition-colors text-sm font-medium"
                     >
                       + Adicionar Local
                     </button>

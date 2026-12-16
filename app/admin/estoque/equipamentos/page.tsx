@@ -843,7 +843,7 @@ function BuscaProdutoKit({ accessToken, excluir, onEscolher }: { accessToken: st
         <div className="absolute z-10 left-0 right-0 mt-1 bg-white border border-line rounded-lg shadow-lg max-h-56 overflow-y-auto">
           {res.filter(p => !excluir.has(p.id)).map(p => (
             <button key={p.id} type="button" onClick={() => { onEscolher(p); setTexto(''); setRes([]); }}
-              className={`${botaoCls('secundario', 'md')} w-full`}>
+              className="w-full text-left px-3 py-2 hover:bg-canvas border-b border-line last:border-0">
               <p className="text-sm font-semibold text-navy">{p.nome_item}</p>
               <p className="text-[11px] text-gray-500">{[p.codigo_formatado, p.unidade, p.categoria_nome].filter(Boolean).join(' · ')}</p>
             </button>

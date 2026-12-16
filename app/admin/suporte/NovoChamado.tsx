@@ -64,7 +64,7 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {ativas.map(a => (
                 <button key={a.id} onClick={() => { setArea(a); setCategoria(null); }}
-                  className={botaoCls('secundario', 'md')}
+                  className="text-left p-4 rounded-lg border border-line hover:border-accent hover:shadow-md transition-all group bg-white"
                   style={{ borderLeft: `6px solid ${a.cor}` }}>
                   <div className="flex items-center gap-3">
                     <span className="text-3xl group-hover:scale-110 transition-transform">{a.icone}</span>

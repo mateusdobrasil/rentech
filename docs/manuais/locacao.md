@@ -89,6 +89,24 @@ Todo pedido vira uma Ficha de Reserva (FR), que é a OS da locação. Ela nasce 
 
 Desconto acima do limite do usuário trava a ficha até alguém com alçada clicar em **Aprovar desconto**.
 
+### Várias salas ou estandes no mesmo orçamento
+
+Evento corporativo com várias salas ou feira com vários estandes cabe num orçamento só, com os itens separados por local.
+
+1. Na ficha, clique em **+ Local (sala / estande)**. Cada local vira um bloco com nome, responsável no local e observações (andar, acesso, horário de montagem).
+2. Em cada bloco, busque os equipamentos e use **+ Serviço**, **+ Frete** ou **+ Outro**; o item entra naquele local. O mesmo equipamento pode estar em vários locais, e a disponibilidade soma tudo.
+3. Para trocar um item de local, use a caixa de seleção embaixo da descrição. Item sem local fica em **Geral**.
+4. Nos botões do bloco: **▲ ▼** mudam a ordem dos locais, **Duplicar** cria outro local com os mesmos itens (útil para estandes iguais) e **Remover** apaga o local; os itens dele passam para Geral.
+
+Cada bloco mostra o subtotal do local. A separação aparece em todo o caminho:
+
+- **Proposta:** itens agrupados por local, com o subtotal de cada um.
+- **Contrato:** objetos e extras agrupados por local e o valor de cada local.
+- **Ficha de Locação e OS de saída/devolução:** uma tabela por local, com o responsável.
+- **Expedição:** ao importar as OS, cada item traz o local; no checklist, **Agrupar por: Local** monta a lista sala por sala, e a conferência baixa primeiro o item do mesmo local na FL. **Unificar duplicados** não junta itens de locais diferentes.
+- **Nota de Débito:** uma faixa por local com o subtotal.
+- **Portal do Cliente:** o nome do local aparece acima de cada item.
+
 ### Proposta e aprovação
 
 - **Baixar PDF:** a proposta com itens, valores e condições; **Valor por item** decide se os preços aparecem linha a linha.

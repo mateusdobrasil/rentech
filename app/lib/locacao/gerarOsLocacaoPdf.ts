@@ -7,7 +7,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFPage, type PDFImage, type PDFFont } from 'pdf-lib';
 import { A4, AZUL, AZUL_MEDIO, CINZA, CINZA_CLARO, FUNDO, BRANCO, dataBR, qtd, s, quebrar, lerLogo, larguraReal } from './pdfBase';
 
-export interface ItemOs { quantidade: number; descricao: string; codigo?: string | null; patrimonios?: string[]; observacao?: string | null }
+export interface ItemOs { quantidade: number; descricao: string; codigo?: string | null; patrimonios?: string[]; observacao?: string | null; local?: string | null; ordemLocal?: number }
 export interface DadosOsLocacao {
   tipo: 'SAIDA' | 'DEVOLUCAO';
   logo: 'RENTECH' | 'ALFALIGHT';
@@ -24,6 +24,7 @@ export interface DadosOsLocacao {
   periodo: { montagem?: string | null; inicio?: string | null; fim?: string | null; desmontagem?: string | null };
   itens: ItemOs[];
   servicos: ItemOs[];
+  locais?: { nome: string; responsavel?: string | null; observacoes?: string | null }[];   // salas/estandes: uma tabela por local
   comCliente?: ItemOs[];       // devolução: o que ainda não voltou
   avarias?: string[];
   observacoes?: string | null;
@@ -142,9 +143,21 @@ export async function gerarOsLocacaoPdf(d: DadosOsLocacao): Promise<Uint8Array> 
     y -= 10;
   };
   const totalQtd = (l: ItemOs[]) => qtd(l.reduce((a, i) => a + i.quantidade, 0));
-  tabela(`${d.tipo === 'SAIDA' ? 'EQUIPAMENTOS ENTREGUES' : 'EQUIPAMENTOS DEVOLVIDOS'} (${totalQtd(d.itens)} un.)`, d.itens, d.tipo === 'SAIDA' ? AZUL : LARANJA);
-  if (d.tipo === 'SAIDA') tabela(`SERVIÇOS / EXTRAS DA OS (${d.servicos.length})`, d.servicos, AZUL_MEDIO, false);
-  if (d.comCliente?.length) tabela(`AINDA COM O CLIENTE (${totalQtd(d.comCliente)} un.)`, d.comCliente, rgb(0.7, 0.15, 0.15), false);
+  // com locais (salas/estandes): uma tabela por local, na ordem da ficha
+  const porLocal = (lista: ItemOs[]) => {
+    if (!d.locais?.length) return [{ nome: null as string | null, itens: lista }];
+    const out: { nome: string | null; itens: ItemOs[] }[] = [];
+    for (const it of lista) { const k = it.local || 'Geral'; const g = out.find(x => x.nome === k); if (g) g.itens.push(it); else out.push({ nome: k, itens: [it] }); }
+    return out;
+  };
+  const rotuloLocal = (nome: string | null) => {
+    if (!nome) return '';
+    const l = d.locais?.find(x => x.nome === nome);
+    return ` — ${nome.toUpperCase()}${l?.responsavel ? ` · RESP.: ${l.responsavel}` : ''}`;
+  };
+  for (const g of porLocal(d.itens)) tabela(`${d.tipo === 'SAIDA' ? 'EQUIPAMENTOS ENTREGUES' : 'EQUIPAMENTOS DEVOLVIDOS'}${rotuloLocal(g.nome)} (${totalQtd(g.itens)} un.)`, g.itens, d.tipo === 'SAIDA' ? AZUL : LARANJA);
+  if (d.tipo === 'SAIDA') for (const g of porLocal(d.servicos)) tabela(`SERVIÇOS / EXTRAS DA OS${rotuloLocal(g.nome)} (${g.itens.length})`, g.itens, AZUL_MEDIO, false);
+  if (d.comCliente?.length) for (const g of porLocal(d.comCliente)) tabela(`AINDA COM O CLIENTE${rotuloLocal(g.nome)} (${totalQtd(g.itens)} un.)`, g.itens, rgb(0.7, 0.15, 0.15), false);
   if (d.avarias?.length) {
     garantir(30, 'AVARIAS', rgb(0.7, 0.15, 0.15));
     texto('AVARIAS REGISTRADAS', M, y - 10, 8, fb, rgb(0.7, 0.15, 0.15));

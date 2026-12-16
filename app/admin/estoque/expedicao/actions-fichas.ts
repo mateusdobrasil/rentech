@@ -62,17 +62,23 @@ export async function itensFichasDoEventoAction(args: { evento_nome: string; eve
     const naoConfirmadas = (fichas || []).filter((f: any) => ['ORCAMENTO', 'ENVIADO'].includes(f.status)).length;
     if (!confirmadas.length) return { ok: true, info: { linhas: [], fichasNaoConfirmadas: naoConfirmadas } };
 
+    // select('*'): local_id (sala/estande) só existe depois do SQL dos locais
     const { data: itens, error: eI } = await db.from('locacao_fichas_reserva_itens')
-      .select('ficha_id, ordem, tipo, produto_id, descricao, quantidade')
+      .select('*')
       .in('ficha_id', confirmadas.map((f: any) => f.id)).in('tipo', ['EQUIPAMENTO', 'KIT']).order('ordem');
     if (eI) throw eI;
     const porId = new Map(confirmadas.map((f: any) => [f.id, f]));
+    const { data: locais } = await db.from('locacao_fichas_reserva_locais').select('id, nome').in('ficha_id', confirmadas.map((f: any) => f.id));
+    const nomeLocal = new Map(((locais || []) as any[]).map(l => [l.id as number, String(l.nome || '').toUpperCase()]));
+    const fichasComLocal = new Set(((itens || []) as any[]).filter(i => i.local_id && nomeLocal.has(i.local_id)).map(i => i.ficha_id));
     const linhas = (itens || []).map((i: any) => {
       const f: any = porId.get(i.ficha_id);
       return {
         ficha_numero: numeroFicha(f), ficha_cliente: f.parceiro ? (f.parceiro.nome_exibicao || f.parceiro.nome_completo) : '',
         ficha_status: f.status, produto_id: i.produto_id, descricao: String(i.descricao || '').toUpperCase(),
         qtd: Number(i.quantidade).toLocaleString('pt-BR', { maximumFractionDigits: 3 }), ordem: i.ordem,
+        // sala/estande da ficha; ficha com locais e item sem local = GERAL
+        local: i.local_id && nomeLocal.has(i.local_id) ? nomeLocal.get(i.local_id) : fichasComLocal.has(i.ficha_id) ? 'GERAL' : null,
       };
     });
     return { ok: true, info: { linhas, fichasNaoConfirmadas: naoConfirmadas } };
@@ -365,9 +371,12 @@ export async function conferenciaMontagemAction(evento: string, accessToken: str
     }
     const fichaIds = [...porNumero.values()].map(f => f.id);
     const { data: fItens, error: eF } = fichaIds.length
-      ? await db.from('locacao_fichas_reserva_itens').select('ficha_id, ordem, tipo, descricao, quantidade, produto_id, led_largura_m, led_altura_m, produto:produtos(codigo_formatado)').in('ficha_id', fichaIds).order('ordem')
+      ? await db.from('locacao_fichas_reserva_itens').select('*, produto:produtos(codigo_formatado)').in('ficha_id', fichaIds).order('ordem')
       : { data: [], error: null };
     if (eF) throw eF;
+    // salas/estandes das fichas (vazio antes do SQL dos locais)
+    const { data: locaisF } = fichaIds.length ? await db.from('locacao_fichas_reserva_locais').select('id, nome').in('ficha_id', fichaIds) : { data: [] };
+    const nomeLocalConf = new Map(((locaisF || []) as any[]).map(l => [l.id as number, String(l.nome || '')]));
     const itensPorFicha = new Map<number, any[]>();
     for (const it of (fItens || []) as any[]) itensPorFicha.set(it.ficha_id, [...(itensPorFicha.get(it.ficha_id) || []), it]);
 
@@ -385,7 +394,10 @@ export async function conferenciaMontagemAction(evento: string, accessToken: str
       const ehEquip = (i: any) => i.tipo === 'EQUIPAMENTO' || i.tipo === 'KIT' || (i.tipo === 'OUTRO' && i.produto_id);
       const conv = (i: any) => ({
         quantidade: Number(i.quantidade) || 0, descricao: String(i.descricao || ''), codigo: i.produto?.codigo_formatado || null,
-        detalhe: Number(i.led_largura_m) > 0 && Number(i.led_altura_m) > 0 ? `painel ${m2(Number(i.led_largura_m))} x ${m2(Number(i.led_altura_m))} m` : null,
+        detalhe: [
+          i.local_id && nomeLocalConf.has(i.local_id) ? `Local: ${nomeLocalConf.get(i.local_id)}` : null,
+          Number(i.led_largura_m) > 0 && Number(i.led_altura_m) > 0 ? `painel ${m2(Number(i.led_largura_m))} x ${m2(Number(i.led_altura_m))} m` : null,
+        ].filter(Boolean).join(' · ') || null,
       });
       const nomeEmp = `${f.empresa?.nome_curto || ''} ${f.empresa?.nome || ''}`.toUpperCase();
       return {

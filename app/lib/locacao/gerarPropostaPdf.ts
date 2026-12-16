@@ -38,6 +38,10 @@ export interface DadosPropostaPdf {
   modalidade: string;
   vendedor?: { nome: string; telefone?: string | null; email?: string | null } | null;
   itens: ItemPropostaPdf[];
+  // ficha com locais (salas/estandes): grupo = nome do local, nesta ordem, com
+  // o responsável/observação do local embaixo da faixa
+  ordemGrupos?: string[] | null;
+  subtituloGrupo?: Record<string, string> | null;
   totais: { equipamentos: number; servicos: number; desconto: number; total: number };
   mostrarValoresItens: boolean;
   pagamento: { forma?: string | null; condicao?: string | null; parcelas: { vencimento: string; valor: number }[] };
@@ -189,9 +193,12 @@ export async function gerarPropostaPdf(d: DadosPropostaPdf): Promise<Uint8Array>
   const grupos = new Map<string, ItemPropostaPdf[]>();
   for (const it of d.itens) grupos.set(it.grupo, [...(grupos.get(it.grupo) || []), it]);
   // serviços e logística sempre por último
-  const ordem = [...grupos.keys()].sort((a, b) => (a === GRUPO_SERVICOS ? 1 : 0) - (b === GRUPO_SERVICOS ? 1 : 0));
-  secao('03', 'Equipamentos');
-  texto(`${d.itens.length} ite${d.itens.length === 1 ? 'm' : 'ns'} · ${ordem.length} grupo${ordem.length === 1 ? '' : 's'}`, A4.w - M - 120, y + 19, 7.5, f, CINZA);
+  const porLocal = !!d.ordemGrupos?.length;
+  const ordem = porLocal
+    ? d.ordemGrupos!.filter(g => grupos.has(g))
+    : [...grupos.keys()].sort((a, b) => (a === GRUPO_SERVICOS ? 1 : 0) - (b === GRUPO_SERVICOS ? 1 : 0));
+  secao('03', porLocal ? 'Equipamentos por local' : 'Equipamentos');
+  texto(`${d.itens.length} ite${d.itens.length === 1 ? 'm' : 'ns'} · ${ordem.length} ${porLocal ? `local${ordem.length === 1 ? '' : 'is'}` : `grupo${ordem.length === 1 ? '' : 's'}`}`, A4.w - M - 120, y + 19, 7.5, f, CINZA);
   const comValores = d.mostrarValoresItens;
   const wQtd = 70, wVal = comValores ? 150 : 0;
   const largDesc = LARG - 24 - wQtd - wVal;
@@ -204,6 +211,11 @@ export async function gerarPropostaPdf(d: DadosPropostaPdf): Promise<Uint8Array>
     texto(nomeGrupo.toUpperCase(), M + 12, y - 15, 9.5, fb, BRANCO);
     if (comValores) direita(BRL(subtotal), A4.w - M - 12, y - 15, 9.5, fb, BRANCO);
     y -= 30;
+    const sub = d.subtituloGrupo?.[nomeGrupo];
+    if (sub) {
+      for (const l of quebrar(sub, f, 7.5, LARG - 24).slice(0, 3)) { texto(l, M + 12, y + 2, 7.5, f, CINZA); y -= 10; }
+      y -= 4;
+    }
 
     lista.forEach((it, idx) => {
       const linhasDesc = quebrar(it.descricao, fb, 9, largDesc);

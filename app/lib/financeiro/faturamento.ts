@@ -22,6 +22,7 @@ import { fontesDasEmpresas } from './caixa';
 import { randomBytes } from 'crypto';
 import { exigirSmtp } from '../cofre/smtp';
 import { baixarBoletoNoItau, marcarBaixaPendente } from './bolecodeEmissao';
+import { locaisDaFichaReserva, LOCAL_GERAL } from '../locacao/locaisFicha';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
@@ -32,7 +33,8 @@ export const baseUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || 'http://localh
 export const linkFatura = (token: string) => `${baseUrl()}/api/fatura/${token}`;
 export const numeroExibicao = (f: { serie: string; numero: number }) => (f.serie === 'OFICIAL' ? String(f.numero) : `ENS-${String(f.numero).padStart(4, '0')}`);
 
-export interface ItemFatura { tipo: string; descricao: string; quantidade: number; dias: number | null; valor_unitario: number; desconto: number; valor_total: number; ref?: string }
+// local: sala/estande da ficha (só quando a OS tem locais; "Geral" = item sem local)
+export interface ItemFatura { tipo: string; descricao: string; quantidade: number; dias: number | null; valor_unitario: number; desconto: number; valor_total: number; ref?: string; local?: string | null }
 
 // ============================================================================
 // COMPOSIÇÃO DA OS (o que falta faturar)
@@ -44,14 +46,20 @@ export async function composicaoOs(db: Db, reservaId: number) {
   if (error) throw error;
   if (!r) throw new Error('OS não encontrada.');
   const [{ data: itens }, { data: prorrs }, { data: tits }, { data: fats }] = await Promise.all([
-    db.from('locacao_fichas_reserva_itens').select('tipo, descricao, quantidade, dias, valor_unitario, desconto_valor, valor_total').eq('ficha_id', reservaId).order('ordem'),
+    // select('*'): local_id só existe depois do SQL dos locais
+    db.from('locacao_fichas_reserva_itens').select('*').eq('ficha_id', reservaId).order('ordem'),
     db.from('locacao_prorrogacoes').select('id, fim_anterior, fim_novo, dias_adicionais, valor_estimado').eq('ficha_reserva_id', reservaId).order('criado_em'),
     db.from('financeiro_titulos_receber').select('valor, status, fatura_id, origem').eq('ficha_id', reservaId).eq('origem', 'FICHA').neq('status', 'CANCELADO'),
     db.from('financeiro_faturas').select('id, serie, numero, valor_total, valor_desconto, itens, status, data_emissao').eq('ficha_reserva_id', reservaId).order('id'),
   ]);
-  const itensOs: ItemFatura[] = ((itens || []) as any[]).map(i => ({
+  // OS com locais (salas/estandes): cada item leva o nome do local, na ordem dos locais
+  const locais = await locaisDaFichaReserva(db, reservaId);
+  const localPorId = new Map(locais.map((l, k) => [l.id, { nome: l.nome, pos: k }]));
+  const posLocal = (i: any) => localPorId.get(i.local_id)?.pos ?? locais.length;
+  const itensOs: ItemFatura[] = ((itens || []) as any[]).sort((a, b) => (locais.length ? posLocal(a) - posLocal(b) : 0)).map(i => ({
     tipo: i.tipo, descricao: limpo(i.descricao), quantidade: n(i.quantidade), dias: i.dias ? n(i.dias) : null,
     valor_unitario: n(i.valor_unitario), desconto: n(i.desconto_valor), valor_total: n(i.valor_total),
+    ...(locais.length ? { local: localPorId.get(i.local_id)?.nome || LOCAL_GERAL } : {}),
   }));
   // Todas as prorrogações entram no total da OS; o que já foi faturado (títulos FICHA
   // não cancelados + descontos dados em faturas válidas) sai no abatimento. Assim uma

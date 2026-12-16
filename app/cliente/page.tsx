@@ -256,7 +256,7 @@ if (carregando) {
             <table className={tab.tabela}>
               <thead><tr className={tab.cabecalho}><th className={tab.th}>Item</th><th className={`${tab.th} text-right`}>Qtd</th><th className={`${tab.th} text-right`}>Dias</th><th className={`${tab.th} text-right`}>Total</th></tr></thead>
               <tbody>{ficha.itens.map((i: any, k: number) => (
-                <tr key={k} className={tab.linha}><td className="px-3 py-2">{i.descricao}</td><td className="px-3 py-2 text-right">{i.quantidade.toLocaleString('pt-BR')}</td><td className="px-3 py-2 text-right">{i.dias || '—'}</td><td className="px-3 py-2 text-right font-semibold">{BRL(i.valor_total)}</td></tr>
+                <tr key={k} className={tab.linha}><td className="px-3 py-2">{i.local && <span className="block text-[11px] font-semibold text-gray-500">{i.local}</span>}{i.descricao}</td><td className="px-3 py-2 text-right">{i.quantidade.toLocaleString('pt-BR')}</td><td className="px-3 py-2 text-right">{i.dias || '—'}</td><td className="px-3 py-2 text-right font-semibold">{BRL(i.valor_total)}</td></tr>
               ))}</tbody>
             </table>
             </div>

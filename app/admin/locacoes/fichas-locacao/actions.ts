@@ -18,6 +18,16 @@ import {
   sincronizarPrevistosSemMovimento, fichasLocacaoDaReserva, extraviarPendentes, type LinhaMovimento,
 } from '../../../lib/locacao/fichaLocacao';
 import { gerarOsLocacaoPdf, type ItemOs } from '../../../lib/locacao/gerarOsLocacaoPdf';
+import { localDosItensReserva, LOCAL_GERAL, type LocalFicha } from '../../../lib/locacao/locaisFicha';
+
+/** Local (sala/estande) de cada previsto da ficha de locação, pelo item da reserva de origem; Geral se não tiver. */
+async function locaisDaOs(db: any, reservaId: number | null) {
+  const { locais, porItem } = reservaId ? await localDosItensReserva(db, reservaId) : { locais: [] as LocalFicha[], porItem: new Map<number, LocalFicha>() };
+  const localDe = (fichaItemId: number | null | undefined) => (locais.length ? (fichaItemId ? porItem.get(fichaItemId) : undefined) || null : null);
+  const nome = (fichaItemId: number | null | undefined) => (locais.length ? localDe(fichaItemId)?.nome || LOCAL_GERAL : null);
+  const ordem = (fichaItemId: number | null | undefined) => { const l = localDe(fichaItemId); return l ? locais.indexOf(l) : locais.length; };
+  return { locais, nome, ordem };
+}
 import { buscarProdutosLocaveis } from '../../../lib/locacao/buscas';
 import { numeroFichaPorId } from '../../../lib/locacao/fichaNumero';
 import { formatarDocumento } from '../../../lib/locacao/pdfBase';
@@ -154,7 +164,10 @@ export async function carregarFichaLocacaoAction(flId: number, accessToken: stri
     ]);
     for (const r of [rRes, rParc, rEv, rMov, rComp, rEmp] as any[]) if (r.error) throw r.error;
     const reserva = rRes.data as any;
-    const saldos = fl.origem === 'SISTEMA' ? await saldosDaFicha(db, flId) : [];
+    const loc = await locaisDaOs(db, fl.origem === 'SISTEMA' ? reserva?.id ?? null : null);
+    const saldos = (fl.origem === 'SISTEMA' ? await saldosDaFicha(db, flId) : [])
+      .map(s => ({ ...s, local: loc.nome(s.ficha_item_id), local_ordem: loc.ordem(s.ficha_item_id) }))
+      .sort((a, b) => a.local_ordem - b.local_ordem);
     const [irmas, prorrogacoes, servicos] = reserva ? await Promise.all([
       fichasLocacaoDaReserva(db, reserva.id),
       db.from('locacao_prorrogacoes').select('*').eq('ficha_reserva_id', reserva.id).order('criado_em', { ascending: false }).then(r => r.data || []),
@@ -182,6 +195,7 @@ export async function carregarFichaLocacaoAction(flId: number, accessToken: stri
         cliente: rParc.data ? { id: (rParc.data as any).id, nome: nomeParceiro(rParc.data), documento: formatarDocumento((rParc.data as any).cnpj, (rParc.data as any).cpf) } : null,
         evento: rEv.data ? { nome: (rEv.data as any).nome, local: (rEv.data as any).local } : null,
         saldos, servicos, extrasP2s: rExtras.data || [],
+        locais: loc.locais.map(l => ({ nome: l.nome, responsavel: l.responsavel, observacoes: l.observacoes })),
         irmas: (irmas as any[]).map(i => ({ id: i.id, numero: i.numero, status: i.status })),
         prorrogacoes,
         movimentos: ((rMov.data || []) as any[]).map(m => ({
@@ -444,6 +458,8 @@ export async function pdfOsAction(args: { comprovanteId?: number | null; flId?: 
     ]);
     const saldos = await saldosDaFicha(db, flId);
     const porPrev = new Map(saldos.map(s => [s.id, s]));
+    const loc = await locaisDaOs(db, fl.ficha_reserva_id);
+    const ordemPrev = (id: number) => loc.ordem(porPrev.get(id)?.ficha_item_id);
     let itens: ItemOs[] = [];
     const avarias: string[] = [];
     if (comp) {
@@ -453,7 +469,7 @@ export async function pdfOsAction(args: { comprovanteId?: number | null; flId?: 
       const grupo = new Map<number, ItemOs>();
       for (const m of (movs || []) as any[]) {
         const s = porPrev.get(m.ficha_locacao_item_id);
-        const g = grupo.get(m.ficha_locacao_item_id) || { quantidade: 0, descricao: s?.descricao || 'Item', codigo: s?.codigo || null, patrimonios: [], observacao: m.troca ? 'troca' : null };
+        const g = grupo.get(m.ficha_locacao_item_id) || { quantidade: 0, descricao: s?.descricao || 'Item', codigo: s?.codigo || null, patrimonios: [], observacao: m.troca ? 'troca' : null, local: loc.nome(s?.ficha_item_id), ordemLocal: ordemPrev(m.ficha_locacao_item_id) };
         g.quantidade += n(m.quantidade);
         if (m.patrimonio?.numero_patrimonio) g.patrimonios!.push(m.patrimonio.numero_patrimonio);
         grupo.set(m.ficha_locacao_item_id, g);
@@ -461,11 +477,14 @@ export async function pdfOsAction(args: { comprovanteId?: number | null; flId?: 
       }
       itens = [...grupo.values()];
     } else {
-      itens = saldos.filter(s => s.pendenteSaida > 0).map(s => ({ quantidade: s.pendenteSaida, descricao: s.descricao, codigo: s.codigo }));
+      itens = saldos.filter(s => s.pendenteSaida > 0).map(s => ({ quantidade: s.pendenteSaida, descricao: s.descricao, codigo: s.codigo, local: loc.nome(s.ficha_item_id), ordemLocal: loc.ordem(s.ficha_item_id) }));
       if (!itens.length) return { ok: false, erro: 'Nada pendente de saída nesta ficha.' };
     }
-    const comCliente = comp?.tipo === 'DEVOLUCAO' ? saldos.filter(s => s.fora > 0).map(s => ({ quantidade: s.fora, descricao: s.descricao, codigo: s.codigo, patrimonios: s.pecasFora.map(p => p.numero) })) : [];
-    const { data: servs } = await db.from('locacao_fichas_reserva_itens').select('descricao, quantidade, tipo').eq('ficha_id', r.id).not('tipo', 'in', '(EQUIPAMENTO,KIT)').order('ordem');
+    const comCliente = comp?.tipo === 'DEVOLUCAO' ? saldos.filter(s => s.fora > 0).map(s => ({ quantidade: s.fora, descricao: s.descricao, codigo: s.codigo, patrimonios: s.pecasFora.map(p => p.numero), local: loc.nome(s.ficha_item_id), ordemLocal: loc.ordem(s.ficha_item_id) })) : [];
+    // select('*'): local_id só existe depois do SQL dos locais
+    const { data: servs } = await db.from('locacao_fichas_reserva_itens').select('*').eq('ficha_id', r.id).not('tipo', 'in', '(EQUIPAMENTO,KIT)').order('ordem');
+    const porOrdemLocal = (a: ItemOs, b: ItemOs) => (a.ordemLocal ?? 0) - (b.ordemLocal ?? 0);
+    itens.sort(porOrdemLocal); comCliente.sort(porOrdemLocal);
     const nomeEmp = `${emp?.nome_curto || ''} ${emp?.nome || ''}`.toUpperCase();
     const bytes = await gerarOsLocacaoPdf({
       tipo: comp?.tipo === 'DEVOLUCAO' ? 'DEVOLUCAO' : 'SAIDA',
@@ -476,7 +495,8 @@ export async function pdfOsAction(args: { comprovanteId?: number | null; flId?: 
       evento: r.evento?.nome || null, local: r.local_entrega || r.evento?.local || null, estande: r.endereco_estande,
       contato: [r.contato_nome, r.contato_telefone].filter(Boolean).join(' · ') || null, vendedor: r.vendedor_nome,
       periodo: { montagem: r.data_montagem, inicio: r.data_inicio, fim: r.data_fim, desmontagem: r.data_desmontagem },
-      itens, servicos: comp?.tipo === 'DEVOLUCAO' ? [] : ((servs || []) as any[]).map(x => ({ quantidade: n(x.quantidade), descricao: x.descricao })),
+      locais: loc.locais.map(l => ({ nome: l.nome, responsavel: l.responsavel, observacoes: l.observacoes })),
+      itens, servicos: comp?.tipo === 'DEVOLUCAO' ? [] : ((servs || []) as any[]).map(x => ({ quantidade: n(x.quantidade), descricao: x.descricao, local: loc.nome(x.id), ordemLocal: loc.ordem(x.id) })).sort(porOrdemLocal),
       comCliente, avarias, observacoes: comp ? comp.observacoes : 'Prévia para separação — a saída é registrada na conferência da Expedição ou na ficha de locação.',
       registradoPor: comp?.registrado_por || ctx.perfil.nome,
       recebedor: comp ? { nome: comp.recebedor_nome, documento: comp.recebedor_documento, assinaturaPng: comp.assinatura_png, assinadoEm: comp.assinado_em } : null,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Fragment } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../../components/hooks/usePageAccess';
@@ -28,6 +28,7 @@ interface Saldo {
   id: number; ficha_item_id: number | null; produto_id: number; descricao: string; codigo: string | null; controle: 'INDIVIDUAL' | 'QUANTIDADE';
   valor_indenizacao: number | null; prevista: number; extra: boolean; saiu: number; devolvido: number; extraviado: number; fora: number; pendenteSaida: number;
   pecasFora: { id: number; numero: string }[];
+  local?: string | null;   // sala/estande da reserva (null = ficha sem locais)
 }
 type Gravidade = 'LEVE' | 'MEDIA' | 'GRAVE' | 'PERDA_TOTAL';
 interface AvariaForm { ativo: boolean; qtd: string; patrimonio_id: number | null; gravidade: Gravidade; descricao: string; cobranca: 'A_DEFINIR' | 'COBRAR' | 'NAO_COBRAR'; valor: string; abrir_os: boolean }
@@ -357,8 +358,20 @@ export default function FichaLocacaoPage() {
                   </thead>
                   <tbody>
                     {!saldos.length && <tr><td colSpan={7} className="p-6 text-center text-gray-400">Sem equipamentos.</td></tr>}
-                    {saldos.map(s => (
-                      <tr key={s.id} className="border-t border-line">
+                    {saldos.map((s, k) => (
+                      <Fragment key={s.id}>
+                      {s.local && s.local !== saldos[k - 1]?.local && (() => {
+                        const l = (info.locais || []).find((x: any) => x.nome === s.local);
+                        return (
+                          <tr className="border-t border-line bg-slate-50">
+                            <td colSpan={7} className="px-3 py-2 text-[12px] font-semibold text-navy">
+                              {s.local}
+                              {l && (l.responsavel || l.observacoes) && <span className="ml-2 font-normal text-gray-500">{[l.responsavel ? `Responsável: ${l.responsavel}` : null, l.observacoes].filter(Boolean).join(' · ')}</span>}
+                            </td>
+                          </tr>
+                        );
+                      })()}
+                      <tr className="border-t border-line">
                         <td className="px-3 py-2.5">
                           <p className="font-semibold">{s.descricao}{s.extra && <span className="ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Extra</span>}</p>
                           <p className="text-[11px] text-gray-500">{[s.codigo, s.controle === 'INDIVIDUAL' ? 'por patrimônio' : null].filter(Boolean).join(' · ')}</p>
@@ -371,6 +384,7 @@ export default function FichaLocacaoPage() {
                         <td className={`p-3 text-right font-bold ${s.fora > 0 ? 'text-violet-700' : ''}`}>{q3(s.fora)}</td>
                         <td className={`p-3 text-right ${s.pendenteSaida > 0 ? 'text-cyan-700 font-bold' : 'text-gray-400'}`}>{q3(s.pendenteSaida)}</td>
                       </tr>
+                      </Fragment>
                     ))}
                   </tbody>
                 </table>
@@ -482,7 +496,7 @@ export default function FichaLocacaoPage() {
                 <div className="flex flex-col md:flex-row md:items-center gap-2">
                   <div className="flex-1">
                     <p className="text-sm font-semibold">{s.descricao}</p>
-                    <p className="text-[11px] text-gray-500">{mov === 'SAIDA' ? `${q3(s.pendenteSaida)} pendente(s)` : `${q3(s.fora)} com o cliente`}{s.codigo ? ` · ${s.codigo}` : ''}</p>
+                    <p className="text-[11px] text-gray-500">{mov === 'SAIDA' ? `${q3(s.pendenteSaida)} pendente(s)` : `${q3(s.fora)} com o cliente`}{s.codigo ? ` · ${s.codigo}` : ''}{s.local ? ` · ${s.local}` : ''}</p>
                     {pecas.length > 0 && <p className="text-[11px] text-emerald-700 font-semibold">Lidas: {pecas.map(p => p.numero).join(', ')} <button className="ml-1 text-red-500" onClick={() => setMovPecas(prev => ({ ...prev, [s.id]: [] }))}>limpar</button></p>}
                   </div>
                   <input inputMode="decimal" value={movQtd[s.id] || ''} onChange={e => setMovQtd(prev => ({ ...prev, [s.id]: e.target.value }))} placeholder="0"

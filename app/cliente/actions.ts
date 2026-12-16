@@ -166,7 +166,8 @@ export async function fichaClienteAction(fichaId: number): Promise<Resultado> {
       return { ok: false, erro: 'Ficha não encontrada.' };
     }
     const [{ data: itens }, { data: props }] = await Promise.all([
-      db.from('locacao_fichas_reserva_itens').select('tipo, descricao, quantidade, dias, valor_unitario, desconto_valor, valor_total').eq('ficha_id', fichaId).order('ordem'),
+      // select('*'): local_id só existe depois do SQL dos locais
+      db.from('locacao_fichas_reserva_itens').select('*').eq('ficha_id', fichaId).order('ordem'),
       db.from('locacao_propostas').select('id, versao, status, link_assinatura, enviado_em, assinado_em, pdf_original_path, pdf_assinado_path').eq('ficha_id', fichaId).order('versao', { ascending: false }),
     ]);
     return {
@@ -177,7 +178,15 @@ export async function fichaClienteAction(fichaId: number): Promise<Resultado> {
         datas: { saida: f.data_saida, montagem: f.data_montagem, inicio: f.data_inicio, fim: f.data_fim, desmontagem: f.data_desmontagem, retorno: f.data_retorno },
         local: f.local_entrega, estande: f.endereco_estande, vendedor: f.vendedor_nome, condicao_pagamento: f.condicao_pagamento, observacoes: f.observacoes,
         valores: { equipamentos: Number(f.valor_equipamentos), servicos: Number(f.valor_servicos), desconto: Number(f.desconto_valor), total: Number(f.valor_total) },
-        itens: (itens || []).map((i: any) => ({ ...i, quantidade: Number(i.quantidade), valor_unitario: Number(i.valor_unitario), valor_total: Number(i.valor_total) })),
+        itens: await (async () => {
+          const { data: locais } = await db.from('locacao_fichas_reserva_locais').select('id, nome').eq('ficha_id', fichaId);
+          const nomeLocal = new Map(((locais || []) as any[]).map(l => [l.id as number, String(l.nome)]));
+          return (itens || []).map((i: any) => ({
+            tipo: i.tipo, descricao: i.descricao, dias: i.dias, desconto_valor: Number(i.desconto_valor),
+            quantidade: Number(i.quantidade), valor_unitario: Number(i.valor_unitario), valor_total: Number(i.valor_total),
+            local: nomeLocal.size ? nomeLocal.get(i.local_id) || 'Geral' : null,
+          }));
+        })(),
         propostas: (props || []).filter((p: any) => p.status !== 'CANCELADO').map((p: any) => ({
           id: p.id, versao: p.versao, status: p.status, assinado_em: p.assinado_em, enviado_em: p.enviado_em,
           link_assinatura: ['ENVIADO', 'VISUALIZADO'].includes(p.status) ? p.link_assinatura : null,

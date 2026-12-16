@@ -126,6 +126,9 @@ interface ChecklistItem {
   // Produto (catálogo P2S) — vem do "Importar das fichas" (locacao_fichas_reserva);
   // é por ele que a conferência por QR acha a linha da peça lida.
   produto_id?: number | null;
+  // Sala/estande da OS (locais da ficha) — vem do "Importar das fichas"; o
+  // checklist pode ser agrupado por ele para montar local por local.
+  local?: string | null;
 }
 
 interface ModeloItem {
@@ -150,6 +153,7 @@ interface ItemImportadoOS {
   selecionado: boolean;
   jaExiste: boolean;
   produto_id?: number | null;
+  local?: string | null;
 }
 
 // Mesmo material somado entre várias OS's do evento (modo "Consolidado") —
@@ -380,6 +384,8 @@ export default function ChecklistCargaRetorno() {
   const [itensRemovidos, setItensRemovidos] = useState<string[]>([]);
   const [salvando, setSalvando] = useState(false);
 
+  const [agruparPor, setAgruparPor] = useState<'CATEGORIA' | 'LOCAL'>('CATEGORIA');
+  const [localNovoItem, setLocalNovoItem] = useState<string | null>(null);
   const [modalAddItem, setModalAddItem] = useState<{ open: boolean; modo: 'catalogo' | 'livre'; categoriaId: string; equipamentoId: string; descricaoLivre: string; observacaoCatalogo: string; qtdPrevista: string; extra: boolean }>({
     open: false, modo: 'livre', categoriaId: '', equipamentoId: '', descricaoLivre: '', observacaoCatalogo: '', qtdPrevista: '', extra: false,
   });
@@ -934,14 +940,26 @@ export default function ChecklistCargaRetorno() {
     if (!ehItemNovo(item.id)) setItensRemovidos(prev => [...prev, item.id]);
   };
 
+  // Agrupar por categoria (padrão) ou por local (sala/estande da OS)
+  const temLocais = itens.some(i => i.local);
+  const porLocal = agruparPor === 'LOCAL' && temLocais;
   const itensPorSecao = useMemo(() => {
     const mapa = new Map<string, ChecklistItem[]>();
-    [...itens].sort((a, b) => a.ordem - b.ordem).forEach(i => {
+    const ordenados = [...itens].sort((a, b) => a.ordem - b.ordem);
+    if (porLocal) {
+      // locais na ordem em que aparecem; GERAL/sem local no fim; dentro do local, por categoria
+      const chave = (i: ChecklistItem) => (i.local ? `LOCAL: ${i.local}` : 'SEM LOCAL');
+      ordenados.sort((a, b) => (a.local ? 0 : 1) - (b.local ? 0 : 1) || a.secao.localeCompare(b.secao, 'pt-BR'));
+      [...itens].sort((a, b) => a.ordem - b.ordem).forEach(i => { if (i.local && !mapa.has(chave(i))) mapa.set(chave(i), []); });
+      ordenados.forEach(i => { if (!mapa.has(chave(i))) mapa.set(chave(i), []); mapa.get(chave(i))!.push(i); });
+      return Array.from(mapa.entries()).filter(([, l]) => l.length);
+    }
+    ordenados.forEach(i => {
       if (!mapa.has(i.secao)) mapa.set(i.secao, []);
       mapa.get(i.secao)!.push(i);
     });
     return Array.from(mapa.entries());
-  }, [itens]);
+  }, [itens, porLocal]);
 
   // Some itens acabam duplicados (mesmo item adicionado mais de uma vez, ou
   // importado de várias OS's do evento) — "Unificar Duplicados" junta as linhas
@@ -950,7 +968,8 @@ export default function ChecklistCargaRetorno() {
   const unificarItensDuplicados = () => {
     // Inclui o flag "extra" na chave: uma linha normal e uma linha extra do mesmo
     // equipamento não devem se fundir (é exatamente a separação que o usuário quer manter).
-    const chaveGrupo = (i: ChecklistItem) => `${i.secao}::${i.equipamento_id || `LIVRE:${i.descricao.trim().toUpperCase()}`}::${i.extra ? 'EXTRA' : 'NORMAL'}`;
+    // ...e o local (sala/estande): o mesmo item em duas salas são duas montagens.
+    const chaveGrupo = (i: ChecklistItem) => `${i.secao}::${i.equipamento_id || `LIVRE:${i.descricao.trim().toUpperCase()}`}::${i.extra ? 'EXTRA' : 'NORMAL'}::${i.local || ''}`;
     const grupos = new Map<string, ChecklistItem[]>();
     itens.forEach(i => {
       const chave = chaveGrupo(i);
@@ -1018,6 +1037,10 @@ export default function ChecklistCargaRetorno() {
   // Ao clicar em "+ Item" numa seção já existente, tenta pré-selecionar a categoria
   // do catálogo com o mesmo nome, para o novo item continuar naquela seção.
   const abrirModalAddItem = (secaoPreSelecionada: string) => {
+    // aberto de um grupo de local: o item novo vai para esse local
+    const grupoLocal = porLocal && secaoPreSelecionada.startsWith('LOCAL: ') ? secaoPreSelecionada.slice(7) : null;
+    setLocalNovoItem(grupoLocal);
+    if (porLocal) secaoPreSelecionada = '';
     const categoriaCorrespondente = categorias.find(c => c.nome.toUpperCase() === secaoPreSelecionada.toUpperCase());
     setModalAddItem({
       open: true,
@@ -1033,7 +1056,7 @@ export default function ChecklistCargaRetorno() {
     let ordemAtual = itens.length > 0 ? Math.max(...itens.map(i => i.ordem)) : 0;
     const itensCompletos: ChecklistItem[] = novosItens.map(i => {
       ordemAtual += 1;
-      return { ...i, id: gerarIdTemporario(), ordem: ordemAtual };
+      return { ...i, local: i.local ?? localNovoItem, id: gerarIdTemporario(), ordem: ordemAtual };
     });
     setItens(prev => [...prev, ...itensCompletos]);
   };
@@ -1181,12 +1204,12 @@ export default function ChecklistCargaRetorno() {
       const chavesExist = new Set<string>();
       itens.forEach(i => {
         const desc = i.descricao.trim().toUpperCase();
-        (i.os_numero || '').split(',').map(s => s.trim()).filter(Boolean).forEach(os => chavesExist.add(`${desc}::${os}`));
+        (i.os_numero || '').split(',').map(s => s.trim()).filter(Boolean).forEach(os => chavesExist.add(`${desc}::${os}::${i.local || ''}`));
       });
       const linhasEstr: ItemImportadoOS[] = (estruturadas.info.linhas as any[]).map((l, idx) => {
         const descricaoUpper = up(l.descricao);
         const categoriaAprendida = categoriaAprendidaPorDescricao[descricaoUpper];
-        const chave = `${descricaoUpper}::${l.ficha_numero}`;
+        const chave = `${descricaoUpper}::${l.ficha_numero}::${l.local || ''}`;
         return {
           key: `${l.ficha_numero}-${l.ordem ?? idx}`,
           ficha_numero: l.ficha_numero,
@@ -1197,6 +1220,7 @@ export default function ChecklistCargaRetorno() {
           selecionado: !chavesExist.has(chave),
           jaExiste: chavesExist.has(chave),
           produto_id: l.produto_id ?? null,
+          local: l.local ?? null,
         };
       });
       setImportandoOS(false);
@@ -1352,8 +1376,12 @@ export default function ChecklistCargaRetorno() {
   // no modo Individual, um item por linha de OS selecionada.
   const confirmarImportarOS = () => {
     const selecionados = modoConsolidadoOS
-      ? itensConsolidadosOS.filter(c => c.selecionado).map(c => ({ descricao: c.descricao, qtd: c.qtdSomada, categoriaId: c.categoriaId, osNumero: c.osNumeros.join(', '), produtoId: itensImportadosOS.find(i => i.descricao.trim().toUpperCase() === c.descricao && i.produto_id)?.produto_id ?? null }))
-      : itensImportadosOS.filter(i => i.selecionado && i.descricao.trim()).map(i => ({ descricao: i.descricao.trim(), qtd: i.qtd, categoriaId: i.categoriaId, osNumero: i.ficha_numero, produtoId: i.produto_id ?? null }));
+      ? itensConsolidadosOS.filter(c => c.selecionado).map(c => {
+          // consolidado soma todos os locais; só mantém o local se for um só
+          const locs = [...new Set(itensImportadosOS.filter(i => i.descricao.trim().toUpperCase() === c.descricao).map(i => i.local || ''))];
+          return { descricao: c.descricao, qtd: c.qtdSomada, categoriaId: c.categoriaId, osNumero: c.osNumeros.join(', '), produtoId: itensImportadosOS.find(i => i.descricao.trim().toUpperCase() === c.descricao && i.produto_id)?.produto_id ?? null, local: locs.length === 1 && locs[0] ? locs[0] : null };
+        })
+      : itensImportadosOS.filter(i => i.selecionado && i.descricao.trim()).map(i => ({ descricao: i.descricao.trim(), qtd: i.qtd, categoriaId: i.categoriaId, osNumero: i.ficha_numero, produtoId: i.produto_id ?? null, local: i.local ?? null }));
 
     if (selecionados.length === 0) { setModalImportarOS(false); return; }
 
@@ -1376,6 +1404,7 @@ export default function ChecklistCargaRetorno() {
         saida_ok: false, saida_qtd: null, retorno_ok: false, retorno_qtd: null, extra: false,
         os_numero: i.osNumero || null,
         produto_id: i.produtoId,
+        local: i.local,
       };
     });
 
@@ -1392,7 +1421,7 @@ export default function ChecklistCargaRetorno() {
         sugeridos.set(a.id, { id: a.id, nome: a.nome, categoriaId: a.categoria_id, selecionado: false, qtd: n.qtd_prevista || '1' });
       }
     }
-    if (sugeridos.size) setModalSugestaoAcessorios({ open: true, itemPrincipal: null, acessorios: [...sugeridos.values()], posImportacao: true });
+    if (sugeridos.size) { setLocalNovoItem(null); setModalSugestaoAcessorios({ open: true, itemPrincipal: null, acessorios: [...sugeridos.values()], posImportacao: true }); }
 
     registrarLogAuditoria({
       usuario_nome: usuarioAtual,
@@ -1518,6 +1547,7 @@ export default function ChecklistCargaRetorno() {
         saida_ok: i.saida_ok, saida_qtd: i.saida_qtd, retorno_ok: i.retorno_ok, retorno_qtd: i.retorno_qtd, extra: i.extra,
         os_numero: i.os_numero || null,
         produto_id: i.produto_id ?? null,
+        ...(i.local ? { local: i.local } : {}),
       }));
       const { error } = await supabase.from('checklist_itens').upsert(payload, { onConflict: 'id' });
       if (error) {
@@ -1534,6 +1564,7 @@ export default function ChecklistCargaRetorno() {
         saida_ok: i.saida_ok, saida_qtd: i.saida_qtd, retorno_ok: i.retorno_ok, retorno_qtd: i.retorno_qtd, extra: i.extra,
         os_numero: i.os_numero || null,
         produto_id: i.produto_id ?? null,
+        ...(i.local ? { local: i.local } : {}),
       }));
       const { error } = await supabase.from('checklist_itens').insert(payload);
       if (error) {
@@ -2288,6 +2319,16 @@ export default function ChecklistCargaRetorno() {
               </div>
 
               {/* Seções de itens */}
+              {temLocais && (
+                <div className="no-print flex flex-wrap items-center gap-2 text-xs">
+                  <span className="text-muted font-semibold">Agrupar por:</span>
+                  {(['CATEGORIA', 'LOCAL'] as const).map(m => (
+                    <button key={m} onClick={() => setAgruparPor(m)} className={`px-3 py-1.5 rounded-lg border font-semibold ${agruparPor === m ? 'bg-accent text-white border-accent' : 'bg-white text-muted border-line-strong'}`}>
+                      {m === 'CATEGORIA' ? 'Categoria' : 'Local (sala / estande)'}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="space-y-5">
                 {itensPorSecao.map(([secao, linhas]) => (
                   <div key={secao} className="bg-white rounded-xl border border-line shadow-sm overflow-hidden print:border print:border-black print:shadow-none print:break-inside-avoid">
@@ -2306,6 +2347,7 @@ export default function ChecklistCargaRetorno() {
                           <div className="flex items-start gap-2">
                             <input type="text" className="flex-1 min-w-0 bg-transparent outline-none font-semibold uppercase text-sm" value={item.descricao} onChange={e => atualizarItem(item.id, { descricao: up(e.target.value) })} />
                             {item.os_numero && <span className="flex-shrink-0 bg-blue-100 text-blue-700 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded" title="OS de origem">OS {item.os_numero}</span>}
+                            {item.local && !porLocal && <span className="flex-shrink-0 bg-violet-100 text-violet-700 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded" title="Local (sala/estande)">{item.local}</span>}
                             {item.extra && <span className="flex-shrink-0 bg-amber-400 text-amber-900 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded">Extra</span>}
                             <button onClick={() => removerItem(item)} className="flex-shrink-0 text-red-500 hover:bg-red-50 rounded px-2 py-1 text-xs font-bold">✕</button>
                           </div>
@@ -2354,6 +2396,8 @@ export default function ChecklistCargaRetorno() {
                               <div className="flex items-center gap-1.5">
                                 <input type="text" className="flex-1 min-w-0 bg-transparent outline-none font-semibold print:font-normal uppercase" value={item.descricao} onChange={e => atualizarItem(item.id, { descricao: up(e.target.value) })} />
                                 {item.os_numero && <span className="flex-shrink-0 bg-blue-100 text-blue-700 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded print:bg-white print:border print:border-black" title="OS de origem">OS {item.os_numero}</span>}
+                                {item.local && !porLocal && <span className="flex-shrink-0 bg-violet-100 text-violet-700 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded print:bg-white print:border print:border-black" title="Local (sala/estande)">{item.local}</span>}
+                                {porLocal && <span className="flex-shrink-0 text-[9px] font-semibold uppercase text-muted">{item.secao}</span>}
                                 {item.extra && <span className="flex-shrink-0 bg-amber-400 text-amber-900 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded">Extra</span>}
                               </div>
                             </td>
@@ -2745,6 +2789,7 @@ export default function ChecklistCargaRetorno() {
                                 <option value="">Diversos</option>
                                 {categorias.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
                               </select>
+                              {item.local && <span className="flex-shrink-0 bg-violet-100 text-violet-700 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded" title="Local (sala/estande)">{item.local}</span>}
                               {item.jaExiste && <span className="flex-shrink-0 text-[8px] font-bold uppercase text-amber-600">já existe</span>}
                             </div>
                           ))}

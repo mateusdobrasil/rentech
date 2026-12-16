@@ -13,6 +13,7 @@ import { contatoVendedor } from './contatoVendedor';
 import { PROPOSTA_EXTRAS_PADRAO, PROPOSTA_TERMO_PADRAO, CONTRATO_CLAUSULAS_PADRAO, ROTULO_FORMA_PAGAMENTO } from './textosPadrao';
 import { GRUPO_SERVICOS, type DadosPropostaPdf } from './gerarPropostaPdf';
 import type { DadosContratoPdf } from './gerarContratoPdf';
+import { locaisDaFichaReserva, LOCAL_GERAL, type LocalFicha } from './locaisFicha';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 const MODALIDADE_ROTULO: Record<string, string> = { DIARIA: 'Por diária', PERIODO: 'Período fechado', MENSAL: 'Mensal' };
@@ -54,9 +55,14 @@ async function carregarContexto(db: Db, fichaId: number) {
     for (const r of (data || []) as any[]) led.set(r.produto_id, r as EspecLed);
   }
 
+  // locais da ficha (salas/estandes): nome de cada item e subtotal por local
+  const locais = await locaisDaFichaReserva(db, fichaId);
+  const localPorId = new Map(locais.map(l => [l.id, l]));
+  const localDoItem = (i: any): LocalFicha | null => (i.local_id ? localPorId.get(i.local_id) ?? null : null);
+
   const emp: any = rEmp.data, cli: any = rCli.data, ev: any = rEv.data, vend = rVend;
   const nomeEmp = `${emp?.nome_curto || ''} ${emp?.nome || ''}`.toUpperCase();
-  return { f, emp, cli, ev, vend, itens, composicao, led, titulos: (rTit.data || []) as any[], logo: (/ALFA/.test(nomeEmp) ? 'ALFALIGHT' : 'RENTECH') as 'ALFALIGHT' | 'RENTECH' };
+  return { f, emp, cli, ev, vend, itens, composicao, led, locais, localDoItem, titulos: (rTit.data || []) as any[], logo: (/ALFA/.test(nomeEmp) ? 'ALFALIGHT' : 'RENTECH') as 'ALFALIGHT' | 'RENTECH' };
 }
 
 const hojeSP = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
@@ -78,10 +84,13 @@ function parcelasDaFicha(f: any, titulos: any[]): { vencimento: string; valor: n
 }
 
 export async function montarDadosProposta(db: Db, fichaId: number, mostrarValoresItens: boolean): Promise<DadosPropostaPdf> {
-  const { f, emp, cli, ev, vend, itens, composicao, led, titulos, logo } = await carregarContexto(db, fichaId);
+  const { f, emp, cli, ev, vend, itens, composicao, led, locais, localDoItem, titulos, logo } = await carregarContexto(db, fichaId);
+  const comLocais = locais.length > 0;
   return {
     numero: numeroFichaPorId(fichaId),
     emitidaEm: hojeSP(),
+    ordemGrupos: comLocais ? [...locais.map(l => l.nome), LOCAL_GERAL] : null,
+    subtituloGrupo: comLocais ? Object.fromEntries(locais.filter(l => l.responsavel || l.observacoes).map(l => [l.nome, [l.responsavel ? `Responsável: ${l.responsavel}` : null, l.observacoes].filter(Boolean).join(' · ')])) : null,
     validade: f.validade_orcamento,
     empresa: {
       nome: emp?.nome_curto || emp?.nome || '', razao_social: emp?.razao_social, cnpj: formatarDocumento(emp?.cnpj, null),
@@ -108,7 +117,7 @@ export async function montarDadosProposta(db: Db, fichaId: number, mostrarValore
         tipo: i.tipo, descricao: i.descricao, codigo: i.produto?.codigo_formatado || null, unidade: i.produto?.unidade || null,
         quantidade: n(i.quantidade), dias: i.dias, valor_unitario: n(i.valor_unitario), desconto_valor: n(i.desconto_valor),
         valor_total: n(i.valor_total), composicao: i.tipo === 'KIT' ? composicao.get(i.produto_id) || null : null,
-        grupo: i.produto_id && cat ? cat : GRUPO_SERVICOS,
+        grupo: comLocais ? (localDoItem(i)?.nome || LOCAL_GERAL) : i.produto_id && cat ? cat : GRUPO_SERVICOS,
         led: montagem ? { montagem, descricao: espec?.descricao_tecnica || null, pitch: espec?.pitch_mm ?? null } : null,
       };
     }),
@@ -125,8 +134,15 @@ export async function montarDadosProposta(db: Db, fichaId: number, mostrarValore
 }
 
 export async function montarDadosContrato(db: Db, fichaId: number, assinantes?: { papel: string; nome: string }[]): Promise<DadosContratoPdf> {
-  const { f, emp, cli, ev, itens, composicao, titulos, logo } = await carregarContexto(db, fichaId);
+  const { f, emp, cli, ev, itens, composicao, locais, localDoItem, titulos, logo } = await carregarContexto(db, fichaId);
   const ehEquip = (i: any) => i.produto_id && (i.tipo === 'EQUIPAMENTO' || i.tipo === 'KIT' || i.tipo === 'OUTRO');
+  // com locais: objetos e extras na ordem dos locais (Geral no fim) + subtotal de cada local
+  const posLocal = (i: any) => { const l = localDoItem(i); return l ? locais.indexOf(l) : locais.length; };
+  const ordenados = locais.length ? [...itens].sort((a, b) => posLocal(a) - posLocal(b)) : itens;
+  const porLocal = locais.length
+    ? [...locais, null].map(l => ({ nome: l ? l.nome : LOCAL_GERAL, valor: Math.round(itens.filter(i => localDoItem(i) === l).reduce((a, i) => a + n(i.valor_total), 0) * 100) / 100, tem: itens.some(i => localDoItem(i) === l) }))
+      .filter(x => x.tem).map(({ nome, valor }) => ({ nome, valor }))
+    : null;
   return {
     numero: numeroFichaPorId(fichaId),
     data: hojeSP(),
@@ -140,11 +156,13 @@ export async function montarDadosContrato(db: Db, fichaId: number, assinantes?: 
       logradouro: [cli?.endereco1, cli?.numero1 ? `nº ${cli.numero1}` : null, cli?.complemento1].filter(Boolean).join(', ') || null,
       bairro: cli?.bairro1 || null, cidade: cli?.cidade1 || null, uf: cli?.estado1 || null, cep: cli?.cep1 || null,
     },
-    objetos: itens.filter(ehEquip).map(i => ({
+    porLocal,
+    objetos: ordenados.filter(ehEquip).map(i => ({
+      local: locais.length ? (localDoItem(i)?.nome || LOCAL_GERAL) : null,
       codigo: i.produto?.codigo_formatado || '', quantidade: n(i.quantidade),
       descricao: i.descricao + (i.tipo === 'KIT' && composicao.get(i.produto_id) ? ` (${composicao.get(i.produto_id)})` : ''),
     })),
-    extras: itens.filter(i => !ehEquip(i)).map(i => ({ descricao: i.descricao, dataRef: null, quantidade: n(i.quantidade) })),
+    extras: ordenados.filter(i => !ehEquip(i)).map(i => ({ descricao: i.descricao, dataRef: null, quantidade: n(i.quantidade), local: locais.length ? (localDoItem(i)?.nome || LOCAL_GERAL) : null })),
     inicio: f.data_inicio, termino: f.data_fim, evento: ev?.nome || null,
     local: f.local_entrega || ev?.local || null, estande: f.endereco_estande || null,
     condicao: f.condicao_pagamento || null, forma: f.forma_pagamento ? ROTULO_FORMA_PAGAMENTO[f.forma_pagamento] || f.forma_pagamento : null,

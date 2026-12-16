@@ -59,7 +59,10 @@ interface ItemUI {
   led: EspecLed | null;     // painel de LED: ficha técnica do produto
   led_largura: string;      // medida pedida (m)
   led_altura: string;
+  local: string | null;     // ref do local (sala/estande); null = Geral
 }
+// Local da ficha (sala, estande, ambiente): ref = "id:<id>" do salvo ou chave nova
+interface LocalUI { ref: string; id: number | null; nome: string; responsavel: string; observacoes: string }
 interface Cabecalho {
   empresa_id: number;
   modalidade: Modalidade;
@@ -151,6 +154,7 @@ export default function EditorFichaPage() {
   const [cliente, setCliente] = useState<OpcaoBusca | null>(null);
   const [evento, setEvento] = useState<OpcaoBusca | null>(null);
   const [itens, setItens] = useState<ItemUI[]>([]);
+  const [locais, setLocais] = useState<LocalUI[]>([]);
   const [historico, setHistorico] = useState<any[]>([]);
   const [alocacoes, setAlocacoes] = useState<any[]>([]);
   const [tabelas, setTabelas] = useState<{ id: number; nome: string; tipo: string }[]>([]);
@@ -200,6 +204,7 @@ export default function EditorFichaPage() {
     setDiasManual(Boolean(f.dias_cobrados && f.data_inicio && f.data_fim && f.dias_cobrados !== diasInclusivos(f.data_inicio, f.data_fim)));
     setCliente(info.cliente);
     setEvento(info.evento);
+    setLocais((info.locais || []).map((l: any) => ({ ref: `id:${l.id}`, id: l.id, nome: l.nome || '', responsavel: l.responsavel || '', observacoes: l.observacoes || '' })));
     setItens((info.itens || []).map((i: any) => ({
       chave: novaChave(), id: i.id, tipo: i.tipo, produto_id: i.produto_id, produto_codigo: i.produto_codigo, unidade: i.produto_unidade,
       controle: i.produto_controle, descricao: i.descricao, quantidade: mostrarQtd(Number(i.quantidade)),
@@ -207,6 +212,7 @@ export default function EditorFichaPage() {
       valor_unitario: mostrar(Number(i.valor_unitario)), desconto: Number(i.desconto_valor) ? mostrar(Number(i.desconto_valor)) : '',
       origem: i.origem_preco || null, preco_manual: !!i.preco_manual, semPreco: null, observacoes: i.observacoes || '',
       led: i.led_espec || null, led_largura: i.led_largura_m ? mostrar(Number(i.led_largura_m)) : '', led_altura: i.led_altura_m ? mostrar(Number(i.led_altura_m)) : '',
+      local: i.local_id ? `id:${i.local_id}` : null,
     })));
     setHistorico(info.historico || []);
     setAlocacoes(info.alocacoes || []);
@@ -303,13 +309,13 @@ export default function EditorFichaPage() {
   }, [chavePreco, carregando]);
 
   // ---------------- itens ----------------
-  const adicionarProduto = (o: OpcaoBusca) => {
+  const adicionarProduto = (o: OpcaoBusca, local: string | null = null) => {
     const p = o.extra as any;
     const novo: ItemUI = {
       chave: novaChave(), id: null, tipo: p.eh_kit ? 'KIT' : 'EQUIPAMENTO', produto_id: p.id, produto_codigo: p.codigo_formatado, unidade: p.unidade,
       controle: p.controle_locacao, descricao: p.nome_item, quantidade: '1', dias: '', valor_unitario: '', desconto: '',
       origem: null, preco_manual: false, semPreco: null, observacoes: '',
-      led: p.led || null, led_largura: '', led_altura: '',
+      led: p.led || null, led_largura: '', led_altura: '', local,
     };
     setItens(prev => [...prev, novo]);
     setAlterado(true);
@@ -317,12 +323,12 @@ export default function EditorFichaPage() {
     precificar([novo], true);
   };
 
-  const adicionarLivre = (tipo: TipoItem) => {
+  const adicionarLivre = (tipo: TipoItem, local: string | null = null) => {
     setItens(prev => [...prev, {
       chave: novaChave(), id: null, tipo, produto_id: null, produto_codigo: null, unidade: null, controle: null,
       descricao: tipo === 'FRETE' ? 'Frete' : tipo === 'SERVICO' ? 'Montagem e operação técnica' : '', quantidade: '1', dias: '',
       valor_unitario: '', desconto: '', origem: null, preco_manual: true, semPreco: null, observacoes: '',
-      led: null, led_largura: '', led_altura: '',
+      led: null, led_largura: '', led_altura: '', local,
     }]);
     setAlterado(true);
   };
@@ -350,10 +356,46 @@ export default function EditorFichaPage() {
       if (idx < 0) return prev;
       const sec = secaoItem(prev[idx]);
       let alvo = idx + dir;
-      while (alvo >= 0 && alvo < prev.length && secaoItem(prev[alvo]) !== sec) alvo += dir;
+      while (alvo >= 0 && alvo < prev.length && (secaoItem(prev[alvo]) !== sec || prev[alvo].local !== prev[idx].local)) alvo += dir;
       if (alvo < 0 || alvo >= prev.length) return prev;
       const c = [...prev]; [c[idx], c[alvo]] = [c[alvo], c[idx]]; return c;
     });
+    setAlterado(true);
+  };
+
+  // ---------------- locais (salas / estandes) ----------------
+  const adicionarLocal = () => {
+    const nome = `Local ${locais.length + 1}`;
+    setLocais(prev => [...prev, { ref: novaChave(), id: null, nome, responsavel: '', observacoes: '' }]);
+    setAlterado(true);
+  };
+  const mudarLocal = (ref: string, parcial: Partial<LocalUI>) => { setLocais(prev => prev.map(l => (l.ref === ref ? { ...l, ...parcial } : l))); setAlterado(true); };
+  const moverLocal = (ref: string, dir: -1 | 1) => {
+    setLocais(prev => {
+      const i = prev.findIndex(l => l.ref === ref), j = i + dir;
+      if (i < 0 || j < 0 || j >= prev.length) return prev;
+      const c = [...prev]; [c[i], c[j]] = [c[j], c[i]]; return c;
+    });
+    setAlterado(true);
+  };
+  const duplicarLocal = (ref: string) => {
+    const orig = locais.find(l => l.ref === ref);
+    if (!orig) return;
+    const nomes = new Set(locais.map(l => l.nome.trim().toLowerCase()));
+    let nome = `${orig.nome} (cópia)`;
+    for (let k = 2; nomes.has(nome.toLowerCase()); k++) nome = `${orig.nome} (cópia ${k})`;
+    const novo: LocalUI = { ...orig, ref: novaChave(), id: null, nome };
+    setLocais(prev => { const c = [...prev]; c.splice(prev.findIndex(l => l.ref === ref) + 1, 0, novo); return c; });
+    setItens(prev => [...prev, ...prev.filter(i => i.local === ref).map(i => ({ ...i, chave: novaChave(), id: null, local: novo.ref }))]);
+    setAlterado(true);
+    setDisp(null);
+  };
+  const removerLocal = async (ref: string) => {
+    const l = locais.find(x => x.ref === ref);
+    const qtd = itens.filter(i => i.local === ref).length;
+    if (qtd && !(await confirmar({ title: 'Remover local', confirmLabel: 'Remover', message: `Remover "${l?.nome || 'local'}"? Os ${qtd} item(ns) dele não são apagados: passam para Geral.` }))) return;
+    setLocais(prev => prev.filter(x => x.ref !== ref));
+    setItens(prev => prev.map(i => (i.local === ref ? { ...i, local: null } : i)));
     setAlterado(true);
   };
 
@@ -406,8 +448,14 @@ export default function EditorFichaPage() {
     if (!dataValida(cab.data_inicio) || !dataValida(cab.data_fim)) return 'Informe o início e o fim do evento.';
     const desc = lerValor(cab.desconto);
     if (Number.isNaN(desc)) return 'Desconto geral inválido.';
+    for (const l of locais) if (!l.nome.trim()) return 'Há local sem nome.';
     const itensOut = [];
-    for (const i of [...itens.filter(x => secaoItem(x) === 'EQUIP'), ...itens.filter(x => secaoItem(x) === 'SERV')]) {
+    const ordemLocais = [...locais.map(l => l.ref), null];
+    const ordenados = ordemLocais.flatMap(ref => {
+      const doLocal = itens.filter(x => (x.local && locais.some(l => l.ref === x.local) ? x.local : null) === ref);
+      return [...doLocal.filter(x => secaoItem(x) === 'EQUIP'), ...doLocal.filter(x => secaoItem(x) === 'SERV')];
+    });
+    for (const i of ordenados) {
       const q = lerValor(i.quantidade), vu = lerValor(i.valor_unitario), d = lerValor(i.desconto);
       if (q === null || Number.isNaN(q) || q <= 0) return `Quantidade inválida em "${i.descricao || ROTULO_TIPO[i.tipo]}".`;
       if (Number.isNaN(vu) || Number.isNaN(d)) return `Valor inválido em "${i.descricao || ROTULO_TIPO[i.tipo]}".`;
@@ -417,6 +465,7 @@ export default function EditorFichaPage() {
         valor_unitario: vu || 0, desconto_valor: d || 0, origem_preco: i.preco_manual ? (i.origem ? { ...i.origem, sugerido: true } : null) : i.origem,
         preco_manual: i.preco_manual, observacoes: i.observacoes || null,
         led_largura_m: i.led ? lerValor(i.led_largura) : null, led_altura_m: i.led ? lerValor(i.led_altura) : null,
+        local_ref: i.local && locais.some(l => l.ref === i.local) ? i.local : null,
       });
     }
     return {
@@ -427,6 +476,7 @@ export default function EditorFichaPage() {
       ...datasAtuais(), dias_cobrados: diasCobrados, validade_orcamento: cab.validade_orcamento || null,
       condicao_pagamento: cab.condicao_pagamento, forma_pagamento: cab.forma_pagamento || null, observacoes: cab.observacoes, observacoes_internas: cab.observacoes_internas,
       desconto_valor: desc || 0, itens: itensOut,
+      locais: locais.map(l => ({ ref: l.ref, id: l.id, nome: l.nome.trim(), responsavel: l.responsavel || null, observacoes: l.observacoes || null })),
     };
   };
 
@@ -582,6 +632,13 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
             ) : (
               <input value={i.descricao} onChange={e => mudarItem(i.chave, { descricao: e.target.value })} disabled={!editavel} placeholder="Descrição"
                 className="w-full border border-line rounded px-2 py-1 font-semibold text-navy disabled:bg-transparent disabled:border-transparent" />
+            )}
+            {locais.length > 0 && editavel && (
+              <select value={i.local || ''} onChange={e => mudarItem(i.chave, { local: e.target.value || null })} title="Mover para outro local"
+                className="mt-1 text-[11px] border border-line rounded px-1.5 py-0.5 text-gray-600 max-w-[220px]">
+                {locais.map(l => <option key={l.ref} value={l.ref}>{l.nome || 'Local sem nome'}</option>)}
+                <option value="">Geral (sem local)</option>
+              </select>
             )}
             {equip && i.origem && !i.preco_manual && <p className="text-[11px] text-gray-400 mt-0.5">{descreverOrigem(i.origem)}</p>}
             {equip && i.preco_manual && <p className="text-[11px] text-amber-600 font-semibold mt-0.5">preço manual{i.origem ? ` · tabela: ${descreverOrigem(i.origem)}` : ''}</p>}
@@ -877,37 +934,94 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
               <div>
                 <h2 className="text-sm font-semibold text-navy">Itens</h2>
                 {tabelas.length > 0 && <p className="text-[11px] text-gray-500 mt-0.5">Tabelas aplicadas (prioridade): {tabelas.map(t => t.nome).join(' → ')}</p>}
+                {editavel && !locais.length && <p className="text-[11px] text-gray-500 mt-0.5">Evento com várias salas ou feira com vários estandes? Use <strong>+ Local</strong> para separar os itens de cada um no mesmo orçamento.</p>}
               </div>
               <div className="flex flex-wrap gap-2">
+                {editavel && <button onClick={adicionarLocal} className={`${btn} bg-white border border-line-strong text-navy`}>+ Local (sala / estande)</button>}
                 <button onClick={() => precificar(itens)} disabled={!editavel || precificando || !itens.some(i => ehEquip(i.tipo))} className={`${btn} bg-white border border-line-strong text-navy`}>{precificando ? 'Calculando...' : '↻ Recalcular preços'}</button>
                 <button onClick={verificar} disabled={verificando || !itens.some(i => ehEquip(i.tipo))} className={`${btn} bg-white border border-accent text-accent`}>{verificando ? 'Verificando...' : <><Icone emoji="🔎" /> Verificar disponibilidade</>}</button>
               </div>
             </div>
 
-            {/* EQUIPAMENTOS */}
-            <div className="flex justify-between items-center bg-navy text-white rounded-lg px-3 py-2 mb-1">
-              <span className="text-[11px] font-semibold">Equipamentos{itensEquip.length ? ` · ${itensEquip.length}` : ''}</span>
-              <span className="text-xs font-bold">{formatarMoeda(totEquip)}</span>
-            </div>
-            {tabelaItens(itensEquip, 'Nenhum equipamento ainda — busque abaixo.')}
-            {editavel && (
-              <div className="mt-2">
-                <CampoBusca placeholder="+ Adicionar equipamento ou kit: buscar por nome, código ou categoria..." buscar={buscarProdutos} onEscolher={adicionarProduto} />
-              </div>
-            )}
-
-            {/* SERVIÇOS / EXTRAS */}
-            <div className="flex justify-between items-center bg-amber-600 text-white rounded-lg px-3 py-2 mb-1 mt-6">
-              <span className="text-[11px] font-semibold">Serviços / Extras{itensServ.length ? ` · ${itensServ.length}` : ''}</span>
-              <span className="text-xs font-bold">{formatarMoeda(totServ)}</span>
-            </div>
-            {tabelaItens(itensServ, 'Nenhum serviço ou extra (montagem, operação, frete...).')}
-            {editavel && (
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button onClick={() => adicionarLivre('SERVICO')} className={`${btn} bg-white border border-amber-300 text-amber-800`}>+ Serviço</button>
-                <button onClick={() => adicionarLivre('FRETE')} className={`${btn} bg-white border border-amber-300 text-amber-800`}>+ Frete</button>
-                <button onClick={() => adicionarLivre('OUTRO')} className={`${btn} bg-white border border-amber-300 text-amber-800`}>+ Outro</button>
-              </div>
+            {locais.length === 0 ? (
+              <>
+                {/* EQUIPAMENTOS */}
+                <div className="flex justify-between items-center bg-navy text-white rounded-lg px-3 py-2 mb-1">
+                  <span className="text-[11px] font-semibold">Equipamentos{itensEquip.length ? ` · ${itensEquip.length}` : ''}</span>
+                  <span className="text-xs font-bold">{formatarMoeda(totEquip)}</span>
+                </div>
+                {tabelaItens(itensEquip, 'Nenhum equipamento ainda — busque abaixo.')}
+                {editavel && (
+                  <div className="mt-2">
+                    <CampoBusca placeholder="+ Adicionar equipamento ou kit: buscar por nome, código ou categoria..." buscar={buscarProdutos} onEscolher={adicionarProduto} />
+                  </div>
+                )}
+    
+                {/* SERVIÇOS / EXTRAS */}
+                <div className="flex justify-between items-center bg-amber-600 text-white rounded-lg px-3 py-2 mb-1 mt-6">
+                  <span className="text-[11px] font-semibold">Serviços / Extras{itensServ.length ? ` · ${itensServ.length}` : ''}</span>
+                  <span className="text-xs font-bold">{formatarMoeda(totServ)}</span>
+                </div>
+                {tabelaItens(itensServ, 'Nenhum serviço ou extra (montagem, operação, frete...).')}
+                {editavel && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button onClick={() => adicionarLivre('SERVICO')} className={`${btn} bg-white border border-amber-300 text-amber-800`}>+ Serviço</button>
+                    <button onClick={() => adicionarLivre('FRETE')} className={`${btn} bg-white border border-amber-300 text-amber-800`}>+ Frete</button>
+                    <button onClick={() => adicionarLivre('OUTRO')} className={`${btn} bg-white border border-amber-300 text-amber-800`}>+ Outro</button>
+                  </div>
+                )}
+    
+              </>
+            ) : (
+              [...locais, null].map((l, k) => {
+                const ref = l ? l.ref : null;
+                const doLocal = itens.filter(i => (i.local && locais.some(x => x.ref === i.local) ? i.local : null) === ref);
+                if (!l && !doLocal.length) return null;
+                const lista = [...doLocal.filter(i => secaoItem(i) === 'EQUIP'), ...doLocal.filter(i => secaoItem(i) === 'SERV')];
+                const subtotal = lista.reduce((acc, i) => acc + totalItem(i), 0);
+                const btnLocal = 'px-2 py-1 rounded text-[11px] font-semibold bg-white/10 hover:bg-white/20 disabled:opacity-30';
+                return (
+                  <div key={ref || 'geral'} className="mb-5 border border-line rounded-xl overflow-hidden">
+                    <div className="flex flex-wrap items-center gap-2 bg-navy text-white px-3 py-2">
+                      {l && editavel ? (
+                        <input value={l.nome} onChange={e => mudarLocal(l.ref, { nome: e.target.value })} placeholder="Nome do local (ex.: Sala 1, Estande 42)"
+                          className="bg-white/10 border border-white/25 rounded px-2 py-1 text-sm font-semibold text-white placeholder-white/50 min-w-[180px] flex-1 max-w-sm" />
+                      ) : <span className="text-sm font-semibold">{l ? l.nome : 'Geral (sem local)'}</span>}
+                      <span className="text-[11px] opacity-80">{lista.length} item(ns)</span>
+                      <span className="ml-auto text-xs font-bold">{formatarMoeda(subtotal)}</span>
+                      {l && editavel && (
+                        <span className="flex gap-1">
+                          <button onClick={() => moverLocal(l.ref, -1)} disabled={k === 0} title="Subir o local" className={btnLocal}>▲</button>
+                          <button onClick={() => moverLocal(l.ref, 1)} disabled={k === locais.length - 1} title="Descer o local" className={btnLocal}>▼</button>
+                          <button onClick={() => duplicarLocal(l.ref)} title="Cria outro local com os mesmos itens" className={btnLocal}>Duplicar</button>
+                          <button onClick={() => removerLocal(l.ref)} title="Remove o local (os itens vão para Geral)" className={btnLocal}>Remover</button>
+                        </span>
+                      )}
+                    </div>
+                    {l && (editavel || l.responsavel || l.observacoes) && (
+                      <div className="grid md:grid-cols-2 gap-2 px-3 py-2 bg-slate-50 border-b border-line">
+                        <input value={l.responsavel} onChange={e => mudarLocal(l.ref, { responsavel: e.target.value })} disabled={!editavel} placeholder="Responsável no local (nome e telefone)" className={inputCls} />
+                        <input value={l.observacoes} onChange={e => mudarLocal(l.ref, { observacoes: e.target.value })} disabled={!editavel} placeholder="Observações (andar, acesso, horário de montagem...)" className={inputCls} />
+                      </div>
+                    )}
+                    <div className="p-2">
+                      {tabelaItens(lista, 'Nenhum item neste local ainda — busque abaixo.')}
+                      {editavel && (
+                        <div className="mt-2 flex flex-col md:flex-row gap-2">
+                          <div className="flex-1">
+                            <CampoBusca placeholder={`+ Equipamento ou kit em ${l ? l.nome || 'este local' : 'Geral'}: buscar por nome, código ou categoria...`} buscar={buscarProdutos} onEscolher={o => adicionarProduto(o, ref)} />
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            <button onClick={() => adicionarLivre('SERVICO', ref)} className={`${btn} bg-white border border-amber-300 text-amber-800`}>+ Serviço</button>
+                            <button onClick={() => adicionarLivre('FRETE', ref)} className={`${btn} bg-white border border-amber-300 text-amber-800`}>+ Frete</button>
+                            <button onClick={() => adicionarLivre('OUTRO', ref)} className={`${btn} bg-white border border-amber-300 text-amber-800`}>+ Outro</button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
             )}
 
             <div className="mt-6 flex justify-end">

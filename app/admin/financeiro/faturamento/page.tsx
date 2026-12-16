@@ -276,7 +276,7 @@ function Conteudo() {
             <div className="border border-line rounded-lg max-h-56 overflow-y-auto">
               <table className={tab.tabela}>
                 <tbody>
-                  {emitir.itens.map((i: any, k: number) => <tr key={k} className={tab.linha}><td className="px-3 py-2">{i.descricao}<span className="text-gray-400"> · {i.quantidade}{i.dias ? ` × ${i.dias}d` : ''}</span></td><td className="px-3 py-2 text-right whitespace-nowrap">{formatarMoeda(i.valor_total)}</td></tr>)}
+                  {emitir.itens.map((i: any, k: number) => <tr key={k} className={tab.linha}><td className="px-3 py-2">{i.local && <span className="mr-1.5 text-[11px] font-semibold text-violet-700">{i.local} ·</span>}{i.descricao}<span className="text-gray-400"> · {i.quantidade}{i.dias ? ` × ${i.dias}d` : ''}</span></td><td className="px-3 py-2 text-right whitespace-nowrap">{formatarMoeda(i.valor_total)}</td></tr>)}
                   {emitir.descontoOs > 0 && <tr className="text-gray-500"><td className="px-3 py-2">Desconto da OS</td><td className="px-3 py-2 text-right">−{formatarMoeda(emitir.descontoOs)}</td></tr>}
                   {emitir.prorrogacoes.map((p: any, k: number) => <tr key={`p${k}`} className="text-violet-700"><td className="px-3 py-2">{p.descricao}</td><td className="px-3 py-2 text-right">{formatarMoeda(p.valor_total)}</td></tr>)}
                   {emitir.jaGerado > 0 && <tr className="text-gray-500"><td className="px-3 py-2">Já faturado/cobrado antes</td><td className="px-3 py-2 text-right">−{formatarMoeda(emitir.jaGerado)}</td></tr>}

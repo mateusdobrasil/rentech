@@ -14,8 +14,9 @@ export interface DadosContratoPdf {
   data: string;   // ISO — data de emissão (local e data das assinaturas)
   empresa: { razao_social: string; cnpj?: string | null; endereco?: string | null; inscricao_estadual?: string | null; inscricao_municipal?: string | null; logo: 'RENTECH' | 'ALFALIGHT' };
   cliente: { nome: string; pessoaFisica: boolean; documento?: string | null; inscricao_estadual?: string | null; logradouro?: string | null; bairro?: string | null; cidade?: string | null; uf?: string | null; cep?: string | null };
-  objetos: { codigo: string; quantidade: number; descricao: string }[];
-  extras: { descricao: string; dataRef?: string | null; quantidade: number }[];
+  objetos: { codigo: string; quantidade: number; descricao: string; local?: string | null }[];
+  extras: { descricao: string; dataRef?: string | null; quantidade: number; local?: string | null }[];
+  porLocal?: { nome: string; valor: number }[] | null;   // ficha com salas/estandes: subtotal de cada local
   inicio: string;
   termino: string;
   evento?: string | null;
@@ -129,14 +130,22 @@ export async function gerarContratoPdf(d: DadosContratoPdf): Promise<Uint8Array>
   const wCod = 70, wQtd = 40;
   linhaTabela([{ t: 'Código', w: wCod, bold: true, centro: true }, { t: 'Qtd.', w: wQtd, bold: true, centro: true }, { t: 'Descrição', w: LARG - wCod - wQtd, bold: true, centro: true }]);
   if (!d.objetos.length) linhaTabela([{ t: '—', w: LARG }]);
-  for (const o of d.objetos) linhaTabela([{ t: o.codigo, w: wCod }, { t: qtd(o.quantidade), w: wQtd }, { t: o.descricao, w: LARG - wCod - wQtd }]);
+  let localAtual: string | null | undefined;
+  for (const o of d.objetos) {
+    if (d.porLocal?.length && o.local !== localAtual) { localAtual = o.local; linhaTabela([{ t: `Local: ${o.local || 'Geral'}`, w: LARG, bold: true }]); }
+    linhaTabela([{ t: o.codigo, w: wCod }, { t: qtd(o.quantidade), w: wQtd }, { t: o.descricao, w: LARG - wCod - wQtd }]);
+  }
   y -= 8;
 
   // ---------------- extras ----------------
   faixa('EXTRAS');
   const wData = 90, wQ2 = 50;
   linhaTabela([{ t: 'Descrição Extra', w: LARG - wData - wQ2, bold: true, centro: true }, { t: 'Data Ref.', w: wData, bold: true, centro: true }, { t: 'Qtde.', w: wQ2, bold: true, centro: true }]);
-  for (const x of d.extras) linhaTabela([{ t: x.descricao, w: LARG - wData - wQ2 }, { t: x.dataRef ? dataBR(x.dataRef) : '', w: wData, centro: true }, { t: qtd(x.quantidade), w: wQ2, centro: true }]);
+  localAtual = undefined;
+  for (const x of d.extras) {
+    if (d.porLocal?.length && x.local !== localAtual) { localAtual = x.local; linhaTabela([{ t: `Local: ${x.local || 'Geral'}`, w: LARG, bold: true }]); }
+    linhaTabela([{ t: x.descricao, w: LARG - wData - wQ2 }, { t: x.dataRef ? dataBR(x.dataRef) : '', w: wData, centro: true }, { t: qtd(x.quantidade), w: wQ2, centro: true }]);
+  }
   y -= 8;
 
   // ---------------- prazo / evento ----------------
@@ -160,6 +169,7 @@ export async function gerarContratoPdf(d: DadosContratoPdf): Promise<Uint8Array>
     `Valor da locação: ${BRL(d.valores.locacao).replace('R$ ', '')}`,
     d.valores.servicos > 0 ? `Valor dos extras/serviços: ${BRL(d.valores.servicos).replace('R$ ', '')}` : null,
     d.valores.desconto > 0 ? `Desconto: ${BRL(d.valores.desconto).replace('R$ ', '')}` : null,
+    d.porLocal?.length ? `Valor por local${d.valores.desconto > 0 ? ' (antes do desconto)' : ''}: ${d.porLocal.map(l => `${l.nome} ${BRL(l.valor)}`).join('; ')}` : null,
     d.parcelas.length > 1 ? `Parcelas: ${d.parcelas.map((p, i) => `${i + 1}ª ${dataBR(p.vencimento)} ${BRL(p.valor)}`).join('; ')}` : null,
   ].filter(Boolean) as string[];
   for (const l of linhasValor) for (const q of quebrar(l, f, 8, LARG - 10)) { garantir(11); texto(q, M + 4, y - 8, 8); y -= 10.5; }

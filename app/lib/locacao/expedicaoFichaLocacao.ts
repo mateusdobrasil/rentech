@@ -14,6 +14,7 @@
 import type { supabaseAdmin } from '../supabase';
 import { abrirFichaLocacao, saldosDaFicha, registrarMovimento, sincronizarPrevistosSemMovimento, extraviarPendentes, type LinhaMovimento } from './fichaLocacao';
 import { hojeISO } from './datas';
+import { localDosItensReserva } from './locaisFicha';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
@@ -30,8 +31,8 @@ export interface ResultadoExpedicaoFl {
 
 export async function sincronizarChecklistComFichasLocacao(db: Db, checklistId: string, usuario: string): Promise<ResultadoExpedicaoFl> {
   const res: ResultadoExpedicaoFl = { fichas: [], saidas: 0, devolucoes: 0, extravios: 0, avisos: [] };
-  const { data: itens, error } = await db.from('checklist_itens')
-    .select('id, descricao, produto_id, os_numero, saida_ok, saida_qtd, retorno_ok, retorno_qtd').eq('checklist_id', checklistId);
+  // select('*'): a coluna local (sala/estande) só existe depois do SQL dos locais
+  const { data: itens, error } = await db.from('checklist_itens').select('*').eq('checklist_id', checklistId);
   if (error) throw error;
   const doSistema = ((itens || []) as any[]).filter(i => i.produto_id && tokensOs(i.os_numero).length && (i.saida_ok || i.retorno_ok));
   if (!doSistema.length) return res;
@@ -48,7 +49,7 @@ export async function sincronizarChecklistComFichasLocacao(db: Db, checklistId: 
   if (!validas.size) return res;
 
   // fichas de locação abertas de cada reserva (abre a /A se precisar)
-  const flsPorReserva = new Map<number, { id: number; numero: string }[]>();
+  const flsPorReserva = new Map<number, { id: number; numero: string; reservaId: number }[]>();
   for (const [id, r] of validas) {
     const { data: fls } = await db.from('locacao_fichas_locacao').select('id, numero, letra, status').eq('ficha_reserva_id', id).eq('origem', 'SISTEMA').order('letra');
     let abertas = ((fls || []) as any[]).filter(f => f.status === 'A');
@@ -57,7 +58,7 @@ export async function sincronizarChecklistComFichasLocacao(db: Db, checklistId: 
       abertas = [{ id: nova.id, numero: nova.numero }];
     }
     for (const f of abertas) await sincronizarPrevistosSemMovimento(db, f.id);
-    flsPorReserva.set(id, abertas);
+    flsPorReserva.set(id, abertas.map((f: any) => ({ id: f.id, numero: f.numero, reservaId: id })));
   }
 
   // o que cada item do checklist já registrou
@@ -74,6 +75,17 @@ export async function sincronizarChecklistComFichasLocacao(db: Db, checklistId: 
     const k = `${flId}|${tipo}`;
     if (!lotes.has(k)) lotes.set(k, { flId, numero, tipo, linhas: [] });
     lotes.get(k)!.linhas.push(l);
+  };
+
+  // local (sala/estande) de cada item da reserva: a linha do checklist de um local
+  // baixa primeiro os previstos desse mesmo local
+  const locaisCache = new Map<number, Map<number, string>>();
+  const localDosItens = async (reservaId: number) => {
+    if (!locaisCache.has(reservaId)) {
+      const { porItem } = await localDosItensReserva(db, reservaId);
+      locaisCache.set(reservaId, new Map([...porItem].map(([k, l]) => [k, l.nome.toUpperCase()])));
+    }
+    return locaisCache.get(reservaId)!;
   };
 
   const saldosCache = new Map<number, Awaited<ReturnType<typeof saldosDaFicha>>>();
@@ -94,7 +106,9 @@ export async function sincronizarChecklistComFichasLocacao(db: Db, checklistId: 
       // distribui entre as fichas/itens previstos do produto
       for (const fl of fls) {
         if (delta <= 1e-9) break;
-        const prev = (await saldos(fl.id)).filter(s => s.produto_id === it.produto_id);
+        const nomes = it.local ? await localDosItens(fl.reservaId) : null;
+        const doLocal = (s: { ficha_item_id: number | null }) => (nomes && s.ficha_item_id && nomes.get(s.ficha_item_id) === String(it.local).toUpperCase() ? 1 : 0);
+        const prev = (await saldos(fl.id)).filter(s => s.produto_id === it.produto_id).sort((a, b) => doLocal(b) - doLocal(a));
         for (const s of prev) {
           if (delta <= 1e-9) break;
           const cabe = tipo === 'SAIDA' ? s.pendenteSaida : s.fora;

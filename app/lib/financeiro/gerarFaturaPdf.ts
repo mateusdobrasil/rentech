@@ -91,7 +91,20 @@ export async function gerarFaturaPdf(d: { fatura: any; empresa: any; cliente: an
     y -= 16;
   };
   cab();
-  for (const it of (f.itens || []) as ItemFatura[]) {
+  const itensFat = (f.itens || []) as ItemFatura[];
+  // OS com salas/estandes: faixa com o nome e o subtotal de cada local
+  const subtotalLocal = new Map<string, number>();
+  for (const it of itensFat) if (it.local) subtotalLocal.set(it.local, (subtotalLocal.get(it.local) || 0) + n(it.valor_total));
+  let localAtual: string | null = null;
+  for (const it of itensFat) {
+    if (it.local && it.local !== localAtual) {
+      localAtual = it.local;
+      if (y - 30 < M + 180) { novaPagina(); cab(); }
+      pg.drawRectangle({ x: M, y: y - 15, width: LARG, height: 15, color: rgb(0.93, 0.95, 0.98) });
+      texto(limpo(`Local: ${it.local}`), M + 6, y - 10.5, 8, fb, AZUL);
+      direita(`subtotal ${BRL(subtotalLocal.get(it.local) || 0)}`, A4.w - M - 6, y - 10.5, 7.5, fr, AZUL_MEDIO);
+      y -= 15;
+    }
     const neg = n(it.valor_total) < 0;
     const linhas = quebrar(limpo(it.descricao), neg ? fr : fb, 8, cDesc - 12);
     const h = Math.max(15, linhas.length * 9.5 + 5);

@@ -101,6 +101,13 @@ async function especLed(produtoIds: number[]): Promise<Map<number, any>> {
   return new Map(((data || []) as any[]).map(r => [r.produto_id as number, r]));
 }
 
+/** Locais da ficha em ordem (vazio se o SQL dos locais ainda não rodou). */
+async function locaisDaFicha(db: ReturnType<typeof supabaseAdmin>, fichaId: number) {
+  const { data, error } = await db.from('locacao_fichas_reserva_locais').select('id, ordem, nome, responsavel, observacoes').eq('ficha_id', fichaId).order('ordem').order('id');
+  if (error) return [];
+  return (data || []) as { id: number; ordem: number; nome: string; responsavel: string | null; observacoes: string | null }[];
+}
+
 async function historico(fichaId: number, usuario: string, acao: string, detalhe: string | null, de?: string | null, para?: string | null) {
   await supabaseAdmin().from('locacao_fichas_reserva_historico').insert({
     ficha_id: fichaId, usuario, acao, detalhe, status_de: de ?? null, status_para: para ?? null,
@@ -180,6 +187,7 @@ export async function carregarFichaAction(id: number, accessToken: string): Prom
     if ('erro' in atual) return { ok: false, erro: atual.erro };
     const f = atual.ficha;
 
+    const locais = await locaisDaFicha(db, id);
     const [rItens, rParc, rEv, rHist, rAloc, vendedores, donos] = await Promise.all([
       db.from('locacao_fichas_reserva_itens')
         .select('*, produto:produtos(nome_item, codigo_formatado, unidade, controle_locacao, categoria_nome, sub_categoria_nome)').eq('ficha_id', id).order('ordem'),
@@ -208,6 +216,7 @@ export async function carregarFichaAction(id: number, accessToken: string): Prom
         carteira: dono ? { vendedor_id: dono, nome: vendedores.find(v => v.id === dono)?.nome || `#${dono}` } : null,
         descontoPendente: descontoPendente(f),
         ficha: f,
+        locais,
         itens: (rItens.data || []).map((i: any) => ({
           ...i, produto: undefined,
           produto_nome: i.produto?.nome_item || null, produto_codigo: i.produto?.codigo_formatado || null,
@@ -324,10 +333,21 @@ export interface ItemFichaEntrada {
   observacoes?: string | null;
   led_largura_m?: number | null;   // painel de LED: medida pedida (m)
   led_altura_m?: number | null;
+  local_ref?: string | null;       // local (sala/estande) da ficha: ref de DadosFicha.locais; null = Geral
+}
+
+/** Local da ficha (sala, estande, ambiente). ref = "id:<id>" do que já existe ou chave nova da tela. */
+export interface LocalFichaEntrada {
+  ref: string;
+  id?: number | null;
+  nome: string;
+  responsavel?: string | null;
+  observacoes?: string | null;
 }
 
 export interface DadosFicha {
   id?: number | null;
+  locais?: LocalFichaEntrada[];
   empresa_id: number;
   modalidade: Modalidade;
   parceiro_id: number | null;
@@ -378,6 +398,39 @@ function validarDatas(d: DatasFicha): string | null {
   return null;
 }
 
+/**
+ * Grava os locais da ficha e devolve ref → id. Sem locais na tela: apaga os
+ * que existiam (se a tabela ainda não existe, não há o que apagar).
+ */
+async function sincronizarLocais(db: ReturnType<typeof supabaseAdmin>, fichaId: number, locais: { ref: string; id: number | null; nome: string; responsavel: string | null; observacoes: string | null }[]) {
+  const mapa = new Map<string, number>();
+  const { data: atuais, error: eA } = await db.from('locacao_fichas_reserva_locais').select('id').eq('ficha_id', fichaId);
+  if (eA) {
+    if (!locais.length) return mapa; // SQL dos locais ainda não rodou e a ficha não usa locais
+    throw new Error('Os locais da ficha ainda não estão ativos no banco (falta rodar o SQL locacao_locais_ficha.sql).');
+  }
+  const idsAtuais = new Set(((atuais || []) as any[]).map(x => x.id as number));
+  const manter = new Set(locais.filter(l => l.id && idsAtuais.has(l.id)).map(l => l.id!));
+  const apagar = [...idsAtuais].filter(id => !manter.has(id));
+  if (apagar.length) {
+    const { error } = await db.from('locacao_fichas_reserva_locais').delete().in('id', apagar);
+    if (error) throw error;
+  }
+  for (const [ordem, l] of locais.entries()) {
+    const campos = { ordem, nome: l.nome, responsavel: l.responsavel, observacoes: l.observacoes };
+    if (l.id && manter.has(l.id)) {
+      const { error } = await db.from('locacao_fichas_reserva_locais').update(campos).eq('id', l.id);
+      if (error) throw error;
+      mapa.set(l.ref, l.id);
+    } else {
+      const { data, error } = await db.from('locacao_fichas_reserva_locais').insert({ ...campos, ficha_id: fichaId }).select('id').single();
+      if (error) throw error;
+      mapa.set(l.ref, data.id);
+    }
+  }
+  return mapa;
+}
+
 export async function salvarFichaAction(dados: DadosFicha, accessToken: string): Promise<Resultado> {
   const ctx = await contexto(accessToken);
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
@@ -388,6 +441,21 @@ export async function salvarFichaAction(dados: DadosFicha, accessToken: string):
   if (dados.forma_pagamento && !(FORMAS_PAGAMENTO as readonly string[]).includes(dados.forma_pagamento)) return { ok: false, erro: 'Forma de pagamento inválida.' };
   const erroDatas = validarDatas(dados);
   if (erroDatas) return { ok: false, erro: erroDatas };
+
+  // Locais (salas/estandes): nome obrigatório e sem repetir
+  const locaisIn = (dados.locais || []).map(l => ({ ref: String(l.ref || ''), id: l.id || null, nome: (l.nome || '').trim(), responsavel: txt(l.responsavel), observacoes: txt(l.observacoes) }));
+  if (locaisIn.length > 200) return { ok: false, erro: 'Máximo de 200 locais por ficha.' };
+  const vistos = new Set<string>();
+  for (const l of locaisIn) {
+    if (!l.ref) return { ok: false, erro: 'Local inválido.' };
+    if (!l.nome) return { ok: false, erro: 'Há local sem nome.' };
+    if (l.nome.length > 120) return { ok: false, erro: `Nome do local "${l.nome.slice(0, 30)}…" passa de 120 caracteres.` };
+    const k = l.nome.toLocaleLowerCase('pt-BR');
+    if (vistos.has(k)) return { ok: false, erro: `Há dois locais com o nome "${l.nome}".` };
+    vistos.add(k);
+  }
+  const refsLocais = new Set(locaisIn.map(l => l.ref));
+  for (const i of dados.itens || []) if (i.local_ref && !refsLocais.has(i.local_ref)) return { ok: false, erro: `O local de "${i.descricao}" não existe mais.` };
 
   // Itens: valida e recalcula totais no servidor
   const itens = (dados.itens || []).map((i, idx) => {
@@ -508,6 +576,15 @@ export async function salvarFichaAction(dados: DadosFicha, accessToken: string):
       fichaId = data.id;
     }
 
+    // Locais: atualiza os que vieram com id, insere os novos, apaga os removidos
+    // (o item de um local apagado vira Geral pelo "on delete set null").
+    const localPorRef = await sincronizarLocais(db, fichaId, locaisIn);
+    const localDoItem = (k: number) => {
+      const ref = (dados.itens || [])[k]?.local_ref;
+      return ref ? localPorRef.get(ref) ?? null : null;
+    };
+    const comLocal = <T extends { ordem: number }>(i: T) => (localPorRef.size ? { ...i, local_id: localDoItem(i.ordem) } : i);
+
     // Itens: atualiza os que vieram com id, insere os novos, apaga os removidos.
     const { data: existentes } = await db.from('locacao_fichas_reserva_itens').select('id').eq('ficha_id', fichaId);
     const idsExistentes = new Set((existentes || []).map((x: any) => x.id));
@@ -519,10 +596,10 @@ export async function salvarFichaAction(dados: DadosFicha, accessToken: string):
     }
     for (const i of itens.filter(i => i.id && manter.has(i.id))) {
       const { id, ...resto } = i;
-      const { error } = await db.from('locacao_fichas_reserva_itens').update(resto).eq('id', id!);
+      const { error } = await db.from('locacao_fichas_reserva_itens').update(comLocal(resto)).eq('id', id!);
       if (error) throw error;
     }
-    const novos = itens.filter(i => !i.id || !manter.has(i.id)).map(({ id: _id, ...resto }) => ({ ...resto, ficha_id: fichaId }));
+    const novos = itens.filter(i => !i.id || !manter.has(i.id)).map(({ id: _id, ...resto }) => ({ ...comLocal(resto), ficha_id: fichaId }));
     if (novos.length) {
       const { error } = await db.from('locacao_fichas_reserva_itens').insert(novos);
       if (error) throw error;
@@ -542,7 +619,7 @@ export async function salvarFichaAction(dados: DadosFicha, accessToken: string):
     if (atende.dono === null && vendedorId) await assumirClienteSemCarteira(db, dados.parceiro_id, vendedorId, ctx.perfil.nome);
     if (descontoAguardando) await historico(fichaId, ctx.perfil.nome, 'DESCONTO_PENDENTE', `Desconto de ${pctTxt(desc.pct)} sobre a tabela (limite do usuário: ${pctTxt(ctx.acesso.descontoMaxPct)}) — aguardando aprovação`);
 
-    await historico(fichaId, ctx.perfil.nome, dados.id ? 'EDITOU' : 'CRIOU', `${itens.length} item(ns) · total ${formatarMoeda(total)}${desc.pct > 0 ? ` · desconto ${pctTxt(desc.pct)}` : ''}${statusAtual === 'RESERVADA' ? (aviso ? ' · reserva NÃO refeita (anterior mantida)' : ' · reserva refeita') : ''}`);
+    await historico(fichaId, ctx.perfil.nome, dados.id ? 'EDITOU' : 'CRIOU', `${itens.length} item(ns)${locaisIn.length ? ` em ${locaisIn.length} local(is)` : ''} · total ${formatarMoeda(total)}${desc.pct > 0 ? ` · desconto ${pctTxt(desc.pct)}` : ''}${statusAtual === 'RESERVADA' ? (aviso ? ' · reserva NÃO refeita (anterior mantida)' : ' · reserva refeita') : ''}`);
     log(ctx.perfil.nome, dados.id ? 'EDITOU FICHA DE RESERVA' : 'CRIOU FICHA DE RESERVA', `#${fichaId} · ${formatarMoeda(total)}`);
     const avisoDesconto = descontoAguardando ? `Desconto de ${pctTxt(desc.pct)} passa do seu limite (${pctTxt(ctx.acesso.descontoMaxPct)}): a ficha fica aguardando aprovação de desconto antes de enviar ou reservar.` : null;
     return { ok: true, info: { id: fichaId, aviso: [aviso, avisoDesconto].filter(Boolean).join(' ') || null } };
@@ -630,9 +707,19 @@ export async function duplicarFichaAction(id: number, accessToken: string): Prom
         ...(autoAprova && pct > 0 ? { desconto_aprovado_pct: pct, desconto_aprovado_por: ctx.perfil.nome, desconto_aprovado_em: new Date().toISOString() } : {}),
       }).select('id').single();
     if (error) throw error;
+    // locais: mesma lista, com ids novos
+    const novoLocal = new Map<number, number>();
+    for (const l of await locaisDaFicha(db, id)) {
+      const { data: nl, error: eL } = await db.from('locacao_fichas_reserva_locais')
+        .insert({ ficha_id: nova.id, ordem: l.ordem, nome: l.nome, responsavel: l.responsavel, observacoes: l.observacoes }).select('id').single();
+      if (eL) throw eL;
+      novoLocal.set(l.id, nl.id);
+    }
     const { data: itens } = await db.from('locacao_fichas_reserva_itens').select('*').eq('ficha_id', id).order('ordem');
     if (itens?.length) {
-      const { error: eI } = await db.from('locacao_fichas_reserva_itens').insert(itens.map(({ id: _iid, ficha_id: _fid, ...r }: any) => ({ ...r, ficha_id: nova.id })));
+      const { error: eI } = await db.from('locacao_fichas_reserva_itens').insert(itens.map(({ id: _iid, ficha_id: _fid, ...r }: any) => ({
+        ...r, ficha_id: nova.id, ...('local_id' in r ? { local_id: r.local_id ? novoLocal.get(r.local_id) ?? null : null } : {}),
+      })));
       if (eI) throw eI;
     }
     await historico(nova.id, ctx.perfil.nome, 'CRIOU', `Cópia da ficha #${id}`);

@@ -27,6 +27,9 @@ import PainelTitulos from './PainelTitulos';
 import PainelContrato from './PainelContrato';
 import PainelFichaLocacao from './PainelFichaLocacao';
 import PainelSublocacoes from './PainelSublocacoes';
+import PainelEventoCorporativo from './PainelEventoCorporativo';
+import { checklistVazio, normalizarChecklist, pendenciasChecklist, type ChecklistCorporativo } from '../../../../lib/locacao/checklistCorporativo';
+import Modal from '../../../../components/ui/Modal';
 import FormSublocacao, { type InicialSublocacao } from '../../sublocacoes/FormSublocacao';
 import { calcularLed, resumoLed, type EspecLed } from '../../../../lib/locacao/ledTecnico';
 import { FORMAS_PAGAMENTO, ROTULO_FORMA_PAGAMENTO } from '../../../../lib/locacao/textosPadrao';
@@ -173,6 +176,10 @@ export default function EditorFichaPage() {
   const [descPendente, setDescPendente] = useState(false);
   const [regrasComissao, setRegrasComissao] = useState<Record<number, RegraComissao>>({});
   // Montagem, desmontagem e retorno depois de aprovar (inclusive ficha do P2S)
+  // Evento corporativo: perguntado ao criar; checklist obrigatório para aprovar
+  const [corporativo, setCorporativo] = useState<boolean | null>(null);
+  const [checklistCorp, setChecklistCorp] = useState<ChecklistCorporativo>(checklistVazio);
+  const [perguntaCorp, setPerguntaCorp] = useState(false);
   const [datasOp, setDatasOp] = useState<{ data_montagem: string; data_desmontagem: string; data_retorno: string } | null>(null);
 
   const doP2s = fichaInfo?.origem === 'P2S';
@@ -193,6 +200,8 @@ export default function EditorFichaPage() {
     setRegrasComissao(info.regrasComissao || {});
     setFichaInfo(f);
     setStatus(f.status);
+    setCorporativo(f.evento_corporativo ?? null);
+    setChecklistCorp(normalizarChecklist(f.checklist_corporativo));
     setCab({
       empresa_id: f.empresa_id, modalidade: f.modalidade,
       contato_nome: f.contato_nome || '', contato_telefone: f.contato_telefone || '', contato_email: f.contato_email || '',
@@ -233,6 +242,7 @@ export default function EditorFichaPage() {
       setRegrasComissao(r.info.regrasComissao || {});
       const a = r.info.acesso as AcessoTela | undefined;
       setCab(cabecalhoVazio(r.info.empresas[0]?.id || 0, a?.vendedorNome || r.info.usuario || '', a?.vendedorId ?? null, r.info.empresas[0]?.validadeDias || 7));
+      setCorporativo(null); setChecklistCorp(checklistVazio()); setPerguntaCorp(true);
     } else {
       const r = await carregarFichaAction(fichaIdUrl!, accessToken);
       if (!r.ok) { toast(r.erro || 'Erro ao carregar a ficha.', 'error'); setCarregando(false); return; }
@@ -448,6 +458,7 @@ export default function EditorFichaPage() {
   // ---------------- salvar ----------------
   const montarDados = (): DadosFicha | string => {
     if (!cliente) return 'Escolha o cliente.';
+    if (ehNova && corporativo === null) return 'Responda se é um evento corporativo (quadro Evento corporativo).';
     if (!dataValida(cab.data_inicio) || !dataValida(cab.data_fim)) return 'Informe o início e o fim do evento.';
     const desc = lerValor(cab.desconto);
     if (Number.isNaN(desc)) return 'Desconto geral inválido.';
@@ -479,6 +490,7 @@ export default function EditorFichaPage() {
       ...datasAtuais(), dias_cobrados: diasCobrados, validade_orcamento: cab.validade_orcamento || null,
       condicao_pagamento: cab.condicao_pagamento, forma_pagamento: cab.forma_pagamento || null, observacoes: cab.observacoes, observacoes_internas: cab.observacoes_internas,
       desconto_valor: desc || 0, itens: itensOut,
+      evento_corporativo: corporativo, checklist_corporativo: corporativo ? checklistCorp : null,
       locais: locais.map(l => ({ ref: l.ref, id: l.id, nome: l.nome.trim(), responsavel: l.responsavel || null, observacoes: l.observacoes || null })),
     };
   };
@@ -512,6 +524,17 @@ export default function EditorFichaPage() {
       if (motivo === null) return;
       if (!motivo.trim()) return toast('Informe o motivo.', 'error');
     } else if (acao === 'RESERVAR') {
+      if (!doP2s && corporativo === null) {
+        document.getElementById('evento-corporativo')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return toast('Antes de aprovar, responda se é um evento corporativo.', 'error');
+      }
+      if (!doP2s && corporativo) {
+        const pend = pendenciasChecklist(checklistCorp);
+        if (pend.length) {
+          document.getElementById('evento-corporativo')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return toast(`Evento corporativo: complete o checklist antes de aprovar — falta ${pend.join('; ')}.`, 'error');
+        }
+      }
       if (!(await confirmar({ title: 'Aprovar e reservar', confirmLabel: 'Reservar', message: 'O cliente aprovou? Os equipamentos serão reservados para o período (incluindo dias de preparo e retorno). Se faltar algo, nada é reservado e a lista de faltas aparece.' }))) return;
     } else if (acao === 'DESFAZER_RESERVA') {
       if (!(await confirmar({ title: 'Desfazer reserva', danger: true, confirmLabel: 'Desfazer', message: 'Os equipamentos voltam a ficar livres e a ficha volta para "Enviado".' }))) return;
@@ -959,6 +982,21 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
               {diasEvento ? `Evento de ${diasEvento} dia(s).` : 'Informe início e fim do evento.'} O preço conta os dias cobrados; saída/montagem e desmontagem/retorno (mais os dias de preparo/retorno de cada equipamento) só prendem a agenda.
             </p>
           </div>
+
+          {/* ---------- evento corporativo (checklist obrigatório para aprovar) ---------- */}
+          {!doP2s && (
+            <PainelEventoCorporativo corporativo={corporativo} checklist={checklistCorp} editavel={editavel}
+              travarResposta={status === 'RESERVADA' && fichaInfo?.evento_corporativo === true}
+              onChange={(v, c) => { setCorporativo(v); setChecklistCorp(c); setAlterado(true); }} />
+          )}
+          <Modal open={perguntaCorp && ehNova && corporativo === null} onClose={() => setPerguntaCorp(false)} title="🏢 Evento corporativo?" maxWidthClassName="max-w-md"
+            footer={<div className="flex justify-end gap-2">
+              <button onClick={() => { setCorporativo(false); setPerguntaCorp(false); setAlterado(true); }} className={botaoCls('secundario')}>Não</button>
+              <button onClick={() => { setCorporativo(true); setPerguntaCorp(false); setAlterado(true); }} className={botaoCls('primario')}>Sim, é corporativo</button>
+            </div>}>
+            <p className="text-sm text-ink">Este orçamento é de um <b>evento corporativo</b>?</p>
+            <p className="mt-2 text-sm text-muted">Se for, a ficha ganha um checklist obrigatório para a aprovação: ART (elétrica e estrutural), responsáveis pela estrutura e pelo acabamento, técnicos, estacionamento e descarga, carregadores, inauguração e testes prévios.</p>
+          </Modal>
 
           {/* ---------- itens ---------- */}
           <div className={cardCls}>

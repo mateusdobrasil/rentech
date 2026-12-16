@@ -15,6 +15,7 @@ import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../../lib/serverAuth';
 import { gerarConferenciaMontagemPdf, type OsConferencia } from '../../../lib/locacao/gerarConferenciaMontagemPdf';
 import { sincronizarChecklistComFichasLocacao } from '../../../lib/locacao/expedicaoFichaLocacao';
+import { linhasChecklist, normalizarChecklist } from '../../../lib/locacao/checklistCorporativo';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTA = '/admin/estoque/expedicao';
@@ -457,6 +458,46 @@ export async function dadosEventoParaChecklistAction(args: { evento_nome: string
         empresaId: fichas.map(f => f.empresa_id).find(v => v != null) ?? null,
       },
     };
+  } catch (e) {
+    return { ok: false, erro: e instanceof Error ? e.message : 'Erro.' };
+  }
+}
+
+// ============================================================================
+// EVENTO CORPORATIVO (2026-12-16) — o que a equipe de campo precisa saber das
+// fichas corporativas do evento: técnicos, carregadores, descarga, inauguração
+// e testes. Antes do SQL (locacao_evento_corporativo.sql) devolve lista vazia.
+// ============================================================================
+export interface CorporativoExpedicao {
+  ficha: string; cliente: string;
+  tecnicos: number | null; carregadores: string; descarga: string; inauguracao: string; testes: string;
+}
+export async function corporativoDoEventoAction(args: { evento_nome: string; evento_p2s_oid?: string | null }, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  const db = supabaseAdmin();
+  try {
+    let q = db.from('eventos_feiras').select('id');
+    q = args.evento_p2s_oid ? q.eq('p2s_oid', args.evento_p2s_oid) : q.ilike('nome', (args.evento_nome || '').trim());
+    const { data: evs } = await q;
+    const eventoIds = ((evs || []) as { id: string }[]).map(e => e.id);
+    if (!eventoIds.length) return { ok: true, info: [] };
+    let qf = db.from('locacao_fichas_reserva')
+      .select('id, origem, p2s_numero, status, empresa_id, checklist_corporativo, parceiro:parceiros(nome_exibicao, nome_completo)')
+      .in('evento_id', eventoIds).in('status', CONFIRMADAS).eq('evento_corporativo', true);
+    if (ctx.permitidas !== null) qf = qf.in('empresa_id', ctx.permitidas.length ? ctx.permitidas : [0]);
+    const { data, error } = await qf;
+    if (error) return { ok: true, info: [] };   // colunas ainda não criadas
+    const lista: CorporativoExpedicao[] = ((data || []) as any[]).map(f => {
+      const c = normalizarChecklist(f.checklist_corporativo);
+      const linhas = Object.fromEntries(linhasChecklist(c).map(l => [l.rotulo, l.valor]));
+      return {
+        ficha: numeroFicha(f), cliente: f.parceiro?.nome_exibicao || f.parceiro?.nome_completo || '',
+        tecnicos: c.tecnicos.qtd, carregadores: linhas['Carregadores'] || '—', descarga: c.descarga.texto || '—',
+        inauguracao: linhas['Inauguração'] || '—', testes: linhas['Testes prévios'] || '—',
+      };
+    });
+    return { ok: true, info: lista };
   } catch (e) {
     return { ok: false, erro: e instanceof Error ? e.message : 'Erro.' };
   }

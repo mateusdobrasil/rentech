@@ -46,6 +46,8 @@ export interface DadosPropostaPdf {
   mostrarValoresItens: boolean;
   pagamento: { forma?: string | null; condicao?: string | null; parcelas: { vencimento: string; valor: number }[] };
   observacoes?: string | null;
+  /** Evento corporativo: responsabilidades combinadas (checklist da ficha). */
+  corporativo?: { rotulo: string; valor: string }[] | null;
   extras: string;               // um item por linha
   termo: string;                // um item por linha
 }
@@ -331,6 +333,20 @@ export async function gerarPropostaPdf(d: DadosPropostaPdf): Promise<Uint8Array>
       garantir(30);
       texto('OBSERVAÇÕES', M, y - 8, 6.5, fb, CINZA); y -= 14;
       for (const l of quebrar(d.observacoes, f, 8.5, LARG)) { garantir(12); texto(l, M, y - 8, 8.5); y -= 11; }
+      y -= 8;
+    }
+    if (d.corporativo?.length) {
+      garantir(40);
+      texto('EVENTO CORPORATIVO — RESPONSABILIDADES', M, y - 8, 6.5, fb, CINZA); y -= 14;
+      const COL = 170;
+      for (const l of d.corporativo) {
+        const linhas = quebrar(l.valor || '—', f, 8, LARG - COL);
+        garantir(linhas.length * 10 + 4);
+        texto(l.rotulo, M, y - 8, 8, fb);
+        linhas.forEach((t, j) => texto(t, M + COL, y - 8 - j * 10, 8));
+        y -= linhas.length * 10 + 3;
+        pg.drawLine({ start: { x: M, y: y + 1 }, end: { x: M + LARG, y: y + 1 }, thickness: 0.3, color: CINZA_CLARO });
+      }
       y -= 8;
     }
   }

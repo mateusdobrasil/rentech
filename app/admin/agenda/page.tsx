@@ -278,6 +278,8 @@ function CartaoEvento({ grupo, tipo, dia, hoje, nomeEmpresa }: { grupo: Grupo; t
   const total = fichas.length;
   const montagem = fichas.reduce((m, f) => (f.montagem < m ? f.montagem : m), fichas[0].montagem);
   const desmontagem = fichas.reduce((m, f) => (f.desmontagem > m ? f.desmontagem : m), fichas[0].desmontagem);
+  const corporativo = fichas.some(f => f.corporativo);
+  const inauguracao = fichas.map(f => f.inauguracao).filter(Boolean).sort()[0] || '';
 
   let situacao: { texto: string; cor: string };
   if (tipo === 'ENTREGA') {
@@ -308,6 +310,7 @@ function CartaoEvento({ grupo, tipo, dia, hoje, nomeEmpresa }: { grupo: Grupo; t
       <p className="mt-1 text-xs text-muted">Montagem {ddmm(montagem)} · Evento {inicioEvento === fimEvento ? ddmm(inicioEvento) : `${ddmm(inicioEvento)} a ${ddmm(fimEvento)}`} · Desmontagem {ddmm(desmontagem)}</p>
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
         {empresas.map(id => <span key={id} className={`rounded px-1.5 py-0.5 font-semibold ${corSeloEmpresa(id)}`}>{nomeEmpresa.get(id) || `Empresa ${id}`}</span>)}
+        {corporativo && <span className="rounded bg-navy px-1.5 py-0.5 font-semibold text-white">🏢 Corporativo{inauguracao ? ` · Inauguração ${inauguracao}` : ''}</span>}
         <span className="text-muted">{total === 1 ? `OS ${fichas[0].numero}` : `${total} OS`}</span>
         {estimada && <span className="rounded bg-warning-soft px-1.5 py-0.5 font-semibold text-warning" title={tipo === 'ENTREGA' ? 'Sem montagem informada na OS: 2 dias antes do início do evento' : 'Sem desmontagem informada na OS: no fim do evento'}>estimada</span>}
         {evento.responsavel && <span className="text-muted">· 👤 {evento.responsavel}</span>}

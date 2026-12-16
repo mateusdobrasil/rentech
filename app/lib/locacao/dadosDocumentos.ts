@@ -14,6 +14,10 @@ import { PROPOSTA_EXTRAS_PADRAO, PROPOSTA_TERMO_PADRAO, CONTRATO_CLAUSULAS_PADRA
 import { GRUPO_SERVICOS, type DadosPropostaPdf } from './gerarPropostaPdf';
 import type { DadosContratoPdf } from './gerarContratoPdf';
 import { locaisDaFichaReserva, LOCAL_GERAL, type LocalFicha } from './locaisFicha';
+import { linhasChecklist, normalizarChecklist } from './checklistCorporativo';
+
+/** Evento corporativo: linhas do checklist para os documentos (null se não for). */
+const linhasCorporativo = (f: any) => (f?.evento_corporativo ? linhasChecklist(normalizarChecklist(f.checklist_corporativo)) : null);
 
 type Db = ReturnType<typeof supabaseAdmin>;
 const MODALIDADE_ROTULO: Record<string, string> = { DIARIA: 'Por diária', PERIODO: 'Período fechado', MENSAL: 'Mensal' };
@@ -128,6 +132,7 @@ export async function montarDadosProposta(db: Db, fichaId: number, mostrarValore
       condicao: f.condicao_pagamento, parcelas: parcelasDaFicha(f, titulos),
     },
     observacoes: f.observacoes,
+    corporativo: linhasCorporativo(f),
     extras: emp?.proposta_extras?.trim() || PROPOSTA_EXTRAS_PADRAO,
     termo: emp?.proposta_condicoes?.trim() || PROPOSTA_TERMO_PADRAO,
   };
@@ -169,6 +174,7 @@ export async function montarDadosContrato(db: Db, fichaId: number, assinantes?: 
     parcelas: parcelasDaFicha(f, titulos),
     valores: { locacao: n(f.valor_equipamentos), servicos: n(f.valor_servicos), desconto: n(f.desconto_valor), total: n(f.valor_total) },
     clausulas: emp?.contrato_clausulas?.trim() || CONTRATO_CLAUSULAS_PADRAO,
+    corporativo: linhasCorporativo(f),
     assinantes,
   };
 }

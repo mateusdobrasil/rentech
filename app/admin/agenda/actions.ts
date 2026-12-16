@@ -11,6 +11,7 @@
 // retorno, volta na desmontagem. Data deduzida aparece como "estimada".
 
 import { supabaseAdmin } from '../../lib/supabase';
+import { inauguracaoCurta, normalizarChecklist } from '../../lib/locacao/checklistCorporativo';
 import { validarAcesso, obterEmpresasPermitidas } from '../../lib/serverAuth';
 import { buscarTodasPaginas } from '../../lib/paginacao';
 import { dataValida, diasInclusivos, somarDias, hojeISO } from '../../lib/locacao/datas';
@@ -38,6 +39,9 @@ export interface FichaAgenda {
   retirada: string;
   retirada_estimada: boolean;
   longa: boolean;
+  /** Evento corporativo (checklist da ficha) e a inauguração curta "18/03 09:00". */
+  corporativo: boolean;
+  inauguracao: string;
 }
 
 export interface EventoAgenda {
@@ -85,7 +89,10 @@ export async function agendaOperacaoAction(accessToken: string, args: { inicio: 
     if (args.empresaId) ids = ids.filter(id => id === args.empresaId);
     if (!ids.length) return { ok: true, dados: base };
 
-    const colunas = 'id, status, empresa_id, parceiro_id, evento_id, origem, p2s_numero, local_entrega, data_saida, data_montagem, data_inicio, data_fim, data_desmontagem, data_retorno';
+    // evento_corporativo/checklist_corporativo só existem depois do SQL locacao_evento_corporativo.sql
+    const temCorp = !(await db.from('locacao_fichas_reserva').select('evento_corporativo').limit(1)).error;
+    const colunas = 'id, status, empresa_id, parceiro_id, evento_id, origem, p2s_numero, local_entrega, data_saida, data_montagem, data_inicio, data_fim, data_desmontagem, data_retorno'
+      + (temCorp ? ', evento_corporativo, checklist_corporativo' : '');
     // Janela larga no banco; o recorte exato (entrega/retirada/evento no período) é feito abaixo.
     const { data: noPeriodo, error } = await buscarTodasPaginas<any>((de, ate) => db.from('locacao_fichas_reserva').select(colunas)
       .in('status', STATUS_APROVADOS).in('empresa_id', ids)
@@ -130,6 +137,8 @@ export async function agendaOperacaoAction(accessToken: string, args: { inicio: 
         inicio: f.data_inicio, fim: fimEv,
         retirada, retirada_estimada: !voltaReal,
         longa: diasInclusivos(f.data_inicio, fimEv) > LONGA_DIAS,
+        corporativo: !!f.evento_corporativo,
+        inauguracao: f.evento_corporativo ? inauguracaoCurta(normalizarChecklist(f.checklist_corporativo)) : '',
       });
     }
     if (!fichas.length) return { ok: true, dados: base };

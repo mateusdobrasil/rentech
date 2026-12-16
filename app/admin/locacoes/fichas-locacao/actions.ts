@@ -19,6 +19,7 @@ import {
 } from '../../../lib/locacao/fichaLocacao';
 import { gerarOsLocacaoPdf, type ItemOs } from '../../../lib/locacao/gerarOsLocacaoPdf';
 import { localDosItensReserva, LOCAL_GERAL, type LocalFicha } from '../../../lib/locacao/locaisFicha';
+import { linhasChecklist, normalizarChecklist } from '../../../lib/locacao/checklistCorporativo';
 
 /** Local (sala/estande) de cada previsto da ficha de locação, pelo item da reserva de origem; Geral se não tiver. */
 async function locaisDaOs(db: any, reservaId: number | null) {
@@ -498,6 +499,7 @@ export async function pdfOsAction(args: { comprovanteId?: number | null; flId?: 
       locais: loc.locais.map(l => ({ nome: l.nome, responsavel: l.responsavel, observacoes: l.observacoes })),
       itens, servicos: comp?.tipo === 'DEVOLUCAO' ? [] : ((servs || []) as any[]).map(x => ({ quantidade: n(x.quantidade), descricao: x.descricao, local: loc.nome(x.id), ordemLocal: loc.ordem(x.id) })).sort(porOrdemLocal),
       comCliente, avarias, observacoes: comp ? comp.observacoes : 'Prévia para separação — a saída é registrada na conferência da Expedição ou na ficha de locação.',
+      corporativo: r.evento_corporativo ? linhasChecklist(normalizarChecklist(r.checklist_corporativo)) : null,
       registradoPor: comp?.registrado_por || ctx.perfil.nome,
       recebedor: comp ? { nome: comp.recebedor_nome, documento: comp.recebedor_documento, assinaturaPng: comp.assinatura_png, assinadoEm: comp.assinado_em } : null,
     });

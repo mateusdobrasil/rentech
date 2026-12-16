@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { registrarLogAuditoria, sincronizarEstoqueEmLocacao } from '../../../actions';
 import { finalizarFichasLocacaoPorEventoAction } from './actions';
-import { itensFichasDoEventoAction, sincronizarFichaLocacaoDoChecklistAction, dadosEventoParaChecklistAction } from './actions-fichas';
+import { itensFichasDoEventoAction, sincronizarFichaLocacaoDoChecklistAction, dadosEventoParaChecklistAction, corporativoDoEventoAction, type CorporativoExpedicao } from './actions-fichas';
 import ConferenciaQR from './ConferenciaQR';
 import PainelOsSeparar, { type OsSeparar } from './PainelOsSeparar';
 import PainelSublocacaoExpedicao from './PainelSublocacaoExpedicao';
@@ -379,6 +379,15 @@ export default function ChecklistCargaRetorno() {
   // Estado: view Editor
   // ------------------------------------------------------------------------
   const [checklistAtual, setChecklistAtual] = useState<ChecklistHeader>(cabecalhoVazio);
+  // Evento corporativo (2026-12-16): técnicos, carregadores, descarga e inauguração das fichas do evento
+  const [corpEvento, setCorpEvento] = useState<CorporativoExpedicao[]>([]);
+  useEffect(() => {
+    if (view !== 'editor' || !accessToken || !checklistAtual.evento_feira) { setCorpEvento([]); return; }
+    let vivo = true;
+    corporativoDoEventoAction({ evento_nome: checklistAtual.evento_feira, evento_p2s_oid: checklistAtual.evento_p2s_oid }, accessToken)
+      .then(r => { if (vivo) setCorpEvento(r.ok ? (r.info || []) : []); });
+    return () => { vivo = false; };
+  }, [view, accessToken, checklistAtual.evento_feira, checklistAtual.evento_p2s_oid]);
   const [itens, setItens] = useState<ChecklistItem[]>([]);
   // Snapshot dos itens tal como estão gravados no banco (última leitura/gravação) —
   // usado para calcular, na hora de salvar, a variação de "Em Locação" no estoque
@@ -2281,6 +2290,23 @@ export default function ChecklistCargaRetorno() {
           {/* ==================================================================== */}
           {view === 'editor' && (
             <>
+              {corpEvento.length > 0 && (
+                <div className="no-print rounded-xl border border-warning bg-warning-soft p-4">
+                  <h3 className="text-sm font-semibold text-warning">🏢 Evento corporativo</h3>
+                  <div className="mt-2 space-y-3">
+                    {corpEvento.map(c => (
+                      <div key={c.ficha} className="grid gap-x-6 gap-y-1 text-sm text-ink md:grid-cols-2">
+                        <p className="md:col-span-2 font-semibold">OS {c.ficha}{c.cliente ? ` · ${c.cliente}` : ''}</p>
+                        <p><span className="text-muted">Técnicos (mín.):</span> <b>{c.tecnicos ?? '—'}</b></p>
+                        <p><span className="text-muted">Carregadores:</span> {c.carregadores}</p>
+                        <p><span className="text-muted">Inauguração:</span> <b>{c.inauguracao}</b></p>
+                        <p><span className="text-muted">Testes prévios:</span> {c.testes}</p>
+                        <p className="md:col-span-2"><span className="text-muted">Estacionamento e descarga:</span> {c.descarga}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               {/* Cabeçalho visível apenas na tela — edição dos campos do evento */}
               <div className="bg-white rounded-xl border border-line shadow-sm p-6 no-print">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">

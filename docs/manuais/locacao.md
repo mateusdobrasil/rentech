@@ -107,6 +107,32 @@ Cada bloco mostra o subtotal do local. A separação aparece em todo o caminho:
 - **Nota de Débito:** uma faixa por local com o subtotal.
 - **Portal do Cliente:** o nome do local aparece acima de cada item.
 
+### Evento corporativo: checklist obrigatório
+
+Ao criar um orçamento, o sistema pergunta: **É um evento corporativo?** A resposta é obrigatória para salvar e fica no quadro **🏢 Evento corporativo**, logo abaixo das datas. Dá para mudar a resposta enquanto a ficha está em orçamento.
+
+Se for corporativo, o quadro abre um checklist com oito itens, **todos obrigatórios para aprovar e reservar**:
+
+1. **ART do engenheiro elétrico e do estrutural:** quem providencia (Rentech, Cliente, Montadora, Terceiro ou Não se aplica) e o nome ou CREA.
+2. **Responsabilidade pela estrutura:** quem é; se for Montadora ou Terceiro, o nome.
+3. **Responsabilidade pelo acabamento:** o mesmo da estrutura.
+4. **Quantidade mínima de técnicos.**
+5. **Estacionamento e local de descarga:** onde estacionar, doca, horários e regras do local.
+6. **Necessidade de carregadores:** sim ou não; se sim, quantos.
+7. **Horário de inauguração:** data e hora.
+8. **Testes prévios e cobrança:** sim ou não; se sim, a data e se é cobrado (com o valor), cortesia ou incluso.
+
+Cada item tem uma observação livre. O quadro mostra quantos itens faltam. Enquanto faltar algum, **Aprovar e reservar** é recusado e a tela leva até o quadro. Depois de reservada, o checklist não pode ficar incompleto.
+
+As informações aparecem também:
+
+- **Na proposta e no contrato:** um bloco "Evento corporativo — responsabilidades".
+- **Na OS (PDF):** um quadro "Evento corporativo" para a equipe de campo.
+- **Na Expedição:** ao abrir o checklist do evento, um quadro com técnicos, carregadores, descarga, inauguração e testes.
+- **Na Agenda da operação (TV):** o selo **🏢 Corporativo** com o horário da inauguração.
+
+Duplicar uma ficha corporativa copia o checklist, mas apaga a data e a hora da inauguração e a data dos testes, que mudam de um evento para outro. Depois de reservada como corporativa, a resposta Sim/Não só muda desfazendo a reserva. Fichas que vêm do P2S não têm o quadro.
+
 ### Proposta e aprovação
 
 - **Baixar PDF:** a proposta com itens, valores e condições; **Valor por item** decide se os preços aparecem linha a linha.
@@ -170,6 +196,26 @@ A saída é registrada na Ficha de Locação (FL), que nasce da OS reservada com
 ### Aviso para a Expedição
 
 Quando a OS é aprovada e reservada, a equipe recebe um push no app ("Nova OS para separar") e a OS entra no painel **OS para separar** da Expedição. Ela sai do painel quando um checklist importa os itens dela. A conferência do checklist registra a saída e o retorno na FL sozinha. O botão **OS para separação** da FL imprime a lista para separar.
+
+### Periféricos e acessórios adicionados no checklist
+
+Periférico ou acessório que não está na OS (cabo, suporte, controle…) pode ir na FL e no comprovante, só para controle de saída e retorno, sem valor. Para isso, ele precisa ser vinculado à OS quando é adicionado ao checklist.
+
+1. No checklist da Expedição, importe os itens da OS (**📦 Importar das OS's**).
+2. Adicione o periférico por **+ Item → Do Catálogo**, ou marque-o na janela **Acessórios Sugeridos**.
+3. Em **Vincular à OS (ficha de locação)**, confira a OS. Se o checklist tem uma OS só, ela já vem marcada; nos acessórios sugeridos depois da importação, vem a OS dos itens importados. Com várias OS, escolha a certa.
+4. Marque a saída conferida e salve o checklist. O periférico entra na FL daquela OS com o selo **Extra** e sai na OS de saída e na de devolução. O aviso da gravação diz "não está na OS — registrado como extra (controle de saída e retorno, sem valor)".
+
+| O que foi adicionado | Onde aparece |
+| --- | --- |
+| Do Catálogo, vinculado à OS, com produto ligado | Checklist, FL (Extra) e OS de saída e de devolução |
+| Vinculado a "Nenhuma — só neste checklist" | Só no checklist impresso |
+| Item Livre (digitado à mão) | Só no checklist impresso: não tem produto |
+| Equipamento sem produto ligado | Só no checklist impresso. A janela avisa; ligue o produto em Estoque → Controle de Estoque → Ligar a Produtos |
+
+- **Sem cobrança:** o faturamento sai da OS, então o extra não gera aluguel.
+- **Se não voltar:** ao finalizar o checklist, vira extravio com cobrança de reposição, como qualquer item da FL. O Financeiro pode cancelar o título.
+- **NF-e de remessa:** o periférico que saiu entra na sugestão de itens, pelo valor do bem.
 
 ### Registrar a saída pela ficha
 

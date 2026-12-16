@@ -27,6 +27,8 @@ export interface DadosContratoPdf {
   parcelas: { vencimento: string; valor: number }[];
   valores: { locacao: number; servicos: number; desconto: number; total: number };
   clausulas: string;
+  /** Evento corporativo: responsabilidades combinadas (checklist da ficha). */
+  corporativo?: { rotulo: string; valor: string }[] | null;
   /** Quem assina (no envio). Sem lista = linhas em branco, como no modelo. */
   assinantes?: { papel: string; nome: string }[];
 }
@@ -159,6 +161,13 @@ export async function gerarContratoPdf(d: DadosContratoPdf): Promise<Uint8Array>
   linhaTabela([{ t: `Endereço: ${d.local || '—'}`, w: LARG }]);
   if (d.estande) linhaTabela([{ t: `Estande: ${d.estande}`, w: LARG }]);
   y -= 8;
+
+  // ---------------- evento corporativo ----------------
+  if (d.corporativo?.length) {
+    faixa('EVENTO CORPORATIVO — RESPONSABILIDADES');
+    for (const l of d.corporativo) linhaTabela([{ t: l.rotulo, w: 170, bold: true }, { t: l.valor || '—', w: LARG - 170 }]);
+    y -= 8;
+  }
 
   // ---------------- valor / pagamento ----------------
   faixa('VALOR DA LOCAÇÃO/PRAZO DE PAGAMENTO');

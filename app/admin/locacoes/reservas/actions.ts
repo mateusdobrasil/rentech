@@ -28,6 +28,7 @@ import { BUCKET_PROPOSTAS } from './propostaCore';
 import { FORMAS_PAGAMENTO } from '../../../lib/locacao/textosPadrao';
 import { avisarOsParaSeparar } from '../../../lib/locacao/avisoExpedicao';
 import { alterarDatasOperacao } from '../../../lib/locacao/fichaLocacao';
+import { normalizarChecklist, pendenciasChecklist } from '../../../lib/locacao/checklistCorporativo';
 import { especDoProduto } from '../../../lib/locacao/ledTecnico';
 import { regrasVendedores } from '../../../lib/comercial/comissoes';
 import type { RegraComissao } from '../../../lib/comercial/regraComissao';
@@ -124,6 +125,9 @@ const arred = (v: number) => Math.round(v * 100) / 100;
 const txt = (s?: string | null) => (s && s.trim()) || null;
 const dataOuNull = (s?: string | null) => (dataValida(s) ? s : null);
 const formatarMoeda = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+/** SQL do evento corporativo ainda não rodado: grava sem as duas colunas. */
+const faltaColunaCorporativo = (e: any) => /evento_corporativo|checklist_corporativo/.test(String(e?.message || ''));
+const semCorporativo = <T extends Record<string, unknown>>(c: T) => { const { evento_corporativo: _e, checklist_corporativo: _c, ...resto } = c as any; return resto as T; };
 
 // ============================================================================
 // LISTA
@@ -374,6 +378,9 @@ export interface DadosFicha {
   observacoes?: string | null;
   observacoes_internas?: string | null;
   desconto_valor: number;
+  /** Evento corporativo: perguntado ao criar (null = não respondido). */
+  evento_corporativo?: boolean | null;
+  checklist_corporativo?: unknown;
   itens: ItemFichaEntrada[];
 }
 
@@ -442,6 +449,10 @@ export async function salvarFichaAction(dados: DadosFicha, accessToken: string):
   if (dados.forma_pagamento && !(FORMAS_PAGAMENTO as readonly string[]).includes(dados.forma_pagamento)) return { ok: false, erro: 'Forma de pagamento inválida.' };
   const erroDatas = validarDatas(dados);
   if (erroDatas) return { ok: false, erro: erroDatas };
+  // Evento corporativo: perguntado ao criar; o checklist só trava a aprovação
+  const corporativo = dados.evento_corporativo === true ? true : dados.evento_corporativo === false ? false : null;
+  if (!dados.id && corporativo === null) return { ok: false, erro: 'Responda se é um evento corporativo.' };
+  const checklistCorp = corporativo ? normalizarChecklist(dados.checklist_corporativo) : null;
 
   // Locais (salas/estandes): nome obrigatório e sem repetir
   const locaisIn = (dados.locais || []).map(l => ({ ref: String(l.ref || ''), id: l.id || null, nome: (l.nome || '').trim(), responsavel: txt(l.responsavel), observacoes: txt(l.observacoes) }));
@@ -499,6 +510,12 @@ export async function salvarFichaAction(dados: DadosFicha, accessToken: string):
       statusAtual = atual.ficha.status;
       if (!EDITAVEIS.includes(statusAtual)) return { ok: false, erro: 'Esta ficha não pode mais ser editada (perdida, cancelada ou já em locação).' };
       if (atual.ficha.empresa_id !== dados.empresa_id && statusAtual === 'RESERVADA') return { ok: false, erro: 'Desfaça a reserva antes de trocar a empresa da ficha.' };
+      if (statusAtual === 'RESERVADA' && checklistCorp) {
+        const pend = pendenciasChecklist(checklistCorp);
+        if (pend.length) return { ok: false, erro: `Ficha aprovada: o checklist do evento corporativo não pode ficar incompleto (${pend.join('; ')}).` };
+      }
+      if (statusAtual === 'RESERVADA' && corporativo === null && atual.ficha.evento_corporativo != null) return { ok: false, erro: 'Responda se é um evento corporativo.' };
+      if (statusAtual === 'RESERVADA' && atual.ficha.evento_corporativo === true && corporativo !== true) return { ok: false, erro: 'Ficha aprovada como evento corporativo: para mudar a resposta, desfaça a reserva antes.' };
     }
 
     // Carteira: vendedor padrão só atende cliente dele (ou sem carteira)
@@ -559,6 +576,7 @@ export async function salvarFichaAction(dados: DadosFicha, accessToken: string):
       dias_cobrados: diasCob,
       validade_orcamento: dataOuNull(dados.validade_orcamento), condicao_pagamento: txt(dados.condicao_pagamento), forma_pagamento: dados.forma_pagamento || null,
       observacoes: txt(dados.observacoes), observacoes_internas: txt(dados.observacoes_internas),
+      ...(dados.evento_corporativo !== undefined ? { evento_corporativo: corporativo, checklist_corporativo: checklistCorp } : {}),
       valor_equipamentos: valorEquip, valor_servicos: valorServ, desconto_valor: desconto, valor_total: total,
       updated_at: new Date().toISOString(),
       // muda só aqui (não em troca de status) — a proposta enviada guarda esta
@@ -569,11 +587,14 @@ export async function salvarFichaAction(dados: DadosFicha, accessToken: string):
     let fichaId: number;
     if (dados.id) {
       fichaId = dados.id;
-      const { error } = await db.from('locacao_fichas_reserva').update(cabecalho).eq('id', fichaId);
+      let { error } = await db.from('locacao_fichas_reserva').update(cabecalho).eq('id', fichaId);
+      if (error && faltaColunaCorporativo(error)) ({ error } = await db.from('locacao_fichas_reserva').update(semCorporativo(cabecalho)).eq('id', fichaId));
       if (error) throw error;
     } else {
-      const { data, error } = await db.from('locacao_fichas_reserva').insert({ ...cabecalho, status: 'ORCAMENTO', criado_por: ctx.perfil.nome }).select('id').single();
-      if (error) throw error;
+      const novo = { ...cabecalho, status: 'ORCAMENTO', criado_por: ctx.perfil.nome };
+      let { data, error } = await db.from('locacao_fichas_reserva').insert(novo).select('id').single();
+      if (error && faltaColunaCorporativo(error)) ({ data, error } = await db.from('locacao_fichas_reserva').insert(semCorporativo(novo)).select('id').single());
+      if (error || !data) throw error || new Error('Não foi possível criar a ficha.');
       fichaId = data.id;
     }
 
@@ -657,6 +678,13 @@ export async function mudarStatusFichaAction(id: number, acao: AcaoStatus, motiv
     const de = atual.ficha.status as StatusFicha;
     if (!regra.de.includes(de)) return { ok: false, erro: `Não dá para fazer isso com a ficha em "${de}".` };
     if (regra.exigeMotivo && !txt(motivo)) return { ok: false, erro: 'Informe o motivo.' };
+    if (acao === 'RESERVAR' && 'evento_corporativo' in atual.ficha) {
+      if (atual.ficha.evento_corporativo === null) return { ok: false, erro: 'Antes de aprovar, responda se é um evento corporativo (quadro Evento corporativo da ficha) e salve.' };
+      if (atual.ficha.evento_corporativo) {
+        const pend = pendenciasChecklist(normalizarChecklist(atual.ficha.checklist_corporativo));
+        if (pend.length) return { ok: false, erro: `Evento corporativo: complete o checklist antes de aprovar — falta ${pend.join('; ')}.`, info: { pendencias: pend } };
+      }
+    }
     if ((acao === 'ENVIAR' || acao === 'RESERVAR') && descontoPendente(atual.ficha)) {
       return { ok: false, erro: `Desconto de ${pctTxt(Number(atual.ficha.desconto_pct))} aguardando aprovação. Peça a quem aprova desconto (ou reduza o desconto).` };
     }
@@ -720,6 +748,11 @@ export async function duplicarFichaAction(id: number, accessToken: string): Prom
       desconto_aprovado_pct: _dap, desconto_aprovado_por: _dapp, desconto_aprovado_em: _dae,
       motivo_perda: _m, created_at: _c, updated_at: _u, criado_por: _cp, ...copia
     } = f;
+    if (copia.checklist_corporativo) {
+      const c = normalizarChecklist(copia.checklist_corporativo);
+      c.inauguracao.data = ''; c.inauguracao.hora = ''; c.testes.data = '';
+      copia.checklist_corporativo = c;
+    }
     const pct = Number(f.desconto_pct) || 0;
     const autoAprova = descontoAutoAprovado(ctx.acesso, pct);
     const { data: nova, error } = await db.from('locacao_fichas_reserva')

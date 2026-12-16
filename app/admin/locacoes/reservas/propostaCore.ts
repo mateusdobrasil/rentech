@@ -8,6 +8,7 @@
 // Assinou → arquiva o PDF assinado, marca a ficha como APROVADO e tenta
 // reservar; faltando equipamento, fica APROVADO e o histórico avisa.
 import { supabaseAdmin } from '../../../lib/supabase';
+import { normalizarChecklist, pendenciasChecklist } from '../../../lib/locacao/checklistCorporativo';
 import { registrarLogAuditoria } from '../../../actions';
 import { autentiqueConsultarDocumento, tokenAutentique } from '../../../lib/autentique';
 import { reservarFicha } from '../../../lib/locacao/disponibilidade';
@@ -80,7 +81,8 @@ export async function processarEventoProposta(
     const caminho = await arquivarAssinado(db, prop, docId).catch(() => null);
     if (caminho) await db.from('locacao_propostas').update({ pdf_assinado_path: caminho }).eq('id', prop.id);
 
-    const { data: f } = await db.from('locacao_fichas_reserva').select('id, status').eq('id', prop.ficha_id).single();
+    // select('*'): evento_corporativo/checklist_corporativo só existem depois do SQL
+    const { data: f } = await db.from('locacao_fichas_reserva').select('*').eq('id', prop.ficha_id).single();
     if (prop.sandbox) {
       // envio de TESTE: só registra — nunca aprova nem reserva equipamento de verdade
       await historico(db, prop.ficha_id, 'CLIENTE (Autentique)', 'PROPOSTA_ASSINADA', `Proposta v${prop.versao} de TESTE (sandbox) assinada — ficha não foi aprovada nem reservada`);
@@ -90,6 +92,14 @@ export async function processarEventoProposta(
     if (f && ['ORCAMENTO', 'ENVIADO'].includes(f.status)) {
       await db.from('locacao_fichas_reserva').update({ status: 'APROVADO', aprovado_em: ev.assinadoEm || agora, aprovado_por: `${prop.signatario_nome || 'Cliente'} (assinatura Autentique)`, updated_at: agora }).eq('id', f.id);
       await historico(db, f.id, 'SISTEMA', 'APROVADO', 'Aprovada pela assinatura do cliente', f.status, 'APROVADO');
+      // evento corporativo com checklist incompleto: aprova, mas não reserva (proposta já enviada
+      // antes da pergunta existir segue o fluxo de sempre)
+      const pendCorp = f.evento_corporativo === true ? pendenciasChecklist(normalizarChecklist(f.checklist_corporativo)) : [];
+      if (pendCorp.length) {
+        await historico(db, f.id, 'SISTEMA', 'RESERVA_PENDENTE', `Assinada, mas o checklist do evento corporativo está incompleto (falta ${pendCorp.join('; ')}). Complete e use "Aprovar e reservar".`);
+        registrarLogAuditoria({ usuario_nome: 'AUTENTIQUE', acao: 'PROPOSTA DE LOCAÇÃO ASSINADA', setor: 'LOCACOES', equipamento_nome: `${ficha} v${prop.versao} · ${prop.signatario_nome || ''}` });
+        return true;
+      }
       const r = await reservarFicha(db, f.id).catch((e: any) => ({ ok: false, erro: e.message, faltas: undefined }));
       if (r.ok) {
         await db.from('locacao_fichas_reserva').update({ status: 'RESERVADA', updated_at: new Date().toISOString() }).eq('id', f.id);

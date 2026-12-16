@@ -28,6 +28,8 @@ export interface DadosOsLocacao {
   comCliente?: ItemOs[];       // devolução: o que ainda não voltou
   avarias?: string[];
   observacoes?: string | null;
+  /** Evento corporativo: checklist da ficha (técnicos, descarga, inauguração…). */
+  corporativo?: { rotulo: string; valor: string }[] | null;
   registradoPor?: string | null;
   recebedor?: { nome?: string | null; documento?: string | null; assinaturaPng?: string | null; assinadoEm?: string | null } | null;
 }
@@ -102,6 +104,17 @@ export async function gerarOsLocacaoPdf(d: DadosOsLocacao): Promise<Uint8Array> 
     const linhas = quebrar(`Obs.: ${d.observacoes}`, f, 7.5, LARG).slice(0, 5);
     linhas.forEach((l, j) => texto(l, M, y - 9 - j * 9, 7.5, f, CINZA));
     y -= linhas.length * 9 + 4;
+  }
+  if (d.corporativo?.length) {
+    y -= 4;
+    texto('EVENTO CORPORATIVO', M, y - 8, 7, fb, LARANJA); y -= 12;
+    const COL = 150;
+    for (const l of d.corporativo) {
+      const linhas = quebrar(l.valor || '—', f, 7.5, LARG - COL).slice(0, 3);
+      texto(l.rotulo, M, y - 8, 7.5, fb);
+      linhas.forEach((t, j) => texto(t, M + COL, y - 8 - j * 9, 7.5));
+      y -= linhas.length * 9 + 2;
+    }
   }
   y -= 8;
 

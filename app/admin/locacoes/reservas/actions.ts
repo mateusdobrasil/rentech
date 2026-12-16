@@ -515,6 +515,7 @@ export async function salvarFichaAction(dados: DadosFicha, accessToken: string):
         if (pend.length) return { ok: false, erro: `Ficha aprovada: o checklist do evento corporativo não pode ficar incompleto (${pend.join('; ')}).` };
       }
       if (statusAtual === 'RESERVADA' && corporativo === null && atual.ficha.evento_corporativo != null) return { ok: false, erro: 'Responda se é um evento corporativo.' };
+      if (statusAtual === 'RESERVADA' && atual.ficha.forma_pagamento && !dados.forma_pagamento) return { ok: false, erro: 'Ficha aprovada: a forma de pagamento é obrigatória (sem ela não dá para faturar).' };
       if (statusAtual === 'RESERVADA' && atual.ficha.evento_corporativo === true && corporativo !== true) return { ok: false, erro: 'Ficha aprovada como evento corporativo: para mudar a resposta, desfaça a reserva antes.' };
     }
 
@@ -678,6 +679,7 @@ export async function mudarStatusFichaAction(id: number, acao: AcaoStatus, motiv
     const de = atual.ficha.status as StatusFicha;
     if (!regra.de.includes(de)) return { ok: false, erro: `Não dá para fazer isso com a ficha em "${de}".` };
     if (regra.exigeMotivo && !txt(motivo)) return { ok: false, erro: 'Informe o motivo.' };
+    if (acao === 'RESERVAR' && !atual.ficha.forma_pagamento) return { ok: false, erro: 'Antes de aprovar, defina a forma de pagamento (quadro Comercial) e salve — sem ela não dá para faturar.' };
     if (acao === 'RESERVAR' && 'evento_corporativo' in atual.ficha) {
       if (atual.ficha.evento_corporativo === null) return { ok: false, erro: 'Antes de aprovar, responda se é um evento corporativo (quadro Evento corporativo da ficha) e salve.' };
       if (atual.ficha.evento_corporativo) {

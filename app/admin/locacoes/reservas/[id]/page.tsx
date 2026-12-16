@@ -524,6 +524,10 @@ export default function EditorFichaPage() {
       if (motivo === null) return;
       if (!motivo.trim()) return toast('Informe o motivo.', 'error');
     } else if (acao === 'RESERVAR') {
+      if (!doP2s && !cab.forma_pagamento) {
+        document.getElementById('forma-pagamento')?.focus();
+        return toast('Antes de aprovar, defina a forma de pagamento (quadro Comercial) — sem ela não dá para faturar.', 'error');
+      }
       if (!doP2s && corporativo === null) {
         document.getElementById('evento-corporativo')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return toast('Antes de aprovar, responda se é um evento corporativo.', 'error');
@@ -932,8 +936,8 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
                 <div><label className={labelCls}>Pagamento</label><input value={cab.condicao_pagamento} onChange={e => mudarCab({ condicao_pagamento: e.target.value })} placeholder="Ex.: 14 dias após entrega" disabled={!editavel} className={inputCls} /></div>
               </div>
               <div>
-                <label className={labelCls}>Forma de pagamento</label>
-                <select value={cab.forma_pagamento} onChange={e => mudarCab({ forma_pagamento: e.target.value })} disabled={!editavel} className={inputCls}>
+                <label className={labelCls}>Forma de pagamento <span className="text-danger">*</span></label>
+                <select id="forma-pagamento" value={cab.forma_pagamento} onChange={e => mudarCab({ forma_pagamento: e.target.value })} disabled={!editavel} className={`${inputCls} ${!cab.forma_pagamento && editavel ? 'border-warning' : ''}`}>
                   <option value="">—</option>
                   {FORMAS_PAGAMENTO.map(fp => <option key={fp} value={fp}>{ROTULO_FORMA_PAGAMENTO[fp]}</option>)}
                 </select>

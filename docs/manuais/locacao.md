@@ -136,9 +136,9 @@ Duplicar uma ficha corporativa copia o checklist, mas apaga a data e a hora da i
 ### Proposta e aprovação
 
 - **Baixar PDF:** a proposta com itens, valores e condições; **Valor por item** decide se os preços aparecem linha a linha.
-- **Enviar proposta:** manda para o cliente assinar pela Autentique. Quando ele assina, a ficha é aprovada e reservada sozinha.
+- **Enviar proposta:** manda para o cliente assinar pela Autentique. Quando ele assina, a ficha é aprovada e reservada sozinha. Se faltar a forma de pagamento (ou o checklist do evento corporativo), ela é aprovada mas não reserva; o histórico diz o que falta.
 - **Marcar como enviado:** use quando a proposta foi por outro meio.
-- **Aprovar e reservar:** o sistema pede confirmação e reserva tudo para o período. Se faltar qualquer item, nada é reservado e aparece a lista de faltas.
+- **Aprovar e reservar:** exige a **forma de pagamento** (quadro Comercial), porque sem ela não dá para faturar. O sistema pede confirmação e reserva tudo para o período. Se faltar qualquer item, nada é reservado e aparece a lista de faltas. Depois de reservada, a forma pode ser trocada, mas não apagada.
 - **Perdido** e **Cancelar** pedem o motivo. **Voltar a orçamento**, **Duplicar** e **Excluir** completam os botões; Excluir só aparece em ficha Orçamento, Enviado, Perdido ou Cancelada (ficha que teve movimento deve ser cancelada, não excluída).
 
 ### Depois de reservada

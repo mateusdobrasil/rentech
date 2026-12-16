@@ -95,8 +95,9 @@ export async function processarEventoProposta(
       // evento corporativo com checklist incompleto: aprova, mas não reserva (proposta já enviada
       // antes da pergunta existir segue o fluxo de sempre)
       const pendCorp = f.evento_corporativo === true ? pendenciasChecklist(normalizarChecklist(f.checklist_corporativo)) : [];
-      if (pendCorp.length) {
-        await historico(db, f.id, 'SISTEMA', 'RESERVA_PENDENTE', `Assinada, mas o checklist do evento corporativo está incompleto (falta ${pendCorp.join('; ')}). Complete e use "Aprovar e reservar".`);
+      if (!f.forma_pagamento || pendCorp.length) {
+        const falta = [!f.forma_pagamento ? 'a forma de pagamento' : null, pendCorp.length ? `o checklist do evento corporativo (${pendCorp.join('; ')})` : null].filter(Boolean).join(' e ');
+        await historico(db, f.id, 'SISTEMA', 'RESERVA_PENDENTE', `Assinada, mas falta ${falta}. Complete e use "Aprovar e reservar".`);
         registrarLogAuditoria({ usuario_nome: 'AUTENTIQUE', acao: 'PROPOSTA DE LOCAÇÃO ASSINADA', setor: 'LOCACOES', equipamento_nome: `${ficha} v${prop.versao} · ${prop.signatario_nome || ''}` });
         return true;
       }

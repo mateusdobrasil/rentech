@@ -4,9 +4,13 @@
 //
 // Durante a fase paralela a equipe testa as telas novas (roteiro de testes):
 // fichas, reservas, fichas de locação, títulos, Notas de Débito de ensaio,
-// avarias, OS de manutenção, sublocações e lançamentos de caixa ficam no banco.
-// Depois da virada isso viraria dado real: reserva de teste ocupando a agenda,
-// título de teste no DRE e no fluxo de caixa, avaria de teste a cobrar.
+// sublocações e lançamentos de caixa ficam no banco. Depois da virada isso
+// viraria dado real: reserva de teste ocupando a agenda, título de teste no DRE
+// e no fluxo de caixa.
+//
+// FORA DA LIMPEZA (usuário, 2026-12-16): avarias e OS de manutenção lançadas no
+// sistema são TODAS reais — não aparecem aqui e o servidor recusa se vierem;
+// os títulos a receber de avaria (origem AVARIA) também ficam fora.
 //
 // REGRA DO USUÁRIO (2026-12-16): nada é cancelado ou apagado sem que ele mesmo
 // identifique. A prévia lista ITEM A ITEM (com nº, cliente, valor, data e quem
@@ -23,7 +27,6 @@
 import type { supabaseAdmin } from '../supabase';
 import { buscarTodasPaginas } from '../paginacao';
 import { numeroFichaPorId } from '../locacao/fichaNumero';
-import { mudarStatusManutencao, STATUS_OS_ABERTOS } from '../locacao/manutencao';
 import { cancelarSublocacao } from '../locacao/sublocacao';
 import { estornarBaixa, cancelarTitulo } from '../financeiro/pagar';
 import { cancelarFatura } from '../financeiro/faturamento';
@@ -35,7 +38,7 @@ const num = (v: unknown) => Number(v) || 0;
 const arred = (n: number) => Math.round(n * 100) / 100;
 const ORIGENS_CAIXA = ['MANUAL', 'AJUSTE', 'TRANSFERENCIA', 'EXTRATO'];
 
-export type CategoriaEnsaio = 'fichas' | 'fichas_locacao' | 'titulos_receber' | 'faturas' | 'titulos_pagar' | 'recorrencias' | 'avarias' | 'manutencoes' | 'sublocacoes' | 'caixa';
+export type CategoriaEnsaio = 'fichas' | 'fichas_locacao' | 'titulos_receber' | 'faturas' | 'titulos_pagar' | 'recorrencias' | 'sublocacoes' | 'caixa';
 
 export const CATEGORIAS_ENSAIO: { chave: CategoriaEnsaio; titulo: string; acao: string }[] = [
   { chave: 'fichas', titulo: 'Orçamentos e OS criados no sistema', acao: 'cancela e libera as reservas da agenda' },
@@ -44,8 +47,6 @@ export const CATEGORIAS_ENSAIO: { chave: CategoriaEnsaio; titulo: string; acao: 
   { chave: 'faturas', titulo: 'Notas de Débito de ensaio', acao: 'cancela' },
   { chave: 'titulos_pagar', titulo: 'Contas a pagar lançadas à mão ou por recorrência (sem OP)', acao: 'estorna o pagamento e cancela' },
   { chave: 'recorrencias', titulo: 'Recorrências ativas (contas a pagar fixas)', acao: 'desliga a recorrência' },
-  { chave: 'avarias', titulo: 'Avarias com cobrança pendente', acao: 'marca como "não cobrar"' },
-  { chave: 'manutencoes', titulo: 'OS de manutenção abertas', acao: 'cancela (patrimônio e saldo voltam)' },
   { chave: 'sublocacoes', titulo: 'Sublocações em andamento', acao: 'cancela' },
   { chave: 'caixa', titulo: 'Lançamentos de caixa feitos à mão (avulsos, ajustes, transferências, do extrato)', acao: 'EXCLUI (não há "cancelado")' },
 ];
@@ -78,7 +79,7 @@ async function elegiveis(db: Db, E: number, cat: CategoriaEnsaio, ids?: number[]
         .eq('empresa_id', E).eq('origem', 'SISTEMA').is('migrada_p2s_em', null).eq('status', 'A')));
     case 'titulos_receber':
       return todas(() => so(db.from('financeiro_titulos_receber').select('id, status, valor, descricao, parceiro_id, vencimento, movimento_id, criado_por, criado_em')
-        .eq('empresa_id', E).neq('status', 'CANCELADO').neq('origem', 'MIGRADO')));
+        .eq('empresa_id', E).neq('status', 'CANCELADO').not('origem', 'in', '(MIGRADO,AVARIA)').is('avaria_id', null)));
     case 'faturas':
       return todas(() => so(db.from('financeiro_faturas').select('id, serie, numero, valor_total, parceiro_id, data_emissao, criado_por, criado_em')
         .eq('empresa_id', E).eq('serie', 'ENSAIO').neq('status', 'CANCELADA')));
@@ -88,12 +89,6 @@ async function elegiveis(db: Db, E: number, cat: CategoriaEnsaio, ids?: number[]
     case 'recorrencias':
       return todas(() => so(db.from('financeiro_recorrencias').select('id, descricao, fornecedor_nome, valor, periodicidade, inicio, criado_por, criado_em')
         .eq('empresa_id', E).eq('ativa', true)));
-    case 'avarias':
-      return todas(() => so(db.from('locacao_avarias').select('id, descricao, valor_cobranca, status_cobranca, ficha_id, parceiro_id, produto_id, quantidade, registrada_por, registrada_em')
-        .eq('empresa_id', E).neq('status_cobranca', 'NAO_COBRAR')));
-    case 'manutencoes':
-      return todas(() => so(db.from('locacao_manutencoes').select('id, status, problema, tipo, produto_id, quantidade, aberta_por, aberta_em')
-        .eq('empresa_id', E).in('status', STATUS_OS_ABERTOS)));
     case 'sublocacoes':
       return todas(() => so(db.from('locacao_sublocacoes').select('id, status, fornecedor_id, ficha_reserva_id, data_retirada, data_devolucao, criado_por, criado_em')
         .eq('empresa_id', E).in('status', ['SOLICITADO', 'CONFIRMADO'])));
@@ -123,13 +118,6 @@ export async function previaEnsaio(db: Db, E: number): Promise<PreviaEnsaio[]> {
   const linhas = await Promise.all(CATEGORIAS_ENSAIO.map(c => elegiveis(db, E, c.chave)));
   const nomes = await nomesParceiros(db, linhas.flat().flatMap((x: any) => [x.parceiro_id, x.fornecedor_id]).filter(Boolean));
   const cli = (id: number | null) => (id ? nomes.get(id) || `parceiro #${id}` : '');
-  const idsProd = [...new Set(linhas.flat().map((x: any) => x.produto_id).filter(Boolean))] as number[];
-  const prods = new Map<number, string>();
-  for (let i = 0; i < idsProd.length; i += 300) {
-    const { data } = await db.from('produtos').select('id, nome_item').in('id', idsProd.slice(i, i + 300));
-    for (const p of (data || []) as any[]) prods.set(p.id, p.nome_item);
-  }
-  const prod = (x: any) => (x.produto_id ? `${prods.get(x.produto_id) || `produto #${x.produto_id}`}${num(x.quantidade) > 1 ? ` (${num(x.quantidade)})` : ''}` : '');
   return CATEGORIAS_ENSAIO.map((c, k) => {
     const itens: ItemEnsaio[] = linhas[k].map((x: any): ItemEnsaio => {
       switch (c.chave) {
@@ -139,8 +127,6 @@ export async function previaEnsaio(db: Db, E: number): Promise<PreviaEnsaio[]> {
         case 'faturas': return { id: x.id, rotulo: `ND ENS-${String(x.numero).padStart(4, '0')}`, detalhe: cli(x.parceiro_id), valor: num(x.valor_total), data: dia(x.data_emissao || x.criado_em), por: x.criado_por || null };
         case 'titulos_pagar': return { id: x.id, rotulo: `Conta a pagar #${x.id}`, detalhe: [x.descricao, x.fornecedor_nome, x.status, x.vencimento && `vence ${dia(x.vencimento)}`].filter(Boolean).join(' · '), valor: num(x.valor), data: dia(x.criado_em), por: x.criado_por || null };
         case 'recorrencias': return { id: x.id, rotulo: `Recorrência #${x.id}`, detalhe: [x.descricao, x.fornecedor_nome, x.periodicidade, x.inicio && `desde ${dia(x.inicio)}`].filter(Boolean).join(' · '), valor: num(x.valor), data: dia(x.criado_em), por: x.criado_por || null };
-        case 'avarias': return { id: x.id, rotulo: `Avaria #${x.id}`, detalhe: [prod(x), x.descricao, cli(x.parceiro_id), x.ficha_id && numeroFichaPorId(x.ficha_id), x.status_cobranca].filter(Boolean).join(' · '), valor: num(x.valor_cobranca), data: dia(x.registrada_em), por: x.registrada_por || null };
-        case 'manutencoes': return { id: x.id, rotulo: `OS de manutenção #${x.id}`, detalhe: [prod(x), x.problema, x.tipo, x.status].filter(Boolean).join(' · '), valor: null, data: dia(x.aberta_em), por: x.aberta_por || null };
         case 'sublocacoes': return { id: x.id, rotulo: `Sublocação #${x.id}`, detalhe: [cli(x.fornecedor_id), x.ficha_reserva_id && numeroFichaPorId(x.ficha_reserva_id), x.status, `${dia(x.data_retirada)} a ${dia(x.data_devolucao)}`].filter(Boolean).join(' · '), valor: null, data: dia(x.criado_em), por: x.criado_por || null };
         case 'caixa': return { id: x.id, rotulo: `${x.tipo === 'ENTRADA' ? 'Entrada' : 'Saída'} #${x.id}`, detalhe: [x.descricao, x.origem].filter(Boolean).join(' · '), valor: num(x.valor), data: dia(x.data || x.criado_em), por: x.criado_por || null };
       }
@@ -223,20 +209,6 @@ export async function limparEnsaio(db: Db, E: number, selecao: SelecaoEnsaio, us
     const ok: number[] = [];
     for (const s of sub) if (await tentar(`sublocação #${s.id}`, () => cancelarSublocacao(db, s.id, MOTIVO, usuario))) ok.push(s.id);
     registrarFeito('sublocacoes', ok);
-  }
-  const man = await conferir('manutencoes');
-  if (man) {
-    const ok: number[] = [];
-    for (const m of man) if (await tentar(`OS de manutenção #${m.id}`, () => mudarStatusManutencao(db, m.id, 'CANCELADA', { observacoes: MOTIVO }, usuario))) ok.push(m.id);
-    registrarFeito('manutencoes', ok);
-  }
-  const av = await conferir('avarias');
-  if (av) {
-    const ids = av.map((a: any) => a.id);
-    const { data, error } = await db.from('locacao_avarias').update({ status_cobranca: 'NAO_COBRAR', observacao_cobranca: MOTIVO, atualizado_em: agora() })
-      .eq('empresa_id', E).in('id', ids).neq('status_cobranca', 'NAO_COBRAR').select('id');
-    if (error) erros.push(`avarias: ${error.message}`);
-    registrarFeito('avarias', ((data || []) as any[]).map(x => x.id));
   }
   const fls = await conferir('fichas_locacao');
   if (fls) {

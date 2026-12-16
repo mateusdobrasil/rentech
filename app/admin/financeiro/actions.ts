@@ -10,6 +10,7 @@ import { supabaseAdmin } from '../../lib/supabase';
 import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../lib/serverAuth';
 import { contextoEnvioItau, consultarPagamentoSispag, semAcento, STATUS_ITAU_EFETUADO } from '../../lib/itauSispag';
 import { FONTES_13, confirmarItem13Pago } from '../../lib/baixa13Lote';
+import { confirmarFeriasPaga } from '../../lib/baixaFeriasLote';
 import { motivoRejeicaoItau, aplicarStatusItauNoItem } from '../../lib/loteStatusItau';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
@@ -584,6 +585,10 @@ export async function atualizarStatusItauLoteAction(payload: { loteId: number; c
       for (const i of itens) {
         if (resultados[i.api_cod_pagamento] !== undefined && i.itau_efetuado_em && FONTES_13.includes(i.fonte)) {
           await confirmarItem13Pago(db, i, payload.loteId, i.itau_efetuado_em);
+        }
+        // Férias (Via Empresa): idem.
+        if (resultados[i.api_cod_pagamento] !== undefined && i.itau_efetuado_em && i.fonte === 'FERIAS_EMPRESA') {
+          await confirmarFeriasPaga(db, i, payload.loteId, i.itau_efetuado_em);
         }
       }
     }

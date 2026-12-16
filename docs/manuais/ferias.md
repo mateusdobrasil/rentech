@@ -125,8 +125,8 @@ Cada linha mostra o 📄 **Salário contrato**, o selo **Só contrato** ou **Hol
 - Ficam de fora as linhas **sem data de admissão**, com **valor zerado** e, na base **Holerite**, as **sem recibo** lido. A confirmação diz quantas.
 - Se alguma falhar, aparece a lista **⚠ Não fechadas** com o motivo.
 - **📤 Assinatura:** envia o holerite pela Autentique (o mesmo pacote da Prévia). A ficha precisa ter CPF e celular ou e-mail.
-- **✓ Marcar paga:** para pagamento feito fora do lote. Dá para desfazer, menos quando foi pago pelo lote.
-- **↺ Reabrir:** pede o motivo e só funciona antes de pago.
+- **✓ Marcar paga:** para pagamento feito fora do lote. Dá para desfazer, menos quando foi pago pelo lote. Não aparece com as férias **🏦 No banco**.
+- **↺ Reabrir:** pede o motivo e só funciona antes de pago e antes de ir ao banco.
 
 **Não fecha** (e o sistema avisa):
 
@@ -138,7 +138,15 @@ Cada linha mostra o 📄 **Salário contrato**, o selo **Só contrato** ou **Hol
 
 **O holerite** sai no mesmo modelo do holerite de salário ("Demonstrativo de Pagamento"), com o título "Férias - 05/01/2027 a 24/01/2027". Os créditos são Férias e Abono (mais 1/3 e 1/3 sobre o abono, na base Contrato + 1/3), sem débitos.
 
-**Pagamento:** em Financeiro → RH, monte o lote com a fonte **🏖️ Férias (empresa)** (grupo Avulsos). As férias saem do lote depois de pagas e voltam se o pagamento for reaberto para reenvio.
+**Pagamento:** em Financeiro → RH, monte o lote com a fonte **🏖️ Férias (empresa)** (grupo Avulsos). Igual ao 13º:
+
+| Situação | Quando | Na linha |
+| --- | --- | --- |
+| No banco | A API do Itaú aceitou o lote (ainda falta autorizar no Itaú Empresas) | **🏦 No banco #lote**. As férias já saem dos próximos lotes. |
+| Paga | O Itaú confirmou **Efetuado** | **✅ Paga (lote #N)** |
+
+- **🏦 Conferir pagamentos no banco (N)**, no alto da aba, consulta no Itaú as férias no banco e dá a baixa das efetuadas. A aba **Situação no Itaú** do lote faz o mesmo.
+- Se o pagamento **expirou** ou foi **recusado** no Itaú, use **♻ Reabrir** no item do lote (Financeiro → RH): as férias voltam a ficar a pagar e o item pode ser enviado de novo.
 
 **Pensão alimentícia:** quem tem pensão em percentual com "Desconta nas férias" mostra **⚖️ − R$ X pensão** abaixo do valor. Ao fechar, a pensão fica gravada, o holerite traz o débito e o lote paga as férias já sem ela. O beneficiário recebe por uma OP criada no fechamento (vence 2 dias antes do gozo). Veja o manual **Pensão Alimentícia**.
 

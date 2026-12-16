@@ -8,6 +8,7 @@
 import { supabaseAdmin } from './supabase';
 import { semAcento, STATUS_ITAU_EFETUADO } from './itauSispag';
 import { FONTES_13, confirmarItem13Pago } from './baixa13Lote';
+import { confirmarFeriasPaga } from './baixaFeriasLote';
 
 // Motivo que o Itaú dá na consulta (GET /pagamentos_sispag/{id}) para um
 // pagamento que falhou depois de aceito — ex.: "Não Efetuado" do lote #117
@@ -42,5 +43,9 @@ export async function gravarStatusItauItemLote(
   // 13º (Via Empresa ou Contabilidade): "Efetuado" é a baixa da parcela.
   if (item.itau_efetuado_em && FONTES_13.includes(item.fonte)) {
     await confirmarItem13Pago(db, item, loteId, item.itau_efetuado_em);
+  }
+  // Férias (Via Empresa): idem.
+  if (item.itau_efetuado_em && item.fonte === 'FERIAS_EMPRESA') {
+    await confirmarFeriasPaga(db, item, loteId, item.itau_efetuado_em);
   }
 }

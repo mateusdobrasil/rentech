@@ -21,6 +21,7 @@ import { ispbPorCompe } from '../../../lib/bancosCompeIspb';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { extrairBoletos, validarBoletosItem, lerRetornoSispag, type RegistroRetornoSispag, type SituacaoRetorno } from '../../../lib/sispagBoletos';
 import { FONTES_13, travarItem13NoBanco, liberarItem13 } from '../../../lib/baixa13Lote';
+import { travarFeriasNoBanco, liberarFerias } from '../../../lib/baixaFeriasLote';
 import { adiantamentoDoMes, avosDoMes } from '../../../lib/motorFolha';
 import { periodosFeriasDoMes } from '../../../lib/feriasDoMes';
 
@@ -387,6 +388,8 @@ export async function montarLoteSalariosAction(payload: {
         .not('pag_fechado_em', 'is', null).is('pago_em', null).gt('pag_valor_total', 0)
         .order('data_inicio_gozo');
       (periodosPagos || []).forEach(p => {
+        // No banco (lote PIX aceito, aguardando o Itaú) também fica de fora.
+        if (p.pag_enviado_em) return;
         if (feriasEmpresaIdPorNome[p.funcionario_nome] !== undefined) return;
         const pensao = Number(p.pag_valor_pensao || 0);
         feriasEmpresaPorNome[p.funcionario_nome] = Math.round((Number(p.pag_valor_total) - pensao) * 100) / 100;
@@ -1651,10 +1654,11 @@ export async function enviarLoteAoBancoAction(payload: { loteId: number; dataPag
           if (FONTES_13.includes(item.fonte)) {
             await travarItem13NoBanco(db, item, payload.loteId);
           }
+          // Férias (Via Empresa): igual ao 13º — só TRAVA o período ("no
+          // banco"); a baixa vem com o "Efetuado" do Itaú (app/lib/baixaFeriasLote.ts).
+          // Antes gravava pago_em aqui, e o lote #126 expirado seguia como "Paga".
           if (item.fonte === 'FERIAS_EMPRESA' && item.feriasId) {
-            await db.from('folha_ferias')
-              .update({ pago_em: new Date().toISOString(), pago_lote_id: payload.loteId })
-              .eq('id', item.feriasId);
+            await travarFeriasNoBanco(db, item, payload.loteId);
           }
           // OP também não é escopada por mês, mas "Sucesso" aqui é só a API
           // aceitando o PEDIDO — pagamentos SISPAG ainda passam por aprovação
@@ -2098,7 +2102,7 @@ export async function reabrirItemParaReenvioAction(
       await liberarItem13(db, item);
     }
     if (item.fonte === 'FERIAS_EMPRESA' && item.feriasId) {
-      await db.from('folha_ferias').update({ pago_em: null, pago_lote_id: null }).eq('id', item.feriasId);
+      await liberarFerias(db, item);
     }
     if (item.fonte === 'OP' && item.opId) {
       await db.from('op_ordens_pagamento').update({ pago_em: null, pago_lote_id: null }).eq('id', item.opId);

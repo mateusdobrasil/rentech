@@ -16,7 +16,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   painelPagamentoFeriasAction, fecharPagamentoFeriasAction, reabrirPagamentoFeriasAction,
-  marcarFeriasPagaAction, previaHoleriteFeriasAction, enviarFeriasAssinaturaAction, enviarFeriasContabAssinaturaAction
+  marcarFeriasPagaAction, conferirPagamentosFeriasNoBancoAction, previaHoleriteFeriasAction, enviarFeriasAssinaturaAction, enviarFeriasContabAssinaturaAction
 } from '../actions/actions-ferias-pagamento';
 import { urlDocumentoContabilAction } from '../actions/actions-documentos';
 import { listarPdfsContabilidadeAction, processarOcrAwsAction } from '../actions/actions-financeiro';
@@ -42,7 +42,7 @@ interface LinhaEmpresa {
   func: { nome_completo: string; cargo: string | null; salario_contrato: number | null; data_admissao: string | null };
   periodo: { aquisitivoInicio: string; aquisitivoFim: string; gozoInicio: string; gozoFim: string; diasGozo: number; diasAbono: number };
   valores: Valores;
-  fechamento: { fechadoEm: string; fechadoPor: string | null; pagoEm: string | null; pagoLoteId: number | null } | null;
+  fechamento: { fechadoEm: string; fechadoPor: string | null; pagoEm: string | null; pagoLoteId: number | null; enviadoLoteId?: number | null } | null;
   statusAssinatura: string | null;
   // Pensão alimentícia: fechado = gravada; aberto = pensões em % para recalcular
   pensaoValor?: number | null;
@@ -321,6 +321,31 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
   // Empresa (informação; na base Holerite é o próprio valor das férias).
   const temHoleriteParaLer = linhasContab.length > 0 || linhasEmpresa.some(l => l.modo === 'HOLERITE_MAIS_CONTRATO');
 
+  // Férias no banco (lote PIX aceito pela API, sem o "Efetuado" do Itaú) —
+  // mesmo botão do 13º.
+  const totalNoBanco = linhasEmpresa.filter(l => l.fechamento?.enviadoLoteId && !l.fechamento.pagoEm).length;
+  const conferirNoBanco = async () => {
+    if (!empresaId) return;
+    setProcessando('LOTE::conferir');
+    try {
+      const res = await conferirPagamentosFeriasNoBancoAction({ ano, empresaId }, accessToken);
+      if (!res.ok) throw new Error(res.erro);
+      const { pagos, aguardando, falhas, restantes } = res.info;
+      toast(
+        `${pagos} férias confirmada(s) pelo Itaú e baixada(s).` +
+        (aguardando.length ? `\n\nAinda não efetuado (${aguardando.length}) — autorize no Itaú Empresas, ou, se expirou/foi recusado, ♻ Reabrir o item no lote do Financeiro RH e enviar de novo:\n${aguardando.join('\n')}` : '') +
+        (falhas.length ? `\n\nNão consultado (${falhas.length}):\n${falhas.join('\n')}` : '') +
+        (restantes ? `\n\nFaltam ${restantes}: clique de novo.` : ''),
+        falhas.length ? 'error' : aguardando.length ? 'info' : 'success'
+      );
+      carregar();
+    } catch (e: any) {
+      toast('Erro ao conferir no banco: ' + e.message, 'error');
+    } finally {
+      setProcessando(null);
+    }
+  };
+
   // Teste/Real só aparece quando há holerite fechado esperando assinatura.
   const temAssinaturaDisponivel = linhasEmpresa.some(l => l.fechamento && !l.fechamento.pagoEm && l.statusAssinatura !== 'ASSINADO')
     || linhasContab.some(l => l.documento && l.statusAssinatura !== 'ASSINADO');
@@ -368,6 +393,11 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
           <button onClick={() => setImportando(v => !v)} className={`font-bold text-xs px-5 py-3.5 rounded-lg border-2 ${importando ? 'bg-indigo-50 border-indigo-400 text-indigo-700' : 'bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50'}`}>
             <Icone emoji="📥" /> Importar Aviso + Recibo
           </button>
+          {totalNoBanco > 0 && (
+            <button onClick={conferirNoBanco} disabled={processando !== null} title="Consulta no Itaú as férias enviadas pelo lote PIX e dá a baixa das que foram efetuadas" className={botaoCls('secundario', 'sm')}>
+              {processando === 'LOTE::conferir' ? <><Icone emoji="⏳" /> Conferindo...</> : <><Icone emoji="🏦" />{` Conferir pagamentos no banco (${totalNoBanco})`}</>}
+            </button>
+          )}
           <button onClick={() => router.push('/admin/financeiro/rh')} className={botaoCls('primario', 'sm')}>
             Ir para Financeiro RH
           </button>
@@ -479,7 +509,10 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                         ) : (
                           <div className="flex flex-col gap-1 items-center">
                             <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-700"><Icone emoji="🔒" /> Fechado</span>
-                            <span className="text-[11px] font-semibold text-gray-500">{l.fechamento.pagoEm ? <><Icone emoji="✅" /> Paga</> : comIcones((SELO_ASSINATURA[l.statusAssinatura || ''] || '— Pendente'))}</span>
+                            <span className="text-[11px] font-semibold text-gray-500">{l.fechamento.pagoEm ? <><Icone emoji="✅" /> Paga{l.fechamento.pagoLoteId ? ` (lote #${l.fechamento.pagoLoteId})` : ''}</> : comIcones((SELO_ASSINATURA[l.statusAssinatura || ''] || '— Pendente'))}</span>
+                            {!l.fechamento.pagoEm && l.fechamento.enviadoLoteId && (
+                              <span className="text-[11px] font-semibold text-[#c95f00] px-2 py-1 rounded border border-orange-200 bg-orange-50" title="Enviada pelo lote PIX — a baixa vem quando o Itaú confirmar o pagamento"><Icone emoji="🏦" /> No banco #{l.fechamento.enviadoLoteId}</span>
+                            )}
                           </div>
                         )}
                       </td>
@@ -499,12 +532,12 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                                   {processando === `${l.id}::assinar` ? <><Icone emoji="⏳" /></> : <><Icone emoji="📤" /> Assinatura</>}
                                 </button>
                               )}
-                              {!l.fechamento.pagoEm ? (
+                              {!l.fechamento.pagoEm && l.fechamento.enviadoLoteId ? null : !l.fechamento.pagoEm ? (
                                 <button onClick={() => marcarPaga(l, true)} disabled={ocupado} className={botaoCls('secundario', 'sm')}>✓ Marcar paga</button>
                               ) : (
                                 <button onClick={() => marcarPaga(l, false)} disabled={ocupado || !!l.fechamento.pagoLoteId} title={l.fechamento.pagoLoteId ? 'Paga pelo lote bancário — não dá para desmarcar por aqui' : ''} className={botaoCls('secundario', 'sm')}>✓ Paga — desfazer</button>
                               )}
-                              {!l.fechamento.pagoEm && (
+                              {!l.fechamento.pagoEm && !l.fechamento.enviadoLoteId && (
                                 <button onClick={() => reabrir(l)} disabled={ocupado} className={botaoCls('secundario', 'sm')}>↺ Reabrir</button>
                               )}
                             </>

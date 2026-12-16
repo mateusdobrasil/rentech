@@ -29,6 +29,8 @@ import { pensoesSobrePagamento, totalPensoes, vencimentoFerias, referenciaPensao
 import { gerarOpsPensao } from '../../../lib/opPensao';
 import { avisoConferenciaPensao, anexarValoresContabil, pensoesComValorContabil } from '../../../lib/pensaoContabil';
 import { indexarFeriados, feriadosDaEmpresa } from '../../../lib/feriados';
+import { contextoEnvioItau, consultarPagamentoSispag, semAcento, STATUS_ITAU_EFETUADO } from '../../../lib/itauSispag';
+import { gravarStatusItauItemLote, motivoRejeicaoItau } from '../../../lib/loteStatusItau';
 
 // PENSÃO ALIMENTÍCIA nas férias (pedido do usuário, 2026-12-05): só pensões em
 // percentual com "Desconta nas férias", ativas no mês do início do gozo, sobre
@@ -243,7 +245,8 @@ export async function painelPagamentoFeriasAction(payload: { ano: number; empres
         pensaoValor: p.pag_fechado_em ? Number(p.pag_valor_pensao || 0) : null,
         pensoesPercentuais: p.pag_fechado_em ? [] : (pensoesPorNome[f.nome_completo] || []).filter(x => (x.tipo_valor === 'PERCENTUAL' || x.usar_valor_contabilidade) && x.incide_ferias)
           .map(x => ({ id: x.id, descricao: x.descricao, beneficiario_nome: x.beneficiario_nome, tipo_valor: x.tipo_valor, percentual: x.percentual, valor: null, base_percentual: x.base_percentual, incide_13: x.incide_13, incide_ferias: true, mes_inicio: x.mes_inicio, mes_fim: x.mes_fim, usar_valor_contabilidade: !!x.usar_valor_contabilidade, contabil: x.contabil || null })),
-        fechamento: p.pag_fechado_em ? { fechadoEm: p.pag_fechado_em, fechadoPor: p.pag_fechado_por, pagoEm: p.pago_em, pagoLoteId: p.pago_lote_id } : null,
+        // enviadoLoteId: no banco (lote PIX aceito), aguardando o "Efetuado" do Itaú — igual ao 13º.
+        fechamento: p.pag_fechado_em ? { fechadoEm: p.pag_fechado_em, fechadoPor: p.pag_fechado_por, pagoEm: p.pago_em, pagoLoteId: p.pago_lote_id, enviadoLoteId: p.pag_enviado_em ? (p.pag_enviado_lote_id ?? null) : null } : null,
         statusAssinatura: assinaturaPorMarcador[marcadorAssinaturaFerias(p.id)] || null,
       };
     });
@@ -392,6 +395,7 @@ export async function reabrirPagamentoFeriasAction(payload: { id: number; usuari
     if ('erro' in r) return { ok: false, erro: r.erro };
     const { p } = r;
     if (p.pago_em) return { ok: false, erro: 'Estas férias já foram pagas. Desfaça a marcação de pago antes (se foi manual).' };
+    if (p.pag_enviado_em) return { ok: false, erro: `Estas férias já foram enviadas ao banco pelo lote PIX (lote #${p.pag_enviado_lote_id}). Se o Itaú recusou, reabra o item no lote do Financeiro RH primeiro.` };
     const { error } = await db.from('folha_ferias').update({
       ...(await tabelaPensaoExiste(db) ? { pag_valor_pensao: 0, pag_pensao_detalhe: null } : {}),
       pag_salario_base: null, pag_valor_gozo: null, pag_valor_terco: null, pag_valor_abono: null,
@@ -418,6 +422,8 @@ export async function marcarFeriasPagaAction(payload: { id: number; pago: boolea
     if (!p.pag_fechado_em) return { ok: false, erro: 'Feche o pagamento antes de marcar como pago.' };
     if (payload.pago) {
       if (p.pago_em) return { ok: true };
+      // No banco pelo lote PIX: a baixa vem da confirmação do Itaú, não daqui.
+      if (p.pag_enviado_em) return { ok: false, erro: `Estas férias estão no banco (lote #${p.pag_enviado_lote_id}). A baixa vem quando o Itaú confirmar o pagamento — use 🏦 Conferir pagamentos no banco.` };
       const { error } = await db.from('folha_ferias').update({ pago_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }).eq('id', p.id);
       if (error) throw new Error(error.message);
     } else {
@@ -610,6 +616,60 @@ export async function listarAssinaturasFeriasAction(accessToken: string): Promis
     }
 
     return { ok: true, info: { assinaturas: linhas } };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+// ============================================================================
+// CONFERIR PAGAMENTOS NO BANCO — férias Via Empresa "no banco" (a API PIX
+// aceitou) sem a confirmação do Itaú: consulta cada pagamento no SISPAG e grava
+// o status no item do lote. "Efetuado" dá a baixa (gravarStatusItauItemLote →
+// confirmarFeriasPaga). Mesmo modelo do 13º (pedido de 2026-12-16).
+// ============================================================================
+export async function conferirPagamentosFeriasNoBancoAction(payload: { ano: number; empresaId: number }, accessToken: string): Promise<Resultado> {
+  const acesso = await validarAcesso(accessToken, ROTA);
+  if (!acesso.ok) return { ok: false, erro: acesso.message };
+  const empresasPermitidas = await obterEmpresasPermitidas(acesso.perfil.id, acesso.perfil.permissaoNormalizada);
+  if (!empresaPermitida(empresasPermitidas, payload.empresaId)) return { ok: false, erro: 'Empresa fora do seu acesso.' };
+
+  const db = supabaseAdmin();
+  const { ano, empresaId } = payload;
+  try {
+    const { data: periodos, error } = await db.from('folha_ferias')
+      .select('id, funcionario_nome, data_inicio_gozo, pag_enviado_lote_id')
+      .eq('empresa_id', empresaId).gte('data_inicio_gozo', `${ano}-01-01`).lte('data_inicio_gozo', `${ano}-12-31`)
+      .not('pag_enviado_em', 'is', null).is('pago_em', null);
+    if (error) throw new Error(error.message.includes('pag_enviado') ? 'Rode antes o SQL ferias_baixa_banco.sql.' : error.message);
+    const pendentes = (periodos || []).filter(p => p.pag_enviado_lote_id);
+    if (pendentes.length === 0) return { ok: true, info: { consultados: 0, pagos: 0, aguardando: [], falhas: [] } };
+
+    const ctx = await contextoEnvioItau();
+    if (!ctx.ok) return { ok: false, erro: ctx.erro };
+
+    const loteIds = [...new Set(pendentes.map(p => p.pag_enviado_lote_id as number))];
+    const { data: lotes } = await db.from('financeiro_lotes_pagamento').select('id, itens').in('id', loteIds);
+    const itensPorLote = new Map((lotes || []).map(l => [l.id, Array.isArray(l.itens) ? l.itens : []]));
+
+    let pagos = 0;
+    const aguardando: string[] = [];
+    const falhas: string[] = [];
+    for (const p of pendentes.slice(0, 60)) {
+      const rotulo = `${p.funcionario_nome} (gozo ${dataBR(p.data_inicio_gozo)})`;
+      const item = (itensPorLote.get(p.pag_enviado_lote_id as number) || []).find((i: any) => i.fonte === 'FERIAS_EMPRESA' && i.feriasId === p.id);
+      if (!item?.api_cod_pagamento) { falhas.push(`${rotulo}: pagamento não encontrado no lote #${p.pag_enviado_lote_id}`); continue; }
+      const { ok, data } = await consultarPagamentoSispag(ctx.ambiente, item.api_cod_pagamento);
+      if (!ok) { falhas.push(`${rotulo}: o Itaú não respondeu à consulta`); continue; }
+      const statusBruto = String((data?.data ?? data)?.dados_pagamento?.status || '');
+      await gravarStatusItauItemLote(db, p.pag_enviado_lote_id as number, item.api_cod_pagamento, statusBruto, motivoRejeicaoItau((data?.data ?? data)?.dados_pagamento));
+      if (semAcento(statusBruto) === STATUS_ITAU_EFETUADO) pagos++;
+      else aguardando.push(`${rotulo}: ${statusBruto || 'sem status'} (lote #${p.pag_enviado_lote_id})`);
+    }
+
+    await registrarLogAuditoria({
+      usuario_nome: acesso.perfil.nome, acao: `CONFERIU NO ITAÚ OS PAGAMENTOS DE FÉRIAS (${ano}) — ${pagos} BAIXA(S)`, setor: SETOR,
+    });
+    return { ok: true, info: { consultados: Math.min(pendentes.length, 60), restantes: Math.max(0, pendentes.length - 60), pagos, aguardando, falhas } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }

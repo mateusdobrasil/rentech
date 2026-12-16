@@ -2,7 +2,7 @@
 
 // Virada da chave (2026-11-21): tira o P2S de cena empresa por empresa.
 // 1 Preparar (checklist + última leitura) → 2 Congelar → 3 OS → 4 Inventário da virada → 5 Contas (receber e pagar) → 6 Concluir.
-import { useState, useEffect, useCallback } from 'react';
+import { Fragment, useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
@@ -69,9 +69,11 @@ export default function ViradaPage() {
   const [desde, setDesde] = useState('');
   const [finDesde, setFinDesde] = useState('');
   const [previas, setPrevias] = useState<Record<string, any>>({});
-  // Limpar o ensaio (2026-11-22): prévia por categoria + o que está marcado.
+  // Limpar o ensaio (2026-11-22): prévia item a item; desde 2026-12-16 nada vem marcado —
+  // o usuário identifica um a um o que é teste (ids por categoria).
   const [ensaio, setEnsaio] = useState<{ previa: any[]; categorias: any[] } | null>(null);
-  const [marcadas, setMarcadas] = useState<Record<string, boolean>>({});
+  const [marcados, setMarcados] = useState<Record<string, number[]>>({});
+  const [abertas, setAbertas] = useState<Record<string, boolean>>({});
 
   const carregar = useCallback(async (id: number | null) => {
     if (!accessToken) return;
@@ -118,14 +120,19 @@ export default function ViradaPage() {
   };
   const verEnsaio = async () => {
     const r = await rodar('ensaio-prev', () => previaEnsaioAction(empresaId!, tok));
-    if (r) { setEnsaio(r.info); setMarcadas(Object.fromEntries(r.info.categorias.map((c: any) => [c.chave, c.padrao]))); }
+    if (r) { setEnsaio(r.info); setMarcados({}); setAbertas({}); }
   };
+  const alternarItem = (chave: string, id: number, sim: boolean) =>
+    setMarcados(m => ({ ...m, [chave]: sim ? [...new Set([...(m[chave] || []), id])] : (m[chave] || []).filter(x => x !== id) }));
   const limparEnsaio = async () => {
-    const escolhidas = Object.keys(marcadas).filter(k => marcadas[k]);
-    const total = (ensaio?.previa || []).filter((p: any) => marcadas[p.chave]).reduce((s: number, p: any) => s + p.qtd, 0);
-    if (!escolhidas.length || !total) { toast('Nada marcado para limpar.', 'info'); return; }
-    if (!(await confirmar({ title: 'Limpar o ensaio', message: `${empresa?.nome}: ${total} item(ns) de teste serão cancelados${marcadas.caixa ? ' (e os lançamentos de caixa feitos à mão, EXCLUÍDOS)' : ''}. Tudo fica no histórico. Continuar?`, confirmLabel: 'Limpar' }))) return;
-    const r = await rodar('ensaio-limpar', () => limparEnsaioAction(empresaId!, escolhidas as any, tok));
+    const sel = Object.fromEntries(Object.entries(marcados).filter(([, ids]) => ids.length));
+    const total = Object.values(sel).reduce((s, ids) => s + ids.length, 0);
+    if (!total) { toast('Nenhum item marcado — marque um a um o que é teste.', 'info'); return; }
+    const titulo = (k: string) => ensaio?.categorias.find((c: any) => c.chave === k)?.titulo || k;
+    const rotulos = (k: string) => (ensaio?.previa.find((p: any) => p.chave === k)?.itens || []).filter((i: any) => sel[k].includes(i.id)).map((i: any) => i.rotulo);
+    const lista = Object.keys(sel).map(k => `• ${titulo(k)}: ${rotulos(k).slice(0, 8).join(', ')}${sel[k].length > 8 ? ` e mais ${sel[k].length - 8}` : ''}`).join('\n');
+    if (!(await confirmar({ title: 'Limpar o ensaio', message: `${empresa?.nome}: só estes ${total} item(ns) marcados serão cancelados${sel.caixa?.length ? ` — e ${sel.caixa.length} lançamento(s) de caixa EXCLUÍDO(S)` : ''}:\n${lista}\nO que não foi marcado fica como está. Continuar?`, confirmLabel: `Limpar ${total} item(ns)` }))) return;
+    const r = await rodar('ensaio-limpar', () => limparEnsaioAction(empresaId!, sel, tok));
     if (r) {
       const n = Object.values(r.info.feito as Record<string, number>).reduce((s, q) => s + q, 0);
       toast(r.info.erros.length ? `${n} item(ns) limpos; ${r.info.erros.length} com erro: ${r.info.erros.slice(0, 2).join('; ')}` : `Ensaio limpo: ${n} item(ns).`, r.info.erros.length ? 'error' : 'success');
@@ -201,30 +208,56 @@ export default function ViradaPage() {
               {etapa === 'PREPARACAO' && (
                 <div className="mt-4 border-t border-surface-muted pt-3">
                   <p className="text-[12px] font-medium text-gray-500 mb-1">Limpar o ensaio (antes de congelar)</p>
-                  <p className="text-xs text-gray-500 mb-2">O que a equipe criou nas telas novas durante a fase paralela é teste: sem limpar, reserva de teste ocupa a agenda e título de teste entra no DRE e no fluxo de caixa depois da virada. Nada é apagado: é cancelado e fica no histórico. OPs, checklists da Expedição e notas fiscais não são tocados.</p>
+                  <p className="text-xs text-gray-500 mb-2">O que a equipe criou nas telas novas durante a fase paralela pode ser teste: reserva de teste ocupa a agenda e título de teste entra no DRE e no fluxo de caixa depois da virada. <strong>Nada vem marcado: abra cada grupo e marque um a um só o que você identificar como teste</strong> — o resto fica como está. O marcado é cancelado e fica no histórico (lançamento de caixa feito à mão é excluído). OPs, checklists da Expedição e notas fiscais nunca são tocados.</p>
                   {!ensaio ? (
                     <button disabled={!!ocupado} onClick={verEnsaio} className={`${btn} bg-white border border-line-strong text-navy hover:bg-gray-50`}>{ocupado === 'ensaio-prev' ? 'Contando…' : 'Ver o que é ensaio'}</button>
                   ) : (
                     <>
                       <div className="overflow-x-auto border border-line rounded-lg">
                         <table className={tab.tabela}>
-                          <thead><tr className={tab.cabecalho}><th className={`${tab.th} w-8`}></th><th className={tab.th}>O quê</th><th className={`${tab.th} text-right`}>Itens</th><th className={`${tab.th} text-right`}>Valor</th><th className={tab.th}>O que acontece</th></tr></thead>
+                          <thead><tr className={tab.cabecalho}><th className={tab.th}>O quê</th><th className={`${tab.th} text-right`}>Itens</th><th className={`${tab.th} text-right`}>Marcados</th><th className={`${tab.th} text-right`}>Valor</th><th className={tab.th}>O que acontece com o marcado</th></tr></thead>
                           <tbody>{ensaio.categorias.map((c: any) => {
-                            const p = ensaio.previa.find((x: any) => x.chave === c.chave) || { qtd: 0, valor: null, exemplos: [] };
+                            const p = ensaio.previa.find((x: any) => x.chave === c.chave) || { qtd: 0, valor: null, itens: [] };
+                            const sel = marcados[c.chave] || [];
+                            const aberta = !!abertas[c.chave] && p.qtd > 0;
                             return (
-                              <tr key={c.chave} className={`border-t border-surface-muted ${p.qtd ? '' : 'text-gray-400'}`}>
-                                <td className="px-3 py-2"><input type="checkbox" disabled={!p.qtd} checked={!!marcadas[c.chave] && !!p.qtd} onChange={e => setMarcadas(m => ({ ...m, [c.chave]: e.target.checked }))} /></td>
-                                <td className="px-3 py-2 font-semibold">{c.titulo}{p.exemplos?.length > 0 && <div className="text-[11px] text-gray-400 font-normal">{p.exemplos.join(' · ')}</div>}</td>
-                                <td className="px-3 py-2 text-right font-semibold">{p.qtd}</td>
-                                <td className="px-3 py-2 text-right">{p.valor ? formatarMoeda(p.valor) : '—'}</td>
-                                <td className={`p-2 ${c.chave === 'caixa' ? 'text-red-700' : 'text-gray-500'}`}>{c.acao}</td>
-                              </tr>
+                              <Fragment key={c.chave}>
+                                <tr className={`border-t border-surface-muted ${p.qtd ? 'cursor-pointer hover:bg-gray-50' : 'text-gray-400'}`} onClick={() => p.qtd && setAbertas(a => ({ ...a, [c.chave]: !a[c.chave] }))}>
+                                  <td className="px-3 py-2 font-semibold">{p.qtd ? (aberta ? '▾ ' : '▸ ') : ''}{c.titulo}</td>
+                                  <td className="px-3 py-2 text-right font-semibold">{p.qtd}</td>
+                                  <td className={`px-3 py-2 text-right font-semibold ${sel.length ? 'text-red-700' : ''}`}>{sel.length || '—'}</td>
+                                  <td className="px-3 py-2 text-right">{p.valor ? formatarMoeda(p.valor) : '—'}</td>
+                                  <td className={`p-2 ${c.chave === 'caixa' ? 'text-red-700' : 'text-gray-500'}`}>{c.acao}</td>
+                                </tr>
+                                {aberta && (
+                                  <tr className="bg-gray-50/60">
+                                    <td colSpan={5} className="px-3 pb-3 pt-1">
+                                      <div className="flex gap-3 text-[11px] mb-1">
+                                        <button type="button" className="text-navy underline" onClick={() => setMarcados(m => ({ ...m, [c.chave]: p.itens.map((i: any) => i.id) }))}>marcar os {p.qtd} desta lista</button>
+                                        <button type="button" className="text-navy underline" onClick={() => setMarcados(m => ({ ...m, [c.chave]: [] }))}>desmarcar todos</button>
+                                      </div>
+                                      <div className="max-h-72 overflow-y-auto border border-line rounded bg-white">
+                                        {p.itens.map((i: any) => (
+                                          <label key={i.id} className={`flex items-start gap-2 px-2 py-1.5 border-b border-surface-muted last:border-0 text-[12px] ${sel.includes(i.id) ? 'bg-red-50' : ''}`}>
+                                            <input type="checkbox" className="mt-0.5" checked={sel.includes(i.id)} onChange={e => alternarItem(c.chave, i.id, e.target.checked)} />
+                                            <span className="flex-1">
+                                              <span className="font-semibold">{i.rotulo}</span>{i.detalhe && <span className="text-gray-600"> — {i.detalhe}</span>}
+                                              <span className="block text-[11px] text-gray-400">{[i.data && `criado em ${i.data.split('-').reverse().join('/')}`, i.por && `por ${i.por}`].filter(Boolean).join(' ')}</span>
+                                            </span>
+                                            {i.valor !== null && <span className="font-semibold whitespace-nowrap">{formatarMoeda(i.valor)}</span>}
+                                          </label>
+                                        ))}
+                                      </div>
+                                    </td>
+                                  </tr>
+                                )}
+                              </Fragment>
                             );
                           })}</tbody>
                         </table>
                       </div>
                       <div className="flex flex-wrap gap-2 mt-2">
-                        <button disabled={!!ocupado} onClick={limparEnsaio} className={`${btn} bg-navy text-white`}>{ocupado === 'ensaio-limpar' ? 'Limpando…' : 'Limpar o ensaio'}</button>
+                        <button disabled={!!ocupado} onClick={limparEnsaio} className={`${btn} bg-navy text-white`}>{ocupado === 'ensaio-limpar' ? 'Limpando…' : `Limpar os marcados (${Object.values(marcados).reduce((s, ids) => s + ids.length, 0)})`}</button>
                         <button disabled={!!ocupado} onClick={verEnsaio} className={`${btn} bg-white border border-line-strong text-navy`}>{ocupado === 'ensaio-prev' ? 'Contando…' : 'Contar de novo'}</button>
                       </div>
                     </>

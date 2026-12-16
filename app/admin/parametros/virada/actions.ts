@@ -15,7 +15,7 @@ import { fontesDasEmpresas } from '../../../lib/financeiro/caixa';
 import {
   estadoVirada, checklistVirada, inventarioDaVirada, liberarInventarioSemContagem, salvarConfirmacoes, migrarOs, finalizadasDesdePadrao, migrarContasReceber, migrarContasPagar, congelar, descongelar, concluir,
 } from '../../../lib/virada/virada';
-import { previaEnsaio, limparEnsaio, CATEGORIAS_ENSAIO, type CategoriaEnsaio } from '../../../lib/virada/ensaio';
+import { previaEnsaio, limparEnsaio, CATEGORIAS_ENSAIO, type SelecaoEnsaio } from '../../../lib/virada/ensaio';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTA = '/admin/parametros/virada';
@@ -137,14 +137,14 @@ export async function previaEnsaioAction(empresaId: number, accessToken: string)
   } catch (e) { return falha(e); }
 }
 
-export async function limparEnsaioAction(empresaId: number, categorias: CategoriaEnsaio[], accessToken: string): Promise<Resultado> {
+export async function limparEnsaioAction(empresaId: number, selecao: SelecaoEnsaio, accessToken: string): Promise<Resultado> {
   const ctx = await contexto(accessToken);
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
-  const validas = new Set(CATEGORIAS_ENSAIO.map(c => c.chave));
-  const escolhidas = (categorias || []).filter(c => validas.has(c));
-  if (!escolhidas.length) return { ok: false, erro: 'Marque o que limpar.' };
+  // Regra do usuário (2026-12-16): só os itens marcados um a um — o motor confere cada id de novo.
+  const total = Object.values(selecao || {}).reduce((s, ids) => s + (Array.isArray(ids) ? ids.length : 0), 0);
+  if (!total) return { ok: false, erro: 'Nenhum item marcado — marque um a um o que é teste.' };
   try {
-    const r = await limparEnsaio(ctx.db, empresaId, escolhidas, ctx.perfil.nome);
+    const r = await limparEnsaio(ctx.db, empresaId, selecao, ctx.perfil.nome);
     log(ctx.perfil.nome, 'VIRADA DA CHAVE: LIMPOU O ENSAIO', `empresa ${empresaId}: ${Object.entries(r.feito).map(([k, q]) => `${k} ${q}`).join(', ')}`);
     return { ok: true, info: r };
   } catch (e) { return falha(e); }

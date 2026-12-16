@@ -19,7 +19,7 @@ import { botaoCls } from '../../../../components/ui/erp';
 const VISIVEL: StatusFicha[] = ['RESERVADA', 'EM_LOCACAO', 'FINALIZADA'];
 const ALTERAVEL: StatusFicha[] = ['RESERVADA', 'EM_LOCACAO'];
 const num = (s: string) => { const x = Number(String(s || '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
-const btn = 'text-[11px] md:text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
+const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
 
 export default function PainelFichaLocacao({ fichaId, accessToken, status, alterado, podeEditar, dataFim, onMudou }: {
   fichaId: number; accessToken: string; status: StatusFicha; alterado: boolean; podeEditar: boolean; dataFim: string; onMudou: () => void;

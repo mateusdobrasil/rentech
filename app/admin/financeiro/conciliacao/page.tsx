@@ -18,7 +18,7 @@ import { AcessoNegado, CabecalhoPagina, CarregandoPagina, tab } from '../../../c
 // Conciliação bancária por OFX (Financeiro completo, 2026-11-20).
 const STATUS: Record<string, string> = { PENDENTE: 'bg-amber-50 text-amber-700 ring-amber-200', CONCILIADO: 'bg-emerald-50 text-emerald-700 ring-emerald-200', IGNORADO: 'bg-gray-200 text-gray-500' };
 const ROT: Record<string, string> = { PENDENTE: 'pendente', CONCILIADO: 'conciliado', IGNORADO: 'ignorado' };
-const btn = 'text-[11px] md:text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
+const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
 const inp = 'mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm';
 const dist = (a: string, b: string) => Math.abs(Math.round((Date.parse(`${a}T12:00:00Z`) - Date.parse(`${b}T12:00:00Z`)) / 86_400_000));
 

@@ -25,7 +25,7 @@ const SITUACAO: Record<string, { rot: string; cls: string }> = {
 };
 const FORMAS = ['TRANSFERÊNCIA', 'PIX', 'BOLETO', 'DEPÓSITO', 'CARTÃO'];
 const num = (s: string) => { const x = Number(String(s || '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
-const btn = 'text-[11px] md:text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
+const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
 const inp = 'mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm';
 
 function baixar(base64: string, nome: string) {

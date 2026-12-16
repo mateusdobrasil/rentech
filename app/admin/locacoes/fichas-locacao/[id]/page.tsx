@@ -260,7 +260,7 @@ export default function FichaLocacaoPage() {
     await pdf({ comprovanteId: cid });
   };
 
-  const btn = 'text-[11px] md:text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
+  const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
   const selo = f.status === 'C'
     ? <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-gray-100 text-gray-400 line-through">Cancelada (ensaio)</span>
     : f.status === 'F'

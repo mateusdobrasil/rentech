@@ -195,7 +195,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
     }
   };
 
-  const btn = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-colors disabled:opacity-50 whitespace-nowrap';
+  const btn = 'text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border transition-colors disabled:opacity-50 whitespace-nowrap';
 
   return (
     <div className="flex flex-col lg:flex-row gap-6">

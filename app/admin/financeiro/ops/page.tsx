@@ -58,7 +58,7 @@ interface OP {
 
 // Barra de filtros: rótulo fixo em cima de cada campo, pra saber qual é qual
 // mesmo depois de escolher um valor.
-const ROTULO_FILTRO = 'block text-[10px] font-bold text-muted uppercase tracking-wider mb-1';
+const ROTULO_FILTRO = 'block text-[10px] font-semibold text-muted mb-1';
 const SELECT_FILTRO = 'w-full min-w-0 p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink truncate';
 
 export default function PainelFinanceiro() {

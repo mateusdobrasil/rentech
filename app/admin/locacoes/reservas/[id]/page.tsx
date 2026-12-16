@@ -551,7 +551,7 @@ export default function EditorFichaPage() {
   const inputCls = cls.input;
   const labelCls = cls.rotulo;
 const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
-  const btn = 'px-4 py-2 rounded-lg font-semibold uppercase text-[11px] tracking-wider disabled:opacity-40';
+  const btn = 'px-4 py-2 rounded-lg font-semibold text-[11px] disabled:opacity-40';
 
   // itens divididos em Equipamentos e Serviços / Extras
   const itensEquip = itens.filter(i => secaoItem(i) === 'EQUIP');

@@ -214,8 +214,8 @@ if (carregando) {
               <div><label className={labelCls}>Início</label><input type="date" value={form.data_inicio} onChange={e => setForm({ ...form, data_inicio: e.target.value })} className={inputCls} /></div>
               <div><label className={labelCls}>Fim</label><input type="date" value={form.data_fim} onChange={e => setForm({ ...form, data_fim: e.target.value })} className={inputCls} /></div>
             </div>
-            <div><label className={labelCls}>O que você precisa</label><textarea value={form.itens} onChange={e => setForm({ ...form, itens: e.target.value })} rows={5} placeholder="Ex.: painel de LED 4x2,5m, 6 TVs 55&quot; com pedestal, som para 200 pessoas, operador técnico..." className={inputCls} /></div>
-            <div><label className={labelCls}>Observações</label><textarea value={form.observacoes} onChange={e => setForm({ ...form, observacoes: e.target.value })} rows={2} className={inputCls} /></div>
+            <div><label className={labelCls}>O que você precisa</label><textarea value={form.itens} onChange={e => setForm({ ...form, itens: e.target.value })} rows={5} placeholder="Ex.: painel de LED 4x2,5m, 6 TVs 55&quot; com pedestal, som para 200 pessoas, operador técnico..." className={cls.textarea} /></div>
+            <div><label className={labelCls}>Observações</label><textarea value={form.observacoes} onChange={e => setForm({ ...form, observacoes: e.target.value })} rows={2} className={cls.textarea} /></div>
             <button onClick={enviarSolicitacao} disabled={enviando} className={`${botaoCls('sucesso', 'lg')} w-full md:w-auto`}>{enviando ? 'Enviando...' : 'Enviar pedido de orçamento'}</button>
             {msg && <p className={`text-sm rounded-lg p-3 border ${msg.tipo === 'ok' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-700'}`}>{msg.texto}</p>}
             {painel.solicitacoes.length > 0 && (

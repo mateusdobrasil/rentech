@@ -26,7 +26,7 @@ const ORIGEM: Record<string, string> = {
 };
 const num = (s: string) => { const x = Number(String(s || '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
 const inicioMes = (iso: string) => `${iso.slice(0, 8)}01`;
-const btn = 'text-[11px] md:text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
+const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
 const inp = 'mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm';
 
 interface FormConta { id: number | null; empresa_id: number; nome: string; tipo: string; banco_codigo: string; agencia: string; numero_conta: string; nomes_p2s: string; saldo_inicial: string; data_saldo_inicial: string; ativa: boolean; observacoes: string }

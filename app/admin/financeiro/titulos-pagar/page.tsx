@@ -23,7 +23,7 @@ const PERIODOS: Record<string, string> = { MENSAL: 'Mensal', BIMESTRAL: 'Bimestr
 const ORIGEM: Record<string, { rot: string; cls: string }> = { MANUAL: { rot: 'lançada', cls: 'bg-slate-50 text-slate-600 ring-slate-200' }, OP: { rot: 'OP', cls: 'bg-blue-50 text-blue-700 ring-blue-200' }, RECORRENCIA: { rot: 'recorrente', cls: 'bg-violet-50 text-violet-700 ring-violet-200' } };
 const num = (s: string) => { const x = Number(String(s || '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
 const vs = (v: number | null | undefined) => (v == null ? '' : String(v).replace('.', ','));
-const btn = 'text-[11px] md:text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
+const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
 const inp = 'mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm';
 
 export default function TitulosPagarPage() {

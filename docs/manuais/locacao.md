@@ -6,7 +6,7 @@ Uma locação passa por cinco telas: a Ficha de Reserva (a OS), a Ficha de Loca�
 
 A reserva é o ponto de virada: só ela prende equipamento na agenda e libera a Operação. Orçamento perdido ou cancelado sai do fluxo antes dela; avaria e extravio da devolução viram títulos próprios.
 
-As telas deste manual são do sistema real. Elas mostram um ciclo de exemplo feito em 23/11/2026 com um cliente fictício. Esse ciclo é ensaio e é cancelado em seguida pelo "Limpar o ensaio".
+As telas deste manual são do sistema real. Elas mostram um ciclo de exemplo feito em 16/12/2026 com um cliente fictício. Esse ciclo é ensaio e é cancelado em seguida pelo "Limpar o ensaio".
 
 | Etapa | Quem faz | Onde fica | O que muda |
 | --- | --- | --- | --- |
@@ -57,7 +57,7 @@ Todo pedido vira uma Ficha de Reserva (FR), que é a OS da locação. Ela nasce 
 
 ![Lista de fichas: Pedidos do Portal do Cliente com o botão Converter em orçamento](img/locacao/06-pedidos-portal.png)
 
-![Orçamento FR-58109 criado a partir do pedido do portal](img/locacao/07-orcamento-do-pedido.png)
+![Orçamento FR-111012 criado a partir do pedido do portal](img/locacao/07-orcamento-do-pedido.png)
 
 ### Tabelas de preço
 
@@ -108,7 +108,7 @@ A ficha fica só com **Desfazer reserva**, **Cancelar** e **Duplicar** no topo, 
 | Sublocação | Pedir a parceiros o que falta no estoque |
 | Faturamento | Faturar (Nota de Débito) ou Só gerar títulos |
 
-![FR-58109 reservada: itens, totais, proposta, contrato, ficha de locação, sublocação, faturamento e histórico](img/locacao/13-reservada.png)
+![FR-111012 reservada: itens, totais, proposta, contrato, ficha de locação, sublocação, faturamento e histórico](img/locacao/13-reservada.png)
 
 O Histórico, no pé da ficha, registra cada passo com data, hora e usuário.
 
@@ -120,12 +120,12 @@ A agenda mostra, dia a dia, quanto sobra livre de cada equipamento. Ela soma as 
 
 - **Filtros:** empresa (Rentech ou Alfa Light), data inicial com ◀ ▶ e Hoje, período de 14, 30, 60 ou 90 dias, busca por equipamento, categoria, Só reservados e Só com falta.
 - **Célula:** o número é o que sobra livre no dia. A cor sobe de "pouco uso" para 40%+, 75%+, esgotado (0) e falta (vermelho, negativo). Célula vazia é dia sem reserva.
-- **Detalhe:** passe o mouse ou clique na célula para ver as fichas daquele dia, por exemplo "09/02/2027: 2 reservado(s) de 15 — 13 livre(s)".
+- **Detalhe:** passe o mouse ou clique na célula para ver as fichas daquele dia, por exemplo "09/02/2027: 2 reservado(s) de 14 — 12 livre(s)".
 - **Cartões do topo:** equipamentos com falta, equipamentos reservados, fichas no período e a hora da última importação do P2S (automática às 11h e às 17h).
 
 ![Agenda de disponibilidade filtrada na caixa de som, de 01 a 14/02/2027](img/locacao/15-agenda-item.png)
 
-No exemplo, a ficha reservou 2 caixas de som de 09/02 a 13/02/2027, e a agenda mostra 13 livres de 15 nesses dias.
+No exemplo, a ficha reservou 2 caixas de som de 09/02 a 13/02/2027, e a agenda mostra 12 livres de 14 nesses dias.
 
 ### Quando falta equipamento
 
@@ -141,7 +141,7 @@ A falta aparece em três lugares: no Verificar disponibilidade da ficha, na list
 
 ## 4. Saída do material
 
-A saída é registrada na Ficha de Locação (FL), que nasce da OS reservada com o número da OS mais uma letra: FL-58109/A. Cada saída gera uma OS de saída assinada pelo cliente na tela.
+A saída é registrada na Ficha de Locação (FL), que nasce da OS reservada com o número da OS mais uma letra: FL-111012/A. Cada saída gera uma OS de saída assinada pelo cliente na tela.
 
 **Onde fica:** na OS, bloco Ficha de Locação → **Abrir ficha de locação**. Depois, em Locações → Fichas de Locação.
 
@@ -169,9 +169,9 @@ Quando a OS é aprovada e reservada, a equipe recebe um push no app ("Nova OS pa
 - **OS e comprovantes:** cada OS de saída ou devolução, com data, usuário, observação, quem assinou e o PDF.
 - **Movimentações:** cada linha de saída e entrada, com patrimônio quando houver.
 
-![FL-58109/A em locação, com a OS de saída assinada](img/locacao/20-ficha-locacao-com-saida.png)
+![FL-111012/A em locação, com a OS de saída assinada](img/locacao/20-ficha-locacao-com-saida.png)
 
-No exemplo, a saída de 2 microfones e 2 caixas foi registrada em 23/11/2026 e assinada por "Ana Exemplo"; a OS passou para **Em locação**.
+No exemplo, a saída de 2 microfones e 2 caixas foi registrada em 16/12/2026 e assinada por "Ana Exemplo"; a OS passou para **Em locação**.
 
 ### Durante a locação
 
@@ -200,9 +200,9 @@ O retorno é registrado na mesma Ficha de Locação, em **Registrar devolução*
 
 **Cuidado com a devolução final:** o que não voltou vira extravio, sai do estoque e gera uma cobrança de reposição no Financeiro. O Financeiro decide se cobra ou cancela.
 
-No exemplo, voltaram as 2 caixas e os 2 microfones, um deles com o cabo com mau contato (avaria Média, cobrar do cliente, OS de manutenção aberta). A FL-58109/A ficou Finalizada, a OS FR-58109 também, e a avaria recebeu o número 7.
+No exemplo, voltaram as 2 caixas e os 2 microfones, um deles com o cabo com mau contato (avaria Média, cobrar do cliente, OS de manutenção aberta). A FL-111012/A ficou Finalizada, a OS FR-111012 também, e a avaria recebeu o número 21.
 
-![FL-58109/A finalizada: tudo voltou, duas OS assinadas e as movimentações](img/locacao/23-ficha-locacao-finalizada.png)
+![FL-111012/A finalizada: tudo voltou, duas OS assinadas e as movimentações](img/locacao/23-ficha-locacao-finalizada.png)
 
 ### Avarias e manutenção
 
@@ -213,7 +213,7 @@ No exemplo, voltaram as 2 caixas e os 2 microfones, um deles com o cabo com mau 
 - **OS de manutenção:** acompanha o conserto. Enquanto está aberta, a peça não conta como disponível na agenda.
 - **Registrar avaria** e **+ Abrir OS** servem para casos fora de uma devolução.
 
-![Avaria nº 7: cobrança, valor e observação](img/locacao/26-avaria-detalhe.png)
+![Avaria nº 21: cobrança, valor e observação](img/locacao/26-avaria-detalhe.png)
 
 ## 6. Faturamento
 
@@ -236,9 +236,9 @@ A OS é faturada depois da devolução, numa Nota de Débito com tudo junto: equ
 4. Escreva as observações que saem na nota.
 5. Clique em **Emitir Nota de Débito**.
 
-![Faturar FR-58109: composição, 2 parcelas, forma e observações da Nota de Débito](img/locacao/30-faturar-modal.png)
+![Faturar FR-111012: composição, 2 parcelas, forma e observações da Nota de Débito](img/locacao/30-faturar-modal.png)
 
-No exemplo, a FR-58109 virou a Nota de Débito ENS-0001, de R$ 1.750,00, em 2 parcelas de R$ 875,00 (07/12/2026 e 06/01/2027), no boleto.
+No exemplo, a FR-111012 virou a Nota de Débito ENS-0002, de R$ 1.750,00, em 2 parcelas de R$ 875,00 (30/12/2026 e 29/01/2027), no boleto.
 
 ### Notas emitidas
 
@@ -253,9 +253,9 @@ A aba **Notas emitidas** lista nota, emissão, cliente, OS, valor, situação e 
 | NFS-e | Abre a emissão da nota fiscal de serviço (o Fiscal ainda está em homologação) |
 | cancelar | Cancela a nota com motivo; as parcelas em aberto são canceladas e o saldo volta para a fila. Se alguma parcela já foi recebida, estorne o recebimento antes |
 
-![Notas emitidas: ENS-0001 paga em parte, com PDF, e-mail, WhatsApp, link, NFS-e e cancelar](img/locacao/31-notas-emitidas.png)
+![Notas emitidas: ENS-0002 paga em parte, com PDF, e-mail, WhatsApp, link, NFS-e e cancelar](img/locacao/31-notas-emitidas.png)
 
-A situação acompanha as parcelas. Depois da baixa da 1ª parcela, a ENS-0001 ficou **Paga em parte**.
+A situação acompanha as parcelas. Depois da baixa da 1ª parcela, a ENS-0002 ficou **Paga em parte**.
 
 **Na fase paralela:** as Notas de Débito daqui são da série de ensaio (ENS-), com marca d'água, e o e-mail vai só para você. A nota oficial continua saindo do P2S. Na virada da chave, a numeração oficial continua do último número de Nota de Débito do P2S.
 
@@ -276,7 +276,7 @@ Cada valor a receber da locação é um título em Títulos a Receber, e o receb
 | Reposição (não devolvido) | Extravio automático na devolução final |
 | Avulsos | + Título avulso: empresa, cliente, descrição, valor, vencimento |
 
-No exemplo ficaram três títulos: as duas parcelas de R$ 875,00 da ENS-0001 e a avaria nº 7, de R$ 80,00 com vencimento em 07/12/2026.
+No exemplo ficaram três títulos: as duas parcelas de R$ 875,00 da ENS-0002 e a avaria nº 21, de R$ 80,00 com vencimento em 15/01/2027.
 
 ### A tela
 
@@ -309,9 +309,9 @@ Com o boleto emitido, a linha mostra o selo 🧾 Boleto emitido. O botão **🧾
 3. Escolha a forma e informe juros/multa ou desconto, se houver.
 4. Escreva uma observação, se precisar, e clique em **Confirmar recebimento**.
 
-![Registrar recebimento da parcela 1/2 da ENS-0001](img/locacao/33-baixa-titulo.png)
+![Registrar recebimento da parcela 1/2 da ENS-0002](img/locacao/33-baixa-titulo.png)
 
-No exemplo, a parcela 1/2 (R$ 875,00) foi recebida em 23/11/2026 por boleto. O cartão "Recebido no mês" passou a R$ 875,00, a parcela saiu da lista de abertos e a Nota de Débito ficou Paga em parte.
+No exemplo, a parcela 1/2 (R$ 875,00) foi recebida em 16/12/2026 por boleto. O cartão "Recebido no mês" passou a R$ 875,00, a parcela saiu da lista de abertos e a Nota de Débito ficou Paga em parte.
 
 ![Títulos a Receber depois da baixa: R$ 875,00 recebidos no mês, avaria e parcela 2/2 em aberto](img/locacao/34-titulos-apos-baixa.png)
 
@@ -352,9 +352,9 @@ O cliente acompanha a locação pelo Portal; a empresa acompanha pelos Indicador
 | Histórico | Locações concluídas, com período, local, empresa, valor e Detalhes |
 | + Pedir orçamento | O formulário de pedido (seção 2) |
 
-No exemplo, depois da devolução, a FR-58109 aparece no Histórico do cliente como **Concluída**, com R$ 1.750,00.
+No exemplo, depois da devolução, a FR-111012 aparece no Histórico do cliente como **Concluída**, com R$ 1.750,00.
 
-![Portal do Cliente: histórico com a FR-58109 concluída](img/locacao/37-portal-historico.png)
+![Portal do Cliente: histórico com a FR-111012 concluída](img/locacao/37-portal-historico.png)
 
 **Na fase paralela:** o Portal mostra só as fichas feitas no sistema, sem as do P2S, e ainda não mostra títulos. As duas coisas são ligadas na virada da chave.
 

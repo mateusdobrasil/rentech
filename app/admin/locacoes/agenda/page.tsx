@@ -168,7 +168,7 @@ export default function AgendaPage() {
                 {categorias.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
               <label className="flex items-center gap-1.5 text-[12px] font-medium text-gray-500"><input type="checkbox" checked={soComReserva} onChange={e => setSoComReserva(e.target.checked)} />Só reservados</label>
-              <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-red-600"><input type="checkbox" checked={soConflito} onChange={e => setSoConflito(e.target.checked)} />Só com falta</label>
+              <label className="flex items-center gap-1.5 text-[12px] font-medium text-red-600"><input type="checkbox" checked={soConflito} onChange={e => setSoConflito(e.target.checked)} />Só com falta</label>
             </div>
             <div className="flex flex-wrap items-center gap-3 mt-3 text-[11px] text-gray-500">
               <span className="font-semibold ">Célula = quanto sobra livre:</span>

@@ -25,7 +25,7 @@ const STATUS: Record<string, { rotulo: string; cls: string }> = {
 const STATUS_OP: Record<string, string> = { PENDENTE: 'bg-amber-50 text-amber-700 ring-amber-200', PAGO: 'bg-emerald-50 text-emerald-700 ring-emerald-200', REPROVADA: 'bg-red-50 text-red-400' };
 const q3 = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const num = (s: string) => { const x = Number(String(s || '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
-const btn = 'text-[11px] md:text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
+const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
 
 export default function SublocacaoPage() {
   const router = useRouter();

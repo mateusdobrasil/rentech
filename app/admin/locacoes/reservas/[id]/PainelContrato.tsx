@@ -153,7 +153,7 @@ export default function PainelContrato({ fichaId, accessToken, status, alterado,
     try { await navigator.clipboard.writeText(link); toast('Link copiado.', 'success'); } catch { toast(link, 'info'); }
   };
 
-  const btn = 'px-3 py-2 rounded-lg font-semibold uppercase text-[11px] tracking-wider disabled:opacity-40';
+  const btn = 'px-3 py-2 rounded-lg font-semibold text-[11px] disabled:opacity-40';
   const inputCls = cls.input;
   const labelCls = cls.rotulo;
 const mudarPessoa = (chave: number, parcial: Partial<Pessoa>) => setPessoas(l => l.map(p => (p.chave === chave ? { ...p, ...parcial } : p)));

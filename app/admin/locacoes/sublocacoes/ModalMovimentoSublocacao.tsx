@@ -40,7 +40,7 @@ export default function ModalMovimentoSublocacao({ sublocacaoId, numero, fornece
     toast(tipo === 'ENTRADA' ? 'Entrada do parceiro registrada.' : 'Devolução ao parceiro registrada.', 'success');
     onFeito();
   };
-  const btn = 'text-[11px] md:text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40';
+  const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40';
 
   return (
     <Modal open onClose={onClose} title={`${tipo === 'ENTRADA' ? '📥 Entrada do parceiro' : '📤 Devolução ao parceiro'} · ${numero}`} headerColor={tipo === 'ENTRADA' ? '#0C1D4D' : '#EA580C'}

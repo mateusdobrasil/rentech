@@ -134,7 +134,7 @@ export default function PainelProposta({ fichaId, accessToken, status, alterado,
     catch { await confirmar({ title: 'Link de assinatura', message: p.link_assinatura, confirmLabel: 'OK' }); }
   };
 
-  const btn = 'px-3 py-2 rounded-lg font-semibold uppercase text-[11px] tracking-wider disabled:opacity-40';
+  const btn = 'px-3 py-2 rounded-lg font-semibold text-[11px] disabled:opacity-40';
   const inputCls = cls.input;
   const labelCls = cls.rotulo;
 return (

@@ -53,7 +53,7 @@ interface Abono {
 
 // Botões do card "2. Ponto via WhatsApp" — todos no mesmo padrão neutro
 // (pedido de 2026-12-15: estavam coloridos demais).
-const BOTAO_CARD_WHATSAPP = 'w-full bg-white border-2 border-line-strong text-slate-700 hover:border-navy hover:text-navy font-bold uppercase tracking-widest text-xs py-4 rounded-lg transition-colors flex items-center justify-center gap-2';
+const BOTAO_CARD_WHATSAPP = 'w-full bg-white border-2 border-line-strong text-slate-700 hover:border-navy hover:text-navy font-semibold text-xs py-4 rounded-lg transition-colors flex items-center justify-center gap-2';
 
 export default function GestaoDePonto() {
   const toast = useToast();

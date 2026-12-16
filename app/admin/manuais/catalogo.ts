@@ -34,7 +34,7 @@ const SO_GESTAO = ['ADMINISTRADOR', 'DIRETORIA'];
 
 export const MANUAIS: ManualCatalogo[] = [
   {
-    slug: 'locacao', titulo: 'Sistema de Locação', grupo: 'SISTEMA', icone: '🎛️', atualizadoEm: '2026-11-23',
+    slug: 'locacao', titulo: 'Sistema de Locação', grupo: 'SISTEMA', icone: '🎛️', atualizadoEm: '2026-12-16',
     descricao: 'O ciclo completo com as telas reais: cliente, pedido e orçamento, reserva, agenda, saída, retorno, faturamento, cobrança e recebimento.',
     fonte: 'docs/manuais/locacao.md',
   },

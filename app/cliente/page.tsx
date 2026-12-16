@@ -251,12 +251,14 @@ if (carregando) {
               ))}
               {ficha.local && <div className="col-span-2"><p className={labelCls}>Local</p><p className="font-semibold">{ficha.local}{ficha.estande ? ` · ${ficha.estande}` : ''}</p></div>}
             </div>
+            <div className="overflow-x-auto -mx-1 px-1">
             <table className={tab.tabela}>
               <thead><tr className={tab.cabecalho}><th className={tab.th}>Item</th><th className={`${tab.th} text-right`}>Qtd</th><th className={`${tab.th} text-right`}>Dias</th><th className={`${tab.th} text-right`}>Total</th></tr></thead>
               <tbody>{ficha.itens.map((i: any, k: number) => (
                 <tr key={k} className={tab.linha}><td className="px-3 py-2">{i.descricao}</td><td className="px-3 py-2 text-right">{i.quantidade.toLocaleString('pt-BR')}</td><td className="px-3 py-2 text-right">{i.dias || '—'}</td><td className="px-3 py-2 text-right font-semibold">{BRL(i.valor_total)}</td></tr>
               ))}</tbody>
             </table>
+            </div>
             <div className="text-right text-sm space-y-0.5">
               {ficha.valores.desconto > 0 && <p className="text-gray-500">Desconto: − {BRL(ficha.valores.desconto)}</p>}
               <p className="text-xl font-bold">Total {BRL(ficha.valores.total)}</p>

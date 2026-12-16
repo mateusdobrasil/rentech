@@ -29,7 +29,7 @@ import type { supabaseAdmin } from '../supabase';
 import { consultarObjetos, criterio, p2sParaData, type AmbienteP2s, type ObjetoP2s } from '../p2s';
 import { resolverCentrosP2s, empresaIdDoCentroP2s } from '../empresaP2s';
 import type { LinhaEmpresa } from '../empresa';
-import { periodoAlocacao, daterangeInclusivo, diasInclusivos, somarDias } from './datas';
+import { periodoAlocacao, daterangeInclusivo, diasInclusivos, somarDias, ATE_A_BAIXA } from './datas';
 import { empresasCongeladas } from '../virada/estado';
 import { sincronizarParceirosPorOidsCore } from '../../admin/comercial/parceiros/parceirosCore';
 import { garantirEventosPorOid } from './eventosP2s';
@@ -220,10 +220,12 @@ async function importarSemTrava(db: Db, opcoes: OpcoesImportacao): Promise<Resul
 
   const cabPorOid = new Map(cabecalhos.map(c => [c.p2s_oid as string, c]));
   const idPorOid = new Map<string, number>();
+  // Datas de operação informadas AQUI (✏️ na ficha): o P2S não as tem e o upsert não as toca.
+  const datasLocais = new Map<number, { data_saida: string | null; data_montagem: string | null; data_desmontagem: string | null; data_retorno: string | null }>();
   for (let i = 0; i < cabecalhos.length; i += 300) {
-    const { data, error } = await db.from('locacao_fichas_reserva').upsert(cabecalhos.slice(i, i + 300), { onConflict: 'p2s_oid' }).select('id, p2s_oid');
+    const { data, error } = await db.from('locacao_fichas_reserva').upsert(cabecalhos.slice(i, i + 300), { onConflict: 'p2s_oid' }).select('id, p2s_oid, data_saida, data_montagem, data_desmontagem, data_retorno');
     if (error) throw error;
-    for (const x of data || []) idPorOid.set(x.p2s_oid, x.id);
+    for (const x of data || []) { idPorOid.set(x.p2s_oid, x.id); datasLocais.set(x.id, x); }
   }
   res.gravadas = idPorOid.size;
 
@@ -288,9 +290,18 @@ async function importarSemTrava(db: Db, opcoes: OpcoesImportacao): Promise<Resul
         const ini = dataISO(it.DataInicial) || cab.data_inicio;
         let fimIt = dataISO(it.DataFinal) || cab.data_fim;
         if (fimIt < ini) fimIt = ini;
-        // em locação, ainda não devolvido e já passou do fim: segue ocupando até hoje (atraso)
-        if (ocupa === 'LOCADO' && n(it.QuantidadeNaoRetPositiva) > 0 && fimIt < hoje) { fimIt = hoje; res.atrasados++; }
-        const p = periodoAlocacao({ data_inicio: ini, data_fim: fimIt }, n(prod.dias_preparo), n(prod.dias_retorno));
+        // Datas de operação informadas aqui valem quando cabem no período do item
+        const loc = datasLocais.get(fichaId);
+        const antes = (d?: string | null) => (d && d <= ini ? d : null);
+        const depois = (d?: string | null) => (d && d >= fimIt ? d : null);
+        const datasItem = {
+          data_saida: antes(loc?.data_saida), data_montagem: antes(loc?.data_montagem), data_inicio: ini, data_fim: fimIt,
+          data_desmontagem: depois(loc?.data_desmontagem), data_retorno: depois(loc?.data_retorno),
+        };
+        const p = periodoAlocacao(datasItem, n(prod.dias_preparo), n(prod.dias_retorno));
+        // em locação, ainda não devolvido e já passou o retorno: segue preso até a baixa (decisão do usuário)
+        const volta = datasItem.data_retorno || datasItem.data_desmontagem || fimIt;
+        if (ocupa === 'LOCADO' && n(it.QuantidadeNaoRetPositiva) > 0 && volta < hoje) { p.fim = ATE_A_BAIXA; res.atrasados++; }
         alocPendentes.push({ ficha_id: fichaId, ordem, empresa_id: cab.empresa_id, produto_id: prod.id, quantidade: emAberto, periodo: daterangeInclusivo(p.inicio, p.fim), status: ocupa });
       }
       ordem++;

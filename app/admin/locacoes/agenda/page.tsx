@@ -10,7 +10,7 @@ import Modal from '../../../components/ui/Modal';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarDataBR } from '../../../lib/formatadores';
-import { somarDias, hojeISO } from '../../../lib/locacao/datas';
+import { somarDias, hojeISO, semDataDeFim } from '../../../lib/locacao/datas';
 import { STATUS_FICHA, numeroFicha } from '../reservas/statusFicha';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
@@ -278,7 +278,7 @@ export default function AgendaPage() {
                           {rotuloFicha(f, a.ficha_id)}
                         </td>
                         <td className="px-3 py-2"><p className="font-semibold">{f?.cliente || '—'}</p>{f?.evento && <p className="text-[11px] text-gray-500">{f.evento}</p>}</td>
-                        <td className="px-3 py-2 whitespace-nowrap">{formatarDataBR(a.inicio)} a {formatarDataBR(a.fim)}</td>
+                        <td className="px-3 py-2 whitespace-nowrap">{formatarDataBR(a.inicio)} a {semDataDeFim(a.fim) ? <span className="font-semibold text-red-600" title="Passou o retorno e não houve baixa: segue preso até a devolução">até a baixa (atrasado)</span> : formatarDataBR(a.fim)}</td>
                         <td className="px-3 py-2 text-right font-bold">{fmt(a.quantidade)}</td>
                         <td className="px-3 py-2">{f && <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap ${STATUS_FICHA[f.status]?.cls}`}>{STATUS_FICHA[f.status]?.rotulo}</span>}</td>
                       </tr>

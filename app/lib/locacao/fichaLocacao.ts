@@ -25,10 +25,10 @@
 // cancelado fica só no histórico e a avaria vira "não cobrar".
 // Prorrogação e complemento são do COMERCIAL (envolvem custo): ficam no
 // painel da OS (ficha de reserva), não na tela da operação.
-//   atraso    → estenderAtrasos (cron) puxa o fim do LOCADO para hoje + retorno
+//   atraso    → estenderAtrasos (cron): passou o retorno sem baixa, o LOCADO fica preso até a baixa (ATE_A_BAIXA)
 import type { supabaseAdmin } from '../supabase';
 import { expandirKits, verificarDisponibilidade, reservarItensAdicionais, sublocadoPorProduto, type LinhaDisponibilidade } from './disponibilidade';
-import { periodoAlocacao, daterangeInclusivo, lerDaterange, somarDias, diasInclusivos, hojeISO, dataValida, type DatasFicha } from './datas';
+import { periodoAlocacao, daterangeInclusivo, lerDaterange, somarDias, diasInclusivos, hojeISO, dataValida, ATE_A_BAIXA, type DatasFicha } from './datas';
 import { numeroFichaPorId } from './fichaNumero';
 import { registrarAvaria } from './manutencao';
 import { precificarItens, type Modalidade } from './precificacao';
@@ -592,7 +592,8 @@ export async function prorrogarLocacao(db: Db, reservaId: number, novoFim: strin
   for (const x of (ativas || []) as any[]) {
     const fimNovo = periodoAlocacao(novasDatas, n(info.get(x.produto_id)?.dias_preparo), n(info.get(x.produto_id)?.dias_retorno)).fim;
     const per = lerDaterange(x.periodo);
-    if (!per || fimNovo <= per.fim) continue;
+    // atrasado (até a baixa) com nova data: volta a ter fim
+    if (!per || (fimNovo <= per.fim && per.fim !== ATE_A_BAIXA)) continue;
     const { error: eU } = await db.from('locacao_alocacoes').update({ periodo: daterangeInclusivo(per.inicio, fimNovo), updated_at: new Date().toISOString() }).eq('id', x.id);
     if (eU) throw new Error(eU.message.includes('patrimonio_sem_conflito') ? 'Uma peça ficou reservada para outra ficha agora há pouco. Tente de novo.' : eU.message);
   }
@@ -637,8 +638,10 @@ async function estimarProrrogacao(db: Db, r: any, delta: number): Promise<number
 // Pedido do usuário (2026-12-16): montagem, desmontagem e retorno mudam depois
 // de aprovar, inclusive com o material na rua e nas fichas do P2S (lá só vêm
 // início e fim; essas datas são nossas e o sync do P2S não as sobrescreve).
-// Ficha do sistema: a reserva dos equipamentos acompanha as datas novas — o
-// que alonga confere disponibilidade, o que encurta só libera.
+// A reserva dos equipamentos acompanha as datas novas. Ficha do sistema: o que
+// alonga confere disponibilidade, o que encurta só libera. Ficha do P2S: só
+// ajusta (quem manda na reserva é o P2S até a virada). Material na rua com o
+// retorno informado ainda no passado segue preso até a baixa (ATE_A_BAIXA).
 export interface DatasOperacao { data_montagem: string | null; data_desmontagem: string | null; data_retorno: string | null }
 
 export async function alterarDatasOperacao(db: Db, reservaId: number, novas: DatasOperacao, usuario: string):
@@ -659,7 +662,9 @@ export async function alterarDatasOperacao(db: Db, reservaId: number, novas: Dat
   if ((r.data_retorno || null) !== ret) mudancas.push(`Retorno ${br(r.data_retorno)} → ${br(ret)}`);
   if (!mudancas.length) return { ok: true, mudancas };
 
-  if (r.origem === 'SISTEMA') {
+  {
+    const doSistema = r.origem === 'SISTEMA';
+    const hoje = hojeISO();
     const novasDatas: DatasFicha = {
       data_saida: r.data_saida, data_montagem: mont, data_inicio: r.data_inicio, data_fim: r.data_fim, data_desmontagem: desm, data_retorno: ret,
     };
@@ -683,11 +688,11 @@ export async function alterarDatasOperacao(db: Db, reservaId: number, novas: Dat
       });
       return v.temFalta ? v.linhas.filter(l => l.falta > 0) : null;
     };
-    if (saidaNova < saidaAntiga) {
+    if (doSistema && saidaNova < saidaAntiga) {
       const faltas = await conferir(saidaNova, somarDias(saidaAntiga, -1), demandaAntes);
       if (faltas) return { ok: false, erro: 'Falta equipamento para adiantar a montagem.', faltas };
     }
-    if (voltaNova > voltaAntiga) {
+    if (doSistema && voltaNova > voltaAntiga) {
       const faltas = await conferir(somarDias(voltaAntiga, 1), voltaNova, demandaDepois);
       if (faltas) return { ok: false, erro: 'Falta equipamento para os dias a mais até o retorno.', faltas };
     }
@@ -696,10 +701,11 @@ export async function alterarDatasOperacao(db: Db, reservaId: number, novas: Dat
     const novoPeriodo = (x: any) => {
       const p = periodoAlocacao(novasDatas, n(info.get(x.produto_id)?.dias_preparo), n(info.get(x.produto_id)?.dias_retorno));
       const per = lerDaterange(x.periodo);
-      return { per, inicio: x.status === 'LOCADO' && per ? per.inicio : p.inicio, fim: p.fim };
+      const atrasado = x.status === 'LOCADO' && voltaNova < hoje;
+      return { per, inicio: x.status === 'LOCADO' && per ? per.inicio : p.inicio, fim: atrasado ? ATE_A_BAIXA : p.fim };
     };
     // peça a peça: o trecho a mais não pode estar preso em outra ficha
-    for (const x of lista.filter(a => a.patrimonio_id)) {
+    for (const x of lista.filter(a => doSistema && a.patrimonio_id)) {
       const { per, inicio, fim } = novoPeriodo(x);
       if (!per) continue;
       const trechos: [string, string][] = [];
@@ -788,24 +794,30 @@ export async function complementarLocacao(db: Db, reservaId: number, itens: { pr
 }
 
 // ============================================================================
-// ATRASOS (cron): o que não voltou no prazo continua ocupando a agenda
+// ATRASOS (cron): o que não voltou no prazo segue preso até a baixa
 // ============================================================================
+// Decisão do usuário (2026-12-16): passou o retorno informado (retorno →
+// desmontagem → fim do evento) e não houve baixa, o equipamento continua
+// ocupando a agenda SEM data de fim (ATE_A_BAIXA) — também nas datas futuras.
+// Sai disso com a devolução, um novo retorno (✏️ na ficha) ou prorrogação.
+// Vale para ficha do sistema e do P2S (no P2S a importação faz o mesmo).
 export async function estenderAtrasos(db: Db): Promise<{ estendidas: number; conflitos: string[] }> {
   const hoje = hojeISO();
-  const { data: reservas } = await db.from('locacao_fichas_reserva').select('id').eq('origem', 'SISTEMA').eq('status', 'EM_LOCACAO');
-  const ids = ((reservas || []) as any[]).map(r => r.id);
-  if (!ids.length) return { estendidas: 0, conflitos: [] };
-  const { data: alocs } = await db.from('locacao_alocacoes').select('id, ficha_id, produto_id, periodo, patrimonio:locacao_patrimonios(numero_patrimonio), produto:produtos(nome_item, dias_retorno)')
-    .in('ficha_id', ids).eq('status', 'LOCADO');
+  const { data: reservas } = await db.from('locacao_fichas_reserva').select('id, data_fim, data_desmontagem, data_retorno').eq('status', 'EM_LOCACAO');
+  const atrasadas = ((reservas || []) as any[]).filter(r => (r.data_retorno || r.data_desmontagem || r.data_fim) < hoje).map(r => r.id);
+  if (!atrasadas.length) return { estendidas: 0, conflitos: [] };
   let estendidas = 0;
   const conflitos: string[] = [];
-  for (const a of (alocs || []) as any[]) {
-    const per = lerDaterange(a.periodo);
-    const alvo = somarDias(hoje, n(a.produto?.dias_retorno));
-    if (!per || per.fim >= alvo) continue;
-    const { error } = await db.from('locacao_alocacoes').update({ periodo: daterangeInclusivo(per.inicio, alvo), updated_at: new Date().toISOString() }).eq('id', a.id);
-    if (error) conflitos.push(`${numeroFichaPorId(a.ficha_id)}: ${a.patrimonio?.numero_patrimonio || a.produto?.nome_item || 'peça'} atrasada e já reservada para outra ficha`);
-    else estendidas++;
+  for (let i = 0; i < atrasadas.length; i += 200) {
+    const { data: alocs } = await db.from('locacao_alocacoes').select('id, ficha_id, produto_id, periodo, patrimonio:locacao_patrimonios(numero_patrimonio), produto:produtos(nome_item)')
+      .in('ficha_id', atrasadas.slice(i, i + 200)).eq('status', 'LOCADO');
+    for (const a of (alocs || []) as any[]) {
+      const per = lerDaterange(a.periodo);
+      if (!per || per.fim >= ATE_A_BAIXA) continue;
+      const { error } = await db.from('locacao_alocacoes').update({ periodo: daterangeInclusivo(per.inicio, ATE_A_BAIXA), updated_at: new Date().toISOString() }).eq('id', a.id);
+      if (error) conflitos.push(`${numeroFichaPorId(a.ficha_id)}: ${a.patrimonio?.numero_patrimonio || a.produto?.nome_item || 'peça'} atrasada e já reservada para outra ficha`);
+      else estendidas++;
+    }
   }
   return { estendidas, conflitos };
 }

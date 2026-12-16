@@ -20,8 +20,6 @@ const STATUS_APROVADOS = ['RESERVADA', 'EM_LOCACAO', 'FINALIZADA'];
 const MAX_DIAS_JANELA = 62;
 /** Folga para achar fichas cuja saída vem antes do início (ou a volta depois do fim). */
 const FOLGA_DIAS = 15;
-/** Retirada que passou e o material ainda não voltou: mostra até 30 dias para trás. */
-const DIAS_ATRASO = 30;
 export type StatusFichaAgenda = 'RESERVADA' | 'EM_LOCACAO' | 'FINALIZADA';
 
 export interface FichaAgenda {
@@ -94,12 +92,12 @@ export async function agendaOperacaoAction(accessToken: string, args: { inicio: 
       .lte('data_inicio', somarDias(fim, FOLGA_DIAS)).gte('data_fim', somarDias(inicio, -FOLGA_DIAS))
       .order('id').range(de, ate));
     if (error) throw error;
-    // Material que deveria ter voltado e ainda está em locação (só conta quando o período inclui hoje).
+    // Material que deveria ter voltado e ainda está em locação, sem limite de idade (segue preso até a baixa).
     let atrasadas: any[] = [];
     if (inicio <= hoje && hoje <= fim) {
       const r = await db.from('locacao_fichas_reserva').select(colunas)
         .eq('status', 'EM_LOCACAO').in('empresa_id', ids)
-        .gte('data_fim', somarDias(hoje, -DIAS_ATRASO - FOLGA_DIAS)).lt('data_fim', hoje).limit(1000);
+        .lt('data_fim', hoje).order('data_fim', { ascending: false }).limit(1000);
       if (r.error) throw r.error;
       atrasadas = r.data || [];
     }
@@ -117,7 +115,7 @@ export async function agendaOperacaoAction(accessToken: string, args: { inicio: 
       const retirada = dataValida(f.data_retorno) ? f.data_retorno : desmontagem;
       const saidaReal = dataValida(f.data_saida) || dataValida(f.data_montagem);
       const voltaReal = dataValida(f.data_retorno) || dataValida(f.data_desmontagem);
-      const atrasada = f.status === 'EM_LOCACAO' && retirada < hoje && retirada >= somarDias(hoje, -DIAS_ATRASO);
+      const atrasada = f.status === 'EM_LOCACAO' && retirada < hoje;
       const toca = (entrega >= inicio && entrega <= fim) || (retirada >= inicio && retirada <= fim) || (f.data_inicio <= fim && fimEv >= inicio) || atrasada;
       if (!toca) continue;
       brutas.push(f);

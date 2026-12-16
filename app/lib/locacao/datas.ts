@@ -49,6 +49,14 @@ export function lerDaterange(r: string): { inicio: string; fim: string } | null 
 
 export const daterangeInclusivo = (inicio: string, fim: string) => `[${inicio},${fim}]`;
 
+/**
+ * Fim de alocação de material ATRASADO (decisão do usuário, 2026-12-16): passou
+ * o retorno e não houve baixa → segue preso até a devolução, sem data de fim.
+ * Informar um novo retorno (✏️ na ficha) ou prorrogar volta a ter data.
+ */
+export const ATE_A_BAIXA = '2999-12-31';
+export const semDataDeFim = (fim?: string | null) => !!fim && fim >= ATE_A_BAIXA;
+
 /** Meses cobrados na modalidade mensal: cada 30 dias (ou fração) = 1 mês. */
 export const mesesCobrados = (dias: number) => Math.max(1, Math.ceil(dias / 30));
 

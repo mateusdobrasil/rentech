@@ -145,6 +145,10 @@ A agenda mostra, dia a dia, quanto sobra livre de cada equipamento. Ela soma as 
 
 No exemplo, a ficha reservou 2 caixas de som de 09/02 a 13/02/2027, e a agenda mostra 12 livres de 14 nesses dias.
 
+**Quando o equipamento fica livre de novo:** pela **data de retorno informada** na ficha (ou a desmontagem, ou o fim do evento), mais os dias de retorno do produto. Não é preciso esperar a baixa da devolução: se a ficha diz que o material volta dia 20, ele já aparece livre para reservas a partir daí.
+
+**Material atrasado:** passou o retorno e não houve baixa, o equipamento **segue preso até a baixa**, também nas datas futuras, e aparece na agenda como "até a baixa (atrasado)" e na Agenda da operação como retirada **Atrasada**. Ele volta a ficar livre com a devolução registrada (aqui ou no P2S), com um novo retorno informado em **✏️ Alterar montagem, desmontagem e retorno**, ou com a prorrogação da locação.
+
 ### Quando falta equipamento
 
 A falta aparece em três lugares: no Verificar disponibilidade da ficha, na lista de faltas do Aprovar e reservar e em vermelho na agenda. Para cobrir, use a sublocação.

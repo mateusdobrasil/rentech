@@ -203,7 +203,7 @@ export default function AgendaPage() {
 
       <main className="mt-4 flex min-h-0 flex-1 flex-col">
         {!dados ? <div className="py-20 text-center text-muted">Carregando a agenda…</div>
-          : modo === 'DIA' ? <VisaoDia dados={dados} dia={dia} hoje={hoje} nomeEmpresa={nomeEmpresa} telaCheia={telaCheia} />
+          : modo === 'DIA' ? <VisaoDia dados={dados} dia={dia} hoje={hoje} nomeEmpresa={nomeEmpresa} />
           : modo === 'SEMANA' ? <VisaoSemana dados={dados} hoje={hoje} irPara={d => { setAncora(d === hojeISO() ? null : d); mudarModo('DIA'); }} />
           : <VisaoMes dados={dados} mes={dia.slice(0, 7)} hoje={hoje} irPara={d => { setAncora(d === hojeISO() ? null : d); mudarModo('DIA'); }} />}
       </main>
@@ -221,7 +221,7 @@ export default function AgendaPage() {
 
 /* ─────────────── Dia ─────────────── */
 
-function VisaoDia({ dados, dia, hoje, nomeEmpresa, telaCheia }: { dados: DadosAgenda; dia: string; hoje: string; nomeEmpresa: Map<number, string>; telaCheia: boolean }) {
+function VisaoDia({ dados, dia, hoje, nomeEmpresa }: { dados: DadosAgenda; dia: string; hoje: string; nomeEmpresa: Map<number, string> }) {
   const colunas = (['ENTREGA', 'ANDAMENTO', 'RETIRADA'] as Tipo[]).map(tipo => ({
     tipo, grupos: agrupar(dados.fichas.filter(f => tiposNoDia(f, dia, hoje).includes(tipo)), dados.eventos),
   }));

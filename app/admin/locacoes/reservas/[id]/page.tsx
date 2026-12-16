@@ -981,8 +981,8 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
                 const subtotal = lista.reduce((acc, i) => acc + totalItem(i), 0);
                 const btnLocal = 'px-2 py-1 rounded text-[11px] font-semibold bg-white/10 hover:bg-white/20 disabled:opacity-30';
                 return (
-                  <div key={ref || 'geral'} className="mb-5 border border-line rounded-xl overflow-hidden">
-                    <div className="flex flex-wrap items-center gap-2 bg-navy text-white px-3 py-2">
+                  <div key={ref || 'geral'} className="mb-5 border border-line rounded-xl">
+                    <div className="flex flex-wrap items-center gap-2 bg-navy text-white px-3 py-2 rounded-t-xl">
                       {l && editavel ? (
                         <input value={l.nome} onChange={e => mudarLocal(l.ref, { nome: e.target.value })} placeholder="Nome do local (ex.: Sala 1, Estande 42)"
                           className="bg-white/10 border border-white/25 rounded px-2 py-1 text-sm font-semibold text-white placeholder-white/50 min-w-[180px] flex-1 max-w-sm" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { comIcones } from './Icone';
 
 type ToastType = 'success' | 'error' | 'info';
 
@@ -136,7 +137,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
               key={t.id}
               className={`pointer-events-auto ${s.bg} ${s.text} border ${s.border} rounded-lg shadow-lg px-4 py-3 flex items-start gap-3 text-sm font-medium animate-[fadeIn_0.15s_ease-out]`}
             >
-              <span className="text-base leading-none">{s.icon}</span>
+              <span className="text-base leading-none">{comIcones(s.icon)}</span>
               <p className="flex-1 whitespace-pre-line">{t.message}</p>
               <button onClick={() => dismissToast(t.id)} className="text-lg leading-none opacity-60 hover:opacity-100">&times;</button>
             </div>

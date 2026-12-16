@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { urlUploadAnexoAction } from './actions';
 import { BUCKET_SUPORTE, LIMITE_ANEXO_MB, MAX_ANEXOS, type Anexo } from '../../lib/suporte/constantes';
+import { Icone } from '../../components/ui/Icone';
 
 export const tamanhoLegivel = (b: number) => (b >= 1024 * 1024 ? `${(b / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const ehImagem = (a: Anexo) => (a.tipo || '').startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(a.nome);
@@ -41,7 +42,7 @@ export function SeletorAnexos({ anexos, onChange, accessToken, onErro, compacto 
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => input.current?.click()} disabled={enviando > 0 || anexos.length >= MAX_ANEXOS}
           className={`border border-dashed border-subtle text-slate-600 hover:border-accent hover:text-accent rounded-lg font-semibold transition-colors disabled:opacity-50 ${compacto ? 'px-3 py-1.5 text-[11px]' : 'px-4 py-2 text-xs'}`}>
-          📎 {enviando > 0 ? `Enviando ${enviando}…` : 'Anexar arquivo'}
+          <Icone emoji="📎" /> {enviando > 0 ? `Enviando ${enviando}…` : 'Anexar arquivo'}
         </button>
         {!compacto && <span className="text-[11px] text-subtle">Prints, fotos, PDF — até {LIMITE_ANEXO_MB} MB cada.</span>}
       </div>
@@ -49,7 +50,7 @@ export function SeletorAnexos({ anexos, onChange, accessToken, onErro, compacto 
         <div className="flex flex-wrap gap-2">
           {anexos.map(a => (
             <span key={a.path} className="inline-flex items-center gap-1.5 bg-surface-muted text-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-full max-w-full">
-              <span className="truncate max-w-[180px]">{ehImagem(a) ? '🖼️' : '📄'} {a.nome}</span>
+              <span className="truncate max-w-[180px]">{ehImagem(a) ? <><Icone emoji="🖼️" /></> : <><Icone emoji="📄" /></>} {a.nome}</span>
               <span className="text-subtle font-medium">{tamanhoLegivel(a.tamanho)}</span>
               <button type="button" onClick={() => onChange(anexos.filter(x => x.path !== a.path))} className="text-subtle hover:text-red-500 ml-0.5" aria-label={`Remover ${a.nome}`}>×</button>
             </span>
@@ -77,7 +78,7 @@ export function ListaAnexos({ anexos, urls }: { anexos: Anexo[]; urls: Record<st
         return (
           <a key={a.path} href={url || '#'} target="_blank" rel="noreferrer"
             className="inline-flex items-center gap-1.5 bg-white border border-line hover:border-accent text-accent text-[11px] font-semibold px-2.5 py-1.5 rounded-lg max-w-full">
-            <span className="truncate max-w-[200px]">📄 {a.nome}</span>
+            <span className="truncate max-w-[200px]"><Icone emoji="📄" /> {a.nome}</span>
             <span className="text-subtle font-medium">{tamanhoLegivel(a.tamanho)}</span>
           </a>
         );

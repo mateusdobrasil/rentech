@@ -12,6 +12,7 @@ import type { UltimaSincronizacao } from '../../../lib/syncLog';
 import FormProduto, { type CatalogoCategorias } from './FormProduto';
 import { contextoCadastroProdutoAction } from './actions-cadastro';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface ProdutoGrid {
   id: number;
@@ -204,7 +205,7 @@ export default function ProdutosPage() {
                   disabled={sincronizando}
                   className={botaoCls('sucesso', 'sm')}
                 >
-                  {sincronizando ? 'Sincronizando...' : '🔄 Sincronizar agora'}
+                  {sincronizando ? 'Sincronizando...' : <><Icone emoji="🔄" /> Sincronizar agora</>}
                 </button>
               </>
             )}
@@ -213,7 +214,7 @@ export default function ProdutosPage() {
 
           {feedback.show && (
             <div className={`p-4 rounded-lg border font-semibold text-sm ${feedback.tipo === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
-              {feedback.tipo === 'success' ? '✅' : '⚠'} {feedback.msg}
+              {feedback.tipo === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="⚠" /></>} {feedback.msg}
             </div>
           )}
 
@@ -248,7 +249,7 @@ export default function ProdutosPage() {
             </div>
 
             {gridErro && (
-              <p className="mb-3 text-sm font-semibold text-red-600">⚠ {gridErro}</p>
+              <p className="mb-3 text-sm font-semibold text-red-600"><Icone emoji="⚠" /> {gridErro}</p>
             )}
 
             <div className="overflow-x-auto max-h-96 border border-line rounded-lg relative min-h-[120px]">
@@ -284,7 +285,7 @@ export default function ProdutosPage() {
                         <td className="px-3 py-2 font-semibold">
                           {p.nome_item || '—'}
                           {p.origem === 'SISTEMA' && <span className="ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">sistema</span>}
-                          <button onClick={e => { e.stopPropagation(); abrirDetalhe(p.id); }} title="Ver todos os campos" className="ml-2 text-[11px] text-gray-400 hover:text-accent">🔍</button>
+                          <button onClick={e => { e.stopPropagation(); abrirDetalhe(p.id); }} title="Ver todos os campos" className="ml-2 text-[11px] text-gray-400 hover:text-accent"><Icone emoji="🔍" /></button>
                         </td>
                         <td className="px-3 py-2">{p.categoria_nome || '—'}</td>
                         <td className="px-3 py-2">{p.marca_nome || '—'}</td>
@@ -305,7 +306,7 @@ export default function ProdutosPage() {
                 disabled={pagina === 0 || gridLoading}
                 className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
-                ⬅ Anterior
+                <Icone emoji="⬅" /> Anterior
               </button>
               <span className="text-xs font-semibold text-muted">
                 Página {totalRegistros === 0 ? 0 : pagina + 1} de {Math.max(1, Math.ceil(totalRegistros / TAMANHO_PAGINA))}
@@ -315,7 +316,7 @@ export default function ProdutosPage() {
                 disabled={(pagina + 1) * TAMANHO_PAGINA >= totalRegistros || gridLoading}
                 className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
-                Próxima ➡
+                Próxima <Icone emoji="➡" />
               </button>
             </div>
           </div>

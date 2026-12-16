@@ -15,6 +15,7 @@ import { useToast, useConfirm } from '../../../components/ui/NotificationProvide
 import { formatarDataBR } from '../../../lib/formatadores';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { botaoCls, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -149,8 +150,8 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
   const seloAgendamento = (l: Linha) => {
     if (!l.funcionarioNome || !l.gozoInicio) return null;
     if (l.agendamento === 'BATE') return <span className="text-[11px] font-semibold text-emerald-600 block">✓ bate com o agendado</span>;
-    if (l.agendamento === 'DIFERENTE') return <span className="text-[11px] font-semibold text-amber-600 block" title="Há férias agendadas neste ano com outro início de gozo — confira na aba Férias">⚠ agendado com outra data</span>;
-    if (l.agendamento === 'SEM') return <span className="text-[11px] font-semibold text-amber-600 block" title="Agende o gozo na aba Férias">⚠ sem agendamento no sistema</span>;
+    if (l.agendamento === 'DIFERENTE') return <span className="text-[11px] font-semibold text-amber-600 block" title="Há férias agendadas neste ano com outro início de gozo — confira na aba Férias"><Icone emoji="⚠" /> agendado com outra data</span>;
+    if (l.agendamento === 'SEM') return <span className="text-[11px] font-semibold text-amber-600 block" title="Agende o gozo na aba Férias"><Icone emoji="⚠" /> sem agendamento no sistema</span>;
     return null;
   };
 
@@ -158,7 +159,7 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
     <div className="bg-white rounded-xl shadow-sm border-2 border-indigo-200 overflow-hidden">
       <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-line">
         <div>
-          <h3 className="text-sm font-semibold text-navy">📥 Importar Aviso + Recibo de Férias</h3>
+          <h3 className="text-sm font-semibold text-navy"><Icone emoji="📥" /> Importar Aviso + Recibo de Férias</h3>
           <p className="text-xs text-muted font-medium mt-1">
             Solte todos os PDFs da contabilidade de uma vez (os dois de cada colaborador, ou um PDF com várias páginas). O sistema identifica o colaborador pelo CPF, o tipo pelo título e o ano pelo início do gozo.
           </p>
@@ -176,13 +177,13 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
         >
           <input ref={inputRef} type="file" accept="application/pdf,.pdf" multiple className="hidden" onChange={e => e.target.files && lerArquivos(e.target.files)} />
           {progresso
-            ? <span className="text-sm font-semibold text-indigo-700">⏳ {progresso}</span>
+            ? <span className="text-sm font-semibold text-indigo-700"><Icone emoji="⏳" /> {progresso}</span>
             : <span className="text-sm font-semibold text-muted">Arraste os PDFs aqui ou <span className="text-indigo-600 underline">clique para escolher</span> (vários de uma vez)</span>}
         </div>
 
         {falhasLeitura.length > 0 && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-xs text-red-700 font-medium space-y-1">
-            <strong className="block text-[11px] font-semibold mb-1">⚠ Não deu para ler/gravar:</strong>
+            <strong className="block text-[11px] font-semibold mb-1"><Icone emoji="⚠" /> Não deu para ler/gravar:</strong>
             {falhasLeitura.map((f, i) => <div key={i}>{f}</div>)}
           </div>
         )}
@@ -192,8 +193,8 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
             <div className="text-[11px] font-semibold text-muted flex flex-wrap gap-x-4 gap-y-1">
               <span>{linhas.length} documento(s) lido(s) · {selecionadas.length} marcado(s)</span>
               <span className="text-emerald-600">✓ {completos} colaborador(es) com aviso e recibo</span>
-              {soAviso.length > 0 && <span className="text-amber-600" title={soAviso.join(', ')}>⚠ Só aviso: {soAviso.length}</span>}
-              {soRecibo.length > 0 && <span className="text-amber-600" title={soRecibo.join(', ')}>⚠ Só recibo: {soRecibo.length}</span>}
+              {soAviso.length > 0 && <span className="text-amber-600" title={soAviso.join(', ')}><Icone emoji="⚠" /> Só aviso: {soAviso.length}</span>}
+              {soRecibo.length > 0 && <span className="text-amber-600" title={soRecibo.join(', ')}><Icone emoji="⚠" /> Só recibo: {soRecibo.length}</span>}
             </div>
             <div className="overflow-x-auto border border-line rounded-lg">
               <table className={tab.tabela}>
@@ -224,7 +225,7 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
                         <td className="px-3 py-2.5">
                           <select value={l.tipo || ''} onChange={e => alterar(l.chave, { tipo: (e.target.value || null) as Linha['tipo'] })}
                             className={`p-1.5 border rounded-lg text-xs font-bold outline-none ${l.tipo ? 'border-line-strong bg-white' : 'border-red-300 bg-red-50 text-red-700'}`}>
-                            <option value="">⚠ Escolha</option>
+                            <option value="">Escolha</option>
                             <option value="AVISO">Aviso</option>
                             <option value="RECIBO">Recibo</option>
                           </select>
@@ -232,14 +233,14 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
                         <td className="px-3 py-2.5">
                           <select value={l.funcionarioNome || ''} onChange={e => alterar(l.chave, { funcionarioNome: e.target.value || null })}
                             className={`p-1.5 border rounded-lg text-xs font-semibold outline-none max-w-[260px] ${l.funcionarioNome ? 'border-line-strong bg-white' : 'border-red-300 bg-red-50 text-red-700'}`}>
-                            <option value="">⚠ Não identificado — escolha</option>
+                            <option value="">Não identificado — escolha</option>
                             {l.funcionarioNome && !colaboradores.some(c => c.nome === l.funcionarioNome) && <option value={l.funcionarioNome}>{l.funcionarioNome} (inativo)</option>}
                             {colaboradores.map(c => <option key={c.nome} value={c.nome}>{c.nome}</option>)}
                           </select>
                           <div className="flex flex-wrap items-center gap-1 mt-1">
                             {l.funcionarioNome && <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${corSeloEmpresa(l.empresaId)}`}>{nomeEmpresa(l.empresaId)}</span>}
                             {l.confianca === 'ALTA' && <span className="text-[11px] font-semibold text-emerald-600 ">✓ pelo CPF</span>}
-                            {l.confianca === 'MEDIA' && <span className="text-[11px] font-semibold text-amber-600 " title={`CPF do PDF: ${l.cpfLido || 'não lido'}`}>⚠ pelo nome — confira</span>}
+                            {l.confianca === 'MEDIA' && <span className="text-[11px] font-semibold text-amber-600 " title={`CPF do PDF: ${l.cpfLido || 'não lido'}`}><Icone emoji="⚠" /> pelo nome — confira</span>}
                             {!l.funcionarioNome && l.nomeLido && <span className="text-[11px] font-semibold text-gray-400">PDF: {l.nomeLido}{l.cpfLido ? ` · CPF ${l.cpfLido}` : ''}</span>}
                           </div>
                         </td>
@@ -255,9 +256,9 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
                           {l.tipo === 'RECIBO' ? (l.liquido != null ? BRL(l.liquido) : <span className="text-[11px] font-semibold text-amber-600 ">não lido</span>) : '—'}
                         </td>
                         <td className="px-3 py-2.5 text-[11px] font-semibold space-y-0.5">
-                          {!pronta(l) && <span className="text-red-600 block">⛔ Falta {[!l.tipo && 'tipo', !l.funcionarioNome && 'colaborador', !l.ano && 'ano'].filter(Boolean).join(', ')}</span>}
-                          {repetida && <span className="text-amber-600 block">⚠ Repetido no lote</span>}
-                          {l.jaAssinado && <span className="text-red-600 block" title="As férias deste ano já foram assinadas">⚠ Férias já assinadas</span>}
+                          {!pronta(l) && <span className="text-red-600 block"><Icone emoji="⛔" /> Falta {[!l.tipo && 'tipo', !l.funcionarioNome && 'colaborador', !l.ano && 'ano'].filter(Boolean).join(', ')}</span>}
+                          {repetida && <span className="text-amber-600 block"><Icone emoji="⚠" /> Repetido no lote</span>}
+                          {l.jaAssinado && <span className="text-red-600 block" title="As férias deste ano já foram assinadas"><Icone emoji="⚠" /> Férias já assinadas</span>}
                           {l.jaImportado && <span className="text-gray-500 block">↻ Substitui o já importado</span>}
                           {pronta(l) && !repetida && !l.jaAssinado && !l.jaImportado && <span className="text-emerald-600 block">✓ Pronto</span>}
                         </td>
@@ -270,7 +271,7 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
             <div className="flex flex-wrap items-center justify-end gap-2">
               <button onClick={() => { setLinhas([]); setFalhasLeitura([]); }} disabled={!!progresso} className={botaoCls('secundario', 'sm')}>Limpar</button>
               <button onClick={salvar} disabled={!!progresso || !selecionadas.length} className={botaoCls('primario', 'sm')}>
-                💾 Gravar {selecionadas.length} arquivo(s)
+                <Icone emoji="💾" /> Gravar {selecionadas.length} arquivo(s)
               </button>
             </div>
           </>

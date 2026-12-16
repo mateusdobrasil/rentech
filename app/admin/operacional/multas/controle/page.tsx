@@ -19,6 +19,7 @@ import {
   listarVeiculosControleMultasAction, salvarVisibilidadeMultasAction, type VeiculoControleMultas,
 } from '../../actions/actions-multas';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../../components/ui/erp';
+import { Icone } from '../../../../components/ui/Icone';
 
 export default function ControleMultasPage() {
   const router = useRouter();
@@ -94,14 +95,14 @@ export default function ControleMultasPage() {
 
       <div className="max-w-5xl mx-auto px-4 md:px-8 mt-6 space-y-4">
         <div className="bg-white rounded-xl border border-line shadow-sm p-4 text-xs text-gray-600 space-y-1">
-          <p><strong className="text-navy">👁️ Visível:</strong> o veículo, as multas e os pedágios dele aparecem para todos que acessam Multas e Débitos.</p>
-          <p><strong className="text-navy">🔒 Restrito:</strong> só quem tem acesso a esta página de controle enxerga — use para os carros da diretoria. Também fica de fora dos avisos automáticos de WhatsApp/push para a equipe.</p>
+          <p><strong className="text-navy"><Icone emoji="👁️" /> Visível:</strong> o veículo, as multas e os pedágios dele aparecem para todos que acessam Multas e Débitos.</p>
+          <p><strong className="text-navy"><Icone emoji="🔒" /> Restrito:</strong> só quem tem acesso a esta página de controle enxerga — use para os carros da diretoria. Também fica de fora dos avisos automáticos de WhatsApp/push para a equipe.</p>
           <p className="text-gray-400">Quem pode abrir esta página é definido em Parâmetros → Permissões (rota <code className="font-mono">/admin/operacional/multas/controle</code>).</p>
         </div>
 
         {erroCarga && (
           <div className="bg-red-50 border border-red-300 text-red-700 rounded-lg p-3 text-xs font-medium flex justify-between items-center gap-3">
-            <span>❌ {erroCarga}</span>
+            <span><Icone emoji="❌" /> {erroCarga}</span>
             <button onClick={() => { setCarregando(true); carregar(); }} className="font-bold text-[11px] underline">Tentar de novo</button>
           </div>
         )}
@@ -132,7 +133,7 @@ export default function ControleMultasPage() {
                       <div className="font-semibold text-navy ">{v.apelido}</div>
                       <div className="text-[11px] font-mono text-gray-400">{v.placa || 'sem placa'}{v.status === 'INATIVO' ? ' · inativo' : ''}{v.exibir_na_frota === false ? ' · fora da Frota' : ''}</div>
                     </td>
-                    <td className="px-3 py-2.5"><span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${corSeloEmpresa(v.empresa_id)}`}>{v.empresa_id === null ? '🌐 Todas' : empresaNome(v.empresa_id)}</span></td>
+                    <td className="px-3 py-2.5"><span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${corSeloEmpresa(v.empresa_id)}`}>{v.empresa_id === null ? <><Icone emoji="🌐" /> Todas</> : empresaNome(v.empresa_id)}</span></td>
                     <td className="px-3 py-2.5">
                       <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${v.propriedade === 'ALUGADO' ? 'bg-indigo-100 text-indigo-700 border-indigo-300' : 'bg-slate-100 text-slate-600 border-slate-300'}`}>{v.propriedade || '—'}</span>
                     </td>
@@ -143,7 +144,7 @@ export default function ControleMultasPage() {
                     <td className="px-3 py-2.5">
                       <button onClick={() => alternar(v)} disabled={salvandoId === v.id}
                         className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors disabled:opacity-50 ${v.exibir_em_multas ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100' : 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200'}`}>
-                        {salvandoId === v.id ? 'Salvando...' : v.exibir_em_multas ? '👁️ Visível para a equipe' : '🔒 Restrito'}
+                        {salvandoId === v.id ? 'Salvando...' : v.exibir_em_multas ? <><Icone emoji="👁️" /> Visível para a equipe</> : <><Icone emoji="🔒" /> Restrito</>}
                       </button>
                     </td>
                   </tr>

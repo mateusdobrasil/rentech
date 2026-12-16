@@ -10,6 +10,7 @@ import { useToast, useConfirm } from '../../components/ui/NotificationProvider';
 import { CATEGORIAS, NIVEIS, PUBLICOS, type Artigo, type CategoriaId, type Secao } from '../../academy/categorias';
 import { getYoutubeEmbedUrl } from '../../academy/youtube';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../components/ui/erp';
+import { Icone } from '../../components/ui/Icone';
 
 interface SecaoForm {
   titulo: string;
@@ -384,7 +385,7 @@ export default function GestaoAcademy() {
               Cancelar
             </button>
             <button type="submit" disabled={salvando} className={`${botaoCls('primario', 'sm')} flex-1`}>
-              {salvando ? 'A Salvar...' : '💾 Salvar Artigo'}
+              {salvando ? 'A Salvar...' : <><Icone emoji="💾" /> Salvar Artigo</>}
             </button>
           </div>
         </form>
@@ -419,14 +420,14 @@ export default function GestaoAcademy() {
                 onClick={() => setFiltroCategoria(c.id)}
                 className={`px-4 py-2 rounded-lg text-xs font-bold border transition-colors ${filtroCategoria === c.id ? 'bg-navy text-white border-navy' : 'bg-white text-muted border-line-strong hover:border-accent'}`}
               >
-                {c.icone} {c.label}
+                <Icone emoji={c?.icone} /> {c.label}
               </button>
             ))}
           </div>
           <div className="flex gap-3">
             <input
               type="text"
-              placeholder="🔍 Buscar artigo..."
+              placeholder="Buscar artigo..."
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               className="p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent bg-white w-full md:w-64"
@@ -453,12 +454,12 @@ export default function GestaoAcademy() {
                   <div key={artigo.id} className="p-4 flex items-center justify-between hover:bg-surface-alt transition-colors gap-4">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <span className="bg-blue-100 text-accent text-[11px] font-semibold px-2 py-0.5 rounded">{cat?.icone} {cat?.label}</span>
+                        <span className="bg-blue-100 text-accent text-[11px] font-semibold px-2 py-0.5 rounded"><Icone emoji={cat?.icone} /> {cat?.label}</span>
                         <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${artigo.ativo ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-slate-50 text-slate-500 ring-slate-200'}`}>
                           {artigo.ativo ? 'Publicado' : 'Rascunho'}
                         </span>
                         <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{artigo.nivel}</span>
-                        {artigo.video_url && <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">🎥 Vídeo</span>}
+                        {artigo.video_url && <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700"><Icone emoji="🎥" /> Vídeo</span>}
                       </div>
                       <strong className="text-sm text-navy block truncate" title={artigo.titulo}>{artigo.titulo}</strong>
                       <p className="text-xs text-muted mt-0.5 line-clamp-1">{artigo.resumo}</p>

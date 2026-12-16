@@ -13,6 +13,7 @@ import { manualPorSlug } from '../catalogo';
 import { abrirManualAction } from '../actions';
 import '../manual.css';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 type Conteudo = { html: string | null; sumario: { id: string; texto: string }[]; pdf: string | null };
 
@@ -64,16 +65,16 @@ export default function LerManual() {
     <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
       <div className="manual-nao-imprimir px-4 md:px-8 pt-2">
-        <div className="max-w-6xl mx-auto"><CabecalhoPagina titulo={<>{manual.icone} {manual.titulo}</>} descricao={`Atualizado em ${formatarDataBR(manual.atualizadoEm)}`}
+        <div className="max-w-6xl mx-auto"><CabecalhoPagina titulo={<><Icone emoji={manual?.icone} /> {manual.titulo}</>} descricao={`Atualizado em ${formatarDataBR(manual.atualizadoEm)}`}
           acoes={<>
             <button onClick={() => router.push('/admin/manuais')} className={botaoCls('secundario')}>← Manuais</button>
-            {urlPdf && <a href={urlPdf} download={nomePdf} className={botaoCls('secundario')}>⬇ Baixar PDF</a>}
-            {conteudo?.html && <button onClick={() => window.print()} className={botaoCls('primario')}>🖨 Imprimir / salvar PDF</button>}
+            {urlPdf && <a href={urlPdf} download={nomePdf} className={botaoCls('secundario')}><Icone emoji="⬇" /> Baixar PDF</a>}
+            {conteudo?.html && <button onClick={() => window.print()} className={botaoCls('primario')}><Icone emoji="🖨" /> Imprimir / salvar PDF</button>}
           </>} /></div>
       </div>
 
       <div className="w-full max-w-6xl mx-auto px-4 md:px-8 py-8">
-        {manual.aviso && <p className="manual-nao-imprimir mb-6 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">⚠ {manual.aviso}</p>}
+        {manual.aviso && <p className="manual-nao-imprimir mb-6 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3"><Icone emoji="⚠" /> {manual.aviso}</p>}
         {!conteudo ? (
           <p className="text-sm font-semibold text-gray-500">Abrindo o manual…</p>
         ) : conteudo.html ? (

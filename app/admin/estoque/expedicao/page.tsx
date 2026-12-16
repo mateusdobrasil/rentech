@@ -18,6 +18,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // ============================================================================
 // TIPOS
@@ -1924,17 +1925,17 @@ export default function ChecklistCargaRetorno() {
               <div className="mb-4">
                 <div className="flex flex-wrap justify-end gap-2 w-full">
                   <button onClick={sincronizarFichasEEventos} disabled={sincronizandoP2s} className="bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 text-emerald-700 px-4 py-2.5 rounded-lg font-bold text-xs transition-colors shadow-sm border border-emerald-200">
-                    {sincronizandoP2s ? '🔄 Sincronizando...' : '🔄 Sincronizar Fichas/Eventos'}
+                    {sincronizandoP2s ? <><Icone emoji="🔄" /> Sincronizando...</> : <><Icone emoji="🔄" /> Sincronizar Fichas/Eventos</>}
                   </button>
                   <button onClick={() => setView('divergencias')} className="bg-orange-50 hover:bg-orange-100 text-orange-700 px-4 py-2.5 rounded-lg font-bold text-xs transition-colors shadow-sm border border-orange-200">
-                    ⚠️ Divergências{totalDivergenciasAbertas > 0 ? ` (${totalDivergenciasAbertas})` : ''}
+                    <Icone emoji="⚠️" /> Divergências{totalDivergenciasAbertas > 0 ? ` (${totalDivergenciasAbertas})` : ''}
                   </button>
                   {/* "Modelo Padrão" saiu daqui (não era usado) — no lugar, o relatório de conferência */}
                   <button onClick={() => setModalConferencia(true)} className="bg-line hover:bg-line-strong text-navy px-4 py-2.5 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong">
-                    📋 Conferência Montagem/Desmontagem
+                    <Icone emoji="📋" /> Conferência Montagem/Desmontagem
                   </button>
                   <button onClick={abrirModalNovo} className={botaoCls('primario', 'sm')}>
-                    ➕ Novo Checklist
+                    <Icone emoji="➕" /> Novo Checklist
                   </button>
                 </div>
               </div>
@@ -1961,7 +1962,7 @@ export default function ChecklistCargaRetorno() {
                   disabled={empresasCatalogoVisivel.length <= 1}
                   className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-70 disabled:cursor-not-allowed"
                 >
-                  {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+                  {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
                   {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                 </select>
               </div>
@@ -1995,7 +1996,7 @@ export default function ChecklistCargaRetorno() {
                       checklists.map((c) => (
                         <tr key={c.id} className={`border-t border-line ${c.fixado_em ? 'bg-amber-50 hover:bg-amber-100/70' : 'hover:bg-surface-alt'}`}>
                           <td className="p-2 font-semibold whitespace-nowrap">
-                            {c.fixado_em && <span title="Fixado no topo" className="mr-1">📌</span>}
+                            {c.fixado_em && <span title="Fixado no topo" className="mr-1"><Icone emoji="📌" /></span>}
                             {gerarNumeroExibicao(c.numero)}
                           </td>
                           <td className="p-2">{c.evento_feira || '—'}</td>
@@ -2011,14 +2012,14 @@ export default function ChecklistCargaRetorno() {
                               title={c.fixado_em ? 'Desafixar do topo' : 'Fixar no topo da lista (pra toda a equipe)'}
                               className={`font-semibold text-[10px] px-3 py-1.5 rounded border transition-colors ${c.fixado_em ? 'bg-amber-400 text-white border-amber-500 hover:bg-amber-500' : 'bg-white text-amber-600 border-amber-200 hover:bg-amber-50'}`}
                             >
-                              📌 {c.fixado_em ? 'Fixado' : 'Fixar'}
+                              <Icone emoji="📌" /> {c.fixado_em ? 'Fixado' : 'Fixar'}
                             </button>
                             <button onClick={() => abrirChecklist(c.id)} className="bg-blue-50 text-accent hover:bg-blue-100 border border-blue-200 font-semibold text-[10px] px-3 py-1.5 rounded transition-colors">
-                              📂 Abrir
+                              <Icone emoji="📂" /> Abrir
                             </button>
                             {c.status !== 'FINALIZADO' && (
                               <button onClick={() => excluirChecklist(c)} className="bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 font-semibold text-[10px] px-3 py-1.5 rounded transition-colors">
-                                🗑️
+                                <Icone emoji="🗑️" />
                               </button>
                             )}
                           </td>
@@ -2031,13 +2032,13 @@ export default function ChecklistCargaRetorno() {
 
               <div className="flex justify-between items-center mt-4">
                 <button onClick={() => setPagina(p => Math.max(0, p - 1))} disabled={pagina === 0 || listaLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
-                  ⬅ Anterior
+                  <Icone emoji="⬅" /> Anterior
                 </button>
                 <span className="text-xs font-semibold text-muted">
                   Página {totalRegistros === 0 ? 0 : pagina + 1} de {Math.max(1, Math.ceil(totalRegistros / TAMANHO_PAGINA))}
                 </span>
                 <button onClick={() => setPagina(p => p + 1)} disabled={(pagina + 1) * TAMANHO_PAGINA >= totalRegistros || listaLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
-                  Próxima ➡
+                  Próxima <Icone emoji="➡" />
                 </button>
               </div>
             </div>
@@ -2050,7 +2051,7 @@ export default function ChecklistCargaRetorno() {
             <div className="bg-white rounded-xl border border-line shadow-sm p-6 no-print">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
                 <div>
-                  <h2 className="text-base font-semibold text-navy">⚠️ Divergências</h2>
+                  <h2 className="text-base font-semibold text-navy"><Icone emoji="⚠️" /> Divergências</h2>
                   <p className="text-xs text-muted mt-0.5">Itens salvos com quantidade diferente da esperada na Saída ou no Retorno.</p>
                 </div>
                 <div className="flex gap-2 items-center">
@@ -2069,11 +2070,11 @@ export default function ChecklistCargaRetorno() {
                     disabled={empresasCatalogoVisivel.length <= 1}
                     className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-70 disabled:cursor-not-allowed"
                   >
-                    {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+                    {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
                     {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                   </select>
                   <button onClick={imprimirDivergencias} disabled={imprimindoDivergencias} className={botaoCls('primario', 'sm')}>
-                    {imprimindoDivergencias ? '⏳ Gerando...' : '🖨️ Imprimir / PDF'}
+                    {imprimindoDivergencias ? <><Icone emoji="⏳" /> Gerando...</> : <><Icone emoji="🖨️" /> Imprimir / PDF</>}
                   </button>
                 </div>
               </div>
@@ -2124,7 +2125,7 @@ export default function ChecklistCargaRetorno() {
                           <td className="p-2">{d.usuario_nome}</td>
                           <td className="p-2 text-center">
                             <button onClick={() => abrirChecklist(d.checklist_id)} className="bg-blue-50 text-accent hover:bg-blue-100 border border-blue-200 font-semibold text-[10px] px-3 py-1.5 rounded transition-colors">
-                              📂 Abrir
+                              <Icone emoji="📂" /> Abrir
                             </button>
                           </td>
                         </tr>
@@ -2136,13 +2137,13 @@ export default function ChecklistCargaRetorno() {
 
               <div className="flex justify-between items-center mt-4">
                 <button onClick={() => setPaginaDivergencias(p => Math.max(0, p - 1))} disabled={paginaDivergencias === 0 || divergenciasLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
-                  ⬅ Anterior
+                  <Icone emoji="⬅" /> Anterior
                 </button>
                 <span className="text-xs font-semibold text-muted">
                   Página {totalDivergencias === 0 ? 0 : paginaDivergencias + 1} de {Math.max(1, Math.ceil(totalDivergencias / TAMANHO_PAGINA))}
                 </span>
                 <button onClick={() => setPaginaDivergencias(p => p + 1)} disabled={(paginaDivergencias + 1) * TAMANHO_PAGINA >= totalDivergencias || divergenciasLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
-                  Próxima ➡
+                  Próxima <Icone emoji="➡" />
                 </button>
               </div>
             </div>
@@ -2208,19 +2209,19 @@ export default function ChecklistCargaRetorno() {
                       {STATUS_CHECKLIST.map(s => <option key={s} value={s}>{LABEL_STATUS[s]}</option>)}
                     </select>
                     <button onClick={abrirImportarOS} className="bg-line hover:bg-line-strong text-navy font-bold text-xs px-3 md:px-5 py-2.5 rounded-lg shadow-sm border border-line-strong transition-colors">
-                      📦 Importar das OS&apos;s
+                      <Icone emoji="📦" /> Importar das OS&apos;s
                     </button>
                     <button onClick={() => setModalQR(true)} title="Ler as etiquetas QR dos patrimônios na saída e no retorno" className="bg-line hover:bg-line-strong text-navy font-bold text-xs px-3 md:px-5 py-2.5 rounded-lg shadow-sm border border-line-strong transition-colors">
-                      📷 Conferir por QR
+                      <Icone emoji="📷" /> Conferir por QR
                     </button>
                     <button onClick={unificarItensDuplicados} title="Junta itens repetidos (mesma seção e mesmo item) somando as quantidades" className="bg-line hover:bg-line-strong text-navy font-bold text-xs px-3 md:px-5 py-2.5 rounded-lg shadow-sm border border-line-strong transition-colors">
-                      🧩 Unificar Duplicados
+                      <Icone emoji="🧩" /> Unificar Duplicados
                     </button>
                     <button onClick={() => window.print()} className={botaoCls('primario', 'sm')}>
-                      🖨️ Imprimir / PDF
+                      <Icone emoji="🖨️" /> Imprimir / PDF
                     </button>
                     <button onClick={salvarChecklist} disabled={salvando} className={botaoCls('sucesso', 'sm')}>
-                      {salvando ? '⏳ Salvando...' : '💾 Salvar Checklist'}
+                      {salvando ? <><Icone emoji="⏳" /> Salvando...</> : <><Icone emoji="💾" /> Salvar Checklist</>}
                     </button>
                   </div>
                 </div>
@@ -2430,7 +2431,7 @@ export default function ChecklistCargaRetorno() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-bold text-sm">➕ Novo Checklist</h3>
+              <h3 className="font-bold text-sm"><Icone emoji="➕" /> Novo Checklist</h3>
               <button onClick={() => setModalNovo(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
@@ -2476,7 +2477,7 @@ export default function ChecklistCargaRetorno() {
 
                 {eventoSelecionado && (
                   <p className="mt-2 text-xs font-semibold text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2 flex justify-between items-center">
-                    <span>✅ Vinculado ao evento {eventoSelecionado.nome}</span>
+                    <span><Icone emoji="✅" /> Vinculado ao evento {eventoSelecionado.nome}</span>
                     <button onClick={() => { setEventoSelecionado(null); setNonceEvento(v => v + 1); }} className="text-[10px] underline text-green-800">Trocar</button>
                   </p>
                 )}
@@ -2525,7 +2526,7 @@ export default function ChecklistCargaRetorno() {
 
             <div className="p-5 border-t border-line bg-white flex-shrink-0">
               <button onClick={criarChecklist} disabled={criando || !checklistEmpresaId} className={`${botaoCls('sucesso', 'md')} w-full`}>
-                {criando ? '⏳ Criando...' : '💾 Criar Checklist'}
+                {criando ? <><Icone emoji="⏳" /> Criando...</> : <><Icone emoji="💾" /> Criar Checklist</>}
               </button>
             </div>
           </div>
@@ -2611,7 +2612,7 @@ export default function ChecklistCargaRetorno() {
         <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-accent p-5 text-white flex-shrink-0">
-              <h3 className="font-bold text-sm">🧩 Acessórios Sugeridos</h3>
+              <h3 className="font-bold text-sm"><Icone emoji="🧩" /> Acessórios Sugeridos</h3>
               <p className="text-[10px] text-blue-100 mt-0.5">{modalSugestaoAcessorios.itemPrincipal
                 ? <>Para {modalSugestaoAcessorios.itemPrincipal.descricao}, o estoque tem os seguintes acessórios vinculados:</>
                 : <>Os itens importados das OS&apos;s têm estes acessórios vinculados. Marque os que vão junto:</>}</p>
@@ -2664,7 +2665,7 @@ export default function ChecklistCargaRetorno() {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-bold text-sm">📦 Importar Itens das OS&apos;s</h3>
+                <h3 className="font-bold text-sm"><Icone emoji="📦" /> Importar Itens das OS&apos;s</h3>
                 <p className="text-[10px] text-blue-100 mt-0.5">Evento: {checklistAtual.evento_feira || '—'}</p>
               </div>
               <button onClick={() => setModalImportarOS(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
@@ -2679,10 +2680,10 @@ export default function ChecklistCargaRetorno() {
                 <>
                   <div className="flex gap-2">
                     <button onClick={() => setModoConsolidadoOS(false)} className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-colors ${!modoConsolidadoOS ? 'bg-accent text-white border-accent' : 'bg-white text-muted border-line-strong'}`}>
-                      📋 Individual (por OS)
+                      <Icone emoji="📋" /> Individual (por OS)
                     </button>
                     <button onClick={() => setModoConsolidadoOS(true)} className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-colors ${modoConsolidadoOS ? 'bg-accent text-white border-accent' : 'bg-white text-muted border-line-strong'}`}>
-                      🔗 Consolidado (agrupado)
+                      <Icone emoji="🔗" /> Consolidado (agrupado)
                     </button>
                   </div>
 
@@ -2779,7 +2780,7 @@ export default function ChecklistCargaRetorno() {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-bold text-sm">🛠️ Modelo Padrão de Itens</h3>
+                <h3 className="font-bold text-sm"><Icone emoji="🛠️" /> Modelo Padrão de Itens</h3>
                 <p className="text-[10px] text-blue-200 mt-0.5">Usado para pré-carregar todo checklist novo.</p>
               </div>
               <button onClick={() => setModalModelo(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
@@ -2845,7 +2846,7 @@ export default function ChecklistCargaRetorno() {
                                 <input type="checkbox" className="w-3.5 h-3.5 accent-accent" checked={item.ativo} onChange={() => alternarAtivoModelo(item)} />
                                 <span className="text-[9px] font-semibold text-muted uppercase">{item.ativo ? 'Ativo' : 'Inativo'}</span>
                               </label>
-                              <button onClick={() => removerItemModelo(item)} className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold">🗑️</button>
+                              <button onClick={() => removerItemModelo(item)} className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold"><Icone emoji="🗑️" /></button>
                             </div>
                           </div>
                         ))}
@@ -2864,7 +2865,7 @@ export default function ChecklistCargaRetorno() {
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 no-print">
           <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
             <div className="text-5xl mb-4">
-              {dialog.type === 'loading' ? '⏳' : dialog.type === 'success' ? '✅' : '❌'}
+              {dialog.type === 'loading' ? <><Icone emoji="⏳" /></> : dialog.type === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="❌" /></>}
             </div>
             <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-navy'}`}>
               {dialog.title}

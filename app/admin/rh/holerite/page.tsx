@@ -35,6 +35,7 @@ import { formatarMoeda } from '../../../lib/formatadores';
 import { listarConvencoesAction } from '../actions/actions-convencao';
 import { convencaoNaData, avisoPisoSalarial, avisoAdiantamentoMinimo, type ConvencaoColetiva } from '../../../lib/convencaoColetiva';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Utilitários
 const formatCurrency = formatarMoeda;
@@ -1294,13 +1295,13 @@ export default function HoleritePage() {
               onClick={() => setActiveTab('BONUS_DESCONTOS')}
               className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${activeTab === 'BONUS_DESCONTOS' ? 'bg-navy text-white' : 'text-gray-500 hover:text-navy'}`}
             >
-              💵 Bônus e Descontos
+              <Icone emoji="💵" /> Bônus e Descontos
             </button>
             <button
               onClick={() => setActiveTab('HOLERITES')}
               className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${activeTab === 'HOLERITES' ? 'bg-navy text-white' : 'text-gray-500 hover:text-navy'}`}
             >
-              📄 Holerites
+              <Icone emoji="📄" /> Holerites
             </button>
             {/* Aba própria desde 2026-12-03 (antes era um botão na barra
                 lateral dos Holerites). Aqui só adiantamento e holerite
@@ -1310,7 +1311,7 @@ export default function HoleritePage() {
               onClick={() => setActiveTab('SEPARAR')}
               className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${activeTab === 'SEPARAR' ? 'bg-navy text-white' : 'text-gray-500 hover:text-navy'}`}
             >
-              📄 Separar Holerites
+              <Icone emoji="📄" /> Separar Holerites
             </button>
           </div>
         </div>
@@ -1380,7 +1381,7 @@ export default function HoleritePage() {
                     <span className="text-[10px] text-gray-400 font-semibold uppercase">{formSelecionado.cargo || 'sem cargo'} • {formSelecionado.tipo_contrato}</span>
                   </div>
                   <button onClick={salvarBonusDescontos} disabled={loading} className={`font-bold text-xs px-6 py-2.5 rounded-lg shadow-md transition-all active:scale-[0.98] disabled:opacity-50 ${temAlteracoesNaoSalvas ? 'bg-green-600 hover:bg-green-700 text-white animate-pulse' : 'bg-navy hover:bg-navy-hover text-white'}`}>
-                    {loading ? '⏳ Gravando...' : '💾 Gravar'}
+                    {loading ? <><Icone emoji="⏳" /> Gravando...</> : <><Icone emoji="💾" /> Gravar</>}
                   </button>
                 </div>
 
@@ -1388,7 +1389,7 @@ export default function HoleritePage() {
                   <h3 className="font-bold text-navy border-b border-line pb-2 mb-4">Dados Salariais</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div><label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Salário Folha</label><InputMoeda value={formSelecionado.salario_folha} onChange={v => setFormSelecionado({...formSelecionado, salario_folha: v})} className="w-full p-2 border border-gray-300 rounded text-sm font-semibold text-navy" />
-                      {avisoPisoSalarial(salarioReferenciaCct, convencaoAtual) && <p className="text-[9px] font-bold text-amber-700 mt-0.5 uppercase">⚠ {avisoPisoSalarial(salarioReferenciaCct, convencaoAtual)}</p>}
+                      {avisoPisoSalarial(salarioReferenciaCct, convencaoAtual) && <p className="text-[9px] font-bold text-amber-700 mt-0.5 uppercase"><Icone emoji="⚠" /> {avisoPisoSalarial(salarioReferenciaCct, convencaoAtual)}</p>}
                     </div>
                     <div><label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Salário Contrato Total</label><InputMoeda value={formSelecionado.salario_contrato} onChange={v => setFormSelecionado({...formSelecionado, salario_contrato: v})} className="w-full p-2 border border-gray-300 rounded text-sm font-semibold text-green-600" /></div>
 
@@ -1433,7 +1434,7 @@ export default function HoleritePage() {
                         </div>
                         {beneficioSelecionado.vr === 0 && beneficioSelecionado.vt === 0 && (
                           <p className="text-[9px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-2 uppercase">
-                            ⚠ Sem VR/VT cadastrado em RH → Benefícios para este funcionário. Nada de extra será pago.
+                            <Icone emoji="⚠" /> Sem VR/VT cadastrado em RH → Benefícios para este funcionário. Nada de extra será pago.
                           </p>
                         )}
                         <p className="text-[9px] text-blue-500 font-medium mt-2 uppercase">
@@ -1454,7 +1455,7 @@ export default function HoleritePage() {
                       </div>
                     )}
                     <div><label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Adiantamento (Dia 20)</label><InputMoeda value={formSelecionado.valor_adiantamento} onChange={v => setFormSelecionado({...formSelecionado, valor_adiantamento: v})} className="w-full p-2 border border-gray-300 rounded text-sm font-semibold text-red-600" />
-                      {avisoAdiantamentoMinimo(Number(formSelecionado.valor_adiantamento) || 0, salarioReferenciaCct, convencaoAtual) && <p className="text-[9px] font-bold text-amber-700 mt-0.5 uppercase">⚠ {avisoAdiantamentoMinimo(Number(formSelecionado.valor_adiantamento) || 0, salarioReferenciaCct, convencaoAtual)}</p>}
+                      {avisoAdiantamentoMinimo(Number(formSelecionado.valor_adiantamento) || 0, salarioReferenciaCct, convencaoAtual) && <p className="text-[9px] font-bold text-amber-700 mt-0.5 uppercase"><Icone emoji="⚠" /> {avisoAdiantamentoMinimo(Number(formSelecionado.valor_adiantamento) || 0, salarioReferenciaCct, convencaoAtual)}</p>}
                     </div>
                     {regraAtiva?.permite_reducao_sazonal && (
                       <div className={`col-span-2 p-3 rounded-lg border-2 ${formSelecionado.reducao_sazonal_ativa ? 'border-amber-300 bg-amber-50' : 'border-gray-200 bg-gray-50'}`}>
@@ -1496,7 +1497,7 @@ export default function HoleritePage() {
                     Katia em 09/2026 paga sem o desconto. */}
                 {regraAtiva?.so_documental && (
                   <div className="bg-amber-50 border-2 border-amber-300 rounded-xl p-4">
-                    <p className="text-xs font-bold text-amber-800 uppercase tracking-wider">⚠ Contrato só documental ({formSelecionado.tipo_contrato})</p>
+                    <p className="text-xs font-bold text-amber-800 uppercase tracking-wider"><Icone emoji="⚠" /> Contrato só documental ({formSelecionado.tipo_contrato})</p>
                     <p className="text-xs font-semibold text-amber-800 mt-1">
                       O holerite deste colaborador vem pronto da contabilidade e o pagamento usa o valor desse holerite.
                       Bônus e descontos lançados aqui <span className="underline">NÃO são aplicados automaticamente</span> — informe a contabilidade para que entrem no holerite oficial.
@@ -1510,7 +1511,7 @@ export default function HoleritePage() {
                       <h3 className="font-bold text-green-600">Bônus e Prêmios</h3>
                       <button onClick={addBonus} className="text-[10px] bg-green-100 text-green-700 font-bold px-3 py-1.5 rounded">+ Adicionar</button>
                     </div>
-                    <p className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 mb-3 uppercase">ℹ️ As datas são a COMPETÊNCIA (mês trabalhado). O pagamento sai sempre no mês seguinte.</p>
+                    <p className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 mb-3 uppercase"><Icone emoji="ℹ️" /> As datas são a COMPETÊNCIA (mês trabalhado). O pagamento sai sempre no mês seguinte.</p>
                     <div className="space-y-3">
                       {bonusComIndice
                         .filter(({ encerrado }) => mostrarBonusEncerrados || !encerrado)
@@ -1519,15 +1520,15 @@ export default function HoleritePage() {
                           {!encerrado && <button onClick={() => removeBonus(idx)} className={`${botaoCls('perigo', 'md')} w-5`}>X</button>}
                           <div className="col-span-2 flex items-center justify-between gap-2">
                             <input type="text" placeholder="Descrição" value={b.descricao} disabled={encerrado} onChange={e => { const n = [...bonusSelecionado]; n[idx].descricao = e.target.value; setBonusSelecionado(n); }} className="w-full p-1.5 border border-gray-200 rounded text-xs uppercase disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed" />
-                            {encerrado && <span className="text-[9px] bg-gray-300 text-gray-600 px-2 py-0.5 rounded font-bold uppercase whitespace-nowrap">🔒 Pago</span>}
+                            {encerrado && <span className="text-[9px] bg-gray-300 text-gray-600 px-2 py-0.5 rounded font-bold uppercase whitespace-nowrap"><Icone emoji="🔒" /> Pago</span>}
                           </div>
                           <div><label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">Valor R$</label><InputMoeda value={b.valor} disabled={encerrado} onChange={v => { const n = [...bonusSelecionado]; n[idx].valor = v; setBonusSelecionado(n); }} className="w-full p-1.5 border border-gray-200 rounded text-xs text-green-600 font-semibold disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed" /></div>
                           <div><label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">Recorrência</label><select value={b.recorrencia} disabled={encerrado} onChange={e => { const n = [...bonusSelecionado]; n[idx].recorrencia = e.target.value as 'MENSAL'|'UNICO'; setBonusSelecionado(n); }} className="w-full p-1.5 border border-gray-200 rounded text-xs bg-white disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed"><option value="UNICO">Única Vez</option><option value="MENSAL">Fixo (Mensal)</option></select></div>
-                          {b.recorrencia === 'UNICO' && <div className="col-span-2"><label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">Competência do Bônus</label><input type="month" value={b.mes_referencia} disabled={encerrado} onChange={e => { const n = [...bonusSelecionado]; n[idx].mes_referencia = e.target.value; setBonusSelecionado(n); }} className="w-full p-1.5 border border-gray-200 rounded text-xs disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed" />{b.mes_referencia && <p className="text-[9px] font-semibold text-emerald-600 mt-0.5 uppercase">💵 Sai no pagamento de {competenciaParaPagamento(b.mes_referencia)}</p>}</div>}
+                          {b.recorrencia === 'UNICO' && <div className="col-span-2"><label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">Competência do Bônus</label><input type="month" value={b.mes_referencia} disabled={encerrado} onChange={e => { const n = [...bonusSelecionado]; n[idx].mes_referencia = e.target.value; setBonusSelecionado(n); }} className="w-full p-1.5 border border-gray-200 rounded text-xs disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed" />{b.mes_referencia && <p className="text-[9px] font-semibold text-emerald-600 mt-0.5 uppercase"><Icone emoji="💵" /> Sai no pagamento de {competenciaParaPagamento(b.mes_referencia)}</p>}</div>}
                           {b.recorrencia === 'MENSAL' && (
                             encerrado ? (
                               <div className="col-span-2 bg-gray-200 border border-gray-300 rounded-lg px-2 py-1.5">
-                                <span className="text-[9px] font-bold text-gray-600 uppercase">🔒 Pago até {formatarMesAnoBR(b.mes_fim || '')} — última vez em {competenciaParaPagamento(b.mes_fim || '')}</span>
+                                <span className="text-[9px] font-bold text-gray-600 uppercase"><Icone emoji="🔒" /> Pago até {formatarMesAnoBR(b.mes_fim || '')} — última vez em {competenciaParaPagamento(b.mes_fim || '')}</span>
                               </div>
                             ) : (
                               <div className="col-span-2">
@@ -1542,11 +1543,11 @@ export default function HoleritePage() {
                                   </div>
                                 ) : b.mes_fim ? (
                                   <div className="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">
-                                    <span className="text-[9px] font-bold text-amber-700 uppercase">⏳ Encerra após {formatarMesAnoBR(b.mes_fim)}</span>
+                                    <span className="text-[9px] font-bold text-amber-700 uppercase"><Icone emoji="⏳" /> Encerra após {formatarMesAnoBR(b.mes_fim)}</span>
                                     <button onClick={() => reabrirEncerramento('bonus', idx)} className="text-[9px] font-bold text-amber-700 underline">↺ Reabrir</button>
                                   </div>
                                 ) : (
-                                  <button onClick={() => abrirEncerramento('bonus', idx)} className="text-[10px] bg-amber-100 hover:bg-amber-200 text-amber-700 font-bold px-3 py-1.5 rounded w-full">⏹ Encerrar</button>
+                                  <button onClick={() => abrirEncerramento('bonus', idx)} className="text-[10px] bg-amber-100 hover:bg-amber-200 text-amber-700 font-bold px-3 py-1.5 rounded w-full"><Icone emoji="⏹" /> Encerrar</button>
                                 )}
                               </div>
                             )
@@ -1576,7 +1577,7 @@ export default function HoleritePage() {
                       <h3 className="font-bold text-red-600">Débitos e Descontos</h3>
                       <button onClick={addDesconto} className="text-[10px] bg-red-100 text-red-700 font-bold px-3 py-1.5 rounded">+ Adicionar</button>
                     </div>
-                    <p className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 mb-3 uppercase">ℹ️ A "Competência 1ª Parcela" é o mês trabalhado. O desconto sai no pagamento do mês seguinte.</p>
+                    <p className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 mb-3 uppercase"><Icone emoji="ℹ️" /> A "Competência 1ª Parcela" é o mês trabalhado. O desconto sai no pagamento do mês seguinte.</p>
                     <div className="space-y-3">
                       {descontosComIndice
                         .filter(({ quitado }) => mostrarQuitados || !quitado)
@@ -1586,7 +1587,7 @@ export default function HoleritePage() {
                           {!quitado && <button onClick={() => removeDesconto(idx)} className={`${botaoCls('perigo', 'md')} w-5`}>X</button>}
                           <div className="col-span-2 flex items-center justify-between gap-2">
                             <input type="text" placeholder="Descrição do Desconto" value={d.descricao} disabled={quitado} onChange={e => handleDescontoChange(idx, 'descricao', e.target.value)} className="w-full p-1.5 border border-gray-200 rounded text-xs uppercase disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed" />
-                            {quitado && <span className="text-[9px] bg-gray-300 text-gray-600 px-2 py-0.5 rounded font-bold uppercase whitespace-nowrap">🔒 Quitado</span>}
+                            {quitado && <span className="text-[9px] bg-gray-300 text-gray-600 px-2 py-0.5 rounded font-bold uppercase whitespace-nowrap"><Icone emoji="🔒" /> Quitado</span>}
                           </div>
                           <div>
                             <label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">{d.tipo === 'PARCELADO' ? 'Valor da Parcela' : 'Valor Mensal'}</label>
@@ -1609,11 +1610,11 @@ export default function HoleritePage() {
                           {d.tipo === 'PARCELADO' && d.mes_inicio && (
                             <div className="col-span-2 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1.5">
                               <p className="text-[9px] font-bold text-emerald-700 uppercase leading-tight">
-                                💵 1ª parcela paga em {competenciaParaPagamento(d.mes_inicio)}
+                                <Icone emoji="💵" /> 1ª parcela paga em {competenciaParaPagamento(d.mes_inicio)}
                                 {d.mes_fim && ` • última em ${competenciaParaPagamento(d.mes_fim)}`}
                               </p>
                               <p className="text-[9px] font-bold text-emerald-700 uppercase leading-tight mt-0.5">
-                                🧮 Valor total do débito: {formatCurrency(d.valor_parcela * (d.parcelas || 1))} ({d.parcelas || 1}x de {formatCurrency(d.valor_parcela)})
+                                <Icone emoji="🧮" /> Valor total do débito: {formatCurrency(d.valor_parcela * (d.parcelas || 1))} ({d.parcelas || 1}x de {formatCurrency(d.valor_parcela)})
                               </p>
                               {quitado && <p className="text-[9px] font-semibold text-gray-500 uppercase mt-0.5">Encerrada, bloqueada para edição</p>}
                             </div>
@@ -1622,7 +1623,7 @@ export default function HoleritePage() {
                           {d.tipo === 'FIXO' && (
                             quitado ? (
                               <div className="col-span-2 bg-gray-200 border border-gray-300 rounded-lg px-2 py-1.5">
-                                <span className="text-[9px] font-bold text-gray-600 uppercase">🔒 Descontado até {formatarMesAnoBR(d.mes_fim)} — última parcela paga em {competenciaParaPagamento(d.mes_fim)}</span>
+                                <span className="text-[9px] font-bold text-gray-600 uppercase"><Icone emoji="🔒" /> Descontado até {formatarMesAnoBR(d.mes_fim)} — última parcela paga em {competenciaParaPagamento(d.mes_fim)}</span>
                               </div>
                             ) : (
                               <div className="col-span-2">
@@ -1637,11 +1638,11 @@ export default function HoleritePage() {
                                   </div>
                                 ) : d.mes_fim && d.mes_fim !== '2099-12' ? (
                                   <div className="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">
-                                    <span className="text-[9px] font-bold text-amber-700 uppercase">⏳ Encerra após {formatarMesAnoBR(d.mes_fim)}</span>
+                                    <span className="text-[9px] font-bold text-amber-700 uppercase"><Icone emoji="⏳" /> Encerra após {formatarMesAnoBR(d.mes_fim)}</span>
                                     <button onClick={() => reabrirEncerramento('desconto', idx)} className="text-[9px] font-bold text-amber-700 underline">↺ Reabrir</button>
                                   </div>
                                 ) : (
-                                  <button onClick={() => abrirEncerramento('desconto', idx)} className="text-[10px] bg-amber-100 hover:bg-amber-200 text-amber-700 font-bold px-3 py-1.5 rounded w-full">⏹ Encerrar</button>
+                                  <button onClick={() => abrirEncerramento('desconto', idx)} className="text-[10px] bg-amber-100 hover:bg-amber-200 text-amber-700 font-bold px-3 py-1.5 rounded w-full"><Icone emoji="⏹" /> Encerrar</button>
                                 )}
                               </div>
                             )
@@ -1724,7 +1725,7 @@ export default function HoleritePage() {
                 </select>
                 {filtroEmpresa !== 'TODAS' && (
                   <p className="text-[10px] text-amber-300 font-semibold mt-2 uppercase tracking-wider">
-                    ⚠ As ações em lote abaixo valem só para esta empresa
+                    <Icone emoji="⚠" /> As ações em lote abaixo valem só para esta empresa
                   </p>
                 )}
               </>
@@ -1734,34 +1735,34 @@ export default function HoleritePage() {
           <div className="bg-white p-5 rounded-xl shadow-sm border border-line space-y-2">
             <h3 className="font-bold text-navy text-xs border-b border-line pb-2 mb-1">Ações em Lote</h3>
             <button onClick={fecharFolhaTodos} disabled={loadingLote || loteEscopo.length === 0} className={`${botaoCls('sucesso', 'sm')} w-full`}>
-              🔒 Fechar Folha do Mês (Todos)
+              <Icone emoji="🔒" /> Fechar Folha do Mês (Todos)
             </button>
             {totalFechados > 0 && (
               <button onClick={reabrirFolhaTodos} disabled={loadingLote} className={`${botaoCls('secundario', 'sm')} w-full`}>
-                🔓 Reabrir Todos ({totalFechados})
+                <Icone emoji="🔓" /> Reabrir Todos ({totalFechados})
               </button>
             )}
             <button onClick={() => window.print()} disabled={loteEscopo.length === 0} className={`${botaoCls('primario', 'sm')} w-full`}>
-              🖨️ Imprimir Todos ({loteEscopo.length} páginas)
+              <Icone emoji="🖨️" /> Imprimir Todos ({loteEscopo.length} páginas)
             </button>
           </div>
 
           {totalFechados > 0 && (
             <div className="bg-indigo-50 border border-indigo-200 p-5 rounded-xl space-y-2">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-lg">✍️</span>
+                <span className="text-lg"><Icone emoji="✍️" /></span>
                 <h3 className="text-xs font-bold text-indigo-900">Assinatura Digital</h3>
               </div>
               <p className="text-[10px] text-indigo-700 font-semibold mb-2">Envia os holerites fechados para assinatura com validação por CPF (Autentique).</p>
               <label className="w-full flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider cursor-pointer bg-white px-3 py-2.5 rounded-lg border border-indigo-200">
                 <input type="checkbox" checked={sandboxAssinatura} onChange={e => setSandboxAssinatura(e.target.checked)} />
-                <span className={sandboxAssinatura ? 'text-amber-600' : 'text-red-600'}>{sandboxAssinatura ? '🧪 Modo Teste' : '⚠ Modo Real'}</span>
+                <span className={sandboxAssinatura ? 'text-amber-600' : 'text-red-600'}>{sandboxAssinatura ? <><Icone emoji="🧪" /> Modo Teste</> : <><Icone emoji="⚠" /> Modo Real</>}</span>
               </label>
               <button onClick={enviarAssinaturaTodos} disabled={enviandoAssinatura !== null} className={`${botaoCls('primario', 'sm')} w-full`}>
-                {enviandoAssinatura === 'LOTE' ? '⏳ Enviando...' : '📤 Enviar Todos p/ Assinatura'}
+                {enviandoAssinatura === 'LOTE' ? <><Icone emoji="⏳" /> Enviando...</> : <><Icone emoji="📤" /> Enviar Todos p/ Assinatura</>}
               </button>
               <button onClick={() => router.push('/admin/rh/assinaturas')} className={`${botaoCls('secundario', 'sm')} w-full`}>
-                📋 Acompanhar
+                <Icone emoji="📋" /> Acompanhar
               </button>
             </div>
           )}
@@ -1771,7 +1772,7 @@ export default function HoleritePage() {
         <main className="flex-grow flex flex-col items-center gap-4">
           <input
             type="text"
-            placeholder="🔍 Buscar colaborador pelo nome..."
+            placeholder="Buscar colaborador pelo nome..."
             value={buscaHolerite}
             onChange={(e) => setBuscaHolerite(e.target.value)}
             className="w-full max-w-5xl p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-white shadow-sm print:hidden"
@@ -1796,7 +1797,7 @@ export default function HoleritePage() {
                 <div key={item.func.nome_completo} className="w-full max-w-5xl print:hidden">
                   <div className="bg-white border-2 border-dashed border-indigo-200 rounded-xl p-5 flex flex-col sm:flex-row justify-between items-center gap-3 mb-6">
                     <div className="flex items-center gap-3">
-                      <span className="text-2xl">📄</span>
+                      <span className="text-2xl"><Icone emoji="📄" /></span>
                       <div>
                         <h3 className="font-bold text-navy">{item.func.nome_completo}</h3>
                         <p className="text-[11px] text-gray-500 font-semibold uppercase">{item.func.tipo_contrato} • só documental (sem cálculo) • envia holerites da contabilidade</p>
@@ -1804,7 +1805,7 @@ export default function HoleritePage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <button onClick={() => previaPdf(item)} disabled={gerandoPrevia !== null} className={botaoCls('secundario', 'sm')}>
-                        {gerandoPrevia === item.func.nome_completo ? '⏳' : '👁 Prévia'}
+                        {gerandoPrevia === item.func.nome_completo ? <><Icone emoji="⏳" /></> : <><Icone emoji="👁" /> Prévia</>}
                       </button>
                       {item.statusAssinatura && (
                         <span className={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider ${
@@ -1814,15 +1815,15 @@ export default function HoleritePage() {
                           item.statusAssinatura === 'CANCELADO' ? 'bg-gray-50 text-gray-500 ring-gray-200' :
                           'bg-indigo-50 text-indigo-700 ring-indigo-200'
                         }`}>
-                          {item.statusAssinatura === 'ASSINADO' ? '✅ Assinado' :
-                           item.statusAssinatura === 'VISUALIZADO' ? '👁 Visualizado' :
-                           item.statusAssinatura === 'REJEITADO' ? '✖ Rejeitado' :
-                           item.statusAssinatura === 'CANCELADO' ? '🚫 Cancelado' : '📤 Enviado'}
+                          {item.statusAssinatura === 'ASSINADO' ? <><Icone emoji="✅" /> Assinado</> :
+                           item.statusAssinatura === 'VISUALIZADO' ? <><Icone emoji="👁" /> Visualizado</> :
+                           item.statusAssinatura === 'REJEITADO' ? <><Icone emoji="✖" /> Rejeitado</> :
+                           item.statusAssinatura === 'CANCELADO' ? <><Icone emoji="🚫" /> Cancelado</> : <><Icone emoji="📤" /> Enviado</>}
                         </span>
                       )}
                       {item.statusAssinatura !== 'ASSINADO' && (
                         <button onClick={() => enviarAssinatura(item)} disabled={enviandoAssinatura !== null} className={botaoCls('primario', 'sm')}>
-                          {enviandoAssinatura === item.func.nome_completo ? '⏳ Enviando...' : item.statusAssinatura ? '↻ Reenviar' : '📤 Enviar p/ Assinatura'}
+                          {enviandoAssinatura === item.func.nome_completo ? <><Icone emoji="⏳" /> Enviando...</> : item.statusAssinatura ? '↻ Reenviar' : <><Icone emoji="📤" /> Enviar p/ Assinatura</>}
                         </button>
                       )}
                     </div>
@@ -1835,8 +1836,8 @@ export default function HoleritePage() {
                     <strong className="text-sm font-bold text-navy uppercase tracking-tight mr-1">{item.func.nome_completo}</strong>
                     <span className={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider ${item.fechamento ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200'}`}>
                       {item.fechamento
-                        ? `🔒 Fechada em ${new Date(item.fechamento.fechado_em).toLocaleDateString('pt-BR')} por ${item.fechamento.fechado_por || '—'}`
-                        : '⚠ Em aberto — valores podem mudar com o ponto'}
+                        ? <><Icone emoji="🔒" />{` Fechada em ${new Date(item.fechamento.fechado_em).toLocaleDateString('pt-BR')} por ${item.fechamento.fechado_por || '—'}`}</>
+                        : <><Icone emoji="⚠" /> Em aberto — valores podem mudar com o ponto</>}
                     </span>
                     {item.statusAssinatura && (
                       <span className={`text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider ${
@@ -1846,26 +1847,26 @@ export default function HoleritePage() {
                         item.statusAssinatura === 'CANCELADO' ? 'bg-gray-50 text-gray-500 ring-gray-200' :
                         'bg-indigo-50 text-indigo-700 ring-indigo-200'
                       }`}>
-                        {item.statusAssinatura === 'ASSINADO' ? '✅ Assinado' :
-                         item.statusAssinatura === 'VISUALIZADO' ? '👁 Visualizado' :
-                         item.statusAssinatura === 'REJEITADO' ? '✖ Rejeitado' :
-                         item.statusAssinatura === 'CANCELADO' ? '🚫 Cancelado' : '📤 Enviado'}
+                        {item.statusAssinatura === 'ASSINADO' ? <><Icone emoji="✅" /> Assinado</> :
+                         item.statusAssinatura === 'VISUALIZADO' ? <><Icone emoji="👁" /> Visualizado</> :
+                         item.statusAssinatura === 'REJEITADO' ? <><Icone emoji="✖" /> Rejeitado</> :
+                         item.statusAssinatura === 'CANCELADO' ? <><Icone emoji="🚫" /> Cancelado</> : <><Icone emoji="📤" /> Enviado</>}
                       </span>
                     )}
                     {item.assinaturaDesatualizada && (
                       <span className="text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider bg-amber-100 text-amber-700" title="A folha foi reaberta e fechada de novo depois desta assinatura — o documento assinado é de uma versão antiga do holerite.">
-                        ⚠ Reenvio necessário
+                        <Icone emoji="⚠" /> Reenvio necessário
                       </span>
                     )}
                     {/* Férias no mês: salário e adiantamento proporcionais (motorFolha). */}
                     {(item.dados.diasFerias ?? 0) > 0 && (
                       <span className="text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider bg-cyan-100 text-cyan-800" title={`Salário ${item.dados.avosSalario}/30 e adiantamento proporcional — os dias de férias foram pagos à parte (Férias e Afastamentos → Pagamento).`}>
-                        🏖️ {item.dados.diasFerias} dia(s) de férias
+                        <Icone emoji="🏖️" /> {item.dados.diasFerias} dia(s) de férias
                       </span>
                     )}
                     {item.fechamento && (item.dados.diasFerias ?? 0) > 0 && item.fechamento.dados?.diasFerias === undefined && (
                       <span className="text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider bg-red-100 text-red-700" title="Esta folha foi fechada antes do desconto das férias no holerite — reabra e feche de novo para o salário e o adiantamento saírem proporcionais.">
-                        ⚠ Fechada sem descontar as férias — reabra
+                        <Icone emoji="⚠" /> Fechada sem descontar as férias — reabra
                       </span>
                     )}
                   </div>
@@ -1874,16 +1875,16 @@ export default function HoleritePage() {
                       {holeritesExpandidos.has(item.func.nome_completo) ? '▲ Ocultar Holerite' : '▼ Ver Holerite'}
                     </button>
                     <button onClick={() => previaPdf(item)} disabled={gerandoPrevia !== null} className={botaoCls('secundario', 'sm')}>
-                      {gerandoPrevia === item.func.nome_completo ? '⏳' : '👁 Prévia PDF'}
+                      {gerandoPrevia === item.func.nome_completo ? <><Icone emoji="⏳" /></> : <><Icone emoji="👁" /> Prévia PDF</>}
                     </button>
                     {item.fechamento && (item.statusAssinatura !== 'ASSINADO' || item.assinaturaDesatualizada) && (
                       <button onClick={() => enviarAssinatura(item)} disabled={enviandoAssinatura !== null} className={botaoCls('secundario', 'sm')}>
-                        {enviandoAssinatura === item.func.nome_completo ? '⏳ Enviando...' : item.statusAssinatura ? '↻ Reenviar' : '📤 Assinatura'}
+                        {enviandoAssinatura === item.func.nome_completo ? <><Icone emoji="⏳" /> Enviando...</> : item.statusAssinatura ? '↻ Reenviar' : <><Icone emoji="📤" /> Assinatura</>}
                       </button>
                     )}
                     {item.fechamento && (
                       <button onClick={() => reabrirFolhaDe(item.fechamento!)} disabled={loadingLote} className="text-[10px] font-bold text-red-600 hover:bg-red-50 px-3 py-1 rounded disabled:opacity-50">
-                        🔓 Reabrir
+                        <Icone emoji="🔓" /> Reabrir
                       </button>
                     )}
                   </div>

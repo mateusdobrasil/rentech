@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from 'react';
+import { comIcones } from './Icone';
 
 interface ModalProps {
   open: boolean;
@@ -42,7 +43,7 @@ export default function Modal({
         style={headerColor ? { borderTop: `3px solid ${headerColor}` } : undefined}
       >
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-5 py-4">
-          <h3 className="text-base font-semibold text-navy">{title}</h3>
+          <h3 className="text-base font-semibold text-navy">{comIcones(title)}</h3>
           <button
             type="button"
             onClick={onClose}

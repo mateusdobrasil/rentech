@@ -19,6 +19,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../lib/supabase';
 import { registrarLogAuditoria } from '../actions';
 import { enviarCodigoMfaEmailAction, verificarCodigoMfaEmailAction, liberacaoMfaEmailAtivaAction } from './actions-mfa';
+import { Icone } from '../components/ui/Icone';
 
 const tokenAtual = async () => (await supabase.auth.getSession()).data.session?.access_token || '';
 
@@ -182,7 +183,7 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
-          <div className="text-5xl mb-4">🔐</div>
+          <div className="text-5xl mb-4"><Icone emoji="🔐" /></div>
           <h2 className="text-xl font-bold text-navy mb-2">Autenticação em Duas Etapas Obrigatória</h2>
           <p className="text-sm text-gray-500 mb-6">Esta área exige autenticação em duas etapas (2FA) ativa. Ative em Minha Conta antes de continuar.</p>
           <button onClick={() => router.push('/admin/conta')} className="bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs w-full hover:bg-navy-hover transition-colors">
@@ -206,7 +207,7 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-line">
-          <div className="text-5xl mb-4">{modoEmail ? '📧' : '🔐'}</div>
+          <div className="text-5xl mb-4">{modoEmail ? <><Icone emoji="📧" /></> : <><Icone emoji="🔐" /></>}</div>
           <h2 className="text-xl font-bold text-navy mb-2">Confirme sua identidade</h2>
 
           {!modoEmail ? (
@@ -218,7 +219,7 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
                 {verificando ? 'Verificando...' : 'Confirmar'}
               </button>
               <button onClick={() => trocarModo(true)} className="mt-4 text-xs font-semibold text-accent hover:underline">
-                📵 Não estou com meu celular
+                <Icone emoji="📵" /> Não estou com meu celular
               </button>
             </>
           ) : (
@@ -228,7 +229,7 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
               </p>
               {!emailEnviadoPara ? (
                 <button onClick={pedirCodigoEmail} disabled={enviandoEmail} className="w-full bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs hover:bg-navy-hover transition-colors disabled:opacity-50 mb-3">
-                  {enviandoEmail ? 'Enviando...' : '📧 Enviar código por e-mail'}
+                  {enviandoEmail ? 'Enviando...' : <><Icone emoji="📧" /> Enviar código por e-mail</>}
                 </button>
               ) : (
                 <>

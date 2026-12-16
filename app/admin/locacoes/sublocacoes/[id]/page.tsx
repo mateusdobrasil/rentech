@@ -12,6 +12,7 @@ import { carregarSublocacaoAction, confirmarSublocacaoAction, cancelarSublocacao
 import FormSublocacao from '../FormSublocacao';
 import ModalMovimentoSublocacao from '../ModalMovimentoSublocacao';
 import { AcessoNegado, botaoCls, CarregandoPagina, tab } from '../../../../components/ui/erp';
+import { Icone } from '../../../../components/ui/Icone';
 
 // Sublocação (2026-11-20): pedido ao parceiro, equipamento dele (entrada e
 // devolução por quantidade), avaria, pagamento por OP e custo × OS.
@@ -102,7 +103,7 @@ export default function SublocacaoPage() {
           <span className="text-sm font-semibold text-navy">{info.fornecedor?.nome}</span>
         </div>
         <div className="flex gap-2">
-          {info.os && <button onClick={() => router.push(`/admin/locacoes/reservas/${info.os.id}`)} className={botaoCls('secundario', 'sm')}>📝 OS {info.os.numero}</button>}
+          {info.os && <button onClick={() => router.push(`/admin/locacoes/reservas/${info.os.id}`)} className={botaoCls('secundario', 'sm')}><Icone emoji="📝" /> OS {info.os.numero}</button>}
           <button onClick={() => router.push(ROTA)} className={botaoCls('secundario', 'sm')}>← Sublocações</button>
         </div>
       </div>
@@ -135,14 +136,14 @@ export default function SublocacaoPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {s.status === 'SOLICITADO' && podeEditar && <button disabled={ocupado} onClick={confirmar} className={`${btn} bg-emerald-600 text-white`}>✔ Parceiro confirmou</button>}
-            {s.status === 'CONFIRMADO' && <button disabled={ocupado || info.fisico.aReceber <= 0} onClick={() => setMov('ENTRADA')} className={`${btn} bg-navy text-white`}>📥 Entrada do parceiro</button>}
-            {s.status === 'CONFIRMADO' && <button disabled={ocupado || info.fisico.comAgente <= 0} onClick={() => setMov('DEVOLUCAO')} className={`${btn} bg-orange-600 text-white`}>📤 Devolver ao parceiro</button>}
+            {s.status === 'SOLICITADO' && podeEditar && <button disabled={ocupado} onClick={confirmar} className={`${btn} bg-emerald-600 text-white`}><Icone emoji="✔" /> Parceiro confirmou</button>}
+            {s.status === 'CONFIRMADO' && <button disabled={ocupado || info.fisico.aReceber <= 0} onClick={() => setMov('ENTRADA')} className={`${btn} bg-navy text-white`}><Icone emoji="📥" /> Entrada do parceiro</button>}
+            {s.status === 'CONFIRMADO' && <button disabled={ocupado || info.fisico.comAgente <= 0} onClick={() => setMov('DEVOLUCAO')} className={`${btn} bg-orange-600 text-white`}><Icone emoji="📤" /> Devolver ao parceiro</button>}
             {['CONFIRMADO', 'ENCERRADO'].includes(s.status) && (
-              <button disabled={ocupado || v.aGerarOp <= 0.009} onClick={() => router.push(`/admin/op/nova?sublocacaoId=${id}`)} title={v.aGerarOp <= 0.009 ? 'Todo o custo já está em OP' : ''} className={`${btn} bg-white border border-line text-navy`}>💳 Gerar OP {v.aGerarOp > 0.009 ? `(${formatarMoeda(v.aGerarOp)})` : ''}</button>
+              <button disabled={ocupado || v.aGerarOp <= 0.009} onClick={() => router.push(`/admin/op/nova?sublocacaoId=${id}`)} title={v.aGerarOp <= 0.009 ? 'Todo o custo já está em OP' : ''} className={`${btn} bg-white border border-line text-navy`}><Icone emoji="💳" /> Gerar OP {v.aGerarOp > 0.009 ? `(${formatarMoeda(v.aGerarOp)})` : ''}</button>
             )}
-            {s.status !== 'CANCELADO' && <button disabled={ocupado} onClick={() => { setAv({ item_id: info.itens[0]?.id || 0, quantidade: '1', gravidade: 'MEDIA', descricao: '', valor_parceiro: '', repassar: !!info.os, valor_cliente: '' }); setAvaria(true); }} className={`${btn} bg-white border border-red-200 text-red-600`}>⚠ Avaria</button>}
-            {ativa && podeEditar && <button disabled={ocupado} onClick={() => setEditar(true)} className={`${btn} bg-white border border-line text-navy`}>✏️ Editar</button>}
+            {s.status !== 'CANCELADO' && <button disabled={ocupado} onClick={() => { setAv({ item_id: info.itens[0]?.id || 0, quantidade: '1', gravidade: 'MEDIA', descricao: '', valor_parceiro: '', repassar: !!info.os, valor_cliente: '' }); setAvaria(true); }} className={`${btn} bg-white border border-red-200 text-red-600`}><Icone emoji="⚠" /> Avaria</button>}
+            {ativa && podeEditar && <button disabled={ocupado} onClick={() => setEditar(true)} className={`${btn} bg-white border border-line text-navy`}><Icone emoji="✏️" /> Editar</button>}
             {ativa && podeEditar && <button disabled={ocupado} onClick={cancelar} className={`${btn} bg-white border border-line text-gray-500`}>Cancelar</button>}
           </div>
 
@@ -182,7 +183,7 @@ export default function SublocacaoPage() {
               {!info.avarias.length && <p className="text-xs text-gray-400">Nenhuma avaria.</p>}
               <ul className="space-y-2 text-xs">
                 {info.avarias.map((a: any) => (
-                  <li key={a.id}>⚠ <strong>{a.gravidade}</strong> · {q3(Number(a.quantidade))} un. · {a.descricao}
+                  <li key={a.id}><Icone emoji="⚠" /> <strong>{a.gravidade}</strong> · {q3(Number(a.quantidade))} un. · {a.descricao}
                     <span className="block text-gray-500">parceiro cobra {a.valor_parceiro != null ? formatarMoeda(Number(a.valor_parceiro)) : '—'} · cliente: {a.status_cobranca === 'NAO_COBRAR' ? 'não repassar' : `${a.status_cobranca.toLowerCase().replace('_', ' ')}${a.valor_cobranca != null ? ` ${formatarMoeda(Number(a.valor_cobranca))}` : ''}`}</span>
                   </li>
                 ))}

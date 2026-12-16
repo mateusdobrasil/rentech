@@ -26,6 +26,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, usePrompt, useConfirm } from '../../../components/ui/NotificationProvider';
 import logoColorido from '../../../imgs/logo.png';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface Empresa { id: number; nome: string; }
 interface Funcionario { nome_completo: string; cargo: string | null; departamento: string | null; empresa_id: number | null; ativo: boolean; }
@@ -89,9 +90,9 @@ function FuncionarioCard({ dragId, nome, cargo, arrastando, confirmado, notifica
           {/* Sem notificação ainda: sem ícone (evita poluir antes do 1º envio).
               Notificado mas sem confirmar: 📨. Confirmou: ✅. */}
           {confirmado ? (
-            <span title="Confirmou ciência da escala" className="text-xs text-emerald-500">✅</span>
+            <span title="Confirmou ciência da escala" className="text-xs text-emerald-500"><Icone emoji="✅" /></span>
           ) : notificado ? (
-            <span title="Notificado por WhatsApp — ainda não confirmou" className="text-xs text-sky-500">📨</span>
+            <span title="Notificado por WhatsApp — ainda não confirmou" className="text-xs text-sky-500"><Icone emoji="📨" /></span>
           ) : null}
         </div>
       </div>
@@ -135,7 +136,7 @@ function Pool({ funcionarios, turnosPorNome, selecionados, onSelecionar, onColoc
           type="button" onClick={onColocarAqui}
           className={`${botaoCls('primario', 'sm')} w-full mb-2`}
         >
-          📥 Colocar aqui (tirar do local)
+          <Icone emoji="📥" /> Colocar aqui (tirar do local)
         </button>
       )}
       <div className="flex flex-wrap gap-2">
@@ -182,17 +183,17 @@ function LocalColuna({
     >
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-xs font-bold text-navy truncate">
-          📍 {local.nome}
+          <Icone emoji="📍" /> {local.nome}
           {contexto?.vai_para_local_nome && (
             <span className="ml-1.5 text-[11px] font-semibold text-amber-700 bg-amber-100 rounded-full px-1.5 py-0.5 normal-case tracking-normal align-middle">
-              🚚 depois: {contexto.vai_para_local_nome}
+              <Icone emoji="🚚" /> depois: {contexto.vai_para_local_nome}
             </span>
           )}
         </h3>
         <div className="flex items-center gap-2 shrink-0 ml-2">
           {itens.length > 0 && (
             <span className="text-[11px] font-semibold text-emerald-600" title="Confirmaram ciência da escala">
-              ✅ {itens.filter(a => a.confirmado_em).length}/{itens.length}
+              <Icone emoji="✅" /> {itens.filter(a => a.confirmado_em).length}/{itens.length}
             </span>
           )}
           {itens.length === 0 && (
@@ -252,12 +253,12 @@ function LocalColuna({
             {/* dedupe: a mesma pessoa pode ter 2 turnos nesse local no mesmo dia */}
             {Array.from(new Set(itens.map(a => a.funcionario_nome))).map(nome => <option key={nome} value={nome}>{nome}</option>)}
             {responsavelForaDaLista && (
-              <option value={contexto!.responsavel!}>⚠️ {contexto!.responsavel} (não está mais aqui)</option>
+              <option value={contexto!.responsavel!}>{contexto!.responsavel} (não está mais aqui)</option>
             )}
           </select>
         </div>
         <div className="col-span-2">
-          <label className="text-[12px] font-medium text-gray-400 block">🚚 Ir para (depois daqui)</label>
+          <label className="text-[12px] font-medium text-gray-400 block"><Icone emoji="🚚" /> Ir para (depois daqui)</label>
           <select
             value={contexto?.vai_para_local_id || ''}
             onChange={e => {
@@ -277,7 +278,7 @@ function LocalColuna({
           type="button" onClick={onColocarAqui}
           className={`${botaoCls('primario', 'sm')} w-full mb-2`}
         >
-          📥 Colocar aqui
+          <Icone emoji="📥" /> Colocar aqui
         </button>
       )}
 
@@ -1062,19 +1063,19 @@ export default function EscalaPage() {
             onClick={() => setAba('montar')}
             className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors ${aba === 'montar' ? 'bg-navy text-white' : 'bg-white text-gray-500 border border-line hover:bg-surface-alt'}`}
           >
-            📋 Montar Escala
+            <Icone emoji="📋" /> Montar Escala
           </button>
           <button
             onClick={abrirAbaCalendario} disabled={!empresaId}
             className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-40 ${aba === 'calendario' ? 'bg-navy text-white' : 'bg-white text-gray-500 border border-line hover:bg-surface-alt'}`}
           >
-            📅 Escalas Montadas
+            <Icone emoji="📅" /> Escalas Montadas
           </button>
           <button
             onClick={() => setAba('folgas')} disabled={!empresaId}
             className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-40 ${aba === 'folgas' ? 'bg-navy text-white' : 'bg-white text-gray-500 border border-line hover:bg-surface-alt'}`}
           >
-            🌴 Folga por Funcionário
+            <Icone emoji="🌴" /> Folga por Funcionário
           </button>
         </div>
 
@@ -1127,13 +1128,13 @@ export default function EscalaPage() {
                   onClick={compartilharEscala} disabled={!empresaId || compartilhando}
                   className={`${botaoCls('sucesso', 'sm')} flex-1 min-w-[160px]`}
                 >
-                  {compartilhando ? 'Gerando...' : '🖼️ Exportar / Compartilhar'}
+                  {compartilhando ? 'Gerando...' : <><Icone emoji="🖼️" /> Exportar / Compartilhar</>}
                 </button>
                 <button
                   onClick={notificarColaboradores} disabled={!empresaId || notificando}
                   className="flex-1 min-w-[160px] p-2.5 rounded-lg text-xs font-bold bg-[#25D366] text-white hover:bg-[#1ebe5a] disabled:opacity-40 transition-colors"
                 >
-                  {notificando ? 'Enviando...' : '📣 Notificar Colaboradores'}
+                  {notificando ? 'Enviando...' : <><Icone emoji="📣" /> Notificar Colaboradores</>}
                 </button>
               </div>
             </div>
@@ -1186,7 +1187,7 @@ export default function EscalaPage() {
                               <button
                                 key={l.id} onClick={() => ativarLocalHoje(l)}
                                 className="w-full text-left text-xs font-semibold text-navy bg-surface-alt hover:bg-blue-50 border border-line rounded-lg px-2 py-1.5 transition-colors"
-                              >📍 {l.nome}</button>
+                              ><Icone emoji="📍" /> {l.nome}</button>
                             ))}
                           </div>
                         </div>
@@ -1235,7 +1236,7 @@ export default function EscalaPage() {
       {nomesSelecionados.length > 0 && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-navy text-white rounded-full shadow-xl px-4 py-2.5 flex items-center gap-3 max-w-[92vw]">
           <span className="text-xs font-semibold truncate">
-            👤 {nomesSelecionados.length === 1 ? nomesSelecionados[0] : `${nomesSelecionados.length} selecionados`} — toque em &quot;Colocar aqui&quot; no destino
+            <Icone emoji="👤" /> {nomesSelecionados.length === 1 ? nomesSelecionados[0] : `${nomesSelecionados.length} selecionados`} — toque em &quot;Colocar aqui&quot; no destino
           </span>
           <button onClick={() => setSelecionados(new Set())} title="Cancelar seleção" className="text-white/70 hover:text-white text-xs font-bold shrink-0">✕</button>
         </div>

@@ -9,6 +9,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { relatorioCustoFolhaAction } from '../actions-custo-folha';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const BRL = formatarMoeda;
 const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -158,7 +159,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
 
       {/* Simulador */}
       <div className={`p-4 rounded-xl shadow-sm border flex flex-wrap items-end gap-4 ${simulando ? 'bg-amber-50 border-amber-300' : 'bg-white border-line'}`}>
-        <span className="text-xs font-semibold text-navy w-full sm:w-auto">🧪 Simulador {simulando && <span className="text-amber-700">(ativo — só nos meses projetados)</span>}</span>
+        <span className="text-xs font-semibold text-navy w-full sm:w-auto"><Icone emoji="🧪" /> Simulador {simulando && <span className="text-amber-700">(ativo — só nos meses projetados)</span>}</span>
         <div><label className={`${rotulo} block mb-1`}>Reajuste %</label>
           <input type="text" inputMode="decimal" value={reajuste} onChange={e => setReajuste(e.target.value)} className={`${campo} w-20 text-right`} /></div>
         <div><label className={`${rotulo} block mb-1`}>A partir de</label>
@@ -207,7 +208,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
         <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           <div className="flex items-center justify-between p-4 border-b border-line">
             <h3 className="text-sm font-semibold text-navy">Mês a mês — {visao === 'competencia' ? 'Competência' : 'Caixa'}</h3>
-            <button onClick={exportarMeses} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg">⬇ CSV</button>
+            <button onClick={exportarMeses} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg"><Icone emoji="⬇" /> CSV</button>
           </div>
           <div className="overflow-x-auto">
             <table className={tab.tabela}>
@@ -263,8 +264,8 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
           <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b border-line">
             <h3 className="text-sm font-semibold text-navy">Por colaborador — custo anual (cadastro de hoje, competência)</h3>
             <div className="flex gap-2">
-              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="🔍 Buscar..." className={`${campo} w-48`} />
-              <button onClick={exportarPessoas} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg">⬇ CSV</button>
+              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar..." className={`${campo} w-48`} />
+              <button onClick={exportarPessoas} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg"><Icone emoji="⬇" /> CSV</button>
             </div>
           </div>
           <div className="overflow-x-auto max-h-[600px]">

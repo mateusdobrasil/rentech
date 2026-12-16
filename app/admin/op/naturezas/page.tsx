@@ -11,6 +11,7 @@ import {
   type NaturezaPagamento
 } from '../actions-naturezas';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface CentroFinanceiro { oid: string; nome: string; }
 
@@ -179,7 +180,7 @@ export default function NaturezasPagamentoPage() {
             {criando ? 'Criando...' : '+ Nova Natureza'}
           </button>
           <button onClick={importarDoP2s} disabled={importando} className={`${botaoCls('secundario', 'sm')} shrink-0`}>
-            {importando ? 'Importando...' : '⬇ Importar do P2S'}
+            {importando ? 'Importando...' : <><Icone emoji="⬇" /> Importar do P2S</>}
           </button>
         </div>
 
@@ -214,10 +215,10 @@ export default function NaturezasPagamentoPage() {
                       <td className="px-3 py-2.5 font-semibold text-ink">{n.subcentro_financeiro_nome || '—'}</td>
                       <td className="px-3 py-2.5 text-center whitespace-nowrap">
                         <button onClick={() => abrirEdicao(n)} className="text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg mr-2">
-                          ✏️ Classificar
+                          <Icone emoji="✏️" /> Classificar
                         </button>
                         <button onClick={() => excluir(n)} disabled={excluindoId === n.id} className="text-[11px] font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg disabled:opacity-50">
-                          {excluindoId === n.id ? '...' : '🗑'}
+                          {excluindoId === n.id ? '...' : <><Icone emoji="🗑" /></>}
                         </button>
                       </td>
                     </tr>

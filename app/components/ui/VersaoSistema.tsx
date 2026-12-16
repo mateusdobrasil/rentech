@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { VERSAO_APP } from '../../lib/versaoApp';
+import { Icone } from './Icone';
 
 const INTERVALO_CHECAGEM_MS = 5 * 60 * 1000;
 
@@ -47,7 +48,7 @@ export default function VersaoSistema() {
 
   return (
     <div className="fixed bottom-2 right-2 z-[9998] bg-navy text-white rounded-lg shadow-lg px-4 py-3 flex items-center gap-3 text-xs font-semibold max-w-xs print:hidden">
-      <span>🔄 Nova versão do sistema disponível.</span>
+      <span><Icone emoji="🔄" /> Nova versão do sistema disponível.</span>
       <button
         onClick={() => window.location.reload()}
         className="bg-[#16A34A] hover:bg-[#15803D] text-white px-3 py-1.5 rounded-lg whitespace-nowrap flex-shrink-0"

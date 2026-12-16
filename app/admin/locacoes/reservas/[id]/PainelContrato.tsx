@@ -15,6 +15,7 @@ import { formatarMoeda } from '../../../../lib/formatadores';
 import type { StatusFicha } from '../actions';
 import { ROTULO_PAPEL, MAX_ASSINANTES, type PapelAssinante, type AssinanteContrato } from '../../../../lib/locacao/assinantesContrato';
 import { botaoCls, cls, tab } from '../../../../components/ui/erp';
+import { Icone } from '../../../../components/ui/Icone';
 
 type Status = 'ENVIADO' | 'VISUALIZADO' | 'PARCIAL' | 'ASSINADO' | 'REJEITADO' | 'CANCELADO';
 type Signatario = AssinanteContrato;
@@ -193,17 +194,17 @@ const mudarPessoa = (chave: number, parcial: Partial<Pessoa>) => setPessoas(l =>
           <p className="text-[11px] text-gray-500 mt-0.5">Modelo padrão da empresa (cláusulas 1ª a 41ª) com os dados da ficha. Assinam o cliente e o representante da locadora, pela Autentique.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button onClick={previa} disabled={gerando} className={`${btn} bg-white border border-line-strong text-navy`}>{gerando ? 'Gerando...' : '📄 Baixar contrato'}</button>
-          {contratavel && podeEditar && <button onClick={abrirEnvio} disabled={!!indisponivel} className={`${btn} bg-navy hover:bg-navy-hover text-white`}>✍ Enviar contrato para assinatura</button>}
+          <button onClick={previa} disabled={gerando} className={`${btn} bg-white border border-line-strong text-navy`}>{gerando ? 'Gerando...' : <><Icone emoji="📄" /> Baixar contrato</>}</button>
+          {contratavel && podeEditar && <button onClick={abrirEnvio} disabled={!!indisponivel} className={`${btn} bg-navy hover:bg-navy-hover text-white`}><Icone emoji="✍" /> Enviar contrato para assinatura</button>}
         </div>
       </div>
 
       {!contratavel && <p className="text-xs text-gray-500 bg-surface-alt border border-line rounded-lg p-3 mb-3">O contrato vai para assinatura depois que a ficha é aprovada/reservada. Dá para baixar a prévia agora.</p>}
-      {pendencias.length > 0 && <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3">⚠ Falta no cadastro da empresa ({pendencias.join(', ')}) — preencha em Parâmetros → Empresas para o contrato sair completo.</p>}
+      {pendencias.length > 0 && <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3"><Icone emoji="⚠" /> Falta no cadastro da empresa ({pendencias.join(', ')}) — preencha em Parâmetros → Empresas para o contrato sair completo.</p>}
       {indisponivel && <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">{indisponivel} (rode .sql/Pendentes/locacao_contrato_proposta.sql se ainda não rodou).</p>}
       {desatualizado && (
         <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3">
-          ⚠ A ficha mudou depois do envio do contrato v{ultimoValido!.versao}{ultimoValido!.status === 'ASSINADO' ? ' (já assinado)' : ''}. Reenvie se a mudança precisa constar no contrato.
+          <Icone emoji="⚠" /> A ficha mudou depois do envio do contrato v{ultimoValido!.versao}{ultimoValido!.status === 'ASSINADO' ? ' (já assinado)' : ''}. Reenvie se a mudança precisa constar no contrato.
         </p>
       )}
 

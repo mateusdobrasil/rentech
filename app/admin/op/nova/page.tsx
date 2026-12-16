@@ -15,6 +15,7 @@ import { dadosOpComissaoAction } from '../../comercial/comissoes/actions';
 import { listarNaturezasPagamentoParaSelectAction } from '../actions-naturezas';
 import { buscarColaboradoresParaOpAction, type ColaboradorParaOp } from '../../comercial/parceiros/actions';
 import { AcessoNegado, botaoCls, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface ItemOP {
   id: number;
@@ -779,11 +780,11 @@ function NovaOrdemPagamentoForm() {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
-          <div className="text-5xl mb-4">🔒</div>
+          <div className="text-5xl mb-4"><Icone emoji="🔒" /></div>
           <h2 className="text-lg font-semibold text-amber-600 mb-2">OP já existe pra esta rescisão</h2>
           <p className="text-sm text-gray-500 mb-6">{opRescisaoBloqueada}</p>
           <button onClick={() => router.push(`/admin/rh/rescisao/${rescisaoId}`)} className={`${botaoCls('primario', 'sm')} w-full`}>
-            ⬅ Voltar para a Rescisão
+            <Icone emoji="⬅" /> Voltar para a Rescisão
           </button>
         </div>
       </div>
@@ -794,11 +795,11 @@ function NovaOrdemPagamentoForm() {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
-          <div className="text-5xl mb-4">🔒</div>
+          <div className="text-5xl mb-4"><Icone emoji="🔒" /></div>
           <h2 className="text-lg font-semibold text-amber-600 mb-2">Não dá pra gerar OP</h2>
           <p className="text-sm text-gray-500 mb-6">{opSublocacaoBloqueada}</p>
           <button onClick={() => router.push(`/admin/locacoes/sublocacoes/${sublocacaoId}`)} className={`${botaoCls('primario', 'sm')} w-full`}>
-            ⬅ Voltar para a sublocação
+            <Icone emoji="⬅" /> Voltar para a sublocação
           </button>
         </div>
       </div>
@@ -809,11 +810,11 @@ function NovaOrdemPagamentoForm() {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
-          <div className="text-5xl mb-4">🔒</div>
+          <div className="text-5xl mb-4"><Icone emoji="🔒" /></div>
           <h2 className="text-lg font-semibold text-amber-600 mb-2">Não dá pra gerar OP</h2>
           <p className="text-sm text-gray-500 mb-6">{opComissaoBloqueada}</p>
           <button onClick={() => router.push('/admin/comercial/comissoes')} className={`${botaoCls('primario', 'sm')} w-full`}>
-            ⬅ Voltar para Comissões
+            <Icone emoji="⬅" /> Voltar para Comissões
           </button>
         </div>
       </div>
@@ -824,11 +825,11 @@ function NovaOrdemPagamentoForm() {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
-          <div className="text-5xl mb-4">🔒</div>
+          <div className="text-5xl mb-4"><Icone emoji="🔒" /></div>
           <h2 className="text-lg font-semibold text-amber-600 mb-2">Não dá pra gerar OP</h2>
           <p className="text-sm text-gray-500 mb-6">{opMultaBloqueada}</p>
           <button onClick={() => router.push('/admin/operacional/multas')} className={`${botaoCls('primario', 'sm')} w-full`}>
-            ⬅ Voltar para Multas e Débitos
+            <Icone emoji="⬅" /> Voltar para Multas e Débitos
           </button>
         </div>
       </div>
@@ -844,7 +845,7 @@ function NovaOrdemPagamentoForm() {
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm print:hidden">
           <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4 transform transition-all">
             <div className={`text-6xl mb-4 ${modal.success ? 'text-green-500' : 'text-red-500'}`}>
-              {modal.success ? '✅' : '❌'}
+              {modal.success ? <><Icone emoji="✅" /></> : <><Icone emoji="❌" /></>}
             </div>
             <h3 className="text-2xl font-bold text-ink mb-2">{modal.title}</h3>
             <p className="text-muted mb-8 font-medium">{modal.msg}</p>
@@ -866,7 +867,7 @@ function NovaOrdemPagamentoForm() {
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white">
-              <h3 className="font-bold text-sm">👷 Buscar no Banco de Talentos</h3>
+              <h3 className="font-bold text-sm"><Icone emoji="👷" /> Buscar no Banco de Talentos</h3>
               <button onClick={() => setModalFreelanceAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
             </div>
             
@@ -913,7 +914,7 @@ function NovaOrdemPagamentoForm() {
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white">
-              <h3 className="font-bold text-sm">👷 Buscar no Banco de Funcionários</h3>
+              <h3 className="font-bold text-sm"><Icone emoji="👷" /> Buscar no Banco de Funcionários</h3>
               <button onClick={() => setModalFuncionarioAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
             </div>
 
@@ -960,7 +961,7 @@ function NovaOrdemPagamentoForm() {
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white">
-              <h3 className="font-bold text-sm">🪪 Buscar no Banco de Colaboradores</h3>
+              <h3 className="font-bold text-sm"><Icone emoji="🪪" /> Buscar no Banco de Colaboradores</h3>
               <button onClick={() => setModalColaboradorAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
             </div>
 
@@ -973,7 +974,7 @@ function NovaOrdemPagamentoForm() {
                 onChange={(e) => setTermoBuscaColaborador(e.target.value)}
               />
               <p className="text-[11px] text-subtle font-semibold mt-2">
-                ℹ Nome/CPF/endereço/celular vêm do PrimeStart e/ou da folha. PIX/conta bancária vêm da folha quando cadastrados — quando não achar, mostra o texto livre do PrimeStart (se houver) como dica pra digitar manualmente.
+                <Icone emoji="ℹ" /> Nome/CPF/endereço/celular vêm do PrimeStart e/ou da folha. PIX/conta bancária vêm da folha quando cadastrados — quando não achar, mostra o texto livre do PrimeStart (se houver) como dica pra digitar manualmente.
               </p>
             </div>
 
@@ -1045,7 +1046,7 @@ function NovaOrdemPagamentoForm() {
                     value={responsavelNome}
                   />
                   <p className="text-xs text-sky-700 font-semibold mt-2 truncate">
-                    ✉️ {responsavelEmail || 'E-mail não disponível'}
+                    <Icone emoji="✉️" /> {responsavelEmail || 'E-mail não disponível'}
                   </p>
                 </>
               )}
@@ -1097,7 +1098,7 @@ function NovaOrdemPagamentoForm() {
                     onClick={abrirModalFreelance}
                     className={botaoCls('primario', 'sm')}
                   >
-                    👷 Autocompletar do Banco de Talentos
+                    <Icone emoji="👷" /> Autocompletar do Banco de Talentos
                   </button>
                 )}
                 {natureza === 'REEMBOLSO' && (
@@ -1105,7 +1106,7 @@ function NovaOrdemPagamentoForm() {
                     onClick={abrirModalFuncionario}
                     className={botaoCls('primario', 'sm')}
                   >
-                    👷 Autocompletar do Banco de Funcionários
+                    <Icone emoji="👷" /> Autocompletar do Banco de Funcionários
                   </button>
                 )}
                 {/* Independente da Natureza escolhida — pedido explícito do
@@ -1114,7 +1115,7 @@ function NovaOrdemPagamentoForm() {
                   onClick={abrirModalColaborador}
                   className={botaoCls('secundario', 'sm')}
                 >
-                  🪪 Importar Dados de Colaborador
+                  <Icone emoji="🪪" /> Importar Dados de Colaborador
                 </button>
               </div>
             </div>
@@ -1136,7 +1137,7 @@ function NovaOrdemPagamentoForm() {
 
             <div className="bg-canvas border border-line-strong rounded-lg p-4 space-y-2">
               <p className="text-[11px] font-bold text-muted uppercase tracking-wider">
-                ✍️ Assinatura digital (obrigatório — usado pela Autentique para validar e enviar por WhatsApp)
+                <Icone emoji="✍️" /> Assinatura digital (obrigatório — usado pela Autentique para validar e enviar por WhatsApp)
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {favorecidoEhPessoaFisica ? (
@@ -1235,7 +1236,7 @@ function NovaOrdemPagamentoForm() {
                     <th className="p-3 w-24 text-center">Qtd</th>
                     <th className="p-3 w-32">Valor Unit. (R$)</th>
                     <th className="p-3 w-32 text-right">Total (R$)</th>
-                    <th className="p-3 w-12 text-center print:hidden">🗑️</th>
+                    <th className="p-3 w-12 text-center print:hidden"><Icone emoji="🗑️" /></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -1254,7 +1255,7 @@ function NovaOrdemPagamentoForm() {
                         {formatarMoeda(item.qtd * item.valorUnitario)}
                       </td>
                       <td className="p-2 text-center print:hidden">
-                        <button onClick={() => removerLinhaItem(item.id)} className="text-red-400 hover:text-red-600 hover:scale-110 transition-transform disabled:opacity-30" disabled={itens.length === 1}>✖</button>
+                        <button onClick={() => removerLinhaItem(item.id)} className="text-red-400 hover:text-red-600 hover:scale-110 transition-transform disabled:opacity-30" disabled={itens.length === 1}><Icone emoji="✖" /></button>
                       </td>
                     </tr>
                   ))}
@@ -1263,7 +1264,7 @@ function NovaOrdemPagamentoForm() {
             </div>
 
             <button onClick={adicionarLinhaItem} className="w-full py-3 bg-canvas border border-dashed border-subtle text-muted font-semibold text-xs rounded-lg hover:bg-line hover:text-ink transition-colors print:hidden">
-              ➕ Adicionar Nova Linha de Item
+              <Icone emoji="➕" /> Adicionar Nova Linha de Item
             </button>
 
             {/* Totalizador */}
@@ -1277,7 +1278,7 @@ function NovaOrdemPagamentoForm() {
           <section className="bg-surface-alt p-5 rounded-lg border border-line print:hidden">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-semibold text-ink uppercase tracking-wider mb-2">📎 Anexar Comprovante / NF / Recibo</label>
+                <label className="block text-xs font-semibold text-ink uppercase tracking-wider mb-2"><Icone emoji="📎" /> Anexar Comprovante / NF / Recibo</label>
                 <div className="flex items-center gap-3">
                   <label className="shrink-0 py-2.5 px-4 rounded-md text-sm font-semibold bg-sky-100 text-sky-700 hover:bg-sky-200 cursor-pointer transition-colors">
                     Escolher arquivo(s)

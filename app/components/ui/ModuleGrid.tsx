@@ -7,6 +7,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Icone } from './Icone';
 
 export interface ModuloCard {
   titulo: string;
@@ -59,8 +60,8 @@ export default function ModuleGrid({ modulos, variant, emptyState = DEFAULT_EMPT
           key={m.link}
           className="group relative flex items-start gap-4 rounded-xl border border-line bg-white p-5 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-accent/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[22px] ${corIcone(m, variant)}`}>
-            {m.icone}
+          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${corIcone(m, variant)}`}>
+            <Icone emoji={m.icone} className="h-[22px] w-[22px]" />
           </span>
           <span className="min-w-0 flex-1 pr-6">
             <span className="block text-[15px] font-semibold leading-snug text-navy group-hover:text-accent">{m.titulo}</span>

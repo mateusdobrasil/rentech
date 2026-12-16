@@ -12,6 +12,7 @@ import { useToast, useConfirm } from '../../../components/ui/NotificationProvide
 import { convencaoNaData, type ConvencaoColetiva as Convencao } from '../../../lib/convencaoColetiva';
 import { formatarDataBR } from '../../../lib/formatadores';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const BRL = (v: number | null) => v == null ? '—' : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const hojeIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
@@ -154,7 +155,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
               <button onClick={() => { setLeitura(null); setForm({ ...c }); }} className="text-left w-full">
                 <span className="font-semibold text-navy text-sm block">{c.nome}</span>
                 <span className="text-[11px] font-semibold text-gray-500 block">{formatarDataBR(c.vigencia_inicio)} a {formatarDataBR(c.vigencia_fim)}</span>
-                {vigente?.id === c.id && <span className="text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 bg-emerald-100 text-emerald-700">✔ Vigente</span>}
+                {vigente?.id === c.id && <span className="text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 bg-emerald-100 text-emerald-700"><Icone emoji="✔" /> Vigente</span>}
               </button>
               <button onClick={() => excluir(c)} className="text-red-500 font-semibold text-xs hover:bg-red-50 px-2 py-1 rounded">X</button>
             </div>
@@ -178,12 +179,12 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
               </div>
               {vigente.observacoes && <p className="text-xs text-gray-600 whitespace-pre-line">{vigente.observacoes}</p>}
               <div className="flex gap-4">
-                <button onClick={() => { setLeitura(null); setForm({ ...vigente }); }} className="text-xs font-bold text-accent hover:underline">✏️ Editar</button>
-                {vigente.arquivo_path && <button onClick={() => verPdf(vigente.arquivo_path!)} className="text-xs font-bold text-accent hover:underline">📄 Ver PDF</button>}
+                <button onClick={() => { setLeitura(null); setForm({ ...vigente }); }} className="text-xs font-bold text-accent hover:underline"><Icone emoji="✏️" /> Editar</button>
+                {vigente.arquivo_path && <button onClick={() => verPdf(vigente.arquivo_path!)} className="text-xs font-bold text-accent hover:underline"><Icone emoji="📄" /> Ver PDF</button>}
               </div>
             </div>
           ) : (
-            <p className="text-center text-sm font-semibold text-amber-700 py-10">⚠ Nenhuma convenção vigente hoje — travas e avisos da convenção ficam desligados.</p>
+            <p className="text-center text-sm font-semibold text-amber-700 py-10"><Icone emoji="⚠" /> Nenhuma convenção vigente hoje — travas e avisos da convenção ficam desligados.</p>
           )
         ) : (
           <div className="space-y-6">
@@ -192,13 +193,13 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
             <div className="border-2 border-dashed border-violet-300 bg-violet-50/60 p-4 rounded-lg space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="font-semibold text-violet-800 text-xs">📄 PDF da convenção</p>
+                  <p className="font-semibold text-violet-800 text-xs"><Icone emoji="📄" /> PDF da convenção</p>
                   <p className="text-[11px] font-semibold text-violet-600 ">O agente de IA lê o PDF e preenche os campos abaixo. Confira antes de salvar.</p>
                 </div>
                 <div className="flex items-center gap-2">
                   {form.arquivo_path && <button type="button" onClick={() => verPdf(form.arquivo_path)} className="text-[12px] font-medium text-violet-700 hover:underline">Ver PDF</button>}
                   <label className={`text-[11px] font-semibold px-4 py-2.5 rounded-lg text-white cursor-pointer ${lendoPdf ? 'bg-violet-300 pointer-events-none' : 'bg-violet-600 hover:bg-violet-700'}`}>
-                    {lendoPdf ? '⏳ Lendo o PDF… (até 2 min)' : form.arquivo_path ? '📤 Carregar outro PDF' : '📤 Carregar PDF e ler com IA'}
+                    {lendoPdf ? <><Icone emoji="⏳" /> Lendo o PDF… (até 2 min)</> : form.arquivo_path ? <><Icone emoji="📤" /> Carregar outro PDF</> : <><Icone emoji="📤" /> Carregar PDF e ler com IA</>}
                     <input type="file" accept="application/pdf,.pdf" className="hidden" disabled={lendoPdf}
                       onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; carregarPdf(f); }} />
                   </label>
@@ -206,9 +207,9 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
               </div>
               {leitura && (
                 <div className="text-[11px] text-violet-900 space-y-1 pt-1">
-                  <p className="font-semibold">✔ {leitura.preenchidos} campo(s) preenchido(s) pela leitura{leitura.custoUsd ? ` · custo ≈ US$ ${leitura.custoUsd.toFixed(2)}` : ''}. As demais regras foram para Observações.</p>
+                  <p className="font-semibold"><Icone emoji="✔" /> {leitura.preenchidos} campo(s) preenchido(s) pela leitura{leitura.custoUsd ? ` · custo ≈ US$ ${leitura.custoUsd.toFixed(2)}` : ''}. As demais regras foram para Observações.</p>
                   {leitura.regraFerias && <p><b>Início das férias:</b> {leitura.regraFerias}</p>}
-                  {leitura.avisos.map((a, i) => <p key={i} className="font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded p-2 whitespace-pre-line">⚠ {a}</p>)}
+                  {leitura.avisos.map((a, i) => <p key={i} className="font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded p-2 whitespace-pre-line"><Icone emoji="⚠" /> {a}</p>)}
                 </div>
               )}
             </div>
@@ -240,7 +241,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
                 {numInput('extra_sabado_pct', 'Sábado (%)', { step: '0.01' })}
                 {numInput('extra_dom_fer_pct', 'Domingo/Feriado (%)', { step: '0.01' })}
               </div>
-              <p className="text-[12px] font-medium text-gray-400">Modelo de Contrato novo já nasce com estes valores; o que ficar abaixo aparece com ⚠ no Motor de Regras. Um modelo pode pagar mais.</p>
+              <p className="text-[12px] font-medium text-gray-400">Modelo de Contrato novo já nasce com estes valores; o que ficar abaixo aparece com <Icone emoji="⚠" /> no Motor de Regras. Um modelo pode pagar mais.</p>
             </div>
 
             <div className="border p-5 rounded-lg space-y-3 border-teal-200 bg-teal-50/40">
@@ -283,7 +284,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
 
             <div className="flex gap-2 justify-end">
               <button onClick={() => setForm(null)} className={botaoCls('secundario', 'sm')}>Cancelar</button>
-              <button onClick={salvar} disabled={salvando} className={botaoCls('sucesso', 'sm')}>{salvando ? '⏳ Salvando' : '💾 Salvar convenção'}</button>
+              <button onClick={salvar} disabled={salvando} className={botaoCls('sucesso', 'sm')}>{salvando ? <><Icone emoji="⏳" /> Salvando</> : <><Icone emoji="💾" /> Salvar convenção</>}</button>
             </div>
           </div>
         )}

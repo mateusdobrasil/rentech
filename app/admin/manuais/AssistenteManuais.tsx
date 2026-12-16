@@ -12,6 +12,7 @@ import { useConfirm, useToast } from '../../components/ui/NotificationProvider';
 import { listarConversasAjudaAction, obterConversaAjudaAction, perguntarAjudaAction, excluirConversaAjudaAction, type ConversaAjudaResumo } from './actions-ajuda';
 import type { ItemAjuda } from '../../lib/ajuda/assistente';
 import { botaoCls } from '../../components/ui/erp';
+import { Icone } from '../../components/ui/Icone';
 
 type Item = ItemAjuda & { erro?: boolean };
 
@@ -99,7 +100,7 @@ export default function AssistenteManuais() {
   if (!aberto) {
     return (
       <button onClick={() => setAberto(true)} className={botaoCls('primario', 'sm')}>
-        <span className="text-base">💬</span> Pergunte
+        <span className="text-base"><Icone emoji="💬" /></span> Pergunte
       </button>
     );
   }
@@ -108,7 +109,7 @@ export default function AssistenteManuais() {
     <div className="fixed z-40 inset-0 sm:inset-auto sm:bottom-5 sm:right-5 sm:w-[420px] sm:h-[min(640px,calc(100vh-110px))] bg-white sm:rounded-xl shadow-2xl border border-line flex flex-col overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-4 py-3 bg-navy text-white">
         <div className="min-w-0">
-          <p className="text-sm font-bold truncate">💬 Pergunte sobre o sistema</p>
+          <p className="text-sm font-bold truncate"><Icone emoji="💬" /> Pergunte sobre o sistema</p>
           <p className="text-[11px] text-white/70 truncate">Onde fica uma tela, um botão, um relatório, como fazer algo.</p>
         </div>
         <div className="flex items-center gap-1 shrink-0">
@@ -136,7 +137,7 @@ export default function AssistenteManuais() {
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {itens.length === 0 && !enviando && (
             <div className="text-center py-6">
-              <div className="text-3xl mb-2">🧭</div>
+              <div className="text-3xl mb-2"><Icone emoji="🧭" /></div>
               <p className="text-xs text-gray-500 max-w-xs mx-auto">Pergunte onde encontrar algo no sistema ou como fazer uma tarefa. As respostas vêm dos manuais e do menu das telas que você pode abrir.</p>
               <div className="flex flex-col gap-2 mt-4">
                 {SUGESTOES.map(s => (
@@ -156,7 +157,7 @@ export default function AssistenteManuais() {
                 {!!it.links?.length && (
                   <div className="flex flex-wrap gap-1 mt-2.5 pt-2 border-t border-line">
                     {it.links.map(l => (
-                      <Link key={l.href} href={l.href} onClick={() => setAberto(false)} className="text-[11px] font-semibold text-accent bg-white border border-line rounded-full px-2 py-0.5 hover:border-accent">📖 {l.rotulo}</Link>
+                      <Link key={l.href} href={l.href} onClick={() => setAberto(false)} className="text-[11px] font-semibold text-accent bg-white border border-line rounded-full px-2 py-0.5 hover:border-accent"><Icone emoji="📖" /> {l.rotulo}</Link>
                     ))}
                   </div>
                 )}

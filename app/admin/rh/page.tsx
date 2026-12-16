@@ -12,6 +12,7 @@ import { useToast } from '../../components/ui/NotificationProvider';
 import { modulosRh } from '../hubsCatalogo';
 import Modal from '../../components/ui/Modal';
 import { Botao, CabecalhoPagina, cls, Indicador, Indicadores, PaginaErp, Vazio } from '../../components/ui/erp';
+import { Icone } from '../../components/ui/Icone';
 
 interface PainelRh {
   mesAno: string;
@@ -181,7 +182,7 @@ export default function RhHub() {
         maxWidthClassName="max-w-md"
         footer={(painel?.aniversariantes || []).length > 0 ? (
           <div className="flex justify-end">
-            <Botao variante={copiado ? 'sucesso' : 'primario'} onClick={copiarAniversariantes}>{copiado ? '✓ Copiado!' : '📋 Copiar lista'}</Botao>
+            <Botao variante={copiado ? 'sucesso' : 'primario'} onClick={copiarAniversariantes}>{copiado ? '✓ Copiado!' : <><Icone emoji="📋" /> Copiar lista</>}</Botao>
           </div>
         ) : undefined}
       >

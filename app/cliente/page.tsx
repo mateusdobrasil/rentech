@@ -8,6 +8,7 @@ import {
   baixarPropostaClienteAction, solicitarOrcamentoAction,
 } from './actions';
 import { Abas, botaoCls, CabecalhoPagina, CarregandoPagina, cls, tab } from '../components/ui/erp';
+import { Icone } from '../components/ui/Icone';
 
 type Aba = 'propostas' | 'reservas' | 'historico' | 'titulos' | 'solicitar';
 const BRL = (v: number) => (v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -161,7 +162,7 @@ if (carregando) {
                   <p className="text-lg font-bold">{BRL(f.valor_total)}</p>
                   {f.status === 'ENVIADO' && f.validade && <p className="text-[11px] text-amber-700">Proposta válida até {dataBR(f.validade)}</p>}
                   <div className="flex flex-wrap gap-2 pt-1">
-                    {f.proposta_para_assinar && <a href={f.proposta_para_assinar} target="_blank" rel="noreferrer" className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-semibold ">✍ Ver e assinar proposta</a>}
+                    {f.proposta_para_assinar && <a href={f.proposta_para_assinar} target="_blank" rel="noreferrer" className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-semibold "><Icone emoji="✍" /> Ver e assinar proposta</a>}
                     <button onClick={() => abrirFicha(f.id)} className={botaoCls('secundario', 'sm')}>Detalhes</button>
                   </div>
                 </div>
@@ -272,7 +273,7 @@ if (carregando) {
                   <li key={p.id} className="py-2 flex flex-wrap justify-between items-center gap-2">
                     <span>Versão {p.versao} · {p.status === 'ASSINADO' ? `assinada em ${dataBR(p.assinado_em)}` : p.status === 'REJEITADO' ? 'recusada' : 'aguardando assinatura'}</span>
                     <span className="flex gap-2">
-                      {p.link_assinatura && <a href={p.link_assinatura} target="_blank" rel="noreferrer" className="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold ">✍ Assinar</a>}
+                      {p.link_assinatura && <a href={p.link_assinatura} target="_blank" rel="noreferrer" className="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold "><Icone emoji="✍" /> Assinar</a>}
                       {p.tem_assinado && <button onClick={() => baixar(p.id, 'ASSINADO')} className={botaoCls('secundario', 'sm')}>PDF assinado</button>}
                       {!p.tem_assinado && p.tem_original && <button onClick={() => baixar(p.id, 'ORIGINAL')} className={botaoCls('secundario', 'sm')}>PDF</button>}
                     </span>

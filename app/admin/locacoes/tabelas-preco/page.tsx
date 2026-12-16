@@ -18,6 +18,7 @@ import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import { calcularPrecoPorFaixas, faixasIncoerentes, tabelaVigente, type FaixaPreco, type TipoTabelaPreco } from '../../../lib/locacao/preco';
 import { hojeISO } from '../../../lib/locacao/datas';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, cls, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Tabelas de Preço da locação (2026-11-16). Uma tabela tem produtos; cada
 // produto tem faixas de dias (o valor é a DIÁRIA da faixa), diária extra e
@@ -483,7 +484,7 @@ return (
                   <div className="flex flex-wrap gap-2">
                     <button onClick={importarP2s} disabled={importando}
                       className={botaoCls('secundario', 'sm')}>
-                      {importando ? 'Importando...' : '⬇ Importar do P2S'}
+                      {importando ? 'Importando...' : <><Icone emoji="⬇" /> Importar do P2S</>}
                     </button>
                     <button onClick={abrirNovaTabela} disabled={!empresas.length}
                       className={botaoCls('primario', 'sm')}>
@@ -601,8 +602,8 @@ return (
                   <div className="flex flex-wrap gap-2">
                     <button onClick={() => abrirEdicaoCabecalho(aberta)} className={botaoCls('secundario', 'sm')}>Editar dados</button>
                     <button onClick={() => abrirDuplicar(aberta)} className={botaoCls('secundario', 'sm')}>Duplicar</button>
-                    <button onClick={abrirReajuste} className={botaoCls('secundario', 'sm')}>📈 Reajustar preços</button>
-                    <button onClick={exportarExcel} disabled={carregandoGrade || !linhas.length} className={botaoCls('secundario', 'sm')}>⬇ Exportar Excel</button>
+                    <button onClick={abrirReajuste} className={botaoCls('secundario', 'sm')}><Icone emoji="📈" /> Reajustar preços</button>
+                    <button onClick={exportarExcel} disabled={carregandoGrade || !linhas.length} className={botaoCls('secundario', 'sm')}><Icone emoji="⬇" /> Exportar Excel</button>
                   </div>
                 </div>
               </div>
@@ -696,7 +697,7 @@ return (
                                 </p>
                                 {incoerencias.length > 0 && (
                                   <p className="text-[11px] text-amber-700 font-semibold mt-0.5">
-                                    ⚠ {incoerencias.map(i => `${i.maior} dias sai mais barato que ${i.menor}`).join(' · ')}
+                                    <Icone emoji="⚠" /> {incoerencias.map(i => `${i.maior} dias sai mais barato que ${i.menor}`).join(' · ')}
                                   </p>
                                 )}
                               </td>

@@ -20,6 +20,7 @@ import { useToast } from '../../../components/ui/NotificationProvider';
 import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 const fmtDataHora = (d: string) => new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -265,7 +266,7 @@ export default function IntegracaoPage() {
 
       <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full">
         <div className="flex items-center gap-2 mb-4">
-          <label className="text-[12px] font-medium text-gray-500">🏭 Empresa</label>
+          <label className="text-[12px] font-medium text-gray-500"><Icone emoji="🏭" /> Empresa</label>
           <select
             value={filtroEmpresa ?? ''}
             onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
@@ -285,7 +286,7 @@ export default function IntegracaoPage() {
             <div key={i.id} className="bg-white rounded-xl shadow-sm border border-line p-5">
               <div className="flex justify-between items-start mb-3">
                 <div className="flex items-center gap-3">
-                  <span className="text-3xl">{ICONE_TIPO[i.tipo] || '🔗'}</span>
+                  <span className="text-3xl">{comIcones(ICONE_TIPO[i.tipo] || <><Icone emoji="🔗" /></>)}</span>
                   <div>
                     <h3 className="font-bold text-navy text-sm">{i.nome_exibicao}</h3>
                     <p className="text-[12px] text-gray-400 font-medium">{i.tipo}</p>
@@ -298,7 +299,7 @@ export default function IntegracaoPage() {
                     </span>
                   )}
                   <span className="text-[11px] font-medium px-2 py-1 rounded-full bg-blue-50 text-blue-700 whitespace-nowrap">
-                    🏭 {i.empresa_id ? (empresasCatalogo.find(e => e.id === i.empresa_id)?.nome || 'Empresa removida') : 'Todas as empresas'}
+                    <Icone emoji="🏭" /> {i.empresa_id ? (empresasCatalogo.find(e => e.id === i.empresa_id)?.nome || 'Empresa removida') : 'Todas as empresas'}
                   </span>
                 </div>
               </div>
@@ -326,9 +327,9 @@ export default function IntegracaoPage() {
 
               {i.parceiro === 'FLASH' && (
                 <div className="mb-3 pb-3 border-b border-gray-100">
-                  <span className="inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-orange-100 text-orange-700">📄 Arquivo manual (CSV)</span>
+                  <span className="inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-orange-100 text-orange-700"><Icone emoji="📄" /> Arquivo manual (CSV)</span>
                   <p className="text-[11px] text-gray-400 font-semibold mt-1.5 leading-snug">
-                    Sem API — gere o CSV em RH → Grid de Benefícios ("⚡ Gerar Flash") e suba manualmente na plataforma Flash.
+                    Sem API — gere o CSV em RH → Grid de Benefícios ("<Icone emoji="⚡" /> Gerar Flash") e suba manualmente na plataforma Flash.
                   </p>
                 </div>
               )}
@@ -388,7 +389,7 @@ export default function IntegracaoPage() {
 
               {i.parceiro === 'ITAU' && (
                 <div className="mb-3 pb-3 border-b border-gray-100 space-y-2">
-                  <span className="inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-100 text-emerald-700">🔌 API SISPAG (PIX)</span>
+                  <span className="inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-100 text-emerald-700"><Icone emoji="🔌" /> API SISPAG (PIX)</span>
                   <p className="text-[11px] text-gray-400 font-semibold mt-1.5 leading-snug">
                     Envio de PIX da folha direto via API (Cash Management/SISPAG). TED e demais formas continuam pelo arquivo CNAB240 manual em RH → Financeiro.
                   </p>
@@ -444,10 +445,10 @@ export default function IntegracaoPage() {
               <div className="flex items-center justify-between">
                 {i.parceiro === 'WHATSAPP_ROTEAMENTO' ? <span /> : (
                   <span className={`text-[11px] font-semibold ${i.ambiente === 'PRODUCAO' ? 'text-navy' : 'text-amber-600'}`}>
-                    {i.ambiente === 'PRODUCAO' ? '🟢 Produção' : '🟡 Sandbox'}
+                    {i.ambiente === 'PRODUCAO' ? <><Icone emoji="🟢" /> Produção</> : <><Icone emoji="🟡" /> Sandbox</>}
                   </span>
                 )}
-                <button onClick={() => abrirConfig(i)} className={botaoCls('secundario', 'sm')}>⚙ Configurar</button>
+                <button onClick={() => abrirConfig(i)} className={botaoCls('secundario', 'sm')}><Icone emoji="⚙" /> Configurar</button>
               </div>
             </div>
           ))}
@@ -455,7 +456,7 @@ export default function IntegracaoPage() {
 
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
           <p className="text-sm text-amber-800 font-medium">
-            🔒 <strong>Segurança das credenciais.</strong> Chaves de API, certificados digitais e segredos dos bancos nunca devem ser digitados aqui nem guardados no banco de dados.
+            <Icone emoji="🔒" /> <strong>Segurança das credenciais.</strong> Chaves de API, certificados digitais e segredos dos bancos nunca devem ser digitados aqui nem guardados no banco de dados.
           </p>
         </div>
       </div>
@@ -495,7 +496,7 @@ export default function IntegracaoPage() {
                     <div className="grid grid-cols-2 gap-2">
                       {(['SANDBOX', 'PRODUCAO'] as const).map(amb => (
                         <button key={amb} onClick={() => setEdAmbiente(amb)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edAmbiente === amb ? (amb === 'PRODUCAO' ? 'border-slate-400 bg-slate-50 text-slate-600' : 'border-amber-400 bg-amber-50 text-amber-600') : 'border-gray-200 text-gray-400'}`}>
-                          {amb === 'SANDBOX' ? '🟡 Sandbox' : '🟢 Produção'}
+                          {amb === 'SANDBOX' ? <><Icone emoji="🟡" /> Sandbox</> : <><Icone emoji="🟢" /> Produção</>}
                         </button>
                       ))}
                     </div>
@@ -540,7 +541,7 @@ export default function IntegracaoPage() {
                   <label className="block text-[12px] font-medium text-gray-500">Enviar mensagem de teste (Meta Cloud API)</label>
                   <input type="tel" value={testeCelular} onChange={e => setTesteCelular(e.target.value)} placeholder="DDD + celular (ex: 11987654321)" className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold" />
                   <button onClick={() => enviarTeste('META')} disabled={testeEnviando} className={`${botaoCls('primario', 'sm')} w-full`}>
-                    {testeEnviando ? 'Enviando...' : '📨 Enviar teste'}
+                    {testeEnviando ? 'Enviando...' : <><Icone emoji="📨" /> Enviar teste</>}
                   </button>
                   {testeResultado && (
                     <div>
@@ -569,7 +570,7 @@ export default function IntegracaoPage() {
                   <input type="text" value={testeTemplateParametros} onChange={e => setTesteTemplateParametros(e.target.value)} placeholder="Parâmetros do corpo, separados por vírgula — ou por | se algum valor tiver vírgula" className="w-full p-2 border border-gray-300 rounded-lg text-sm font-mono" />
                   <input type="text" value={testeTemplateBotao} onChange={e => setTesteTemplateBotao(e.target.value)} placeholder={'Código do botão "Copiar código" (só p/ templates de Autenticação com botão)'} className="w-full p-2 border border-gray-300 rounded-lg text-sm font-mono" />
                   <button onClick={enviarTesteTemplate} disabled={testeTemplateEnviando} className={`${botaoCls('primario', 'sm')} w-full`}>
-                    {testeTemplateEnviando ? 'Enviando...' : '📨 Testar template'}
+                    {testeTemplateEnviando ? 'Enviando...' : <><Icone emoji="📨" /> Testar template</>}
                   </button>
                   {testeTemplateResultado && (
                     <div>
@@ -690,10 +691,10 @@ export default function IntegracaoPage() {
               {editParceiro.parceiro === 'FLASH' && (
                 <div className="space-y-3">
                   <div className="p-3 bg-orange-50 rounded-lg space-y-1.5">
-                    <span className="inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-orange-100 text-orange-700">📄 Arquivo manual (CSV)</span>
+                    <span className="inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-orange-100 text-orange-700"><Icone emoji="📄" /> Arquivo manual (CSV)</span>
                     <p className="text-[11px] text-orange-800 font-semibold leading-snug">
                       A Flash não tem API integrada aqui. O pedido de benefícios é gerado na tela "Grid de Benefícios"
-                      (botão "⚡ Gerar Flash"), já no formato de colunas que a plataforma da Flash espera
+                      (botão "<Icone emoji="⚡" /> Gerar Flash"), já no formato de colunas que a plataforma da Flash espera
                       (Mobilidade / Refeição e Alimentação / Premiação), e enviado manualmente lá.
                     </p>
                   </div>
@@ -701,7 +702,7 @@ export default function IntegracaoPage() {
                     onClick={() => router.push('/admin/rh/beneficios')}
                     className={`${botaoCls('alerta', 'sm')} w-full`}
                   >
-                    🎁 Ir para Grid de Benefícios
+                    <Icone emoji="🎁" /> Ir para Grid de Benefícios
                   </button>
                 </div>
               )}
@@ -755,7 +756,7 @@ export default function IntegracaoPage() {
                     <label className="block text-[12px] font-medium text-gray-500">Enviar mensagem de teste (Z-API)</label>
                     <input type="tel" value={testeCelular} onChange={e => setTesteCelular(e.target.value)} placeholder="DDD + celular (ex: 11987654321)" className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold" />
                     <button onClick={() => enviarTeste('ZAPI')} disabled={testeEnviando} className={`${botaoCls('primario', 'sm')} w-full`}>
-                      {testeEnviando ? 'Enviando...' : '📨 Enviar teste'}
+                      {testeEnviando ? 'Enviando...' : <><Icone emoji="📨" /> Enviar teste</>}
                     </button>
                     {testeResultado && (
                       <div>
@@ -771,7 +772,7 @@ export default function IntegracaoPage() {
                     onClick={() => router.push('/admin/agendamentos')}
                     className={`${botaoCls('sucesso', 'sm')} w-full`}
                   >
-                    ⏰ Ir para Agendamentos e Disparos
+                    <Icone emoji="⏰" /> Ir para Agendamentos e Disparos
                   </button>
                 </div>
               )}
@@ -814,7 +815,7 @@ export default function IntegracaoPage() {
                     onClick={() => router.push('/admin/rh/consignado')}
                     className={`${botaoCls('primario', 'sm')} w-full`}
                   >
-                    🏛️ Ir para RH → Consignado
+                    <Icone emoji="🏛️" /> Ir para RH → Consignado
                   </button>
                 </div>
               )}
@@ -861,7 +862,7 @@ export default function IntegracaoPage() {
                     <label className="block text-[12px] font-medium text-gray-500">Testar conexão — {edAmbiente === 'PRODUCAO' ? 'Produção' : 'Sandbox'}</label>
                     <p className="text-[11px] text-gray-400 font-semibold leading-snug">Faz uma consulta leve (0 resultados esperados) só para confirmar rede e autenticação, sem depender do tamanho da base do cliente.</p>
                     <button onClick={testarP2s} disabled={testeP2sRodando} className={`${botaoCls('primario', 'sm')} w-full`}>
-                      {testeP2sRodando ? 'Testando...' : '🔌 Testar conexão'}
+                      {testeP2sRodando ? 'Testando...' : <><Icone emoji="🔌" /> Testar conexão</>}
                     </button>
                     {testeP2sResultado && (
                       <p className={`text-[11px] font-semibold ${testeP2sResultado.ok ? 'text-emerald-600' : 'text-red-600'}`}>{testeP2sResultado.msg}</p>
@@ -875,10 +876,10 @@ export default function IntegracaoPage() {
                 <div className="space-y-3">
                   {editParceiro.parceiro === 'ITAU' && (
                     <div className="p-3 bg-emerald-50 rounded-lg space-y-1">
-                      <span className="inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-100 text-emerald-700">🔌 API SISPAG (PIX)</span>
+                      <span className="inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-100 text-emerald-700"><Icone emoji="🔌" /> API SISPAG (PIX)</span>
                       <p className="text-[11px] text-emerald-900 font-semibold leading-snug">
                         Pagamentos via PIX (chave) são enviados direto pela API Cash Management/SISPAG do Itaú, disparado pelo botão
-                        "↗ Enviar ao banco" no histórico de lotes. TED e demais formas continuam pelo arquivo CNAB240 manual.
+                        "<Icone emoji="↗" /> Enviar ao banco" no histórico de lotes. TED e demais formas continuam pelo arquivo CNAB240 manual.
                       </p>
                     </div>
                   )}

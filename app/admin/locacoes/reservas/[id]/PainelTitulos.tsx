@@ -10,6 +10,7 @@ import { useToast } from '../../../../components/ui/NotificationProvider';
 import { formatarMoeda, formatarDataBR } from '../../../../lib/formatadores';
 import { somarDias, hojeISO } from '../../../../lib/locacao/datas';
 import { botaoCls, tab } from '../../../../components/ui/erp';
+import { Icone } from '../../../../components/ui/Icone';
 
 interface Parcela { valor: string; vencimento: string; descricao: string }
 const lerValor = (s: string) => { const t = (s || '').replace(/\s|R\$/g, ''); if (!t) return 0; const v = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t); return Number.isFinite(v) ? v : NaN; };
@@ -62,8 +63,8 @@ export default function PainelTitulos({ fichaId, accessToken, statusFicha, alter
         {info.faturavel && info.saldo > 0.009 && !editando && (
           info.podeGerar
             ? <div className="flex flex-wrap gap-2">
-                <a href={`/admin/financeiro/faturamento?os=${fichaId}`} className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg font-semibold text-[11px]">🧾 Faturar (Nota de Débito)</a>
-                <button onClick={abrirGeracao} className={botaoCls('secundario', 'sm')}>💵 Só gerar títulos</button>
+                <a href={`/admin/financeiro/faturamento?os=${fichaId}`} className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg font-semibold text-[11px]"><Icone emoji="🧾" /> Faturar (Nota de Débito)</a>
+                <button onClick={abrirGeracao} className={botaoCls('secundario', 'sm')}><Icone emoji="💵" /> Só gerar títulos</button>
               </div>
             : <p className="text-[11px] text-gray-400">Gerar títulos exige acesso a Financeiro → Títulos a Receber.</p>
         )}

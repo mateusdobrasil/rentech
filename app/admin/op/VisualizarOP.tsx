@@ -10,6 +10,7 @@ import { detalhesCompletosOPAction } from './actions-visualizar';
 import { normalizarItensOP } from './utils';
 import { corSeloEmpresa } from '../../lib/coresEmpresa';
 import { formatarMoeda, formatarDataBR } from '../../lib/formatadores';
+import { Icone, comIcones } from '../../components/ui/Icone';
 
 const dig = (v: any) => String(v ?? '').replace(/\D/g, '');
 const fmtDoc = (v: any) => {
@@ -38,7 +39,7 @@ function Campo({ rotulo, valor, largo }: { rotulo: string; valor: React.ReactNod
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <section className="border border-line rounded-lg p-4 print:break-inside-avoid">
-      <h4 className="text-[11px] font-bold text-accent mb-3">{titulo}</h4>
+      <h4 className="text-[11px] font-bold text-accent mb-3">{comIcones(titulo)}</h4>
       {children}
     </section>
   );
@@ -92,7 +93,7 @@ export default function VisualizarOP({ op, accessToken, onFechar }: { op: any; a
             <span className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-wider border w-fit ${corStatus(op.status)}`}>{op.status}</span>
             <span className="text-2xl font-bold">{formatarMoeda(op.total_geral)}</span>
             <div className="flex gap-2 op-sem-impressao">
-              <button onClick={() => window.print()} className="text-[10px] font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg">🖨 Imprimir</button>
+              <button onClick={() => window.print()} className="text-[10px] font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg"><Icone emoji="🖨" /> Imprimir</button>
               <button onClick={onFechar} className="text-[10px] font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg">✕ Fechar</button>
             </div>
           </div>

@@ -16,6 +16,7 @@ import {
   pecasDoItemAction, lerPatrimonioAction, assinarComprovanteAction, pdfOsAction,
 } from '../actions';
 import { AcessoNegado, botaoCls, CarregandoPagina, tab } from '../../../../components/ui/erp';
+import { Icone } from '../../../../components/ui/Icone';
 
 // Ficha de Locação (2026-11-20): saídas, devoluções, trocas e a OS assinada
 // na tela. Extravio é automático (devolução final / retorno encerrado sem
@@ -282,8 +283,8 @@ export default function FichaLocacaoPage() {
           {f.empresa && <span className="text-[11px] font-semibold text-gray-500">{f.empresa}</span>}
         </div>
         <div className="flex flex-wrap gap-2">
-          {propria && <button onClick={() => router.push(`/admin/fiscal/notas?remessa=${f.id}`)} className={botaoCls('secundario', 'sm')}>🏛️ NF-e de remessa</button>}
-          {r && <button onClick={() => router.push(`/admin/locacoes/reservas/${r.id}`)} className={botaoCls('secundario', 'sm')}>📝 OS {r.os}</button>}
+          {propria && <button onClick={() => router.push(`/admin/fiscal/notas?remessa=${f.id}`)} className={botaoCls('secundario', 'sm')}><Icone emoji="🏛️" /> NF-e de remessa</button>}
+          {r && <button onClick={() => router.push(`/admin/locacoes/reservas/${r.id}`)} className={botaoCls('secundario', 'sm')}><Icone emoji="📝" /> OS {r.os}</button>}
           <button onClick={() => router.push(ROTA)} className={botaoCls('secundario', 'sm')}>← Fichas de locação</button>
         </div>
       </div>
@@ -293,7 +294,7 @@ export default function FichaLocacaoPage() {
         <div className="max-w-7xl mx-auto space-y-5">
           {r?.atrasada && f.status === 'A' && (
             <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm font-semibold">
-              ⚠ Período terminou em {formatarDataBR(r.data_fim)} e ainda há equipamento com o cliente. A agenda segue ocupando até a devolução — registre a devolução, prorrogue ou lance o extravio.
+              <Icone emoji="⚠" /> Período terminou em {formatarDataBR(r.data_fim)} e ainda há equipamento com o cliente. A agenda segue ocupando até a devolução — registre a devolução, prorrogue ou lance o extravio.
             </div>
           )}
 
@@ -325,10 +326,10 @@ export default function FichaLocacaoPage() {
           {/* ações */}
           {aberta && (
             <div className="flex flex-wrap gap-2">
-              <button disabled={ocupado || !temPendente} onClick={() => abrirMov('SAIDA')} className={`${btn} bg-navy text-white hover:bg-navy-hover`}>📤 Registrar saída</button>
-              <button disabled={ocupado || !temFora} onClick={() => abrirMov('DEVOLUCAO')} className={`${btn} bg-orange-600 text-white hover:bg-orange-700`}>📥 Registrar devolução</button>
-              <button disabled={ocupado || !temFora} onClick={abrirTroca} className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}>🔁 Troca</button>
-              <button disabled={ocupado || !temPendente} onClick={() => pdf({ flId: id })} className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}>🖨 OS para separação</button>
+              <button disabled={ocupado || !temPendente} onClick={() => abrirMov('SAIDA')} className={`${btn} bg-navy text-white hover:bg-navy-hover`}><Icone emoji="📤" /> Registrar saída</button>
+              <button disabled={ocupado || !temFora} onClick={() => abrirMov('DEVOLUCAO')} className={`${btn} bg-orange-600 text-white hover:bg-orange-700`}><Icone emoji="📥" /> Registrar devolução</button>
+              <button disabled={ocupado || !temFora} onClick={abrirTroca} className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}><Icone emoji="🔁" /> Troca</button>
+              <button disabled={ocupado || !temPendente} onClick={() => pdf({ flId: id })} className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}><Icone emoji="🖨" /> OS para separação</button>
               {podeEditar && <button disabled={ocupado || temFora} onClick={encerrar} title={temFora ? 'Há equipamento com o cliente' : ''} className={`${btn} bg-white border border-line text-gray-500 hover:bg-gray-50`}>Encerrar ficha</button>}
             </div>
           )}
@@ -391,12 +392,12 @@ export default function FichaLocacaoPage() {
                       <span className="ml-2 text-gray-500">por {c.registrado_por || '—'}</span>
                       {c.observacoes && <span className="ml-2 text-gray-500">· {c.observacoes}</span>}
                       <p className="mt-1">{c.assinado_em
-                        ? <span className="text-emerald-700 font-semibold">✔ Assinado por {c.recebedor_nome}{c.recebedor_documento ? ` (${c.recebedor_documento})` : ''} em {new Date(c.assinado_em).toLocaleString('pt-BR')}</span>
-                        : <span className="text-amber-700 font-semibold">⏳ Falta a assinatura do cliente</span>}</p>
+                        ? <span className="text-emerald-700 font-semibold"><Icone emoji="✔" /> Assinado por {c.recebedor_nome}{c.recebedor_documento ? ` (${c.recebedor_documento})` : ''} em {new Date(c.assinado_em).toLocaleString('pt-BR')}</span>
+                        : <span className="text-amber-700 font-semibold"><Icone emoji="⏳" /> Falta a assinatura do cliente</span>}</p>
                     </div>
                     <div className="flex gap-2">
-                      {!c.assinado_em && <button disabled={ocupado} onClick={() => { setAssinar({ id: c.id, tipo: c.tipo }); setAssNome(''); setAssDoc(''); setAssPng(null); }} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>✍ Assinar</button>}
-                      <button disabled={ocupado} onClick={() => pdf({ comprovanteId: c.id })} className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}>📄 PDF</button>
+                      {!c.assinado_em && <button disabled={ocupado} onClick={() => { setAssinar({ id: c.id, tipo: c.tipo }); setAssNome(''); setAssDoc(''); setAssPng(null); }} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}><Icone emoji="✍" /> Assinar</button>}
+                      <button disabled={ocupado} onClick={() => pdf({ comprovanteId: c.id })} className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}><Icone emoji="📄" /> PDF</button>
                     </div>
                   </div>
                 ))}
@@ -410,7 +411,7 @@ export default function FichaLocacaoPage() {
               <h2 className="text-sm font-semibold text-navy mb-3">Prorrogações</h2>
               <ul className="space-y-1.5 text-xs">
                 {info.prorrogacoes.map((p: any) => (
-                  <li key={p.id}>📅 {formatarDataBR(p.fim_anterior)} → <strong>{formatarDataBR(p.fim_novo)}</strong> (+{p.dias_adicionais} dia(s)){p.valor_estimado != null && <> · estimado <strong>{formatarMoeda(Number(p.valor_estimado))}</strong></>} · {p.motivo} <span className="text-gray-400">— {p.registrado_por}, {new Date(p.criado_em).toLocaleString('pt-BR')}</span></li>
+                  <li key={p.id}><Icone emoji="📅" /> {formatarDataBR(p.fim_anterior)} → <strong>{formatarDataBR(p.fim_novo)}</strong> (+{p.dias_adicionais} dia(s)){p.valor_estimado != null && <> · estimado <strong>{formatarMoeda(Number(p.valor_estimado))}</strong></>} · {p.motivo} <span className="text-gray-400">— {p.registrado_por}, {new Date(p.criado_em).toLocaleString('pt-BR')}</span></li>
                 ))}
               </ul>
               <p className="text-[11px] text-gray-400 mt-2">O valor estimado das diárias a mais é cobrado pelo Faturamento (próximo módulo).</p>
@@ -487,7 +488,7 @@ export default function FichaLocacaoPage() {
                   <input inputMode="decimal" value={movQtd[s.id] || ''} onChange={e => setMovQtd(prev => ({ ...prev, [s.id]: e.target.value }))} placeholder="0"
                     className="w-24 border border-line rounded-lg px-3 py-2 text-sm text-right font-semibold" />
                   {mov === 'DEVOLUCAO' && (
-                    <button onClick={() => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, ativo: !av.ativo } }))} className={`text-[11px] font-bold px-3 py-2 rounded-lg border ${av.ativo ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-600 border-red-200'}`}>⚠ avaria</button>
+                    <button onClick={() => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, ativo: !av.ativo } }))} className={`text-[11px] font-bold px-3 py-2 rounded-lg border ${av.ativo ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-600 border-red-200'}`}><Icone emoji="⚠" /> avaria</button>
                   )}
                 </div>
                 {mov === 'DEVOLUCAO' && av.ativo && (

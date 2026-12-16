@@ -14,6 +14,7 @@ import Modal from '../../../../components/ui/Modal';
 import { useToast } from '../../../../components/ui/NotificationProvider';
 import { formatarDataBR, formatarMoeda } from '../../../../lib/formatadores';
 import type { StatusFicha } from '../actions';
+import { Icone } from '../../../../components/ui/Icone';
 
 const VISIVEL: StatusFicha[] = ['RESERVADA', 'EM_LOCACAO', 'FINALIZADA'];
 const ALTERAVEL: StatusFicha[] = ['RESERVADA', 'EM_LOCACAO'];
@@ -92,7 +93,7 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
     <div className="bg-white p-6 rounded-xl border border-line shadow-sm">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-navy">🚚 Ficha de locação</h2>
+          <h2 className="text-sm font-semibold text-navy"><Icone emoji="🚚" /> Ficha de locação</h2>
           <p className="text-xs text-gray-500 mt-1">Saída e devolução dos equipamentos desta OS, com a OS assinada pelo cliente na tela. A conferência da Expedição registra aqui sozinha.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -104,10 +105,10 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
           {ALTERAVEL.includes(status) && podeEditar && (
             <>
               <button disabled={ocupado || alterado} title={alterado ? 'Salve a ficha antes' : ''} onClick={() => { setProrr(true); setProrrFim(dataFim); setProrrMotivo(''); setFaltas([]); }}
-                className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}>📅 Prorrogar</button>
+                className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}><Icone emoji="📅" /> Prorrogar</button>
               {(status === 'EM_LOCACAO' || algumaSaida) && (
                 <button disabled={ocupado || alterado} title={alterado ? 'Salve a ficha antes' : ''} onClick={() => { setCompl(true); setItens([]); setBusca(''); setAchados([]); setFaltas([]); }}
-                  className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}>➕ Complemento</button>
+                  className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}><Icone emoji="➕" /> Complemento</button>
               )}
             </>
           )}

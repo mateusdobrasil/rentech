@@ -228,7 +228,7 @@ export const modulosEstoque: ModuloCard[] = [
   {
     titulo: 'Produtos',
     descricao: 'Catálogo de produtos sincronizado direto do PrimeStart (P2S) — todos os atributos, preços por tabela e estoque por local.',
-    icone: '📦', link: '/admin/estoque/produtos',
+    icone: '🗃️', link: '/admin/estoque/produtos',
     cor: 'bg-rose-50 border-rose-200 text-rose-700', hover: 'hover:border-rose-500'
   },
   {
@@ -263,7 +263,7 @@ export const modulosFinanceiro: ModuloCard[] = [
   {
     titulo: 'Crédito Consignado',
     descricao: 'Gestão de Empréstimos Consignados no GOV.BR.',
-    icone: '💸', link: '/admin/financeiro/consignado',
+    icone: '🪙', link: '/admin/financeiro/consignado',
     cor: 'bg-purple-50 border-purple-200 text-purple-700', hover: 'hover:border-purple-500'
   },
   {
@@ -287,7 +287,7 @@ export const modulosFinanceiro: ModuloCard[] = [
   {
     titulo: 'Contas a Receber',
     descricao: 'Títulos a receber sincronizados do PrimeStart (P2S) — a vencer, inadimplência por empresa e recebidos.',
-    icone: '🧾', link: '/admin/financeiro/contas-receber',
+    icone: '💵', link: '/admin/financeiro/contas-receber',
     cor: 'bg-teal-50 border-teal-200 text-teal-700', hover: 'hover:border-teal-500'
   },
   {

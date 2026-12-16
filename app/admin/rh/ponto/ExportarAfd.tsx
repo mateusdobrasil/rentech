@@ -9,6 +9,7 @@ import { dadosAfdAction, salvarParametrosAfdAction, gerarAfdAction, type DadosAf
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const dataBR = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/');
 const formatarDoc = (d: string) => (d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : d.length === 11 ? d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4') : d);
@@ -83,7 +84,7 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
       <div className="bg-white rounded-xl shadow-xl w-full max-w-xl max-h-[92vh] overflow-y-auto border border-line" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between p-5 border-b border-line">
           <div>
-            <h3 className="text-sm font-semibold text-navy">📄 AFD — Portaria 671</h3>
+            <h3 className="text-sm font-semibold text-navy"><Icone emoji="📄" /> AFD — Portaria 671</h3>
             <p className="text-[11px] text-muted">Arquivo Fonte de Dados do ponto via WhatsApp (REP-P), para a fiscalização.</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
@@ -128,7 +129,7 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
               <div className="flex items-end">
                 <button onClick={() => gerar(false)} disabled={gerando || !empresaId || !!p?.semSql}
                   className={`${botaoCls('primario', 'sm')} w-full`}>
-                  {gerando ? 'Gerando...' : '⬇ Gerar AFD'}
+                  {gerando ? 'Gerando...' : <><Icone emoji="⬇" /> Gerar AFD</>}
                 </button>
               </div>
             </div>
@@ -136,14 +137,14 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
               <p className="text-[11px] text-gray-400 flex-1 min-w-[200px]">O primeiro AFD oficial congela as marcações (não mudam mais). Para a contabilidade conferir antes, use a prévia.</p>
               <button onClick={() => gerar(true)} disabled={gerando || !empresaId}
                 className={botaoCls('secundario', 'sm')}>
-                👁 Prévia (não congela)
+                <Icone emoji="👁" /> Prévia (não congela)
               </button>
             </div>
 
             {empresa && (
               <div className={`text-xs px-4 py-3 rounded-lg border ${empresa.certificado ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-700'}`}>
                 {empresa.certificado ? (
-                  <><b>🔏 Assinatura (.p7s):</b> e-CNPJ {empresa.certificado.titular.split(':')[0]}, válido até {dataBR(empresa.certificado.validoAte)}.</>
+                  <><b><Icone emoji="🔏" /> Assinatura (.p7s):</b> e-CNPJ {empresa.certificado.titular.split(':')[0]}, válido até {dataBR(empresa.certificado.validoAte)}.</>
                 ) : (
                   <><b>Sem certificado digital desta empresa</b> (CNPJ {formatarDoc(empresa.cnpj)}). O AFD sai sem o .p7s.</>
                 )}
@@ -152,7 +153,7 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
 
             {resultado && (
               <div className="bg-surface-alt border border-line rounded-lg p-4 space-y-2">
-                <p className="text-xs font-semibold text-navy ">✅ AFD gerado</p>
+                <p className="text-xs font-semibold text-navy "><Icone emoji="✅" /> AFD gerado</p>
                 <p className="text-xs text-slate-700">
                   {resultado.marcacoes} marcação(ões) de {resultado.funcionarios} funcionário(s)
                   {resultado.primeiroNsr !== null && <> · NSR {resultado.primeiroNsr} a {resultado.ultimoNsr}</>}
@@ -163,7 +164,7 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
                     <button onClick={() => baixar(resultado.nomeP7s!, resultado.p7sBase64!, 'application/pkcs7-signature')} className="text-[11px] font-bold text-accent underline">{resultado.nomeP7s}</button>
                   )}
                 </div>
-                {resultado.avisos.map(a => <p key={a} className="text-[11px] font-semibold text-amber-700">⚠ {a}</p>)}
+                {resultado.avisos.map(a => <p key={a} className="text-[11px] font-semibold text-amber-700"><Icone emoji="⚠" /> {a}</p>)}
               </div>
             )}
 

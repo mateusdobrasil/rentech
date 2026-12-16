@@ -33,6 +33,7 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -281,7 +282,7 @@ export default function DecimoTerceiroPage() {
     const v = pensaoDaParcela(l, d, parcela);
     if (!(v > 0)) return null;
     const valor = parcela === 1 ? d.parcela1Valor : d.parcela2Valor;
-    return <span className="block text-[11px] font-bold text-purple-700 mt-1 whitespace-nowrap" title={`Pensão alimentícia: o lote paga ${BRL(valor - v)} e a OP do beneficiário ${BRL(v)}`}>⚖️ − {BRL(v)} pensão</span>;
+    return <span className="block text-[11px] font-bold text-purple-700 mt-1 whitespace-nowrap" title={`Pensão alimentícia: o lote paga ${BRL(valor - v)} e a OP do beneficiário ${BRL(v)}`}><Icone emoji="⚖️" /> − {BRL(v)} pensão</span>;
   };
 
   // Prévia do holerite das 2 parcelas, sem gravar nem enviar: aberto usa os
@@ -540,7 +541,7 @@ export default function DecimoTerceiroPage() {
             {temAssinaturaDisponivel && (
               <label className="flex items-center gap-2 text-[11px] font-semibold cursor-pointer bg-gray-50 px-3 h-[42px] rounded-lg border border-gray-200 select-none">
                 <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} className="accent-amber-600" />
-                <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? '🧪 Teste' : '⚠ Real'}</span>
+                <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? <><Icone emoji="🧪" /> Teste</> : <><Icone emoji="⚠" /> Real</>}</span>
               </label>
             )}
             {temAssinaturaDisponivel && (
@@ -561,7 +562,7 @@ export default function DecimoTerceiroPage() {
                   title="Envia para todos os fechados (Via Empresa) e todos com o holerite da parcela importado (Via Contabilidade)"
                   className={botaoCls('primario', 'sm')}
                 >
-                  {processando === 'LOTE::assinar' ? `⏳ Enviando ${progressoLote || ''}` : `📤 Enviar assinaturas (${totalLoteAssinatura})`}
+                  {processando === 'LOTE::assinar' ? <><Icone emoji="⏳" />{` Enviando ${progressoLote || ''}`}</> : <><Icone emoji="📤" />{` Enviar assinaturas (${totalLoteAssinatura})`}</>}
                 </button>
               </div>
             )}
@@ -572,11 +573,11 @@ export default function DecimoTerceiroPage() {
                 title="Consulta no Itaú as parcelas enviadas pelo lote PIX; as que estiverem Efetuadas ficam pagas"
                 className="bg-[#ec7000] text-white font-bold text-xs px-4 py-3.5 rounded-lg shadow-sm hover:bg-[#c95f00] transition-all disabled:opacity-50 text-center"
               >
-                {processando === 'LOTE::conferir' ? '⏳ Conferindo...' : `🏦 Conferir pagamentos no banco (${totalNoBanco})`}
+                {processando === 'LOTE::conferir' ? <><Icone emoji="⏳" /> Conferindo...</> : <><Icone emoji="🏦" />{` Conferir pagamentos no banco (${totalNoBanco})`}</>}
               </button>
             )}
             <button onClick={fecharTodos} disabled={processando !== null || fechaveis.length === 0} className={botaoCls('sucesso', 'sm')}>
-              {processando === 'LOTE::fechar' ? '⏳ Fechando...' : `🔒 Fechar Todos (${fechaveis.length})`}
+              {processando === 'LOTE::fechar' ? <><Icone emoji="⏳" /> Fechando...</> : <><Icone emoji="🔒" />{` Fechar Todos (${fechaveis.length})`}</>}
             </button>
             <button onClick={() => router.push('/admin/financeiro/rh')} className={botaoCls('primario', 'sm')}>
               Ir para Financeiro RH
@@ -586,12 +587,12 @@ export default function DecimoTerceiroPage() {
 
         {semRegraConfigurada && (
           <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-5 text-sm text-amber-800 font-medium">
-            ⚠ Nenhum Modelo de Contrato está marcado com "Recebe 13º Salário pela empresa?" ainda. Configure em{' '}
+            <Icone emoji="⚠" /> Nenhum Modelo de Contrato está marcado com "Recebe 13º Salário pela empresa?" ainda. Configure em{' '}
             <button onClick={() => router.push('/admin/rh/parametros')} className="underline font-semibold">/admin/rh/parametros</button>.
           </div>
         )}
 
-        <h2 className="text-xs font-bold text-muted pl-1">💰 Via Empresa</h2>
+        <h2 className="text-xs font-bold text-muted pl-1"><Icone emoji="💰" /> Via Empresa</h2>
 
         <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
@@ -626,8 +627,8 @@ export default function DecimoTerceiroPage() {
                         <td className="p-4">
                           <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
                           <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
-                          <span className="text-[11px] text-navy font-semibold block mt-1">📄 Salário folha: <span className="tabular-nums">{l.func.salario_folha ? BRL(Number(l.func.salario_folha)) : '—'}</span></span>
-                          <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(l.func.empresa_id)}`}>🏭 Empresa {l.func.empresa_id ?? '—'}</span>
+                          <span className="text-[11px] text-navy font-semibold block mt-1"><Icone emoji="📄" /> Salário folha: <span className="tabular-nums">{l.func.salario_folha ? BRL(Number(l.func.salario_folha)) : '—'}</span></span>
+                          <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(l.func.empresa_id)}`}><Icone emoji="🏭" /> Empresa {l.func.empresa_id ?? '—'}</span>
                         </td>
                         <td className="p-4 text-right tabular-nums">{d.mesesAvos}/12</td>
                         <td className="p-4 text-right tabular-nums font-semibold">{BRL(d.valorBruto)}</td>
@@ -660,13 +661,13 @@ export default function DecimoTerceiroPage() {
                         <td className="p-4 text-center">
                           {!l.fechamento ? (
                             !temAdmissao(l)
-                              ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700" title="Preencha a data de admissão na ficha do funcionário para poder fechar">⛔ Sem data de admissão</span>
+                              ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700" title="Preencha a data de admissão na ficha do funcionário para poder fechar"><Icone emoji="⛔" /> Sem data de admissão</span>
                               : temValor(l)
-                                ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-700">⚠ Em aberto</span>
-                                : <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700" title="Não entra no fechamento enquanto a 1ª ou a 2ª parcela estiver zerada">⛔ Valor zerado</span>
+                                ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-700"><Icone emoji="⚠" /> Em aberto</span>
+                                : <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700" title="Não entra no fechamento enquanto a 1ª ou a 2ª parcela estiver zerada"><Icone emoji="⛔" /> Valor zerado</span>
                           ) : (
                             <div className="flex flex-col gap-1 items-center">
-                              <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-700">🔒 Fechado</span>
+                              <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-700"><Icone emoji="🔒" /> Fechado</span>
                               <span className="text-[11px] font-semibold text-gray-500">1ª: {[seloPagamento(l.fechamento.parcela1PagoEm, l.fechamento.parcela1PagoLoteId, l.fechamento.parcela1EnviadoLoteId), SELO_ASSINATURA[l.statusAssinaturaP1 || '']?.label].filter(Boolean).join(' · ') || '— Pendente'}</span>
                               <span className="text-[11px] font-semibold text-gray-500">2ª: {[seloPagamento(l.fechamento.parcela2PagoEm, l.fechamento.parcela2PagoLoteId, l.fechamento.parcela2EnviadoLoteId), SELO_ASSINATURA[l.statusAssinaturaP2 || '']?.label].filter(Boolean).join(' · ') || '— Pendente'}</span>
                             </div>
@@ -674,7 +675,7 @@ export default function DecimoTerceiroPage() {
                         </td>
                         <td className="p-4">
                           <button onClick={() => previaHolerite(l)} disabled={gerandoPrevia !== null} className={`${botaoCls('secundario', 'sm')} mb-1.5`}>
-                            {gerandoPrevia === key ? '⏳' : '👁 Prévia'}
+                            {gerandoPrevia === key ? <><Icone emoji="⏳" /></> : <><Icone emoji="👁" /> Prévia</>}
                           </button>
                           {!l.fechamento ? (
                             <span className="text-[12px] text-gray-400 font-medium block">Feche para liberar as ações</span>
@@ -684,11 +685,11 @@ export default function DecimoTerceiroPage() {
                                 <span className="text-[12px] font-medium text-gray-400 w-6">1ª</span>
                                 {!l.fechamento.parcela1PagoEm && (
                                   <button onClick={() => enviarAssinatura(l, 1)} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
-                                    {processando === `${key}::assinar1` ? '...' : '📤 Assinatura'}
+                                    {processando === `${key}::assinar1` ? '...' : <><Icone emoji="📤" /> Assinatura</>}
                                   </button>
                                 )}
                                 {!l.fechamento.parcela1PagoEm && l.fechamento.parcela1EnviadoLoteId ? (
-                                  <span className="text-[11px] font-semibold text-[#c95f00] px-2 py-1 rounded border border-orange-200 bg-orange-50" title="Enviada pelo lote PIX — a baixa vem quando o Itaú confirmar o pagamento">🏦 No banco #{l.fechamento.parcela1EnviadoLoteId}</span>
+                                  <span className="text-[11px] font-semibold text-[#c95f00] px-2 py-1 rounded border border-orange-200 bg-orange-50" title="Enviada pelo lote PIX — a baixa vem quando o Itaú confirmar o pagamento"><Icone emoji="🏦" /> No banco #{l.fechamento.parcela1EnviadoLoteId}</span>
                                 ) : !l.fechamento.parcela1PagoEm ? (
                                   <button onClick={() => marcarPaga(l, 1, true)} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
                                     {processando === `${key}::pagar1` ? '...' : '✓ Marcar paga'}
@@ -703,11 +704,11 @@ export default function DecimoTerceiroPage() {
                                 <span className="text-[12px] font-medium text-gray-400 w-6">2ª</span>
                                 {!l.fechamento.parcela2PagoEm && (
                                   <button onClick={() => enviarAssinatura(l, 2)} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
-                                    {processando === `${key}::assinar2` ? '...' : '📤 Assinatura'}
+                                    {processando === `${key}::assinar2` ? '...' : <><Icone emoji="📤" /> Assinatura</>}
                                   </button>
                                 )}
                                 {!l.fechamento.parcela2PagoEm && l.fechamento.parcela2EnviadoLoteId ? (
-                                  <span className="text-[11px] font-semibold text-[#c95f00] px-2 py-1 rounded border border-orange-200 bg-orange-50" title="Enviada pelo lote PIX — a baixa vem quando o Itaú confirmar o pagamento">🏦 No banco #{l.fechamento.parcela2EnviadoLoteId}</span>
+                                  <span className="text-[11px] font-semibold text-[#c95f00] px-2 py-1 rounded border border-orange-200 bg-orange-50" title="Enviada pelo lote PIX — a baixa vem quando o Itaú confirmar o pagamento"><Icone emoji="🏦" /> No banco #{l.fechamento.parcela2EnviadoLoteId}</span>
                                 ) : !l.fechamento.parcela2PagoEm ? (
                                   <button onClick={() => marcarPaga(l, 2, true)} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
                                     {processando === `${key}::pagar2` ? '...' : '✓ Marcar paga'}
@@ -740,16 +741,16 @@ export default function DecimoTerceiroPage() {
         </p>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-4">
-          <h2 className="text-xs font-bold text-muted pl-1">🏢 Via Contabilidade</h2>
+          <h2 className="text-xs font-bold text-muted pl-1"><Icone emoji="🏢" /> Via Contabilidade</h2>
           <div className="flex flex-wrap items-center gap-2">
             <button onClick={abrirSepararHolerites} className={`text-[11px] font-bold px-4 py-2 rounded-lg border-2 ${elegiveisSeparar ? 'bg-navy border-navy text-white' : 'bg-white border-navy text-navy hover:bg-slate-50'}`}>
-              📄 Separar Holerites do 13º
+              <Icone emoji="📄" /> Separar Holerites do 13º
             </button>
             <button onClick={() => lerValoresContabilidade(false)} disabled={lendoOcr || linhasContabilidade.length === 0} className={botaoCls('alerta', 'sm')}>
-              {lendoOcr ? '⏳ Lendo...' : '🔍 Ler valores (OCR)'}
+              {lendoOcr ? <><Icone emoji="⏳" /> Lendo...</> : <><Icone emoji="🔍" /> Ler valores (OCR)</>}
             </button>
             <button onClick={() => lerValoresContabilidade(true)} disabled={lendoOcr || linhasContabilidade.length === 0} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
-              🔄 Reler tudo
+              <Icone emoji="🔄" /> Reler tudo
             </button>
           </div>
         </div>
@@ -769,7 +770,7 @@ export default function DecimoTerceiroPage() {
 
         {ocrFalhas.length > 0 && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-xs text-red-700 font-medium space-y-1">
-            <strong className="block text-[11px] font-semibold mb-1">⚠ Falhas na leitura — confira manualmente ou digite o valor no documento:</strong>
+            <strong className="block text-[11px] font-semibold mb-1"><Icone emoji="⚠" /> Falhas na leitura — confira manualmente ou digite o valor no documento:</strong>
             {ocrFalhas.map((f, i) => <div key={i}>{f}</div>)}
           </div>
         )}
@@ -803,7 +804,7 @@ export default function DecimoTerceiroPage() {
                         <td className="p-4">
                           <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
                           <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
-                          <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(l.func.empresa_id)}`}>🏭 Empresa {l.func.empresa_id ?? '—'}</span>
+                          <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(l.func.empresa_id)}`}><Icone emoji="🏭" /> Empresa {l.func.empresa_id ?? '—'}</span>
                         </td>
                         {([1, 2] as const).map(parcela => {
                           const ref = `${ano}-P${parcela}`;
@@ -811,27 +812,27 @@ export default function DecimoTerceiroPage() {
                           return (
                             <td key={parcela} className="p-4">
                               {!doc ? (
-                                <span className="text-[11px] font-semibold text-amber-600 ">⚠ Não importado</span>
+                                <span className="text-[11px] font-semibold text-amber-600 "><Icone emoji="⚠" /> Não importado</span>
                               ) : (
                                 <div className="flex items-center gap-2">
                                   {doc.valorOcr != null ? (
                                     <span className="text-xs font-semibold text-navy tabular-nums">{BRL(doc.valorOcr)}</span>
                                   ) : (
-                                    <span className="text-[11px] font-semibold text-amber-600 ">⏳ aguardando leitura</span>
+                                    <span className="text-[11px] font-semibold text-amber-600 "><Icone emoji="⏳" /> aguardando leitura</span>
                                   )}
                                   <button onClick={() => verDocumento(key, ref)} disabled={abrindoDoc !== null} className={botaoCls('secundario', 'sm')}>
-                                    {abrindoDoc === `${key}::${ref}` ? '...' : '👁 Ver'}
+                                    {abrindoDoc === `${key}::${ref}` ? '...' : <><Icone emoji="👁" /> Ver</>}
                                   </button>
                                   {statusParcela(l, parcela) !== 'ASSINADO' && (
                                     <button onClick={() => enviarAssinaturaContab(l, parcela)} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
-                                      {processando === `${key}::assinarContab${parcela}` ? '...' : '📤 Assinatura'}
+                                      {processando === `${key}::assinarContab${parcela}` ? '...' : <><Icone emoji="📤" /> Assinatura</>}
                                     </button>
                                   )}
                                 </div>
                               )}
                               {doc && (
                                 <span className="text-[11px] font-semibold text-gray-500 block mt-1">
-                                  {SELO_ASSINATURA[statusParcela(l, parcela)]?.label || '— Assinatura pendente'}
+                                  {comIcones(SELO_ASSINATURA[statusParcela(l, parcela)]?.label || '— Assinatura pendente')}
                                 </span>
                               )}
                               {doc && seloPagamento(doc.pagoEm, doc.pagoLoteId, doc.enviadoLoteId) && (
@@ -853,10 +854,10 @@ export default function DecimoTerceiroPage() {
         </div>
 
         <p className="text-[12px] text-gray-400 font-medium mt-2 text-center">
-          Via Contabilidade: valor igual ao do holerite importado em 📄 Separar Holerites do 13º (escolhendo a 1ª ou a 2ª parcela). Sem cálculo nosso; o pagamento roda pela fonte "13º Salário (contabilidade)" do lote de /admin/financeiro/rh, escolhendo a parcela.
+          Via Contabilidade: valor igual ao do holerite importado em <Icone emoji="📄" /> Separar Holerites do 13º (escolhendo a 1ª ou a 2ª parcela). Sem cálculo nosso; o pagamento roda pela fonte "13º Salário (contabilidade)" do lote de /admin/financeiro/rh, escolhendo a parcela.
         </p>
 
-        <h2 className="text-xs font-bold text-muted pl-1 pt-4">🚫 Sem 13º Salário</h2>
+        <h2 className="text-xs font-bold text-muted pl-1 pt-4"><Icone emoji="🚫" /> Sem 13º Salário</h2>
 
         <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (

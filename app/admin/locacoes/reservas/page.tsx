@@ -15,6 +15,7 @@ import { STATUS_FICHA, numeroFicha } from './statusFicha';
 import { hojeISO } from '../../../lib/locacao/datas';
 import { rotuloStatusP2s } from '../../../lib/locacao/statusP2s';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Orçamentos e Reservas — lista das Fichas de Reserva próprias (2026-11-16).
 
@@ -126,14 +127,14 @@ export default function ReservasPage() {
           {acesso?.escopo === 'CARTEIRA' && (
             <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 text-xs text-violet-900">
               {acesso.vendedorId
-                ? <>👤 Mostrando só as fichas dos clientes da <strong>sua carteira</strong>{acesso.vendedorNome ? <> ({acesso.vendedorNome})</> : null}{clientesCarteira !== null ? <> — {clientesCarteira} cliente(s)</> : null}. Cliente novo (sem carteira) entra na sua carteira na primeira ficha.</>
-                : <>⚠ Seu usuário não está ligado a um vendedor, por isso nenhuma ficha aparece. Peça ao Administrador: Parâmetros → Permissões → seu usuário → Locação.</>}
+                ? <><Icone emoji="👤" /> Mostrando só as fichas dos clientes da <strong>sua carteira</strong>{acesso.vendedorNome ? <> ({acesso.vendedorNome})</> : null}{clientesCarteira !== null ? <> — {clientesCarteira} cliente(s)</> : null}. Cliente novo (sem carteira) entra na sua carteira na primeira ficha.</>
+                : <><Icone emoji="⚠" /> Seu usuário não está ligado a um vendedor, por isso nenhuma ficha aparece. Peça ao Administrador: Parâmetros → Permissões → seu usuário → Locação.</>}
             </div>
           )}
 
           {pedidos.length > 0 && (
             <button onClick={() => setModalPedidos(true)} className="w-full text-left bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex justify-between items-center gap-3 hover:bg-emerald-100">
-              <span className="text-sm text-emerald-900">📨 <strong>{pedidos.length} pedido(s) de orçamento</strong> do Portal do Cliente aguardando atendimento{pedidos.filter(p => p.status === 'NOVA').length ? ` (${pedidos.filter(p => p.status === 'NOVA').length} novo(s))` : ''}.</span>
+              <span className="text-sm text-emerald-900"><Icone emoji="📨" /> <strong>{pedidos.length} pedido(s) de orçamento</strong> do Portal do Cliente aguardando atendimento{pedidos.filter(p => p.status === 'NOVA').length ? ` (${pedidos.filter(p => p.status === 'NOVA').length} novo(s))` : ''}.</span>
               <span className="text-[11px] font-semibold text-emerald-700">Ver pedidos →</span>
             </button>
           )}
@@ -152,7 +153,7 @@ export default function ReservasPage() {
               if (r.info.puladas.length) toast(`Puladas: ${r.info.puladas.slice(0, 5).map((p: any) => `${p.numero} (${p.motivo})`).join(' · ')}`, 'info');
               setRecarregar(x => x + 1);
             }} className={botaoCls('alerta', 'sm')}>
-              {importando ? 'Importando...' : '⬇ Importar do P2S agora'}
+              {importando ? 'Importando...' : <><Icone emoji="⬇" /> Importar do P2S agora</>}
             </button>}
           </div>
 
@@ -219,7 +220,7 @@ export default function ReservasPage() {
                             <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS_FICHA[f.status]?.cls}`}>{STATUS_FICHA[f.status]?.rotulo || f.status}</span>
                             {f.origem === 'P2S' && f.p2s_status && ['DR', 'PR', 'SB'].includes(f.p2s_status) && <span className="block text-[11px] text-orange-700 font-semibold mt-0.5">P2S: {rotuloStatusP2s(f.p2s_status)}</span>}
                             {vencido && <span className="block text-[11px] text-amber-600 font-semibold mt-0.5">validade vencida</span>}
-                            {f.desconto_pendente && <span className="block text-[11px] text-amber-700 font-semibold mt-0.5">⏳ desconto a aprovar</span>}
+                            {f.desconto_pendente && <span className="block text-[11px] text-amber-700 font-semibold mt-0.5"><Icone emoji="⏳" /> desconto a aprovar</span>}
                           </td>
                           <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap ${corSeloEmpresa(f.empresa_id)}`}>{nomeEmpresa(f.empresa_id)}</span></td>
                           <td className="px-3 py-2 text-gray-500">{f.vendedor_nome || '—'}</td>

@@ -10,6 +10,7 @@ import { exportarDocumentosAction } from '../actions/actions-exportar-documentos
 import { formatarDataBR } from '../../../lib/formatadores';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 type Situacao = 'VENCIDO' | 'VENCENDO' | 'OK' | 'SEM';
 interface CategoriaDoc { id: number; nome: string; exige_validade: boolean }
@@ -165,14 +166,14 @@ export default function ExportarDocumentos({ accessToken, nomesLista, categorias
   return (
     <>
       <button onClick={() => setMostrar(true)} className={botaoCls('sucesso', 'sm')}>
-        📗 Exportar Excel
+        <Icone emoji="📗" /> Exportar Excel
       </button>
 
       {mostrar && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-3 overflow-y-auto overscroll-contain text-ink" onClick={() => !gerando && setMostrar(false)}>
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
-              <h3 className="font-bold text-navy text-sm">📗 Exportar documentos e validades</h3>
+              <h3 className="font-bold text-navy text-sm"><Icone emoji="📗" /> Exportar documentos e validades</h3>
               <button onClick={() => !gerando && setMostrar(false)} className="text-gray-400 hover:text-gray-700 text-xl leading-none" aria-label="Fechar">×</button>
             </div>
 
@@ -187,7 +188,7 @@ export default function ExportarDocumentos({ accessToken, nomesLista, categorias
                   <p className="text-[12px] font-medium text-gray-500">Categorias de documento ({marcadas.size} de {categorias.length})</p>
                   <div className="flex gap-3 text-[11px] font-semibold">
                     <button onClick={() => setMarcadas(new Set(categorias.map(c => c.id)))} className="text-accent hover:underline">Todas</button>
-                    <button onClick={() => setMarcadas(new Set(categorias.filter(c => c.exige_validade).map(c => c.id)))} className="text-accent hover:underline">Só com validade ⏳</button>
+                    <button onClick={() => setMarcadas(new Set(categorias.filter(c => c.exige_validade).map(c => c.id)))} className="text-accent hover:underline">Só com validade <Icone emoji="⏳" /></button>
                     <button onClick={() => setMarcadas(new Set())} className="text-gray-500 hover:underline">Limpar</button>
                   </div>
                 </div>
@@ -195,7 +196,7 @@ export default function ExportarDocumentos({ accessToken, nomesLista, categorias
                   {categorias.map(c => (
                     <label key={c.id} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                       <input type="checkbox" checked={marcadas.has(c.id)} onChange={() => alternarCat(c.id)} />
-                      {c.nome}{c.exige_validade && <span className="text-amber-500">⏳</span>}
+                      {c.nome}{c.exige_validade && <span className="text-amber-500"><Icone emoji="⏳" /></span>}
                     </label>
                   ))}
                 </div>

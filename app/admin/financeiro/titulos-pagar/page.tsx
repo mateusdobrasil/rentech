@@ -16,6 +16,7 @@ import {
 } from './actions';
 import AnexosConta from './AnexosConta';
 import { AcessoNegado, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Contas a Pagar próprio + Recorrentes + OP (Financeiro completo, 2026-11-20).
 const FORMAS = ['BOLETO', 'TRANSFERÊNCIA', 'PIX', 'DÉBITO AUTOMÁTICO', 'CARTÃO', 'DINHEIRO'];
@@ -230,7 +231,7 @@ export default function TitulosPagarPage() {
                                 : vencida ? <span className="text-red-600 font-semibold">vencida</span> : <span className="text-gray-600">em aberto</span>}
                           </td>
                           <td className="px-3 py-2.5 whitespace-nowrap text-right space-x-2">
-                            <button onClick={() => setAnexosDe(x)} title="Anexos (boleto, nota, comprovante)" className={`text-[11px] font-bold ${(x.anexos || []).length || x.op_id ? 'text-accent' : 'text-gray-300 hover:text-accent'}`}>📎{(x.anexos || []).length ? ` ${x.anexos.length}` : ''}</button>
+                            <button onClick={() => setAnexosDe(x)} title="Anexos (boleto, nota, comprovante)" className={`text-[11px] font-bold ${(x.anexos || []).length || x.op_id ? 'text-accent' : 'text-gray-300 hover:text-accent'}`}><Icone emoji="📎" />{(x.anexos || []).length ? ` ${x.anexos.length}` : ''}</button>
                             {x.status === 'ABERTO' && x.origem !== 'OP' && <button onClick={() => abrirBaixa(x)} className="text-[11px] font-bold text-white bg-emerald-700 px-3 py-1.5 rounded-lg">Pagar</button>}
                             {x.status === 'ABERTO' && x.origem === 'OP' && <span className="text-[11px] text-gray-400">paga pela OP</span>}
                             {x.status === 'ABERTO' && x.origem !== 'OP' && <button onClick={() => abrirTitulo(x)} className="text-[11px] font-bold text-accent">editar</button>}

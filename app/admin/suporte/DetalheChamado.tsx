@@ -9,6 +9,7 @@ import { detalheChamadoAction, responderChamadoAction, acaoChamadoAction, type A
 import { SeletorAnexos, ListaAnexos } from './Anexos';
 import { dataHora, situacaoPrazo, type AreaSuporte, type Mensagem } from './tipos';
 import { botaoCls } from '../../components/ui/erp';
+import { Icone } from '../../components/ui/Icone';
 
 interface Detalhe {
   chamado: any; area: { id: number; nome: string; icone: string; cor: string } | null; mensagens: Mensagem[];
@@ -97,10 +98,10 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${STATUS[c.status as keyof typeof STATUS]?.cor}`}>{STATUS[c.status as keyof typeof STATUS]?.rotulo}</span>
               {prio && <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${prio.cor}`}>{prio.rotulo}</span>}
-              {d.area && <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full text-white" style={{ background: d.area.cor }}>{d.area.icone} {d.area.nome}</span>}
+              {d.area && <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full text-white" style={{ background: d.area.cor }}><Icone emoji={d.area?.icone} /> {d.area.nome}</span>}
               {c.categoria && <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-surface-muted text-slate-600">{c.categoria}</span>}
               {empresa && <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${corSeloEmpresa(empresa.id)}`}>{empresa.nome}</span>}
-              {prazo && <span className={`text-[11px] ${prazo.cor}`}>⏱ {prazo.texto}</span>}
+              {prazo && <span className={`text-[11px] ${prazo.cor}`}><Icone emoji="⏱" /> {prazo.texto}</span>}
             </div>
 
             {/* descrição original */}
@@ -131,7 +132,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                   <div key={m.id} className={`flex ${meu ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-[85%] rounded-xl px-4 py-3 border ${ehNota ? 'bg-amber-50 border-amber-200' : meu ? 'bg-[#E8F0FA] border-[#C7D7EC]' : 'bg-white border-line'}`}>
                       <div className="flex justify-between gap-4 text-[11px] mb-1">
-                        <strong className="text-navy">{m.autor_nome}{ehNota && <span className="ml-1.5 text-amber-700 text-[11px]">🔒 nota interna</span>}</strong>
+                        <strong className="text-navy">{m.autor_nome}{ehNota && <span className="ml-1.5 text-amber-700 text-[11px]"><Icone emoji="🔒" /> nota interna</span>}</strong>
                         <span className="text-subtle">{dataHora(m.created_at)}</span>
                       </div>
                       <p className="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed">{m.texto}</p>
@@ -153,7 +154,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                     <div className="flex items-center gap-1 mt-3" role="radiogroup" aria-label="Nota do atendimento">
                       {[1, 2, 3, 4, 5].map(n => (
                         <button key={n} onClick={() => setNota(n)} aria-label={`${n} estrela(s)`}
-                          className={`text-3xl leading-none transition-transform hover:scale-110 ${n <= nota ? 'text-amber-400' : 'text-line-strong'}`}>★</button>
+                          className={`text-3xl leading-none transition-transform hover:scale-110 ${n <= nota ? 'text-amber-400' : 'text-line-strong'}`}><Icone emoji="★" /></button>
                       ))}
                     </div>
                     <input value={comentario} onChange={e => setComentario(e.target.value)} placeholder="Comentário (opcional)" maxLength={2000}
@@ -191,8 +192,8 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
               <div className={`mt-5 rounded-lg border-2 p-3 ${interna ? 'border-amber-300 bg-amber-50/60' : 'border-line bg-white'}`}>
                 {atendente && (
                   <div className="flex gap-1 mb-2 text-[11px] font-semibold">
-                    <button disabled={encerrado} onClick={() => setInterna(false)} className={`px-3 py-1.5 rounded-lg disabled:opacity-30 ${!interna ? 'bg-navy text-white' : 'text-muted hover:bg-surface-muted'}`}>💬 Responder</button>
-                    <button onClick={() => setInterna(true)} className={`px-3 py-1.5 rounded-lg ${interna ? 'bg-amber-500 text-white' : 'text-muted hover:bg-surface-muted'}`}>🔒 Nota interna</button>
+                    <button disabled={encerrado} onClick={() => setInterna(false)} className={`px-3 py-1.5 rounded-lg disabled:opacity-30 ${!interna ? 'bg-navy text-white' : 'text-muted hover:bg-surface-muted'}`}><Icone emoji="💬" /> Responder</button>
+                    <button onClick={() => setInterna(true)} className={`px-3 py-1.5 rounded-lg ${interna ? 'bg-amber-500 text-white' : 'text-muted hover:bg-surface-muted'}`}><Icone emoji="🔒" /> Nota interna</button>
                   </div>
                 )}
                 <textarea value={texto} onChange={e => setTexto(e.target.value)} rows={3} maxLength={8000}
@@ -228,7 +229,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
 
                 {c.responsavel_id !== euId && (
                   <button disabled={enviando} onClick={() => executar({ acao: 'ASSUMIR' }, 'Chamado assumido.')}
-                    className={`${botaoCls('primario', 'sm')} w-full`}>🙋 Assumir</button>
+                    className={`${botaoCls('primario', 'sm')} w-full`}><Icone emoji="🙋" /> Assumir</button>
                 )}
 
                 <label className="block">
@@ -255,19 +256,19 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                     <button disabled={enviando} onClick={async () => {
                       const msg = await prompt({ title: 'Aguardar solicitante', message: 'O que você precisa do solicitante? (vai como mensagem pra ele)', placeholder: 'Ex.: Me mande um print do erro' });
                       if (msg !== null) executar({ acao: 'STATUS', status: 'AGUARDANDO_SOLICITANTE', texto: msg }, 'Aguardando o solicitante.');
-                    }} className={`${botaoCls('secundario', 'sm')} w-full`}>⏸ Aguardar solicitante</button>
+                    }} className={`${botaoCls('secundario', 'sm')} w-full`}><Icone emoji="⏸" /> Aguardar solicitante</button>
                   ) : (
                     <button disabled={enviando} onClick={() => executar({ acao: 'STATUS', status: 'EM_ATENDIMENTO' })}
-                      className={`${botaoCls('secundario', 'sm')} w-full`}>▶ Retomar atendimento</button>
+                      className={`${botaoCls('secundario', 'sm')} w-full`}><Icone emoji="▶" /> Retomar atendimento</button>
                   )}
                   <button disabled={enviando} onClick={async () => {
                     const msg = await prompt({ title: 'Resolver chamado', message: 'Conte ao solicitante o que foi feito (opcional).', placeholder: 'Ex.: Driver reinstalado, impressora funcionando.' });
                     if (msg !== null) executar({ acao: 'STATUS', status: 'RESOLVIDO', texto: msg }, 'Marcado como resolvido. O solicitante vai confirmar.');
-                  }} className={`${botaoCls('sucesso', 'sm')} w-full`}>✅ Resolver</button>
+                  }} className={`${botaoCls('sucesso', 'sm')} w-full`}><Icone emoji="✅" /> Resolver</button>
                 </div>
 
                 {transferir === null ? (
-                  <button onClick={() => setTransferir({ areaId: '', motivo: '' })} className="w-full text-[11px] font-bold text-muted hover:text-navy pt-1">↪ Transferir para outra área</button>
+                  <button onClick={() => setTransferir({ areaId: '', motivo: '' })} className="w-full text-[11px] font-bold text-muted hover:text-navy pt-1"><Icone emoji="↪" /> Transferir para outra área</button>
                 ) : (
                   <div className="border-t border-line pt-3 space-y-2">
                     <select value={transferir.areaId} onChange={e => setTransferir({ ...transferir, areaId: e.target.value ? Number(e.target.value) : '' })}

@@ -7,6 +7,7 @@ import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { AcessoNegado, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 // Listas fixas de apoio
 const ICONE_TIPO: Record<string, string> = {
@@ -232,7 +233,7 @@ export default function ComercialFrotaPage() {
       <div className="px-4 md:px-8 py-6 flex-grow flex flex-col">
         {veiculosComAlerta.length > 0 && (
           <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold px-4 py-3 rounded-lg">
-            ⚠️ {veiculosComAlerta.length} veículo(s) com Seguro, Licenciamento, IPVA ou Contrato de Locação vencido ou vencendo nos próximos 30 dias.
+            <Icone emoji="⚠️" /> {veiculosComAlerta.length} veículo(s) com Seguro, Licenciamento, IPVA ou Contrato de Locação vencido ou vencendo nos próximos 30 dias.
           </div>
         )}
 
@@ -246,7 +247,7 @@ export default function ComercialFrotaPage() {
             <div className="w-full md:w-80 flex-shrink-0 flex flex-col gap-3">
               <input
                 type="text"
-                placeholder="🔍 Buscar..."
+                placeholder="Buscar..."
                 className="p-2.5 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none bg-white"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
@@ -275,7 +276,7 @@ export default function ComercialFrotaPage() {
                 onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                 disabled={empresasCatalogoVisivel.length <= 1}
               >
-                {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+                {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
 
@@ -290,7 +291,7 @@ export default function ComercialFrotaPage() {
                       className={`w-full text-left p-3 flex items-center gap-3 transition-colors ${v.id === veiculoSelecionadoId ? 'bg-blue-50 border-l-4 border-accent' : 'hover:bg-surface-alt border-l-4 border-transparent'}`}
                     >
                       <span className="relative text-2xl flex-shrink-0">
-                        {ICONE_TIPO[v.tipo] || '🚙'}
+                        {comIcones(ICONE_TIPO[v.tipo] || <><Icone emoji="🚙" /></>)}
                         {(() => {
                           const urgencia = getUrgenciaVeiculo(v);
                           if (!urgencia) return null;
@@ -350,7 +351,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
     <div className="p-6 space-y-6">
       <div className="flex justify-between items-start flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <span className="text-4xl">{ICONE_TIPO[veiculo.tipo] || '🚙'}</span>
+          <span className="text-4xl">{comIcones(ICONE_TIPO[veiculo.tipo] || <><Icone emoji="🚙" /></>)}</span>
           <div>
             <h2 className="font-bold text-navy text-lg">{veiculo.apelido}</h2>
             <p className="text-xs text-muted font-semibold">{veiculo.placa} · {veiculo.tipo}</p>
@@ -360,7 +361,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
           <span className={`text-[11px] font-medium px-3 py-1.5 rounded-full border ${COR_STATUS[veiculo.status] || COR_STATUS['INATIVO']}`}>{veiculo.status}</span>
           <span className={`text-[11px] font-medium px-3 py-1.5 rounded-full border ${COR_PROPRIEDADE[veiculo.propriedade] || COR_PROPRIEDADE['PRÓPRIO']}`}>{veiculo.propriedade || 'PRÓPRIO'}</span>
           <span className="text-[11px] font-medium px-3 py-1.5 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
-            🏭 {veiculo.empresa_id ? (empresasCatalogo.find(e => e.id === veiculo.empresa_id)?.nome || '?') : 'Sem empresa'}
+            <Icone emoji="🏭" /> {veiculo.empresa_id ? (empresasCatalogo.find(e => e.id === veiculo.empresa_id)?.nome || '?') : 'Sem empresa'}
           </span>
         </div>
       </div>
@@ -426,7 +427,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
           <div className="flex flex-col gap-2">
             {documentos.map(doc => (
               <a key={doc.id} href={doc.arquivo_url} target="_blank" rel="noopener noreferrer" className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-2 w-fit">
-                <span>{ICONE_DOCUMENTO[doc.tipo] || '📎'}</span>
+                <span>{comIcones(ICONE_DOCUMENTO[doc.tipo] || <><Icone emoji="📎" /></>)}</span>
                 <span className="uppercase">{doc.tipo}</span>
                 {doc.descricao && <span className="text-subtle font-medium normal-case">— {doc.descricao}</span>}
               </a>

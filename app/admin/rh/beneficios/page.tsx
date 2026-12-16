@@ -19,6 +19,7 @@ import { formatarMoeda } from '../../../lib/formatadores';
 import { listarConvencoesAction } from '../actions/actions-convencao';
 import { convencaoNaData, avisoVrAbaixoDoMinimo, type ConvencaoColetiva } from '../../../lib/convencaoColetiva';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 const BRL = formatarMoeda;
 
@@ -478,7 +479,7 @@ export default function BeneficiosPage() {
           {([['CADASTRO', '🎁 Cadastro de Benefícios'], ['MES', '📅 Benefícios por Mês'], ['RECESSOS', '🗓️ Recesso / Ausência']] as const).map(([valor, rotulo]) => (
             <button key={valor} onClick={() => setAbaPrincipal(valor)}
               className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-colors ${abaPrincipal === valor ? 'bg-navy text-white' : 'text-gray-500 hover:text-navy'}`}>
-              {rotulo}
+              {comIcones(rotulo)}
             </button>
           ))}
         </div>
@@ -524,22 +525,22 @@ export default function BeneficiosPage() {
             </select>
             <button onClick={() => setMostrarRemovidos(v => !v)} title="Benefícios removidos (desativados) — com histórico e opção de reativar"
               className={`px-3 py-2.5 text-[11px] font-bold rounded-lg border transition-all ${mostrarRemovidos ? 'bg-gray-700 text-white border-gray-700' : 'bg-surface-alt text-gray-500 border-gray-300 hover:bg-gray-100'}`}>
-              {mostrarRemovidos ? '🙈 Ocultar removidos' : '👁 Mostrar removidos'} ({qtdRemovidos})
+              {mostrarRemovidos ? <><Icone emoji="🙈" /> Ocultar removidos</> : <><Icone emoji="👁" /> Mostrar removidos</>} ({qtdRemovidos})
             </button>
             <select value={empresaSelecionada ?? ''} onChange={e => setEmpresaSelecionada(Number(e.target.value))} disabled={empresasCatalogoVisivel.length <= 1}
               className="p-2.5 border border-gray-300 rounded-lg text-[11px] font-semibold text-gray-600 bg-surface-alt disabled:opacity-70">
-              {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>🏭 {e.nome}</option>)}
+              {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           </div>
           <button onClick={() => setMostrarCatalogos(!mostrarCatalogos)} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2.5 rounded-lg">
-            ⚙ Tipos e Meios
+            <Icone emoji="⚙" /> Tipos e Meios
           </button>
           <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} title="Competência dos benefícios" className="text-[11px] font-semibold p-2.5 border border-gray-300 rounded-lg bg-surface-alt" />
           <button onClick={gerarGrid} className={botaoCls('primario', 'sm')}>
-            📊 Gerar Grid
+            <Icone emoji="📊" /> Gerar Grid
           </button>
           <button onClick={abrirPedidosFlash} title="Pedidos Flash do mês e confirmação de pagamento" className="text-[11px] font-bold bg-orange-50 hover:bg-orange-100 text-[#E85A28] border border-orange-200 px-4 py-2.5 rounded-lg">
-            🧾 Pedidos Flash
+            <Icone emoji="🧾" /> Pedidos Flash
           </button>
         </div>
 
@@ -600,7 +601,7 @@ export default function BeneficiosPage() {
                         <span className="text-[12px] text-gray-400 font-medium">{l.cargo || '—'}</span>
                         {empresasCatalogoVisivel.length > 1 && (
                           <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>
-                            🏭 {nomeEmpresa(l.empresaId)}
+                            <Icone emoji="🏭" /> {nomeEmpresa(l.empresaId)}
                           </span>
                         )}
                       </td>
@@ -614,7 +615,7 @@ export default function BeneficiosPage() {
                         {l.beneficiosFixos.length === 0 ? (
                           <tr className={`${zebra} ${bordaFinal(0)}`}>
                             {celulaNome}
-                            <td className="px-3 py-2.5 text-[11px] font-semibold text-amber-500 " colSpan={3}>⚠ Sem benefícios</td>
+                            <td className="px-3 py-2.5 text-[11px] font-semibold text-amber-500 " colSpan={3}><Icone emoji="⚠" /> Sem benefícios</td>
                             <td className="px-3 py-2.5 text-center">
                               <button onClick={() => abrirNovo(l.nome)} className={botaoCls('primario', 'sm')}>+ Add</button>
                             </td>
@@ -629,12 +630,12 @@ export default function BeneficiosPage() {
                                 <span className="font-bold text-navy">{BRL(b.valor)}</span>
                                 <span className="text-[11px] text-gray-400 font-semibold ml-1">{sufixo(b)}</span>
                                 {avisoVrAbaixoDoMinimo(b.tipo, b.valor, b.modalidade, convencaoAtual) && (
-                                  <span title={avisoVrAbaixoDoMinimo(b.tipo, b.valor, b.modalidade, convencaoAtual)!} className="block text-[11px] font-bold text-amber-700">⚠ abaixo do mínimo da convenção</span>
+                                  <span title={avisoVrAbaixoDoMinimo(b.tipo, b.valor, b.modalidade, convencaoAtual)!} className="block text-[11px] font-bold text-amber-700"><Icone emoji="⚠" /> abaixo do mínimo da convenção</span>
                                 )}
                               </td>
                               <td className="px-3 py-2.5 text-center whitespace-nowrap">
-                                <button onClick={() => abrirEdicao(l.nome, b)} title="Editar" className="text-gray-400 hover:text-indigo-600 px-1">✏️</button>
-                                <button onClick={() => verHistorico(b.id)} title="Histórico" className="text-gray-400 hover:text-indigo-600 px-1">🕐</button>
+                                <button onClick={() => abrirEdicao(l.nome, b)} title="Editar" className="text-gray-400 hover:text-indigo-600 px-1"><Icone emoji="✏️" /></button>
+                                <button onClick={() => verHistorico(b.id)} title="Histórico" className="text-gray-400 hover:text-indigo-600 px-1"><Icone emoji="🕐" /></button>
                                 <button onClick={() => removerBeneficio(b.id, b.tipo, l.nome)} title="Remover" className="text-gray-400 hover:text-red-600 px-1">✕</button>
                                 {bi === 0 && <button onClick={() => abrirNovo(l.nome)} title="Adicionar" className="text-gray-400 hover:text-emerald-600 px-1 font-bold">+</button>}
                               </td>
@@ -655,7 +656,7 @@ export default function BeneficiosPage() {
                               <span className="text-[11px] font-semibold ml-1">{sufixo(b)}</span>
                             </td>
                             <td className="px-3 py-2.5 text-center whitespace-nowrap">
-                              <button onClick={() => verHistorico(b.id)} title="Histórico" className="text-gray-400 hover:text-indigo-600 px-1">🕐</button>
+                              <button onClick={() => verHistorico(b.id)} title="Histórico" className="text-gray-400 hover:text-indigo-600 px-1"><Icone emoji="🕐" /></button>
                               <button onClick={() => reativarBeneficio(b, l.nome)} title="Reativar com os valores de antes" className="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-1 rounded ml-1">↺ Reativar</button>
                             </td>
                           </tr>
@@ -681,7 +682,7 @@ export default function BeneficiosPage() {
           <div className="bg-white rounded-xl shadow-xl max-w-6xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="flex flex-wrap justify-between items-center gap-3 p-5 border-b border-gray-200">
               <div>
-                <h2 className="text-base font-semibold text-navy">📊 Grid de Benefícios — {gridMesExibido.split('-').reverse().join('/')} · {nomeEmpresa(gridEmpresaExibida)}</h2>
+                <h2 className="text-base font-semibold text-navy"><Icone emoji="📊" /> Grid de Benefícios — {gridMesExibido.split('-').reverse().join('/')} · {nomeEmpresa(gridEmpresaExibida)}</h2>
                 <p className="text-sm text-gray-500">
                   {grid ? `${grid.diasUteis} dias úteis no mês · ${gridSelecionados.size} de ${grid.funcionarios.length} selecionado(s). Desmarque quem não deve receber.` : 'Carregando...'}
                 </p>
@@ -702,11 +703,11 @@ export default function BeneficiosPage() {
                   <option value="ATUAL">Cadastro atual</option>
                 </select>
                 <button onClick={gerarGrid} className={`text-[11px] font-bold text-white px-3 py-2 rounded-lg ${gridDesatualizado ? 'bg-amber-500 animate-pulse' : 'bg-accent'}`}>Atualizar</button>
-                <button onClick={exportarCSV} disabled={!grid || gridSelecionados.size === 0} title="Planilha só para conferência — não grava nada" className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg disabled:opacity-50">⬇ Conferência</button>
+                <button onClick={exportarCSV} disabled={!grid || gridSelecionados.size === 0} title="Planilha só para conferência — não grava nada" className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg disabled:opacity-50"><Icone emoji="⬇" /> Conferência</button>
                 <button onClick={gerarBeneficio} disabled={!grid || gridSelecionados.size === 0 || gerandoBeneficio || carregandoGrid || gridDesatualizado}
                   title={gridDesatualizado ? 'Mês, base ou empresa alterados — clique em Atualizar antes de gerar' : 'Grava no banco, baixa o arquivo Flash e deixa o restante para o lote do Financeiro RH'}
                   className={botaoCls('sucesso', 'sm')}>
-                  {gerandoBeneficio ? '⏳ Gerando...' : `✓ Gerar Benefício (${gridSelecionados.size})`}
+                  {gerandoBeneficio ? <><Icone emoji="⏳" /> Gerando...</> : `✓ Gerar Benefício (${gridSelecionados.size})`}
                 </button>
                 <button onClick={() => setMostrarGrid(false)} className="text-[11px] font-bold bg-gray-100 px-3 py-2 rounded-lg">Fechar</button>
               </div>
@@ -731,8 +732,8 @@ export default function BeneficiosPage() {
                       {grid.colunas.map(c => (
                         <th key={c} className="p-2.5 text-right font-semibold text-[11px] whitespace-nowrap">{c}</th>
                       ))}
-                      <th  title="Vai no arquivo Flash" className={`${tab.th} text-right whitespace-nowrap bg-[#E85A28]`}>⚡ Flash</th>
-                      <th  title="Fica para o lote do Financeiro RH (fonte Benefícios)" className={`${tab.th} text-right whitespace-nowrap bg-emerald-700`}>🏦 Lote</th>
+                      <th  title="Vai no arquivo Flash" className={`${tab.th} text-right whitespace-nowrap bg-[#E85A28]`}><Icone emoji="⚡" /> Flash</th>
+                      <th  title="Fica para o lote do Financeiro RH (fonte Benefícios)" className={`${tab.th} text-right whitespace-nowrap bg-emerald-700`}><Icone emoji="🏦" /> Lote</th>
                       <th className={`${tab.th} text-right bg-indigo-700`}>Total</th>
                     </tr>
                   </thead>
@@ -750,7 +751,7 @@ export default function BeneficiosPage() {
                                 className="text-[11px] font-semibold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded ">
                                 {grid.jaGerados[f.funcionario_nome].pagoEm
                                   ? `✓ registrado pago ${String(grid.jaGerados[f.funcionario_nome].pagoEm).split('-').reverse().join('/')}`
-                                  : `⚠ já gerado ${new Date(grid.jaGerados[f.funcionario_nome].em).toLocaleDateString('pt-BR')}`}
+                                  : <><Icone emoji="⚠" />{` já gerado ${new Date(grid.jaGerados[f.funcionario_nome].em).toLocaleDateString('pt-BR')}`}</>}
                               </span>
                             )}
                             <button onClick={() => setGridSelecionados(new Set([f.funcionario_nome]))} title="Deixar só este funcionário selecionado"
@@ -800,7 +801,7 @@ export default function BeneficiosPage() {
           <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center p-5 border-b border-gray-200">
               <div>
-                <h2 className="text-base font-semibold text-navy">🧾 Pedidos Flash — {gridMes}</h2>
+                <h2 className="text-base font-semibold text-navy"><Icone emoji="🧾" /> Pedidos Flash — {gridMes}</h2>
                 <p className="text-sm text-gray-500">Cada &quot;Gerar Benefício&quot; com Cartão Flash gera um pedido. Depois de pagar na plataforma da Flash, confirme aqui. Cancelar libera a pessoa para gerar de novo.</p>
               </div>
               <div className="flex items-center gap-2">
@@ -910,7 +911,7 @@ export default function BeneficiosPage() {
                 )}
               </div>
               {avisoVrAbaixoDoMinimo(tipos.find(t => String(t.id) === formTipo)?.nome, Number(formValor), formModalidade, convencaoAtual) && (
-                <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 ">⚠ {avisoVrAbaixoDoMinimo(tipos.find(t => String(t.id) === formTipo)?.nome, Number(formValor), formModalidade, convencaoAtual)}</p>
+                <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 "><Icone emoji="⚠" /> {avisoVrAbaixoDoMinimo(tipos.find(t => String(t.id) === formTipo)?.nome, Number(formValor), formModalidade, convencaoAtual)}</p>
               )}
               {formModalidade === 'POR_DIARIA' && <p className="text-[11px] font-semibold text-indigo-500 ">Total do mês = diária × dias úteis (calculado por mês no grid/relatório).</p>}
               {formModalidade === 'VALOR_UNICO' && <p className="text-[11px] font-semibold text-indigo-500 ">Mês inteiro trabalhado = valor cheio. Mês incompleto (admissão, desligamento, férias ou recesso) = valor ÷ 22 × dias úteis trabalhados, até o valor cheio.</p>}

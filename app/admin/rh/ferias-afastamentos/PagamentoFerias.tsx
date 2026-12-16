@@ -26,6 +26,7 @@ import { formatarDataBR } from '../../../lib/formatadores';
 import { rotuloBaseFerias, type BaseFerias } from '../../../lib/calculoFerias';
 import { pensoesSobrePagamento, totalPensoes, chaveContabilFerias, type PensaoCalculo } from '../../../lib/pensaoAlimenticia';
 import { botaoCls, tab } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtData = (d: string | null) => formatarDataBR(d);
@@ -349,23 +350,23 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
           {temAssinaturaDisponivel && (
             <label className="flex items-center gap-2 text-[11px] font-semibold cursor-pointer bg-gray-50 px-3 h-[42px] rounded-lg border border-gray-200 select-none">
               <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} className="accent-amber-600" />
-              <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? '🧪 Teste' : '⚠ Real'}</span>
+              <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? <><Icone emoji="🧪" /> Teste</> : <><Icone emoji="⚠" /> Real</>}</span>
             </label>
           )}
           {prontasParaFechar.length > 0 && (
             <button onClick={fecharTodos} disabled={!!fechandoTodos || !!enviandoTodas || processando !== null}
               title="Fecha todas as férias em aberto prontas para fechar (com data de admissão e valor; na base Holerite, com o recibo lido)"
               className={botaoCls('sucesso', 'sm')}>
-              {fechandoTodos ? `⏳ Fechando ${fechandoTodos}` : `🔒 Fechar todos (${prontasParaFechar.length})`}
+              {fechandoTodos ? <><Icone emoji="⏳" />{` Fechando ${fechandoTodos}`}</> : <><Icone emoji="🔒" />{` Fechar todos (${prontasParaFechar.length})`}</>}
             </button>
           )}
           {totalParaEnviar > 0 && (
             <button onClick={enviarTodasAssinaturas} disabled={!!enviandoTodas || !!fechandoTodos || processando !== null} className={botaoCls('primario', 'sm')}>
-              {enviandoTodas ? `⏳ Enviando ${enviandoTodas}` : `📤 Enviar assinaturas (${totalParaEnviar})`}
+              {enviandoTodas ? <><Icone emoji="⏳" />{` Enviando ${enviandoTodas}`}</> : <><Icone emoji="📤" />{` Enviar assinaturas (${totalParaEnviar})`}</>}
             </button>
           )}
           <button onClick={() => setImportando(v => !v)} className={`font-bold text-xs px-5 py-3.5 rounded-lg border-2 ${importando ? 'bg-indigo-50 border-indigo-400 text-indigo-700' : 'bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50'}`}>
-            📥 Importar Aviso + Recibo
+            <Icone emoji="📥" /> Importar Aviso + Recibo
           </button>
           <button onClick={() => router.push('/admin/financeiro/rh')} className={botaoCls('primario', 'sm')}>
             Ir para Financeiro RH
@@ -375,14 +376,14 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
 
       {fechamentoFalhas.length > 0 && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-xs text-red-700 font-medium space-y-1">
-          <strong className="block text-[11px] font-semibold mb-1">⚠ Não fechadas:</strong>
+          <strong className="block text-[11px] font-semibold mb-1"><Icone emoji="⚠" /> Não fechadas:</strong>
           {fechamentoFalhas.map((f, i) => <div key={i}>{f}</div>)}
         </div>
       )}
 
       {envioFalhas.length > 0 && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-xs text-red-700 font-medium space-y-1">
-          <strong className="block text-[11px] font-semibold mb-1">⚠ Não enviadas para assinatura:</strong>
+          <strong className="block text-[11px] font-semibold mb-1"><Icone emoji="⚠" /> Não enviadas para assinatura:</strong>
           {envioFalhas.map((f, i) => <div key={i}>{f}</div>)}
         </div>
       )}
@@ -394,13 +395,13 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
 
       {semRegraConfigurada && (
         <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-5 text-sm text-amber-800 font-medium">
-          ⚠ Nenhum Modelo de Contrato está marcado com "Recebe Férias pela empresa?" ainda. Configure em{' '}
+          <Icone emoji="⚠" /> Nenhum Modelo de Contrato está marcado com "Recebe Férias pela empresa?" ainda. Configure em{' '}
           <button onClick={() => router.push('/admin/rh/parametros')} className="underline font-semibold">/admin/rh/parametros</button>.
         </div>
       )}
 
       {/* ============ VIA EMPRESA ============ */}
-      <h3 className="text-xs font-bold text-muted pl-1">💰 Via Empresa</h3>
+      <h3 className="text-xs font-bold text-muted pl-1"><Icone emoji="💰" /> Via Empresa</h3>
       <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
         {loading ? carregando : linhasEmpresa.length === 0 ? (
           <div className="p-12 text-center text-gray-400 font-semibold">Nenhuma férias agendada neste ano para quem recebe pela empresa.</div>
@@ -430,7 +431,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                       <td className="p-4">
                         <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
                         <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
-                        <span className="text-[11px] text-navy font-semibold block mt-1">📄 Salário contrato: <span className="tabular-nums">{l.func.salario_contrato ? BRL(Number(l.func.salario_contrato)) : '—'}</span></span>
+                        <span className="text-[11px] text-navy font-semibold block mt-1"><Icone emoji="📄" /> Salário contrato: <span className="tabular-nums">{l.func.salario_contrato ? BRL(Number(l.func.salario_contrato)) : '—'}</span></span>
                         <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'bg-indigo-50 text-indigo-700 ring-indigo-200' : 'bg-teal-50 text-teal-700 ring-teal-200'}`}>
                           {l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'Holerite + contrato' : 'Só contrato'}
                         </span>
@@ -450,9 +451,9 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                       <td className="p-4 text-right tabular-nums">
                         {l.modo !== 'HOLERITE_MAIS_CONTRATO' || manual ? '—'
                           : l.holeriteContab?.valor != null ? <span className="text-gray-500" title="Só informação — não é descontado do valor das férias">{BRL(l.holeriteContab.valor)}</span>
-                          : <span className="text-[11px] font-semibold text-amber-600 " title="Importe o aviso e o recibo de férias em 📥 Importar Aviso + Recibo (o líquido do recibo já entra lido)">⚠ {l.holeriteContab?.importado ? 'aguardando leitura' : 'recibo não importado'}</span>}
+                          : <span className="text-[11px] font-semibold text-amber-600 " title="Importe o aviso e o recibo de férias em 📥 Importar Aviso + Recibo (o líquido do recibo já entra lido)"><Icone emoji="⚠" /> {l.holeriteContab?.importado ? 'aguardando leitura' : 'recibo não importado'}</span>}
                         {l.modo === 'HOLERITE_MAIS_CONTRATO' && l.holeriteContab?.importado && !l.holeriteContab.aviso && (
-                          <span className="text-[11px] font-semibold text-amber-600 block mt-1" title="O aviso de férias da contabilidade vai junto na assinatura — importe em 📥 Importar Aviso + Recibo">⚠ sem aviso</span>
+                          <span className="text-[11px] font-semibold text-amber-600 block mt-1" title="O aviso de férias da contabilidade vai junto na assinatura — importe em 📥 Importar Aviso + Recibo"><Icone emoji="⚠" /> sem aviso</span>
                         )}
                       </td>
                       <td className="p-4 text-right tabular-nums font-semibold">
@@ -463,39 +464,39 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                             className="w-32 p-1.5 border border-line-strong rounded-lg text-right text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
                         ) : BRL(v.valorTotal)}
                         {pensaoDe(l) > 0 && (
-                          <span className="block text-[11px] font-bold text-purple-700 mt-1 whitespace-nowrap" title={`Pensão alimentícia: o lote paga ${BRL(totalExibido(l) - pensaoDe(l))} e a OP do beneficiário ${BRL(pensaoDe(l))}`}>⚖️ − {BRL(pensaoDe(l))} pensão</span>
+                          <span className="block text-[11px] font-bold text-purple-700 mt-1 whitespace-nowrap" title={`Pensão alimentícia: o lote paga ${BRL(totalExibido(l) - pensaoDe(l))} e a OP do beneficiário ${BRL(pensaoDe(l))}`}><Icone emoji="⚖️" /> − {BRL(pensaoDe(l))} pensão</span>
                         )}
                       </td>
                       <td className="p-4 text-center">
                         {!l.fechamento ? (
                           !l.func.data_admissao
-                            ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700">⛔ Sem data de admissão</span>
+                            ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700"><Icone emoji="⛔" /> Sem data de admissão</span>
                             : faltaHoleriteContab(l)
-                              ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700">⛔ Falta recibo de férias</span>
+                              ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700"><Icone emoji="⛔" /> Falta recibo de férias</span>
                             : totalExibido(l) > 0
-                              ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-700">⚠ Em aberto</span>
-                              : <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700">⛔ Valor zerado</span>
+                              ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-700"><Icone emoji="⚠" /> Em aberto</span>
+                              : <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700"><Icone emoji="⛔" /> Valor zerado</span>
                         ) : (
                           <div className="flex flex-col gap-1 items-center">
-                            <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-700">🔒 Fechado</span>
-                            <span className="text-[11px] font-semibold text-gray-500">{l.fechamento.pagoEm ? '✅ Paga' : (SELO_ASSINATURA[l.statusAssinatura || ''] || '— Pendente')}</span>
+                            <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-700"><Icone emoji="🔒" /> Fechado</span>
+                            <span className="text-[11px] font-semibold text-gray-500">{l.fechamento.pagoEm ? <><Icone emoji="✅" /> Paga</> : comIcones((SELO_ASSINATURA[l.statusAssinatura || ''] || '— Pendente'))}</span>
                           </div>
                         )}
                       </td>
                       <td className="p-4">
                         <div className="flex flex-wrap gap-1.5">
                           <button onClick={() => previa(l)} disabled={ocupado} className={botaoCls('secundario', 'sm')}>
-                            {processando === `${l.id}::previa` ? '⏳' : '👁 Prévia'}
+                            {processando === `${l.id}::previa` ? <><Icone emoji="⏳" /></> : <><Icone emoji="👁" /> Prévia</>}
                           </button>
                           {!l.fechamento ? (
                             <button onClick={() => fechar(l)} disabled={ocupado} className={botaoCls('sucesso', 'sm')}>
-                              {processando === `${l.id}::fechar` ? '⏳' : '🔒 Fechar'}
+                              {processando === `${l.id}::fechar` ? <><Icone emoji="⏳" /></> : <><Icone emoji="🔒" /> Fechar</>}
                             </button>
                           ) : (
                             <>
                               {!l.fechamento.pagoEm && l.statusAssinatura !== 'ASSINADO' && (
                                 <button onClick={() => assinatura(l)} disabled={ocupado} className={botaoCls('secundario', 'sm')}>
-                                  {processando === `${l.id}::assinar` ? '⏳' : '📤 Assinatura'}
+                                  {processando === `${l.id}::assinar` ? <><Icone emoji="⏳" /></> : <><Icone emoji="📤" /> Assinatura</>}
                                 </button>
                               )}
                               {!l.fechamento.pagoEm ? (
@@ -524,19 +525,19 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
 
       {/* ============ VIA CONTABILIDADE ============ */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-        <h3 className="text-xs font-bold text-muted pl-1">🏢 Via Contabilidade</h3>
+        <h3 className="text-xs font-bold text-muted pl-1"><Icone emoji="🏢" /> Via Contabilidade</h3>
         <div className="flex items-center gap-2">
           <button onClick={() => lerValoresContabilidade(false)} disabled={lendoOcr || !temHoleriteParaLer} className={botaoCls('alerta', 'sm')}>
-            {lendoOcr ? '⏳ Lendo...' : '🔍 Ler valores (OCR)'}
+            {lendoOcr ? <><Icone emoji="⏳" /> Lendo...</> : <><Icone emoji="🔍" /> Ler valores (OCR)</>}
           </button>
           <button onClick={() => lerValoresContabilidade(true)} disabled={lendoOcr || !temHoleriteParaLer} title="Ignora o valor já salvo e lê os holerites de novo" className={botaoCls('secundario', 'sm')}>
-            🔄 Reler tudo
+            <Icone emoji="🔄" /> Reler tudo
           </button>
         </div>
       </div>
       {ocrFalhas.length > 0 && (
         <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-xs text-red-700 font-medium space-y-1">
-          <strong className="block text-[11px] font-semibold mb-1">⚠ Falhas na leitura — confira o PDF e digite o valor no lote do Financeiro RH:</strong>
+          <strong className="block text-[11px] font-semibold mb-1"><Icone emoji="⚠" /> Falhas na leitura — confira o PDF e digite o valor no lote do Financeiro RH:</strong>
           {ocrFalhas.map((f, i) => <div key={i}>{f}</div>)}
         </div>
       )}
@@ -561,33 +562,33 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                       <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                     </td>
                     <td className="p-4 text-[11px] font-semibold text-gray-600">
-                      {l.periodo ? <>{fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}<span className="text-[11px] text-gray-400 block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span></> : <span className="text-[11px] font-semibold text-amber-600 ">⚠ Sem agendamento no sistema</span>}
+                      {l.periodo ? <>{fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}<span className="text-[11px] text-gray-400 block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span></> : <span className="text-[11px] font-semibold text-amber-600 "><Icone emoji="⚠" /> Sem agendamento no sistema</span>}
                     </td>
                     <td className="p-4">
                       <div className="flex flex-wrap items-center gap-2 mb-1.5">
                         {l.aviso ? (
                           <button onClick={() => verDocumento(l.func.nome_completo, 'AVISO_FERIAS')} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
-                            {processando === `${l.func.nome_completo}::verAVISO_FERIAS` ? '...' : '✓ Aviso 👁'}
+                            {processando === `${l.func.nome_completo}::verAVISO_FERIAS` ? '...' : <>✓ Aviso <Icone emoji="👁" /></>}
                           </button>
-                        ) : <span className="text-[11px] font-semibold text-amber-600 ">⚠ Aviso não importado</span>}
+                        ) : <span className="text-[11px] font-semibold text-amber-600 "><Icone emoji="⚠" /> Aviso não importado</span>}
                       </div>
                       {!l.documento ? (
-                        <span className="text-[11px] font-semibold text-amber-600 ">⚠ Recibo não importado</span>
+                        <span className="text-[11px] font-semibold text-amber-600 "><Icone emoji="⚠" /> Recibo não importado</span>
                       ) : (
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-[11px] font-semibold text-emerald-700 ">✓ Recibo</span>
                           {l.documento.valorOcr != null
                             ? <span className="text-xs font-semibold text-navy tabular-nums">{BRL(l.documento.valorOcr)}</span>
-                            : <span className="text-[11px] font-semibold text-amber-600 ">⏳ aguardando leitura</span>}
+                            : <span className="text-[11px] font-semibold text-amber-600 "><Icone emoji="⏳" /> aguardando leitura</span>}
                           <button onClick={() => verDocumento(l.func.nome_completo)} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
-                            {processando === `${l.func.nome_completo}::verFERIAS` ? '...' : '👁 Recibo'}
+                            {processando === `${l.func.nome_completo}::verFERIAS` ? '...' : <><Icone emoji="👁" /> Recibo</>}
                           </button>
                           {l.statusAssinatura !== 'ASSINADO' && (
                             <button onClick={() => assinaturaContab(l)} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
-                              {processando === `${l.func.nome_completo}::assinar` ? '...' : '📤 Assinatura'}
+                              {processando === `${l.func.nome_completo}::assinar` ? '...' : <><Icone emoji="📤" /> Assinatura</>}
                             </button>
                           )}
-                          {l.statusAssinatura && <span className="text-[11px] font-semibold text-gray-500">{SELO_ASSINATURA[l.statusAssinatura] || l.statusAssinatura}</span>}
+                          {l.statusAssinatura && <span className="text-[11px] font-semibold text-gray-500">{comIcones(SELO_ASSINATURA[l.statusAssinatura] || l.statusAssinatura)}</span>}
                         </div>
                       )}
                     </td>
@@ -599,11 +600,11 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
         )}
       </div>
       <p className="text-[12px] text-gray-400 font-medium text-center">
-        Via Contabilidade: valor = líquido do recibo de férias (📥 Importar Aviso + Recibo), por ano do início do gozo. A assinatura leva o aviso e o recibo num PDF só. O pagamento roda pela fonte "Férias (contabilidade)" do lote de /admin/financeiro/rh.
+        Via Contabilidade: valor = líquido do recibo de férias (<Icone emoji="📥" /> Importar Aviso + Recibo), por ano do início do gozo. A assinatura leva o aviso e o recibo num PDF só. O pagamento roda pela fonte "Férias (contabilidade)" do lote de /admin/financeiro/rh.
       </p>
 
       {/* ============ SEM FÉRIAS PAGAS AQUI ============ */}
-      <h3 className="text-xs font-bold text-muted pl-1 pt-2">🚫 Sem férias pela empresa nem pela contabilidade</h3>
+      <h3 className="text-xs font-bold text-muted pl-1 pt-2"><Icone emoji="🚫" /> Sem férias pela empresa nem pela contabilidade</h3>
       <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
         {loading ? carregando : linhasSem.length === 0 ? (
           <div className="p-10 text-center text-emerald-600 font-semibold text-sm">✓ Todos os colaboradores ativos desta empresa estão em Via Empresa ou Via Contabilidade.</div>

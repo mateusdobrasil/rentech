@@ -14,6 +14,7 @@ import { solicitarJustificativaBatidaAction, solicitarAbonoDiaAction, urlUploadA
 import { supabase } from '../lib/supabase';
 import type { RegistroDia } from './EspelhoPonto';
 import { botaoCls } from '../components/ui/erp';
+import { Icone } from '../components/ui/Icone';
 
 const LIMITE_ATESTADO_MB = 10;
 
@@ -120,7 +121,7 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
 
         {sucesso ? (
           <div className="text-center py-4">
-            <div className="text-4xl mb-2">✅</div>
+            <div className="text-4xl mb-2"><Icone emoji="✅" /></div>
             <p className="text-sm font-semibold text-navy mb-1">Solicitação enviada!</p>
             <p className="text-xs text-gray-500 mb-4">Ela segue para análise do RH/gestor. Você será avisado pelo WhatsApp quando for decidida.</p>
             <button onClick={onClose} className={`${botaoCls('primario', 'lg')} w-full`}>
@@ -221,12 +222,12 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
               <label className="block text-[12px] font-medium text-muted mb-1">Atestado (opcional)</label>
               {atestado ? (
                 <div className="flex items-center justify-between gap-2 p-3 border-2 border-line rounded-lg bg-surface-alt">
-                  <span className="text-xs font-semibold text-navy truncate">📎 {atestado.name}</span>
+                  <span className="text-xs font-semibold text-navy truncate"><Icone emoji="📎" /> {atestado.name}</span>
                   <button type="button" onClick={() => setAtestado(null)} className="text-[11px] font-bold text-red-600 shrink-0">Remover</button>
                 </div>
               ) : (
                 <label className="flex items-center justify-center gap-2 p-3 border-2 border-dashed border-line-strong rounded-lg text-xs font-semibold text-accent cursor-pointer hover:border-accent hover:bg-surface-alt transition-colors">
-                  📷 Foto ou PDF do atestado
+                  <Icone emoji="📷" /> Foto ou PDF do atestado
                   <input type="file" accept="image/*,application/pdf" className="hidden" onChange={e => { setAtestado(e.target.files?.[0] || null); e.target.value = ''; }} />
                 </label>
               )}

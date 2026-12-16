@@ -11,6 +11,7 @@ import {
 } from '../../rh/actions/actions-ponto-whatsapp';
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
 import { botaoCls, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const DIAS_SEMANA_ABREV = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -69,7 +70,7 @@ function CalendarioFolgas({ solicitacoes }: { solicitacoes: SolicitacaoHistorico
   return (
     <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
       <div className="p-4 border-b border-line bg-surface-alt flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-        <h2 className="text-sm font-semibold text-navy">📅 Calendário de Folgas Aprovadas</h2>
+        <h2 className="text-sm font-semibold text-navy"><Icone emoji="📅" /> Calendário de Folgas Aprovadas</h2>
         <input
           type="month"
           value={mesAno}
@@ -227,7 +228,7 @@ export default function SolicitacoesFolga({ usuarioAtual, accessToken, onCountCh
                           <button disabled={processandoId !== null} onClick={() => rejeitar(s.id)} className="bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-600 px-3 py-2 rounded-lg text-[11px] font-bold transition-colors">{processandoId === s.id ? '...' : '✕ Rejeitar'}</button>
                         </div>
                       ) : s.status === 'REJEITADA' ? (
-                        <button onClick={() => setRespostaAberta(s)} className="text-accent hover:underline font-semibold text-[11px]">👁 Ver resposta</button>
+                        <button onClick={() => setRespostaAberta(s)} className="text-accent hover:underline font-semibold text-[11px]"><Icone emoji="👁" /> Ver resposta</button>
                       ) : <span className="text-gray-300 text-xs">—</span>}
                     </td>
                   </tr>

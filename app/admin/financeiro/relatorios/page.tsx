@@ -12,6 +12,7 @@ import RelatorioLote from './RelatorioLote';
 import CustoFolha from './CustoFolha';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { AcessoNegado, CabecalhoPagina, tab } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 // ============================================================================
 // FORMATADORES
@@ -265,7 +266,7 @@ export default function RelatoriosFinanceiroPage() {
           {([['GERAL', '📊 Visão geral do mês'], ['LOTE', '🧾 Relatório de Lote'], ['CUSTO', '💼 Custo da Folha']] as const).map(([valor, rotulo]) => (
             <button key={valor} onClick={() => setAba(valor)}
               className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-colors ${aba === valor ? 'bg-navy text-white' : 'text-gray-500 hover:text-navy'}`}>
-              {rotulo}
+              {comIcones(rotulo)}
             </button>
           ))}
         </div>
@@ -323,7 +324,7 @@ export default function RelatoriosFinanceiroPage() {
             {dados.ops.vencidas.qtd > 0 && (
               <div className="bg-white rounded-xl shadow-sm border border-red-200 overflow-hidden mb-6">
                 <div className="px-5 py-3.5 bg-red-50 border-b border-red-200 flex items-center justify-between flex-wrap gap-2">
-                  <h3 className="text-xs font-bold text-red-700">⚠ Ordens de Pagamento vencidas e não pagas</h3>
+                  <h3 className="text-xs font-bold text-red-700"><Icone emoji="⚠" /> Ordens de Pagamento vencidas e não pagas</h3>
                   <span className="text-[11px] font-semibold text-red-600">{dados.ops.vencidas.qtd} OP(s) · {BRL(dados.ops.vencidas.valor)}</span>
                 </div>
                 <div className="overflow-x-auto">

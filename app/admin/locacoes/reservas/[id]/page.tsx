@@ -32,6 +32,7 @@ import { calcularLed, resumoLed, type EspecLed } from '../../../../lib/locacao/l
 import { FORMAS_PAGAMENTO, ROTULO_FORMA_PAGAMENTO } from '../../../../lib/locacao/textosPadrao';
 import { rotuloStatusP2s } from '../../../../lib/locacao/statusP2s';
 import { AcessoNegado, botaoCls, CarregandoPagina, cls, tab } from '../../../../components/ui/erp';
+import { Icone, comIcones } from '../../../../components/ui/Icone';
 
 // Editor da Ficha de Reserva própria (orçamento → reserva), 2026-11-16.
 // /admin/locacoes/reservas/nova cria; /admin/locacoes/reservas/<id> edita.
@@ -584,10 +585,10 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
             )}
             {equip && i.origem && !i.preco_manual && <p className="text-[11px] text-gray-400 mt-0.5">{descreverOrigem(i.origem)}</p>}
             {equip && i.preco_manual && <p className="text-[11px] text-amber-600 font-semibold mt-0.5">preço manual{i.origem ? ` · tabela: ${descreverOrigem(i.origem)}` : ''}</p>}
-            {equip && i.semPreco && !i.preco_manual && <p className="text-[11px] text-red-500 font-semibold mt-0.5">⚠ {i.semPreco} — informe o valor</p>}
+            {equip && i.semPreco && !i.preco_manual && <p className="text-[11px] text-red-500 font-semibold mt-0.5"><Icone emoji="⚠" /> {i.semPreco} — informe o valor</p>}
             {linhaDisp && (
               <p className={`text-[11px] font-semibold mt-0.5 ${linhaDisp.falta > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
-                {linhaDisp.falta > 0 ? `✖ faltam ${mostrarQtd(linhaDisp.falta)} (disponível ${mostrarQtd(linhaDisp.disponivel)} de ${mostrarQtd(linhaDisp.capacidade)})` : `✔ disponível (${mostrarQtd(linhaDisp.disponivel)} livres)`}
+                {linhaDisp.falta > 0 ? <><Icone emoji="✖" />{` faltam ${mostrarQtd(linhaDisp.falta)} (disponível ${mostrarQtd(linhaDisp.disponivel)} de ${mostrarQtd(linhaDisp.capacidade)})`}</> : <><Icone emoji="✔" />{` disponível (${mostrarQtd(linhaDisp.disponivel)} livres)`}</>}
               </p>
             )}
             {res && <p className="text-[11px] text-emerald-700 mt-0.5">Reservado: {res.pecas.length ? res.pecas.join(', ') : mostrarQtd(res.qtd)}</p>}
@@ -708,7 +709,7 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
                 <div className="flex flex-wrap items-center gap-2">
                   <h1 className="text-2xl font-semibold text-navy tracking-tight">{ehNova ? 'Novo orçamento' : doP2s ? `P2S ${fichaInfo.p2s_numero}` : numeroFicha(fichaIdUrl!)}</h1>
                   {doP2s && <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-orange-100 text-orange-700">importada do P2S · {rotuloStatusP2s(fichaInfo.p2s_status)}</span>}
-                  <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS_FICHA[status]?.cls}`}>{STATUS_FICHA[status]?.rotulo}</span>
+                  <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS_FICHA[status]?.cls}`}>{comIcones(STATUS_FICHA[status]?.rotulo)}</span>
                   {alterado && <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-100 text-amber-700">não salvo</span>}
                 </div>
                 {fichaInfo?.motivo_perda && <p className="text-xs text-red-600 mt-1">Motivo: {fichaInfo.motivo_perda}</p>}
@@ -718,7 +719,7 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
                 {!editavel && !doP2s && !EDITAVEIS.includes(status) && <p className="text-xs text-gray-500 mt-1">Ficha {STATUS_FICHA[status]?.rotulo.toLowerCase()} — só leitura{['PERDIDO', 'CANCELADA'].includes(status) ? ' (use Reabrir para editar)' : ''}.</p>}
                 {descPendente && (
                   <p className="text-xs text-amber-700 font-semibold mt-1">
-                    ⏳ Desconto de {Number(fichaInfo?.desconto_pct || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% sobre a tabela aguardando aprovação — não dá para enviar a proposta nem reservar antes.
+                    <Icone emoji="⏳" /> Desconto de {Number(fichaInfo?.desconto_pct || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% sobre a tabela aguardando aprovação — não dá para enviar a proposta nem reservar antes.
                   </p>
                 )}
                 {!descPendente && Number(fichaInfo?.desconto_pct) > 0 && fichaInfo?.desconto_aprovado_por && (
@@ -727,10 +728,10 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
               </div>
               <div className="flex flex-wrap gap-2">
                 {descPendente && acesso?.podeAprovarDesconto && (
-                  <button onClick={aprovarDesconto} disabled={salvando || alterado} title={alterado ? 'Salve antes de aprovar' : ''} className={`${btn} bg-amber-500 hover:bg-amber-600 text-white`}>✔ Aprovar desconto</button>
+                  <button onClick={aprovarDesconto} disabled={salvando || alterado} title={alterado ? 'Salve antes de aprovar' : ''} className={`${btn} bg-amber-500 hover:bg-amber-600 text-white`}><Icone emoji="✔" /> Aprovar desconto</button>
                 )}
                 {botoesPermitidos.map(b => (
-                  <button key={b.acao} onClick={() => executar(b.acao)} disabled={salvando} className={`${btn} ${b.cls}`}>{b.rotulo}</button>
+                  <button key={b.acao} onClick={() => executar(b.acao)} disabled={salvando} className={`${btn} ${b.cls}`}>{comIcones(b.rotulo)}</button>
                 ))}
                 {!ehNova && acesso?.podeCriar && <button onClick={duplicar} disabled={salvando} className={`${btn} bg-white border border-line-strong text-gray-600`}>Duplicar</button>}
                 {podeExcluirFicha && <button onClick={excluir} disabled={salvando} className={`${btn} bg-white border border-red-300 text-red-700`}>Excluir</button>}
@@ -826,7 +827,7 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
                 ) : (
                   <input value={cab.vendedor_nome || acesso?.vendedorNome || ''} disabled className={inputCls} />
                 )}
-                {carteira && cab.vendedor_id && carteira.vendedor_id !== cab.vendedor_id && <p className="text-[11px] text-amber-600 font-semibold mt-1">⚠ O cliente é da carteira de {carteira.nome}.</p>}
+                {carteira && cab.vendedor_id && carteira.vendedor_id !== cab.vendedor_id && <p className="text-[11px] text-amber-600 font-semibold mt-1"><Icone emoji="⚠" /> O cliente é da carteira de {carteira.nome}.</p>}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div><label className={labelCls}>Validade</label><input type="date" value={cab.validade_orcamento} onChange={e => mudarCab({ validade_orcamento: e.target.value })} disabled={!editavel} className={inputCls} /></div>
@@ -879,7 +880,7 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
               </div>
               <div className="flex flex-wrap gap-2">
                 <button onClick={() => precificar(itens)} disabled={!editavel || precificando || !itens.some(i => ehEquip(i.tipo))} className={`${btn} bg-white border border-line-strong text-navy`}>{precificando ? 'Calculando...' : '↻ Recalcular preços'}</button>
-                <button onClick={verificar} disabled={verificando || !itens.some(i => ehEquip(i.tipo))} className={`${btn} bg-white border border-accent text-accent`}>{verificando ? 'Verificando...' : '🔎 Verificar disponibilidade'}</button>
+                <button onClick={verificar} disabled={verificando || !itens.some(i => ehEquip(i.tipo))} className={`${btn} bg-white border border-accent text-accent`}>{verificando ? 'Verificando...' : <><Icone emoji="🔎" /> Verificar disponibilidade</>}</button>
               </div>
             </div>
 
@@ -942,11 +943,11 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
           {disp && (
             <div className={`${cardCls} ${disp.temFalta ? 'border-red-200' : 'border-emerald-200'}`}>
               <div className="flex justify-between items-center mb-3">
-                <h2 className={`text-sm font-bold ${disp.temFalta ? 'text-red-600' : 'text-emerald-700'}`}>{disp.temFalta ? '✖ Falta equipamento' : '✔ Tudo disponível'}</h2>
+                <h2 className={`text-sm font-bold ${disp.temFalta ? 'text-red-600' : 'text-emerald-700'}`}>{disp.temFalta ? <><Icone emoji="✖" /> Falta equipamento</> : <><Icone emoji="✔" /> Tudo disponível</>}</h2>
                 <div className="flex items-center gap-3">
                   {disp.temFalta && podeSublocarOs && (
                     <button disabled={alterado} title={alterado ? 'Salve a ficha antes' : ''} onClick={abrirSublocarFaltas}
-                      className={botaoCls('primario', 'sm')}>🤝 Sublocar o que falta</button>
+                      className={botaoCls('primario', 'sm')}><Icone emoji="🤝" /> Sublocar o que falta</button>
                   )}
                   <button onClick={() => setDisp(null)} className="text-xs text-gray-400 font-semibold">fechar</button>
                 </div>

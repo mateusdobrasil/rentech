@@ -8,6 +8,7 @@ import {
   registrarAvariaChecklistAction,
 } from './actions/actions-checklist-veiculo';
 import { botaoCls } from '../components/ui/erp';
+import { Icone } from '../components/ui/Icone';
 
 interface Veiculo { id: string; apelido: string; tipo: string; placa: string; }
 interface ModeloItem { id: string; ordem: number; descricao: string; }
@@ -170,7 +171,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
       <div className="bg-white rounded-xl shadow-sm border border-line p-4 md:p-5 space-y-4">
         {etapaAtual === 'SAIDA' ? (
           <>
-            <h3 className="font-bold text-navy text-sm">🚚 Iniciar Checklist de Saída</h3>
+            <h3 className="font-bold text-navy text-sm"><Icone emoji="🚚" /> Iniciar Checklist de Saída</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[12px] font-medium text-gray-500 mb-1">Veículo</label>
@@ -198,7 +199,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
           </>
         ) : (
           <>
-            <h3 className="font-bold text-navy text-sm">🔁 Finalizar Checklist de Retorno</h3>
+            <h3 className="font-bold text-navy text-sm"><Icone emoji="🔁" /> Finalizar Checklist de Retorno</h3>
             <p className="text-xs text-gray-500 -mt-2">
               {veiculoDoChecklistAberto ? `${veiculoDoChecklistAberto.apelido} (${veiculoDoChecklistAberto.placa})` : 'Veículo'}
               {checklistAberto?.destino ? ` · Destino: ${checklistAberto.destino}` : ''} · Saída em {fmtDataHora(checklistAberto?.saida_em)}
@@ -234,7 +235,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
         <div>
           <div className="flex justify-between items-center mb-2">
             <h4 className="text-[11px] font-bold text-gray-500">Avarias (opcional)</h4>
-            <button onClick={adicionarAvaria} className="text-[11px] font-bold text-accent">➕ Adicionar</button>
+            <button onClick={adicionarAvaria} className="text-[11px] font-bold text-accent"><Icone emoji="➕" /> Adicionar</button>
           </div>
           {avarias.length === 0 ? (
             <p className="text-[11px] text-gray-400">Nenhuma avaria reportada.</p>
@@ -262,7 +263,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
           disabled={enviando}
           className={`${botaoCls('sucesso', 'lg')} w-full`}
         >
-          {enviando ? '⏳ Enviando...' : etapaAtual === 'SAIDA' ? '💾 Iniciar Checklist' : '💾 Finalizar Checklist'}
+          {enviando ? <><Icone emoji="⏳" /> Enviando...</> : etapaAtual === 'SAIDA' ? <><Icone emoji="💾" /> Iniciar Checklist</> : <><Icone emoji="💾" /> Finalizar Checklist</>}
         </button>
       </div>
 

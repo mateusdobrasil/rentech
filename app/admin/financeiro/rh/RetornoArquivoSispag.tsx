@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { importarRetornoSispagAction, type LinhaRetornoSispag } from '../../rh/actions/actions-financeiro';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { botaoCls, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dataBR = (iso: string | null) => iso ? iso.split('-').reverse().join('/') : '—';
@@ -85,14 +86,14 @@ export default function RetornoArquivoSispag({ accessToken }: { accessToken: str
 
   return (
     <div className="bg-white p-4 rounded-xl shadow-sm border border-line">
-      <h3 className="text-xs font-bold text-navy mb-1">📥 Retorno de arquivo SISPAG (boletos)</h3>
+      <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="📥" /> Retorno de arquivo SISPAG (boletos)</h3>
       <p className="text-[11px] text-gray-500 mb-4">
         Arquivo baixado no Itaú Empresas em Transmissão de Arquivo → Transmissão (Produção) → Retorno. Cada pagamento é ligado à OP ou conta a pagar
         pelo &quot;seu número&quot; (OP622, CP45). Só ocorrência <strong>00 — Pagamento efetuado</strong> dá baixa; agendados e recusados aparecem só para conferência.
       </p>
 
       <label className={`inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-lg cursor-pointer ${processando ? 'bg-gray-200 text-gray-500' : 'bg-navy hover:bg-[#13296b] text-white'}`}>
-        {processando ? '⏳ Lendo...' : '📂 Escolher arquivo de retorno'}
+        {processando ? <><Icone emoji="⏳" /> Lendo...</> : <><Icone emoji="📂" /> Escolher arquivo de retorno</>}
         <input type="file" accept=".txt,.ret,.rem,text/plain" className="hidden" disabled={processando}
           onChange={e => { ler(e.target.files?.[0]); e.target.value = ''; }} />
       </label>

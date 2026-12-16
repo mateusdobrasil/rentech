@@ -22,6 +22,7 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import AssinaturasPorColaborador from './AssinaturasPorColaborador';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface Assinatura {
   id: number;
@@ -655,19 +656,19 @@ export default function AssinaturasPage() {
         {/* ABAS */}
         <div className="flex bg-white p-1 rounded-lg border border-line w-fit max-w-full overflow-x-auto shadow-sm gap-1">
           <button onClick={() => setAba('HOLERITES')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'HOLERITES' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
-            💰 Holerites
+            <Icone emoji="💰" /> Holerites
           </button>
           <button onClick={() => setAba('RESCISAO')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'RESCISAO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
-            📤 Rescisão {contagemRescisaoPendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{contagemRescisaoPendentes}</span>}
+            <Icone emoji="📤" /> Rescisão {contagemRescisaoPendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{contagemRescisaoPendentes}</span>}
           </button>
           <button onClick={() => setAba('DECIMO_TERCEIRO')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'DECIMO_TERCEIRO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
-            🎄 13º Salário {contagemDecimo13Pendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{contagemDecimo13Pendentes}</span>}
+            <Icone emoji="🎄" /> 13º Salário {contagemDecimo13Pendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{contagemDecimo13Pendentes}</span>}
           </button>
           <button onClick={() => setAba('FERIAS')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'FERIAS' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
-            🏖️ Férias {contagemFeriasPendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{contagemFeriasPendentes}</span>}
+            <Icone emoji="🏖️" /> Férias {contagemFeriasPendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{contagemFeriasPendentes}</span>}
           </button>
           <button onClick={() => setAba('COLABORADOR')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'COLABORADOR' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
-            👤 Por Colaborador
+            <Icone emoji="👤" /> Por Colaborador
           </button>
         </div>
 
@@ -691,10 +692,10 @@ export default function AssinaturasPage() {
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
             <input type="month" value={mesReferencia} onChange={e => setMesReferencia(e.target.value)} className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
             <button onClick={atualizarTodas} disabled={atualizandoTodas !== null || contagemPendentes === 0} title="Consulta na Autentique só as que faltam assinar (Enviado/Visualizado), da empresa e do colaborador filtrados" className={botaoCls('primario', 'sm')}>
-              {atualizandoTodas ? `⏳ Atualizando ${atualizandoTodas}` : `↻ Atualizar Todas (${contagemPendentes})`}
+              {atualizandoTodas ? <><Icone emoji="⏳" />{` Atualizando ${atualizandoTodas}`}</> : `↻ Atualizar Todas (${contagemPendentes})`}
             </button>
             <button onClick={abrirUpload} className={botaoCls('primario', 'sm')}>
-              📎 Enviar Documento
+              <Icone emoji="📎" /> Enviar Documento
             </button>
             <button onClick={() => router.push('/admin/rh/holerite')} className={botaoCls('primario', 'sm')}>
               Ir para Holerites
@@ -706,7 +707,7 @@ export default function AssinaturasPage() {
         {mostrarUpload && (
           <div className="bg-white p-6 rounded-xl shadow-sm border-2 border-indigo-200 transition-all">
             <div className="flex justify-between items-center border-b border-gray-100 pb-3 mb-4">
-              <h2 className="text-base font-semibold text-navy flex items-center gap-2">📎 Enviar Documento Avulso para Assinatura</h2>
+              <h2 className="text-base font-semibold text-navy flex items-center gap-2"><Icone emoji="📎" /> Enviar Documento Avulso para Assinatura</h2>
               <button onClick={() => setMostrarUpload(false)} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg">Fechar</button>
             </div>
             <p className="text-xs text-gray-500 font-medium mb-4">Utilize para advertências, comunicados ou contratos avulsos. A validação por CPF e o envio via canais digitais seguem o mesmo ecossistema integrado dos holerites.</p>
@@ -716,7 +717,7 @@ export default function AssinaturasPage() {
                 <select value={avulsoFunc} onChange={e => setAvulsoFunc(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white outline-none cursor-pointer">
                   <option value="">— Selecione —</option>
                   {funcionarios.map(f => (
-                    <option key={f.nome_completo} value={f.nome_completo}>{f.nome_completo}{!f.cpf ? ' (sem CPF ⚠)' : ''}</option>
+                    <option key={f.nome_completo} value={f.nome_completo}>{f.nome_completo}{!f.cpf ? ' (sem CPF )' : ''}</option>
                   ))}
                 </select>
               </div>
@@ -731,10 +732,10 @@ export default function AssinaturasPage() {
               <div className="flex gap-2 w-full">
                 <label className="flex items-center justify-center gap-2 text-[11px] font-semibold cursor-pointer bg-gray-50 px-3 h-[42px] rounded-lg border border-gray-200 select-none min-w-[90px]">
                   <input type="checkbox" checked={avulsoSandbox} onChange={e => setAvulsoSandbox(e.target.checked)} className="accent-amber-600" />
-                  <span className={avulsoSandbox ? 'text-amber-600' : 'text-red-600'}>{avulsoSandbox ? '🧪 Teste' : '⚠ Real'}</span>
+                  <span className={avulsoSandbox ? 'text-amber-600' : 'text-red-600'}>{avulsoSandbox ? <><Icone emoji="🧪" /> Teste</> : <><Icone emoji="⚠" /> Real</>}</span>
                 </label>
                 <button onClick={enviarAvulso} disabled={enviandoAvulso} className={botaoCls('primario', 'sm')}>
-                  {enviandoAvulso ? '⏳ ...' : '📤 Enviar'}
+                  {enviandoAvulso ? <><Icone emoji="⏳" /> ...</> : <><Icone emoji="📤" /> Enviar</>}
                 </button>
               </div>
             </div>
@@ -786,7 +787,7 @@ export default function AssinaturasPage() {
               value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
               className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer"
             >
-              <option value="TODAS">🏭 Todas as empresas</option>
+              <option value="TODAS">Todas as empresas</option>
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           )}
@@ -794,7 +795,7 @@ export default function AssinaturasPage() {
             value={filtroFuncionario} onChange={e => setFiltroFuncionario(e.target.value)}
             className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer max-w-full"
           >
-            <option value="">👤 Todos os colaboradores</option>
+            <option value="">Todos os colaboradores</option>
             {/* Mantém o escolhido na lista mesmo se ele não tiver nada no mês atual */}
             {(filtroFuncionario && !nomesHolerites.includes(filtroFuncionario) ? [filtroFuncionario, ...nomesHolerites] : nomesHolerites)
               .map(n => <option key={n} value={n}>{n}</option>)}
@@ -838,20 +839,20 @@ export default function AssinaturasPage() {
                         <td className="p-4">
                           <span className="font-bold text-navy text-sm block">{a.funcionario_nome}</span>
                           {a.titulo_avulso
-                            ? <span className="text-[11px] text-indigo-600 font-bold block mt-0.5">📎 {a.titulo_avulso}</span>
+                            ? <span className="text-[11px] text-indigo-600 font-bold block mt-0.5"><Icone emoji="📎" /> {a.titulo_avulso}</span>
                             : <span className="text-[12px] text-gray-400 font-medium block mt-0.5">Holerite Consolidado</span>}
                           <span className="text-[11px] text-gray-500 font-medium block mt-0.5">
                             CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">Amb. teste</span>}
                           </span>
                           {empresasCatalogoVisivel.length > 1 && (
                             <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
-                              🏭 {nomeEmpresa(a.empresa_id)}
+                              <Icone emoji="🏭" /> {nomeEmpresa(a.empresa_id)}
                             </span>
                           )}
                         </td>
                         <td className="p-4 text-center">
                           <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
-                            {info.icone} {info.label}
+                            <Icone emoji={info?.icone} /> {info.label}
                           </span>
                         </td>
                         <td className="p-4 text-[11px] text-gray-600">{dataHora(a.enviado_em)}</td>
@@ -866,17 +867,17 @@ export default function AssinaturasPage() {
                             )}
                             {a.link_assinatura && a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
                               <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
-                                🔗 Link
+                                <Icone emoji="🔗" /> Link
                               </a>
                             )}
                             {a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
                               <button onClick={() => cancelarEnvio(a)} disabled={cancelando !== null} className={botaoCls('secundario', 'sm')}>
-                                {cancelando === a.funcionario_nome ? '...' : '🚫 Cancelar'}
+                                {cancelando === a.funcionario_nome ? '...' : <><Icone emoji="🚫" /> Cancelar</>}
                               </button>
                             )}
                             {a.status === 'ASSINADO' && (
                               <button onClick={() => abrirAssinado(a)} disabled={baixandoAssinado !== null} className={botaoCls('secundario', 'sm')}>
-                                {baixandoAssinado === a.funcionario_nome ? '...' : '⬇ Obter PDF'}
+                                {baixandoAssinado === a.funcionario_nome ? '...' : <><Icone emoji="⬇" /> Obter PDF</>}
                               </button>
                             )}
                           </div>
@@ -938,7 +939,7 @@ export default function AssinaturasPage() {
                 value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
                 className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer"
               >
-                <option value="TODAS">🏭 Todas as empresas</option>
+                <option value="TODAS">Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
             )}
@@ -946,7 +947,7 @@ export default function AssinaturasPage() {
               value={filtroFuncionarioRescisao} onChange={e => setFiltroFuncionarioRescisao(e.target.value)}
               className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer max-w-full"
             >
-              <option value="">👤 Todos os colaboradores</option>
+              <option value="">Todos os colaboradores</option>
               {(filtroFuncionarioRescisao && !nomesRescisao.includes(filtroFuncionarioRescisao) ? [filtroFuncionarioRescisao, ...nomesRescisao] : nomesRescisao)
                 .map(n => <option key={n} value={n}>{n}</option>)}
             </select>
@@ -993,13 +994,13 @@ export default function AssinaturasPage() {
                             </span>
                             {empresasCatalogoVisivel.length > 1 && (
                               <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
-                                🏭 {nomeEmpresa(a.empresa_id)}
+                                <Icone emoji="🏭" /> {nomeEmpresa(a.empresa_id)}
                               </span>
                             )}
                           </td>
                           <td className="p-4 text-center">
                             <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
-                              {info.icone} {info.label}
+                              <Icone emoji={info?.icone} /> {info.label}
                             </span>
                           </td>
                           <td className="p-4 text-[11px] text-gray-600">{dataHora(a.enviado_em)}</td>
@@ -1009,7 +1010,7 @@ export default function AssinaturasPage() {
                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
                               {a.rescisaoId && (
                                 <button onClick={() => router.push(`/admin/rh/rescisao/${a.rescisaoId}`)} className={botaoCls('secundario', 'sm')}>
-                                  ↗ Rescisão
+                                  <Icone emoji="↗" /> Rescisão
                                 </button>
                               )}
                               {a.status !== 'ASSINADO' && a.status !== 'REJEITADO' && a.status !== 'CANCELADO' && (
@@ -1019,17 +1020,17 @@ export default function AssinaturasPage() {
                               )}
                               {a.link_assinatura && a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
                                 <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
-                                  🔗 Link
+                                  <Icone emoji="🔗" /> Link
                                 </a>
                               )}
                               {a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
                                 <button onClick={() => cancelarEnvioRescisao(a)} disabled={cancelandoRescisao !== null} className={botaoCls('secundario', 'sm')}>
-                                  {cancelandoRescisao === a.funcionario_nome ? '...' : '🚫 Cancelar'}
+                                  {cancelandoRescisao === a.funcionario_nome ? '...' : <><Icone emoji="🚫" /> Cancelar</>}
                                 </button>
                               )}
                               {a.status === 'ASSINADO' && (
                                 <button onClick={() => abrirAssinadoRescisao(a)} disabled={baixandoRescisao !== null} className={botaoCls('secundario', 'sm')}>
-                                  {baixandoRescisao === a.funcionario_nome ? '...' : '⬇ Obter PDF'}
+                                  {baixandoRescisao === a.funcionario_nome ? '...' : <><Icone emoji="⬇" /> Obter PDF</>}
                                 </button>
                               )}
                             </div>
@@ -1060,7 +1061,7 @@ export default function AssinaturasPage() {
                 title="Consulta na Autentique todas as parcelas Enviadas/Visualizadas (respeita os filtros de empresa e colaborador)"
                 className={botaoCls('primario', 'sm')}
               >
-                {atualizandoTodasDecimo13 ? `⏳ Atualizando ${atualizandoTodasDecimo13}` : `↻ Atualizar Todas (${contagemDecimo13Pendentes})`}
+                {atualizandoTodasDecimo13 ? <><Icone emoji="⏳" />{` Atualizando ${atualizandoTodasDecimo13}`}</> : `↻ Atualizar Todas (${contagemDecimo13Pendentes})`}
               </button>
               <button onClick={() => router.push('/admin/rh/decimo-terceiro')} className={botaoCls('primario', 'sm')}>
                 Ir para 13º Salário
@@ -1097,7 +1098,7 @@ export default function AssinaturasPage() {
                 value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
                 className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer"
               >
-                <option value="TODAS">🏭 Todas as empresas</option>
+                <option value="TODAS">Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
             )}
@@ -1105,7 +1106,7 @@ export default function AssinaturasPage() {
               value={filtroFuncionarioDecimo13} onChange={e => setFiltroFuncionarioDecimo13(e.target.value)}
               className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer max-w-full"
             >
-              <option value="">👤 Todos os colaboradores</option>
+              <option value="">Todos os colaboradores</option>
               {(filtroFuncionarioDecimo13 && !nomesDecimo13.includes(filtroFuncionarioDecimo13) ? [filtroFuncionarioDecimo13, ...nomesDecimo13] : nomesDecimo13)
                 .map(n => <option key={n} value={n}>{n}</option>)}
             </select>
@@ -1152,13 +1153,13 @@ export default function AssinaturasPage() {
                             </span>
                             {empresasCatalogoVisivel.length > 1 && (
                               <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
-                                🏭 {nomeEmpresa(a.empresa_id)}
+                                <Icone emoji="🏭" /> {nomeEmpresa(a.empresa_id)}
                               </span>
                             )}
                           </td>
                           <td className="p-4 text-center">
                             <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
-                              {info.icone} {info.label}
+                              <Icone emoji={info?.icone} /> {info.label}
                             </span>
                           </td>
                           <td className="p-4 text-[11px] text-gray-600">{dataHora(a.enviado_em)}</td>
@@ -1168,7 +1169,7 @@ export default function AssinaturasPage() {
                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
                               {a.decimoTerceiroId && (
                                 <button onClick={() => router.push('/admin/rh/decimo-terceiro')} className={botaoCls('secundario', 'sm')}>
-                                  ↗ 13º Salário
+                                  <Icone emoji="↗" /> 13º Salário
                                 </button>
                               )}
                               {a.status !== 'ASSINADO' && a.status !== 'REJEITADO' && a.status !== 'CANCELADO' && (
@@ -1178,17 +1179,17 @@ export default function AssinaturasPage() {
                               )}
                               {a.link_assinatura && a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
                                 <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
-                                  🔗 Link
+                                  <Icone emoji="🔗" /> Link
                                 </a>
                               )}
                               {a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
                                 <button onClick={() => cancelarEnvioDecimo13(a)} disabled={cancelandoDecimo13 !== null} className={botaoCls('secundario', 'sm')}>
-                                  {cancelandoDecimo13 === chaveLinha(a) ? '...' : '🚫 Cancelar'}
+                                  {cancelandoDecimo13 === chaveLinha(a) ? '...' : <><Icone emoji="🚫" /> Cancelar</>}
                                 </button>
                               )}
                               {a.status === 'ASSINADO' && (
                                 <button onClick={() => abrirAssinadoDecimo13(a)} disabled={baixandoDecimo13 !== null} className={botaoCls('secundario', 'sm')}>
-                                  {baixandoDecimo13 === chaveLinha(a) ? '...' : '⬇ Obter PDF'}
+                                  {baixandoDecimo13 === chaveLinha(a) ? '...' : <><Icone emoji="⬇" /> Obter PDF</>}
                                 </button>
                               )}
                             </div>
@@ -1215,7 +1216,7 @@ export default function AssinaturasPage() {
                 title="Consulta na Autentique todas as férias Enviadas/Visualizadas (respeita os filtros de empresa e colaborador)"
                 className={botaoCls('primario', 'sm')}
               >
-                {atualizandoTodasFerias ? `⏳ Atualizando ${atualizandoTodasFerias}` : `↻ Atualizar Todas (${contagemFeriasPendentes})`}
+                {atualizandoTodasFerias ? <><Icone emoji="⏳" />{` Atualizando ${atualizandoTodasFerias}`}</> : `↻ Atualizar Todas (${contagemFeriasPendentes})`}
               </button>
               <button onClick={() => router.push('/admin/rh/ferias-afastamentos')} className={botaoCls('primario', 'sm')}>
                 Ir para Férias
@@ -1252,7 +1253,7 @@ export default function AssinaturasPage() {
                 value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
                 className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer"
               >
-                <option value="TODAS">🏭 Todas as empresas</option>
+                <option value="TODAS">Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
             )}
@@ -1260,7 +1261,7 @@ export default function AssinaturasPage() {
               value={filtroFuncionarioFerias} onChange={e => setFiltroFuncionarioFerias(e.target.value)}
               className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer max-w-full"
             >
-              <option value="">👤 Todos os colaboradores</option>
+              <option value="">Todos os colaboradores</option>
               {(filtroFuncionarioFerias && !nomesFerias.includes(filtroFuncionarioFerias) ? [filtroFuncionarioFerias, ...nomesFerias] : nomesFerias)
                 .map(n => <option key={n} value={n}>{n}</option>)}
             </select>
@@ -1307,13 +1308,13 @@ export default function AssinaturasPage() {
                             </span>
                             {empresasCatalogoVisivel.length > 1 && (
                               <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
-                                🏭 {nomeEmpresa(a.empresa_id)}
+                                <Icone emoji="🏭" /> {nomeEmpresa(a.empresa_id)}
                               </span>
                             )}
                           </td>
                           <td className="p-4 text-center">
                             <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
-                              {info.icone} {info.label}
+                              <Icone emoji={info?.icone} /> {info.label}
                             </span>
                           </td>
                           <td className="p-4 text-[11px] text-gray-600">{dataHora(a.enviado_em)}</td>
@@ -1323,7 +1324,7 @@ export default function AssinaturasPage() {
                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
                               {(a.feriasId || a.viaFerias === 'CONTABILIDADE') && (
                                 <button onClick={() => router.push('/admin/rh/ferias-afastamentos')} className={botaoCls('secundario', 'sm')}>
-                                  ↗ Férias
+                                  <Icone emoji="↗" /> Férias
                                 </button>
                               )}
                               {a.status !== 'ASSINADO' && a.status !== 'REJEITADO' && a.status !== 'CANCELADO' && (
@@ -1333,17 +1334,17 @@ export default function AssinaturasPage() {
                               )}
                               {a.link_assinatura && a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
                                 <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
-                                  🔗 Link
+                                  <Icone emoji="🔗" /> Link
                                 </a>
                               )}
                               {a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
                                 <button onClick={() => cancelarEnvioFerias(a)} disabled={cancelandoFerias !== null} className={botaoCls('secundario', 'sm')}>
-                                  {cancelandoFerias === chaveLinhaFerias(a) ? '...' : '🚫 Cancelar'}
+                                  {cancelandoFerias === chaveLinhaFerias(a) ? '...' : <><Icone emoji="🚫" /> Cancelar</>}
                                 </button>
                               )}
                               {a.status === 'ASSINADO' && (
                                 <button onClick={() => abrirAssinadoFerias(a)} disabled={baixandoFerias !== null} className={botaoCls('secundario', 'sm')}>
-                                  {baixandoFerias === chaveLinhaFerias(a) ? '...' : '⬇ Obter PDF'}
+                                  {baixandoFerias === chaveLinhaFerias(a) ? '...' : <><Icone emoji="⬇" /> Obter PDF</>}
                                 </button>
                               )}
                             </div>

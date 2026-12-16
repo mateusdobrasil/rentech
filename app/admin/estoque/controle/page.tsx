@@ -10,6 +10,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Interfaces do Banco de Dados
 interface Categoria {
@@ -535,13 +536,13 @@ export default function PainelEstoque() {
             onClick={() => setAbaAtiva('equipamentos')}
             className={`px-5 py-3 font-bold text-xs transition-colors border-b-2 -mb-0.5 ${abaAtiva === 'equipamentos' ? 'border-accent text-accent' : 'border-transparent text-subtle hover:text-muted'}`}
           >
-            🔧 Equipamentos/Periféricos
+            <Icone emoji="🔧" /> Equipamentos/Periféricos
           </button>
           <button
             onClick={() => setAbaAtiva('catalogo')}
             className={`px-5 py-3 font-bold text-xs transition-colors border-b-2 -mb-0.5 ${abaAtiva === 'catalogo' ? 'border-accent text-accent' : 'border-transparent text-subtle hover:text-muted'}`}
           >
-            🔗 Ligar a Produtos
+            <Icone emoji="🔗" /> Ligar a Produtos
           </button>
         </div>
       </div>
@@ -553,7 +554,7 @@ export default function PainelEstoque() {
           <div className="flex flex-col sm:flex-row w-full md:w-auto gap-4 flex-grow max-w-2xl">
             <input
               type="text"
-              placeholder="🔍 Buscar equipamento..."
+              placeholder="Buscar equipamento..."
               className="flex-grow min-w-0 p-3 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
@@ -572,7 +573,7 @@ export default function PainelEstoque() {
               onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
               disabled={empresasCatalogoVisivel.length <= 1}
             >
-              {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+              {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           </div>
@@ -580,16 +581,16 @@ export default function PainelEstoque() {
           {abaAtiva === 'equipamentos' && (
             <div className="flex flex-wrap w-full md:w-auto gap-2">
               <button onClick={() => setModalCategorias(true)} className="flex-1 md:flex-none bg-line hover:bg-line-strong text-navy px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong">
-                🏷️ Categorias
+                <Icone emoji="🏷️" /> Categorias
               </button>
               <button onClick={abrirModalAcessoriosCategoria} className="flex-1 md:flex-none bg-line hover:bg-line-strong text-navy px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong">
-                🔗 Acessórios/Categoria
+                <Icone emoji="🔗" /> Acessórios/Categoria
               </button>
               <button onClick={abrirModalTrocarCategoria} className="flex-1 md:flex-none bg-line hover:bg-line-strong text-navy px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong">
-                🔄 Trocar Categoria
+                <Icone emoji="🔄" /> Trocar Categoria
               </button>
               <button onClick={abrirModalNovo} className={`${botaoCls('primario', 'sm')} flex-1`}>
-                ➕ Adicionar Item
+                <Icone emoji="➕" /> Adicionar Item
               </button>
             </div>
           )}
@@ -645,7 +646,7 @@ export default function PainelEstoque() {
                         {getNomeCategoria(eq.categoria_id)}
                       </span>
                       <span className="bg-blue-50 text-blue-700 font-medium px-2 py-0.5 rounded text-[11px] block truncate">
-                        🏭 {eq.empresa_id ? (empresasCatalogo.find(e => e.id === eq.empresa_id)?.nome || '?') : 'Sem empresa'}
+                        <Icone emoji="🏭" /> {eq.empresa_id ? (empresasCatalogo.find(e => e.id === eq.empresa_id)?.nome || '?') : 'Sem empresa'}
                       </span>
                     </td>
                     <td className="p-4">
@@ -659,10 +660,10 @@ export default function PainelEstoque() {
                     <td className="p-4 text-center font-semibold text-[#D97706]">{eq.consumo_watts ? `${eq.consumo_watts} W` : '-'}</td>
                     <td className="p-4 text-center space-x-2">
                       <button onClick={() => abrirModalEditar(eq)} className="bg-amber-100 text-amber-700 hover:bg-amber-200 font-semibold text-[11px] px-3 py-2 rounded transition-colors">
-                        ✏️ Editar
+                        <Icone emoji="✏️" /> Editar
                       </button>
                       <button onClick={() => abrirModalAcessorios(eq)} className="bg-blue-50 text-accent hover:bg-blue-100 border border-blue-200 font-semibold text-[11px] px-3 py-2 rounded transition-colors">
-                        🔗 Acessórios
+                        <Icone emoji="🔗" /> Acessórios
                       </button>
                     </td>
                   </tr>
@@ -684,7 +685,7 @@ export default function PainelEstoque() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-bold text-sm">{modalEdit.isNew ? '➕ Novo Equipamento' : '✏️ Editar Equipamento'}</h3>
+              <h3 className="font-bold text-sm">{modalEdit.isNew ? <><Icone emoji="➕" /> Novo Equipamento</> : <><Icone emoji="✏️" /> Editar Equipamento</>}</h3>
               <button onClick={() => setModalEdit({ open: false, isNew: false, eq: null })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
             
@@ -774,7 +775,7 @@ export default function PainelEstoque() {
 
             <div className="p-5 border-t border-line bg-white flex-shrink-0">
               <button onClick={salvarEquipamento} className={`${botaoCls('sucesso', 'md')} w-full`}>
-                💾 Confirmar e Salvar
+                <Icone emoji="💾" /> Confirmar e Salvar
               </button>
             </div>
           </div>
@@ -788,7 +789,7 @@ export default function PainelEstoque() {
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-bold text-sm">🏷️ Gerenciar Categorias</h3>
+              <h3 className="font-bold text-sm"><Icone emoji="🏷️" /> Gerenciar Categorias</h3>
               <button onClick={() => setModalCategorias(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
             
@@ -868,7 +869,7 @@ export default function PainelEstoque() {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[80vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-bold text-sm">🔗 Gerenciar Gatilhos / Acessórios</h3>
+                <h3 className="font-bold text-sm"><Icone emoji="🔗" /> Gerenciar Gatilhos / Acessórios</h3>
                 <p className="text-[11px] text-blue-200 mt-0.5">Equipamento: {modalAcessorios.eq.nome}</p>
               </div>
               <button onClick={() => setModalAcessorios({ open: false, eq: null, gatilhos: [] })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
@@ -941,7 +942,7 @@ export default function PainelEstoque() {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[80vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-bold text-sm">🔗 Acessórios por Categoria</h3>
+                <h3 className="font-bold text-sm"><Icone emoji="🔗" /> Acessórios por Categoria</h3>
                 <p className="text-[11px] text-blue-200 mt-0.5">Vincula automaticamente o acessório a todos os itens de uma categoria</p>
               </div>
               <button onClick={() => setModalAcessoriosCategoria({ open: false, gatilhos: [] })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
@@ -1046,7 +1047,7 @@ export default function PainelEstoque() {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-bold text-sm">🔄 Trocar Categoria</h3>
+                <h3 className="font-bold text-sm"><Icone emoji="🔄" /> Trocar Categoria</h3>
                 <p className="text-[11px] text-blue-200 mt-0.5">Selecione itens de uma categoria e transfira para outra</p>
               </div>
               <button onClick={() => setModalTrocarCategoria(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
@@ -1107,7 +1108,7 @@ export default function PainelEstoque() {
                     disabled={!categoriaDestinoTroca || itensSelecionadosTroca.length === 0}
                     className={`${botaoCls('sucesso', 'md')} w-full`}
                   >
-                    💾 Transferir {itensSelecionadosTroca.length > 0 ? `${itensSelecionadosTroca.length} item(ns)` : ''}
+                    <Icone emoji="💾" /> Transferir {itensSelecionadosTroca.length > 0 ? `${itensSelecionadosTroca.length} item(ns)` : ''}
                   </button>
                 </>
               )}
@@ -1122,7 +1123,7 @@ export default function PainelEstoque() {
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
             <div className="text-5xl mb-4">
-              {dialog.type === 'loading' ? '⏳' : dialog.type === 'success' ? '✅' : '❌'}
+              {dialog.type === 'loading' ? <><Icone emoji="⏳" /></> : dialog.type === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="❌" /></>}
             </div>
             <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-navy'}`}>
               {dialog.title}

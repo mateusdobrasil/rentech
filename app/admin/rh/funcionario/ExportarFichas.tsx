@@ -12,6 +12,7 @@ import { GRUPOS_CAMPOS_FICHA, CAMPOS_FICHA, type CampoFicha } from '../../../lib
 import { formatarDataBR } from '../../../lib/formatadores';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface FuncLista { id?: string; nome_completo: string; ativo?: boolean }
 
@@ -146,14 +147,14 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
         onClick={abrir}
         className={`${botaoCls('sucesso', 'sm')} w-full mt-3`}
       >
-        📗 Exportar Excel
+        <Icone emoji="📗" /> Exportar Excel
       </button>
 
       {mostrar && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-3 overflow-y-auto overscroll-contain text-ink" onClick={() => !gerando && setMostrar(false)}>
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
-              <h3 className="font-bold text-navy text-sm">📗 Exportar fichas para Excel</h3>
+              <h3 className="font-bold text-navy text-sm"><Icone emoji="📗" /> Exportar fichas para Excel</h3>
               <button onClick={() => !gerando && setMostrar(false)} className="text-gray-400 hover:text-gray-700 text-xl leading-none" aria-label="Fechar">×</button>
             </div>
 

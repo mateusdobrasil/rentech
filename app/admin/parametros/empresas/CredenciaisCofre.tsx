@@ -11,6 +11,7 @@ import { useConfirm, useToast } from '../../../components/ui/NotificationProvide
 import { SERVICOS_COFRE, type ServicoCofre, type CampoCofre } from '../../../lib/cofre/catalogo';
 import { situacaoCredenciaisAction, salvarCredencialAction, salvarCertificadoA1Action, removerCredencialAction, type SituacaoCampo } from './actions';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const dataBR = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '');
 
@@ -22,8 +23,8 @@ async function arquivoBase64(f: File): Promise<string> {
 }
 
 function Selo({ s }: { s: SituacaoCampo | undefined }) {
-  if (s?.origem === 'COFRE') return <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">🔒 No cofre</span>;
-  if (s?.origem === 'VERCEL') return <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">☁ Na Vercel</span>;
+  if (s?.origem === 'COFRE') return <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700"><Icone emoji="🔒" /> No cofre</span>;
+  if (s?.origem === 'VERCEL') return <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700"><Icone emoji="☁" /> Na Vercel</span>;
   return <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Não configurado</span>;
 }
 
@@ -63,8 +64,8 @@ function Cofre({ accessToken, empresaId, empresaNome }: Props) {
   return (
     <div className="space-y-4">
       <div className="bg-surface-alt border border-line rounded-lg p-4 text-xs text-slate-700 space-y-1">
-        <p><b>🔐 {empresaId === null ? 'Serviços usados por todas as empresas.' : `Credenciais de ${empresaNome}.`}</b> Os valores ficam cifrados no banco e nunca aparecem na tela: só o final, quem trocou e quando.</p>
-        <p>Enquanto um campo não estiver no cofre, o sistema usa o que está na Vercel (☁). Uma troca vale em até 1 minuto. Toda mudança fica na auditoria.</p>
+        <p><b><Icone emoji="🔐" /> {empresaId === null ? 'Serviços usados por todas as empresas.' : `Credenciais de ${empresaNome}.`}</b> Os valores ficam cifrados no banco e nunca aparecem na tela: só o final, quem trocou e quando.</p>
+        <p>Enquanto um campo não estiver no cofre, o sistema usa o que está na Vercel (<Icone emoji="☁" />). Uma troca vale em até 1 minuto. Toda mudança fica na auditoria.</p>
       </div>
       {!cofreAtivo && (
         <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-4 py-3 rounded-lg">
@@ -87,7 +88,7 @@ function CartaoServico({ servico, situacao, empresaId, accessToken, podeGravar, 
     <div className="bg-white border border-line rounded-lg overflow-hidden">
       <button onClick={() => setAberto(a => !a)} className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-surface-alt">
         <div>
-          <p className="text-sm font-bold text-navy">{servico.icone} {servico.titulo}</p>
+          <p className="text-sm font-bold text-navy"><Icone emoji={servico?.icone} /> {servico.titulo}</p>
           <p className="text-[11px] text-muted">{servico.usadoEm}</p>
         </div>
         <span className={`text-[11px] font-semibold whitespace-nowrap ${configurados === servico.campos.length ? 'text-emerald-600' : configurados ? 'text-amber-600' : 'text-gray-400'}`}>
@@ -205,7 +206,7 @@ function CartaoCertificado({ servico, situacao, empresaId, accessToken, podeGrav
     <div className="bg-white border border-line rounded-lg p-4 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-bold text-navy">{servico.icone} {servico.titulo} <Selo s={pfx} /></p>
+          <p className="text-sm font-bold text-navy"><Icone emoji={servico?.icone} /> {servico.titulo} <Selo s={pfx} /></p>
           <p className="text-[11px] text-muted">{servico.usadoEm}</p>
           {pfx?.origem === 'COFRE' && meta.titular && (
             <p className={`text-xs font-semibold mt-1 ${dias !== null && dias < 30 ? 'text-red-600' : 'text-slate-700'}`}>

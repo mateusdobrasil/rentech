@@ -16,6 +16,7 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import PapeisComerciais from './PapeisComerciais';
 import ExportarFichas from './ExportarFichas';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Utilitários
 const formatarMesAnoBR = (mesAnoIso: string) => {
@@ -551,7 +552,7 @@ export default function FuncionarioPage() {
           {semEmpresaDefinida.length > 0 && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-2">
               <p className="text-[11px] font-semibold text-amber-700">
-                ⚠️ {semEmpresaDefinida.length} funcionário(s) sem empresa definida
+                <Icone emoji="⚠️" /> {semEmpresaDefinida.length} funcionário(s) sem empresa definida
               </p>
               {!modoAtribuicaoMassa ? (
                 <button onClick={() => setModoAtribuicaoMassa(true)} className={`${botaoCls('alerta', 'sm')} w-full`}>
@@ -607,13 +608,13 @@ export default function FuncionarioPage() {
                 onClick={() => setAbaAtiva('ESSENCIAL')}
                 className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${abaAtiva === 'ESSENCIAL' ? 'bg-navy text-white' : 'text-gray-500 hover:text-navy'}`}
               >
-                👤 Ficha Individual
+                <Icone emoji="👤" /> Ficha Individual
               </button>
               <button
                 onClick={() => setAbaAtiva('COMPLETO')}
                 className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${abaAtiva === 'COMPLETO' ? 'bg-navy text-white' : 'text-gray-500 hover:text-navy'}`}
               >
-                📋 Dados Completos
+                <Icone emoji="📋" /> Dados Completos
               </button>
             </div>
             <button
@@ -652,7 +653,7 @@ export default function FuncionarioPage() {
                         <span className="text-[12px] text-gray-400 font-medium">{form.cargo || 'sem cargo'} • {form.tipo_contrato}</span>
                         {form.id && (
                           <button type="button" onClick={() => router.push(`/admin/rh/assinaturas?aba=colaborador&funcionario=${form.id}`)} className="block mt-1 text-[12px] font-medium text-accent hover:underline">
-                            ✍️ Ver assinaturas e documentos →
+                            <Icone emoji="✍️" /> Ver assinaturas e documentos →
                           </button>
                         )}
                       </div>
@@ -676,18 +677,18 @@ export default function FuncionarioPage() {
                       <div><label className="block text-[12px] font-medium text-gray-500 mb-1">E-mail</label><input type="email" value={form.email || ''} onChange={e => setForm({...form, email: e.target.value || null})} placeholder="nome@email.com" className="w-full p-2 border border-gray-300 rounded text-sm lowercase" /></div>
                       <div className="col-span-2 flex items-center gap-2 bg-white p-2.5 rounded-lg border border-indigo-100">
                         <input type="checkbox" id="ponto_whatsapp_ativo" checked={form.ponto_whatsapp_ativo} onChange={e => setForm({...form, ponto_whatsapp_ativo: e.target.checked})} className="w-4 h-4" />
-                        <label htmlFor="ponto_whatsapp_ativo" className="text-[12px] font-medium text-gray-600">📲 Bate ponto pelo WhatsApp (usa o Celular acima)</label>
+                        <label htmlFor="ponto_whatsapp_ativo" className="text-[12px] font-medium text-gray-600"><Icone emoji="📲" /> Bate ponto pelo WhatsApp (usa o Celular acima)</label>
                       </div>
                       <div className="col-span-2 flex items-center gap-2 bg-white p-2.5 rounded-lg border border-indigo-100">
                         <input type="checkbox" id="pode_dirigir" checked={form.pode_dirigir} onChange={e => setForm({...form, pode_dirigir: e.target.checked})} className="w-4 h-4" />
-                        <label htmlFor="pode_dirigir" className="text-[12px] font-medium text-gray-600">🚗 Pode dirigir veículos da frota (libera o Checklist de Veículos no Portal)</label>
+                        <label htmlFor="pode_dirigir" className="text-[12px] font-medium text-gray-600"><Icone emoji="🚗" /> Pode dirigir veículos da frota (libera o Checklist de Veículos no Portal)</label>
                       </div>
                       {form.id && accessToken && (
                         <PapeisComerciais key={form.id + '-' + cpfSalvo} funcionarioId={form.id} accessToken={accessToken} cpfAlterado={String(form.cpf || '').replace(/[^0-9]/g, '') !== cpfSalvo} />
                       )}
                       {form.pode_dirigir && (
                         <div className="col-span-2 grid grid-cols-3 gap-3 bg-white p-2.5 rounded-lg border border-indigo-100">
-                          <div className="col-span-3 text-[12px] font-medium text-gray-500">🪪 CNH — usada na indicação do condutor de multas</div>
+                          <div className="col-span-3 text-[12px] font-medium text-gray-500"><Icone emoji="🪪" /> CNH — usada na indicação do condutor de multas</div>
                           <div><label className="block text-[12px] font-medium text-gray-500 mb-1">Nº de registro</label><input type="text" inputMode="numeric" maxLength={11} value={form.cnh_numero || ''} onChange={e => setForm({...form, cnh_numero: e.target.value.replace(/\D/g, '') || null})} placeholder="00000000000" className="w-full p-2 border border-gray-300 rounded text-sm" /></div>
                           <div><label className="block text-[12px] font-medium text-gray-500 mb-1">Categoria</label>
                             <select value={form.cnh_categoria || ''} onChange={e => setForm({...form, cnh_categoria: e.target.value || null})} className="w-full p-2 border border-gray-300 rounded text-sm bg-white">
@@ -697,7 +698,7 @@ export default function FuncionarioPage() {
                           </div>
                           <div><label className="block text-[12px] font-medium text-gray-500 mb-1">Validade</label><input type="date" value={form.cnh_validade || ''} onChange={e => setForm({...form, cnh_validade: e.target.value || null})} className="w-full p-2 border border-gray-300 rounded text-sm" /></div>
                           {form.cnh_validade && form.cnh_validade < new Date().toISOString().slice(0, 10) && (
-                            <p className="col-span-3 text-[11px] font-semibold text-red-600">⚠ CNH vencida.</p>
+                            <p className="col-span-3 text-[11px] font-semibold text-red-600"><Icone emoji="⚠" /> CNH vencida.</p>
                           )}
                         </div>
                       )}
@@ -729,7 +730,7 @@ export default function FuncionarioPage() {
                         <div><label className="block text-[12px] font-medium text-gray-500 mb-1">Agência</label><input type="text" value={form.banco_agencia || ''} onChange={e => setForm({...form, banco_agencia: e.target.value || null})} placeholder="0000" className="w-full p-2 border border-gray-300 rounded text-sm" /></div>
                         <div><label className="block text-[12px] font-medium text-gray-500 mb-1">Conta</label><input type="text" value={form.banco_conta || ''} onChange={e => setForm({...form, banco_conta: e.target.value || null})} placeholder="00000-0" className="w-full p-2 border border-gray-300 rounded text-sm" /></div>
                       </div>
-                      <div className="col-span-2 text-[11px] text-gray-400 font-medium">💡 PIX tem prioridade no pagamento. Se não houver PIX, usa a conta bancária.</div>
+                      <div className="col-span-2 text-[11px] text-gray-400 font-medium"><Icone emoji="💡" /> PIX tem prioridade no pagamento. Se não houver PIX, usa a conta bancária.</div>
 
                       <div className="col-span-2 text-[11px] font-semibold text-indigo-600 mt-2">O que este funcionário recebe</div>
                       <div>
@@ -752,7 +753,7 @@ export default function FuncionarioPage() {
                           <option value="NAO">✕ Não recebe</option>
                         </select>
                       </div>
-                      <div className="col-span-2 text-[11px] text-gray-400 font-medium">💡 "Herda" segue a regra do cargo, e se o cargo não definir, a do contrato. Marque Sim/Não só para exceções deste funcionário.</div>
+                      <div className="col-span-2 text-[11px] text-gray-400 font-medium"><Icone emoji="💡" /> "Herda" segue a regra do cargo, e se o cargo não definir, a do contrato. Marque Sim/Não só para exceções deste funcionário.</div>
                     </div>
 
                     <div>
@@ -785,7 +786,7 @@ export default function FuncionarioPage() {
                       <label className="block text-[12px] font-medium text-gray-500 mb-1">Tipo de Regra de Contrato</label>
                       <select value={form.tipo_contrato} onChange={e => setForm({...form, tipo_contrato: e.target.value})} className="w-full p-2 border border-gray-300 rounded text-sm font-semibold bg-white text-navy">
                         {form.tipo_contrato && !regrasContrato[form.tipo_contrato] && (
-                          <option value={form.tipo_contrato}>⚠ {form.tipo_contrato} (não existe em Parâmetros — escolha outro)</option>
+                          <option value={form.tipo_contrato}>{form.tipo_contrato} (não existe em Parâmetros — escolha outro)</option>
                         )}
                         {Object.keys(regrasContrato).map(k => <option key={k} value={k}>{k}</option>)}
                       </select>
@@ -805,7 +806,7 @@ export default function FuncionarioPage() {
 
                     {historicoVinculos.length > 0 && (
                       <div className="col-span-2 bg-white p-3 rounded-lg border border-slate-200">
-                        <div className="text-[12px] font-medium text-slate-600 mb-2">🗂 Histórico de vínculos (desligado e religado)</div>
+                        <div className="text-[12px] font-medium text-slate-600 mb-2"><Icone emoji="🗂" /> Histórico de vínculos (desligado e religado)</div>
                         <div className="space-y-1.5">
                           {historicoVinculos.map(h => {
                             const br = (d: string | null) => d ? d.split('-').reverse().join('/') : '—';
@@ -823,7 +824,7 @@ export default function FuncionarioPage() {
                     )}
 
                     <div className="col-span-2 bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-center justify-between gap-3">
-                      <p className="text-[11px] font-semibold text-amber-700 ">💡 Salário, Benefícios (VR/VT) e Adiantamento agora são editados na página Holerite (acesso restrito a Financeiro/RH).</p>
+                      <p className="text-[11px] font-semibold text-amber-700 "><Icone emoji="💡" /> Salário, Benefícios (VR/VT) e Adiantamento agora são editados na página Holerite (acesso restrito a Financeiro/RH).</p>
                       <button type="button" onClick={() => router.push('/admin/rh/holerite')} className={botaoCls('secundario', 'sm')}>
                         Ir para Holerite →
                       </button>
@@ -845,7 +846,7 @@ export default function FuncionarioPage() {
 
               <div className="w-full mt-4">
                 <button onClick={salvarColaborador} disabled={loading} className={`w-full font-bold text-sm py-4 rounded-lg shadow-md transition-all active:scale-[0.99] disabled:opacity-50 ${temAlteracoesNaoSalvas ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-navy hover:bg-navy-hover text-white'}`}>
-                  {loading ? '⏳ Gravando...' : temAlteracoesNaoSalvas ? '💾 Gravar Alterações' : '💾 Gravar Ficha'}
+                  {loading ? <><Icone emoji="⏳" /> Gravando...</> : temAlteracoesNaoSalvas ? <><Icone emoji="💾" /> Gravar Alterações</> : <><Icone emoji="💾" /> Gravar Ficha</>}
                 </button>
               </div>
             </div>

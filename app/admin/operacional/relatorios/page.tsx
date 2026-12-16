@@ -8,6 +8,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 // ============================================================================
 // PALETA (ordem fixa — identidade nunca depende de rank/valor)
@@ -209,7 +210,7 @@ const BarrasHorizontais = ({ dados, formato }: {
         return (
           <g key={i}>
             <text x={larguraLabel - 8} y={y + 15} textAnchor="end" fontSize="11" fontWeight="700" fill="#334155">
-              {d.label.length > 22 ? d.label.slice(0, 21) + '…' : d.label}
+              {d.label.length > 22 ? d.label.slice(0, 21) + '…' : comIcones(d.label)}
             </text>
             <rect x={larguraLabel} y={y + 4} width={larguraBarra} height={16} rx="4" fill="#F1F5F9" />
             <rect x={larguraLabel} y={y + 4} width={Math.max(w, d.valor > 0 ? 2 : 0)} height={16} rx="4" fill={d.cor} />
@@ -678,11 +679,11 @@ export default function RelatoriosOperacional() {
                       disabled={empresasCatalogoVisivel.length <= 1}
                       className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
                     >
-                      {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+                      {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
                       {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                     </select>
                     <button onClick={() => window.print()} disabled={veiculosEscopo.length === 0} className={botaoCls('primario', 'sm')}>
-                      🖨️ Imprimir / PDF
+                      <Icone emoji="🖨️" /> Imprimir / PDF
                     </button>
                   </div>
                 </div>
@@ -700,7 +701,7 @@ export default function RelatoriosOperacional() {
                   <>
                     {veiculosComAlerta.length > 0 && (
                       <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold px-4 py-3 rounded-lg no-print">
-                        ⚠️ {veiculosComAlerta.length} veículo(s) com Seguro, Licenciamento, IPVA ou Contrato de Locação vencido ou vencendo nos próximos 30 dias.
+                        <Icone emoji="⚠️" /> {veiculosComAlerta.length} veículo(s) com Seguro, Licenciamento, IPVA ou Contrato de Locação vencido ou vencendo nos próximos 30 dias.
                       </div>
                     )}
 
@@ -761,7 +762,7 @@ export default function RelatoriosOperacional() {
                             {veiculosDetalhados.map(v => (
                               <tr key={v.id} className="hover:bg-surface-alt transition-colors">
                                 <td className="p-3">
-                                  <span className="font-bold text-navy block">{ICONE_TIPO[v.tipo] || '🚙'} {v.apelido}</span>
+                                  <span className="font-bold text-navy block">{comIcones(ICONE_TIPO[v.tipo] || <><Icone emoji="🚙" /></>)} {v.apelido}</span>
                                   <span className="text-[10px] text-gray-500 font-medium">{v.placa}</span>
                                 </td>
                                 <td className="p-3 text-slate-600 font-semibold text-xs uppercase">{v.tipo}</td>
@@ -809,11 +810,11 @@ export default function RelatoriosOperacional() {
                       disabled={empresasCatalogoVisivel.length <= 1}
                       className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
                     >
-                      {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+                      {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
                       {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                     </select>
                     <button onClick={() => window.print()} disabled={equipamentosEscopo.length === 0} className={botaoCls('primario', 'sm')}>
-                      🖨️ Imprimir / PDF
+                      <Icone emoji="🖨️" /> Imprimir / PDF
                     </button>
                   </div>
                 </div>
@@ -922,7 +923,7 @@ export default function RelatoriosOperacional() {
                       disabled={empresasCatalogoVisivel.length <= 1}
                       className="border border-line rounded-lg px-3 py-2.5 text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-accent bg-white disabled:opacity-70 disabled:cursor-not-allowed"
                     >
-                      {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+                      {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
                       {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                     </select>
                     <select
@@ -945,13 +946,13 @@ export default function RelatoriosOperacional() {
                       <option value="6">6 semanas</option>
                     </select>
                     <button onClick={() => setCalSemanaInicio(d => { const x = new Date(d); x.setDate(x.getDate() - (calVisualizacao === 'dia' ? 1 : 7)); return x; })} className="bg-canvas hover:bg-line text-navy font-bold text-xs px-4 py-2.5 rounded-lg transition-colors">
-                      ⬅
+                      <Icone emoji="⬅" />
                     </button>
                     <button onClick={() => setCalSemanaInicio(calVisualizacao === 'dia' ? new Date() : domingoDaSemana(new Date()))} className="bg-canvas hover:bg-line text-navy font-bold text-xs px-4 py-2.5 rounded-lg transition-colors">
                       Hoje
                     </button>
                     <button onClick={() => setCalSemanaInicio(d => { const x = new Date(d); x.setDate(x.getDate() + (calVisualizacao === 'dia' ? 1 : 7)); return x; })} className="bg-canvas hover:bg-line text-navy font-bold text-xs px-4 py-2.5 rounded-lg transition-colors">
-                      ➡
+                      <Icone emoji="➡" />
                     </button>
                     {calVisualizacao === 'dia' && (
                       <input
@@ -962,10 +963,10 @@ export default function RelatoriosOperacional() {
                       />
                     )}
                     <button onClick={() => abrirModalAgenda()} className={botaoCls('primario', 'sm')}>
-                      ➕ Nova Agenda
+                      <Icone emoji="➕" /> Nova Agenda
                     </button>
                     <button onClick={() => window.print()} className={botaoCls('primario', 'sm')}>
-                      🖨️ Imprimir / PDF
+                      <Icone emoji="🖨️" /> Imprimir / PDF
                     </button>
                   </div>
                 </div>
@@ -987,7 +988,7 @@ export default function RelatoriosOperacional() {
                       onClick={() => setFiltroOperacoes(prev => ({ ...prev, [tipo]: !prev[tipo] }))}
                       className={`text-[10px] print:text-[8px] font-bold px-2.5 py-1 print:px-1.5 print:py-0.5 rounded border transition-opacity ${COR_OPERACAO[tipo].bg} ${COR_OPERACAO[tipo].text} ${COR_OPERACAO[tipo].border} ${filtroOperacoes[tipo] ? 'opacity-100' : 'opacity-30'}`}
                     >
-                      {filtroOperacoes[tipo] ? '✓ ' : ''}{COR_OPERACAO[tipo].label}
+                      {filtroOperacoes[tipo] ? '✓ ' : ''}{comIcones(COR_OPERACAO[tipo].label)}
                     </button>
                   ))}
                   {categoriasManuaisEmUso.map(cat => {
@@ -999,7 +1000,7 @@ export default function RelatoriosOperacional() {
                         className={`${botaoCls('secundario', 'sm')} print:text-[8px] print:px-1.5 print:py-0.5`}
                         style={{ backgroundColor: `${cat.cor}1A`, color: cat.cor, borderColor: `${cat.cor}4D`, opacity: ativo ? 1 : 0.3 }}
                       >
-                        {ativo ? '✓ ' : ''}📌 {cat.nome}
+                        {ativo ? '✓ ' : ''}<Icone emoji="📌" /> {cat.nome}
                       </button>
                     );
                   })}
@@ -1031,7 +1032,7 @@ export default function RelatoriosOperacional() {
                             return (
                               <div key={oi} className={`text-xs print:text-[8px] leading-snug font-semibold px-3 py-2.5 print:px-1.5 print:py-1 rounded-lg border ${cor.bg} ${cor.text} ${cor.border}`}>
                                 {op.texto}
-                                {op.local && <div className="font-normal opacity-75 mt-0.5">📍 {op.local}</div>}
+                                {op.local && <div className="font-normal opacity-75 mt-0.5"><Icone emoji="📍" /> {op.local}</div>}
                               </div>
                             );
                           })}
@@ -1050,8 +1051,8 @@ export default function RelatoriosOperacional() {
                                 >
                                   &times;
                                 </button>
-                                📌 {e.texto}
-                                {e.local && <div className="font-normal opacity-75 mt-0.5">📍 {e.local}</div>}
+                                <Icone emoji="📌" /> {e.texto}
+                                {e.local && <div className="font-normal opacity-75 mt-0.5"><Icone emoji="📍" /> {e.local}</div>}
                               </div>
                             );
                           })}
@@ -1095,7 +1096,7 @@ export default function RelatoriosOperacional() {
                                   <div key={oi} className={`text-[9px] print:text-[6.5px] leading-tight font-semibold px-1.5 py-1 print:px-1 print:py-0.5 rounded border ${cor.bg} ${cor.text} ${cor.border}`}>
                                     {op.texto}
                                     {op.local && (
-                                      <div className="font-normal opacity-75 truncate">📍 {op.local}</div>
+                                      <div className="font-normal opacity-75 truncate"><Icone emoji="📍" /> {op.local}</div>
                                     )}
                                   </div>
                                 );
@@ -1115,9 +1116,9 @@ export default function RelatoriosOperacional() {
                                     >
                                       &times;
                                     </button>
-                                    📌 {e.texto}
+                                    <Icone emoji="📌" /> {e.texto}
                                     {e.local && (
-                                      <div className="font-normal opacity-75 truncate">📍 {e.local}</div>
+                                      <div className="font-normal opacity-75 truncate"><Icone emoji="📍" /> {e.local}</div>
                                     )}
                                   </div>
                                 );
@@ -1141,7 +1142,7 @@ export default function RelatoriosOperacional() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
             <div className="bg-accent p-5 flex justify-between items-center text-white">
-              <h3 className="font-bold text-sm">📌 Nova Agenda Manual</h3>
+              <h3 className="font-bold text-sm"><Icone emoji="📌" /> Nova Agenda Manual</h3>
               <button
                 onClick={() => setModalAgenda({ open: false, data: '', categoriaId: '', texto: '', local: '', salvando: false, erro: null })}
                 disabled={modalAgenda.salvando}
@@ -1170,7 +1171,7 @@ export default function RelatoriosOperacional() {
                     onClick={() => setNovaCategoria(prev => ({ ...prev, open: !prev.open }))}
                     className="text-[10px] font-bold text-accent hover:text-navy-hover"
                   >
-                    {novaCategoria.open ? '✕ Cancelar' : '➕ Nova categoria'}
+                    {novaCategoria.open ? '✕ Cancelar' : <><Icone emoji="➕" /> Nova categoria</>}
                   </button>
                 </div>
 

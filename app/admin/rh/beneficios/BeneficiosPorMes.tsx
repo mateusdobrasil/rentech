@@ -13,6 +13,7 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import RegistrarMesPago from './RegistrarMesPago';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { botaoCls, tab } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 const BRL = formatarMoeda;
 const mesAtualIso = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}`; };
@@ -126,23 +127,23 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
         <button onClick={() => mudarMes(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50 font-bold">‹</button>
         <input type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
         <button onClick={() => mudarMes(1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50 font-bold">›</button>
-        <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="🔍 Buscar funcionário..." className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt w-full sm:w-56" />
+        <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar funcionário..." className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt w-full sm:w-56" />
         <div className="flex bg-gray-100 p-1 rounded-lg">
           {([['TODOS', 'Todos'], ['RECEBIDO', '✓ Recebeu'], ['PENDENTE', '⏳ Pendente']] as const).map(([v, r]) => (
-            <button key={v} onClick={() => setFiltroSituacao(v)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroSituacao === v ? 'bg-navy text-white' : 'text-gray-500'}`}>{r}</button>
+            <button key={v} onClick={() => setFiltroSituacao(v)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroSituacao === v ? 'bg-navy text-white' : 'text-gray-500'}`}>{comIcones(r)}</button>
           ))}
         </div>
         <select value={empresaId ?? ''} onChange={e => onEmpresa(Number(e.target.value))} disabled={empresas.length <= 1}
           className="p-2 border border-gray-300 rounded-lg text-[11px] font-semibold text-gray-600 bg-surface-alt disabled:opacity-70">
-          {empresas.map(e => <option key={e.id} value={e.id}>🏭 {e.nome}</option>)}
+          {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
         </select>
         <div className="ml-auto flex gap-2">
           <button onClick={() => setRegistrando(true)} title="Competência paga fora do sistema (ex.: pago adiantado no mês anterior): grava o histórico já como pago — sem arquivo Flash e sem lote"
             className="text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-300 px-4 py-2.5 rounded-lg">
-            📝 Registrar mês pago por fora
+            <Icone emoji="📝" /> Registrar mês pago por fora
           </button>
           <button onClick={exportarCSV} disabled={filtradas.length === 0} className={botaoCls('sucesso', 'sm')}>
-            ⬇ CSV
+            <Icone emoji="⬇" /> CSV
           </button>
         </div>
       </div>
@@ -157,9 +158,9 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
             ['Falta pagar', BRL(totais.total - totais.pagoValor), `${filtradas.length - qtdRecebeu} funcionário(s) com pendência`],
           ].map(([titulo, valor, sub]) => (
             <div key={titulo} className="bg-white rounded-xl shadow-sm border border-line p-4 min-w-0">
-              <p className="text-[12px] font-medium text-gray-400 mb-1">{titulo}</p>
+              <p className="text-[12px] font-medium text-gray-400 mb-1">{comIcones(titulo)}</p>
               <p className="text-xl font-bold text-navy truncate">{valor}</p>
-              <p className="text-[11px] font-semibold text-gray-400 truncate">{sub}</p>
+              <p className="text-[11px] font-semibold text-gray-400 truncate">{comIcones(sub)}</p>
             </div>
           ))}
         </div>
@@ -175,7 +176,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
           <div className="p-12 text-center">
             <p className="text-gray-400 font-semibold">Nenhum benefício gerado em {mes.split('-').reverse().join('/')}.</p>
             <p className="text-[11px] text-gray-400 mt-2">
-              Gere pelo 📊 Gerar Grid na aba Cadastro, ou, se este mês já foi pago fora do sistema, use <strong>📝 Registrar mês pago por fora</strong>.
+              Gere pelo <Icone emoji="📊" /> Gerar Grid na aba Cadastro, ou, se este mês já foi pago fora do sistema, use <strong><Icone emoji="📝" /> Registrar mês pago por fora</strong>.
             </p>
           </div>
         ) : (
@@ -184,8 +185,8 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
               <thead>
                 <tr className={tab.cabecalho}>
                   <th className={`${tab.th} text-left`}>Funcionário</th>
-                  <th className={`${tab.th} text-left whitespace-nowrap`}>⚡ Flash</th>
-                  <th className={`${tab.th} text-left whitespace-nowrap`}>🏦 Lote (transferência)</th>
+                  <th className={`${tab.th} text-left whitespace-nowrap`}><Icone emoji="⚡" /> Flash</th>
+                  <th className={`${tab.th} text-left whitespace-nowrap`}><Icone emoji="🏦" /> Lote (transferência)</th>
                   <th className={`${tab.th} text-right`}>Total</th>
                   <th className={`${tab.th} w-12`} />
                 </tr>
@@ -196,7 +197,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                 ) : filtradas.map((l, idx) => (
                   <tr key={l.funcionario_nome} className={`${idx % 2 === 0 ? 'bg-white' : 'bg-surface-alt'} border-b border-line`}>
                     <td className="px-3 py-2.5 font-bold text-navy">
-                      <span className="mr-1.5">{recebeuTudo(l) ? '✅' : '⏳'}</span>{l.funcionario_nome}
+                      <span className="mr-1.5">{recebeuTudo(l) ? <><Icone emoji="✅" /></> : <><Icone emoji="⏳" /></>}</span>{l.funcionario_nome}
                       {empresas.length > 1 && (
                         <span className={`ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded ${corSeloEmpresa(l.empresaId)}`}>{nomeEmpresa(l.empresaId)}</span>
                       )}
@@ -205,7 +206,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                     <td className="px-3 py-2.5">{celulaParte(l.totalLote, l.lote, 'text-emerald-700')}</td>
                     <td className="px-3 py-2.5 text-right font-bold text-indigo-700 tabular-nums whitespace-nowrap">{BRL(l.total)}</td>
                     <td className="px-3 py-2.5 text-center">
-                      <button onClick={() => setDetalhe(l)} title="Ver os benefícios desta pessoa" className="w-8 h-8 rounded-lg hover:bg-indigo-50 text-base">🔍</button>
+                      <button onClick={() => setDetalhe(l)} title="Ver os benefícios desta pessoa" className="w-8 h-8 rounded-lg hover:bg-indigo-50 text-base"><Icone emoji="🔍" /></button>
                     </td>
                   </tr>
                 ))}
@@ -226,7 +227,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
         )}
       </div>
       <p className="text-[11px] text-gray-400 font-medium text-center">
-        Valores do que foi gerado no mês (se o funcionário foi gerado mais de uma vez, vale a última). Flash pago = pedido confirmado em 🧾 Pedidos Flash; Lote pago = "Efetuado" no Itaú (consultado em Lotes de Pagamento ou no Relatório de Lote).
+        Valores do que foi gerado no mês (se o funcionário foi gerado mais de uma vez, vale a última). Flash pago = pedido confirmado em <Icone emoji="🧾" /> Pedidos Flash; Lote pago = "Efetuado" no Itaú (consultado em Lotes de Pagamento ou no Relatório de Lote).
       </p>
 
       {/* 🔍 Detalhe do funcionário */}
@@ -250,7 +251,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                 return (
                   <div key={titulo}>
                     <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-[11px] font-bold text-navy">{titulo}</h3>
+                      <h3 className="text-[11px] font-bold text-navy">{comIcones(titulo)}</h3>
                       <ChipSituacao s={sit} />
                     </div>
                     <div className="border border-line rounded-lg divide-y divide-line">

@@ -16,6 +16,7 @@ import {
   enviarEmailFaturaAction, whatsappFaturaAction, marcarWhatsappAction,
 } from './actions';
 import { AcessoNegado, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Faturamento — Nota de Débito (2026-11-20): fila "a faturar" (OS finalizadas),
 // emissão individual ou em lote, envio por e-mail/WhatsApp e link público.
@@ -249,7 +250,7 @@ function Conteudo() {
                       <td className="px-3 py-2.5 whitespace-nowrap">{f.os ? <button onClick={() => router.push(`/admin/locacoes/reservas/${f.os_id}`)} className="text-accent font-semibold hover:underline">{f.os}</button> : '—'}</td>
                       <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap">{formatarMoeda(f.valor)}</td>
                       <td className="px-3 py-2.5"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${SITUACAO[f.situacao]?.cls}`}>{SITUACAO[f.situacao]?.rot}</span></td>
-                      <td className="px-3 py-2.5 text-[11px] text-gray-500 whitespace-nowrap">{f.email_em ? `✉ ${formatarDataBR(f.email_em)}` : ''}{f.whatsapp_em ? ` · 💬 ${formatarDataBR(f.whatsapp_em)}` : ''}{!f.email_em && !f.whatsapp_em ? '—' : ''}</td>
+                      <td className="px-3 py-2.5 text-[11px] text-gray-500 whitespace-nowrap">{f.email_em ? <><Icone emoji="✉" />{` ${formatarDataBR(f.email_em)}`}</> : ''}{f.whatsapp_em ? ` · 💬 ${formatarDataBR(f.whatsapp_em)}` : ''}{!f.email_em && !f.whatsapp_em ? '—' : ''}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap text-right space-x-2">
                         <button onClick={() => pdf(f)} className="text-[11px] font-bold text-accent">PDF</button>
                         {f.status !== 'CANCELADA' && <button onClick={() => email(f)} className="text-[11px] font-bold text-accent">e-mail</button>}

@@ -18,6 +18,7 @@ import { HubErro } from '../../../../components/ui/HubStates';
 import { useToast, useConfirm } from '../../../../components/ui/NotificationProvider';
 import { formatarMoeda, formatarDataBR, numeroParaExtenso } from '../../../../lib/formatadores';
 import { AcessoNegado, botaoCls, CarregandoPagina } from '../../../../components/ui/erp';
+import { Icone } from '../../../../components/ui/Icone';
 
 const fmtData = (d: string | null) => formatarDataBR(d);
 const fmtMoeda = formatarMoeda;
@@ -56,10 +57,10 @@ function ListaAnexos({ anexos, podeEditar, enviando, removendoId, onAdd, onRemov
           {anexos.map(a => (
             <li key={a.id} className="flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
               <span className="text-xs text-gray-600 font-medium flex-1 truncate">{a.nome_arquivo}</span>
-              <button onClick={() => onView(a.id)} className="text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg shrink-0">📎 Ver</button>
+              <button onClick={() => onView(a.id)} className="text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg shrink-0"><Icone emoji="📎" /> Ver</button>
               {podeEditar && (
                 <button onClick={() => onRemove(a.id)} disabled={removendoId === a.id} className="text-[11px] font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg shrink-0 disabled:opacity-50">
-                  {removendoId === a.id ? '...' : '🗑 Remover'}
+                  {removendoId === a.id ? '...' : <><Icone emoji="🗑" /> Remover</>}
                 </button>
               )}
             </li>
@@ -71,7 +72,7 @@ function ListaAnexos({ anexos, podeEditar, enviando, removendoId, onAdd, onRemov
       {podeEditar && (
         <div>
           <label className={`inline-flex items-center gap-2 text-[11px] font-bold text-white px-4 py-2.5 rounded-lg uppercase cursor-pointer ${enviando ? 'bg-gray-400 pointer-events-none' : 'bg-accent hover:bg-navy-hover'}`}>
-            📎 {enviando ? 'Enviando...' : 'Escolher Arquivo'}
+            <Icone emoji="📎" /> {enviando ? 'Enviando...' : 'Escolher Arquivo'}
             <input type="file" accept="application/pdf,image/*" disabled={enviando} className="hidden"
               onChange={e => { const f = e.target.files?.[0]; if (f) onAdd(f); e.target.value = ''; }} />
           </label>
@@ -236,7 +237,7 @@ const TermoRescisaoDoc = ({ rescisao, itens, totais, saldoFgts, valorMultaFgts, 
 
       {informativos.length > 0 && (
         <div className="border-x-2 border-b-2 border-black text-[11px] text-gray-500 p-1.5">
-          {informativos.map(i => <p key={i.codigo}>ℹ {i.descricao}: {fmtMoeda(i.valor)}</p>)}
+          {informativos.map(i => <p key={i.codigo}><Icone emoji="ℹ" /> {i.descricao}: {fmtMoeda(i.valor)}</p>)}
         </div>
       )}
 
@@ -612,7 +613,7 @@ export default function DetalheRescisaoPage() {
           )}
           {rescisao.pago_em && (
             <p className="text-[11px] text-emerald-700 font-semibold mt-1">
-              💰 {rescisao.pago_lote_id
+              <Icone emoji="💰" /> {rescisao.pago_lote_id
                 ? `Pago via PIX em ${new Date(rescisao.pago_em).toLocaleString('pt-BR')} (Financeiro RH, lote #${rescisao.pago_lote_id}).`
                 : `Marcado como paga em ${new Date(rescisao.pago_em).toLocaleString('pt-BR')}.`}
             </p>
@@ -630,20 +631,20 @@ export default function DetalheRescisaoPage() {
                 title="Junta o termo calculado (se houver) com todos os anexos, num único PDF"
                 className={botaoCls('primario', 'sm')}
               >
-                {gerandoPdfCompleto ? 'Gerando...' : '👁 Visualizar Termo Calculado'}
+                {gerandoPdfCompleto ? 'Gerando...' : <><Icone emoji="👁" /> Visualizar Termo Calculado</>}
               </button>
 
               {!assinatura ? (
                 <>
                   <label className="flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-wider cursor-pointer bg-gray-50 px-3 h-[38px] rounded-lg border border-gray-200 select-none">
                     <input type="checkbox" checked={sandboxAssinatura} onChange={e => setSandboxAssinatura(e.target.checked)} className="accent-amber-600" />
-                    <span className={sandboxAssinatura ? 'text-amber-600' : 'text-red-600'}>{sandboxAssinatura ? '🧪 Teste' : '⚠ Real'}</span>
+                    <span className={sandboxAssinatura ? 'text-amber-600' : 'text-red-600'}>{sandboxAssinatura ? <><Icone emoji="🧪" /> Teste</> : <><Icone emoji="⚠" /> Real</>}</span>
                   </label>
                   <button
                     onClick={enviarParaAssinatura} disabled={enviandoAssinatura || !podeEnviarAssinatura}
                     className={botaoCls('sucesso', 'sm')}
                   >
-                    {enviandoAssinatura ? 'Enviando...' : '📤 Enviar para assinatura'}
+                    {enviandoAssinatura ? 'Enviando...' : <><Icone emoji="📤" /> Enviar para assinatura</>}
                   </button>
                   {!podeEnviarAssinatura && <span className="text-[11px] text-gray-400 font-semibold uppercase">Anexe o TRCT antes de enviar.</span>}
                 </>
@@ -660,12 +661,12 @@ export default function DetalheRescisaoPage() {
                   )}
                   {assinatura.status !== 'ASSINADO' && assinatura.link_assinatura && (
                     <button onClick={() => window.open(assinatura.link_assinatura!, '_blank', 'noopener,noreferrer')} className={botaoCls('primario', 'sm')}>
-                      🔗 Link de assinatura
+                      <Icone emoji="🔗" /> Link de assinatura
                     </button>
                   )}
                   {assinatura.status === 'ASSINADO' && (
                     <button onClick={baixarAssinado} disabled={baixandoAssinado} className={botaoCls('sucesso', 'sm')}>
-                      {baixandoAssinado ? 'Baixando...' : '⬇ Baixar assinado'}
+                      {baixandoAssinado ? 'Baixando...' : <><Icone emoji="⬇" /> Baixar assinado</>}
                     </button>
                   )}
                 </>
@@ -676,7 +677,7 @@ export default function DetalheRescisaoPage() {
               {rescisao.tipo_folha === 'PROPRIO' && !rescisao.pago_em && (rescisao.valor_total_liquido || 0) > 0 && (
                 opVinculada ? (
                   <span className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-4 py-2.5 rounded-lg uppercase" title="Reprove a OP existente (em /admin/financeiro/ops) para poder criar uma nova.">
-                    🔒 Já existe a OP #{opVinculada.numero_op} ({opVinculada.status}) para esta rescisão
+                    <Icone emoji="🔒" /> Já existe a OP #{opVinculada.numero_op} ({opVinculada.status}) para esta rescisão
                   </span>
                 ) : (
                   <button
@@ -684,13 +685,13 @@ export default function DetalheRescisaoPage() {
                     className={botaoCls('primario', 'sm')}
                     title="Abre a Nova OP já preenchida com os dados desta rescisão — confira e envie por lá."
                   >
-                    💳 Criar OP de Pagamento
+                    <Icone emoji="💳" /> Criar OP de Pagamento
                   </button>
                 )
               )}
               {!rescisao.pago_em ? (
                 <button onClick={() => marcarPago(true)} disabled={marcandoPago} className={botaoCls('sucesso', 'sm')}>
-                  {marcandoPago ? 'Salvando...' : '💰 Marcar como paga'}
+                  {marcandoPago ? 'Salvando...' : <><Icone emoji="💰" /> Marcar como paga</>}
                 </button>
               ) : !rescisao.pago_lote_id ? (
                 <button onClick={() => marcarPago(false)} disabled={marcandoPago} className="text-[11px] font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 px-4 py-2.5 rounded-lg disabled:opacity-50">
@@ -707,7 +708,7 @@ export default function DetalheRescisaoPage() {
           <>
             {/* CASO CONTABILIDADE */}
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-5">
-              <p className="text-sm font-semibold text-gray-600">📎 Folha administrada pela contabilidade — nenhum valor é calculado aqui. Anexe o TRCT enviado pela contabilidade para poder homologar.</p>
+              <p className="text-sm font-semibold text-gray-600"><Icone emoji="📎" /> Folha administrada pela contabilidade — nenhum valor é calculado aqui. Anexe o TRCT enviado pela contabilidade para poder homologar.</p>
             </div>
             <div className="bg-white rounded-xl shadow-sm border border-line p-5">
               <h3 className="text-sm font-semibold text-navy mb-3">TRCT</h3>
@@ -722,7 +723,7 @@ export default function DetalheRescisaoPage() {
           <>
             {/* CASO PRÓPRIO */}
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
-              <p className="text-xs font-semibold text-amber-800">⚠️ Valores calculados automaticamente com base em regras gerais da CLT. Confira e ajuste com a contabilidade antes de homologar — não é fonte legal autoritativa.</p>
+              <p className="text-xs font-semibold text-amber-800"><Icone emoji="⚠️" /> Valores calculados automaticamente com base em regras gerais da CLT. Confira e ajuste com a contabilidade antes de homologar — não é fonte legal autoritativa.</p>
             </div>
 
             <div id="calculo-rescisao-card" className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
@@ -730,10 +731,10 @@ export default function DetalheRescisaoPage() {
                 <h3 className="text-sm font-semibold text-navy">Cálculo da rescisão</h3>
                 <div className="flex gap-2">
                   <button onClick={() => setMostrarPrevia(m => !m)} className={`text-[11px] font-bold px-3 py-1.5 rounded-lg ${mostrarPrevia ? 'text-white bg-indigo-700' : 'text-indigo-700 bg-indigo-50 hover:bg-indigo-100'}`}>
-                    {mostrarPrevia ? '✕ Fechar prévia' : '👁 Prévia'}
+                    {mostrarPrevia ? '✕ Fechar prévia' : <><Icone emoji="👁" /> Prévia</>}
                   </button>
                   <button onClick={visualizarTermoCalculado} disabled={gerandoPdf} className={botaoCls('primario', 'sm')}>
-                    {gerandoPdf ? 'Gerando...' : '⬇ Baixar PDF do Termo'}
+                    {gerandoPdf ? 'Gerando...' : <><Icone emoji="⬇" /> Baixar PDF do Termo</>}
                   </button>
                   {!ehFinal && (
                     <button onClick={recalcular} disabled={recalculando} className="text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg disabled:opacity-50">

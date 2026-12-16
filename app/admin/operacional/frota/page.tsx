@@ -10,6 +10,7 @@ import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 const ROTA_CONTROLE = '/admin/operacional/frota/controle';
 
@@ -557,7 +558,7 @@ export default function VisualizacaoFrota() {
 
       <div className="px-4 pt-2 md:px-8">
         <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Controle de Frota" descricao="Consulte os veículos da frota e registre manutenções."
-          acoes={podeGerenciar ? <button onClick={() => router.push(ROTA_CONTROLE)} className={botaoCls('primario')}>⚙️ Gerenciar frota</button> : undefined} /></div>
+          acoes={podeGerenciar ? <button onClick={() => router.push(ROTA_CONTROLE)} className={botaoCls('primario')}><Icone emoji="⚙️" /> Gerenciar frota</button> : undefined} /></div>
       </div>
 
       {/* ABAS */}
@@ -580,7 +581,7 @@ export default function VisualizacaoFrota() {
         <div className="px-4 md:px-8 py-6 flex-grow flex flex-col">
           {veiculosComAlerta.length > 0 && (
             <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold px-4 py-3 rounded-lg">
-              ⚠️ {veiculosComAlerta.length} veículo(s) com Seguro, Licenciamento, IPVA ou Contrato de Locação vencido ou vencendo nos próximos 30 dias.
+              <Icone emoji="⚠️" /> {veiculosComAlerta.length} veículo(s) com Seguro, Licenciamento, IPVA ou Contrato de Locação vencido ou vencendo nos próximos 30 dias.
             </div>
           )}
 
@@ -594,7 +595,7 @@ export default function VisualizacaoFrota() {
               <div className="w-full md:w-80 flex-shrink-0 flex flex-col gap-3">
                 <input
                   type="text"
-                  placeholder="🔍 Buscar..."
+                  placeholder="Buscar..."
                   className="p-2.5 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none bg-white"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
@@ -623,7 +624,7 @@ export default function VisualizacaoFrota() {
                   onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                   disabled={empresasCatalogoVisivel.length <= 1}
                 >
-                  {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+                  {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
                   {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                 </select>
 
@@ -638,7 +639,7 @@ export default function VisualizacaoFrota() {
                         className={`w-full text-left p-3 flex items-center gap-3 transition-colors ${v.id === veiculoSelecionadoId ? 'bg-blue-50 border-l-4 border-accent' : 'hover:bg-surface-alt border-l-4 border-transparent'}`}
                       >
                         <span className="relative text-2xl flex-shrink-0">
-                          {ICONE_TIPO[v.tipo] || '🚙'}
+                          {comIcones(ICONE_TIPO[v.tipo] || <><Icone emoji="🚙" /></>)}
                           {(() => {
                             const urgencia = getUrgenciaVeiculo(v);
                             if (!urgencia) return null;
@@ -695,7 +696,7 @@ export default function VisualizacaoFrota() {
                 onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                 disabled={empresasCatalogoVisivel.length <= 1}
               >
-                {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+                {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
             </div>
@@ -705,7 +706,7 @@ export default function VisualizacaoFrota() {
                 onClick={() => setModalTipos(true)}
                 className="flex-1 md:flex-none bg-line hover:bg-line-strong text-navy px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong"
               >
-                🏷️ Tipos
+                <Icone emoji="🏷️" /> Tipos
               </button>
               <button
                 onClick={abrirModalNovaManutencao}
@@ -713,7 +714,7 @@ export default function VisualizacaoFrota() {
                 title={!filtroManutencaoVeiculoId ? 'Selecione ou clique em um veículo para registrar uma manutenção' : undefined}
                 className={`${botaoCls('primario', 'sm')} flex-1`}
               >
-                ➕ Nova Manutenção
+                <Icone emoji="➕" /> Nova Manutenção
               </button>
             </div>
           </div>
@@ -761,11 +762,11 @@ export default function VisualizacaoFrota() {
                             {m.proxima_data ? <span className={`text-[11px] font-medium px-2 py-1 rounded border ${proxima.cor}`}>{proxima.texto}</span> : <span className="text-line-strong">-</span>}
                           </td>
                           <td className="p-4 text-center">
-                            {m.anexo_url ? <a href={m.anexo_url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} title="Ver anexo">📎</a> : '-'}
+                            {m.anexo_url ? <a href={m.anexo_url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} title="Ver anexo"><Icone emoji="📎" /></a> : '-'}
                           </td>
                           <td className="p-4 text-center">
                             {podeGerenciar ? (
-                              <button onClick={e => { e.stopPropagation(); abrirModalEditarManutencao(m); }} className="text-amber-600 hover:bg-amber-50 px-2 py-1 rounded text-xs font-bold transition-colors" title="Editar manutenção">✏️</button>
+                              <button onClick={e => { e.stopPropagation(); abrirModalEditarManutencao(m); }} className="text-amber-600 hover:bg-amber-50 px-2 py-1 rounded text-xs font-bold transition-colors" title="Editar manutenção"><Icone emoji="✏️" /></button>
                             ) : '-'}
                           </td>
                         </tr>
@@ -789,7 +790,7 @@ export default function VisualizacaoFrota() {
               type="text"
               value={checklistBusca}
               onChange={(e) => { setChecklistBusca(e.target.value); setChecklistPagina(0); }}
-              placeholder="🔍 Buscar por motorista ou destino..."
+              placeholder="Buscar por motorista ou destino..."
               className="w-full md:flex-1 p-2.5 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none bg-white"
             />
             <select
@@ -807,7 +808,7 @@ export default function VisualizacaoFrota() {
               disabled={empresasCatalogoVisivel.length <= 1}
               className="w-full md:w-56 p-2.5 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
             >
-              {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+              {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           </div>
@@ -854,13 +855,13 @@ export default function VisualizacaoFrota() {
 
           <div className="flex justify-between items-center mt-4">
             <button onClick={() => setChecklistPagina(p => Math.max(0, p - 1))} disabled={checklistPagina === 0 || checklistLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
-              ⬅ Anterior
+              <Icone emoji="⬅" /> Anterior
             </button>
             <span className="text-xs font-semibold text-muted">
               Página {checklistTotal === 0 ? 0 : checklistPagina + 1} de {Math.max(1, Math.ceil(checklistTotal / TAMANHO_PAGINA_CHECKLIST))}
             </span>
             <button onClick={() => setChecklistPagina(p => p + 1)} disabled={(checklistPagina + 1) * TAMANHO_PAGINA_CHECKLIST >= checklistTotal || checklistLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
-              Próxima ➡
+              Próxima <Icone emoji="➡" />
             </button>
           </div>
         </div>
@@ -874,7 +875,7 @@ export default function VisualizacaoFrota() {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-bold text-sm">✅ {gerarNumeroChecklist(previewChecklist.numero)}</h3>
+                <h3 className="font-bold text-sm"><Icone emoji="✅" /> {gerarNumeroChecklist(previewChecklist.numero)}</h3>
                 <p className="text-[11px] text-blue-200 mt-0.5">{getVeiculoNome(previewChecklist.veiculo_id)} · {previewChecklist.motorista_nome}</p>
               </div>
               <button onClick={() => setPreviewChecklist(null)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
@@ -890,7 +891,7 @@ export default function VisualizacaoFrota() {
               ) : (
                 <>
                   <div>
-                    <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">🚚 Saída</h4>
+                    <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3"><Icone emoji="🚚" /> Saída</h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
                       <Campo label="Data/Hora" valor={formatarDataHoraBR(previewChecklist.saida_em)} />
                       <Campo label="KM Inicial" valor={previewChecklist.km_inicial} />
@@ -900,7 +901,7 @@ export default function VisualizacaoFrota() {
                     <ul className="space-y-1">
                       {previewChecklistItens.filter(i => i.etapa === 'SAIDA').map(i => (
                         <li key={i.id} className="flex items-center gap-2 text-sm text-navy font-medium">
-                          <span>{i.marcado ? '✅' : '⬜'}</span> {i.descricao}
+                          <span>{i.marcado ? <><Icone emoji="✅" /></> : <><Icone emoji="⬜" /></>}</span> {i.descricao}
                         </li>
                       ))}
                     </ul>
@@ -908,7 +909,7 @@ export default function VisualizacaoFrota() {
                   </div>
 
                   <div>
-                    <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">🔁 Retorno</h4>
+                    <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3"><Icone emoji="🔁" /> Retorno</h4>
                     {previewChecklist.status === 'EM_ANDAMENTO' ? (
                       <p className="text-xs text-subtle font-semibold">Ainda não finalizado.</p>
                     ) : (
@@ -921,7 +922,7 @@ export default function VisualizacaoFrota() {
                         <ul className="space-y-1">
                           {previewChecklistItens.filter(i => i.etapa === 'RETORNO').map(i => (
                             <li key={i.id} className="flex items-center gap-2 text-sm text-navy font-medium">
-                              <span>{i.marcado ? '✅' : '⬜'}</span> {i.descricao}
+                              <span>{i.marcado ? <><Icone emoji="✅" /></> : <><Icone emoji="⬜" /></>}</span> {i.descricao}
                             </li>
                           ))}
                         </ul>
@@ -932,7 +933,7 @@ export default function VisualizacaoFrota() {
 
                   {previewChecklistAvarias.length > 0 && (
                     <div>
-                      <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">⚠️ Avarias Reportadas</h4>
+                      <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3"><Icone emoji="⚠️" /> Avarias Reportadas</h4>
                       <div className="space-y-3">
                         {previewChecklistAvarias.map(a => (
                           <div key={a.id} className="bg-surface-alt border border-line rounded-lg p-3">
@@ -969,7 +970,7 @@ export default function VisualizacaoFrota() {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-bold text-sm">{modalManutencao.isNew ? '🔧 Nova Manutenção' : '✏️ Editar Manutenção'}</h3>
+                <h3 className="font-bold text-sm">{modalManutencao.isNew ? <><Icone emoji="🔧" /> Nova Manutenção</> : <><Icone emoji="✏️" /> Editar Manutenção</>}</h3>
                 <p className="text-[11px] text-blue-200 mt-0.5">Veículo: {getVeiculoNome(modalManutencao.m.veiculo_id || '')}</p>
               </div>
               <button onClick={() => setModalManutencao({ open: false, isNew: true, m: null })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
@@ -980,7 +981,7 @@ export default function VisualizacaoFrota() {
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Tipo</label>
                   <select className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm font-semibold cursor-pointer bg-white" value={modalManutencao.m.tipo || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, tipo: e.target.value } })}>
-                    {tiposManutencao.length === 0 && <option value="">-- Cadastre um tipo em "🏷️ Tipos" --</option>}
+                    {tiposManutencao.length === 0 && <option value="">-- Cadastre um tipo em "Tipos" --</option>}
                     {tiposManutencao.map(t => <option key={t.id} value={t.nome}>{t.nome}</option>)}
                   </select>
                 </div>
@@ -1026,14 +1027,14 @@ export default function VisualizacaoFrota() {
                 <label className="block text-[12px] font-medium text-muted mb-1">Anexar Nota Fiscal / Comprovante</label>
                 <input type="file" accept=".pdf,image/*" className="w-full p-1.5 border border-line-strong rounded-lg outline-none text-xs bg-white" onChange={e => setArquivoAnexo(e.target.files?.[0] || null)} />
                 {modalManutencao.m.anexo_url && !arquivoAnexo && (
-                  <a href={modalManutencao.m.anexo_url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-accent font-semibold underline mt-1 inline-block">📎 Ver anexo atual</a>
+                  <a href={modalManutencao.m.anexo_url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-accent font-semibold underline mt-1 inline-block"><Icone emoji="📎" /> Ver anexo atual</a>
                 )}
               </div>
             </div>
 
             <div className="p-5 border-t border-line bg-white flex-shrink-0">
               <button onClick={salvarManutencao} disabled={enviando} className={`${botaoCls('sucesso', 'md')} w-full`}>
-                {enviando ? '⏳ Enviando...' : modalManutencao.isNew ? '💾 Registrar Manutenção' : '💾 Salvar Alterações'}
+                {enviando ? <><Icone emoji="⏳" /> Enviando...</> : modalManutencao.isNew ? <><Icone emoji="💾" /> Registrar Manutenção</> : <><Icone emoji="💾" /> Salvar Alterações</>}
               </button>
             </div>
           </div>
@@ -1048,7 +1049,7 @@ export default function VisualizacaoFrota() {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-bold text-sm">🔧 {previewManutencao.tipo}</h3>
+                <h3 className="font-bold text-sm"><Icone emoji="🔧" /> {previewManutencao.tipo}</h3>
                 <p className="text-[11px] text-blue-200 mt-0.5">{getVeiculoNome(previewManutencao.veiculo_id)}</p>
               </div>
               <button onClick={() => setPreviewManutencao(null)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
@@ -1076,7 +1077,7 @@ export default function VisualizacaoFrota() {
 
               {previewManutencao.anexo_url && (
                 <a href={previewManutencao.anexo_url} target="_blank" rel="noopener noreferrer" className="inline-block bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs px-3 py-2 rounded-lg transition-colors">
-                  📎 Ver Anexo
+                  <Icone emoji="📎" /> Ver Anexo
                 </a>
               )}
             </div>
@@ -1090,7 +1091,7 @@ export default function VisualizacaoFrota() {
                   onClick={() => { const m = previewManutencao; setPreviewManutencao(null); abrirModalEditarManutencao(m); }}
                   className={`${botaoCls('primario', 'sm')} flex-1`}
                 >
-                  ✏️ Editar
+                  <Icone emoji="✏️" /> Editar
                 </button>
               )}
             </div>
@@ -1105,7 +1106,7 @@ export default function VisualizacaoFrota() {
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-bold text-sm">🏷️ Tipos de Manutenção</h3>
+              <h3 className="font-bold text-sm"><Icone emoji="🏷️" /> Tipos de Manutenção</h3>
               <button onClick={() => setModalTipos(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
@@ -1160,7 +1161,7 @@ export default function VisualizacaoFrota() {
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
             <div className="text-5xl mb-4">
-              {dialog.type === 'loading' ? '⏳' : dialog.type === 'success' ? '✅' : '❌'}
+              {dialog.type === 'loading' ? <><Icone emoji="⏳" /></> : dialog.type === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="❌" /></>}
             </div>
             <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-navy'}`}>
               {dialog.title}
@@ -1199,7 +1200,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
     <div className="p-6 space-y-6">
       <div className="flex justify-between items-start flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <span className="text-4xl">{ICONE_TIPO[veiculo.tipo] || '🚙'}</span>
+          <span className="text-4xl">{comIcones(ICONE_TIPO[veiculo.tipo] || <><Icone emoji="🚙" /></>)}</span>
           <div>
             <h2 className="font-bold text-navy text-lg">{veiculo.apelido}</h2>
             <p className="text-xs text-muted font-semibold">{veiculo.placa} · {veiculo.tipo}</p>
@@ -1209,7 +1210,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
           <span className={`text-[11px] font-semibold px-3 py-1.5 rounded-full border ${COR_STATUS[veiculo.status] || COR_STATUS['INATIVO']}`}>{veiculo.status}</span>
           <span className={`text-[11px] font-semibold px-3 py-1.5 rounded-full border ${COR_PROPRIEDADE[veiculo.propriedade] || COR_PROPRIEDADE['PRÓPRIO']}`}>{veiculo.propriedade || 'PRÓPRIO'}</span>
           <span className="text-[11px] font-medium px-3 py-1.5 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
-            🏭 {veiculo.empresa_id ? (empresasCatalogo.find(e => e.id === veiculo.empresa_id)?.nome || '?') : 'Sem empresa'}
+            <Icone emoji="🏭" /> {veiculo.empresa_id ? (empresasCatalogo.find(e => e.id === veiculo.empresa_id)?.nome || '?') : 'Sem empresa'}
           </span>
         </div>
       </div>
@@ -1275,7 +1276,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
           <div className="flex flex-col gap-2">
             {documentos.map(doc => (
               <a key={doc.id} href={doc.arquivo_url} target="_blank" rel="noopener noreferrer" className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-2 w-fit">
-                <span>{ICONE_DOCUMENTO[doc.tipo] || '📎'}</span>
+                <span>{comIcones(ICONE_DOCUMENTO[doc.tipo] || <><Icone emoji="📎" /></>)}</span>
                 <span className="uppercase">{doc.tipo}</span>
                 {doc.descricao && <span className="text-subtle font-medium normal-case">— {doc.descricao}</span>}
               </a>
@@ -1293,7 +1294,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
 
       <div className="pt-2">
         <button onClick={onVerManutencoes} className="bg-blue-50 text-accent hover:bg-blue-100 border border-blue-200 font-semibold text-[11px] px-4 py-2.5 rounded transition-colors">
-          🔧 Ver Manutenções deste Veículo
+          <Icone emoji="🔧" /> Ver Manutenções deste Veículo
         </button>
       </div>
     </div>

@@ -10,6 +10,7 @@ import { usePageAccess } from '../../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../../components/ui/HubStates';
 import { ehAdministradorGlobal } from '../../../../lib/permissoes';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../../components/ui/erp';
+import { Icone, comIcones } from '../../../../components/ui/Icone';
 
 // Listas fixas de apoio
 const TIPOS_VEICULO = ['CAMINHÃO', 'VAN', 'CARRO', 'UTILITÁRIO', 'CARRETA', 'MOTO', 'ÔNIBUS', 'OUTRO'];
@@ -423,14 +424,14 @@ export default function PainelControleFrota() {
       <div className="px-4 md:px-8 pt-6 flex-shrink-0">
         {veiculosComAlerta.length > 0 && (
           <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold px-4 py-3 rounded-lg">
-            ⚠️ {veiculosComAlerta.length} veículo(s) com Seguro, Licenciamento, IPVA ou Contrato de Locação vencido ou vencendo nos próximos 30 dias.
+            <Icone emoji="⚠️" /> {veiculosComAlerta.length} veículo(s) com Seguro, Licenciamento, IPVA ou Contrato de Locação vencido ou vencendo nos próximos 30 dias.
           </div>
         )}
         <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col md:flex-row gap-4 justify-between items-center">
           <div className="flex flex-col md:flex-row w-full md:w-auto gap-4 flex-grow max-w-2xl">
             <input
               type="text"
-              placeholder="🔍 Buscar por apelido, placa ou modelo..."
+              placeholder="Buscar por apelido, placa ou modelo..."
               className="flex-grow p-3 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
@@ -457,13 +458,13 @@ export default function PainelControleFrota() {
               onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
               disabled={empresasCatalogoVisivel.length <= 1}
             >
-              {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+              {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           </div>
 
           <button onClick={abrirModalNovoVeiculo} className={`${botaoCls('primario', 'sm')} w-full md:w-auto`}>
-            ➕ Novo Veículo
+            <Icone emoji="➕" /> Novo Veículo
           </button>
         </div>
       </div>
@@ -484,7 +485,7 @@ export default function PainelControleFrota() {
                 <div key={v.id} className="bg-white rounded-xl shadow-sm border border-line p-5 flex flex-col gap-3">
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-2">
-                      <span className="text-3xl">{ICONE_TIPO[v.tipo] || '🚙'}</span>
+                      <span className="text-3xl">{comIcones(ICONE_TIPO[v.tipo] || <><Icone emoji="🚙" /></>)}</span>
                       <div>
                         <h3 className="font-bold text-navy text-sm">{v.apelido}</h3>
                         <p className="text-[12px] text-muted font-medium">{v.placa}</p>
@@ -494,10 +495,10 @@ export default function PainelControleFrota() {
                       <span className={`text-[11px] font-semibold px-2 py-1 rounded-full border ${COR_STATUS[v.status] || COR_STATUS['INATIVO']}`}>{v.status}</span>
                       <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${COR_PROPRIEDADE[v.propriedade] || COR_PROPRIEDADE['PRÓPRIO']}`}>{v.propriedade || 'PRÓPRIO'}</span>
                       <span className="text-[11px] font-medium px-2 py-0.5 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
-                        🏭 {v.empresa_id ? (empresasCatalogo.find(e => e.id === v.empresa_id)?.nome || '?') : 'Sem empresa'}
+                        <Icone emoji="🏭" /> {v.empresa_id ? (empresasCatalogo.find(e => e.id === v.empresa_id)?.nome || '?') : 'Sem empresa'}
                       </span>
                       {!v.exibir_na_frota && (
-                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-full border bg-gray-100 text-gray-400 border-gray-300" title="Este veículo não aparece na página de visualização da Frota">🙈 Oculto</span>
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-full border bg-gray-100 text-gray-400 border-gray-300" title="Este veículo não aparece na página de visualização da Frota"><Icone emoji="🙈" /> Oculto</span>
                       )}
                     </div>
                   </div>
@@ -531,13 +532,13 @@ export default function PainelControleFrota() {
 
                   <div className="flex gap-2 pt-2 mt-auto">
                     <button onClick={() => abrirModalEditarVeiculo(v)} className="flex-1 bg-amber-100 text-amber-700 hover:bg-amber-200 font-semibold text-[11px] px-3 py-2 rounded transition-colors">
-                      ✏️ Editar Ficha
+                      <Icone emoji="✏️" /> Editar Ficha
                     </button>
                     <button onClick={() => abrirModalDocumentos(v)} className="bg-gray-100 text-gray-600 hover:bg-gray-200 font-semibold text-[11px] px-3 py-2 rounded transition-colors" title="Documentos anexados">
-                      📁
+                      <Icone emoji="📁" />
                     </button>
                     <button onClick={() => excluirVeiculo(v)} className="bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 font-semibold text-[11px] px-3 py-2 rounded transition-colors" title="Remover veículo">
-                      🗑️
+                      <Icone emoji="🗑️" />
                     </button>
                   </div>
                 </div>
@@ -554,7 +555,7 @@ export default function PainelControleFrota() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-bold text-sm">{modalVeiculo.isNew ? '➕ Novo Veículo' : '✏️ Editar Veículo'}</h3>
+              <h3 className="font-bold text-sm">{modalVeiculo.isNew ? <><Icone emoji="➕" /> Novo Veículo</> : <><Icone emoji="✏️" /> Editar Veículo</>}</h3>
               <button onClick={() => setModalVeiculo({ open: false, isNew: false, v: null })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
@@ -826,7 +827,7 @@ export default function PainelControleFrota() {
                 {!modalVeiculo.isNew && modalVeiculo.v.id && (
                   <p className="text-[11px] text-muted mt-3">
                     Para anexar apólice, CRLV e outros arquivos, use o botão{' '}
-                    <button type="button" onClick={() => abrirModalDocumentos(modalVeiculo.v as Veiculo)} className="text-accent font-semibold underline">📁 Documentos</button>{' '}
+                    <button type="button" onClick={() => abrirModalDocumentos(modalVeiculo.v as Veiculo)} className="text-accent font-semibold underline"><Icone emoji="📁" /> Documentos</button>{' '}
                     no card do veículo.
                   </p>
                 )}
@@ -840,7 +841,7 @@ export default function PainelControleFrota() {
 
             <div className="p-5 border-t border-line bg-white flex-shrink-0">
               <button onClick={salvarVeiculo} disabled={enviando} className={`${botaoCls('sucesso', 'md')} w-full`}>
-                {enviando ? '⏳ Enviando...' : '💾 Confirmar e Salvar'}
+                {enviando ? <><Icone emoji="⏳" /> Enviando...</> : <><Icone emoji="💾" /> Confirmar e Salvar</>}
               </button>
             </div>
           </div>
@@ -855,7 +856,7 @@ export default function PainelControleFrota() {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-bold text-sm">📁 Documentos do Veículo</h3>
+                <h3 className="font-bold text-sm"><Icone emoji="📁" /> Documentos do Veículo</h3>
                 <p className="text-[11px] text-blue-200 mt-0.5">{modalDocumentos.veiculo.apelido} ({modalDocumentos.veiculo.placa})</p>
               </div>
               <button onClick={() => setModalDocumentos({ open: false, veiculo: null })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
@@ -893,7 +894,7 @@ export default function PainelControleFrota() {
                   disabled={enviandoDocumento || !arquivoNovoDocumento}
                   className={`${botaoCls('primario', 'sm')} mt-3 w-full`}
                 >
-                  {enviandoDocumento ? '⏳ Enviando...' : '➕ Adicionar Documento'}
+                  {enviandoDocumento ? <><Icone emoji="⏳" /> Enviando...</> : <><Icone emoji="➕" /> Adicionar Documento</>}
                 </button>
               </div>
 
@@ -908,7 +909,7 @@ export default function PainelControleFrota() {
                   <div className="space-y-2">
                     {documentos.map(doc => (
                       <div key={doc.id} className="bg-white p-3 rounded-lg border border-line flex items-center gap-3">
-                        <span className="text-xl">{ICONE_DOCUMENTO[doc.tipo] || '📎'}</span>
+                        <span className="text-xl">{comIcones(ICONE_DOCUMENTO[doc.tipo] || <><Icone emoji="📎" /></>)}</span>
                         <div className="flex-grow min-w-0">
                           <p className="text-xs font-medium text-navy truncate">{doc.tipo}</p>
                           {doc.descricao && <p className="text-[11px] text-muted truncate">{doc.descricao}</p>}
@@ -918,7 +919,7 @@ export default function PainelControleFrota() {
                           <input type="checkbox" className="w-3.5 h-3.5 accent-accent" checked={doc.visivel_frota} onChange={() => alternarVisibilidadeDocumento(doc)} />
                           <span className="text-[12px] font-medium text-muted">{doc.visivel_frota ? 'Visível' : 'Restrito'}</span>
                         </label>
-                        <button onClick={() => excluirDocumento(doc)} className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold flex-shrink-0" title="Remover documento">🗑️</button>
+                        <button onClick={() => excluirDocumento(doc)} className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold flex-shrink-0" title="Remover documento"><Icone emoji="🗑️" /></button>
                       </div>
                     ))}
                   </div>
@@ -934,7 +935,7 @@ export default function PainelControleFrota() {
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
             <div className="text-5xl mb-4">
-              {dialog.type === 'loading' ? '⏳' : dialog.type === 'success' ? '✅' : '❌'}
+              {dialog.type === 'loading' ? <><Icone emoji="⏳" /></> : dialog.type === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="❌" /></>}
             </div>
             <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-navy'}`}>
               {dialog.title}

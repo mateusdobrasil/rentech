@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { papeisFuncionarioAction, definirPapelFuncionarioAction } from '../actions/actions-papeis';
+import { Icone } from '../../../components/ui/Icone';
 
 type Papeis = {
   vendedor: boolean;
@@ -45,7 +46,7 @@ export default function PapeisComerciais({ funcionarioId, accessToken, cpfAltera
   const caixa = 'flex items-center gap-2 text-[12px] font-medium text-gray-600';
   return (
     <div className="col-span-2 bg-white p-2.5 rounded-lg border border-indigo-100 space-y-2">
-      <div className="text-[12px] font-medium text-gray-500">💼 Papéis comerciais — grava na hora</div>
+      <div className="text-[12px] font-medium text-gray-500"><Icone emoji="💼" /> Papéis comerciais — grava na hora</div>
       {erro && <p className="text-[11px] font-semibold text-red-600">{erro}</p>}
       {!p && !erro && <p className="text-[11px] text-gray-400">Carregando…</p>}
       {p && (
@@ -53,15 +54,15 @@ export default function PapeisComerciais({ funcionarioId, accessToken, cpfAltera
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <label className={caixa}>
               <input type="checkbox" className="w-4 h-4" checked={p.vendedor} disabled={gravando !== ''} onChange={e => marcar('vendedor', e.target.checked)} />
-              🧑‍💼 Vendedor{gravando === 'vendedor' && '…'}
+              <Icone emoji="🧑‍💼" /> Vendedor{gravando === 'vendedor' && '…'}
             </label>
             <label className={caixa}>
               <input type="checkbox" className="w-4 h-4" checked={!!p.parceiro?.flag_cliente} disabled={gravando !== '' || !p.temCpf} onChange={e => marcar('cliente', e.target.checked)} />
-              🛒 Cliente{gravando === 'cliente' && '…'}
+              <Icone emoji="🛒" /> Cliente{gravando === 'cliente' && '…'}
             </label>
             <label className={caixa}>
               <input type="checkbox" className="w-4 h-4" checked={!!p.parceiro?.flag_fornecedor} disabled={gravando !== '' || !p.temCpf} onChange={e => marcar('fornecedor', e.target.checked)} />
-              🏭 Fornecedor{gravando === 'fornecedor' && '…'}
+              <Icone emoji="🏭" /> Fornecedor{gravando === 'fornecedor' && '…'}
             </label>
           </div>
           <div className="text-[11px] text-gray-500 space-y-0.5">

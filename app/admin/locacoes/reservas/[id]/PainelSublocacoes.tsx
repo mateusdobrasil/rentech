@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { margemOsAction } from '../../sublocacoes/actions';
 import { formatarMoeda } from '../../../../lib/formatadores';
 import { botaoCls, tab } from '../../../../components/ui/erp';
+import { Icone } from '../../../../components/ui/Icone';
 
 const STATUS: Record<string, string> = { SOLICITADO: 'bg-amber-50 text-amber-700 ring-amber-200', CONFIRMADO: 'bg-blue-50 text-blue-700 ring-blue-200', ENCERRADO: 'bg-gray-200 text-gray-600' };
 const ROTULO: Record<string, string> = { SOLICITADO: 'solicitada', CONFIRMADO: 'confirmada', ENCERRADO: 'encerrada' };
@@ -28,7 +29,7 @@ export default function PainelSublocacoes({ fichaId, accessToken, versao, podeSu
     <div className="bg-white p-6 rounded-xl border border-line shadow-sm">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-navy">🤝 Sublocação</h2>
+          <h2 className="text-sm font-semibold text-navy"><Icone emoji="🤝" /> Sublocação</h2>
           <p className="text-xs text-gray-500 mt-1">Equipamento pego com parceiros para esta OS. Confirmada, a quantidade deixa de pesar no nosso estoque.</p>
         </div>
         {podeSublocar && <button onClick={onSublocar} className={botaoCls('secundario', 'sm')}>+ Sublocar</button>}
@@ -56,7 +57,7 @@ export default function PainelSublocacoes({ fichaId, accessToken, versao, podeSu
             </tbody>
           </table>
           <p className="text-[11px] text-gray-400 mt-2">Receita = preço unitário do equipamento nesta OS × quantidade sublocada. Custo = equipamentos + frete + avarias cobradas pelo parceiro.</p>
-          {m.custo > 0 && <p className="text-[11px] font-semibold text-violet-700 bg-violet-50 rounded-lg px-3 py-2 mt-2">🤝 Consta sublocação nesta ficha: a comissão do vendedor é sobre o valor cobrado menos o custo da sublocação ({formatarMoeda(m.custo)}).</p>}
+          {m.custo > 0 && <p className="text-[11px] font-semibold text-violet-700 bg-violet-50 rounded-lg px-3 py-2 mt-2"><Icone emoji="🤝" /> Consta sublocação nesta ficha: a comissão do vendedor é sobre o valor cobrado menos o custo da sublocação ({formatarMoeda(m.custo)}).</p>}
         </div>
       )}
     </div>

@@ -20,6 +20,7 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { formatarDataBR } from '../../../lib/formatadores';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const fmtTamanho = (b: number | null) => {
   if (!b) return '—';
@@ -381,8 +382,8 @@ export default function DocumentosPage() {
   const isPdf = (mime: string | null) => mime === 'application/pdf';
 
   const badgeValidade = (s: Documento['statusValidade']) => {
-    if (s === 'VENCIDO') return <span className="text-[11px] font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded-full ">⚠ Vencido</span>;
-    if (s === 'VENCENDO') return <span className="text-[11px] font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full ">⏳ Vencendo</span>;
+    if (s === 'VENCIDO') return <span className="text-[11px] font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded-full "><Icone emoji="⚠" /> Vencido</span>;
+    if (s === 'VENCENDO') return <span className="text-[11px] font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full "><Icone emoji="⏳" /> Vencendo</span>;
     if (s === 'OK') return <span className="text-[11px] font-semibold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full ">✓ Válido</span>;
     return null;
   };
@@ -407,13 +408,13 @@ export default function DocumentosPage() {
           onClick={() => setAba('funcionarios')}
           className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'funcionarios' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
         >
-          👤 Funcionários
+          <Icone emoji="👤" /> Funcionários
         </button>
         <button
           onClick={() => setAba('empresa')}
           className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'empresa' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
         >
-          🏢 Empresa {(totaisEmpresa.vencidos + totaisEmpresa.vencendo) > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{totaisEmpresa.vencidos + totaisEmpresa.vencendo}</span>}
+          <Icone emoji="🏢" /> Empresa {(totaisEmpresa.vencidos + totaisEmpresa.vencendo) > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{totaisEmpresa.vencidos + totaisEmpresa.vencendo}</span>}
         </button>
       </div>
 
@@ -460,14 +461,14 @@ export default function DocumentosPage() {
             </div>
             {empresasCatalogoVisivel.length > 1 && (
               <select value={filtroEmpresaFunc} onChange={e => setFiltroEmpresaFunc(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt">
-                <option value="TODAS">🏭 Todas as empresas</option>
+                <option value="TODAS">Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
             )}
           </div>
           <div className="flex items-center gap-2">
             <ExportarDocumentos accessToken={accessToken} nomesLista={filtradas.map(l => l.nome)} categorias={categorias} />
-            <button onClick={() => setMostrarCats(!mostrarCats)} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2.5 rounded-lg">⚙ Categorias</button>
+            <button onClick={() => setMostrarCats(!mostrarCats)} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2.5 rounded-lg"><Icone emoji="⚙" /> Categorias</button>
           </div>
         </div>
 
@@ -485,7 +486,7 @@ export default function DocumentosPage() {
             <div className="flex flex-wrap gap-2">
               {categorias.map(c => (
                 <span key={c.id} className="text-[11px] font-semibold bg-blue-50 text-blue-700 px-2 py-1 rounded ">
-                  {c.nome}{c.exige_validade && <span className="text-amber-500 ml-1">⏳</span>}
+                  {c.nome}{c.exige_validade && <span className="text-amber-500 ml-1"><Icone emoji="⏳" /></span>}
                 </span>
               ))}
             </div>
@@ -517,20 +518,20 @@ export default function DocumentosPage() {
                         <span className="text-[12px] text-gray-400 font-medium">{l.cargo || '—'}</span>
                         {empresasCatalogoVisivel.length > 1 && (
                           <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>
-                            🏭 {nomeEmpresa(l.empresaId)}
+                            <Icone emoji="🏭" /> {nomeEmpresa(l.empresaId)}
                           </span>
                         )}
                       </td>
                       <td className="px-3 py-2.5 text-center font-bold text-accent">{l.totalDocs}</td>
                       <td className="px-3 py-2.5 text-center">
-                        {l.semDocumentos ? <span className="text-[11px] font-semibold text-amber-500 ">⚠ Sem documentos</span>
+                        {l.semDocumentos ? <span className="text-[11px] font-semibold text-amber-500 "><Icone emoji="⚠" /> Sem documentos</span>
                           : l.vencidos > 0 ? <span className="text-[11px] font-semibold text-red-600 ">{l.vencidos} vencido(s)</span>
                           : l.vencendo > 0 ? <span className="text-[11px] font-semibold text-amber-600 ">{l.vencendo} vencendo</span>
                           : <span className="text-[11px] font-semibold text-emerald-600 ">✓ Em dia</span>}
                       </td>
                       <td className="px-3 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-2">
-                          <button onClick={() => abrirFuncionario(l.nome)} className={botaoCls('secundario', 'sm')}>👁 Ver</button>
+                          <button onClick={() => abrirFuncionario(l.nome)} className={botaoCls('secundario', 'sm')}><Icone emoji="👁" /> Ver</button>
                           <button onClick={() => abrirParaEnviar(l.nome)} className={botaoCls('sucesso', 'sm')}>＋ Enviar</button>
                         </div>
                       </td>
@@ -583,7 +584,7 @@ export default function DocumentosPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => setMostrarCatsEmpresa(!mostrarCatsEmpresa)} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2.5 rounded-lg">⚙ Categorias</button>
+            <button onClick={() => setMostrarCatsEmpresa(!mostrarCatsEmpresa)} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2.5 rounded-lg"><Icone emoji="⚙" /> Categorias</button>
             <button onClick={() => setMostrarUploadEmpresa(!mostrarUploadEmpresa)} className={`text-[11px] font-bold px-4 py-2.5 rounded-lg transition-colors ${mostrarUploadEmpresa ? 'bg-gray-200 text-gray-700' : 'bg-green-600 text-white hover:bg-green-700'}`}>
               {mostrarUploadEmpresa ? '✕ Fechar envio' : '＋ Enviar documento'}
             </button>
@@ -604,7 +605,7 @@ export default function DocumentosPage() {
             <div className="flex flex-wrap gap-2">
               {categoriasEmpresa.map(c => (
                 <span key={c.id} className="text-[11px] font-semibold bg-blue-50 text-blue-700 px-2 py-1 rounded ">
-                  {c.nome}{c.exige_validade && <span className="text-amber-500 ml-1">⏳</span>}
+                  {c.nome}{c.exige_validade && <span className="text-amber-500 ml-1"><Icone emoji="⏳" /></span>}
                 </span>
               ))}
             </div>
@@ -646,7 +647,7 @@ export default function DocumentosPage() {
               <input ref={upRefEmpresa} type="file" accept="application/pdf,image/*" onChange={e => setUpArquivoEmpresa(e.target.files?.[0] || null)} className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-navy file:text-white file:font-semibold file:text-xs file:uppercase" />
             </div>
             <button onClick={enviarUploadEmpresa} disabled={enviandoEmpresa} className={`${botaoCls('sucesso', 'sm')} w-full`}>
-              {enviandoEmpresa ? '⏳ Enviando...' : '📤 Enviar Documento'}
+              {enviandoEmpresa ? <><Icone emoji="⏳" /> Enviando...</> : <><Icone emoji="📤" /> Enviar Documento</>}
             </button>
           </div>
         )}
@@ -659,13 +660,13 @@ export default function DocumentosPage() {
             <p className="text-center py-12 text-gray-400 font-semibold">Nenhum documento da empresa encontrado.</p>
           ) : docsEmpresaFiltrados.map(doc => (
             <div key={doc.id} className="bg-surface-alt rounded-lg border border-line p-3 flex items-center gap-3">
-              <div className="text-2xl">{isImagem(doc.tipo_mime) ? '🖼️' : isPdf(doc.tipo_mime) ? '📄' : '📎'}</div>
+              <div className="text-2xl">{isImagem(doc.tipo_mime) ? <><Icone emoji="🖼️" /></> : isPdf(doc.tipo_mime) ? <><Icone emoji="📄" /></> : <><Icone emoji="📎" /></>}</div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-semibold text-navy text-[13px] ">{doc.categoria}</span>
                   {badgeValidade(doc.statusValidade)}
                   <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corSeloEmpresa(doc.empresa_id)}`}>
-                    {doc.empresa_id ? `🏢 ${empresasCatalogo.find(e => e.id === doc.empresa_id)?.nome || '?'}` : '🌐 Todas as empresas'}
+                    {doc.empresa_id ? <><Icone emoji="🏢" />{` ${empresasCatalogo.find(e => e.id === doc.empresa_id)?.nome || '?'}`}</> : <><Icone emoji="🌐" /> Todas as empresas</>}
                   </span>
                 </div>
                 {doc.titulo && <p className="text-[11px] text-gray-600">{doc.titulo}</p>}
@@ -675,9 +676,9 @@ export default function DocumentosPage() {
                 </p>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => abrirPreviewEmpresa(doc)} title="Visualizar" className="text-gray-400 hover:text-navy p-1.5">👁</button>
-                <button onClick={() => baixarEmpresa(doc)} title="Baixar" className="text-gray-400 hover:text-emerald-600 p-1.5">⬇</button>
-                <button onClick={() => excluirEmpresa(doc)} title="Excluir" className="text-gray-400 hover:text-red-600 p-1.5">🗑</button>
+                <button onClick={() => abrirPreviewEmpresa(doc)} title="Visualizar" className="text-gray-400 hover:text-navy p-1.5"><Icone emoji="👁" /></button>
+                <button onClick={() => baixarEmpresa(doc)} title="Baixar" className="text-gray-400 hover:text-emerald-600 p-1.5"><Icone emoji="⬇" /></button>
+                <button onClick={() => excluirEmpresa(doc)} title="Excluir" className="text-gray-400 hover:text-red-600 p-1.5"><Icone emoji="🗑" /></button>
               </div>
             </div>
           ))}
@@ -730,10 +731,10 @@ export default function DocumentosPage() {
                 </div>
                 <label className="flex items-center gap-2 text-[11px] font-semibold text-gray-600 cursor-pointer bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 w-fit">
                   <input type="checkbox" checked={upVisivelPortal} onChange={e => setUpVisivelPortal(e.target.checked)} />
-                  👤 Visível no Portal do Funcionário
+                  <Icone emoji="👤" /> Visível no Portal do Funcionário
                 </label>
                 <button onClick={enviarUpload} disabled={enviando} className={`${botaoCls('sucesso', 'sm')} w-full`}>
-                  {enviando ? '⏳ Enviando...' : '📤 Enviar Documento'}
+                  {enviando ? <><Icone emoji="⏳" /> Enviando...</> : <><Icone emoji="📤" /> Enviar Documento</>}
                 </button>
               </div>
             )}
@@ -746,7 +747,7 @@ export default function DocumentosPage() {
                 <p className="text-center py-12 text-gray-400 font-semibold ">Nenhum documento. Clique em "Enviar" para adicionar.</p>
               ) : docsFunc.map(doc => (
                 <div key={doc.id} className="bg-white rounded-lg border border-line p-3 flex items-center gap-3">
-                  <div className="text-2xl">{isImagem(doc.tipo_mime) ? '🖼️' : isPdf(doc.tipo_mime) ? '📄' : '📎'}</div>
+                  <div className="text-2xl">{isImagem(doc.tipo_mime) ? <><Icone emoji="🖼️" /></> : isPdf(doc.tipo_mime) ? <><Icone emoji="📄" /></> : <><Icone emoji="📎" /></>}</div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-semibold text-navy text-[13px] ">{doc.categoria}</span>
@@ -764,11 +765,11 @@ export default function DocumentosPage() {
                       className={`flex items-center gap-1 text-[11px] font-semibold px-2 py-1.5 rounded-lg cursor-pointer transition-colors ${doc.visivel_portal ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-gray-50 text-gray-400 ring-gray-200'}`}
                     >
                       <input type="checkbox" className="hidden" checked={doc.visivel_portal} onChange={() => alternarVisivelPortal(doc)} />
-                      👤 Portal
+                      <Icone emoji="👤" /> Portal
                     </label>
-                    <button onClick={() => abrirPreview(doc)} title="Visualizar" className="text-gray-400 hover:text-navy p-1.5">👁</button>
-                    <button onClick={() => baixar(doc)} title="Baixar" className="text-gray-400 hover:text-emerald-600 p-1.5">⬇</button>
-                    <button onClick={() => excluir(doc)} title="Excluir" className="text-gray-400 hover:text-red-600 p-1.5">🗑</button>
+                    <button onClick={() => abrirPreview(doc)} title="Visualizar" className="text-gray-400 hover:text-navy p-1.5"><Icone emoji="👁" /></button>
+                    <button onClick={() => baixar(doc)} title="Baixar" className="text-gray-400 hover:text-emerald-600 p-1.5"><Icone emoji="⬇" /></button>
+                    <button onClick={() => excluir(doc)} title="Excluir" className="text-gray-400 hover:text-red-600 p-1.5"><Icone emoji="🗑" /></button>
                   </div>
                 </div>
               ))}
@@ -787,7 +788,7 @@ export default function DocumentosPage() {
                 <p className="text-[11px] text-gray-500">{previewDoc.nome_arquivo}</p>
               </div>
               <div className="flex items-center gap-2">
-                <button onClick={() => baixar(previewDoc)} className={botaoCls('sucesso', 'sm')}>⬇ Baixar</button>
+                <button onClick={() => baixar(previewDoc)} className={botaoCls('sucesso', 'sm')}><Icone emoji="⬇" /> Baixar</button>
                 <button onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }} className="text-[11px] font-bold bg-gray-100 px-3 py-2 rounded-lg">Fechar</button>
               </div>
             </div>
@@ -799,7 +800,7 @@ export default function DocumentosPage() {
               ) : (
                 <div className="p-12 text-center">
                   <p className="text-gray-500 mb-3">Este tipo de arquivo não tem pré-visualização.</p>
-                  <button onClick={() => baixar(previewDoc)} className={botaoCls('primario', 'sm')}>⬇ Baixar arquivo</button>
+                  <button onClick={() => baixar(previewDoc)} className={botaoCls('primario', 'sm')}><Icone emoji="⬇" /> Baixar arquivo</button>
                 </div>
               )}
             </div>
@@ -817,7 +818,7 @@ export default function DocumentosPage() {
                 <p className="text-[11px] text-gray-500">{previewDocEmpresa.nome_arquivo}</p>
               </div>
               <div className="flex items-center gap-2">
-                <button onClick={() => baixarEmpresa(previewDocEmpresa)} className={botaoCls('sucesso', 'sm')}>⬇ Baixar</button>
+                <button onClick={() => baixarEmpresa(previewDocEmpresa)} className={botaoCls('sucesso', 'sm')}><Icone emoji="⬇" /> Baixar</button>
                 <button onClick={() => { setPreviewUrlEmpresa(null); setPreviewDocEmpresa(null); }} className="text-[11px] font-bold bg-gray-100 px-3 py-2 rounded-lg">Fechar</button>
               </div>
             </div>
@@ -829,7 +830,7 @@ export default function DocumentosPage() {
               ) : (
                 <div className="p-12 text-center">
                   <p className="text-gray-500 mb-3">Este tipo de arquivo não tem pré-visualização.</p>
-                  <button onClick={() => baixarEmpresa(previewDocEmpresa)} className={botaoCls('primario', 'sm')}>⬇ Baixar arquivo</button>
+                  <button onClick={() => baixarEmpresa(previewDocEmpresa)} className={botaoCls('primario', 'sm')}><Icone emoji="⬇" /> Baixar arquivo</button>
                 </div>
               )}
             </div>

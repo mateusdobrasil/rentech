@@ -5,6 +5,7 @@
 // Reserva, Eventos/Feiras) — mesmo formato nas 5, então fica um componente
 // só em vez de repetir a formatação em cada page.tsx.
 import type { UltimaSincronizacao } from '../../lib/syncLog';
+import { Icone } from './Icone';
 
 export default function UltimaSincronizacaoInfo({ info, carregando }: { info: UltimaSincronizacao | null; carregando: boolean }) {
   if (carregando) return <p className="text-[11px] text-gray-400 font-medium mt-2">Verificando última sincronização...</p>;
@@ -13,7 +14,7 @@ export default function UltimaSincronizacaoInfo({ info, carregando }: { info: Ul
   const data = new Date(info.finalizado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
   if (info.status === 'erro') {
-    return <p className="text-[11px] text-red-500 font-medium mt-2">⚠ Última tentativa: {data} — falhou ({info.erro || 'erro desconhecido'})</p>;
+    return <p className="text-[11px] text-red-500 font-medium mt-2"><Icone emoji="⚠" /> Última tentativa: {data} — falhou ({info.erro || 'erro desconhecido'})</p>;
   }
 
   return (

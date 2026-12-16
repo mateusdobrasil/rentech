@@ -13,6 +13,7 @@ import { buscarMeuEspelhoPontoAction, baixarMeuEspelhoPontoPdfAction, listarMinh
 import JustificarPonto from './JustificarPonto';
 import SolicitarFolga from './SolicitarFolga';
 import { botaoCls, tab } from '../components/ui/erp';
+import { Icone } from '../components/ui/Icone';
 
 export interface RegistroDia {
   data: string;
@@ -201,14 +202,14 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
             onClick={() => setFolgaAberta(true)}
             className={botaoCls('secundario', 'sm')}
           >
-            🏖️ Solicitar folga
+            <Icone emoji="🏖️" /> Solicitar folga
           </button>
           <button
             onClick={baixarPdf}
             disabled={baixando || carregando}
             className={botaoCls('primario', 'sm')}
           >
-            {baixando ? 'Gerando...' : '⬇ Baixar PDF'}
+            {baixando ? 'Gerando...' : <><Icone emoji="⬇" /> Baixar PDF</>}
           </button>
         </div>
       </div>

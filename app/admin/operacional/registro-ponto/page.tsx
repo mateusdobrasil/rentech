@@ -10,6 +10,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { AcessoNegado, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 export default function RegistroDePontoOperacional() {
   const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken, permissaoBruta } = usePageAccess({ nomeFallback: 'Gestor' });
@@ -76,10 +77,10 @@ export default function RegistroDePontoOperacional() {
       <div className="px-4 md:px-8 pt-6 flex-shrink-0 flex flex-wrap items-center justify-between gap-3">
         <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1">
           <button onClick={() => setAba('consulta')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${aba === 'consulta' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
-            🕒 Consulta
+            <Icone emoji="🕒" /> Consulta
           </button>
           <button onClick={() => setAba('folga')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${aba === 'folga' ? 'bg-cyan-600 text-white shadow-sm' : 'text-muted hover:text-cyan-700'}`}>
-            🏖️ Solicitação Folga
+            <Icone emoji="🏖️" /> Solicitação Folga
             {folgasPendentes > 0 && <span className="bg-white/25 px-1.5 py-0.5 rounded-full text-[11px]">{folgasPendentes}</span>}
           </button>
         </div>
@@ -90,7 +91,7 @@ export default function RegistroDePontoOperacional() {
           disabled={empresasCatalogoVisivel.length <= 1}
           className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
         >
-          {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+          {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
           {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
         </select>
       </div>

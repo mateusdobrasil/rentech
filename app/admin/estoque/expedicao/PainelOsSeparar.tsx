@@ -7,6 +7,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { osParaSepararAction } from './actions-fichas';
 import { botaoCls, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 export interface OsSeparar {
   ficha_id: number; numero: string; origem: 'SISTEMA' | 'P2S'; status: string; empresa_id: number;
@@ -41,7 +42,7 @@ export default function PainelOsSeparar({ accessToken, onCriarChecklist }: { acc
   if (carregando) return null;
   if (erro) return <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-xs no-print">OS para separar: {erro}</div>;
   if (!os.length) {
-    return <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-4 text-xs font-semibold no-print">✔ Nenhuma OS aprovada aguardando separação — todas já estão em checklist.</div>;
+    return <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-4 text-xs font-semibold no-print"><Icone emoji="✔" /> Nenhuma OS aprovada aguardando separação — todas já estão em checklist.</div>;
   }
 
   const urgentes = os.filter(o => o.dias_ate_saida <= 7);
@@ -52,7 +53,7 @@ export default function PainelOsSeparar({ accessToken, onCriarChecklist }: { acc
     <div className="bg-white rounded-xl border-2 border-orange-300 shadow-sm p-4 md:p-6 no-print">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-3">
         <div>
-          <h2 className="text-base font-semibold text-navy">📦 OS para separar
+          <h2 className="text-base font-semibold text-navy"><Icone emoji="📦" /> OS para separar
             <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full bg-orange-500 text-white align-middle">{os.length}</span>
             {novas > 0 && <span className="ml-1 text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white align-middle">{novas} nova{novas > 1 ? 's' : ''}</span>}
           </h2>
@@ -86,7 +87,7 @@ export default function PainelOsSeparar({ accessToken, onCriarChecklist }: { acc
                 <td className="px-3 py-2 whitespace-nowrap text-gray-500">{dataBR(o.inicio)} a {dataBR(o.fim)}</td>
                 <td className="px-3 py-2 text-right font-semibold">{o.qtd_itens.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</td>
                 <td className="px-3 py-2 text-right whitespace-nowrap">
-                  <button onClick={() => onCriarChecklist(o)} className={botaoCls('primario', 'sm')}>➕ Criar checklist</button>
+                  <button onClick={() => onCriarChecklist(o)} className={botaoCls('primario', 'sm')}><Icone emoji="➕" /> Criar checklist</button>
                 </td>
               </tr>
             ))}

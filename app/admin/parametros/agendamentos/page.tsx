@@ -15,6 +15,7 @@ import { useToast, useConfirm } from '../../../components/ui/NotificationProvide
 import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Tipos de Automação (RotinaAutomacaoDB vem de ./actions, refletindo a tabela parametros_automacoes)
 
@@ -341,13 +342,13 @@ export default function GestaoAgendamentos() {
               disabled={empresasCatalogoVisivel.length <= 1}
               className="h-9 px-2.5 border border-line-strong rounded-lg text-sm text-ink bg-white disabled:opacity-70 disabled:cursor-not-allowed"
             >
-              {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+              {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
               {empresasCatalogoVisivel.map((e) => (
                 <option key={e.id} value={e.id}>{e.nome}</option>
               ))}
             </select>
             <button onClick={abrirModalCriar} className={`${botaoCls('primario')} flex-1`}>
-              ➕ Criar Nova Automação
+              <Icone emoji="➕" /> Criar Nova Automação
             </button>
           </div>
         </div>
@@ -399,7 +400,7 @@ export default function GestaoAgendamentos() {
               <div className="p-5 flex-grow">
                 <div className="flex justify-between items-start mb-4">
                   <span className={`text-[11px] font-semibold px-3 py-1 rounded-full ${rotina.tipo === 'CRON' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200'}`}>
-                    {rotina.tipo === 'CRON' ? '⏱️ Agendamento (Cron)' : '⚡ Evento (Webhook)'}
+                    {rotina.tipo === 'CRON' ? <><Icone emoji="⏱️" /> Agendamento (Cron)</> : <><Icone emoji="⚡" /> Evento (Webhook)</>}
                   </span>
                   
                   {/* Toggle Switch */}
@@ -418,15 +419,15 @@ export default function GestaoAgendamentos() {
 
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-gray-400 text-sm">🎯</span>
+                    <span className="text-gray-400 text-sm"><Icone emoji="🎯" /></span>
                     <span className="text-xs font-semibold text-ink">{rotina.publico_alvo}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-gray-400 text-sm">🔄</span>
+                    <span className="text-gray-400 text-sm"><Icone emoji="🔄" /></span>
                     <span className="text-xs font-semibold text-accent bg-blue-50 px-2 py-0.5 rounded border border-blue-100">{rotina.gatilho}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-gray-400 text-sm">🏭</span>
+                    <span className="text-gray-400 text-sm"><Icone emoji="🏭" /></span>
                     <span className="text-xs font-semibold text-ink">
                       {rotina.empresa_id ? (empresasCatalogo.find(e => e.id === rotina.empresa_id)?.nome || 'Empresa removida') : 'Todas as empresas'}
                     </span>
@@ -438,7 +439,7 @@ export default function GestaoAgendamentos() {
                 <div className="flex gap-2 flex-wrap">
                   {rotina.canais.length === 0 && (
                     <span className="bg-sky-100 text-sky-700 text-[11px] font-medium px-2 py-1 rounded-md border border-sky-200" title="Card só de controle — não envia mensagem">
-                      ⏱️ Apenas agendamento
+                      <Icone emoji="⏱️" /> Apenas agendamento
                     </span>
                   )}
                   {rotina.canais.includes('WhatsApp') && (
@@ -465,7 +466,7 @@ export default function GestaoAgendamentos() {
                     {duplicandoId === rotina.id ? 'Duplicando...' : 'Duplicar ⧉'}
                   </button>
                   <button onClick={() => abrirModalEditar(rotina)} className="text-[12px] font-medium text-accent hover:underline">
-                    Configurar ⚙️
+                    Configurar <Icone emoji="⚙️" />
                   </button>
                 </div>
               </div>
@@ -482,7 +483,7 @@ export default function GestaoAgendamentos() {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <h3 className="font-bold text-sm">
-                {modalAutomacao.isNew ? '➕ Nova Automação' : '⚙️ Configurar Automação'}
+                {modalAutomacao.isNew ? <><Icone emoji="➕" /> Nova Automação</> : <><Icone emoji="⚙️" /> Configurar Automação</>}
               </h3>
               <button onClick={() => setModalAutomacao(null)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
@@ -533,8 +534,8 @@ export default function GestaoAgendamentos() {
                   value={modalAutomacao.form.tipo}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, tipo: e.target.value as 'CRON' | 'WEBHOOK' } })}
                 >
-                  <option value="CRON">⏱️ Agendamento (Cron)</option>
-                  <option value="WEBHOOK">⚡ Evento (Webhook)</option>
+                  <option value="CRON">Agendamento (Cron)</option>
+                  <option value="WEBHOOK">Evento (Webhook)</option>
                 </select>
               </div>
 
@@ -605,7 +606,7 @@ export default function GestaoAgendamentos() {
                     </p>
                   ) : (
                     <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5 mt-1">
-                      ⚠️ Sem evento de sistema vinculado — esta automação nunca vai disparar sozinha. Um evento novo, que o sistema ainda não sabe detectar, precisa ser adicionado ao código uma vez.
+                      <Icone emoji="⚠️" /> Sem evento de sistema vinculado — esta automação nunca vai disparar sozinha. Um evento novo, que o sistema ainda não sabe detectar, precisa ser adicionado ao código uma vez.
                     </p>
                   )}
                 </div>
@@ -659,7 +660,7 @@ export default function GestaoAgendamentos() {
                           : { ...modalAutomacao.form, apenas_agendamento: false },
                       })}
                     />
-                    ⏱️ Apenas agendamento (sem mensagem)
+                    <Icone emoji="⏱️" /> Apenas agendamento (sem mensagem)
                   </label>
                 </div>
                 {modalAutomacao.form.apenas_agendamento && (
@@ -759,7 +760,7 @@ export default function GestaoAgendamentos() {
                         }
                       })}
                     />
-                    🎂 Aniversariantes do dia (funcionários)
+                    <Icone emoji="🎂" /> Aniversariantes do dia (funcionários)
                   </label>
                   {modalAutomacao.form.tipo === 'CRON' && (
                     <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
@@ -779,7 +780,7 @@ export default function GestaoAgendamentos() {
                           }
                         })}
                       />
-                      ⏰ Ponto incompleto ontem (só entrada ou só saída)
+                      <Icone emoji="⏰" /> Ponto incompleto ontem (só entrada ou só saída)
                     </label>
                   )}
                   {modalAutomacao.form.tipo === 'CRON' && (
@@ -800,7 +801,7 @@ export default function GestaoAgendamentos() {
                           }
                         })}
                       />
-                      🩺 Não bateu ponto ontem (oferece abonar)
+                      <Icone emoji="🩺" /> Não bateu ponto ontem (oferece abonar)
                     </label>
                   )}
                 </div>
@@ -876,7 +877,7 @@ export default function GestaoAgendamentos() {
                   disabled={salvandoAutomacao}
                   className="text-[12px] font-medium text-red-600 hover:underline disabled:opacity-50"
                 >
-                  🗑️ Excluir
+                  <Icone emoji="🗑️" /> Excluir
                 </button>
               ) : <span />}
               <div className="flex gap-2">

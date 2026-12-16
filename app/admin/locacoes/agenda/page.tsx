@@ -13,6 +13,7 @@ import { formatarDataBR } from '../../../lib/formatadores';
 import { somarDias, hojeISO } from '../../../lib/locacao/datas';
 import { STATUS_FICHA, numeroFicha } from '../reservas/statusFicha';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Agenda de disponibilidade (2026-11-17): uma linha por equipamento, uma
 // coluna por dia; a célula mostra quanto sobra LIVRE (estoque − reservado).
@@ -151,9 +152,9 @@ export default function AgendaPage() {
                   className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-line'}`}>{e.nome}</button>
               ))}
               <div className="flex items-center gap-1 ml-1">
-                <button onClick={() => setInicio(somarDias(inicio, -periodo))} className={botaoCls('secundario', 'sm')} title="Período anterior">◀</button>
+                <button onClick={() => setInicio(somarDias(inicio, -periodo))} className={botaoCls('secundario', 'sm')} title="Período anterior"><Icone emoji="◀" /></button>
                 <input type="date" value={inicio} onChange={e => e.target.value && setInicio(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
-                <button onClick={() => setInicio(somarDias(inicio, periodo))} className={botaoCls('secundario', 'sm')} title="Próximo período">▶</button>
+                <button onClick={() => setInicio(somarDias(inicio, periodo))} className={botaoCls('secundario', 'sm')} title="Próximo período"><Icone emoji="▶" /></button>
                 <button onClick={() => setInicio(hojeISO())} className={botaoCls('secundario', 'sm')}>Hoje</button>
               </div>
               <div className="flex rounded-lg border border-line-strong overflow-hidden">

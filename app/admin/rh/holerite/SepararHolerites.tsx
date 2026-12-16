@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { salvarDocumentosContabeisAction, identificarFuncionarioOcrAction } from '../actions/actions-documentos';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // pdf-lib e pdfjs são carregados dinamicamente (client-side) para separar e
 // renderizar as páginas. Nada disso depende do servidor/Vercel.
@@ -264,7 +265,7 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
             <h2 className="text-base font-semibold text-navy">Separar Holerites da Contabilidade</h2>
             <p className="text-sm text-gray-500">Importa o PDF, separa por página e associa a cada funcionário.</p>
           </div>
-          {onFechar && <button onClick={onFechar} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-lg">⬅ Voltar</button>}
+          {onFechar && <button onClick={onFechar} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-lg"><Icone emoji="⬅" /> Voltar</button>}
         </div>
 
         {/* Tipo de documento primeiro — decide se competência é mês ou ano */}
@@ -354,7 +355,7 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
 
         {processando && (
           <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm font-semibold text-blue-700">
-            ⏳ {progresso}
+            <Icone emoji="⏳" /> {progresso}
           </div>
         )}
       </div>
@@ -369,7 +370,7 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
               <span className={elegiveis.length === paginas.length ? 'text-emerald-600' : 'text-amber-600'}>
                 {elegiveis.length === paginas.length
                   ? '✓ Contagem bate com os elegíveis'
-                  : `⚠ ${paginas.length} páginas vs ${elegiveis.length} elegíveis`}
+                  : <><Icone emoji="⚠" />{` ${paginas.length} páginas vs ${elegiveis.length} elegíveis`}</>}
               </span>
               {semAssociacao > 0 && <span className="text-amber-600">· {semAssociacao} sem associação</span>}
               {duplicados.size > 0 && <span className="text-red-600">· {duplicados.size} duplicado(s)</span>}
@@ -377,12 +378,12 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
               {precisamRevisao > 0 && <span className="text-amber-600">· {precisamRevisao} sem leitura (revisar manualmente)</span>}
             </div>
             <button onClick={salvar} disabled={salvando} className={botaoCls('sucesso', 'sm')}>
-              {salvando ? `⏳ ${progresso || 'Salvando...'}` : '💾 Salvar Documentos'}
+              {salvando ? <><Icone emoji="⏳" />{` ${progresso || 'Salvando...'}`}</> : <><Icone emoji="💾" /> Salvar Documentos</>}
             </button>
           </div>
 
           <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mb-4 font-medium">
-            ⚠ O nome de cada página foi lido automaticamente por OCR (AWS Textract). Onde o OCR não conseguiu ler com segurança, a página cai para a ordem alfabética e fica marcada como &ldquo;revisar&rdquo; — confira essas pelo nome visível e ajuste no dropdown se necessário.
+            <Icone emoji="⚠" /> O nome de cada página foi lido automaticamente por OCR (AWS Textract). Onde o OCR não conseguiu ler com segurança, a página cai para a ordem alfabética e fica marcada como &ldquo;revisar&rdquo; — confira essas pelo nome visível e ajuste no dropdown se necessário.
           </p>
 
           {/* Grade de revisão: imagem da página + dropdown */}
@@ -396,8 +397,8 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
                     <div className="flex items-center gap-1.5">
                       {p.confianca === 'ALTA' && <span className="text-[11px] font-semibold text-emerald-600 ">✓ OCR</span>}
                       {p.confianca === 'MEDIA' && <span className="text-[11px] font-semibold text-blue-600 ">OCR (conferir)</span>}
-                      {p.funcionarioNome && p.confianca === 'MANUAL' && <span className="text-[11px] font-semibold text-amber-600 ">⚠ revisar</span>}
-                      {dup && <span className="text-[11px] font-semibold text-red-600 ">⚠ duplicado</span>}
+                      {p.funcionarioNome && p.confianca === 'MANUAL' && <span className="text-[11px] font-semibold text-amber-600 "><Icone emoji="⚠" /> revisar</span>}
+                      {dup && <span className="text-[11px] font-semibold text-red-600 "><Icone emoji="⚠" /> duplicado</span>}
                       {!p.funcionarioNome && <span className="text-[11px] font-semibold text-amber-600 ">ignorada</span>}
                     </div>
                   </div>

@@ -10,6 +10,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // (11) 9••••-1234 — mostra só o fim do celular da ficha
 const mascararCelular = (cel: string | null | undefined) => {
@@ -539,7 +540,7 @@ export default function GestaoPermissoes() {
       {/* FEEDBACK POPUP */}
       {feedback.show && (
         <div className={`fixed top-6 right-8 px-6 py-3 rounded-lg shadow-xl z-50 font-semibold text-xs ${feedback.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>
-          {feedback.type === 'success' ? '✅ ' : '❌ '}{feedback.msg}
+          {feedback.type === 'success' ? <><Icone emoji="✅" /> </> : <><Icone emoji="❌" /> </>}{feedback.msg}
         </div>
       )}
 
@@ -554,7 +555,7 @@ export default function GestaoPermissoes() {
             <div className="w-full md:w-1/2">
               <input 
                 type="text" 
-                placeholder="🔍 Buscar colaborador por nome, e-mail ou setor..." 
+                placeholder="Buscar colaborador por nome, e-mail ou setor..." 
                 className="w-full p-3.5 border border-gray-300 rounded-lg text-sm font-semibold text-navy bg-white outline-none focus:border-accent shadow-sm"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
@@ -564,7 +565,7 @@ export default function GestaoPermissoes() {
               onClick={abrirModalNovoUsuario}
               className={`${botaoCls('primario', 'sm')} w-full md:w-auto`}
             >
-              ➕ Registrar Novo Usuário
+              <Icone emoji="➕" /> Registrar Novo Usuário
             </button>
           </div>
 
@@ -594,10 +595,10 @@ export default function GestaoPermissoes() {
                           {user.permissao}
                         </span>
                         <button onClick={() => abrirModalEdicao(user)} className={`${botaoCls('secundario', 'sm')} shrink-0`}>
-                          ⚙️ Gerenciar
+                          <Icone emoji="⚙️" /> Gerenciar
                         </button>
                       </div>
-                      <p className="text-[12px] text-muted font-medium mb-1">🏢 {descricaoEmpresasDe(user)}</p>
+                      <p className="text-[12px] text-muted font-medium mb-1"><Icone emoji="🏢" /> {descricaoEmpresasDe(user)}</p>
                       <p className="text-[12px] text-subtle font-medium">
                         {user.ultimo_acesso
                           ? `Último acesso: ${new Date(user.ultimo_acesso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`
@@ -630,7 +631,7 @@ export default function GestaoPermissoes() {
                             <span className="text-xs text-muted font-semibold">{user.email}</span>
                             {user.funcionario_id && fichaPorId[user.funcionario_id] ? (
                               <span className="block text-[11px] font-semibold text-emerald-700 mt-1">
-                                🔗 {fichaPorId[user.funcionario_id].nome_completo}{fichaPorId[user.funcionario_id].celular ? ` · 💬 ${mascararCelular(fichaPorId[user.funcionario_id].celular)}` : ' · sem celular na ficha'}
+                                <Icone emoji="🔗" /> {fichaPorId[user.funcionario_id].nome_completo}{fichaPorId[user.funcionario_id].celular ? ` · 💬 ${mascararCelular(fichaPorId[user.funcionario_id].celular)}` : ' · sem celular na ficha'}
                               </span>
                             ) : (
                               <span className="block text-[12px] font-medium text-subtle mt-1">Sem colaborador vinculado</span>
@@ -640,7 +641,7 @@ export default function GestaoPermissoes() {
                             <span className={`px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest ${getBadgeColor(user.permissao)}`}>
                               {user.permissao}
                             </span>
-                            <span className="block text-[12px] text-muted font-medium mt-1">🏢 {descricaoEmpresasDe(user)}</span>
+                            <span className="block text-[12px] text-muted font-medium mt-1"><Icone emoji="🏢" /> {descricaoEmpresasDe(user)}</span>
                           </td>
                           <td className="p-4 text-xs text-muted font-semibold">
                             {user.ultimo_acesso
@@ -649,7 +650,7 @@ export default function GestaoPermissoes() {
                           </td>
                           <td className="p-4 text-center">
                             <button onClick={() => abrirModalEdicao(user)} className={botaoCls('secundario', 'sm')}>
-                              ⚙️ Gerenciar
+                              <Icone emoji="⚙️" /> Gerenciar
                             </button>
                           </td>
                         </tr>
@@ -720,7 +721,7 @@ export default function GestaoPermissoes() {
                 )}
                 {/* <-- CORRIGIDO AQUI --> */}
                 <button onClick={salvarConfigPagina} disabled={loading} className={`${botaoCls('primario', 'sm')} w-full`}>
-                  {loading ? '...' : editandoPaginaId ? '💾 Gravar Alterações' : '➕ Ativar Proteção de Rota'}
+                  {loading ? '...' : editandoPaginaId ? <><Icone emoji="💾" /> Gravar Alterações</> : <><Icone emoji="➕" /> Ativar Proteção de Rota</>}
                 </button>
               </div>
             </div>
@@ -731,7 +732,7 @@ export default function GestaoPermissoes() {
             <div className="p-4 border-b border-line bg-surface-alt flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
-                placeholder="🔍 Filtrar rotas por endereço ou nome da página..."
+                placeholder="Filtrar rotas por endereço ou nome da página..."
                 value={buscaPagina} onChange={e => setBuscaPagina(e.target.value)}
                 className="w-full max-w-md p-2 border border-gray-300 rounded-lg text-xs font-semibold outline-none focus:border-accent"
               />
@@ -740,11 +741,11 @@ export default function GestaoPermissoes() {
                 onChange={e => setFiltroSetorPagina(e.target.value)}
                 className="w-full sm:w-56 p-2 border border-gray-300 rounded-lg text-xs font-semibold text-navy bg-white outline-none focus:border-accent"
               >
-                <option value="">🏷️ Todos os setores</option>
+                <option value="">Todos os setores</option>
                 {setores.map(s => (
                   <option key={s.id} value={s.nome}>{s.nome}</option>
                 ))}
-                <option value="__SEM_ACESSO__">⛔ Sem acesso configurado</option>
+                <option value="__SEM_ACESSO__">Sem acesso configurado</option>
               </select>
             </div>
             
@@ -766,7 +767,7 @@ export default function GestaoPermissoes() {
                             </span>
                           ))}
                           {p.permissoes_permitidas.length === 0 && (
-                            <span className="text-red-600 bg-red-50 border border-red-200 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider">⛔ BLOQUEIO TOTAL (Sem acessos)</span>
+                            <span className="text-red-600 bg-red-50 border border-red-200 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider"><Icone emoji="⛔" /> BLOQUEIO TOTAL (Sem acessos)</span>
                           )}
                         </div>
                         <div className="flex items-center gap-2 mt-3">
@@ -805,7 +806,7 @@ export default function GestaoPermissoes() {
                                 </span>
                               ))}
                               {p.permissoes_permitidas.length === 0 && (
-                                <span className="text-red-600 bg-red-50 border border-red-200 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider">⛔ BLOQUEIO TOTAL (Sem acessos)</span>
+                                <span className="text-red-600 bg-red-50 border border-red-200 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider"><Icone emoji="⛔" /> BLOQUEIO TOTAL (Sem acessos)</span>
                               )}
                             </div>
                           </td>
@@ -861,7 +862,7 @@ export default function GestaoPermissoes() {
                 disabled={salvandoSetor || !novoSetor.trim()}
                 className={`${botaoCls('alerta', 'sm')} w-full`}
               >
-                {salvandoSetor ? '...' : '➕ Cadastrar Setor'}
+                {salvandoSetor ? '...' : <><Icone emoji="➕" /> Cadastrar Setor</>}
               </button>
             </div>
           </div>
@@ -946,7 +947,7 @@ export default function GestaoPermissoes() {
             <div className="w-full md:w-1/2">
               <input
                 type="text"
-                placeholder="🔍 Buscar colaborador por nome, cargo ou CPF..."
+                placeholder="Buscar colaborador por nome, cargo ou CPF..."
                 className="w-full p-3.5 border border-gray-300 rounded-lg text-sm font-semibold text-navy bg-white outline-none focus:border-emerald-600 shadow-sm"
                 value={buscaPortal}
                 onChange={(e) => setBuscaPortal(e.target.value)}
@@ -1049,7 +1050,7 @@ export default function GestaoPermissoes() {
             <div className="w-full md:w-1/2">
               <input
                 type="text"
-                placeholder="🔍 Buscar página por nome ou endereço da rota..."
+                placeholder="Buscar página por nome ou endereço da rota..."
                 className="w-full p-3.5 border border-gray-300 rounded-lg text-sm font-semibold text-navy bg-white outline-none focus:border-red-500 shadow-sm"
                 value={buscaSeguranca}
                 onChange={(e) => setBuscaSeguranca(e.target.value)}
@@ -1160,7 +1161,7 @@ export default function GestaoPermissoes() {
                     onClick={() => setNovoUsuario({ ...novoUsuario, senha: gerarSenhaAleatoria() })}
                     className="shrink-0 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-[11px] px-3 rounded-lg transition-colors"
                   >
-                    🎲 Gerar
+                    <Icone emoji="🎲" /> Gerar
                   </button>
                 </div>
                 <p className="text-[12px] text-subtle font-medium mt-1 leading-tight">Compartilhe esta senha com o colaborador — ele poderá alterá-la depois do primeiro acesso.</p>
@@ -1281,8 +1282,8 @@ export default function GestaoPermissoes() {
                   const fc = modalEdicao.user.funcionario_id ? fichaPorId[modalEdicao.user.funcionario_id] : null;
                   if (!fc) return <p className="text-[12px] text-subtle font-medium mt-2 leading-tight">Sem vínculo, o "Esqueci minha senha" deste usuário só funciona por e-mail.</p>;
                   return fc.celular
-                    ? <p className="text-[11px] text-emerald-700 font-semibold mt-2 leading-tight">💬 O código do "Esqueci minha senha" por WhatsApp vai para {mascararCelular(fc.celular)} (celular da ficha).</p>
-                    : <p className="text-[11px] text-amber-600 font-semibold mt-2 leading-tight">⚠ A ficha deste colaborador não tem celular — cadastre na Ficha do Funcionário pra liberar o WhatsApp.</p>;
+                    ? <p className="text-[11px] text-emerald-700 font-semibold mt-2 leading-tight"><Icone emoji="💬" /> O código do "Esqueci minha senha" por WhatsApp vai para {mascararCelular(fc.celular)} (celular da ficha).</p>
+                    : <p className="text-[11px] text-amber-600 font-semibold mt-2 leading-tight"><Icone emoji="⚠" /> A ficha deste colaborador não tem celular — cadastre na Ficha do Funcionário pra liberar o WhatsApp.</p>;
                 })()}
               </div>
 
@@ -1367,7 +1368,7 @@ export default function GestaoPermissoes() {
                   </div>
                   <button onClick={() => resetarMfa(modalEdicao.user!)} disabled={resetandoMfa}
                     className={`${botaoCls('secundario', 'sm')} shrink-0`}>
-                    {resetandoMfa ? '...' : '🔄 Resetar 2FA'}
+                    {resetandoMfa ? '...' : <><Icone emoji="🔄" /> Resetar 2FA</>}
                   </button>
                 </div>
               )}

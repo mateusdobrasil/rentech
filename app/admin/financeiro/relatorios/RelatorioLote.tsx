@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { listarLotesRelatorioAction, detalheLoteRelatorioAction, atualizarStatusItauLoteAction } from '../actions';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { botaoCls, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const BRL = formatarMoeda;
 const fmtMesBR = (m: string) => { const [a, mm] = (m || '').split('-'); return mm ? `${mm}/${a}` : '—'; };
@@ -166,7 +167,7 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
         </div>
         <button onClick={exportarCSV} disabled={!detalhe || itensFiltrados.length === 0}
           className={`${botaoCls('sucesso', 'sm')} shrink-0`}>
-          ⬇ Exportar CSV
+          <Icone emoji="⬇" /> Exportar CSV
         </button>
       </div>
 
@@ -241,8 +242,8 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
                     <button onClick={atualizarSituacaoItau} disabled={!!atualizando || pendentes === 0}
                       className={`${botaoCls('primario', 'sm')} w-full`}>
                       {atualizando
-                        ? `⏳ Consultando no Itaú... ${atualizando.feitos}/${atualizando.total}`
-                        : pendentes === 0 ? '✓ Situação no Itaú em dia' : `🔄 Atualizar situação no Itaú (${pendentes})`}
+                        ? <><Icone emoji="⏳" />{` Consultando no Itaú... ${atualizando.feitos}/${atualizando.total}`}</>
+                        : pendentes === 0 ? '✓ Situação no Itaú em dia' : <><Icone emoji="🔄" />{` Atualizar situação no Itaú (${pendentes})`}</>}
                     </button>
                     {avisoAtualizacao && <p className="text-[11px] font-semibold text-red-600">{avisoAtualizacao}</p>}
                     <p className="text-[11px] font-semibold text-gray-400">"Efetuado" só aparece depois de consultar o Itaú. A consulta grava a situação no lote — não dá baixa em OP/Conta a Pagar (isso continua em Lotes de Pagamento).</p>
@@ -259,7 +260,7 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
                 Pagamentos do lote {filtroFonte !== 'TODAS' && <span className="text-accent">· {filtroFonte}</span>}
               </h3>
               <div className="flex gap-2 items-center">
-                <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="🔍 Buscar favorecido ou OP..."
+                <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar favorecido ou OP..."
                   className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-surface-alt w-full sm:w-64" />
                 {(busca || filtroFonte !== 'TODAS') && (
                   <button onClick={() => { setBusca(''); setFiltroFonte('TODAS'); }} className="text-[11px] font-bold text-red-500 shrink-0">✕ Limpar</button>

@@ -11,6 +11,7 @@ import { HubErro } from '../../components/ui/HubStates';
 import { formatarDataBR } from '../../lib/formatadores';
 import { GRUPOS, MANUAIS, podeVerManual } from './catalogo';
 import { AcessoNegado, CabecalhoPagina, CarregandoPagina } from '../../components/ui/erp';
+import { Icone } from '../../components/ui/Icone';
 
 const normalizar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -52,7 +53,7 @@ export default function ManuaisHub() {
                   <button key={m.slug} onClick={() => router.push(`/admin/manuais/${m.slug}`)}
                     className="text-left bg-white border border-line hover:border-accent rounded-lg p-5 shadow-sm hover:shadow-md transition-all flex flex-col gap-2">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-3xl leading-none">{m.icone}</span>
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-accent text-[22px]"><Icone emoji={m?.icone} /></span>
                       <span className="flex flex-wrap justify-end gap-1">
                         {!m.fonte && m.pdf && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">PDF</span>}
                         {m.restrito && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Diretoria</span>}

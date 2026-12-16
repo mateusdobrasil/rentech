@@ -14,6 +14,7 @@ import { useToast } from '../../../components/ui/NotificationProvider';
 import { PRIORIDADES, SLA_PADRAO, ROTA_SUPORTE, type Prioridade } from '../../../lib/suporte/constantes';
 import { gestaoAreasAction, salvarAreaAction, type AreaForm } from '../actions';
 import { horasLegiveis } from '../tipos';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 interface Usuario { id: string; nome: string; email: string; permissao: string | null; tem_ficha: boolean; tem_celular: boolean; tem_email: boolean }
 interface AreaGestao {
@@ -114,19 +115,19 @@ export default function AreasSuportePage() {
                 style={{ borderLeft: `6px solid ${a.cor}` }}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="text-3xl">{a.icone}</span>
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white text-[22px]" style={{ background: a.cor || '#336699' }}><Icone emoji={a?.icone} /></span>
                     <div className="min-w-0">
                       <div className="font-semibold text-navy">{a.nome}{!a.ativo && <span className="ml-2 text-[11px] text-subtle">(inativa)</span>}</div>
                       {a.descricao && <div className="text-xs text-muted truncate">{a.descricao}</div>}
                     </div>
                   </div>
-                  <span className="text-[11px] font-semibold text-accent shrink-0">Editar ✎</span>
+                  <span className="text-[11px] font-semibold text-accent shrink-0">Editar <Icone emoji="✎" /></span>
                 </div>
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {semAtendente
-                    ? <span className="text-[11px] font-bold text-red-600 bg-red-50 px-2 py-1 rounded-lg">⚠ Sem atendentes — chamados ficam sem aviso</span>
-                    : a.membros.map(m => <span key={m.perfil_id} className="text-[11px] font-semibold bg-surface-muted text-slate-600 px-2 py-0.5 rounded-full">{usuarioPor.get(m.perfil_id)?.nome?.split(' ').slice(0, 2).join(' ') || '—'}{!m.receber_avisos && ' 🔕'}</span>)}
+                    ? <span className="text-[11px] font-bold text-red-600 bg-red-50 px-2 py-1 rounded-lg"><Icone emoji="⚠" /> Sem atendentes — chamados ficam sem aviso</span>
+                    : a.membros.map(m => <span key={m.perfil_id} className="text-[11px] font-semibold bg-surface-muted text-slate-600 px-2 py-0.5 rounded-full">{usuarioPor.get(m.perfil_id)?.nome?.split(' ').slice(0, 2).join(' ') || '—'}{!m.receber_avisos && <> <Icone emoji="🔕" /></>}</span>)}
                 </div>
 
                 <div className="mt-4 grid grid-cols-3 sm:grid-cols-5 gap-2 text-center">
@@ -217,7 +218,7 @@ export default function AreasSuportePage() {
                 <span className="text-[12px] font-medium text-muted">Atendentes ({form.membros.length})</span>
                 <input value={buscaUsuario} onChange={e => setBuscaUsuario(e.target.value)} placeholder="Buscar usuário…" className="border border-line-strong rounded-lg px-3 py-1.5 text-xs w-48" />
               </div>
-              <p className="text-[11px] text-subtle mt-1">WhatsApp usa o celular da Ficha do Funcionário ligada ao usuário (Parâmetros → Permissões → Colaboradores). 🔕 = atende, mas não recebe aviso de chamado novo.</p>
+              <p className="text-[11px] text-subtle mt-1">WhatsApp usa o celular da Ficha do Funcionário ligada ao usuário (Parâmetros → Permissões → Colaboradores). <Icone emoji="🔕" /> = atende, mas não recebe aviso de chamado novo.</p>
               <div className="mt-2 max-h-72 overflow-y-auto border border-line rounded-lg divide-y divide-surface-muted">
                 {usuariosFiltrados.map(u => {
                   const m = form.membros.find(x => x.perfil_id === u.id);
@@ -229,13 +230,13 @@ export default function AreasSuportePage() {
                         <div className="text-[11px] text-subtle truncate">{u.permissao || '—'} · {u.email}</div>
                       </div>
                       <div className="flex gap-1 text-[11px] shrink-0" title="Canais de aviso disponíveis">
-                        <span className={u.tem_celular ? 'text-emerald-600' : 'text-line-strong'} title={u.tem_celular ? 'Tem celular na ficha' : 'Sem ficha/celular — não recebe WhatsApp'}>📱</span>
-                        <span className={u.tem_email ? 'text-emerald-600' : 'text-line-strong'}>✉️</span>
+                        <span className={u.tem_celular ? 'text-emerald-600' : 'text-line-strong'} title={u.tem_celular ? 'Tem celular na ficha' : 'Sem ficha/celular — não recebe WhatsApp'}><Icone emoji="📱" /></span>
+                        <span className={u.tem_email ? 'text-emerald-600' : 'text-line-strong'}><Icone emoji="✉️" /></span>
                       </div>
                       {m && (
                         <button onClick={() => setForm({ ...form, membros: form.membros.map(x => x.perfil_id === u.id ? { ...x, receber_avisos: !x.receber_avisos } : x) })}
                           className={`text-[11px] font-bold px-2 py-1 rounded-lg shrink-0 ${m.receber_avisos ? 'bg-accent text-white' : 'bg-surface-muted text-subtle'}`}>
-                          {m.receber_avisos ? '🔔 Avisos' : '🔕 Sem aviso'}
+                          {m.receber_avisos ? <><Icone emoji="🔔" /> Avisos</> : <><Icone emoji="🔕" /> Sem aviso</>}
                         </button>
                       )}
                     </div>
@@ -253,7 +254,7 @@ export default function AreasSuportePage() {
 function Mini({ rotulo, valor, alerta }: { rotulo: string; valor: React.ReactNode; alerta?: boolean }) {
   return (
     <div className={`rounded-lg py-2 ${alerta ? 'bg-red-50 text-red-600' : 'bg-surface-alt text-navy'}`}>
-      <div className="text-sm font-bold">{valor}</div>
+      <div className="text-sm font-bold">{comIcones(valor)}</div>
       <div className="text-[12px] font-medium text-subtle mt-0.5">{rotulo}</div>
     </div>
   );

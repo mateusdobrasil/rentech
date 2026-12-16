@@ -12,6 +12,7 @@ import { painelRecessosAction, salvarRecessoAction, excluirRecessoAction } from 
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { formatarDataBR } from '../../../lib/formatadores';
 import { botaoCls, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface ColabRecesso { nome: string; dataInicio: string; dataFim: string }
 interface Recesso {
@@ -168,7 +169,7 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
       <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3">
         <select value={empresaId ?? ''} onChange={e => onEmpresa(Number(e.target.value))} disabled={empresas.length <= 1 || !!editor}
           className="p-2 border border-gray-300 rounded-lg text-[11px] font-semibold text-gray-600 bg-surface-alt disabled:opacity-70">
-          {empresas.map(e => <option key={e.id} value={e.id}>🏭 {e.nome}</option>)}
+          {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
         </select>
         <p className="text-xs text-gray-500 font-medium flex-1 min-w-[220px]">
           Quem está no recesso não recebe o benefício dos dias úteis entre as suas datas. Férias agendadas já são descontadas sozinhas e não contam duas vezes.
@@ -176,7 +177,7 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
         {!editor && (
           <button onClick={novoRecesso} disabled={carregando || !!erro}
             className={botaoCls('primario', 'sm')}>
-            ➕ Novo recesso
+            <Icone emoji="➕" /> Novo recesso
           </button>
         )}
       </div>
@@ -189,7 +190,7 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
 
       {editor ? (
         <div className="bg-white rounded-xl shadow-sm border-2 border-navy p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-navy">{editor.id ? '✏️ Editar recesso' : '🎄 Novo recesso'}</h2>
+          <h2 className="text-sm font-semibold text-navy">{editor.id ? <><Icone emoji="✏️" /> Editar recesso</> : <><Icone emoji="🎄" /> Novo recesso</>}</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-3">
             <label className="block">
@@ -213,10 +214,10 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
-            <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="🔍 Buscar colaborador..."
+            <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar colaborador..."
               className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt w-full sm:w-64" />
-            <button onClick={() => marcarVisiveis(true)} className={botaoCls('secundario', 'sm')}>☑ Marcar {busca ? 'os filtrados' : 'todos'}</button>
-            <button onClick={() => marcarVisiveis(false)} className={botaoCls('secundario', 'sm')}>☐ Desmarcar {busca ? 'os filtrados' : 'todos'}</button>
+            <button onClick={() => marcarVisiveis(true)} className={botaoCls('secundario', 'sm')}><Icone emoji="☑" /> Marcar {busca ? 'os filtrados' : 'todos'}</button>
+            <button onClick={() => marcarVisiveis(false)} className={botaoCls('secundario', 'sm')}><Icone emoji="☐" /> Desmarcar {busca ? 'os filtrados' : 'todos'}</button>
             <button onClick={aplicarDatasPadraoNosMarcados} title="Volta as datas de todos os marcados para as datas padrão"
               className="text-[11px] font-bold text-amber-700 px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100">↺ Datas padrão nos marcados</button>
             <span className="ml-auto text-[11px] font-semibold text-navy ">{marcados} marcado(s)</span>
@@ -249,7 +250,7 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
                         <span className="text-[12px] text-gray-400 font-medium">{f ? [f.cargo, f.departamento].filter(Boolean).join(' · ') || '—' : 'Fora da lista de ativos'}</span>
                         {ferias.length > 0 && (
                           <span className="block text-[11px] font-semibold text-sky-700 mt-0.5">
-                            🏖 Férias agendadas: {ferias.map(g => periodo(g.ini, g.fim)).join('; ')} — esses dias já são descontados como férias.
+                            <Icone emoji="🏖" /> Férias agendadas: {ferias.map(g => periodo(g.ini, g.fim)).join('; ')} — esses dias já são descontados como férias.
                           </span>
                         )}
                       </td>
@@ -276,7 +277,7 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
             <button onClick={() => setEditor(null)} disabled={salvando} className={botaoCls('secundario', 'sm')}>Cancelar</button>
             <button onClick={salvar} disabled={salvando || marcados === 0}
               className={botaoCls('sucesso', 'sm')}>
-              {salvando ? '⏳ Salvando...' : `💾 Salvar recesso (${marcados})`}
+              {salvando ? <><Icone emoji="⏳" /> Salvando...</> : <><Icone emoji="💾" />{` Salvar recesso (${marcados})`}</>}
             </button>
           </div>
         </div>
@@ -298,16 +299,16 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
               <div key={r.id} className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
                 <div className="p-4 flex flex-wrap items-center gap-3">
                   <button onClick={() => alternarAberto(r.id)} className="flex-1 min-w-[220px] text-left">
-                    <span className="font-bold text-navy block">🎄 {r.descricao}</span>
+                    <span className="font-bold text-navy block"><Icone emoji="🎄" /> {r.descricao}</span>
                     <span className="text-xs text-gray-500 font-semibold">
                       {periodo(r.dataInicio, r.dataFim)} · {r.colaboradores.length} colaborador(es)
                       {fora > 0 && <> · {fora} com datas próprias</>}
                     </span>
                   </button>
                   <button onClick={() => alternarAberto(r.id)} className={botaoCls('secundario', 'sm')}>{aberto ? '▲ Fechar' : '▼ Ver'}</button>
-                  <button onClick={() => editarRecesso(r)} className={botaoCls('secundario', 'sm')}>✏️ Editar</button>
+                  <button onClick={() => editarRecesso(r)} className={botaoCls('secundario', 'sm')}><Icone emoji="✏️" /> Editar</button>
                   <button onClick={() => excluir(r)} disabled={excluindo !== null} className={botaoCls('secundario', 'sm')}>
-                    {excluindo === r.id ? '...' : '🗑 Excluir'}
+                    {excluindo === r.id ? '...' : <><Icone emoji="🗑" /> Excluir</>}
                   </button>
                 </div>
                 {aberto && (

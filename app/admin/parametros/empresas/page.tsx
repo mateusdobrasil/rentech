@@ -14,6 +14,7 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { dadosEmpresasAction, excluirEmpresaAction, type DadosTelaEmpresas, type EmpresaCadastro } from './actions';
 import FichaEmpresa from './FichaEmpresa';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const so = (v: unknown) => String(v ?? '').replace(/\D/g, '');
 const fmtCnpj = (v: unknown) => { const d = so(v); return d.length === 14 ? `${d.slice(0, 2)}.${d.slice(2, 5)}.${d.slice(5, 8)}/${d.slice(8, 12)}-${d.slice(12)}` : '—'; };
@@ -96,7 +97,7 @@ export default function EmpresasPage() {
         ) : (
           <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="p-4 border-b border-line bg-surface-alt flex flex-wrap gap-3 justify-between">
-              <input type="text" placeholder="🔍 Buscar por nome, razão social ou CNPJ..." value={busca} onChange={e => setBusca(e.target.value)}
+              <input type="text" placeholder="Buscar por nome, razão social ou CNPJ..." value={busca} onChange={e => setBusca(e.target.value)}
                 className="w-full max-w-md p-2 border border-gray-300 rounded-lg text-xs font-semibold outline-none focus:border-accent" />
               <button onClick={() => setAberta({ tipo: 'nova' })} className={botaoCls('primario', 'sm')}>+ Nova empresa</button>
             </div>
@@ -108,10 +109,10 @@ export default function EmpresasPage() {
                 {dados.podeCredenciais && (
                   <button onClick={() => setAberta({ tipo: 'sistema' })} className="w-full flex flex-wrap items-center justify-between gap-3 p-4 text-left hover:bg-surface-alt">
                     <div>
-                      <p className="text-sm font-semibold text-navy">⚙️ Sistema (todas as empresas)</p>
+                      <p className="text-sm font-semibold text-navy"><Icone emoji="⚙️" /> Sistema (todas as empresas)</p>
                       <p className="text-[11px] text-muted">Credenciais comuns: WhatsApp, e-mail, PrimeStart, Autentique e Claude.</p>
                     </div>
-                    <span className="text-[11px] font-medium text-accent">🔐 Credenciais ›</span>
+                    <span className="text-[11px] font-medium text-accent"><Icone emoji="🔐" /> Credenciais ›</span>
                   </button>
                 )}
                 {filtradas.length === 0 && <p className="text-center py-12 text-gray-400 font-semibold text-xs">Nenhuma empresa encontrada.</p>}

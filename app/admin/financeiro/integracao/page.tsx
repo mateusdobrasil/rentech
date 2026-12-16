@@ -14,6 +14,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { supabase } from '../../../lib/supabase';
 import { AcessoNegado, botaoCls, CabecalhoPagina, tab } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 const BRL = (v: string | number | null | undefined) => 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtData = (d: string | null | undefined) => {
@@ -411,7 +412,7 @@ export default function IntegracaoFinanceiraPage() {
           {INSTITUICOES.map(inst => (
             <button key={inst.chave} onClick={() => setInstituicaoAtiva(inst.chave)}
               className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${instituicaoAtiva === inst.chave ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
-              {inst.rotulo}
+              {comIcones(inst.rotulo)}
             </button>
           ))}
         </div>
@@ -420,12 +421,12 @@ export default function IntegracaoFinanceiraPage() {
           {/* Status da integração — espelha o que está configurado em Integrações, sem duplicar o cadastro */}
           <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-wrap items-center gap-4">
             <div>
-              <h3 className="text-xs font-bold text-navy mb-1">🏦 API SISPAG (Cash Management)</h3>
+              <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="🏦" /> API SISPAG (Cash Management)</h3>
               <p className="text-[11px] text-gray-500">Consulta de pagamentos já lançados no SISPAG — via API ou arquivo CNAB manual.</p>
             </div>
             <div className="flex items-center gap-2 ml-auto">
               <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-gray-100 text-gray-600">
-                🏭 {integracaoItau?.empresa_id ? (empresasCatalogo.find(e => e.id === integracaoItau.empresa_id)?.nome || 'Empresa removida') : 'Todas as empresas'}
+                <Icone emoji="🏭" /> {integracaoItau?.empresa_id ? (empresasCatalogo.find(e => e.id === integracaoItau.empresa_id)?.nome || 'Empresa removida') : 'Todas as empresas'}
               </span>
               <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${ambienteAtual === 'PRODUCAO' ? 'bg-red-50 text-red-600 ring-red-200' : 'bg-blue-50 text-blue-700 ring-blue-200'}`}>
                 Ambiente: {ambienteAtual === 'PRODUCAO' ? 'Produção' : 'Sandbox'}
@@ -437,7 +438,7 @@ export default function IntegracaoFinanceiraPage() {
                 {!statusItauApi ? '…' : credenciaisAmbiente?.clientIdConfigurado && credenciaisAmbiente?.clientSecretConfigurado ? '✓ Credenciais OK' : '✕ Credenciais incompletas'}
               </span>
               <button onClick={() => router.push('/admin/parametros/integracao')} className="text-[11px] font-bold bg-surface-alt border border-gray-300 text-gray-600 hover:bg-gray-100 px-3 py-1.5 rounded-lg transition-colors">
-                ⚙ Configurar
+                <Icone emoji="⚙" /> Configurar
               </button>
             </div>
           </div>
@@ -447,11 +448,11 @@ export default function IntegracaoFinanceiraPage() {
               ainda não confirmados como efetivados) */}
           <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-wrap items-center gap-4">
             <div>
-              <h3 className="text-xs font-bold text-navy mb-1">🔗 Conciliação de Pagamentos</h3>
+              <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="🔗" /> Conciliação de Pagamentos</h3>
               <p className="text-[11px] text-gray-500">Confere OPs pagas no PrimeStart (contas com "OP: número" na descrição) e no Itaú (reconsulta pagamentos aceitos pela API) — baixa pra PAGO e quita a Conta a Pagar no PrimeStart automaticamente.</p>
             </div>
             <button onClick={conciliarContas} disabled={conciliando} className={`${botaoCls('sucesso', 'sm')} ml-auto`}>
-              {conciliando ? '⏳ Conciliando...' : '🔗 Conciliar Contas'}
+              {conciliando ? <><Icone emoji="⏳" /> Conciliando...</> : <><Icone emoji="🔗" /> Conciliar Contas</>}
             </button>
           </div>
 
@@ -461,12 +462,12 @@ export default function IntegracaoFinanceiraPage() {
               + nome do favorecido; baixa sempre manual, mediante confirmação. */}
           <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4">
             <div className="mb-3">
-              <h3 className="text-xs font-bold text-navy mb-1">🔍 Conciliar P2S x Itaú</h3>
+              <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="🔍" /> Conciliar P2S x Itaú</h3>
               <p className="text-[11px] text-gray-500 max-w-lg">Para contas lançadas direto no PrimeStart e pagas direto no banco (sem passar por uma OP). Casa contas em aberto por valor e nome do favorecido com pagamentos já Efetuados no Itaú — você confere e confirma a baixa.</p>
             </div>
 
             <div className="bg-surface-alt rounded-lg p-3 mb-2 border border-gray-100">
-              <p className="text-[12px] font-medium text-gray-400 mb-2">🏦 Pagamento no Itaú (data efetiva do pagamento)</p>
+              <p className="text-[12px] font-medium text-gray-400 mb-2"><Icone emoji="🏦" /> Pagamento no Itaú (data efetiva do pagamento)</p>
               <div className="flex flex-wrap items-end gap-3">
                 <div>
                   <label className="block text-[12px] font-medium text-gray-500 mb-1">De</label>
@@ -480,7 +481,7 @@ export default function IntegracaoFinanceiraPage() {
             </div>
 
             <div className="bg-surface-alt rounded-lg p-3 mb-3 border border-gray-100">
-              <p className="text-[12px] font-medium text-gray-400 mb-2">🏢 Vencimento no PrimeStart (data de vencimento da conta, não a de lançamento)</p>
+              <p className="text-[12px] font-medium text-gray-400 mb-2"><Icone emoji="🏢" /> Vencimento no PrimeStart (data de vencimento da conta, não a de lançamento)</p>
               <div className="flex flex-wrap items-end gap-3">
                 <div>
                   <label className="block text-[12px] font-medium text-gray-500 mb-1">De</label>
@@ -494,7 +495,7 @@ export default function IntegracaoFinanceiraPage() {
             </div>
 
             <button onClick={conciliarP2sItau} disabled={conciliandoP2s} className={`${botaoCls('primario', 'sm')} w-full md:w-auto`}>
-              {conciliandoP2s ? '⏳ Buscando...' : '🔍 Conciliar P2S x Itaú'}
+              {conciliandoP2s ? <><Icone emoji="⏳" /> Buscando...</> : <><Icone emoji="🔍" /> Conciliar P2S x Itaú</>}
             </button>
 
             {jaConciliouP2s && (
@@ -505,12 +506,12 @@ export default function IntegracaoFinanceiraPage() {
                 </p>
                 {resumoP2s?.pagamentosTruncados && (
                   <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mb-2 font-semibold">
-                    ⚠ Muitos pagamentos no período — nem todos foram considerados. Estreite o intervalo de datas para um resultado completo.
+                    <Icone emoji="⚠" /> Muitos pagamentos no período — nem todos foram considerados. Estreite o intervalo de datas para um resultado completo.
                   </p>
                 )}
                 {resumoP2s?.valoresTruncados && (
                   <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mb-2 font-semibold">
-                    ⚠ Muitos valores distintos no período — nem todos foram consultados no PrimeStart. Estreite o intervalo de datas.
+                    <Icone emoji="⚠" /> Muitos valores distintos no período — nem todos foram consultados no PrimeStart. Estreite o intervalo de datas.
                   </p>
                 )}
 
@@ -567,7 +568,7 @@ export default function IntegracaoFinanceiraPage() {
                                 disabled={baixandoP2s.has(cand.p2sOid)}
                                 className="text-[11px] font-bold bg-surface-alt border border-gray-300 hover:bg-gray-100 disabled:opacity-40 text-gray-700 px-3 py-1.5 rounded-lg"
                               >
-                                {baixandoP2s.has(cand.p2sOid) ? '⏳' : 'Dar baixa'}
+                                {baixandoP2s.has(cand.p2sOid) ? <><Icone emoji="⏳" /></> : 'Dar baixa'}
                               </button>
                             </td>
                           </tr>
@@ -607,7 +608,7 @@ export default function IntegracaoFinanceiraPage() {
 
           {/* Consulta de pagamentos — GET /pagamentos_sispag */}
           <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4">
-            <h3 className="text-xs font-bold text-navy mb-3">🔎 Consulta de Pagamentos</h3>
+            <h3 className="text-xs font-bold text-navy mb-3"><Icone emoji="🔎" /> Consulta de Pagamentos</h3>
             <div className="flex flex-wrap items-end gap-3 mb-2">
               <div>
                 <label className="block text-[12px] font-medium text-gray-500 mb-1">Data inicial</label>
@@ -638,7 +639,7 @@ export default function IntegracaoFinanceiraPage() {
                 </select>
               </div>
               <button onClick={() => consultar(0)} disabled={consultando} className={botaoCls('primario', 'sm')}>
-                {consultando ? '⏳ Consultando...' : '🔎 Consultar'}
+                {consultando ? <><Icone emoji="⏳" /> Consultando...</> : <><Icone emoji="🔎" /> Consultar</>}
               </button>
             </div>
 
@@ -672,12 +673,12 @@ export default function IntegracaoFinanceiraPage() {
                 </p>
                 {ocultos > 0 && (
                   <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mb-2 font-semibold">
-                    ⚠ {ocultos} pagamento(s) {ordemCompleta ? '' : 'desta página '}foram ocultados por não corresponderem ao status filtrado — a API do Itaú devolveu itens fora do filtro pedido.
+                    <Icone emoji="⚠" /> {ocultos} pagamento(s) {ordemCompleta ? '' : 'desta página '}foram ocultados por não corresponderem ao status filtrado — a API do Itaú devolveu itens fora do filtro pedido.
                   </p>
                 )}
                 {!ordemCompleta && paginacao.totalPaginas > 1 && (
                   <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mb-2 font-semibold">
-                    ⚠ Resultado grande demais ({paginacao.totalPaginas} páginas) para ordenar por completo — aqui a ordem de mais recentes primeiro vale só dentro de cada página. Estreite o período para ver os pagamentos realmente mais recentes no topo.
+                    <Icone emoji="⚠" /> Resultado grande demais ({paginacao.totalPaginas} páginas) para ordenar por completo — aqui a ordem de mais recentes primeiro vale só dentro de cada página. Estreite o período para ver os pagamentos realmente mais recentes no topo.
                   </p>
                 )}
                 {visiveis.length === 0 ? (

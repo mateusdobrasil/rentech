@@ -18,6 +18,7 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { formatarDataBR } from '../../../lib/formatadores';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const fmtData = (d: string | null) => formatarDataBR(d);
 const fmtMoeda = (v: number | null) => (v == null ? '—' : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
@@ -258,14 +259,14 @@ export default function RescisaoPage() {
                 value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
                 className="p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt cursor-pointer"
               >
-                <option value="TODAS">🏭 Todas as empresas</option>
+                <option value="TODAS">Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button onClick={abrirSepararRecibos} className={`text-[11px] font-bold px-4 py-2.5 rounded-lg border-2 ${elegiveisSeparar ? 'bg-navy border-navy text-white' : 'bg-white border-navy text-navy hover:bg-slate-50'}`}>
-              📄 Separar Recibos da Contabilidade
+              <Icone emoji="📄" /> Separar Recibos da Contabilidade
             </button>
             <button onClick={abrirModal} className={botaoCls('primario', 'sm')}>
               + Nova Rescisão
@@ -313,7 +314,7 @@ export default function RescisaoPage() {
                         <span className="font-bold text-navy block">{r.funcionario_nome}</span>
                         {empresasCatalogoVisivel.length > 1 && (
                           <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(r.empresa_id)}`}>
-                            🏭 {nomeEmpresa(r.empresa_id)}
+                            <Icone emoji="🏭" /> {nomeEmpresa(r.empresa_id)}
                           </span>
                         )}
                       </td>
@@ -329,7 +330,7 @@ export default function RescisaoPage() {
                           {STATUS_INFO[r.status]?.label || r.status}
                         </span>
                         {r.status === 'HOMOLOGADA' && r.pago_em && (
-                          <span className="block mt-1 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-100 text-emerald-700">💰 Paga</span>
+                          <span className="block mt-1 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-100 text-emerald-700"><Icone emoji="💰" /> Paga</span>
                         )}
                       </td>
                       <td className="px-3 py-2.5 text-right tabular-nums font-bold text-navy">{r.tipo_folha === 'PROPRIO' ? fmtMoeda(r.valor_total_liquido) : '—'}</td>
@@ -359,14 +360,14 @@ export default function RescisaoPage() {
                 </select>
                 {funcionarioSelecionado && (
                   <p className={`text-[11px] font-semibold mt-1 ${funcionarioSelecionado.tipoFolha === 'PROPRIO' ? 'text-indigo-600' : 'text-gray-500'}`}>
-                    {funcionarioSelecionado.tipoFolha === 'PROPRIO' ? '✓ Folha própria — cálculo automático' : '📎 Só holerite da contabilidade — sem cálculo, só anexo do TRCT'}
+                    {funcionarioSelecionado.tipoFolha === 'PROPRIO' ? '✓ Folha própria — cálculo automático' : <><Icone emoji="📎" /> Só holerite da contabilidade — sem cálculo, só anexo do TRCT</>}
                   </p>
                 )}
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-gray-500 mb-1">Data de desligamento</label>
                 {funcionarioSelecionado?.dataDesligamento && (
-                  <p className="text-[11px] font-semibold text-amber-600 mb-1">⚠ Preenchida a partir da ficha do funcionário — ajuste se necessário.</p>
+                  <p className="text-[11px] font-semibold text-amber-600 mb-1"><Icone emoji="⚠" /> Preenchida a partir da ficha do funcionário — ajuste se necessário.</p>
                 )}
                 <input type="date" value={nData} onChange={e => setNData(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold" />
               </div>

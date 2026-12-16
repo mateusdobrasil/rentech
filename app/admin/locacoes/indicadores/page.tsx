@@ -11,6 +11,7 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import { somarDias, hojeISO } from '../../../lib/locacao/datas';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Indicadores de utilização dos equipamentos (2026-11-17). Cálculo em
 // app/lib/locacao/indicadores.ts — utilização = dias-unidade locados ÷
@@ -186,7 +187,7 @@ export default function IndicadoresPage() {
                   ? <>Importando histórico do P2S: <strong>{importando.atual}</strong> ({importando.feitos + 1} de {importando.total})…</>
                   : <>O histórico importado começa em <strong>{formatarDataBR(dados?.historicoDesde)}</strong> — antes disso a utilização aparece menor do que foi. Importe os 12 meses anteriores do P2S.</>}
               </p>
-              {!importando && <button onClick={importarHistorico} className={botaoCls('alerta', 'sm')}>⬇ Importar histórico (12 meses)</button>}
+              {!importando && <button onClick={importarHistorico} className={botaoCls('alerta', 'sm')}><Icone emoji="⬇" /> Importar histórico (12 meses)</button>}
             </div>
           )}
 
@@ -217,7 +218,7 @@ export default function IndicadoresPage() {
                 <option value="locacoes">Ordenar: nº de locações</option>
                 <option value="nome">Ordenar: código</option>
               </select>
-              <button onClick={exportar} disabled={!visiveis.length} className={`${botaoCls('secundario', 'sm')} ml-auto`}>⬇ Excel</button>
+              <button onClick={exportar} disabled={!visiveis.length} className={`${botaoCls('secundario', 'sm')} ml-auto`}><Icone emoji="⬇" /> Excel</button>
             </div>
 
             {carregando ? <p className="text-sm text-gray-400 py-8 text-center">Calculando...</p> : visiveis.length === 0 ? (

@@ -9,6 +9,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { lerTemaTela, salvarTemaTela, type TemaTela } from '../../lib/temaTela';
 import { salvarTemaTelaAction } from './actions';
 import { botaoCls, CabecalhoPagina, CarregandoPagina } from '../../components/ui/erp';
+import { Icone, comIcones } from '../../components/ui/Icone';
 
 // Página aberta a QUALQUER usuário autenticado — de propósito não checa
 // parametros_paginas_permissoes (diferente das demais páginas do /admin). Um
@@ -206,7 +207,7 @@ export default function MinhaConta() {
 
       {feedback.show && (
         <div className={`fixed top-6 right-8 px-6 py-3 rounded-lg shadow-xl z-50 font-semibold text-xs ${feedback.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>
-          {feedback.type === 'success' ? '✅ ' : '❌ '}{feedback.msg}
+          {feedback.type === 'success' ? <><Icone emoji="✅" /> </> : <><Icone emoji="❌" /> </>}{feedback.msg}
         </div>
       )}
 
@@ -256,7 +257,7 @@ export default function MinhaConta() {
                       </div>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-navy">{op.titulo}</span>
+                      <span className="text-xs font-semibold text-navy">{comIcones(op.titulo)}</span>
                       {ativo && <span className="text-[11px] font-semibold text-accent ">✓ Em uso</span>}
                     </div>
                   </button>
@@ -299,14 +300,14 @@ export default function MinhaConta() {
               disabled={salvando}
               className={`${botaoCls('primario', 'sm')} w-full`}
             >
-              {salvando ? '...' : '🔒 Salvar Nova Senha'}
+              {salvando ? '...' : <><Icone emoji="🔒" /> Salvar Nova Senha</>}
             </button>
           </div>
 
           <div className="bg-white p-5 rounded-xl shadow-sm border border-line space-y-4">
             <div className="border-b border-gray-100 pb-2 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold text-navy">🔐 Autenticação em Duas Etapas</h2>
+                <h2 className="text-base font-semibold text-navy"><Icone emoji="🔐" /> Autenticação em Duas Etapas</h2>
                 <p className="text-[12px] text-gray-400 font-medium mt-0.5">Obrigatória para acessar a área Financeira</p>
               </div>
               {!carregandoMfa && fatorMfa && !ativacaoMfa && (
@@ -320,7 +321,7 @@ export default function MinhaConta() {
               <div className="text-center py-2">
                 <p className="text-xs text-gray-500 mb-4">Ative um aplicativo autenticador (Google Authenticator, Authy, etc.) para proteger seu acesso ao Financeiro com um código extra.</p>
                 <button onClick={iniciarAtivacaoMfa} className={`${botaoCls('primario', 'sm')} w-full`}>
-                  🔐 Ativar 2FA
+                  <Icone emoji="🔐" /> Ativar 2FA
                 </button>
               </div>
             )}

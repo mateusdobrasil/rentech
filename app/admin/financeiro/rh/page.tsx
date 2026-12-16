@@ -23,6 +23,7 @@ import { formatarDataBR } from '../../../lib/formatadores';
 import { extrairBoletos, validarBoletosItem, gerarArquivoSispagBoletos, type BoletoLote, type PagamentoBoletoCnab } from '../../../lib/sispagBoletos';
 import { formatarLinhaDigitavel } from '../../../lib/boletoMulta';
 import { AcessoNegado, botaoCls, CabecalhoPagina, tab } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 // Contas bancárias no sistema são salvas como "12345-6" (número-DAC). O CNAB
 // exige o dígito verificador em campo separado do número da conta.
@@ -1385,13 +1386,13 @@ export default function FinanceiroPage() {
       <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full">
         <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm mb-4">
           <button onClick={() => setAbaAtiva('lotes')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'lotes' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
-            💰 Lotes de Pagamento
+            <Icone emoji="💰" /> Lotes de Pagamento
           </button>
           <button onClick={() => setAbaAtiva('retorno_itau')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'retorno_itau' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
-            🔌 Retorno API Itaú
+            <Icone emoji="🔌" /> Retorno API Itaú
           </button>
           <button onClick={() => setAbaAtiva('retorno_arquivo')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'retorno_arquivo' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
-            📥 Retorno de Arquivo
+            <Icone emoji="📥" /> Retorno de Arquivo
           </button>
         </div>
 
@@ -1400,11 +1401,11 @@ export default function FinanceiroPage() {
         {abaAtiva === 'lotes' && (<>
         <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h3 className="text-xs font-bold text-navy mb-1">📄 Holerites da Contabilidade</h3>
+            <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="📄" /> Holerites da Contabilidade</h3>
             <p className="text-[11px] text-gray-500">Importar e separar por funcionário os PDFs de adiantamento e pagamento mensal, para anexar à assinatura. 13º, rescisão e férias são importados nas páginas deles (RH).</p>
           </div>
           <button onClick={() => setViewMode('separar_holerites')} className={`${botaoCls('primario', 'sm')} justify-center shrink-0`}>
-            📄 Separar holerites
+            <Icone emoji="📄" /> Separar holerites
             <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px]">{elegiveisContabilidade.length}</span>
           </button>
         </div>
@@ -1413,7 +1414,7 @@ export default function FinanceiroPage() {
           {loteReaberto && (
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
               <p className="text-xs font-semibold text-emerald-700">
-                📤 Reabrindo lote do histórico: {loteReaberto.nome} · {itens.length} pagamento(s)
+                <Icone emoji="📤" /> Reabrindo lote do histórico: {loteReaberto.nome} · {itens.length} pagamento(s)
               </p>
               <button onClick={fecharLoteReaberto} className={botaoCls('secundario', 'sm')}>
                 ✕ Fechar
@@ -1456,7 +1457,7 @@ export default function FinanceiroPage() {
                   </div>
                 )}
                 <button onClick={montarLote} disabled={montando || fontesSel.length === 0 || !empresaSelecionada} title={!empresaSelecionada ? 'Selecione a empresa antes de montar o lote' : ''} className={`${botaoCls('primario', 'sm')} w-full`}>
-                  {sincronizandoContasPagar ? '🔄 Sincronizando com o PrimeStart...' : montando ? '⏳ Montando...' : '📥 Montar lote'}
+                  {sincronizandoContasPagar ? <><Icone emoji="🔄" /> Sincronizando com o PrimeStart...</> : montando ? <><Icone emoji="⏳" /> Montando...</> : <><Icone emoji="📥" /> Montar lote</>}
                 </button>
               </div>
               <div className="flex-1 space-y-2.5">
@@ -1485,50 +1486,50 @@ export default function FinanceiroPage() {
                   {fontesSel.includes('ADIANTAMENTO') && (
                     <>
                       <button onClick={() => rodarOcrTipo('ADIANTAMENTO', 'Adiantamento')} disabled={ocrRodando} className="text-[11px] font-bold bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
-                        🔍 OCR Adiantamento
+                        <Icone emoji="🔍" /> OCR Adiantamento
                       </button>
                       <button onClick={() => rodarOcrTipo('ADIANTAMENTO', 'Adiantamento', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
-                        🔄 Reler tudo
+                        <Icone emoji="🔄" /> Reler tudo
                       </button>
                     </>
                   )}
                   {fontesSel.includes('PAGAMENTO') && (
                     <>
                       <button onClick={() => rodarOcrTipo('HOLERITE_MENSAL', 'Pagamento')} disabled={ocrRodando} className="text-[11px] font-bold bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
-                        🔍 OCR Pagamento
+                        <Icone emoji="🔍" /> OCR Pagamento
                       </button>
                       <button onClick={() => rodarOcrTipo('HOLERITE_MENSAL', 'Pagamento', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
-                        🔄 Reler tudo
+                        <Icone emoji="🔄" /> Reler tudo
                       </button>
                     </>
                   )}
                   {fontesSel.includes('DECIMO_TERCEIRO') && (
                     <>
                       <button onClick={() => rodarOcrTipo('DECIMO_TERCEIRO', '13º Salário')} disabled={ocrRodando} className={botaoCls('alerta', 'sm')}>
-                        🔍 OCR 13º Salário
+                        <Icone emoji="🔍" /> OCR 13º Salário
                       </button>
                       <button onClick={() => rodarOcrTipo('DECIMO_TERCEIRO', '13º Salário', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
-                        🔄 Reler tudo
+                        <Icone emoji="🔄" /> Reler tudo
                       </button>
                     </>
                   )}
                   {fontesSel.includes('FERIAS') && (
                     <>
                       <button onClick={() => rodarOcrTipo('FERIAS', 'Férias')} disabled={ocrRodando} className="text-[11px] font-bold bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
-                        🔍 OCR Férias
+                        <Icone emoji="🔍" /> OCR Férias
                       </button>
                       <button onClick={() => rodarOcrTipo('FERIAS', 'Férias', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
-                        🔄 Reler tudo
+                        <Icone emoji="🔄" /> Reler tudo
                       </button>
                     </>
                   )}
                   {fontesSel.includes('RESCISAO_CONTABILIDADE') && (
                     <>
                       <button onClick={() => rodarOcrTipo('RESCISAO_CONTABILIDADE', 'Rescisão (contabilidade)')} disabled={ocrRodando} className="text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
-                        🔍 OCR Rescisão (contabilidade)
+                        <Icone emoji="🔍" /> OCR Rescisão (contabilidade)
                       </button>
                       <button onClick={() => rodarOcrTipo('RESCISAO_CONTABILIDADE', 'Rescisão (contabilidade)', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
-                        🔄 Reler tudo
+                        <Icone emoji="🔄" /> Reler tudo
                       </button>
                     </>
                   )}
@@ -1538,7 +1539,7 @@ export default function FinanceiroPage() {
 
               {fontesSel.includes('CONTAS_PAGAR') && (
                 <div>
-                  <label className="block text-[12px] font-medium text-gray-500 mb-1">🔎 Buscar Contas a Pagar (descrição/fornecedor/centro)</label>
+                  <label className="block text-[12px] font-medium text-gray-500 mb-1"><Icone emoji="🔎" /> Buscar Contas a Pagar (descrição/fornecedor/centro)</label>
                   <input
                     type="text" value={filtroTextoContasPagar}
                     onChange={e => setFiltroTextoContasPagar(e.target.value)}
@@ -1546,7 +1547,7 @@ export default function FinanceiroPage() {
                     className="w-full max-w-md p-2.5 border border-gray-300 rounded-lg text-xs font-semibold bg-surface-alt"
                   />
                   {contasPagarOcultasPorBusca > 0 && (
-                    <span className="block mt-1 text-[11px] font-semibold text-amber-600">⚠ {contasPagarOcultasPorBusca} conta(s) a pagar oculta(s) por não bater com a busca.</span>
+                    <span className="block mt-1 text-[11px] font-semibold text-amber-600"><Icone emoji="⚠" /> {contasPagarOcultasPorBusca} conta(s) a pagar oculta(s) por não bater com a busca.</span>
                   )}
                 </div>
               )}
@@ -1559,18 +1560,18 @@ export default function FinanceiroPage() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <button onClick={exportarLoteCSV} className={botaoCls('sucesso', 'sm')}>⬇ Exportar CSV</button>
+                  <button onClick={exportarLoteCSV} className={botaoCls('sucesso', 'sm')}><Icone emoji="⬇" /> Exportar CSV</button>
                   {!loteReaberto && (
                     <button onClick={gerarLote} disabled={salvandoLote} className={botaoCls('primario', 'sm')}>
-                      {salvandoLote ? '⏳ Gerando...' : '✓ Gerar Lote'}
+                      {salvandoLote ? <><Icone emoji="⏳" /> Gerando...</> : '✓ Gerar Lote'}
                     </button>
                   )}
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <button onClick={exportarCnabItauPix} className="text-xs font-bold bg-[#ec7000] hover:bg-[#c95f00] text-white px-4 py-2.5 rounded-lg">📄 SISPAG Itaú (PIX)</button>
-                  <button onClick={exportarCnabContaCorrenteTed} className="text-xs font-bold bg-sky-700 hover:bg-[#025688] text-white px-4 py-2.5 rounded-lg">📄 SISPAG Itaú (Conta/TED)</button>
-                  <button onClick={exportarCnabBoletos} className={botaoCls('alerta', 'sm')}>📄 SISPAG Itaú (Boletos)</button>
+                  <button onClick={exportarCnabItauPix} className="text-xs font-bold bg-[#ec7000] hover:bg-[#c95f00] text-white px-4 py-2.5 rounded-lg"><Icone emoji="📄" /> SISPAG Itaú (PIX)</button>
+                  <button onClick={exportarCnabContaCorrenteTed} className="text-xs font-bold bg-sky-700 hover:bg-[#025688] text-white px-4 py-2.5 rounded-lg"><Icone emoji="📄" /> SISPAG Itaú (Conta/TED)</button>
+                  <button onClick={exportarCnabBoletos} className={botaoCls('alerta', 'sm')}><Icone emoji="📄" /> SISPAG Itaú (Boletos)</button>
                 </div>
               </div>
             </div>
@@ -1591,14 +1592,14 @@ export default function FinanceiroPage() {
 
         {ocrFalhas.length > 0 && (
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
-            <p className="text-xs font-semibold text-amber-800 mb-1">⚠ OCR não conseguiu ler {ocrFalhas.length} holerite(s)</p>
+            <p className="text-xs font-semibold text-amber-800 mb-1"><Icone emoji="⚠" /> OCR não conseguiu ler {ocrFalhas.length} holerite(s)</p>
             <p className="text-[11px] text-amber-700">{ocrFalhas.join(', ')}. Digite os valores manualmente na coluna "Valor" da tabela abaixo.</p>
           </div>
         )}
 
         {ocrDebug && (
           <div className="bg-gray-50 border border-gray-300 rounded-xl p-4 mb-4">
-            <p className="text-xs font-semibold text-gray-700 mb-2">🔎 Diagnóstico — texto lido da AWS no primeiro documento</p>
+            <p className="text-xs font-semibold text-gray-700 mb-2"><Icone emoji="🔎" /> Diagnóstico — texto lido da AWS no primeiro documento</p>
             <pre className="text-[11px] bg-white border border-gray-200 rounded-lg p-3 overflow-auto max-h-48 whitespace-pre-wrap font-mono text-gray-700">{ocrDebug || '(vazio)'}</pre>
           </div>
         )}
@@ -1623,7 +1624,7 @@ export default function FinanceiroPage() {
             <div className="flex justify-between items-center gap-2 mb-3">
               {itensOcultosPorData > 0 ? (
                 <span className="text-[11px] font-semibold text-amber-600">
-                  ⚠ {itensOcultosPorData} item(ns) oculto(s) — vencem depois de {fmtData(dataPagamento)}. Avance a "Data de pagamento" pra incluí-los no lote.
+                  <Icone emoji="⚠" /> {itensOcultosPorData} item(ns) oculto(s) — vencem depois de {fmtData(dataPagamento)}. Avance a "Data de pagamento" pra incluí-los no lote.
                 </span>
               ) : <span />}
               <div className="flex gap-2">
@@ -1680,13 +1681,13 @@ export default function FinanceiroPage() {
                             <span className="font-bold text-navy block">{it.funcionario_nome}</span>
                             <span className="text-[11px] text-gray-400">
                               {it.alerta
-                                ? <span className="text-red-600 font-bold" title={it.alerta}>⛔ {it.alerta}</span>
+                                ? <span className="text-red-600 font-bold" title={it.alerta}><Icone emoji="⛔" /> {it.alerta}</span>
                                 : it.metodo === 'SEM_DADOS'
                                 ? (it.fonte === 'CONTAS_PAGAR'
-                                    ? <button type="button" onClick={() => abrirEdicaoPagamentoCP(it)} className="text-amber-600 font-bold underline hover:text-amber-700">✏ Adicionar dados de pagamento</button>
+                                    ? <button type="button" onClick={() => abrirEdicaoPagamentoCP(it)} className="text-amber-600 font-bold underline hover:text-amber-700"><Icone emoji="✏" /> Adicionar dados de pagamento</button>
                                     : it.fonte === 'OP' && it.nota
-                                    ? <span className="text-amber-600 font-bold">⚠ Pagar manualmente: {it.nota}</span>
-                                    : <span className="text-amber-600 font-bold">⚠ Sem dados bancários na ficha</span>)
+                                    ? <span className="text-amber-600 font-bold"><Icone emoji="⚠" /> Pagar manualmente: {it.nota}</span>
+                                    : <span className="text-amber-600 font-bold"><Icone emoji="⚠" /> Sem dados bancários na ficha</span>)
                                 : it.metodo === 'PIX' ? `PIX ${it.pix_tipo}: ${it.pix_chave}`
                                 : it.metodo === 'BOLETO'
                                 ? <span className="font-mono" title={(it.boletos || []).map(b => `${b.rotulo ? b.rotulo + ': ' : ''}${formatarLinhaDigitavel(b.linha)}`).join('\n')}>
@@ -1696,14 +1697,14 @@ export default function FinanceiroPage() {
                                   </span>
                                 : `Ag ${it.banco_agencia} · C/C ${it.banco_conta}`}
                               {it.metodo !== 'SEM_DADOS' && it.fonte === 'CONTAS_PAGAR' && (
-                                <button type="button" onClick={() => abrirEdicaoPagamentoCP(it)} className="ml-1 text-gray-400 hover:text-orange-600 underline">✏ editar</button>
+                                <button type="button" onClick={() => abrirEdicaoPagamentoCP(it)} className="ml-1 text-gray-400 hover:text-orange-600 underline"><Icone emoji="✏" /> editar</button>
                               )}
                             </span>
                             {it.avisoLoteExistente && (
-                              <span className="block text-[11px] text-amber-600 font-bold mt-0.5" title={it.avisoLoteExistente}>⚠ {it.avisoLoteExistente}</span>
+                              <span className="block text-[11px] text-amber-600 font-bold mt-0.5" title={it.avisoLoteExistente}><Icone emoji="⚠" /> {it.avisoLoteExistente}</span>
                             )}
                             {it.avisoLancamentosInternos && (
-                              <span className="block text-[11px] text-orange-700 bg-orange-50 border border-orange-200 rounded px-1.5 py-0.5 font-bold mt-1" title={it.avisoLancamentosInternos}>💡 {it.avisoLancamentosInternos}</span>
+                              <span className="block text-[11px] text-orange-700 bg-orange-50 border border-orange-200 rounded px-1.5 py-0.5 font-bold mt-1" title={it.avisoLancamentosInternos}><Icone emoji="💡" /> {it.avisoLancamentosInternos}</span>
                             )}
 
                             {editandoPagamentoCP?.chaveEdit === chaveEdit && (
@@ -1775,32 +1776,32 @@ export default function FinanceiroPage() {
                           </td>
                           <td className="px-3 py-2.5">
                             <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corFonte}`}>{it.fonte_rotulo}</span>
-                            {it.origem && <span className="ml-1 text-[12px] font-medium text-gray-400">{it.origem === 'FICHA' ? '📋 ficha' : '🔍 ocr'}</span>}
+                            {it.origem && <span className="ml-1 text-[12px] font-medium text-gray-400">{it.origem === 'FICHA' ? <><Icone emoji="📋" /> ficha</> : <><Icone emoji="🔍" /> ocr</>}</span>}
                             {it.obs && <span className="block mt-0.5 text-[11px] font-semibold text-cyan-700">{it.obs}</span>}
                             {it.fonte === 'RESCISAO' && it.rescisaoId && (
                               <button type="button" onClick={() => router.push(`/admin/rh/rescisao/${it.rescisaoId}`)} className="ml-1 text-[11px] font-bold text-gray-400 hover:text-red-600 underline">
-                                ↗ ver
+                                <Icone emoji="↗" /> ver
                               </button>
                             )}
                             {it.fonte === 'OP' && it.dataPagamento && (
                               <span className="block text-[11px] font-semibold text-gray-400 mt-0.5" title="Data de pagamento desta OP — usa o vencimento próprio, não a data digitada acima">
-                                📅 Venc.: {fmtData(it.dataPagamento)}
+                                <Icone emoji="📅" /> Venc.: {fmtData(it.dataPagamento)}
                               </span>
                             )}
                             {it.fonte === 'OP' && it.opId && (
                               <button type="button" onClick={() => abrirDetalhesOP(it.opId!)} className="ml-1 text-[11px] font-bold text-gray-400 hover:text-indigo-600 underline">
-                                ↗ ver
+                                <Icone emoji="↗" /> ver
                               </button>
                             )}
                             {it.fonte === 'CONTAS_PAGAR' && it.dataPagamento && (
                               <span className="block text-[11px] font-semibold text-gray-400 mt-0.5" title="Vencimento desta conta — usa o vencimento próprio, não a data digitada acima">
-                                📅 Venc.: {fmtData(it.dataPagamento)}{it.nota ? ` · ${it.nota}` : ''}
+                                <Icone emoji="📅" /> Venc.: {fmtData(it.dataPagamento)}{it.nota ? ` · ${it.nota}` : ''}
                               </span>
                             )}
                           </td>
                           <td className="px-3 py-2.5">
                             {it.metodo === 'SEM_DADOS'
-                              ? <span className="text-[11px] font-semibold text-amber-600 ">⚠</span>
+                              ? <span className="text-[11px] font-semibold text-amber-600 "><Icone emoji="⚠" /></span>
                               : <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${it.metodo === 'PIX' ? 'bg-teal-50 text-teal-700 ring-teal-200' : it.metodo === 'BOLETO' ? 'bg-amber-50 text-amber-800 ring-amber-200' : 'bg-blue-50 text-blue-700 ring-blue-200'}`}>{it.metodo}</span>}
                           </td>
                           <td className="px-3 py-2.5 text-right">
@@ -1884,15 +1885,15 @@ export default function FinanceiroPage() {
                         ) : (
                           <div className="flex justify-end gap-2">
                             <button onClick={() => abrirLoteParaExportar(l)} disabled={abrindoLote === l.id} className={botaoCls('secundario', 'sm')}>
-                              {abrindoLote === l.id ? '⏳ Abrindo...' : '📤 Abrir p/ Exportar'}
+                              {abrindoLote === l.id ? <><Icone emoji="⏳" /> Abrindo...</> : <><Icone emoji="📤" /> Abrir p/ Exportar</>}
                             </button>
                             <button onClick={() => enviarLote(l.id, l.data_pagamento)} disabled={l.ativo === false || enviandoLoteId === l.id} className={botaoCls('secundario', 'sm')}>
-                              {enviandoLoteId === l.id ? '⏳ Enviando...' : '↗ Enviar ao banco'}
+                              {enviandoLoteId === l.id ? <><Icone emoji="⏳" /> Enviando...</> : <><Icone emoji="↗" /> Enviar ao banco</>}
                             </button>
                             {l.ativo === false ? (
                               <button onClick={() => alternarAtivoLote(l)} className={botaoCls('secundario', 'sm')}>✓ Reativar</button>
                             ) : (
-                              <button onClick={() => alternarAtivoLote(l)} className={botaoCls('secundario', 'sm')}>🚫 Inativar</button>
+                              <button onClick={() => alternarAtivoLote(l)} className={botaoCls('secundario', 'sm')}><Icone emoji="🚫" /> Inativar</button>
                             )}
                           </div>
                         )}
@@ -1908,7 +1909,7 @@ export default function FinanceiroPage() {
 
         {abaAtiva === 'retorno_itau' && (
           <div className="bg-white p-4 rounded-xl shadow-sm border border-line">
-            <h3 className="text-xs font-bold text-navy mb-1">🔌 Retorno da API Itaú (SISPAG)</h3>
+            <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="🔌" /> Retorno da API Itaú (SISPAG)</h3>
             <p className="text-[11px] text-gray-500 mb-4">Status devolvido pelo Itaú, item a item, para cada pagamento enviado via API — por chave PIX ou, quando não há chave cadastrada, por dados bancários (agência/conta). Itens sem chave PIX nem conta bancária, ou com banco não reconhecido, continuam só no arquivo CNAB.</p>
 
             <div className="mb-4 max-w-md flex items-end gap-3">
@@ -1959,8 +1960,8 @@ export default function FinanceiroPage() {
                     className={botaoCls('primario', 'sm')}
                   >
                     {atualizandoItau
-                      ? `⏳ Consultando no Itaú... ${atualizandoItau.feitos}/${atualizandoItau.total}`
-                      : pendentes > 0 ? `🔄 Situação no Itaú (${pendentes})` : '✓ Situação no Itaú em dia'}
+                      ? <><Icone emoji="⏳" />{` Consultando no Itaú... ${atualizandoItau.feitos}/${atualizandoItau.total}`}</>
+                      : pendentes > 0 ? <><Icone emoji="🔄" />{` Situação no Itaú (${pendentes})`}</> : '✓ Situação no Itaú em dia'}
                   </button>
                   <span className="text-[12px] font-medium text-gray-400 ml-2">Filtrar:</span>
                   <button
@@ -1975,7 +1976,7 @@ export default function FinanceiroPage() {
                       onClick={() => setFiltroSituacao(filtroSituacao === k ? null : k)}
                       className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border ${ROTULO_SITUACAO[k].cor} ${filtroSituacao === k ? 'ring-2 ring-offset-1 ring-navy' : ''}`}
                     >
-                      {ROTULO_SITUACAO[k].rotulo} ({contagem[k]})
+                      {comIcones(ROTULO_SITUACAO[k].rotulo)} ({contagem[k]})
                     </button>
                   ))}
                   {avisoItau && <span className="basis-full text-[11px] font-semibold text-red-600">{avisoItau}</span>}
@@ -2037,14 +2038,14 @@ export default function FinanceiroPage() {
                             <span className="block text-red-600 font-semibold">{fmtMotivos(item.itau_motivo)}</span>
                           )}
                           {!fmtMotivos(item.itau_motivo) && ['nao efetuado', 'rejeitado', 'cancelado', 'estornado'].includes(String(item.itau_status_atual || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()) && (
-                            <span className="block text-gray-400">{item.itau_status_atual} no Itaú — clique em 🔄 Status atual para ver o motivo</span>
+                            <span className="block text-gray-400">{item.itau_status_atual} no Itaú — clique em <Icone emoji="🔄" /> Status atual para ver o motivo</span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-[11px] text-gray-500">{item.api_enviado_em ? fmtDataHora(item.api_enviado_em) : '—'}</td>
                         <td className="px-3 py-2.5 text-center whitespace-nowrap">
                           {item.api_cod_pagamento && (
                             <button onClick={() => consultarStatusAtual(item)} disabled={consultandoStatusId === item.api_cod_pagamento} className="text-[12px] font-medium text-emerald-700 hover:underline disabled:opacity-50 mr-2">
-                              {consultandoStatusId === item.api_cod_pagamento ? '⏳...' : '🔄 Status atual'}
+                              {consultandoStatusId === item.api_cod_pagamento ? <><Icone emoji="⏳" />...</> : <><Icone emoji="🔄" /> Status atual</>}
                             </button>
                           )}
                           {item.api_resposta_bruta && (
@@ -2054,7 +2055,7 @@ export default function FinanceiroPage() {
                           )}
                           {item.api_cod_pagamento && (
                             <button onClick={() => reabrirItem(item)} disabled={reabrindoId === item.api_cod_pagamento} className="text-[12px] font-medium text-amber-700 hover:underline disabled:opacity-50">
-                              {reabrindoId === item.api_cod_pagamento ? '⏳...' : '♻ Reabrir'}
+                              {reabrindoId === item.api_cod_pagamento ? <><Icone emoji="⏳" />...</> : <><Icone emoji="♻" /> Reabrir</>}
                             </button>
                           )}
                         </td>
@@ -2140,7 +2141,7 @@ export default function FinanceiroPage() {
             <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-3">
                 <h3 className="text-xs font-bold text-navy">
-                  🧾 Ordem de Pagamento {modalOP.op ? `#${modalOP.op.numero_op}` : ''}
+                  <Icone emoji="🧾" /> Ordem de Pagamento {modalOP.op ? `#${modalOP.op.numero_op}` : ''}
                 </h3>
                 <button onClick={() => setModalOP({ open: false, carregando: false, op: null, erro: null })} className="text-gray-400 hover:text-gray-600 text-lg leading-none">✕</button>
               </div>
@@ -2185,7 +2186,7 @@ export default function FinanceiroPage() {
                     {op.status === 'PENDENTE' && op.pago_em && (
                       <div className="mb-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
                         <p className="text-[11px] font-bold text-blue-700">
-                          📡 Enviado via Pix pelo lote do Financeiro em {fmtDataHora(op.pago_em)}{op.pago_lote_id ? ` (lote #${op.pago_lote_id})` : ''} — aguardando confirmação bancária. A API só aceitou o pedido; pagamentos SISPAG passam por aprovação manual no Itaú Empresas antes de serem efetivados. Confirme no banco antes de baixar como paga em /admin/financeiro/ops.
+                          <Icone emoji="📡" /> Enviado via Pix pelo lote do Financeiro em {fmtDataHora(op.pago_em)}{op.pago_lote_id ? ` (lote #${op.pago_lote_id})` : ''} — aguardando confirmação bancária. A API só aceitou o pedido; pagamentos SISPAG passam por aprovação manual no Itaú Empresas antes de serem efetivados. Confirme no banco antes de baixar como paga em /admin/financeiro/ops.
                         </p>
                       </div>
                     )}
@@ -2215,7 +2216,7 @@ export default function FinanceiroPage() {
                       <div className="mb-4 flex flex-wrap gap-2">
                         {anexos.map((url, i) => (
                           <a key={i} href={url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:underline ">
-                            📎 Comprovante {anexos.length > 1 ? i + 1 : ''}
+                            <Icone emoji="📎" /> Comprovante {anexos.length > 1 ? i + 1 : ''}
                           </a>
                         ))}
                       </div>

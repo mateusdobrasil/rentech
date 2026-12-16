@@ -16,6 +16,7 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import { gerarEtiquetasPatrimonioPdf } from '../../../lib/locacao/etiquetasPatrimonio';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, cls, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Equipamentos de Locação (2026-11-16): como cada produto locável é
 // controlado (INDIVIDUAL × QUANTIDADE), saldos, patrimônios, kit e etiquetas.
@@ -200,7 +201,7 @@ export default function EquipamentosLocacaoPage() {
               </div>
               <button onClick={cargaP2s} disabled={carregandoP2s}
                 className={botaoCls('sucesso', 'sm')}>
-                {carregandoP2s ? 'Carregando...' : '⬇ Carregar saldos do P2S'}
+                {carregandoP2s ? 'Carregando...' : <><Icone emoji="⬇" /> Carregar saldos do P2S</>}
               </button>
             </div>
             {resultadoCarga && (
@@ -212,8 +213,8 @@ export default function EquipamentosLocacaoPage() {
                 {Object.keys(resultadoCarga.ignoradosPorEstoque).length > 0 && (
                   <p className="text-gray-500">Estoques ignorados: {Object.entries(resultadoCarga.ignoradosPorEstoque).map(([k, v]) => `${k} (${fmtQtd(v as number)} un.)`).join(' · ')}</p>
                 )}
-                {resultadoCarga.negativos.length > 0 && <p className="text-amber-700 font-semibold">⚠ Saldo negativo no P2S (gravado como 0): {resultadoCarga.negativos.join(' · ')}</p>}
-                {resultadoCarga.falhas.length > 0 && <p className="text-red-600 font-semibold">✖ {resultadoCarga.falhas.length} falha(s): {resultadoCarga.falhas.slice(0, 3).join(' · ')}</p>}
+                {resultadoCarga.negativos.length > 0 && <p className="text-amber-700 font-semibold"><Icone emoji="⚠" /> Saldo negativo no P2S (gravado como 0): {resultadoCarga.negativos.join(' · ')}</p>}
+                {resultadoCarga.falhas.length > 0 && <p className="text-red-600 font-semibold"><Icone emoji="✖" /> {resultadoCarga.falhas.length} falha(s): {resultadoCarga.falhas.slice(0, 3).join(' · ')}</p>}
               </div>
             )}
           </div>
@@ -666,8 +667,8 @@ const p = det?.produto;
               <div className="flex flex-wrap items-center gap-2">
                 <button onClick={novoPatrimonio} className={botaoCls('primario', 'sm')}>+ Patrimônio</button>
                 <button onClick={abrirLote} className={botaoCls('secundario', 'sm')}>Gerar em lote</button>
-                <button onClick={importarP2s} disabled={salvando || !p.p2s_oid} className={botaoCls('secundario', 'sm')}>⬇ Importar do P2S</button>
-                <button onClick={imprimirEtiquetas} className={botaoCls('secundario', 'sm')}>🏷 Etiquetas{selPat.size ? ` (${selPat.size})` : ''}</button>
+                <button onClick={importarP2s} disabled={salvando || !p.p2s_oid} className={botaoCls('secundario', 'sm')}><Icone emoji="⬇" /> Importar do P2S</button>
+                <button onClick={imprimirEtiquetas} className={botaoCls('secundario', 'sm')}><Icone emoji="🏷" /> Etiquetas{selPat.size ? ` (${selPat.size})` : ''}</button>
                 <select value={filtroSituacao} onChange={e => setFiltroSituacao(e.target.value as any)} className="border border-line-strong rounded-lg px-3 py-2 text-xs font-semibold text-navy ml-auto">
                   <option value="">Todas as situações</option>
                   {SITUACOES.map(s => <option key={s.v} value={s.v}>{s.rot}</option>)}

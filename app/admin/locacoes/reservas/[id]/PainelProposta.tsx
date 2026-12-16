@@ -13,6 +13,7 @@ import { useToast, useConfirm, usePrompt } from '../../../../components/ui/Notif
 import { formatarMoeda } from '../../../../lib/formatadores';
 import type { StatusFicha } from '../actions';
 import { botaoCls, cls, tab } from '../../../../components/ui/erp';
+import { Icone } from '../../../../components/ui/Icone';
 
 interface Proposta {
   id: number; versao: number; status: 'ENVIADO' | 'VISUALIZADO' | 'ASSINADO' | 'REJEITADO' | 'CANCELADO';
@@ -149,15 +150,15 @@ return (
             <input type="checkbox" checked={mostrarValores} onChange={e => setMostrarValores(e.target.checked)} />
             Valor por item
           </label>
-          <button onClick={previa} disabled={gerando} className={`${btn} bg-white border border-line-strong text-navy`}>{gerando ? 'Gerando...' : '📄 Baixar PDF'}</button>
-          {podeEnviar && <button onClick={abrirEnvio} disabled={!!indisponivel} className={`${btn} bg-navy hover:bg-navy-hover text-white`}>✍ Enviar proposta</button>}
+          <button onClick={previa} disabled={gerando} className={`${btn} bg-white border border-line-strong text-navy`}>{gerando ? 'Gerando...' : <><Icone emoji="📄" /> Baixar PDF</>}</button>
+          {podeEnviar && <button onClick={abrirEnvio} disabled={!!indisponivel} className={`${btn} bg-navy hover:bg-navy-hover text-white`}><Icone emoji="✍" /> Enviar proposta</button>}
         </div>
       </div>
 
       {indisponivel && <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">{indisponivel} (rode .sql/Pendentes/locacao_propostas.sql se ainda não rodou).</p>}
       {desatualizada && (
         <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-3 mb-3">
-          ⚠ A ficha foi alterada depois do envio da proposta v{ultimaValida!.versao}{ultimaValida!.status === 'ASSINADO' ? ' (já assinada)' : ''} — o cliente {ultimaValida!.status === 'ASSINADO' ? 'assinou' : 'vai assinar'} a versão antiga. Reenvie se a mudança precisa de aceite.
+          <Icone emoji="⚠" /> A ficha foi alterada depois do envio da proposta v{ultimaValida!.versao}{ultimaValida!.status === 'ASSINADO' ? ' (já assinada)' : ''} — o cliente {ultimaValida!.status === 'ASSINADO' ? 'assinou' : 'vai assinar'} a versão antiga. Reenvie se a mudança precisa de aceite.
         </p>
       )}
 

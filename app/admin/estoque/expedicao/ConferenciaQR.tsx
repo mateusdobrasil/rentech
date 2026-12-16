@@ -10,6 +10,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { lerPecaAction, listarPecasAction, removerPecaAction } from './actions-fichas';
 import FormAvaria from '../manutencao/FormAvaria';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface ItemResumo { id: string; descricao: string; qtd_prevista: string; saida_qtd: number | null; retorno_qtd: number | null }
 interface Peca {
@@ -118,7 +119,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 backdrop-blur-sm p-2 md:p-4" onClick={onFechar}>
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[95vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="p-4 flex justify-between items-center text-white bg-navy flex-shrink-0">
-          <h3 className="font-bold text-sm">📷 Conferir peças por QR</h3>
+          <h3 className="font-bold text-sm"><Icone emoji="📷" /> Conferir peças por QR</h3>
           <button onClick={onFechar} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
         </div>
         <div className="p-4 md:p-6 overflow-y-auto space-y-4">
@@ -129,7 +130,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
             {(['SAIDA', 'RETORNO'] as const).map(t => (
               <button key={t} onClick={() => setTipo(t)}
                 className={`py-3 rounded-lg text-sm font-bold border-2 ${tipo === t ? (t === 'SAIDA' ? 'border-blue-600 bg-blue-50 text-blue-800' : 'border-emerald-600 bg-emerald-50 text-emerald-800') : 'border-line text-gray-400'}`}>
-                {t === 'SAIDA' ? '⬆ Saída (separação)' : '⬇ Retorno (volta)'}
+                {t === 'SAIDA' ? <><Icone emoji="⬆" /> Saída (separação)</> : <><Icone emoji="⬇" /> Retorno (volta)</>}
               </button>
             ))}
           </div>
@@ -139,7 +140,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
               className="flex-1 border-2 border-accent rounded-lg px-4 py-3 text-base font-semibold focus:outline-none" />
             {temCamera && (
               <button type="button" onClick={() => setCamera(c => !c)} className={`px-4 rounded-lg font-bold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-white border-line-strong text-navy'}`}>
-                {camera ? 'Fechar câmera' : '📷 Câmera'}
+                {camera ? 'Fechar câmera' : <><Icone emoji="📷" /> Câmera</>}
               </button>
             )}
           </form>
@@ -176,7 +177,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
                     <span><strong className="text-navy">{p.numero}</strong> <span className="text-gray-500">{p.produto}</span></span>
                     <span className="flex items-center gap-3 text-gray-400 whitespace-nowrap">
                       {new Date(p.lido_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · {p.lido_por}
-                      {p.tipo === 'RETORNO' && <button onClick={() => setAvariaDe(p)} className="text-amber-600 hover:text-amber-800 font-bold">⚠ avaria</button>}
+                      {p.tipo === 'RETORNO' && <button onClick={() => setAvariaDe(p)} className="text-amber-600 hover:text-amber-800 font-bold"><Icone emoji="⚠" /> avaria</button>}
                       <button onClick={() => remover(p)} className="text-red-400 hover:text-red-600 font-semibold">desfazer</button>
                     </span>
                   </li>

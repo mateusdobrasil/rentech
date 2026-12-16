@@ -15,6 +15,7 @@ import {
   lancarAvulsoAction, excluirMovimentoAction,
 } from './actions';
 import { AcessoNegado, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Caixa e Bancos (Financeiro completo, 2026-11-20): contas financeiras com
 // saldo, extrato próprio, transferências e lançamentos avulsos. Na transição
@@ -231,7 +232,7 @@ export default function CaixaPage() {
                         <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(l.data)}</td>
                         <td className="px-3 py-2.5 min-w-[220px]"><p className="font-semibold">{l.descricao}</p>{(l.parceiro || l.documento) && <p className="text-[11px] text-gray-500">{[l.parceiro, l.documento].filter(Boolean).join(' · ')}</p>}</td>
                         <td className="px-3 py-2.5 text-gray-600 min-w-[160px]">{l.categoria || '—'}</td>
-                        <td className="px-3 py-2.5 whitespace-nowrap text-gray-500">{ORIGEM[l.origem] || l.origem}{l.conciliado ? ' · ✔ conciliado' : ''}</td>
+                        <td className="px-3 py-2.5 whitespace-nowrap text-gray-500">{ORIGEM[l.origem] || l.origem}{l.conciliado ? <> · <Icone emoji="✔" /> conciliado</> : ''}</td>
                         <td className="px-3 py-2.5 text-right text-emerald-700 font-semibold whitespace-nowrap">{l.tipo === 'ENTRADA' ? formatarMoeda(l.valor) : ''}</td>
                         <td className="px-3 py-2.5 text-right text-red-600 font-semibold whitespace-nowrap">{l.tipo === 'SAIDA' ? formatarMoeda(l.valor) : ''}</td>
                         <td className={`p-3 text-right font-bold whitespace-nowrap ${l.saldo < 0 ? 'text-red-600' : ''}`}>{formatarMoeda(l.saldo)}</td>

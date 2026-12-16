@@ -10,6 +10,7 @@ import {
   type BasePensao, type TipoValorPensao,
 } from '../../../lib/pensaoAlimenticia';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 export interface PensaoForm {
   id?: number;
@@ -111,17 +112,17 @@ export default function QuadroPensaoAlimenticia({
   return (
     <div className="bg-white p-5 rounded-xl shadow-sm border border-purple-200">
       <div className="flex justify-between items-center border-b border-purple-100 pb-2 mb-3">
-        <h3 className="font-bold text-purple-700">⚖️ Pensão Alimentícia</h3>
+        <h3 className="font-bold text-purple-700"><Icone emoji="⚖️" /> Pensão Alimentícia</h3>
         <button onClick={() => onChange([...pensoes, novaPensao(mesReferencia)])} disabled={semTabela}
           className="text-[11px] bg-purple-100 text-purple-700 font-bold px-3 py-1.5 rounded disabled:opacity-50">+ Adicionar</button>
       </div>
       <p className="text-[11px] font-semibold text-purple-800 bg-purple-50 border border-purple-200 rounded-lg px-3 py-2 mb-3 leading-relaxed">
-        ℹ️ Desconta no holerite do mês e, ao fechar a folha, gera uma OP para o beneficiário com vencimento no 5º dia útil (mesma data do pagamento).
+        <Icone emoji="ℹ️" /> Desconta no holerite do mês e, ao fechar a folha, gera uma OP para o beneficiário com vencimento no 5º dia útil (mesma data do pagamento).
         Em percentual, pode descontar também no 13º e nas férias (Via Empresa), gerando a OP de cada pagamento.
       </p>
-      {semTabela && <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-3">⚠ Rode o SQL .sql/Pendentes/folha_pensao_alimenticia.sql para cadastrar pensão.</p>}
+      {semTabela && <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-3"><Icone emoji="⚠" /> Rode o SQL .sql/Pendentes/folha_pensao_alimenticia.sql para cadastrar pensão.</p>}
       {soDocumental && pensoes.length > 0 && (
-        <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-3">⚠ Contrato só documental: quem desconta a pensão é a contabilidade, no holerite dela. Ao fechar a folha, a OP do beneficiário sai com o valor lido nesse holerite (veja a conferência abaixo).</p>
+        <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-3"><Icone emoji="⚠" /> Contrato só documental: quem desconta a pensão é a contabilidade, no holerite dela. Ao fechar a folha, a OP do beneficiário sai com o valor lido nesse holerite (veja a conferência abaixo).</p>
       )}
 
       <div className="space-y-3">
@@ -138,7 +139,7 @@ export default function QuadroPensaoAlimenticia({
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 <div className="col-span-2 md:col-span-4 flex items-center gap-2">
                   <input type="text" placeholder="Descrição (ex.: PENSÃO — FILHOS / PROCESSO Nº)" value={p.descricao} onChange={e => alterar(idx, { descricao: e.target.value })} className={`${inp} uppercase`} />
-                  {encerrada && <span className="text-[11px] bg-gray-300 text-gray-600 px-2 py-0.5 rounded font-semibold whitespace-nowrap">⏹ Encerrada</span>}
+                  {encerrada && <span className="text-[11px] bg-gray-300 text-gray-600 px-2 py-0.5 rounded font-semibold whitespace-nowrap"><Icone emoji="⏹" /> Encerrada</span>}
                 </div>
 
                 <div>
@@ -275,7 +276,7 @@ export default function QuadroPensaoAlimenticia({
                     <p className="text-[11px] font-semibold text-amber-700 ">Contrato só documental: desconto no holerite da contabilidade</p>
                   ) : linhaMes ? (
                     <p className="text-[11px] font-semibold text-purple-800 leading-tight">
-                      💸 Desconto em {mesBR(mesReferencia)}: {formatarMoeda(linhaMes.valor)} <span className="font-semibold text-purple-600 normal-case">({linhaMes.formula})</span>
+                      <Icone emoji="💸" /> Desconto em {mesBR(mesReferencia)}: {formatarMoeda(linhaMes.valor)} <span className="font-semibold text-purple-600 normal-case">({linhaMes.formula})</span>
                     </p>
                   ) : (
                     <p className="text-[12px] font-medium text-gray-500">{ativa ? 'Sem valor neste mês (base zerada)' : `Fora da vigência em ${mesBR(mesReferencia)}`}</p>

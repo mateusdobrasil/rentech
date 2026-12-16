@@ -12,6 +12,7 @@ import {
   registrarAvariaAction, buscarItemEstoqueAction, buscarFornecedoresAction, buscarFichasAction, urlUploadFotoAction,
 } from './actions';
 import { botaoCls, cls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 export interface ItemAvaria { patrimonio_id: number | null; produto_id: number; nome: string; controle: string; valor_indenizacao: number | null }
 
@@ -169,7 +170,7 @@ return (
           </label>
           {semMovimento ? (
             <div role="alert" className="mt-2 text-xs text-amber-900 space-y-1">
-              <p className="font-bold">⚠ Atenção: este lançamento NÃO vai mexer no estoque.</p>
+              <p className="font-bold"><Icone emoji="⚠" /> Atenção: este lançamento NÃO vai mexer no estoque.</p>
               <p>Use só para registrar o que já está em manutenção/avaria sem controle. {item?.patrimonio_id ? 'O patrimônio não muda de situação' : 'O saldo não muda'}{gravidade === 'PERDA_TOTAL' ? ' e não há baixa' : ''}, a disponibilidade continua a mesma e, se abrir OS, concluir ou encerrar essa OS também não devolve nem baixa nada.</p>
               <p>Se a peça ainda conta como disponível no estoque, acerte o saldo/situação pela contagem (inventário) — não por aqui.</p>
             </div>

@@ -13,6 +13,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface ProdutoGrid {
   id: number;
@@ -149,7 +150,7 @@ export default function MarcasPage() {
                 className="w-full border border-line rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-accent"
               />
 
-              {listaErro && <p className="mb-3 text-sm font-semibold text-red-600">⚠ {listaErro}</p>}
+              {listaErro && <p className="mb-3 text-sm font-semibold text-red-600"><Icone emoji="⚠" /> {listaErro}</p>}
 
               {listaLoading ? (
                 <div className="flex items-center justify-center py-12">

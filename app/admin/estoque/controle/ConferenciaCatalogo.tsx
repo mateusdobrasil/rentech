@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useConfirm, useToast } from '../../../components/ui/NotificationProvider';
 import { conferenciaCatalogoAction, ligarEquipamentosAction, criarProdutoDoEquipamentoAction, type DadosConferencia, type LinhaConferencia, type ProdutoLeve } from './actions-catalogo';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 type Filtro = 'PENDENTES' | 'LIGADOS' | 'FORA' | 'TODOS';
 const UNIDADES = ['UN', 'PÇ', 'CJT', 'KIT', 'M', 'CX'];
@@ -83,9 +84,9 @@ export default function ConferenciaCatalogo({ accessToken }: { accessToken: stri
           {([['PENDENTES', `Pendentes (${contagem.pendentes})`], ['LIGADOS', `Ligados (${contagem.ligados})`], ['FORA', `Não é de locação (${contagem.fora})`], ['TODOS', `Todos (${contagem.total})`]] as [Filtro, string][]).map(([f, r]) => (
             <button key={f} onClick={() => setFiltro(f)} className={`text-[11px] font-bold px-3 py-1.5 rounded-full border ${filtro === f ? 'bg-navy text-white border-navy' : 'bg-white text-muted border-line hover:border-accent'}`}>{r}</button>
           ))}
-          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="🔍 Buscar..." className="ml-auto w-full sm:w-56 p-2 border border-line-strong rounded-lg text-xs font-semibold outline-none focus:border-accent" />
+          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar..." className="ml-auto w-full sm:w-56 p-2 border border-line-strong rounded-lg text-xs font-semibold outline-none focus:border-accent" />
           {contagem.fortes > 0 && (
-            <button onClick={ligarFortes} disabled={ocupado} className={botaoCls('sucesso', 'sm')}>✔ Ligar sugestões fortes ({contagem.fortes})</button>
+            <button onClick={ligarFortes} disabled={ocupado} className={botaoCls('sucesso', 'sm')}><Icone emoji="✔" /> Ligar sugestões fortes ({contagem.fortes})</button>
           )}
         </div>
       </div>
@@ -146,12 +147,12 @@ function Linha({ l, dados, produtoPorId, accessToken, ocupado, gravar, criado }:
         </div>
         {ligado ? (
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1">✅ {rotuloProduto(ligado)}</span>
+            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1"><Icone emoji="✅" /> {rotuloProduto(ligado)}</span>
             <button onClick={() => gravar([{ equipamentoId: l.id, produtoId: null, fora: false }], 'Ligação desfeita.')} disabled={ocupado} className="text-[11px] font-bold text-muted hover:text-red-600">Desfazer</button>
           </div>
         ) : l.foraDoCatalogo ? (
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold text-gray-600 bg-gray-100 rounded-full px-3 py-1">🚫 Não é item de locação</span>
+            <span className="text-[11px] font-semibold text-gray-600 bg-gray-100 rounded-full px-3 py-1"><Icone emoji="🚫" /> Não é item de locação</span>
             <button onClick={() => gravar([{ equipamentoId: l.id, produtoId: null, fora: false }], 'Voltou para pendentes.')} disabled={ocupado} className="text-[11px] font-bold text-muted hover:text-red-600">Desfazer</button>
           </div>
         ) : null}
@@ -166,7 +167,7 @@ function Linha({ l, dados, produtoPorId, accessToken, ocupado, gravar, criado }:
               return (
                 <button key={s.produtoId} onClick={() => gravar([{ equipamentoId: l.id, produtoId: p.id, fora: false }], `Ligado a ${p.nome}.`)} disabled={ocupado}
                   className={`text-left text-[11px] font-semibold rounded-lg border px-3 py-1.5 hover:border-accent disabled:opacity-40 ${s.nota >= 0.8 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : s.nota >= 0.5 ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-surface-alt border-line text-slate-600'}`}>
-                  🔗 {rotuloProduto(p)} <span className="font-bold">· {pct(s.nota)}</span>
+                  <Icone emoji="🔗" /> {rotuloProduto(p)} <span className="font-bold">· {pct(s.nota)}</span>
                 </button>
               );
             })}

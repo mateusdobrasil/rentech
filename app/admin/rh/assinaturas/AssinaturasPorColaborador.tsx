@@ -13,6 +13,7 @@ import { consultarAssinaturaAction, baixarAssinadoAction, cancelarAssinaturaActi
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 type Tipo = 'HOLERITE' | 'AVULSO' | 'RESCISAO' | 'DECIMO_TERCEIRO' | 'FERIAS';
 interface Colaborador { id: string; nome: string; cargo: string; empresaId: number | null; ativo: boolean; total: number; assinados: number; pendentes: number; rejeitados: number }
@@ -253,7 +254,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
             </div>
             <div className="flex items-start gap-2">
               <button onClick={() => carregarDossie(dossie.colaborador.id)} disabled={carregandoDossie} className={`${btn} border-line-strong text-gray-600 hover:bg-gray-50`}>{carregandoDossie ? '...' : '↻ Recarregar'}</button>
-              <button onClick={exportarExcel} className={`${btn} border-green-600 bg-green-600 text-white hover:bg-green-700`}>📗 Excel</button>
+              <button onClick={exportarExcel} className={`${btn} border-green-600 bg-green-600 text-white hover:bg-green-700`}><Icone emoji="📗" /> Excel</button>
             </div>
           </div>
 
@@ -276,7 +277,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
           {/* holerites fechados sem envio */}
           {dossie.holeritesSemEnvio.length > 0 && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
-              <p className="text-[11px] font-semibold text-amber-800 mb-1">⚠ Holerite fechado na folha e não enviado para assinatura</p>
+              <p className="text-[11px] font-semibold text-amber-800 mb-1"><Icone emoji="⚠" /> Holerite fechado na folha e não enviado para assinatura</p>
               <p className="text-xs text-amber-800">
                 {dossie.holeritesSemEnvio.map(h => mesBR(h.mesReferencia)).join(', ')} — envie pela aba Holerites (escolha o mês) ou pela página Holerite.
               </p>
@@ -286,7 +287,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
           {/* assinaturas */}
           <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="p-4 border-b border-surface-muted flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-navy">✍️ Enviados para assinatura ({dossie.assinaturas.length})</h3>
+              <h3 className="text-sm font-semibold text-navy"><Icone emoji="✍️" /> Enviados para assinatura ({dossie.assinaturas.length})</h3>
               <div className="flex bg-gray-100 p-1 rounded-lg">
                 {(['TODOS', 'HOLERITE', 'DECIMO_TERCEIRO', 'FERIAS', 'AVULSO', 'RESCISAO'] as const).map(t => (
                   <button key={t} onClick={() => setFiltroTipo(t)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg ${filtroTipo === t ? 'bg-navy text-white' : 'text-gray-500'}`}>
@@ -305,9 +306,9 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
                     <div key={a.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-base" title={TIPO[a.tipo].label}>{TIPO[a.tipo].icone}</span>
+                          <span className="text-base" title={TIPO[a.tipo].label}>{comIcones(TIPO[a.tipo].icone)}</span>
                           <strong className="text-sm text-navy">{a.titulo}</strong>
-                          <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border " style={{ color: st.cor, background: st.bg, borderColor: st.cor + '55' }}>{st.icone} {st.label}</span>
+                          <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border " style={{ color: st.cor, background: st.bg, borderColor: st.cor + '55' }}>{comIcones(st.icone)} {st.label}</span>
                           {a.sandbox && <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 ">Teste</span>}
                           {a.tipo === 'AVULSO' && a.competencia && <span className="text-[11px] text-gray-400 font-semibold">enviado no mês {mesBR(a.competencia)}</span>}
                         </div>
@@ -320,7 +321,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
                       </div>
                       <div className="flex flex-wrap gap-1.5 flex-shrink-0">
                         {a.status === 'ASSINADO' && (
-                          <button onClick={() => baixar(a)} disabled={ocupado !== null} className={`${btn} border-green-300 text-green-700 hover:bg-green-50`}>{ocupado === `b${a.id}` ? '...' : '📄 Assinado'}</button>
+                          <button onClick={() => baixar(a)} disabled={ocupado !== null} className={`${btn} border-green-300 text-green-700 hover:bg-green-50`}>{ocupado === `b${a.id}` ? '...' : <><Icone emoji="📄" /> Assinado</>}</button>
                         )}
                         {pendente(a.status) && (
                           <button onClick={() => consultar(a)} disabled={ocupado !== null} className={`${btn} border-line-strong text-gray-600 hover:bg-gray-50`}>{ocupado === `c${a.id}` ? '...' : '↻ Status'}</button>
@@ -343,7 +344,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
           <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="p-4 border-b border-surface-muted flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-semibold text-navy">🪪 Documentos oficiais ({documentosVisiveis.length})</h3>
+                <h3 className="text-sm font-semibold text-navy"><Icone emoji="🪪" /> Documentos oficiais ({documentosVisiveis.length})</h3>
                 <p className="text-[11px] text-gray-500">Arquivos guardados em RH → Documentos (não passam pela assinatura digital).</p>
               </div>
               {dossie.documentos.some(d => d.historico) && (
@@ -374,8 +375,8 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
                       </p>
                     </div>
                     <div className="flex gap-1.5 flex-shrink-0">
-                      <button onClick={() => abrirDocumento(d)} disabled={ocupado !== null} className={`${btn} border-line-strong text-accent hover:bg-blue-50`}>{ocupado === `d${d.id}` ? '...' : '👁 Abrir'}</button>
-                      <button onClick={() => abrirDocumento(d, true)} disabled={ocupado !== null} className={`${btn} border-line-strong text-gray-600 hover:bg-gray-50`}>⬇ Baixar</button>
+                      <button onClick={() => abrirDocumento(d)} disabled={ocupado !== null} className={`${btn} border-line-strong text-accent hover:bg-blue-50`}>{ocupado === `d${d.id}` ? '...' : <><Icone emoji="👁" /> Abrir</>}</button>
+                      <button onClick={() => abrirDocumento(d, true)} disabled={ocupado !== null} className={`${btn} border-line-strong text-gray-600 hover:bg-gray-50`}><Icone emoji="⬇" /> Baixar</button>
                     </div>
                   </div>
                 ))}

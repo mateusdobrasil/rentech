@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { situacaoWebhookItauAction, cadastrarWebhookItauAction, removerWebhookItauAction } from './actionsWebhookItau';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 type Aviso = { id: number; recebido_em: string; nosso_numero: string | null; valor_pago: number | null; data_pagamento: string | null; titulo_id: number | null; resultado: string; mensagem: string | null };
 type Situacao = {
@@ -77,7 +78,7 @@ export default function WebhookCobrancaItau({ empresaId, accessToken }: { empres
   return (
     <div className="pt-2">
       <button type="button" onClick={alternar} className="text-[12px] font-medium text-navy hover:underline">
-        {aberto ? '▾' : '▸'} 🔔 Aviso de pagamento (webhook de cobrança)
+        {aberto ? '▾' : '▸'} <Icone emoji="🔔" /> Aviso de pagamento (webhook de cobrança)
       </button>
       {aberto && (
         <div className="mt-2 space-y-2 text-[11px]">

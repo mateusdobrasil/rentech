@@ -9,6 +9,7 @@ import { abrirChamadoAction } from './actions';
 import { SeletorAnexos } from './Anexos';
 import type { AreaSuporte } from './tipos';
 import { botaoCls } from '../../components/ui/erp';
+import { Icone } from '../../components/ui/Icone';
 
 const horas = (h: number) => (h < 24 ? `${h}h` : `${Math.round(h / 24 * 10) / 10} dia${h >= 48 ? 's' : ''}`);
 
@@ -67,7 +68,7 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
                   className="text-left p-4 rounded-lg border border-line hover:border-accent hover:shadow-md transition-all group bg-white"
                   style={{ borderLeft: `6px solid ${a.cor}` }}>
                   <div className="flex items-center gap-3">
-                    <span className="text-3xl group-hover:scale-110 transition-transform">{a.icone}</span>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white text-[20px]" style={{ background: a.cor || '#336699' }}><Icone emoji={a?.icone} /></span>
                     <div className="min-w-0">
                       <div className="font-semibold text-navy text-sm">{a.nome}</div>
                       {a.descricao && <div className="text-xs text-muted leading-snug mt-0.5">{a.descricao}</div>}

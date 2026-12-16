@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../../lib/supabase';
 import { tab } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 // Data (YYYY-MM-DD) de hoje no fuso de São Paulo — mesma convenção usada no
 // motor de ponto via WhatsApp (app/lib/pontoWhatsapp.ts), pra não desalinhar
@@ -205,7 +206,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
             className="w-full flex items-center justify-between gap-3 p-4 hover:bg-surface-alt transition-colors"
           >
             <span className="text-xs font-medium text-gray-500 flex items-center gap-2">
-              🚫 Desabilitados para WhatsApp
+              <Icone emoji="🚫" /> Desabilitados para WhatsApp
               <span className="text-[11px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-bold">{desabilitados.length}</span>
             </span>
             <span className="text-xs font-bold text-accent">{desabilitadosAberto ? '▲ Ocultar' : '▼ Ver'}</span>
@@ -261,7 +262,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
                 </div>
 
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-[11px] font-semibold text-gray-500">{l.origem ? (ROTULO_ORIGEM[l.origem] || l.origem) : '—'}</span>
+                  <span className="text-[11px] font-semibold text-gray-500">{l.origem ? comIcones((ROTULO_ORIGEM[l.origem] || l.origem)) : '—'}</span>
                   {l.funcionario.ponto_whatsapp_ativo && <span className="text-[11px] bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded-full font-medium">WhatsApp habilitado</span>}
                 </div>
               </div>
@@ -297,7 +298,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
                       <td className="px-3 py-2.5 font-medium">{l.s1 || '--:--'}</td>
                       <td className="px-3 py-2.5 font-medium">{l.e2 || '--:--'}</td>
                       <td className="px-3 py-2.5 font-medium">{l.s2 || '--:--'}</td>
-                      <td className="px-3 py-2.5 text-[11px] font-semibold text-gray-500">{l.origem ? (ROTULO_ORIGEM[l.origem] || l.origem) : '—'}</td>
+                      <td className="px-3 py-2.5 text-[11px] font-semibold text-gray-500">{l.origem ? comIcones((ROTULO_ORIGEM[l.origem] || l.origem)) : '—'}</td>
                       <td className="px-3 py-2.5">
                         <span className={`text-[11px] font-medium px-2.5 py-1 rounded-full border ${COR_STATUS[l.status]}`} title={l.abono?.motivo || undefined}>
                           {ROTULO_STATUS[l.status]}

@@ -11,6 +11,7 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarDataBR } from '../../../lib/formatadores';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const fmtTamanho = (b: number | null) => {
   if (!b) return '—';
@@ -122,8 +123,8 @@ export default function ComercialDocumentosPage() {
   const isPdf = (mime: string | null) => mime === 'application/pdf';
 
   const badgeValidade = (s: DocumentoEmpresa['statusValidade']) => {
-    if (s === 'VENCIDO') return <span className="text-[11px] font-medium bg-red-100 text-red-700 px-2 py-0.5 rounded-full">⚠ Vencido</span>;
-    if (s === 'VENCENDO') return <span className="text-[11px] font-medium bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">⏳ Vencendo</span>;
+    if (s === 'VENCIDO') return <span className="text-[11px] font-medium bg-red-100 text-red-700 px-2 py-0.5 rounded-full"><Icone emoji="⚠" /> Vencido</span>;
+    if (s === 'VENCENDO') return <span className="text-[11px] font-medium bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full"><Icone emoji="⏳" /> Vencendo</span>;
     if (s === 'OK') return <span className="text-[11px] font-medium bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">✓ Válido</span>;
     return null;
   };
@@ -170,7 +171,7 @@ export default function ComercialDocumentosPage() {
               disabled={empresasCatalogoVisivel.length <= 1}
               className="p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
             >
-              {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+              {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
             <select value={filtroCategoria} onChange={e => setFiltroCategoria(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt cursor-pointer">
@@ -195,13 +196,13 @@ export default function ComercialDocumentosPage() {
             <p className="text-center py-12 text-subtle text-sm">Nenhum documento encontrado.</p>
           ) : docsFiltrados.map(doc => (
             <div key={doc.id} className="bg-surface-alt rounded-lg border border-line p-3 flex items-center gap-3">
-              <div className="text-2xl">{isImagem(doc.tipo_mime) ? '🖼️' : isPdf(doc.tipo_mime) ? '📄' : '📎'}</div>
+              <div className="text-2xl">{isImagem(doc.tipo_mime) ? <><Icone emoji="🖼️" /></> : isPdf(doc.tipo_mime) ? <><Icone emoji="📄" /></> : <><Icone emoji="📎" /></>}</div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-semibold text-navy text-[13px]">{doc.categoria}</span>
                   {badgeValidade(doc.statusValidade)}
                   <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corSeloEmpresa(doc.empresa_id)}`}>
-                    {doc.empresa_id ? `🏢 ${empresasCatalogo.find(e => e.id === doc.empresa_id)?.nome || '?'}` : '🌐 Todas as empresas'}
+                    {doc.empresa_id ? <><Icone emoji="🏢" />{` ${empresasCatalogo.find(e => e.id === doc.empresa_id)?.nome || '?'}`}</> : <><Icone emoji="🌐" /> Todas as empresas</>}
                   </span>
                 </div>
                 {doc.titulo && <p className="text-[11px] text-gray-600">{doc.titulo}</p>}
@@ -211,8 +212,8 @@ export default function ComercialDocumentosPage() {
                 </p>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => abrirPreview(doc)} title="Visualizar" className="text-gray-400 hover:text-navy p-1.5">👁</button>
-                <button onClick={() => baixar(doc)} title="Baixar" className="text-gray-400 hover:text-emerald-600 p-1.5">⬇</button>
+                <button onClick={() => abrirPreview(doc)} title="Visualizar" className="text-gray-400 hover:text-navy p-1.5"><Icone emoji="👁" /></button>
+                <button onClick={() => baixar(doc)} title="Baixar" className="text-gray-400 hover:text-emerald-600 p-1.5"><Icone emoji="⬇" /></button>
               </div>
             </div>
           ))}
@@ -229,7 +230,7 @@ export default function ComercialDocumentosPage() {
                 <p className="text-[11px] text-gray-500">{previewDoc.nome_arquivo}</p>
               </div>
               <div className="flex items-center gap-2">
-                <button onClick={() => baixar(previewDoc)} className={botaoCls('sucesso', 'sm')}>⬇ Baixar</button>
+                <button onClick={() => baixar(previewDoc)} className={botaoCls('sucesso', 'sm')}><Icone emoji="⬇" /> Baixar</button>
                 <button onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }} className="text-[11px] font-bold bg-gray-100 px-3 py-2 rounded-lg">Fechar</button>
               </div>
             </div>
@@ -241,7 +242,7 @@ export default function ComercialDocumentosPage() {
               ) : (
                 <div className="p-12 text-center">
                   <p className="text-gray-500 mb-3">Este tipo de arquivo não tem pré-visualização.</p>
-                  <button onClick={() => baixar(previewDoc)} className={botaoCls('primario', 'sm')}>⬇ Baixar arquivo</button>
+                  <button onClick={() => baixar(previewDoc)} className={botaoCls('primario', 'sm')}><Icone emoji="⬇" /> Baixar arquivo</button>
                 </div>
               )}
             </div>

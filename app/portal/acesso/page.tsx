@@ -6,6 +6,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { formatarCpf, somenteDigitos } from '../lib/cpf';
 import { solicitarAcessoAction, solicitarRedefinicaoSenhaAction, verificarCodigoAction, criarContaAction, redefinirSenhaPortalAction } from '../actions/actions-acesso';
 import { botaoCls } from '../../components/ui/erp';
+import { Icone } from '../../components/ui/Icone';
 
 type Etapa = 'cpf' | 'codigo' | 'senha' | 'concluido';
 
@@ -66,7 +67,7 @@ function SolicitarAcesso() {
       <Analytics />
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-8 border border-line">
         <div className="text-center mb-8">
-          <div className="text-4xl mb-2">🔐</div>
+          <div className="text-4xl mb-2"><Icone emoji="🔐" /></div>
           <h1 className="text-xl font-bold text-navy">Portal do Funcionário</h1>
           <p className="text-xs text-muted font-medium mt-1">{redefinindo ? 'Esqueci minha senha' : 'Solicitar acesso'}</p>
         </div>
@@ -96,7 +97,7 @@ function SolicitarAcesso() {
               {carregando ? 'Enviando...' : 'Receber código pelo WhatsApp'}
             </button>
             <button onClick={() => router.push('/portal/login')} className="w-full text-accent font-semibold text-xs py-2">
-              {redefinindo ? '⬅ Voltar para o login' : 'Já tenho acesso — fazer login'}
+              {redefinindo ? <><Icone emoji="⬅" /> Voltar para o login</> : 'Já tenho acesso — fazer login'}
             </button>
           </div>
         )}
@@ -123,7 +124,7 @@ function SolicitarAcesso() {
               {carregando ? 'Verificando...' : 'Confirmar código'}
             </button>
             <button onClick={() => setEtapa('cpf')} className="w-full text-muted font-semibold text-xs py-2">
-              ⬅ Corrigir CPF / pedir novo código
+              <Icone emoji="⬅" /> Corrigir CPF / pedir novo código
             </button>
           </div>
         )}
@@ -160,7 +161,7 @@ function SolicitarAcesso() {
 
         {etapa === 'concluido' && (
           <div className="text-center space-y-4">
-            <div className="text-5xl">✅</div>
+            <div className="text-5xl"><Icone emoji="✅" /></div>
             <p className="text-sm text-navy font-semibold">{redefinindo ? 'Senha alterada! Entre com a senha nova.' : 'Acesso criado com sucesso!'}</p>
             <button
               onClick={() => router.push('/portal/login')}

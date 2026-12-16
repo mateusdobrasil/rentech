@@ -12,6 +12,7 @@ import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface ControleAssinatura {
   status: string;
@@ -241,10 +242,10 @@ export default function AssinaturasOPPage() {
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
             <label className="flex items-center justify-center gap-2 text-[11px] font-medium cursor-pointer bg-gray-50 px-3 h-[42px] rounded-lg border border-gray-200 select-none min-w-[100px]">
               <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} className="accent-amber-600" />
-              <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? '🧪 Teste' : '⚠ Real'}</span>
+              <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? <><Icone emoji="🧪" /> Teste</> : <><Icone emoji="⚠" /> Real</>}</span>
             </label>
             <button onClick={atualizarTodas} disabled={atualizandoTodas} className={botaoCls('primario', 'sm')}>
-              {atualizandoTodas ? '⏳ Atualizando...' : '↻ Atualizar Todas'}
+              {atualizandoTodas ? <><Icone emoji="⏳" /> Atualizando...</> : '↻ Atualizar Todas'}
             </button>
           </div>
         </div>
@@ -269,7 +270,7 @@ export default function AssinaturasOPPage() {
         <div className="flex flex-col md:flex-row gap-3 md:items-center">
           <input
             type="text"
-            placeholder="🔍 Busca livre (Nº OP, OS, Cliente, Favorecido)..."
+            placeholder="Busca livre (Nº OP, OS, Cliente, Favorecido)..."
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             className="w-full md:w-80 p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink bg-white focus:border-accent outline-none transition-all shadow-sm"
@@ -280,7 +281,7 @@ export default function AssinaturasOPPage() {
             disabled={empresasCatalogoVisivel.length <= 1}
             className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink bg-white focus:border-accent outline-none transition-all shadow-sm md:w-52 shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
           >
-            {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+            {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
             {empresasCatalogoVisivel.map((e) => (
               <option key={e.id} value={e.id}>{e.nome}</option>
             ))}
@@ -329,7 +330,7 @@ export default function AssinaturasOPPage() {
                           <span className="font-bold text-navy text-sm block">OP #{op.numero_op} — {op.empresa_recebedora}</span>
                           <span className="text-[12px] text-gray-400 font-medium block mt-0.5">OS {op.os_numero || 'S/N'} — {op.os_cliente}</span>
                           {!completos && (
-                            <span className="text-[11px] text-amber-600 font-bold block mt-0.5">⚠ CPF/celular do signatário incompletos — edite a OP</span>
+                            <span className="text-[11px] text-amber-600 font-bold block mt-0.5"><Icone emoji="⚠" /> CPF/celular do signatário incompletos — edite a OP</span>
                           )}
                           {op.assinatura?.sandbox && status !== 'NAO_ENVIADO' && (
                             <span className="mt-0.5 inline-block text-amber-600 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">Amb. teste</span>
@@ -337,7 +338,7 @@ export default function AssinaturasOPPage() {
                         </td>
                         <td className="p-4 text-center">
                           <span className="text-[11px] font-medium px-3 py-1 rounded-full inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
-                            {info.icone} {info.label}
+                            <Icone emoji={info?.icone} /> {info.label}
                           </span>
                         </td>
                         <td className="p-4 text-[11px] text-gray-600">{dataHora(op.assinatura?.enviado_em || null)}</td>
@@ -347,7 +348,7 @@ export default function AssinaturasOPPage() {
                           <div className="flex items-center justify-center gap-1.5 flex-wrap">
                             {(status === 'NAO_ENVIADO' || status === 'REJEITADO') && (
                               <button onClick={() => enviar(op)} disabled={enviando !== null} title={!completos ? 'CPF/celular do signatário incompletos' : ''} className={botaoCls('secundario', 'sm')}>
-                                {enviando === op.id ? '...' : '📤 Enviar'}
+                                {enviando === op.id ? '...' : <><Icone emoji="📤" /> Enviar</>}
                               </button>
                             )}
                             {status !== 'NAO_ENVIADO' && status !== 'ASSINADO' && status !== 'REJEITADO' && (
@@ -357,12 +358,12 @@ export default function AssinaturasOPPage() {
                             )}
                             {op.assinatura?.link_assinatura && status !== 'ASSINADO' && (
                               <a href={op.assinatura.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[11px] font-medium text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
-                                🔗 Link
+                                <Icone emoji="🔗" /> Link
                               </a>
                             )}
                             {status === 'ASSINADO' && (
                               <button onClick={() => abrirAssinado(op)} disabled={baixando !== null} className={botaoCls('secundario', 'sm')}>
-                                {baixando === op.id ? '...' : '⬇ Obter PDF'}
+                                {baixando === op.id ? '...' : <><Icone emoji="⬇" /> Obter PDF</>}
                               </button>
                             )}
                           </div>

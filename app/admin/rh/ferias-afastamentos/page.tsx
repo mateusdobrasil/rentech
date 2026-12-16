@@ -21,6 +21,7 @@ import { listarConvencoesAction } from '../actions/actions-convencao';
 import { convencaoNaData, motivoInicioFeriasVedado, type ConvencaoColetiva } from '../../../lib/convencaoColetiva';
 import { indexarFeriados, feriadosDaEmpresa, type LinhaFeriado } from '../../../lib/feriados';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const fmtData = (d: string | null) => formatarDataBR(d);
 
@@ -220,12 +221,12 @@ export default function FeriasAfastamentosPage() {
 
   const badgeFerias = (p: PeriodoFerias) => {
     if (p.statusExibicao === 'CANCELADA') return null;
-    if (p.vencida) return <span className="text-[11px] font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded-full ">⚠ Vencida</span>;
-    if (p.statusExibicao === 'EM_GOZO') return <span className="text-[11px] font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full ">🏖 Em gozo</span>;
+    if (p.vencida) return <span className="text-[11px] font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded-full "><Icone emoji="⚠" /> Vencida</span>;
+    if (p.statusExibicao === 'EM_GOZO') return <span className="text-[11px] font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full "><Icone emoji="🏖" /> Em gozo</span>;
     if (p.statusExibicao === 'CONCLUIDA') return <span className="text-[11px] font-semibold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full ">✓ Concluída</span>;
-    if (p.statusExibicao === 'AGENDADA') return <span className="text-[11px] font-semibold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full ">📅 Agendada</span>;
-    if (p.vencendo) return <span className="text-[11px] font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full ">⏳ Vencendo</span>;
-    if (p.emAquisicao) return <span title="Período ainda em curso — dá para agendar férias proporcionais (ex.: férias coletivas)" className="text-[11px] font-semibold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full ">🌱 Em aquisição · {p.avos ?? 0}/12</span>;
+    if (p.statusExibicao === 'AGENDADA') return <span className="text-[11px] font-semibold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full "><Icone emoji="📅" /> Agendada</span>;
+    if (p.vencendo) return <span className="text-[11px] font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full "><Icone emoji="⏳" /> Vencendo</span>;
+    if (p.emAquisicao) return <span title="Período ainda em curso — dá para agendar férias proporcionais (ex.: férias coletivas)" className="text-[11px] font-semibold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full "><Icone emoji="🌱" /> Em aquisição · {p.avos ?? 0}/12</span>;
     return <span className="text-[11px] font-semibold bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full ">Disponível</span>;
   };
 
@@ -381,19 +382,19 @@ export default function FeriasAfastamentosPage() {
           onClick={() => setAba('ferias')}
           className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'ferias' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
         >
-          🏖 Férias {totaisFeriasEmpresa.vencidas > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{totaisFeriasEmpresa.vencidas}</span>}
+          <Icone emoji="🏖" /> Férias {totaisFeriasEmpresa.vencidas > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{totaisFeriasEmpresa.vencidas}</span>}
         </button>
         <button
           onClick={() => setAba('pagamento')}
           className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'pagamento' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
         >
-          💰 Pagamento
+          <Icone emoji="💰" /> Pagamento
         </button>
         <button
           onClick={() => setAba('afastamentos')}
           className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'afastamentos' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
         >
-          🩺 Afastamentos {totaisAfast.ativos > 0 && <span className="ml-1 bg-amber-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{totaisAfast.ativos}</span>}
+          <Icone emoji="🩺" /> Afastamentos {totaisAfast.ativos > 0 && <span className="ml-1 bg-amber-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{totaisAfast.ativos}</span>}
         </button>
         </div>
         {aba !== 'pagamento' && (
@@ -401,7 +402,7 @@ export default function FeriasAfastamentosPage() {
             value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} disabled={empresasCatalogoVisivel.length <= 1}
             className="mb-2 p-2 border border-line rounded-lg text-xs font-semibold bg-surface-alt text-navy cursor-pointer disabled:opacity-70"
           >
-            {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>🏭 {e.nome}</option>)}
+            {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
           </select>
         )}
       </div>
@@ -473,7 +474,7 @@ export default function FeriasAfastamentosPage() {
                           <td className="px-3 py-2.5"><span className="font-bold text-navy block">{l.nome}</span><span className="text-[12px] text-gray-400 font-medium">{l.cargo || '—'}</span>
                           {empresasCatalogoVisivel.length > 1 && (
                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block ml-1 ${corSeloEmpresa(l.empresaId)}`}>
-                              🏭 {nomeEmpresa(l.empresaId)}
+                              <Icone emoji="🏭" /> {nomeEmpresa(l.empresaId)}
                             </span>
                           )}</td>
                           <td className="px-3 py-2.5 text-[12px] font-medium text-gray-400" colSpan={5}>Sem período aquisitivo completo ainda</td>
@@ -487,7 +488,7 @@ export default function FeriasAfastamentosPage() {
                                 <span className="text-[12px] text-gray-400 font-medium">{l.cargo || '—'}</span>
                           {empresasCatalogoVisivel.length > 1 && (
                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block ml-1 ${corSeloEmpresa(l.empresaId)}`}>
-                              🏭 {nomeEmpresa(l.empresaId)}
+                              <Icone emoji="🏭" /> {nomeEmpresa(l.empresaId)}
                             </span>
                           )}
                               </td>
@@ -509,7 +510,7 @@ export default function FeriasAfastamentosPage() {
                               )}
                               {p.statusExibicao === 'AGENDADA' && (
                                 <div className="flex gap-1 justify-center">
-                                  <button onClick={() => abrirAgendamento(l.nome, p, l.empresaId)} title="Editar" className="text-gray-400 hover:text-indigo-600 px-1">✏️</button>
+                                  <button onClick={() => abrirAgendamento(l.nome, p, l.empresaId)} title="Editar" className="text-gray-400 hover:text-indigo-600 px-1"><Icone emoji="✏️" /></button>
                                   <button onClick={() => cancelarAgendamento(p)} title="Cancelar" className="text-gray-400 hover:text-red-600 px-1">✕</button>
                                 </div>
                               )}
@@ -598,7 +599,7 @@ export default function FeriasAfastamentosPage() {
                           <span className="text-[12px] text-gray-400 font-medium">{a.cargo || '—'}</span>
                           {empresasCatalogoVisivel.length > 1 && (
                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(a.empresa_id)}`}>
-                              🏭 {nomeEmpresa(a.empresa_id)}
+                              <Icone emoji="🏭" /> {nomeEmpresa(a.empresa_id)}
                             </span>
                           )}
                         </td>
@@ -612,8 +613,8 @@ export default function FeriasAfastamentosPage() {
                             : <span className="text-[11px] font-semibold bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full ">Encerrado</span>}
                         </td>
                         <td className="px-3 py-2.5 text-center whitespace-nowrap">
-                          {a.temAnexo && <button onClick={() => abrirAnexo(a)} title="Ver anexo" className="text-gray-400 hover:text-indigo-600 px-1">📎</button>}
-                          <button onClick={() => abrirEdicaoAfastamento(a)} title="Editar" className="text-gray-400 hover:text-indigo-600 px-1">✏️</button>
+                          {a.temAnexo && <button onClick={() => abrirAnexo(a)} title="Ver anexo" className="text-gray-400 hover:text-indigo-600 px-1"><Icone emoji="📎" /></button>}
+                          <button onClick={() => abrirEdicaoAfastamento(a)} title="Editar" className="text-gray-400 hover:text-indigo-600 px-1"><Icone emoji="✏️" /></button>
                           {a.status === 'ATIVO' && <button onClick={() => encerrarAgora(a)} title="Encerrar" className="text-gray-400 hover:text-emerald-600 px-1">✓</button>}
                           <button onClick={() => excluirAgora(a)} title="Excluir" className="text-gray-400 hover:text-red-600 px-1">✕</button>
                         </td>
@@ -642,7 +643,7 @@ export default function FeriasAfastamentosPage() {
                 <input type="date" value={fDataInicio} onChange={e => setFDataInicio(e.target.value)} className={`w-full p-2.5 border rounded-lg text-sm font-semibold ${motivoInicioVedado && !fDiaNormal ? 'border-red-400 bg-red-50' : 'border-gray-300'}`} />
                 {motivoInicioVedado && (
                   <div className={`mt-2 p-2.5 rounded-lg border text-[11px] ${fDiaNormal ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-red-50 border-red-200 text-red-700'}`}>
-                    <p className="font-semibold">⚠ Pela {convencaoInicio?.nome}, as férias não podem começar em {motivoInicioVedado}.</p>
+                    <p className="font-semibold"><Icone emoji="⚠" /> Pela {convencaoInicio?.nome}, as férias não podem começar em {motivoInicioVedado}.</p>
                     <label className="flex items-center gap-2 mt-1.5 font-semibold cursor-pointer">
                       <input type="checkbox" checked={fDiaNormal} onChange={e => setFDiaNormal(e.target.checked)} className="w-4 h-4 accent-amber-600" />
                       É dia normal de trabalho dele (exceção da convenção)

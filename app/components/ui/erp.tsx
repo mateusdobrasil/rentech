@@ -17,6 +17,7 @@
 
 import Link from 'next/link';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { comIcones, Icone } from './Icone';
 
 const juntar = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -42,7 +43,7 @@ export function CabecalhoPagina({ titulo, descricao, acoes, children }: {
     <header className="border-b border-line pb-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-navy">{titulo}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-navy">{comIcones(titulo)}</h1>
           {descricao && <p className="mt-1 max-w-3xl text-sm text-muted">{descricao}</p>}
         </div>
         {acoes && <div className="flex shrink-0 flex-wrap items-center gap-2">{acoes}</div>}
@@ -156,8 +157,8 @@ export function Indicador({ rotulo, valor, sub, icone, tom = 'padrao', ativo = f
   const corpo = (
     <>
       <span className="flex items-center justify-between gap-2">
-        <span className="truncate text-[12px] font-medium text-muted">{rotulo}</span>
-        {icone && <span className="shrink-0 text-base leading-none opacity-80">{icone}</span>}
+        <span className="truncate text-[12px] font-medium text-muted">{comIcones(rotulo)}</span>
+        {icone && <span className="shrink-0 text-subtle">{typeof icone === 'string' ? <Icone emoji={icone} /> : icone}</span>}
       </span>
       <span className={juntar('mt-1.5 block truncate text-xl font-semibold tabular-nums', TOM_VALOR[tom])} title={typeof valor === 'string' ? valor : undefined}>{valor}</span>
       {sub && <span className="mt-0.5 block truncate text-[12px] text-subtle">{sub}</span>}
@@ -287,7 +288,7 @@ export function Abas<T extends string>({ abas, ativa, onChange }: {
               sel ? 'border-navy font-semibold text-navy' : 'border-transparent font-medium text-muted hover:border-line-strong hover:text-ink',
             )}
           >
-            {a.rotulo}
+            {comIcones(a.rotulo)}
             {!!a.contador && (
               <span className={juntar('rounded-full px-1.5 text-[11px] font-semibold leading-[18px]', sel ? 'bg-navy text-white' : 'bg-surface-muted text-muted')}>
                 {a.contador}
@@ -321,7 +322,7 @@ export const tab = {
 export function Vazio({ children, icone }: { children: ReactNode; icone?: ReactNode }) {
   return (
     <div className="px-4 py-10 text-center text-sm text-muted">
-      {icone && <div className="mb-2 text-2xl opacity-70">{icone}</div>}
+      {icone && <div className="mb-2 flex justify-center text-subtle">{typeof icone === 'string' ? <Icone emoji={icone} className="h-7 w-7" strokeWidth={1.5} /> : icone}</div>}
       {children}
     </div>
   );
@@ -349,7 +350,7 @@ export function AcessoNegado({ mensagem = 'Você não possui permissão para ace
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-4">
       <div className="w-full max-w-md rounded-xl border border-line bg-white p-8 text-center shadow-sm">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-danger-soft text-xl text-danger">⛔</div>
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-danger-soft text-xl text-danger"><Icone emoji="⛔" /></div>
         <h2 className="mb-1 text-lg font-semibold text-navy">Acesso restrito</h2>
         <p className="mb-6 text-sm text-muted">{mensagem}</p>
         <BotaoLink href={voltarPara} variante="primario" className="w-full">Voltar</BotaoLink>

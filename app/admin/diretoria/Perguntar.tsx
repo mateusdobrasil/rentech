@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { listarConversasDiretoriaAction, obterConversaDiretoriaAction, perguntarDiretorAction, excluirConversaDiretoriaAction } from './actions';
 import { useToast, useConfirm } from '../../components/ui/NotificationProvider';
 import { botaoCls } from '../../components/ui/erp';
+import { Icone } from '../../components/ui/Icone';
 
 // Aba "Perguntar" de /admin/diretoria — chat com o Diretor (IA), que consulta
 // os dados por ferramentas só de leitura (app/lib/diretoria/chat.ts). Cada
@@ -109,7 +110,7 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
         <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
           {itens.length === 0 && !enviando && (
             <div className="h-full flex flex-col items-center justify-center text-center py-10">
-              <div className="text-4xl mb-3">🧭</div>
+              <div className="text-4xl mb-3"><Icone emoji="🧭" /></div>
               <p className="text-sm font-bold text-navy">Pergunte ao Diretor</p>
               <p className="text-xs text-gray-500 max-w-md mt-1">Ele consulta recebimentos, pagamentos, OPs, locações, expedição, frota, RH e os próprios relatórios antes de responder. Só lê — não altera nada.</p>
               <div className="flex flex-wrap justify-center gap-2 mt-5 max-w-xl">
@@ -129,7 +130,7 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
                 {it.texto}
                 {(it.consultas?.length || 0) > 0 && (
                   <div className="flex flex-wrap gap-1 mt-3 pt-2 border-t border-line">
-                    {[...new Set(it.consultas)].map(c => <span key={c} className="text-[11px] font-semibold text-gray-500 bg-white border border-line rounded-full px-2 py-0.5">🔎 {c}</span>)}
+                    {[...new Set(it.consultas)].map(c => <span key={c} className="text-[11px] font-semibold text-gray-500 bg-white border border-line rounded-full px-2 py-0.5"><Icone emoji="🔎" /> {c}</span>)}
                   </div>
                 )}
               </div>

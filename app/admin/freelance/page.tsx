@@ -9,6 +9,7 @@ import { HubErro } from '../../components/ui/HubStates';
 import { useToast } from '../../components/ui/NotificationProvider';
 import { ehAdministradorGlobal } from '../../lib/permissoes';
 import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../components/ui/erp';
+import { Icone } from '../../components/ui/Icone';
 
 interface Freelancer {
   id: string;
@@ -473,7 +474,7 @@ export default function GestaoFreelancers() {
               <div className="flex-1 w-full">
                 <input
                   type="text"
-                  placeholder="🔍 Buscar por Nome ou Telefone..."
+                  placeholder="Buscar por Nome ou Telefone..."
                   className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink focus:border-accent outline-none transition-all"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
@@ -487,7 +488,7 @@ export default function GestaoFreelancers() {
                   disabled={!filtroEmpresaId}
                   title={!filtroEmpresaId ? 'Escolha uma empresa pra filtrar por setor' : undefined}
                 >
-                  <option value="">⚙️ Todos os Setores</option>
+                  <option value="">Todos os Setores</option>
                   {setoresDoFiltro.map(s => <option key={s.id} value={s.id}>{s.nome}</option>)}
                 </select>
               </div>
@@ -499,7 +500,7 @@ export default function GestaoFreelancers() {
                   disabled={!filtroEmpresaId}
                   title={!filtroEmpresaId ? 'Escolha uma empresa pra filtrar por nível' : undefined}
                 >
-                  <option value="">📊 Todos os Níveis</option>
+                  <option value="">Todos os Níveis</option>
                   {niveisDoFiltro.map(n => <option key={n.id} value={n.id}>{n.nome}</option>)}
                 </select>
               </div>
@@ -510,7 +511,7 @@ export default function GestaoFreelancers() {
                   onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                   disabled={empresasCatalogoVisivel.length <= 1}
                 >
-                  {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as Empresas</option>}
+                  {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as Empresas</option>}
                   {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                 </select>
               </div>
@@ -539,8 +540,8 @@ export default function GestaoFreelancers() {
                       <tr key={free.id} className="hover:bg-surface-alt transition-colors">
                         <td className="p-4">
                           <strong className="block text-sm text-navy font-bold">{free.nome}</strong>
-                          <span className="text-muted font-semibold">📱 {free.telefone}</span>
-                          <span className="block text-[12px] text-subtle font-medium mt-0.5">🏭 {nomeEmpresa(free.empresa_id)}</span>
+                          <span className="text-muted font-semibold"><Icone emoji="📱" /> {free.telefone}</span>
+                          <span className="block text-[12px] text-subtle font-medium mt-0.5"><Icone emoji="🏭" /> {nomeEmpresa(free.empresa_id)}</span>
                         </td>
                         <td className="p-4">
                           <div className="flex gap-2 flex-wrap max-w-[350px]">
@@ -637,7 +638,7 @@ export default function GestaoFreelancers() {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[95vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <h3 className="font-bold text-sm">
-                {isEditing ? '✏️ Editar Ficha Técnica' : 'Ficha Técnica do Freelancer'}
+                {isEditing ? <><Icone emoji="✏️" /> Editar Ficha Técnica</> : 'Ficha Técnica do Freelancer'}
               </h3>
               <div className="flex items-center gap-3">
                 {!isEditing && (
@@ -659,7 +660,7 @@ export default function GestaoFreelancers() {
                   <div className="flex flex-col md:flex-row justify-between items-start border-b border-line pb-4 gap-4">
                     <div>
                       <h2 className="text-2xl font-bold text-navy">{modalOpen.free.nome}</h2>
-                      <p className="text-sm font-semibold text-muted">📱 WhatsApp: <a href={`https://wa.me/${modalOpen.free.telefone.replace(/\D/g,'')}`} target="_blank" className="text-accent hover:underline">{modalOpen.free.telefone}</a></p>
+                      <p className="text-sm font-semibold text-muted"><Icone emoji="📱" /> WhatsApp: <a href={`https://wa.me/${modalOpen.free.telefone.replace(/\D/g,'')}`} target="_blank" className="text-accent hover:underline">{modalOpen.free.telefone}</a></p>
 
                       <div className="bg-sky-100 border border-sky-200 p-2 rounded-lg mt-3 inline-block">
                         <span className="block text-[11px] font-semibold text-sky-700">Pretensão de Diária (Base)</span>

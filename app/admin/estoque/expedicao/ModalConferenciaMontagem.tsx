@@ -7,6 +7,7 @@ import { useState, useEffect, useMemo } from 'react';
 import Modal from '../../../components/ui/Modal';
 import { eventosComChecklistAction, conferenciaMontagemAction } from './actions-fichas';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface EventoCk { nome: string; checklists: number; status: string[]; periodo_inicio: string | null; periodo_fim: string | null; atualizado: string }
 const dataBR = (iso?: string | null) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '');
@@ -61,7 +62,7 @@ export default function ModalConferenciaMontagem({ aberto, onFechar, accessToken
       footer={
         <div className="flex justify-end gap-2">
           <button onClick={onFechar} className={botaoCls('secundario', 'sm')}>Fechar</button>
-          <button onClick={gerar} disabled={gerando || !escolhido} className={botaoCls('primario', 'sm')}>{gerando ? 'Gerando...' : '🖨 Gerar PDF'}</button>
+          <button onClick={gerar} disabled={gerando || !escolhido} className={botaoCls('primario', 'sm')}>{gerando ? 'Gerando...' : <><Icone emoji="🖨" /> Gerar PDF</>}</button>
         </div>
       }>
       <p className="text-xs text-muted">Escolha o evento: sai uma folha por OS que está nos checklists dele, com os equipamentos e os serviços/extras e as colunas para conferir na montagem e na desmontagem.</p>

@@ -9,6 +9,7 @@ import { type ConsignadoFuncionario } from '../../rh/actions/consignadoCore';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const formatarCpf = (cpf: string | null) => {
   if (!cpf) return '—';
@@ -162,7 +163,7 @@ export default function GestaoDeConsignado() {
 
         {integracaoPendente && (
           <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-4 mb-6 text-sm">
-            ⚠️ <strong>Integração com a API do GOV.BR (Crédito Trabalhador / Dataprev) ainda não configurada.</strong> Os funcionários abaixo estão listados a partir do cadastro interno, mas as consignações ainda não podem ser consultadas — depende do certificado digital ICP-Brasil vinculado ao CNPJ da empresa (ou com procuração eletrônica), que ainda não foi configurado.
+            <Icone emoji="⚠️" /> <strong>Integração com a API do GOV.BR (Crédito Trabalhador / Dataprev) ainda não configurada.</strong> Os funcionários abaixo estão listados a partir do cadastro interno, mas as consignações ainda não podem ser consultadas — depende do certificado digital ICP-Brasil vinculado ao CNPJ da empresa (ou com procuração eletrônica), que ainda não foi configurado.
           </div>
         )}
 
@@ -195,14 +196,14 @@ export default function GestaoDeConsignado() {
               disabled={importando}
               className={botaoCls('secundario', 'sm')}
             >
-              {importando ? 'Importando...' : '📂 Importar Arquivo'}
+              {importando ? 'Importando...' : <><Icone emoji="📂" /> Importar Arquivo</>}
             </button>
             <button
               onClick={() => carregarLista()}
               disabled={loading}
               className={botaoCls('primario', 'sm')}
             >
-              {loading ? 'Atualizando...' : '🔄 Consultar API'}
+              {loading ? 'Atualizando...' : <><Icone emoji="🔄" /> Consultar API</>}
             </button>
           </div>
         </div>
@@ -213,18 +214,18 @@ export default function GestaoDeConsignado() {
 
         {fonte === 'ARQUIVO' && (
           <div className="bg-blue-50 border border-blue-200 text-blue-800 rounded-lg p-4 mb-6 text-sm">
-            📂 Exibindo dados importados do arquivo <strong>{nomeArquivoImportado}</strong>{competenciaArquivo ? <> — competência <strong>{competenciaArquivo}</strong></> : null}.
+            <Icone emoji="📂" /> Exibindo dados importados do arquivo <strong>{nomeArquivoImportado}</strong>{competenciaArquivo ? <> — competência <strong>{competenciaArquivo}</strong></> : null}.
           </div>
         )}
 
         {avisoNovos !== null && avisoNovos > 0 && (
           <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-lg p-4 mb-6 text-sm">
-            🔔 <strong>{avisoNovos} novo(s) empréstimo(s) consignado(s)</strong> detectado(s) nesta atualização — aviso disparado para o RH/Financeiro (WhatsApp + e-mail, conforme configurado em Agendamentos e Disparos).
+            <Icone emoji="🔔" /> <strong>{avisoNovos} novo(s) empréstimo(s) consignado(s)</strong> detectado(s) nesta atualização — aviso disparado para o RH/Financeiro (WhatsApp + e-mail, conforme configurado em Agendamentos e Disparos).
           </div>
         )}
         {avisoNovos === 0 && (
           <div className="bg-gray-50 border border-gray-200 text-gray-600 rounded-lg p-4 mb-6 text-sm">
-            ✅ Nenhum empréstimo novo nesta atualização — apenas contratos já conhecidos.
+            <Icone emoji="✅" /> Nenhum empréstimo novo nesta atualização — apenas contratos já conhecidos.
           </div>
         )}
 

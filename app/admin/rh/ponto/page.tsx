@@ -28,6 +28,7 @@ import { feriasDoMesAction } from '../actions/actions-ferias-folha';
 import { datasFeriasNoMes, type PeriodoFerias } from '../../../lib/motorFolha';
 import { descreverBatidaSolicitada } from '../../../lib/ponto/marcacoesDia';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface RegistroDiario {
   id?: string;
@@ -1072,16 +1073,16 @@ export default function GestaoDePonto() {
       <div className="px-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full print:hidden flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex max-w-full overflow-x-auto bg-surface-muted p-1 rounded-lg border border-line">
           <button onClick={() => setAbaPrincipal('gestao')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'gestao' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
-            📊 Gestão de Ponto
+            <Icone emoji="📊" /> Gestão de Ponto
           </button>
           <button onClick={() => setAbaPrincipal('registro_diario')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'registro_diario' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
-            🕒 Registro de Ponto (Dia a Dia)
+            <Icone emoji="🕒" /> Registro de Ponto (Dia a Dia)
           </button>
           <button onClick={() => setAbaPrincipal('gestao_abonos')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'gestao_abonos' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
-            🗓️ Gestão de Abonos
+            <Icone emoji="🗓️" /> Gestão de Abonos
           </button>
           <button onClick={() => setAbaPrincipal('inconsistencia_ponto')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'inconsistencia_ponto' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
-            ⚠️ Inconsistência no Ponto
+            <Icone emoji="⚠️" /> Inconsistência no Ponto
           </button>
         </div>
         {empresasCatalogoVisivel.length > 1 && (
@@ -1089,7 +1090,7 @@ export default function GestaoDePonto() {
             value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
             className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-white cursor-pointer"
           >
-            <option value="TODAS">🏭 Todas as empresas</option>
+            <option value="TODAS">Todas as empresas</option>
             {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
           </select>
         )}
@@ -1118,25 +1119,25 @@ export default function GestaoDePonto() {
                 </div>
                 <div className="flex flex-col gap-2">
                   <button onClick={abrirLedgerWhatsapp} className={BOTAO_CARD_WHATSAPP}>
-                    📲 Ver ledger do mês
+                    <Icone emoji="📲" /> Ver ledger do mês
                   </button>
                   <button onClick={abrirSolicitacoesPendentes} className={BOTAO_CARD_WHATSAPP}>
-                    🔔 Solicitações pendentes
+                    <Icone emoji="🔔" /> Solicitações pendentes
                     {!!estatisticasWhatsapp?.solicitacoesPendentes && (
                       <span className="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-[10px]">{estatisticasWhatsapp.solicitacoesPendentes}</span>
                     )}
                   </button>
                   <button onClick={abrirHistoricoSolicitacoes} className={BOTAO_CARD_WHATSAPP}>
-                    📜 Histórico de solicitações
+                    <Icone emoji="📜" /> Histórico de solicitações
                   </button>
                   <button onClick={abrirFolga} className={BOTAO_CARD_WHATSAPP}>
-                    🏖️ Solicitação folga
+                    <Icone emoji="🏖️" /> Solicitação folga
                     {!!estatisticasWhatsapp?.folgasPendentes && (
                       <span className="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-[10px]">{estatisticasWhatsapp.folgasPendentes}</span>
                     )}
                   </button>
                   <button onClick={() => setAfdAberto(true)} className={BOTAO_CARD_WHATSAPP}>
-                    📄 AFD (Portaria 671)
+                    <Icone emoji="📄" /> AFD (Portaria 671)
                   </button>
                 </div>
               </div>
@@ -1151,7 +1152,7 @@ export default function GestaoDePonto() {
                 </div>
                 {resumoGeral.length > 0 && (
                   <button onClick={abrirTodosEspelhos} className={botaoCls('sucesso', 'sm')}>
-                    🖨️ Imprimir todos (lote)
+                    <Icone emoji="🖨️" /> Imprimir todos (lote)
                   </button>
                 )}
               </div>
@@ -1183,7 +1184,7 @@ export default function GestaoDePonto() {
                           <td className="p-4 text-center font-semibold text-red-600">{minutesToTimeStr(item.extraDomMins)}</td>
                           <td className="p-4 text-right">
                             <button onClick={() => abrirEspelhoUnico(item.nome)} className={botaoCls('primario', 'sm')}>
-                              📄 Detalhes
+                              <Icone emoji="📄" /> Detalhes
                             </button>
                           </td>
                         </tr>
@@ -1199,9 +1200,9 @@ export default function GestaoDePonto() {
         {viewMode === 'espelho' && (
           <div className="flex flex-col gap-4">
             <div className="flex justify-between items-center print:hidden">
-              <button onClick={voltarResumo} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Voltar ao Resumo</button>
+              <button onClick={voltarResumo} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Voltar ao Resumo</button>
               <button onClick={() => window.print()} className={botaoCls('primario', 'sm')}>
-                🖨️ Imprimir documento
+                <Icone emoji="🖨️" /> Imprimir documento
               </button>
             </div>
             <RenderEspelho nome={funcionarioSelecionado} registrosFunc={registros.filter(r => r.funcionario_nome === funcionarioSelecionado)} />
@@ -1211,11 +1212,11 @@ export default function GestaoDePonto() {
         {viewMode === 'espelho_todos' && (
           <div className="flex flex-col gap-4">
             <div className="flex justify-between items-center print:hidden mb-4 bg-white p-4 rounded-lg border border-line shadow-sm">
-              <button onClick={voltarResumo} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Voltar ao Resumo</button>
+              <button onClick={voltarResumo} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Voltar ao Resumo</button>
               <div className="flex items-center gap-4">
                 <span className="text-sm font-semibold text-accent">Serão geradas {funcionariosUnicos.length} páginas.</span>
                 <button onClick={() => window.print()} className={botaoCls('sucesso', 'sm')}>
-                  🖨️ Iniciar impressão em lote
+                  <Icone emoji="🖨️" /> Iniciar impressão em lote
                 </button>
               </div>
             </div>
@@ -1229,7 +1230,7 @@ export default function GestaoDePonto() {
         {viewMode === 'ponto_whatsapp' && (
           <div className="flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row justify-between items-center gap-3 bg-white p-4 rounded-lg border border-line shadow-sm">
-              <button onClick={voltarResumo} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Voltar ao Resumo</button>
+              <button onClick={voltarResumo} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Voltar ao Resumo</button>
               <div className="flex items-center gap-2">
                 {abaWhatsapp === 'ledger' && (
                   <input
@@ -1240,14 +1241,14 @@ export default function GestaoDePonto() {
                   />
                 )}
                 <div className="flex bg-surface-muted p-1 rounded-lg border border-line">
-                  <button onClick={() => setAbaWhatsapp('ledger')} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abaWhatsapp === 'ledger' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>📲 Ledger</button>
+                  <button onClick={() => setAbaWhatsapp('ledger')} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abaWhatsapp === 'ledger' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}><Icone emoji="📲" /> Ledger</button>
                   <button onClick={() => setAbaWhatsapp('solicitacoes')} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abaWhatsapp === 'solicitacoes' ? 'bg-amber-500 text-white shadow-sm' : 'text-muted hover:text-amber-600'}`}>
-                    🔔 Solicitações
+                    <Icone emoji="🔔" /> Solicitações
                     {solicitacoesPendentes.length > 0 && <span className="ml-1.5 bg-white/25 px-1.5 py-0.5 rounded-full text-[9px]">{solicitacoesPendentes.length}</span>}
                   </button>
-                  <button onClick={() => setAbaWhatsapp('historico')} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abaWhatsapp === 'historico' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>📜 Histórico</button>
+                  <button onClick={() => setAbaWhatsapp('historico')} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abaWhatsapp === 'historico' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}><Icone emoji="📜" /> Histórico</button>
                   <button onClick={() => setAbaWhatsapp('folga')} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abaWhatsapp === 'folga' ? 'bg-cyan-600 text-white shadow-sm' : 'text-muted hover:text-cyan-700'}`}>
-                    🏖️ Folga
+                    <Icone emoji="🏖️" /> Folga
                     {!!estatisticasWhatsapp?.folgasPendentes && <span className="ml-1.5 bg-white/25 px-1.5 py-0.5 rounded-full text-[9px]">{estatisticasWhatsapp.folgasPendentes}</span>}
                   </button>
                 </div>
@@ -1286,7 +1287,7 @@ export default function GestaoDePonto() {
                             <td className="p-4">{r.data_referencia.split('-').reverse().join('/')}</td>
                             <td className={`p-4 font-semibold ${r.desconsiderada ? 'line-through text-gray-400' : ''}`}>
                               {new Date(r.data_hora_batida).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}
-                              {new Date(r.data_hora_batida).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) > r.data_referencia && <span className="ml-1 text-[9px] text-indigo-600 font-bold no-underline">📅 dia seguinte</span>}
+                              {new Date(r.data_hora_batida).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) > r.data_referencia && <span className="ml-1 text-[9px] text-indigo-600 font-bold no-underline"><Icone emoji="📅" /> dia seguinte</span>}
                             </td>
                             <td className="p-4 font-mono text-[10px] text-gray-400">{r.hash_registro.slice(0, 16)}…</td>
                             <td className="p-4">
@@ -1347,7 +1348,7 @@ export default function GestaoDePonto() {
                             <td className="p-4 text-xs text-gray-600">{s.motivo}</td>
                             <td className="p-4 text-xs">
                               {s.anexo_nome
-                                ? <button onClick={() => verAnexoSolicitacao(s.id)} className="text-accent hover:underline font-semibold">📎 Ver anexo</button>
+                                ? <button onClick={() => verAnexoSolicitacao(s.id)} className="text-accent hover:underline font-semibold"><Icone emoji="📎" /> Ver anexo</button>
                                 : '—'}
                             </td>
                             <td className="p-4 text-right">
@@ -1403,7 +1404,7 @@ export default function GestaoDePonto() {
                             <td className="p-4 text-xs text-gray-600">{s.motivo}</td>
                             <td className="p-4 text-xs">
                               {s.anexo_nome
-                                ? <button onClick={() => verAnexoSolicitacao(s.id)} className="text-accent hover:underline font-semibold">📎 Ver</button>
+                                ? <button onClick={() => verAnexoSolicitacao(s.id)} className="text-accent hover:underline font-semibold"><Icone emoji="📎" /> Ver</button>
                                 : '—'}
                             </td>
                             <td className="p-4">
@@ -1444,8 +1445,8 @@ export default function GestaoDePonto() {
                 <div className="flex items-center gap-3">
                   <input type="month" value={mesAnoSelecionado} onChange={(e) => setMesAnoSelecionado(e.target.value)} className="p-2 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt" />
                   <div className="flex bg-surface-muted p-1 rounded-lg border border-line">
-                    <button onClick={() => setAbonosConsolidado(false)} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${!abonosConsolidado ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>📋 Lançamentos</button>
-                    <button onClick={() => setAbonosConsolidado(true)} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abonosConsolidado ? 'bg-green-600 text-white shadow-sm' : 'text-muted hover:text-green-600'}`}>👥 Consolidado por Equipe</button>
+                    <button onClick={() => setAbonosConsolidado(false)} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${!abonosConsolidado ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}><Icone emoji="📋" /> Lançamentos</button>
+                    <button onClick={() => setAbonosConsolidado(true)} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abonosConsolidado ? 'bg-green-600 text-white shadow-sm' : 'text-muted hover:text-green-600'}`}><Icone emoji="👥" /> Consolidado por Equipe</button>
                   </div>
                 </div>
               </div>
@@ -1550,16 +1551,16 @@ export default function GestaoDePonto() {
                   <input type="date" value={manualData} onChange={e => setManualData(e.target.value)} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
 
                   {verificandoExistente && (
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">🔎 Verificando batidas já lançadas...</p>
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider"><Icone emoji="🔎" /> Verificando batidas já lançadas...</p>
                   )}
                   {!verificandoExistente && registroExistente === null && manualFuncionario && manualData && (
-                    <p className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 uppercase">✅ Nenhum ponto lançado neste dia ainda.</p>
+                    <p className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 uppercase"><Icone emoji="✅" /> Nenhum ponto lançado neste dia ainda.</p>
                   )}
                   {!verificandoExistente && registroExistente && registroExistente.origem === 'WHATSAPP' && (
-                    <p className="text-[10px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 uppercase">⚠ Batida confirmada via WhatsApp (ledger legal, nunca é apagado). Editar aqui corrige só a versão usada no cálculo da folha — ex: remover uma batida a mais feita sem querer.</p>
+                    <p className="text-[10px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 uppercase"><Icone emoji="⚠" /> Batida confirmada via WhatsApp (ledger legal, nunca é apagado). Editar aqui corrige só a versão usada no cálculo da folha — ex: remover uma batida a mais feita sem querer.</p>
                   )}
                   {!verificandoExistente && registroExistente && registroExistente.origem !== 'WHATSAPP' && (
-                    <p className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 uppercase">⚠ Já existe ponto lançado nesse dia (origem: {registroExistente.origem}). Campos pré-preenchidos abaixo — editar e salvar SUBSTITUI a batida atual.</p>
+                    <p className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 uppercase"><Icone emoji="⚠" /> Já existe ponto lançado nesse dia (origem: {registroExistente.origem}). Campos pré-preenchidos abaixo — editar e salvar SUBSTITUI a batida atual.</p>
                   )}
 
                   {(() => {
@@ -1573,28 +1574,28 @@ export default function GestaoDePonto() {
                         <div>
                           <label className="block text-[9px] font-bold text-gray-500 uppercase mb-1">Saída{(manualE2 || manualS2) ? ' (Almoço)' : ''}</label>
                           <input type="time" value={manualS1} onChange={e => setManualS1(e.target.value)} className="w-full p-2 border border-line-strong rounded-lg text-sm font-semibold" />
-                          {diasManual[1] && <p className="text-[9px] font-bold text-amber-600 uppercase mt-0.5">📅 dia seguinte</p>}
+                          {diasManual[1] && <p className="text-[9px] font-bold text-amber-600 uppercase mt-0.5"><Icone emoji="📅" /> dia seguinte</p>}
                         </div>
                         <div>
                           <label className="block text-[9px] font-bold text-gray-500 uppercase mb-1">Retorno Almoço</label>
                           <input type="time" value={manualE2} onChange={e => setManualE2(e.target.value)} className="w-full p-2 border border-line-strong rounded-lg text-sm font-semibold" />
-                          {diasManual[2] && <p className="text-[9px] font-bold text-amber-600 uppercase mt-0.5">📅 dia seguinte</p>}
+                          {diasManual[2] && <p className="text-[9px] font-bold text-amber-600 uppercase mt-0.5"><Icone emoji="📅" /> dia seguinte</p>}
                         </div>
                         <div>
                           <label className="block text-[9px] font-bold text-gray-500 uppercase mb-1">Saída</label>
                           <input type="time" value={manualS2} onChange={e => setManualS2(e.target.value)} className="w-full p-2 border border-line-strong rounded-lg text-sm font-semibold" />
-                          {diasManual[3] && <p className="text-[9px] font-bold text-amber-600 uppercase mt-0.5">📅 dia seguinte</p>}
+                          {diasManual[3] && <p className="text-[9px] font-bold text-amber-600 uppercase mt-0.5"><Icone emoji="📅" /> dia seguinte</p>}
                         </div>
                       </div>
                     );
                   })()}
                   <p className="text-[9px] text-gray-400 font-semibold uppercase">Deixe Retorno/Saída em branco para lançar só Entrada + Saída.</p>
                   <button onClick={handleLancarPontoManual} disabled={lancandoManual || descartandoManual} className={`${botaoCls('primario', 'sm')} w-full`}>
-                    {lancandoManual ? '⏳ Lançando...' : registroExistente ? '💾 Substituir ponto' : '💾 Lançar ponto'}
+                    {lancandoManual ? <><Icone emoji="⏳" /> Lançando...</> : registroExistente ? <><Icone emoji="💾" /> Substituir ponto</> : <><Icone emoji="💾" /> Lançar ponto</>}
                   </button>
                   {registroExistente && (
                     <button onClick={handleDescartarPontoManual} disabled={lancandoManual || descartandoManual} title="Remove a batida do relatório usado na folha, sem apagar o ledger original do WhatsApp" className={`${botaoCls('secundario', 'sm')} w-full`}>
-                      {descartandoManual ? '⏳ Descartando...' : '🗑️ Descartar batida do dia'}
+                      {descartandoManual ? <><Icone emoji="⏳" /> Descartando...</> : <><Icone emoji="🗑️" /> Descartar batida do dia</>}
                     </button>
                   )}
                 </div>
@@ -1611,16 +1612,16 @@ export default function GestaoDePonto() {
                   <input type="date" value={abonoData} onChange={e => setAbonoData(e.target.value)} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
 
                   {verificandoAbonoExistente && (
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">🔎 Verificando abonos já lançados...</p>
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider"><Icone emoji="🔎" /> Verificando abonos já lançados...</p>
                   )}
                   {!verificandoAbonoExistente && abonoExistente === null && abonoFuncionario && abonoData && (
-                    <p className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 uppercase">✅ Nenhum abono lançado neste dia ainda.</p>
+                    <p className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 uppercase"><Icone emoji="✅" /> Nenhum abono lançado neste dia ainda.</p>
                   )}
                   {!verificandoAbonoExistente && abonoExistente && abonoExistente.origem === 'WHATSAPP' && (
-                    <p className="text-[10px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 uppercase">⚠ Abono confirmado via WhatsApp. Editar aqui substitui o abono gravado.</p>
+                    <p className="text-[10px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2 uppercase"><Icone emoji="⚠" /> Abono confirmado via WhatsApp. Editar aqui substitui o abono gravado.</p>
                   )}
                   {!verificandoAbonoExistente && abonoExistente && abonoExistente.origem !== 'WHATSAPP' && (
-                    <p className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 uppercase">⚠ Já existe abono nesse dia (origem: {abonoExistente.origem}). Motivo pré-preenchido abaixo — editar e salvar SUBSTITUI o abono atual.</p>
+                    <p className="text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 uppercase"><Icone emoji="⚠" /> Já existe abono nesse dia (origem: {abonoExistente.origem}). Motivo pré-preenchido abaixo — editar e salvar SUBSTITUI o abono atual.</p>
                   )}
 
                   <div>
@@ -1628,7 +1629,7 @@ export default function GestaoDePonto() {
                     <textarea value={abonoMotivo} onChange={e => setAbonoMotivo(e.target.value)} rows={3} placeholder="Ex.: Atestado médico, folga combinada..." className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold resize-none" />
                   </div>
                   <button onClick={handleAbonarDia} disabled={abonando} className={`${botaoCls('primario', 'sm')} w-full`}>
-                    {abonando ? '⏳ Abonando...' : abonoExistente ? '💾 Substituir abono' : '💾 Abonar dia'}
+                    {abonando ? <><Icone emoji="⏳" /> Abonando...</> : abonoExistente ? <><Icone emoji="💾" /> Substituir abono</> : <><Icone emoji="💾" /> Abonar dia</>}
                   </button>
                 </div>
               </div>
@@ -1641,7 +1642,7 @@ export default function GestaoDePonto() {
                   <input type="month" value={mesAnoSelecionado} onChange={(e) => setMesAnoSelecionado(e.target.value)} className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
                 </div>
                 <button onClick={verificarInconsistenciasPonto} disabled={loading} className={botaoCls('alerta', 'sm')}>
-                  {loading ? '⏳ Carregando ponto do mês...' : '⚠️ Verificar inconsistência'}
+                  {loading ? <><Icone emoji="⏳" /> Carregando ponto do mês...</> : <><Icone emoji="⚠️" /> Verificar inconsistência</>}
                 </button>
                 {(inconsistencias !== null || faltasEncontradas !== null) && (
                   <div>
@@ -1666,7 +1667,7 @@ export default function GestaoDePonto() {
                       disabled={inconsistenciasFiltradas.length === 0}
                       className={`shrink-0 font-bold text-xs px-4 py-2.5 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${copiadoImpares ? 'bg-emerald-600 text-white' : 'bg-accent hover:bg-navy-hover text-white'}`}
                     >
-                      {copiadoImpares ? '✓ Copiado!' : '📋 Copiar p/ Grupo'}
+                      {copiadoImpares ? '✓ Copiado!' : <><Icone emoji="📋" /> Copiar p/ Grupo</>}
                     </button>
                   </div>
 
@@ -1698,10 +1699,10 @@ export default function GestaoDePonto() {
                               >
                                 <td className="p-4 font-bold text-navy">{r.funcionario_nome}</td>
                                 <td className="p-4 font-semibold">{r.data_registro.split('-').reverse().join('/')}</td>
-                                <td className={`p-4 text-center font-semibold ${!r.entrada_1 ? 'text-red-500' : ''}`}>{r.entrada_1 || '—'}{diasR[0] && <p className="text-[9px] font-bold text-amber-600 uppercase">📅 dia seguinte</p>}</td>
-                                <td className={`p-4 text-center font-semibold ${!r.saida_1 ? 'text-red-500' : ''}`}>{r.saida_1 || '—'}{diasR[1] && <p className="text-[9px] font-bold text-amber-600 uppercase">📅 dia seguinte</p>}</td>
-                                <td className={`p-4 text-center font-semibold ${!r.entrada_2 ? 'text-red-500' : ''}`}>{r.entrada_2 || '—'}{diasR[2] && <p className="text-[9px] font-bold text-amber-600 uppercase">📅 dia seguinte</p>}</td>
-                                <td className={`p-4 text-center font-semibold ${!r.saida_2 ? 'text-red-500' : ''}`}>{r.saida_2 || '—'}{diasR[3] && <p className="text-[9px] font-bold text-amber-600 uppercase">📅 dia seguinte</p>}</td>
+                                <td className={`p-4 text-center font-semibold ${!r.entrada_1 ? 'text-red-500' : ''}`}>{r.entrada_1 || '—'}{diasR[0] && <p className="text-[9px] font-bold text-amber-600 uppercase"><Icone emoji="📅" /> dia seguinte</p>}</td>
+                                <td className={`p-4 text-center font-semibold ${!r.saida_1 ? 'text-red-500' : ''}`}>{r.saida_1 || '—'}{diasR[1] && <p className="text-[9px] font-bold text-amber-600 uppercase"><Icone emoji="📅" /> dia seguinte</p>}</td>
+                                <td className={`p-4 text-center font-semibold ${!r.entrada_2 ? 'text-red-500' : ''}`}>{r.entrada_2 || '—'}{diasR[2] && <p className="text-[9px] font-bold text-amber-600 uppercase"><Icone emoji="📅" /> dia seguinte</p>}</td>
+                                <td className={`p-4 text-center font-semibold ${!r.saida_2 ? 'text-red-500' : ''}`}>{r.saida_2 || '—'}{diasR[3] && <p className="text-[9px] font-bold text-amber-600 uppercase"><Icone emoji="📅" /> dia seguinte</p>}</td>
                               </tr>
                             );
                           })}
@@ -1724,7 +1725,7 @@ export default function GestaoDePonto() {
                       disabled={faltasFiltradas.length === 0}
                       className={`shrink-0 font-bold text-xs px-4 py-2.5 rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${copiadoFaltas ? 'bg-emerald-600 text-white' : 'bg-accent hover:bg-navy-hover text-white'}`}
                     >
-                      {copiadoFaltas ? '✓ Copiado!' : '📋 Copiar p/ Grupo'}
+                      {copiadoFaltas ? '✓ Copiado!' : <><Icone emoji="📋" /> Copiar p/ Grupo</>}
                     </button>
                   </div>
 

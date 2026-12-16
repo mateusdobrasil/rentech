@@ -12,6 +12,7 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { painelViradaAction, salvarConferenciaAction, lerP2sAgoraAction, simularViradaAction, executarViradaAction, previaEnsaioAction, limparEnsaioAction, liberarInventarioSemContagemAction } from './actions';
 import { AcessoNegado, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const ROTA = '/admin/parametros/virada';
 const ETAPA: Record<string, { rot: string; cls: string }> = {
@@ -169,7 +170,7 @@ export default function ViradaPage() {
                   <ul className="space-y-1.5">
                     {(checklist?.itens || []).map((i: any) => (
                       <li key={i.chave} className="flex gap-2 text-xs">
-                        <span className={i.ok === true ? 'text-emerald-600' : i.ok === false ? 'text-red-600' : 'text-gray-400'}>{i.ok === true ? '✔' : i.ok === false ? '✖' : '•'}</span>
+                        <span className={i.ok === true ? 'text-emerald-600' : i.ok === false ? 'text-red-600' : 'text-gray-400'}>{i.ok === true ? <><Icone emoji="✔" /></> : i.ok === false ? <><Icone emoji="✖" /></> : '•'}</span>
                         <span><strong>{i.titulo}</strong> — <span className="text-gray-500">{i.detalhe}</span>{i.link && <> · <Link href={i.link} className="text-accent font-semibold hover:underline">abrir</Link></>}</span>
                       </li>
                     ))}
@@ -247,7 +248,7 @@ export default function ViradaPage() {
                 <input type="date" value={finDesde} disabled={etapa !== 'PREPARACAO' && etapa !== 'CONGELADA'} onChange={e => { setFinDesde(e.target.value); setPrevias(p => ({ ...p, os: null })); }} className="border border-line rounded-lg px-3 py-2 text-sm bg-white" />
                 <span className="text-[11px] text-gray-500">O P2S deixa cerca de 1 em cada 5 fichas devolvidas como &quot;não faturado&quot; — as antigas ficam lá. Sem valor ou já faturadas por inteiro também ficam.</span>
               </label>
-              {est.resultado_os && <p className="text-xs mt-2 text-emerald-700 font-semibold">✔ {est.resultado_os.migradas} de {est.resultado_os.os} OS migradas em {quando(est.resultado_os.em)}.{est.resultado_os.erros?.length ? ` ${est.resultado_os.erros.length} erro(s): ${est.resultado_os.erros.join('; ')}` : ''}</p>}
+              {est.resultado_os && <p className="text-xs mt-2 text-emerald-700 font-semibold"><Icone emoji="✔" /> {est.resultado_os.migradas} de {est.resultado_os.os} OS migradas em {quando(est.resultado_os.em)}.{est.resultado_os.erros?.length ? ` ${est.resultado_os.erros.length} erro(s): ${est.resultado_os.erros.join('; ')}` : ''}</p>}
               <div className="flex flex-wrap gap-2 mt-3">
                 <button disabled={!!ocupado || !finDesde} onClick={() => previa('os')} className={`${btn} bg-white border border-line-strong text-navy`}>{ocupado === 'prev-os' ? 'Calculando…' : 'Prévia'}</button>
                 {etapa === 'CONGELADA' && <button disabled={!!ocupado || !previas.os} onClick={() => executar('os', 'Migrar as OS', `${previas.os?.resumo.os ?? ''} OS de ${empresa?.nome} passam a ser do sistema.`)} className={`${btn} bg-navy text-white`}>{ocupado === 'exec-os' ? 'Migrando…' : 'Migrar'}</button>}
@@ -255,10 +256,10 @@ export default function ViradaPage() {
               {previas.os && (
                 <div className="mt-3">
                   <p className="text-xs text-gray-600 mb-2"><strong>{previas.os.resumo.os}</strong> OS · {num(previas.os.resumo.naRua)} un. na rua · {num(previas.os.resumo.aSair)} un. a sair · {formatarMoeda(previas.os.resumo.faturadoP2s)} já faturado no P2S{previas.os.resumo.finalizadasSemSaldo ? ` · ${previas.os.resumo.finalizadasSemSaldo} finalizada(s) sem nada a faturar ficam no P2S` : ''}</p>
-                  {previas.os.resumo.comAlerta > 0 && <p className="text-xs mb-2 text-amber-700 font-semibold">⚠ {previas.os.resumo.comAlerta} OS com aviso (veja na tabela). Em locação sem ficha lida: rode &quot;Fichas de locação&quot; na última leitura antes de congelar.</p>}
+                  {previas.os.resumo.comAlerta > 0 && <p className="text-xs mb-2 text-amber-700 font-semibold"><Icone emoji="⚠" /> {previas.os.resumo.comAlerta} OS com aviso (veja na tabela). Em locação sem ficha lida: rode &quot;Fichas de locação&quot; na última leitura antes de congelar.</p>}
                   <div className="overflow-x-auto max-h-72 overflow-y-auto border border-line rounded-lg"><table className={tab.tabela}>
                     <thead className="sticky top-0 z-10"><tr className={tab.cabecalho}><th className={tab.th}>OS</th><th className={tab.th}>Cliente</th><th className={tab.th}>Situação</th><th className={tab.th}>Fichas de locação</th><th className={`${tab.th} text-right`}>Na rua</th><th className={`${tab.th} text-right`}>A sair</th><th className={`${tab.th} text-right`}>Valor da OS</th><th className={`${tab.th} text-right`}>Faturado no P2S</th></tr></thead>
-                    <tbody>{previas.os.plano.map((p: any) => <tr key={p.id} className="border-t border-surface-muted"><td className="p-1.5 font-semibold whitespace-nowrap">{p.os}</td><td className="p-1.5">{p.cliente}{p.alerta && <span className="block text-[11px] text-amber-700 font-semibold">⚠ {p.alerta}</span>}</td><td className="p-1.5">{p.status.toLowerCase().replace('_', ' ')}</td><td className="p-1.5">{p.fichasLocacao}</td><td className="p-1.5 text-right">{num(p.unidadesNaRua)}</td><td className="p-1.5 text-right">{num(p.unidadesASair)}</td><td className="p-1.5 text-right">{formatarMoeda(p.valorOs)}</td><td className="p-1.5 text-right">{formatarMoeda(p.faturadoP2s)}</td></tr>)}</tbody>
+                    <tbody>{previas.os.plano.map((p: any) => <tr key={p.id} className="border-t border-surface-muted"><td className="p-1.5 font-semibold whitespace-nowrap">{p.os}</td><td className="p-1.5">{p.cliente}{p.alerta && <span className="block text-[11px] text-amber-700 font-semibold"><Icone emoji="⚠" /> {p.alerta}</span>}</td><td className="p-1.5">{p.status.toLowerCase().replace('_', ' ')}</td><td className="p-1.5">{p.fichasLocacao}</td><td className="p-1.5 text-right">{num(p.unidadesNaRua)}</td><td className="p-1.5 text-right">{num(p.unidadesASair)}</td><td className="p-1.5 text-right">{formatarMoeda(p.valorOs)}</td><td className="p-1.5 text-right">{formatarMoeda(p.faturadoP2s)}</td></tr>)}</tbody>
                   </table></div>
                 </div>
               )}
@@ -267,17 +268,17 @@ export default function ViradaPage() {
             <Passo n={4} titulo="Inventário da virada" feito={!!info?.inventario?.valido} ativo={etapa === 'CONGELADA' && !!est.resultado_os && !info?.inventario?.valido}>
               <p className="text-xs text-gray-600">Contagem completa do estoque de {empresa?.nome}, <strong>depois de migrar as OS</strong>: só então o que está com cliente aparece como &quot;em locação&quot; e o saldo novo fica certo (contado no depósito + em locação). Abra um inventário de <strong>todos os locais e todas as categorias da empresa</strong> (marcar só as categorias dela vale), conte, confira as divergências e conclua. Passo a passo em <Link href="/admin/manuais/inventario-virada" className="text-accent font-semibold hover:underline">Manuais › Inventário da virada</Link>.</p>
               {info?.inventario?.valido ? (
-                <p className="text-xs mt-2 text-emerald-700 font-semibold">✔ {info.inventario.valido.nome} concluído em {quando(info.inventario.valido.concluido_em)} por {info.inventario.valido.concluido_por}.{info.inventario.liberadoSemContagem && <span className="text-amber-700"> Liberado SEM contagem — o estoque segue o saldo do P2S até o próximo inventário.</span>}</p>
+                <p className="text-xs mt-2 text-emerald-700 font-semibold"><Icone emoji="✔" /> {info.inventario.valido.nome} concluído em {quando(info.inventario.valido.concluido_em)} por {info.inventario.valido.concluido_por}.{info.inventario.liberadoSemContagem && <span className="text-amber-700"> Liberado SEM contagem — o estoque segue o saldo do P2S até o próximo inventário.</span>}</p>
               ) : (
                 <>
                   {!est.resultado_os && <p className="text-xs mt-2 text-gray-500">Disponível depois do Passo 3.</p>}
                   {info?.inventario?.semContagem && (
                     <div className="mt-2 space-y-2">
-                      <p className="text-xs text-red-700 font-semibold">⚠ {info.inventario.semContagem.nome} (concluído em {quando(info.inventario.semContagem.concluido_em)}) não tem nenhuma quantidade contada — não mudou o estoque. Abra outro, lance as contagens e conclua — ou, se a contagem fica para depois, libere sem contagem (o estoque segue o saldo do P2S).</p>
+                      <p className="text-xs text-red-700 font-semibold"><Icone emoji="⚠" /> {info.inventario.semContagem.nome} (concluído em {quando(info.inventario.semContagem.concluido_em)}) não tem nenhuma quantidade contada — não mudou o estoque. Abra outro, lance as contagens e conclua — ou, se a contagem fica para depois, libere sem contagem (o estoque segue o saldo do P2S).</p>
                       {etapa === 'CONGELADA' && <button onClick={liberarSemContagem} disabled={!!ocupado} className="text-[11px] font-bold px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 disabled:opacity-50">{ocupado === 'inv-liberar' ? 'Liberando…' : 'Liberar sem contagem'}</button>}
                     </div>
                   )}
-                  {info?.inventario?.abertoAntesDaMigracao && <p className="text-xs mt-2 text-red-700 font-semibold">⚠ Há um inventário completo aberto ANTES da migração das OS: ele não enxerga o que está com cliente. Cancele e abra outro.</p>}
+                  {info?.inventario?.abertoAntesDaMigracao && <p className="text-xs mt-2 text-red-700 font-semibold"><Icone emoji="⚠" /> Há um inventário completo aberto ANTES da migração das OS: ele não enxerga o que está com cliente. Cancele e abra outro.</p>}
                   {info?.inventario?.aberto && !info?.inventario?.abertoAntesDaMigracao && <p className="text-xs mt-2 text-amber-800 font-semibold">Em andamento: {info.inventario.aberto.nome} (aberto em {quando(info.inventario.aberto.criado_em)}).</p>}
                 </>
               )}
@@ -295,7 +296,7 @@ export default function ViradaPage() {
                   return (
                     <div key={parte} className="border border-line rounded-lg p-3">
                       <p className="text-xs font-medium text-navy">{parte === 'receber' ? 'Contas a receber' : 'Contas a pagar'}</p>
-                      {feito && <p className="text-xs mt-1 text-emerald-700 font-semibold">✔ {feito.gravados} título(s){feito.ligadosOp ? ` + ${feito.ligadosOp} ligados à OP` : ''} · {formatarMoeda(feito.valorAMigrar)} · desde {dataBR(feito.desde)} · {quando(feito.em)}</p>}
+                      {feito && <p className="text-xs mt-1 text-emerald-700 font-semibold"><Icone emoji="✔" /> {feito.gravados} título(s){feito.ligadosOp ? ` + ${feito.ligadosOp} ligados à OP` : ''} · {formatarMoeda(feito.valorAMigrar)} · desde {dataBR(feito.desde)} · {quando(feito.em)}</p>}
                       <div className="flex flex-wrap gap-2 mt-2">
                         <button disabled={!!ocupado || !desde} onClick={() => previa(parte)} className={`${btn} bg-white border border-line-strong text-navy`}>{ocupado === `prev-${parte}` ? 'Calculando…' : 'Prévia'}</button>
                         {etapa === 'CONGELADA' && <button disabled={!!ocupado || !previas[parte]} onClick={() => executar(parte, parte === 'receber' ? 'Migrar contas a receber' : 'Migrar contas a pagar', `${previas[parte]?.resumo.aMigrar ?? ''} título(s), ${formatarMoeda(previas[parte]?.resumo.valorAMigrar || 0)}, vencendo desde ${dataBR(desde)}.`)} className={`${btn} bg-navy text-white`}>{ocupado === `exec-${parte}` ? 'Migrando…' : 'Migrar'}</button>}
@@ -309,7 +310,7 @@ export default function ViradaPage() {
 
             <Passo n={6} titulo="Concluir" feito={etapa === 'CONCLUIDA'} ativo={etapa === 'CONGELADA' && !!est.resultado_os && !!info?.inventario?.valido && !!est.resultado_receber && !!est.resultado_pagar}>
               <p className="text-xs text-gray-600">Liga o <strong>Financeiro na fonte Sistema</strong> (baixas geram movimento no caixa) e a <strong>Nota de Débito na série oficial</strong> (continua do último nº do P2S).</p>
-              {etapa === 'CONCLUIDA' && <p className="text-xs mt-2 text-emerald-700 font-semibold">✔ Virada concluída em {quando(est.concluida_em)} por {est.concluida_por}.</p>}
+              {etapa === 'CONCLUIDA' && <p className="text-xs mt-2 text-emerald-700 font-semibold"><Icone emoji="✔" /> Virada concluída em {quando(est.concluida_em)} por {est.concluida_por}.</p>}
               {etapa === 'CONGELADA' && <button disabled={!!ocupado} onClick={() => executar('concluir', 'Concluir a virada', `${empresa?.nome} passa a operar só pelo sistema.`)} className={`${btn} bg-emerald-700 text-white mt-3`}>Concluir a virada</button>}
             </Passo>
 

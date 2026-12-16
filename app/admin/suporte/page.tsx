@@ -16,6 +16,7 @@ import { painelSuporteAction } from './actions';
 import NovoChamado from './NovoChamado';
 import DetalheChamado from './DetalheChamado';
 import { dataHora, situacaoPrazo, type AreaSuporte, type ChamadoLista } from './tipos';
+import { Icone } from '../../components/ui/Icone';
 
 type Aba = 'MEUS' | 'FILA' | 'TODOS';
 type FiltroStatus = 'ABERTOS' | 'RESOLVIDOS' | 'ENCERRADOS' | 'TODOS';
@@ -138,7 +139,7 @@ export default function SuportePage() {
         <div className="mb-5">
           <CabecalhoPagina titulo="Suporte e Chamados" descricao="Peça ajuda para TI, Financeiro, Operacional e as outras áreas — e acompanhe cada pedido até a solução."
             acoes={<>
-              {gestor && <button onClick={() => router.push(ROTA_SUPORTE_AREAS)} className={botaoCls('secundario')}>⚙️ Áreas e atendentes</button>}
+              {gestor && <button onClick={() => router.push(ROTA_SUPORTE_AREAS)} className={botaoCls('secundario')}><Icone emoji="⚙️" /> Áreas e atendentes</button>}
               <button onClick={() => setNovo(true)} className={botaoCls('primario')}>+ Abrir chamado</button>
             </>} />
         </div>
@@ -200,7 +201,7 @@ export default function SuportePage() {
           {/* lista */}
           {lista.length === 0 ? (
             <div className="px-6 pb-12 pt-6 text-center">
-              <div className="text-4xl mb-2">{aba === 'MEUS' ? '🙌' : '✨'}</div>
+              <div className="text-4xl mb-2">{aba === 'MEUS' ? <><Icone emoji="🙌" /></> : <><Icone emoji="✨" /></>}</div>
               <p className="text-sm font-semibold text-muted">
                 {aba === 'MEUS' && chamados.filter(c => c.sou_solicitante).length === 0 ? 'Você ainda não abriu nenhum chamado.' : 'Nada por aqui com esses filtros.'}
               </p>
@@ -224,7 +225,7 @@ export default function SuportePage() {
                           <span className={`truncate text-sm ${c.nao_lido ? 'font-bold text-navy' : 'font-semibold text-slate-700'}`}>{c.titulo}</span>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-muted">
-                          <span className="font-semibold">{area?.icone} {area?.nome || '—'}{c.categoria ? ` · ${c.categoria}` : ''}</span>
+                          <span className="font-semibold"><Icone emoji={area?.icone} /> {area?.nome || '—'}{c.categoria ? ` · ${c.categoria}` : ''}</span>
                           {aba !== 'MEUS' && <span>de <strong className="text-slate-600">{c.solicitante_nome}</strong></span>}
                           <span>{c.responsavel_nome ? <>com <strong className="text-slate-600">{c.responsavel_nome}</strong></> : <em className="text-subtle">na fila</em>}</span>
                           <span>{dataHora(c.ultima_interacao_em)}</span>

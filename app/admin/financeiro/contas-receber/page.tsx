@@ -12,6 +12,7 @@ import UltimaSincronizacaoInfo from '../../../components/ui/UltimaSincronizacaoI
 import type { UltimaSincronizacao } from '../../../lib/syncLog';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, Indicador, Indicadores, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Contas a Receber sincronizadas do PrimeStart (pedido de 2026-11-15) —
 // irmã de /admin/financeiro/contas-pagar. A leitura vem do servidor, já
@@ -171,14 +172,14 @@ export default function ContasReceberPage() {
             </p>
             <button onClick={sincronizarViaApi} disabled={sincronizando}
               className={botaoCls('sucesso', 'sm')}>
-              {sincronizando ? 'Sincronizando...' : '🔄 Sincronizar agora'}
+              {sincronizando ? 'Sincronizando...' : <><Icone emoji="🔄" /> Sincronizar agora</>}
             </button>
             <UltimaSincronizacaoInfo info={ultimaSync} carregando={ultimaSyncLoading} />
           </div>
 
           {feedback.show && (
             <div className={`p-4 rounded-lg border font-semibold text-sm ${feedback.tipo === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
-              {feedback.tipo === 'success' ? '✅' : '⚠'} {feedback.msg}
+              {feedback.tipo === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="⚠" /></>} {feedback.msg}
             </div>
           )}
 
@@ -235,7 +236,7 @@ export default function ContasReceberPage() {
               )}
             </div>
 
-            {gridErro && <p className="mb-3 text-sm font-semibold text-red-600">⚠ {gridErro}</p>}
+            {gridErro && <p className="mb-3 text-sm font-semibold text-red-600"><Icone emoji="⚠" /> {gridErro}</p>}
 
             <div className="overflow-x-auto max-h-[32rem] border border-line rounded-lg relative min-h-[120px]">
               {gridLoading && (
@@ -290,10 +291,10 @@ export default function ContasReceberPage() {
 
             <div className="flex flex-wrap justify-between items-center gap-2 mt-4">
               <button onClick={() => setPagina(p => Math.max(0, p - 1))} disabled={pagina === 0 || gridLoading}
-                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">⬅ Anterior</button>
+                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"><Icone emoji="⬅" /> Anterior</button>
               <span className="text-xs font-semibold text-muted">Página {total === 0 ? 0 : pagina + 1} de {Math.max(1, Math.ceil(total / tamanhoPagina))}</span>
               <button onClick={() => setPagina(p => p + 1)} disabled={(pagina + 1) * tamanhoPagina >= total || gridLoading}
-                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">Próxima ➡</button>
+                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">Próxima <Icone emoji="➡" /></button>
             </div>
           </div>
         </div>

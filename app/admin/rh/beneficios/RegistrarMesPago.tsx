@@ -12,6 +12,7 @@ import { useConfirm } from '../../../components/ui/NotificationProvider';
 import { gridBeneficiosAction, gerarBeneficioAction } from '../actions/actions-beneficios';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { botaoCls, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const BRL = formatarMoeda;
 const mesAtualIso = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}`; };
@@ -82,7 +83,7 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
         <div className="p-5 border-b border-gray-200">
           <div className="flex justify-between items-start gap-3">
             <div>
-              <h2 className="text-base font-semibold text-navy">📝 Registrar mês pago por fora</h2>
+              <h2 className="text-base font-semibold text-navy"><Icone emoji="📝" /> Registrar mês pago por fora</h2>
               <p className="text-xs text-gray-500 mt-1">Para uma competência que já foi paga fora do sistema. Grava só o histórico, já como pago — <strong>não baixa arquivo Flash e não vai para o lote</strong>.</p>
             </div>
             <button onClick={onFechar} className="text-[11px] font-bold bg-gray-100 px-3 py-1.5 rounded-lg shrink-0">Fechar</button>
@@ -122,8 +123,8 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
                       onChange={e => setMarcados(e.target.checked ? new Set(funcionarios.map(f => f.funcionario_nome)) : new Set())} className="w-4 h-4" />
                   </th>
                   <th className={`${tab.th} text-left`}>Funcionário</th>
-                  <th className={`${tab.th} text-right text-[#E85A28]`}>⚡ Flash</th>
-                  <th className={`${tab.th} text-right text-emerald-700`}>🏦 Lote</th>
+                  <th className={`${tab.th} text-right text-[#E85A28]`}><Icone emoji="⚡" /> Flash</th>
+                  <th className={`${tab.th} text-right text-emerald-700`}><Icone emoji="🏦" /> Lote</th>
                   <th className={`${tab.th} text-right text-indigo-700`}>Total</th>
                 </tr>
               </thead>
@@ -158,12 +159,12 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
 
         <div className="flex flex-wrap justify-between items-center gap-3 p-5 border-t border-gray-200">
           <p className="text-[11px] font-semibold text-gray-500">
-            {marcados.size} selecionado(s) · ⚡ {BRL(totais.flash)} · 🏦 {BRL(totais.lote)} · <span className="text-indigo-700 font-bold">{BRL(totais.flash + totais.lote)}</span>
+            {marcados.size} selecionado(s) · <Icone emoji="⚡" /> {BRL(totais.flash)} · <Icone emoji="🏦" /> {BRL(totais.lote)} · <span className="text-indigo-700 font-bold">{BRL(totais.flash + totais.lote)}</span>
           </p>
           {erro && funcionarios.length > 0 && <p className="text-xs text-red-600 font-semibold w-full">{erro}</p>}
           <button onClick={registrar} disabled={gravando || carregando || marcados.size === 0 || !dataPago}
             className={botaoCls('alerta', 'sm')}>
-            {gravando ? '⏳ Registrando...' : `📝 Registrar como pago (${marcados.size})`}
+            {gravando ? <><Icone emoji="⏳" /> Registrando...</> : <><Icone emoji="📝" />{` Registrar como pago (${marcados.size})`}</>}
           </button>
         </div>
       </div>

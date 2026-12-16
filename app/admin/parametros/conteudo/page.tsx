@@ -8,6 +8,7 @@ import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Interface para os dados do site incluindo as URLs das imagens
 interface SiteConfig {
@@ -172,7 +173,7 @@ export default function GestaoConteudo() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
             <h2 className="text-navy font-bold text-sm mb-4 border-b border-line pb-2">
-              📞 Canais de Atendimento
+              <Icone emoji="📞" /> Canais de Atendimento
             </h2>
             <div className="space-y-4">
               <div>
@@ -198,7 +199,7 @@ export default function GestaoConteudo() {
 
           <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
             <h2 className="text-navy font-bold text-sm mb-4 border-b border-line pb-2">
-              🖥️ Textos do Banner Principal (Hero)
+              <Icone emoji="🖥️" /> Textos do Banner Principal (Hero)
             </h2>
             <div className="space-y-4">
               <div>
@@ -226,7 +227,7 @@ export default function GestaoConteudo() {
         {/* SEÇÃO 2: GERENCIAMENTO DE IMAGENS DAS ESPECIALIDADES */}
         <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
           <h2 className="text-navy font-bold text-sm mb-6 border-b border-line pb-2">
-            📸 Imagens da Seção de Especialidades
+            <Icone emoji="📸" /> Imagens da Seção de Especialidades
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
@@ -242,7 +243,7 @@ export default function GestaoConteudo() {
                   </div>
                 </div>
                 <label className="w-full text-center bg-white border border-sky-200 hover:bg-blue-50 text-sky-700 font-semibold text-[11px] py-2 rounded-lg cursor-pointer block transition-colors">
-                  {uploadingField === item.campo ? 'Carregando...' : '🔄 Alterar Imagem'}
+                  {uploadingField === item.campo ? 'Carregando...' : <><Icone emoji="🔄" /> Alterar Imagem</>}
                   <input type="file" className="hidden" accept="image/*" onChange={(e) => handleImageUpload(e, item.campo)} disabled={uploadingField !== null} />
                 </label>
 
@@ -274,7 +275,7 @@ export default function GestaoConteudo() {
         {/* SEÇÃO 3: GERENCIAMENTO DE IMAGENS DO PORTFÓLIO / CASES */}
         <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
           <h2 className="text-navy font-bold text-sm mb-6 border-b border-line pb-2">
-            💼 Imagens da Seção Cases de Sucesso
+            <Icone emoji="💼" /> Imagens da Seção Cases de Sucesso
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
@@ -290,7 +291,7 @@ export default function GestaoConteudo() {
                   </div>
                 </div>
                 <label className="w-full text-center bg-white border border-sky-200 hover:bg-blue-50 text-sky-700 font-semibold text-[11px] py-2 rounded-lg cursor-pointer block transition-colors">
-                  {uploadingField === item.campo ? 'Carregando...' : '🔄 Alterar Imagem'}
+                  {uploadingField === item.campo ? 'Carregando...' : <><Icone emoji="🔄" /> Alterar Imagem</>}
                   <input type="file" className="hidden" accept="image/*" onChange={(e) => handleImageUpload(e, item.campo)} disabled={uploadingField !== null} />
                 </label>
 
@@ -322,7 +323,7 @@ export default function GestaoConteudo() {
         {/* SEÇÃO 4: CARROSSEL DE VÍDEOS */}
         <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
           <h2 className="text-navy font-bold text-sm mb-4 border-b border-line pb-2">
-            🎬 Carrossel de Vídeos (Página Inicial)
+            <Icone emoji="🎬" /> Carrossel de Vídeos (Página Inicial)
           </h2>
           <div className="space-y-4">
             {(config.videos_carrossel || []).map((video, index) => {
@@ -375,7 +376,7 @@ export default function GestaoConteudo() {
               }}
               className="w-full md:w-auto px-6 py-3 bg-canvas border border-line-strong text-accent font-bold text-[11px] rounded-lg hover:bg-line transition-colors"
             >
-              ➕ Adicionar Novo Vídeo
+              <Icone emoji="➕" /> Adicionar Novo Vídeo
             </button>
           </div>
         </div>
@@ -401,7 +402,7 @@ export default function GestaoConteudo() {
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
             <div className="text-5xl mb-4">
-              {dialog.isError ? '⚠️' : '✅'}
+              {dialog.isError ? <><Icone emoji="⚠️" /></> : <><Icone emoji="✅" /></>}
             </div>
             <h3 className="text-lg font-semibold mb-2 text-navy">
               {dialog.title}

@@ -14,6 +14,7 @@ import { buscarColaboradoresParaOpAction, type ColaboradorParaOp } from '../../c
 import { formatarMoeda } from '../../../lib/formatadores';
 import VisualizarOP from '../VisualizarOP';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Os itens em memória já chegam normalizados (ver normalizarItensOP) — não há
 // mais motivo para este tipo carregar os campos legados (description/quantity)
@@ -507,7 +508,7 @@ export default function PainelResponsavel() {
             disabled={empresasCatalogoVisivel.length <= 1}
             className="py-2.5 px-3 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white md:w-52 shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
           >
-            {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+            {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
             {empresasCatalogoVisivel.map((e) => (
               <option key={e.id} value={e.id}>{e.nome}</option>
             ))}
@@ -518,7 +519,7 @@ export default function PainelResponsavel() {
             onChange={(e) => setFiltroResponsavel(e.target.value)}
             className="py-2.5 px-3 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white md:w-52 shrink-0"
           >
-            <option value="">👤 Todos os responsáveis</option>
+            <option value="">Todos os responsáveis</option>
             {responsaveisUnicos.map((r) => (
               <option key={r} value={r}>{r}</option>
             ))}
@@ -529,7 +530,7 @@ export default function PainelResponsavel() {
             onChange={(e) => setFiltroFavorecido(e.target.value)}
             className="py-2.5 px-3 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white md:w-52 shrink-0"
           >
-            <option value="">🏢 Todos os favorecidos</option>
+            <option value="">Todos os favorecidos</option>
             {favorecidosUnicos.map((f) => (
               <option key={f} value={f}>{f}</option>
             ))}
@@ -620,7 +621,7 @@ export default function PainelResponsavel() {
                       <td className="px-3 py-2.5 font-semibold truncate max-w-[120px]" title={op.os_cliente}>{op.os_cliente}</td>
                       <td className="px-3 py-2.5">
                         <div className="font-semibold text-ink truncate max-w-[150px] mb-1">{op.natureza_pagamento}</div>
-                        <button onClick={() => setModalDetalhes({ open: true, op })} className="text-[12px] font-medium text-accent hover:underline">🔍 Ver OP completa</button>
+                        <button onClick={() => setModalDetalhes({ open: true, op })} className="text-[12px] font-medium text-accent hover:underline"><Icone emoji="🔍" /> Ver OP completa</button>
                       </td>
                       <td className="px-3 py-2.5 font-semibold text-muted truncate max-w-[130px]" title={op.empresa_recebedora}>{op.empresa_recebedora}</td>
                       <td className="px-3 py-2.5 font-bold text-navy whitespace-nowrap">{formatarMoeda(op.total_geral)}</td>
@@ -637,14 +638,14 @@ export default function PainelResponsavel() {
                             title="Editar"
                             className="w-8 h-8 flex items-center justify-center bg-amber-100 border border-amber-300 text-amber-700 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-amber-200 shrink-0"
                           >
-                            ✏️
+                            <Icone emoji="✏️" />
                           </button>
 
                           <BotaoLinkAssinatura opId={op.id} />
 
                           {op.recibo_url && (
                             <a href={op.recibo_url} target="_blank" rel="noreferrer" title="Ver Assinatura" className="w-8 h-8 flex items-center justify-center bg-purple-100 hover:bg-purple-200 border border-purple-300 text-purple-700 rounded transition-colors shadow-sm shrink-0">
-                              👁️
+                              <Icone emoji="👁️" />
                             </a>
                           )}
 
@@ -653,7 +654,7 @@ export default function PainelResponsavel() {
                             title="Receber Cópia"
                             className="w-8 h-8 flex items-center justify-center bg-canvas border border-line-strong text-muted rounded transition-colors hover:bg-line shrink-0"
                           >
-                            📩
+                            <Icone emoji="📩" />
                           </button>
                         </div>
                       </td>
@@ -676,7 +677,7 @@ export default function PainelResponsavel() {
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white">
-              <h3 className="font-bold text-sm">👷 Buscar no Banco de Talentos</h3>
+              <h3 className="font-bold text-sm"><Icone emoji="👷" /> Buscar no Banco de Talentos</h3>
               <button onClick={() => setModalFreelanceAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
             </div>
             <div className="p-4 border-b border-line bg-surface-alt">
@@ -721,7 +722,7 @@ export default function PainelResponsavel() {
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white">
-              <h3 className="font-bold text-sm">🪪 Buscar no Banco de Colaboradores</h3>
+              <h3 className="font-bold text-sm"><Icone emoji="🪪" /> Buscar no Banco de Colaboradores</h3>
               <button onClick={() => setModalColaboradorAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
             </div>
             <div className="p-4 border-b border-line bg-surface-alt">
@@ -733,7 +734,7 @@ export default function PainelResponsavel() {
                 onChange={(e) => setTermoBuscaColaborador(e.target.value)}
               />
               <p className="text-[11px] text-subtle font-semibold mt-2">
-                ℹ Nome/CPF/endereço/celular vêm do PrimeStart e/ou da folha. PIX/conta bancária vêm da folha quando cadastrados.
+                <Icone emoji="ℹ" /> Nome/CPF/endereço/celular vêm do PrimeStart e/ou da folha. PIX/conta bancária vêm da folha quando cadastrados.
               </p>
             </div>
             <div className="overflow-y-auto flex-grow p-4 bg-white">
@@ -772,7 +773,7 @@ export default function PainelResponsavel() {
         <div className="fixed inset-0 z-[200] flex items-start justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto py-10">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden mb-10 relative">
             <div className="bg-amber-500 p-5 flex justify-between items-center text-white sticky top-0 z-10">
-              <h3 className="font-bold text-sm">✏️ Editando OP #{modalEdit.op.numero_op} - OS: {modalEdit.op.os_numero}</h3>
+              <h3 className="font-bold text-sm"><Icone emoji="✏️" /> Editando OP #{modalEdit.op.numero_op} - OS: {modalEdit.op.os_numero}</h3>
               <button onClick={() => setModalEdit({ open: false, op: null })} className="text-white hover:text-red-900 text-2xl leading-none">&times;</button>
             </div>
             <div className="p-6 space-y-6">
@@ -804,10 +805,10 @@ export default function PainelResponsavel() {
                   <h4 className="text-[11px] font-bold text-white bg-ink inline-block px-3 py-1 rounded">Financeiro e Pagamento</h4>
                   <div className="flex flex-wrap gap-2">
                     <button type="button" onClick={abrirModalFreelance} className={botaoCls('primario', 'sm')}>
-                      👷 Puxar do Banco de Talentos
+                      <Icone emoji="👷" /> Puxar do Banco de Talentos
                     </button>
                     <button type="button" onClick={abrirModalColaborador} className={botaoCls('secundario', 'sm')}>
-                      🪪 Puxar do Banco de Colaboradores
+                      <Icone emoji="🪪" /> Puxar do Banco de Colaboradores
                     </button>
                   </div>
                 </div>
@@ -880,7 +881,7 @@ export default function PainelResponsavel() {
                     </tbody>
                   </table>
                 </div>
-                <button onClick={addEditItem} className="mt-2 w-full py-2 bg-canvas border border-dashed border-subtle text-muted font-semibold text-[11px] rounded-lg hover:bg-line transition-colors">➕ Adicionar Item</button>
+                <button onClick={addEditItem} className="mt-2 w-full py-2 bg-canvas border border-dashed border-subtle text-muted font-semibold text-[11px] rounded-lg hover:bg-line transition-colors"><Icone emoji="➕" /> Adicionar Item</button>
               </div>
               <div className="flex justify-between items-center bg-surface-alt p-4 rounded-lg border border-line">
                 <span className="text-sm font-semibold text-muted">Total Calculado</span>
@@ -888,7 +889,7 @@ export default function PainelResponsavel() {
               </div>
               <div><label className="block text-[11px] font-semibold text-muted mb-1">Observações adicionais</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.observacao || ''} onChange={e => updateEditField('observacao', e.target.value)} /></div>
               <button onClick={salvarEdicao} className={`${botaoCls('alerta', 'md')} w-full`}>
-                💾 Salvar alterações da OP
+                <Icone emoji="💾" /> Salvar alterações da OP
               </button>
             </div>
           </div>

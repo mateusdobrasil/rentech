@@ -15,6 +15,7 @@ import { useToast, useConfirm } from '../../../components/ui/NotificationProvide
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, cls, tab } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 // Inventário de estoque (2026-11-17). Regras em ./actions.ts.
 
@@ -275,9 +276,9 @@ export default function InventarioPage() {
                     )}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <button onClick={exportar} className={botaoCls('secundario', 'sm')}>⬇ Excel</button>
+                    <button onClick={exportar} className={botaoCls('secundario', 'sm')}><Icone emoji="⬇" /> Excel</button>
                     {aberto && <button onClick={cancelar} className={botaoCls('secundario', 'sm')}>Cancelar</button>}
-                    {aberto && <button onClick={() => setModalConcluir(true)} className={botaoCls('sucesso', 'sm')}>✔ Concluir e aplicar</button>}
+                    {aberto && <button onClick={() => setModalConcluir(true)} className={botaoCls('sucesso', 'sm')}><Icone emoji="✔" /> Concluir e aplicar</button>}
                   </div>
                 </div>
                 <div className="mt-3">
@@ -288,7 +289,7 @@ export default function InventarioPage() {
 
               <div className="flex rounded-lg border border-line-strong overflow-hidden bg-white">
                 {([['contar', '🔢 Contar'], ['qr', '📷 Patrimônios'], ['divergencias', `⚠ Divergências (${comDif.length + naoLidos.length + desconhecidos.length})`]] as [Aba, string][]).map(([a, r]) => (
-                  <button key={a} onClick={() => setAba(a)} className={`flex-1 py-3 text-xs font-bold ${aba === a ? 'bg-navy text-white' : 'text-gray-500'}`}>{r}</button>
+                  <button key={a} onClick={() => setAba(a)} className={`flex-1 py-3 text-xs font-bold ${aba === a ? 'bg-navy text-white' : 'text-gray-500'}`}>{comIcones(r)}</button>
                 ))}
               </div>
 

@@ -17,6 +17,7 @@ import { formatarMoeda } from '../../lib/formatadores';
 import Perguntar from './Perguntar';
 import Caixa from './Caixa';
 import Metas from './Metas';
+import { Icone, comIcones } from '../../components/ui/Icone';
 
 // Diretor (IA) — relatórios diários e semanais por empresa, alertas de
 // exceção e parâmetros dos alertas. Os NÚMEROS dos cartões vêm direto de
@@ -227,7 +228,7 @@ export default function DiretoriaPage() {
               {aba === 'ALERTAS' && (
                 <button onClick={verificarAgora} disabled={verificando || !empresaId} className={botaoCls('primario')}
                   title="Procura alertas novos agora. O envio por e-mail continua sendo às 12h e às 18h.">
-                  {verificando ? 'Verificando…' : '🔎 Verificar agora'}
+                  {verificando ? 'Verificando…' : <><Icone emoji="🔎" /> Verificar agora</>}
                 </button>
               )}
             </>} />
@@ -373,7 +374,7 @@ function ListaAlertas({ alertas }: { alertas: Alerta[] | null }) {
         const t = TIPO_ALERTA[a.tipo] || { icone: '⚠️', rotulo: a.tipo };
         return (
           <div key={a.id} className="bg-white rounded-xl border border-line shadow-sm p-4 flex items-start gap-3">
-            <span className="text-lg leading-none mt-0.5">{t.icone}</span>
+            <span className="mt-0.5 text-base text-muted"><Icone emoji={t?.icone} /></span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm font-bold text-navy">{a.titulo}</p>
@@ -623,7 +624,7 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
               {c.pontos_de_atencao.map((p, i) => (
                 <div key={i} className={`bg-white rounded-xl border border-line border-l-4 ${COR_GRAVIDADE[p.gravidade]} shadow-sm p-4`}>
                   <div className="flex items-start gap-3">
-                    <span className="text-lg leading-none mt-0.5">{ICONE_AREA[p.area]}</span>
+                    <span className="text-lg leading-none mt-0.5">{comIcones(ICONE_AREA[p.area])}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm font-bold text-navy">{p.titulo}</p>
@@ -661,7 +662,7 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
         <section className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {c.secoes.map((s, i) => (
             <div key={i} className="bg-white rounded-xl border border-line shadow-sm p-4">
-              <p className="text-xs font-semibold text-navy mb-1">{ICONE_AREA[s.area]} {ROTULO_AREA[s.area]}</p>
+              <p className="text-xs font-semibold text-navy mb-1">{comIcones(ICONE_AREA[s.area])} {ROTULO_AREA[s.area]}</p>
               <p className="text-sm text-gray-600">{s.resumo}</p>
               {s.itens.length > 0 && (
                 <ul className="mt-2 space-y-1">

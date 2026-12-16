@@ -14,6 +14,7 @@ import {
   lancarDoExtratoAction, ignorarLinhaAction, desfazerLinhaAction,
 } from './actions';
 import { AcessoNegado, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Conciliação bancária por OFX (Financeiro completo, 2026-11-20).
 const STATUS: Record<string, string> = { PENDENTE: 'bg-amber-50 text-amber-700 ring-amber-200', CONCILIADO: 'bg-emerald-50 text-emerald-700 ring-emerald-200', IGNORADO: 'bg-gray-200 text-gray-500' };
@@ -129,8 +130,8 @@ export default function ConciliacaoPage() {
               <label className="text-[11px] font-semibold">De<input type="date" value={de} onChange={e => setDe(e.target.value)} className="block border border-line rounded-lg px-3 py-2 text-sm" /></label>
               <label className="text-[11px] font-semibold">Até<input type="date" value={ate} onChange={e => setAte(e.target.value)} className="block border border-line rounded-lg px-3 py-2 text-sm" /></label>
               <input ref={arquivoRef} type="file" accept=".ofx,.OFX,application/x-ofx,text/plain" className="hidden" onChange={e => escolherArquivo(e.target.files?.[0])} />
-              <button disabled={ocupado} onClick={() => arquivoRef.current?.click()} className={`${btn} bg-emerald-700 text-white`}>⬆ Importar OFX</button>
-              <button disabled={ocupado || !painel?.resumo.pendentes} onClick={auto} className={`${btn} bg-white border border-line text-navy`}>⚡ Conciliar automaticamente</button>
+              <button disabled={ocupado} onClick={() => arquivoRef.current?.click()} className={`${btn} bg-emerald-700 text-white`}><Icone emoji="⬆" /> Importar OFX</button>
+              <button disabled={ocupado || !painel?.resumo.pendentes} onClick={auto} className={`${btn} bg-white border border-line text-navy`}><Icone emoji="⚡" /> Conciliar automaticamente</button>
             </div>
           )}
 
@@ -143,7 +144,7 @@ export default function ConciliacaoPage() {
                 <div className="md:col-span-2 bg-white p-4 rounded-xl border border-line shadow-sm">
                   {painel.comparacao ? (
                     <>
-                      <p className={`text-xl font-bold ${Math.abs(painel.comparacao.diferenca) < 0.01 ? 'text-emerald-700' : 'text-red-600'}`}>{Math.abs(painel.comparacao.diferenca) < 0.01 ? '✔ Saldo bate' : `Diferença ${formatarMoeda(painel.comparacao.diferenca)}`}</p>
+                      <p className={`text-xl font-bold ${Math.abs(painel.comparacao.diferenca) < 0.01 ? 'text-emerald-700' : 'text-red-600'}`}>{Math.abs(painel.comparacao.diferenca) < 0.01 ? <><Icone emoji="✔" /> Saldo bate</> : `Diferença ${formatarMoeda(painel.comparacao.diferenca)}`}</p>
                       <p className="text-[11px] text-gray-500 mt-1">Em {formatarDataBR(painel.comparacao.data)}: banco {formatarMoeda(painel.comparacao.banco)} · sistema {formatarMoeda(painel.comparacao.sistema)}</p>
                     </>
                   ) : <p className="text-xs text-gray-500">Importe um OFX com saldo (depois da data do saldo inicial) para comparar banco × sistema.</p>}
@@ -160,11 +161,11 @@ export default function ConciliacaoPage() {
                     <table className={tab.tabela}>
                       <thead className="sticky top-0 z-10"><tr className={tab.cabecalho}><th className={tab.th}>Data</th><th className={tab.th}>Histórico</th><th className={`${tab.th} text-right`}>Valor</th><th className={tab.th}>Situação</th><th className={tab.th}></th></tr></thead>
                       <tbody>
-                        {!linhas.length && <tr><td colSpan={5} className="p-6 text-center text-gray-400">{painel.linhas.length ? 'Tudo conciliado no período. ✔' : 'Nenhum lançamento do banco no período — importe o OFX.'}</td></tr>}
+                        {!linhas.length && <tr><td colSpan={5} className="p-6 text-center text-gray-400">{painel.linhas.length ? <>Tudo conciliado no período. <Icone emoji="✔" /></> : 'Nenhum lançamento do banco no período — importe o OFX.'}</td></tr>}
                         {linhas.map((l: any) => (
                           <tr key={l.id} className="border-t border-line">
                             <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(l.data)}</td>
-                            <td className="px-3 py-2.5 min-w-[220px]"><p className="font-semibold">{l.descricao}</p>{l.movimento && <p className="text-[11px] text-emerald-700">↔ {l.movimento}</p>}{l.documento && <p className="text-[11px] text-gray-400">doc {l.documento}</p>}</td>
+                            <td className="px-3 py-2.5 min-w-[220px]"><p className="font-semibold">{l.descricao}</p>{l.movimento && <p className="text-[11px] text-emerald-700"><Icone emoji="↔" /> {l.movimento}</p>}{l.documento && <p className="text-[11px] text-gray-400">doc {l.documento}</p>}</td>
                             <td className={`p-3 text-right font-bold whitespace-nowrap ${l.valor < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(l.valor)}</td>
                             <td className="px-3 py-2.5"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS[l.status]}`}>{ROT[l.status]}</span></td>
                             <td className="px-3 py-2.5 whitespace-nowrap">{l.status === 'PENDENTE'

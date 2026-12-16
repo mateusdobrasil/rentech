@@ -10,6 +10,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { statusHistoricoAction, avancarHistoricoAgoraAction } from './actions';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 const ROTA = '/admin/parametros/historico-p2s';
 const INICIO = 201001;
@@ -67,7 +68,7 @@ export default function HistoricoP2sPage() {
               “Avançar agora” importa por até ~3 min — use fora do horário de pico do P2S.
             </p>
             <button onClick={avancar} disabled={rodando || !info || tudoConcluido} className={`${botaoCls('primario', 'sm')} whitespace-nowrap`}>
-              {rodando ? '⏳ Importando...' : tudoConcluido ? '✔ Concluído' : '▶ Avançar agora'}
+              {rodando ? <><Icone emoji="⏳" /> Importando...</> : tudoConcluido ? <><Icone emoji="✔" /> Concluído</> : <><Icone emoji="▶" /> Avançar agora</>}
             </button>
           </div>
           <div className="space-y-3">
@@ -83,7 +84,7 @@ export default function HistoricoP2sPage() {
                   <div className="flex flex-wrap justify-between gap-2 text-sm">
                     <span className="font-bold text-navy">{t.rotulo}</span>
                     <span className="text-xs text-gray-500">
-                      {!e ? 'não iniciado' : e.concluido ? '✔ concluído' : `próximo mês: ${mesTxt(cursor)}`} · {(Number(e?.processados) || 0).toLocaleString('pt-BR')} gravado(s)
+                      {!e ? 'não iniciado' : e.concluido ? <><Icone emoji="✔" /> concluído</> : `próximo mês: ${mesTxt(cursor)}`} · {(Number(e?.processados) || 0).toLocaleString('pt-BR')} gravado(s)
                     </span>
                   </div>
                   <div className="h-2 bg-surface-muted rounded-full mt-2 overflow-hidden"><div className={`h-full ${e?.concluido ? 'bg-emerald-500' : 'bg-accent'}`} style={{ width: `${pct}%` }}></div></div>

@@ -17,6 +17,7 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import { hojeISO } from '../../../lib/locacao/datas';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, cls, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Avarias e Manutenção (2026-11-17). Regras em app/lib/locacao/manutencao.ts.
 
@@ -137,8 +138,8 @@ export default function ManutencaoPage() {
           <div className="bg-white rounded-xl border border-line shadow-sm p-3 md:p-5">
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
               <div className="flex rounded-lg border border-line-strong overflow-hidden">
-                <button onClick={() => setAba('os')} className={`px-4 py-2 text-xs font-bold ${aba === 'os' ? 'bg-navy text-white' : 'text-gray-500'}`}>🔧 OS de manutenção</button>
-                <button onClick={() => setAba('avarias')} className={`px-4 py-2 text-xs font-bold ${aba === 'avarias' ? 'bg-navy text-white' : 'text-gray-500'}`}>⚠ Avarias</button>
+                <button onClick={() => setAba('os')} className={`px-4 py-2 text-xs font-bold ${aba === 'os' ? 'bg-navy text-white' : 'text-gray-500'}`}><Icone emoji="🔧" /> OS de manutenção</button>
+                <button onClick={() => setAba('avarias')} className={`px-4 py-2 text-xs font-bold ${aba === 'avarias' ? 'bg-navy text-white' : 'text-gray-500'}`}><Icone emoji="⚠" /> Avarias</button>
               </div>
               <div className="flex flex-wrap gap-2 items-center">
                 {empresas.length > 1 && (
@@ -146,7 +147,7 @@ export default function ManutencaoPage() {
                     {empresas.map(e => <option key={e.id} value={e.id}>Novo em: {e.nome}</option>)}
                   </select>
                 )}
-                <button onClick={() => setNovaAvaria(true)} disabled={!empresaNovo} className={botaoCls('perigo', 'sm')}>⚠ Registrar avaria</button>
+                <button onClick={() => setNovaAvaria(true)} disabled={!empresaNovo} className={botaoCls('perigo', 'sm')}><Icone emoji="⚠" /> Registrar avaria</button>
                 <button onClick={() => setNovaOS(true)} disabled={!empresaNovo} className={botaoCls('primario', 'sm')}>+ Abrir OS</button>
               </div>
             </div>
@@ -420,7 +421,7 @@ function ModalCobranca({ av, accessToken, onFechar, onSalvo }: { av: any; access
       {av.status_cobranca === 'COBRAR' && Number(av.valor_cobranca) > 0 && (
         <div className="flex flex-wrap items-end gap-2 border border-emerald-200 bg-emerald-50 rounded-lg p-3">
           <div><label className={labelCls}>Vencimento do título</label><input type="date" value={vencTitulo} onChange={e => setVencTitulo(e.target.value)} className={inputCls} /></div>
-          <button onClick={gerarTitulo} disabled={salvando || !av.parceiro_id} className={botaoCls('sucesso', 'sm')}>💵 Gerar título a receber</button>
+          <button onClick={gerarTitulo} disabled={salvando || !av.parceiro_id} className={botaoCls('sucesso', 'sm')}><Icone emoji="💵" /> Gerar título a receber</button>
           {!av.parceiro_id && <p className="text-[11px] text-red-600">Avaria sem cliente — não dá para gerar título.</p>}
         </div>
       )}

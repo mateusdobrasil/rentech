@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
+import { Icone } from './Icone';
 
 export function HubLoading() {
   return (
@@ -18,7 +19,7 @@ export function HubErro({ mensagem, onTentarNovamente }: { mensagem: string; onT
   return (
     <div className="min-h-screen bg-canvas flex items-center justify-center p-4 pt-6">
       <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-red-200">
-        <div className="text-5xl mb-4">⚠️</div>
+        <div className="text-5xl mb-4"><Icone emoji="⚠️" /></div>
         <h2 className="text-xl font-bold text-red-600 mb-2">Erro ao Carregar</h2>
         <p className="text-muted text-sm mb-6">{mensagem}</p>
         <button onClick={onTentarNovamente} className="bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs hover:bg-navy-hover transition-colors w-full">
@@ -41,7 +42,7 @@ export function HubPerfilNaoLocalizado() {
   return (
     <div className="min-h-screen bg-canvas flex items-center justify-center p-4 pt-6">
       <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-[#BAE6FD]">
-        <div className="text-5xl mb-4">⚠️</div>
+        <div className="text-5xl mb-4"><Icone emoji="⚠️" /></div>
         <h2 className="text-xl font-bold text-navy mb-2">Perfil não localizado</h2>
         <p className="text-muted text-sm mb-6">Sua conta de autenticação existe, mas seu perfil de permissões não foi encontrado no banco de dados. Contate o Administrador.</p>
         <button onClick={handleSair} className="bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs hover:bg-navy-hover transition-colors w-full">

@@ -13,6 +13,7 @@ import UltimaSincronizacaoInfo from '../../../components/ui/UltimaSincronizacaoI
 import type { UltimaSincronizacao } from '../../../lib/syncLog';
 import { STATUS_RESERVA_P2S, STATUS_P2S_ENCERRADOS, codigoStatusP2s, codigoFaturamentoP2s, rotuloStatusP2s } from '../../../lib/locacao/statusP2s';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // ============================================================================
 // TIPOS
@@ -566,7 +567,7 @@ export default function ImportadorFichasReserva() {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-violet-200">
-          <div className="text-5xl mb-4">👤</div>
+          <div className="text-5xl mb-4"><Icone emoji="👤" /></div>
           <h2 className="text-base font-semibold text-navy mb-2">Use Orçamentos e Reservas</h2>
           <p className="text-sm text-gray-500 mb-6">Esta tela mostra todas as fichas do P2S. As fichas dos clientes da sua carteira (inclusive as do P2S) estão em Orçamentos e Reservas.</p>
           <button onClick={() => router.push('/admin/locacoes/reservas')} className={`${botaoCls('primario', 'sm')} block w-full`}>Abrir Orçamentos e Reservas</button>
@@ -597,7 +598,7 @@ export default function ImportadorFichasReserva() {
               disabled={sincronizando}
               className={botaoCls('sucesso', 'sm')}
             >
-              {sincronizando ? 'Sincronizando...' : '🔄 Sincronizar agora'}
+              {sincronizando ? 'Sincronizando...' : <><Icone emoji="🔄" /> Sincronizar agora</>}
             </button>
             <UltimaSincronizacaoInfo info={ultimaSync} carregando={ultimaSyncLoading} />
           </div>
@@ -614,13 +615,13 @@ export default function ImportadorFichasReserva() {
               className="block w-full text-sm text-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:uppercase file:tracking-wider file:bg-accent file:text-white hover:file:bg-navy-hover file:cursor-pointer cursor-pointer"
             />
             {erroArquivo && (
-              <p className="mt-3 text-sm font-semibold text-red-600">⚠ {erroArquivo}</p>
+              <p className="mt-3 text-sm font-semibold text-red-600"><Icone emoji="⚠" /> {erroArquivo}</p>
             )}
           </div>
 
           {feedback.show && (
             <div className={`p-4 rounded-lg border font-semibold text-sm ${feedback.tipo === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
-              {feedback.tipo === 'success' ? '✅' : '⚠'} {feedback.msg}
+              {feedback.tipo === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="⚠" /></>} {feedback.msg}
             </div>
           )}
 
@@ -696,7 +697,7 @@ export default function ImportadorFichasReserva() {
                   onClick={abrirModalLimpar}
                   className="text-xs font-bold bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded-lg hover:bg-red-100 transition-colors"
                 >
-                  🗑️ Limpar Fichas
+                  <Icone emoji="🗑️" /> Limpar Fichas
                 </button>
               </div>
             </div>
@@ -720,7 +721,7 @@ export default function ImportadorFichasReserva() {
             </div>
 
             {gridErro && (
-              <p className="mb-3 text-sm font-semibold text-red-600">⚠ {gridErro}</p>
+              <p className="mb-3 text-sm font-semibold text-red-600"><Icone emoji="⚠" /> {gridErro}</p>
             )}
 
             <div className="overflow-x-auto border border-line rounded-lg relative min-h-[120px]">
@@ -775,7 +776,7 @@ export default function ImportadorFichasReserva() {
                 disabled={pagina === 0 || gridLoading}
                 className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
-                ⬅ Anterior
+                <Icone emoji="⬅" /> Anterior
               </button>
               <span className="text-xs font-semibold text-muted">
                 Página {totalRegistros === 0 ? 0 : pagina + 1} de {Math.max(1, Math.ceil(totalRegistros / TAMANHO_PAGINA))}
@@ -785,7 +786,7 @@ export default function ImportadorFichasReserva() {
                 disabled={(pagina + 1) * TAMANHO_PAGINA >= totalRegistros || gridLoading}
                 className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
-                Próxima ➡
+                Próxima <Icone emoji="➡" />
               </button>
             </div>
           </div>
@@ -796,7 +797,7 @@ export default function ImportadorFichasReserva() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
             <div className="bg-red-600 p-5 flex justify-between items-center text-white">
-              <h3 className="font-bold text-sm">🗑️ Limpar Fichas</h3>
+              <h3 className="font-bold text-sm"><Icone emoji="🗑️" /> Limpar Fichas</h3>
               <button
                 onClick={() => setModalLimpar({ open: false, contando: false, total: null, excluindo: false })}
                 disabled={modalLimpar.excluindo}

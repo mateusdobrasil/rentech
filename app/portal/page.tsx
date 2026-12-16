@@ -11,6 +11,7 @@ import ChecklistVeiculo from './ChecklistVeiculo';
 import EspelhoPonto from './EspelhoPonto';
 import { formatarDataBR } from '../lib/formatadores';
 import { Abas, botaoCls, CarregandoPagina } from '../components/ui/erp';
+import { Icone, comIcones } from '../components/ui/Icone';
 
 // Mesma ideia do admin (app/admin/ExigirMFA.tsx), só que com limite de 30min
 // em vez de 1h — funcionário no celular/totem tende a esquecer aberto com
@@ -197,7 +198,7 @@ function PortalDashboardConteudo() {
       {ehAniversarioHoje && (
         <div className="bg-gradient-to-r from-pink-500 via-fuchsia-500 to-amber-400 px-4 md:px-8 py-3 text-center shadow-sm">
           <p className="text-white font-semibold text-sm md:text-base">
-            🎉🎈 Feliz Aniversário, {cracha?.nome?.split(' ')[0]}! Que Deus te abençoe muito! Muitas felicidades! 🎂🥳🎊
+            <Icone emoji="🎉" /><Icone emoji="🎈" /> Feliz Aniversário, {cracha?.nome?.split(' ')[0]}! Que Deus te abençoe muito! Muitas felicidades! <Icone emoji="🎂" /><Icone emoji="🥳" /><Icone emoji="🎊" />
           </p>
         </div>
       )}
@@ -220,9 +221,9 @@ function PortalDashboardConteudo() {
               className={`${botaoCls('secundario', 'lg')} w-full justify-between`}
             >
               <span className="text-sm font-medium text-navy">
-                {abaSelecionada.icone} {abaSelecionada.label}
+                <Icone emoji={abaSelecionada?.icone} /> {abaSelecionada.label}
               </span>
-              <span className="text-accent text-lg leading-none">{menuAbasAberto ? '✕' : '☰'}</span>
+              <span className="text-accent text-lg leading-none">{menuAbasAberto ? '✕' : <><Icone emoji="☰" /></>}</span>
             </button>
             {menuAbasAberto && (
               <div className="absolute z-20 mt-1.5 w-full bg-white border border-line rounded-lg shadow-lg overflow-hidden">
@@ -232,7 +233,7 @@ function PortalDashboardConteudo() {
                     onClick={() => { setAba(a.id); setMenuAbasAberto(false); }}
                     className={`w-full text-left px-4 py-3 text-sm transition-colors ${aba === a.id ? 'bg-surface-muted text-navy font-semibold' : 'text-ink hover:bg-surface-alt'}`}
                   >
-                    {a.icone} {a.label}
+                    <Icone emoji={a?.icone} /> {a.label}
                   </button>
                 ))}
               </div>
@@ -240,7 +241,7 @@ function PortalDashboardConteudo() {
           </div>
 
           <div className="hidden md:block">
-            <Abas abas={abas.map(a => ({ id: a.id, rotulo: <>{a.icone} {a.label}</> }))} ativa={aba} onChange={setAba} />
+            <Abas abas={abas.map(a => ({ id: a.id, rotulo: <>{comIcones(a.icone)} {a.label}</> }))} ativa={aba} onChange={setAba} />
           </div>
 
           {erro && <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-3 rounded-lg">{erro}</div>}
@@ -253,13 +254,13 @@ function PortalDashboardConteudo() {
                 <p className="text-center py-12 text-gray-400 font-semibold">Nenhum documento disponível ainda.</p>
               ) : documentos.map(doc => (
                 <button key={doc.id} onClick={() => abrirDocumento(doc)} className="w-full text-left bg-surface-alt rounded-lg border border-line p-3 flex items-center gap-3 hover:bg-blue-50 transition-colors">
-                  <div className="text-2xl">📎</div>
+                  <div className="text-2xl"><Icone emoji="📎" /></div>
                   <div className="flex-1 min-w-0">
                     <span className="font-semibold text-navy text-[13px] ">{doc.categoria}</span>
                     {doc.titulo && <p className="text-[11px] text-gray-600 break-words">{doc.titulo}</p>}
                     <p className="text-[11px] text-gray-400 break-words">{doc.nome_arquivo}{doc.data_validade && <> · vence {fmtData(doc.data_validade)}</>}</p>
                   </div>
-                  <span className="text-gray-400 shrink-0">⬇</span>
+                  <span className="text-gray-400 shrink-0"><Icone emoji="⬇" /></span>
                 </button>
               ))}
             </div>
@@ -273,12 +274,12 @@ function PortalDashboardConteudo() {
                 <p className="text-center py-12 text-gray-400 font-semibold">Nenhum holerite disponível ainda.</p>
               ) : holerites.map(h => (
                 <button key={h.id} onClick={() => abrirHolerite(h)} className="w-full text-left bg-surface-alt rounded-lg border border-line p-3 flex items-center gap-3 hover:bg-blue-50 transition-colors">
-                  <div className="text-2xl">💰</div>
+                  <div className="text-2xl"><Icone emoji="💰" /></div>
                   <div className="flex-1 min-w-0">
                     <span className="font-semibold text-navy text-[13px] ">{fmtMesReferencia(h.mes_referencia)}</span>
                     <p className="text-[11px] text-gray-400">Assinado em {h.assinado_em ? new Date(h.assinado_em).toLocaleDateString('pt-BR') : '—'}</p>
                   </div>
-                  <span className="text-gray-400">⬇</span>
+                  <span className="text-gray-400"><Icone emoji="⬇" /></span>
                 </button>
               ))}
             </div>

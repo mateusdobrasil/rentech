@@ -10,6 +10,7 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 type FiltroSituacao = 'EM_QUADRO' | SituacaoColaborador | 'TODOS';
 
@@ -192,16 +193,16 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
 
       <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-4 no-print print:hidden">
         <div>
-          <h2 className="text-base font-semibold text-[#7C3AED]">👥 Relatório de Colaboradores</h2>
+          <h2 className="text-base font-semibold text-[#7C3AED]"><Icone emoji="👥" /> Relatório de Colaboradores</h2>
           <p className="text-sm text-muted">Ficha cadastral, contato{podeVerValores ? ' e remuneração' : ''} de cada colaborador — situação de hoje, não depende do mês selecionado acima.{!carregando && !podeVerValores && ' Salário e benefícios aparecem só para quem tem acesso ao Financeiro.'}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <button onClick={onVoltar} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
+          <button onClick={onVoltar} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Relatório Completo</button>
           <button onClick={exportarExcel} disabled={carregando || exportando || filtradas.length === 0} className={botaoCls('sucesso', 'sm')}>
-            {exportando ? 'Gerando...' : '📗 Excel'}
+            {exportando ? 'Gerando...' : <><Icone emoji="📗" /> Excel</>}
           </button>
           <button onClick={() => window.print()} disabled={carregando || filtradas.length === 0} className="bg-[#7C3AED] text-white font-bold text-xs px-5 py-3 rounded-lg shadow-md hover:bg-[#6D28D9] transition-all disabled:opacity-50">
-            🖨️ Imprimir / PDF
+            <Icone emoji="🖨️" /> Imprimir / PDF
           </button>
         </div>
       </div>
@@ -299,9 +300,9 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
                     </td>
                     {verContato && (
                       <td className="p-3 print:p-1 min-w-[230px] max-w-[300px]">
-                        {l.celular && <span className="font-semibold text-slate-700 block whitespace-nowrap">📱 {formatarCelular(l.celular)}</span>}
-                        {l.email && <span className="text-slate-700 block break-words">✉️ {l.email}</span>}
-                        {l.endereco && <span className="text-[10px] text-gray-500 block">📍 {l.endereco}</span>}
+                        {l.celular && <span className="font-semibold text-slate-700 block whitespace-nowrap"><Icone emoji="📱" /> {formatarCelular(l.celular)}</span>}
+                        {l.email && <span className="text-slate-700 block break-words"><Icone emoji="✉️" /> {l.email}</span>}
+                        {l.endereco && <span className="text-[10px] text-gray-500 block"><Icone emoji="📍" /> {l.endereco}</span>}
                         {!l.celular && !l.email && !l.endereco && <span className="text-gray-400">—</span>}
                       </td>
                     )}

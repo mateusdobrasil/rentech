@@ -21,6 +21,7 @@ import type { PensaoCalculo } from '../../../lib/pensaoAlimenticia';
 import { formatarMoeda } from '../../../lib/formatadores';
 import RelatorioColaboradores from './RelatorioColaboradores';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // ============================================================================
 // UTILITÁRIOS
@@ -602,28 +603,28 @@ export default function RelatoriosRH() {
                 value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
                 className="p-2 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt cursor-pointer"
               >
-                <option value="TODAS">🏭 Todas as empresas</option>
+                <option value="TODAS">Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
             )}
             <input type="month" value={mesReferencia} onChange={(e) => setMesReferencia(e.target.value)} className="p-2 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt" />
             <button onClick={() => setModoRelatorio('financeiro')} disabled={linhas.length === 0} className={botaoCls('sucesso', 'sm')}>
-              💵 Relatório Financeiro
+              <Icone emoji="💵" /> Relatório Financeiro
             </button>
             <button onClick={() => setModoRelatorio('beneficios')} className={botaoCls('primario', 'sm')}>
-              🎁 Benefícios
+              <Icone emoji="🎁" /> Benefícios
             </button>
             <button onClick={() => setModoRelatorio('quadro')} className={botaoCls('primario', 'sm')}>
-              🔄 Quadro & Turnover
+              <Icone emoji="🔄" /> Quadro & Turnover
             </button>
             <button onClick={() => setModoRelatorio('compliance')} className="bg-teal-600 text-white font-bold text-xs px-6 py-3 rounded-lg shadow-md hover:bg-teal-700 transition-all">
-              🪪 Compliance
+              <Icone emoji="🪪" /> Compliance
             </button>
             <button onClick={() => setModoRelatorio('colaboradores')} className="bg-[#7C3AED] text-white font-bold text-xs px-6 py-3 rounded-lg shadow-md hover:bg-[#6D28D9] transition-all">
-              👥 Colaboradores
+              <Icone emoji="👥" /> Colaboradores
             </button>
             <button onClick={() => window.print()} disabled={linhas.length === 0} className={botaoCls('primario', 'sm')}>
-              🖨️ Imprimir / PDF
+              <Icone emoji="🖨️" /> Imprimir / PDF
             </button>
           </div>
         </div>
@@ -639,13 +640,13 @@ export default function RelatoriosRH() {
           <div>
             <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
               <div>
-                <h2 className="text-base font-semibold text-green-600">💵 Relatório Financeiro — {formatarMesAnoBR(mesReferencia)}</h2>
+                <h2 className="text-base font-semibold text-green-600"><Icone emoji="💵" /> Relatório Financeiro — {formatarMesAnoBR(mesReferencia)}</h2>
                 <p className="text-sm text-muted">Grid de pagamento: créditos, débitos e valor a receber por funcionário.</p>
               </div>
               <div className="flex items-center gap-3">
-                <button onClick={() => setModoRelatorio('folha')} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
+                <button onClick={() => setModoRelatorio('folha')} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Relatório Completo</button>
                 <button onClick={() => window.print()} className={botaoCls('sucesso', 'sm')}>
-                  🖨️ Imprimir Grid Financeiro
+                  <Icone emoji="🖨️" /> Imprimir Grid Financeiro
                 </button>
               </div>
             </div>
@@ -711,13 +712,13 @@ export default function RelatoriosRH() {
           <div>
             <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
               <div>
-                <h2 className="text-base font-semibold text-indigo-600">🎁 Benefícios — {formatarMesAnoBR(mesReferencia)}</h2>
+                <h2 className="text-base font-semibold text-indigo-600"><Icone emoji="🎁" /> Benefícios — {formatarMesAnoBR(mesReferencia)}</h2>
                 <p className="text-sm text-muted">Benefícios fixos por funcionário. Mês com <strong>{beneficiosMes.diasUteis} dias úteis</strong> (usado nos benefícios por diária).</p>
               </div>
               <div className="flex items-center gap-3">
-                <button onClick={() => setModoRelatorio('folha')} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
+                <button onClick={() => setModoRelatorio('folha')} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Relatório Completo</button>
                 <button onClick={() => window.print()} className={botaoCls('primario', 'sm')}>
-                  🖨️ Imprimir Grid
+                  <Icone emoji="🖨️" /> Imprimir Grid
                 </button>
               </div>
             </div>
@@ -792,13 +793,13 @@ export default function RelatoriosRH() {
           <div>
             <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
               <div>
-                <h2 className="text-base font-semibold text-accent">🔄 Quadro de Pessoal & Turnover</h2>
+                <h2 className="text-base font-semibold text-accent"><Icone emoji="🔄" /> Quadro de Pessoal & Turnover</h2>
                 <p className="text-sm text-muted">Fotografia viva do quadro atual — não depende do mês selecionado acima.</p>
               </div>
               <div className="flex items-center gap-3">
-                <button onClick={() => setModoRelatorio('folha')} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
+                <button onClick={() => setModoRelatorio('folha')} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Relatório Completo</button>
                 <button onClick={() => window.print()} className={botaoCls('primario', 'sm')}>
-                  🖨️ Imprimir
+                  <Icone emoji="🖨️" /> Imprimir
                 </button>
               </div>
             </div>
@@ -883,13 +884,13 @@ export default function RelatoriosRH() {
           <div>
             <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
               <div>
-                <h2 className="text-base font-semibold text-teal-700">🪪 Compliance — Documentos & Assinaturas</h2>
+                <h2 className="text-base font-semibold text-teal-700"><Icone emoji="🪪" /> Compliance — Documentos & Assinaturas</h2>
                 <p className="text-sm text-muted">Documentos: fotografia viva. Assinaturas: referentes a {formatarMesAnoBR(mesReferencia)}.</p>
               </div>
               <div className="flex items-center gap-3">
-                <button onClick={() => setModoRelatorio('folha')} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
+                <button onClick={() => setModoRelatorio('folha')} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Relatório Completo</button>
                 <button onClick={() => window.print()} className="bg-teal-600 text-white font-bold text-xs px-6 py-3 rounded-lg shadow-md hover:bg-teal-700 transition-all">
-                  🖨️ Imprimir
+                  <Icone emoji="🖨️" /> Imprimir
                 </button>
               </div>
             </div>
@@ -905,7 +906,7 @@ export default function RelatoriosRH() {
               </div>
             ) : (
               <>
-                <h3 className="text-xs font-bold text-muted mb-3">📁 Documentos Cadastrais</h3>
+                <h3 className="text-xs font-bold text-muted mb-3"><Icone emoji="📁" /> Documentos Cadastrais</h3>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 print-break">
                   <CardKPI titulo="Colaboradores" valor={String(totaisDocumentos.funcionarios)} cor="#0C1D4D" />
                   <CardKPI titulo="Sem Nenhum Documento" valor={String(totaisDocumentos.semDocumentos)} cor="#DC2626" />
@@ -956,7 +957,7 @@ export default function RelatoriosRH() {
                   </div>
                 </div>
 
-                <h3 className="text-xs font-bold text-muted mb-3">✍️ Assinaturas do Mês</h3>
+                <h3 className="text-xs font-bold text-muted mb-3"><Icone emoji="✍️" /> Assinaturas do Mês</h3>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 print-break">
                   <CardKPI titulo="Documentos Enviados" valor={String(kpisAssinaturas.total)} cor="#0C1D4D" sub={kpisAssinaturas.canceladas > 0 ? `+ ${kpisAssinaturas.canceladas} cancelado(s), fora da conta` : undefined} />
                   <CardKPI titulo="Assinados" valor={String(kpisAssinaturas.assinadas)} cor="#16A34A" sub={`${kpisAssinaturas.pct.toFixed(0)}% do total`} />
@@ -1086,7 +1087,7 @@ export default function RelatoriosRH() {
                           <span className="text-[10px] text-gray-500 font-medium">{l.cargo} • {l.tipoContrato}</span>
                           {empresasCatalogoVisivel.length > 1 && (
                             <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>
-                              🏭 {nomeEmpresa(l.empresaId)}
+                              <Icone emoji="🏭" /> {nomeEmpresa(l.empresaId)}
                             </span>
                           )}
                         </td>
@@ -1099,7 +1100,7 @@ export default function RelatoriosRH() {
                         <td className="p-3 text-right font-bold text-navy">{formatCurrency(l.liquido)}</td>
                         <td className="p-3 text-center no-print">
                           {l.fechado
-                            ? <span className="text-[9px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-bold uppercase">🔒 Fechada</span>
+                            ? <span className="text-[9px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-bold uppercase"><Icone emoji="🔒" /> Fechada</span>
                             : <span className="text-[9px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-bold uppercase">Aberta</span>}
                         </td>
                       </tr>

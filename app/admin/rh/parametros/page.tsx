@@ -19,6 +19,7 @@ import ConvencaoColetiva from './ConvencaoColetiva';
 import { listarConvencoesAction } from '../actions/actions-convencao';
 import { convencaoNaData, extrasAbaixoDaConvencao, type ConvencaoColetiva as Convencao } from '../../../lib/convencaoColetiva';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 interface RegraRH {
   id?: string;
@@ -468,16 +469,16 @@ export default function ParametrosRH() {
       <div className="p-4 md:px-8 pt-6 max-w-[1200px] mx-auto w-full">
         <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm mb-6">
           <button onClick={() => setAbaAtiva('regras')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'regras' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
-            ⚙️ Motor de Regras
+            <Icone emoji="⚙️" /> Motor de Regras
           </button>
           <button onClick={() => setAbaAtiva('padroes')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'padroes' ? 'bg-accent text-white shadow-sm' : 'text-muted hover:text-accent'}`}>
-            📋 Cargos e Tipos de Contrato
+            <Icone emoji="📋" /> Cargos e Tipos de Contrato
           </button>
           <button onClick={() => setAbaAtiva('feriados')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'feriados' ? 'bg-amber-600 text-white shadow-sm' : 'text-muted hover:text-amber-600'}`}>
-            📅 Feriados
+            <Icone emoji="📅" /> Feriados
           </button>
           <button onClick={() => setAbaAtiva('convencao')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'convencao' ? 'bg-teal-700 text-white shadow-sm' : 'text-muted hover:text-teal-700'}`}>
-            📜 Convenção Coletiva
+            <Icone emoji="📜" /> Convenção Coletiva
           </button>
         </div>
       </div>
@@ -527,8 +528,8 @@ export default function ParametrosRH() {
                   onChange={e => setNovoFeriado({ ...novoFeriado, empresa_id: e.target.value ? Number(e.target.value) : null })}
                   className="p-2.5 border border-amber-300 rounded-lg text-sm font-semibold bg-white w-full sm:w-auto"
                 >
-                  {podeCadastrarParaTodas && <option value="">🌐 Todas as empresas</option>}
-                  {empresasVisiveis.map(e => <option key={e.id} value={e.id}>🏭 {e.nome}</option>)}
+                  {podeCadastrarParaTodas && <option value="">Todas as empresas</option>}
+                  {empresasVisiveis.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                 </select>
               </div>
               <div className="flex items-end">
@@ -558,8 +559,8 @@ export default function ParametrosRH() {
                       onChange={e => setFeriadoEditando({ ...feriadoEditando, empresa_id: e.target.value ? Number(e.target.value) : null })}
                       className="p-2 border border-blue-300 rounded-lg text-sm font-semibold bg-white"
                     >
-                      {podeCadastrarParaTodas && <option value="">🌐 Todas as empresas</option>}
-                      {empresasVisiveis.map(e => <option key={e.id} value={e.id}>🏭 {e.nome}</option>)}
+                      {podeCadastrarParaTodas && <option value="">Todas as empresas</option>}
+                      {empresasVisiveis.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                     </select>
                     <div className="flex gap-2">
                       <button onClick={salvarEdicaoFeriado} disabled={salvandoFeriado} className={botaoCls('sucesso', 'sm')}>Salvar</button>
@@ -573,11 +574,11 @@ export default function ParametrosRH() {
                       <span className="text-[11px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded font-semibold ">{diaSemanaFeriado(f.data_feriado)}</span>
                       <span className="text-xs font-semibold text-gray-600 ">{f.descricao || '—'}</span>
                       <span className={`text-[11px] px-2 py-0.5 rounded font-semibold ${corSeloEmpresa(f.empresa_id)}`}>
-                        {f.empresa_id === null ? '🌐 Todas' : `🏭 ${nomeEmpresa(f.empresa_id)}`}
+                        {f.empresa_id === null ? <><Icone emoji="🌐" /> Todas</> : <><Icone emoji="🏭" />{` ${nomeEmpresa(f.empresa_id)}`}</>}
                       </span>
                     </div>
                     <div className="flex gap-1">
-                      <button onClick={() => setFeriadoEditando(f)} disabled={salvandoFeriado} className="text-accent font-semibold text-xs hover:bg-blue-50 px-3 py-1 rounded disabled:opacity-40">✏️ Editar</button>
+                      <button onClick={() => setFeriadoEditando(f)} disabled={salvandoFeriado} className="text-accent font-semibold text-xs hover:bg-blue-50 px-3 py-1 rounded disabled:opacity-40"><Icone emoji="✏️" /> Editar</button>
                       <button onClick={() => excluirFeriado(f)} disabled={salvandoFeriado} className="text-red-500 font-semibold text-xs hover:bg-red-50 px-2 py-1 rounded disabled:opacity-40">X</button>
                     </div>
                   </div>
@@ -725,7 +726,7 @@ export default function ParametrosRH() {
                 <button onClick={() => abrirParaEdicao(r)} className="text-left font-bold text-navy text-sm w-full">
                   {r.nome_regra}
                   {extrasAbaixoDaConvencao(r, convencaoAtual).length > 0 && (
-                    <span title={`Abaixo da convenção: ${extrasAbaixoDaConvencao(r, convencaoAtual).join(', ')}`} className="ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 normal-case">⚠ extras abaixo da convenção</span>
+                    <span title={`Abaixo da convenção: ${extrasAbaixoDaConvencao(r, convencaoAtual).join(', ')}`} className="ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 normal-case"><Icone emoji="⚠" /> extras abaixo da convenção</span>
                   )}
                 </button>
                 <button
@@ -755,7 +756,7 @@ export default function ParametrosRH() {
               </datalist>
               {nomeOriginal && form.nome_regra.toUpperCase().trim() !== nomeOriginal && (
                 <p className="text-[11px] font-semibold text-amber-600 mt-1 ">
-                  ⚠ Ao salvar, a regra será renomeada e todos os funcionários vinculados serão migrados para o novo nome.
+                  <Icone emoji="⚠" /> Ao salvar, a regra será renomeada e todos os funcionários vinculados serão migrados para o novo nome.
                 </p>
               )}
             </div>
@@ -892,7 +893,7 @@ export default function ParametrosRH() {
                   </div>
                   <div className="flex items-end">
                     <p className="text-[11px] font-semibold text-violet-700 leading-relaxed p-2.5 bg-white border border-violet-200 rounded-lg w-full">
-                      💡 O valor vem do campo <strong>Diária Bônus</strong> da ficha de cada funcionário. Conta todo dia com ponto registrado, inclusive sábado, domingo e feriado. Este crédito <strong>soma</strong> ao que já é pago de hora extra ou diária de fim de semana.
+                      <Icone emoji="💡" /> O valor vem do campo <strong>Diária Bônus</strong> da ficha de cada funcionário. Conta todo dia com ponto registrado, inclusive sábado, domingo e feriado. Este crédito <strong>soma</strong> ao que já é pago de hora extra ou diária de fim de semana.
                     </p>
                   </div>
                 </div>
@@ -913,7 +914,7 @@ export default function ParametrosRH() {
               </label>
               <p className={`text-[11px] font-semibold mt-1 pl-7 ${form.permite_reducao_sazonal ? 'text-amber-700' : 'text-gray-400'}`}>
                 {form.permite_reducao_sazonal
-                  ? '💡 Libera, na ficha do funcionário (Holerite → Bônus e Descontos), a opção de receber metade do salário base + complemento em dois meses do ano. Extras, diárias e bônus seguem normais.'
+                  ? <><Icone emoji="💡" /> Libera, na ficha do funcionário (Holerite → Bônus e Descontos), a opção de receber metade do salário base + complemento em dois meses do ano. Extras, diárias e bônus seguem normais.</>
                   : 'Para meses sem serviço (ex.: janeiro e fevereiro) — o RH escolhe quem e quais meses na ficha'}
               </p>
             </div>
@@ -970,7 +971,7 @@ export default function ParametrosRH() {
               </div>
               {extrasAbaixoDaConvencao(form, convencaoAtual).length > 0 && (
                 <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5 ">
-                  ⚠ Abaixo do mínimo da convenção: {extrasAbaixoDaConvencao(form, convencaoAtual).join(' · ')}
+                  <Icone emoji="⚠" /> Abaixo do mínimo da convenção: {extrasAbaixoDaConvencao(form, convencaoAtual).join(' · ')}
                 </p>
               )}
               
@@ -1005,7 +1006,7 @@ export default function ParametrosRH() {
                 {form.tipo_pagamento_fds === 'HORA_PERCENTUAL' ? (
                   <div className="flex items-end">
                     <p className="text-[11px] font-semibold text-amber-700 leading-relaxed p-2.5 bg-white border border-amber-200 rounded-lg w-full">
-                      ✔ As horas de dom/fer serão calculadas pelas batidas registradas no banco de dados, com o percentual definido em Horas Extras Padrão.
+                      <Icone emoji="✔" /> As horas de dom/fer serão calculadas pelas batidas registradas no banco de dados, com o percentual definido em Horas Extras Padrão.
                     </p>
                   </div>
                 ) : (
@@ -1021,7 +1022,7 @@ export default function ParametrosRH() {
             )}
 
             <button onClick={salvarRegra} disabled={loading} className={`${botaoCls('primario', 'md')} w-full mt-4`}>
-              {loading ? 'A salvar...' : '💾 Gravar parâmetro no motor'}
+              {loading ? 'A salvar...' : <><Icone emoji="💾" /> Gravar parâmetro no motor</>}
             </button>
           </div>
         </main>

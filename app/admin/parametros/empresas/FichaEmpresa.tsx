@@ -10,6 +10,7 @@ import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { salvarEmpresaAction, consultarCnpjEmpresaAction, consultarCepEmpresaAction, type EmpresaCadastro } from './actions';
 import CredenciaisCofre from './CredenciaisCofre';
 import { botaoCls } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 type Aba = 'dados' | 'endereco' | 'contatos' | 'bancario' | 'proposta' | 'credenciais';
 type Form = Record<string, string | boolean>;
@@ -33,7 +34,7 @@ function C({ rotulo, k, col = 1, ph, tipo = 'text', mask, ajuda }: { rotulo: str
   const { s, set } = useContext(FormCtx);
   return (
     <div className={col === 2 ? 'sm:col-span-2' : col === 3 ? 'sm:col-span-3' : ''}>
-      <label className="block text-[12px] font-medium text-gray-500 mb-1">{rotulo}</label>
+      <label className="block text-[12px] font-medium text-gray-500 mb-1">{comIcones(rotulo)}</label>
       <input type={tipo} value={s(k)} placeholder={ph} onChange={e => set(k, mask ? mask(e.target.value) : e.target.value)} className={CAMPO} />
       {ajuda && <p className="text-[11px] text-gray-400 mt-1">{ajuda}</p>}
     </div>
@@ -44,7 +45,7 @@ function Texto({ rotulo, k, linhas, padrao, ajuda }: { rotulo: string; k: string
   return (
     <div className="sm:col-span-3">
       <div className="flex justify-between items-end mb-1">
-        <label className="block text-[12px] font-medium text-gray-500">{rotulo}</label>
+        <label className="block text-[12px] font-medium text-gray-500">{comIcones(rotulo)}</label>
         {padrao && !s(k).trim() && <button type="button" onClick={() => set(k, padrao)} className="text-[11px] font-bold text-accent">carregar padrão</button>}
       </div>
       <textarea rows={linhas} value={s(k)} onChange={e => set(k, e.target.value)} className={`${CAMPO} font-mono`} />
@@ -144,14 +145,14 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
         </div>
         {aba !== 'credenciais' && (
           <button onClick={salvar} disabled={salvando} className={botaoCls('primario', 'sm')}>
-            {salvando ? 'Gravando...' : empresa ? '💾 Gravar alterações' : '➕ Cadastrar empresa'}
+            {salvando ? 'Gravando...' : empresa ? <><Icone emoji="💾" /> Gravar alterações</> : <><Icone emoji="➕" /> Cadastrar empresa</>}
           </button>
         )}
       </div>
 
       <div className="flex gap-1 overflow-x-auto px-3 border-b border-line bg-surface-alt">
         {abas.map(a => (
-          <button key={a.id} onClick={() => setAba(a.id)} className={`px-4 py-3 text-[11px] font-bold whitespace-nowrap border-b-2 ${aba === a.id ? 'border-accent text-navy' : 'border-transparent text-subtle hover:text-muted'}`}>{a.rotulo}</button>
+          <button key={a.id} onClick={() => setAba(a.id)} className={`px-4 py-3 text-[11px] font-bold whitespace-nowrap border-b-2 ${aba === a.id ? 'border-accent text-navy' : 'border-transparent text-subtle hover:text-muted'}`}>{comIcones(a.rotulo)}</button>
         ))}
       </div>
 

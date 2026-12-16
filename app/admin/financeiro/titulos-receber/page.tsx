@@ -19,6 +19,7 @@ import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import { somarDias, hojeISO } from '../../../lib/locacao/datas';
 import { AcessoNegado, Aviso, BarraFiltros, Botao, CabecalhoPagina, Card, Carregando, CarregandoPagina, ChipFiltro, Indicador, Indicadores, PaginaErp, Selo, Vazio, botaoCls, cls, tab } from '../../../components/ui/erp';
 import type { TomSelo } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 // Títulos a Receber de locação (2026-11-17, Fase 3a). Regras em ./actions.ts.
 
@@ -288,7 +289,7 @@ export default function TitulosReceberPage() {
         titulo="Títulos a Receber"
         descricao="Títulos de locação, avarias, reposições e avulsos — com boleto BoleCode Itaú (boleto + PIX)."
         acoes={<>
-          <Botao onClick={exportar} disabled={!visiveis.length}>⬇ Excel</Botao>
+          <Botao onClick={exportar} disabled={!visiveis.length}><Icone emoji="⬇" /> Excel</Botao>
           <Botao variante="primario" onClick={() => { setNovo({ empresa_id: filtroEmpresa || empresas[0]?.id || 0, descricao: '', valor: '', vencimento: somarDias(hoje, 7), obs: '' }); setClienteNovo(null); setModalNovo(true); }}>+ Título avulso</Botao>
         </>}
       />
@@ -324,8 +325,8 @@ export default function TitulosReceberPage() {
             {selecionados.size > 0 && (
               <div className="bg-info-soft border border-blue-200 rounded-lg px-3 py-2 flex flex-wrap items-center gap-2 text-[13px]">
                 <span className="font-semibold text-navy">{selecionados.size} selecionado(s) · {formatarMoeda(soma(titulos.filter(t => selecionados.has(t.id))))}</span>
-                <button onClick={() => rodarLote('simulacao')} disabled={!!lote?.rodando} className={botaoCls('secundario', 'sm')}>🧪 Simular boletos</button>
-                {podeEmitirBoleto && <button onClick={() => rodarLote('efetivacao')} disabled={!!lote?.rodando} className={botaoCls('primario', 'sm')}>🧾 Emitir boletos</button>}
+                <button onClick={() => rodarLote('simulacao')} disabled={!!lote?.rodando} className={botaoCls('secundario', 'sm')}><Icone emoji="🧪" /> Simular boletos</button>
+                {podeEmitirBoleto && <button onClick={() => rodarLote('efetivacao')} disabled={!!lote?.rodando} className={botaoCls('primario', 'sm')}><Icone emoji="🧾" /> Emitir boletos</button>}
                 <button onClick={() => setSelecionados(new Set())} disabled={!!lote?.rodando} className="text-[12px] font-medium text-gray-500 hover:underline disabled:opacity-40">Limpar</button>
               </div>
             )}
@@ -340,7 +341,7 @@ export default function TitulosReceberPage() {
                 </div>
                 <ul className="space-y-1 max-h-48 overflow-y-auto">
                   {lote.resultados.map(r => (
-                    <li key={r.id} className={r.ok ? 'text-emerald-700' : 'text-red-600'}>{r.ok ? '✔' : '✖'} #{r.id} {titulos.find(x => x.id === r.id)?.cliente_nome} — {r.msg}</li>
+                    <li key={r.id} className={r.ok ? 'text-emerald-700' : 'text-red-600'}>{r.ok ? <><Icone emoji="✔" /></> : <><Icone emoji="✖" /></>} #{r.id} {titulos.find(x => x.id === r.id)?.cliente_nome} — {r.msg}</li>
                   ))}
                 </ul>
               </div>
@@ -386,12 +387,12 @@ export default function TitulosReceberPage() {
                             {t.status === 'PAGO' && <span className="block text-[11px] text-gray-400">{formatarDataBR(t.data_pagamento)} · {t.forma_pagamento}</span>}
                             {temBoleto(t) && (() => {
                               const s = situacaoBoleto(t);
-                              return <Selo tom={s.tom} className="mt-1 flex" title={`Nosso número ${t.boleto_nosso_numero}${t.boleto_baixa_pendente ? ` — ${t.boleto_baixa_pendente}` : ''}`}>{s.rotulo}</Selo>;
+                              return <Selo tom={s.tom} className="mt-1 flex" title={`Nosso número ${t.boleto_nosso_numero}${t.boleto_baixa_pendente ? ` — ${t.boleto_baixa_pendente}` : ''}`}>{comIcones(s.rotulo)}</Selo>;
                             })()}
-                            {t.boleto_status === 'ERRO' && <Selo tom="alerta" className="mt-1 flex" title={t.boleto_erro || ''}>⚠ Boleto com erro</Selo>}
+                            {t.boleto_status === 'ERRO' && <Selo tom="alerta" className="mt-1 flex" title={t.boleto_erro || ''}><Icone emoji="⚠" /> Boleto com erro</Selo>}
                           </td>
                           <td className="px-3 py-2 text-right whitespace-nowrap space-x-2">
-                            {temBoleto(t) && <button onClick={() => abrirBoleto(t)} className="text-[12px] font-medium text-indigo-700 hover:underline">🧾 Boleto</button>}
+                            {temBoleto(t) && <button onClick={() => abrirBoleto(t)} className="text-[12px] font-medium text-indigo-700 hover:underline"><Icone emoji="🧾" /> Boleto</button>}
                             {t.status === 'ABERTO' && !temBoleto(t) && <button onClick={() => abrirBoleto(t)} className="text-[12px] font-medium text-accent hover:underline">Boleto</button>}
                             {t.status === 'ABERTO' && <button onClick={() => abrirBaixa(t)} className="text-[12px] font-medium text-emerald-700 hover:underline">Receber</button>}
                             {t.status === 'ABERTO' && <button onClick={() => cancelar(t)} className="text-[12px] font-medium text-red-500 hover:underline">Cancelar</button>}
@@ -432,12 +433,12 @@ export default function TitulosReceberPage() {
             <button onClick={() => baixarNoItau(boleto)} disabled={!!processandoBoleto} className={botaoCls('alerta', 'sm')}>{processandoBoleto === 'baixa' ? 'Baixando...' : 'Baixar no Itaú'}</button>
           )}
           {boleto && (temBoleto(boleto) || (resultadoBoleto && 'etapa' in resultadoBoleto && resultadoBoleto.etapa === 'efetivacao')) ? (
-            <button onClick={() => pdfBoleto(boleto)} disabled={!!processandoBoleto} className={botaoCls('primario', 'sm')}>{processandoBoleto === 'pdf' ? 'Gerando...' : '⬇ PDF do boleto'}</button>
+            <button onClick={() => pdfBoleto(boleto)} disabled={!!processandoBoleto} className={botaoCls('primario', 'sm')}>{processandoBoleto === 'pdf' ? 'Gerando...' : <><Icone emoji="⬇" /> PDF do boleto</>}</button>
           ) : boleto && previa && (<>
             <button onClick={simularBoleto} disabled={!!processandoBoleto || previa.faltas.length > 0 || !!previa.erroConta}
-              className={botaoCls('secundario', 'sm')}>{processandoBoleto === 'simular' ? 'Simulando...' : '🧪 Simular'}</button>
+              className={botaoCls('secundario', 'sm')}>{processandoBoleto === 'simular' ? 'Simulando...' : <><Icone emoji="🧪" /> Simular</>}</button>
             {previa.podeEmitir && <button onClick={emitirBoleto} disabled={!!processandoBoleto || previa.faltas.length > 0 || !!previa.erroConta}
-              className={botaoCls('primario', 'sm')}>{processandoBoleto === 'emitir' ? 'Emitindo...' : '🧾 Emitir boleto'}</button>}
+              className={botaoCls('primario', 'sm')}>{processandoBoleto === 'emitir' ? 'Emitindo...' : <><Icone emoji="🧾" /> Emitir boleto</>}</button>}
           </>)}
         </div>}>
         {boleto && <p className="text-sm"><strong>{boleto.cliente_nome}</strong> — {boleto.descricao} · <strong>{formatarMoeda(Number(boleto.valor))}</strong></p>}
@@ -481,7 +482,7 @@ export default function TitulosReceberPage() {
             {previa.faltas.length > 0 && (
               <Aviso tom="perigo">
                 Cadastro do cliente incompleto para boleto — falta: <strong>{previa.faltas.join(', ')}</strong>. Corrija em Comercial → Parceiros e abra este boleto de novo.
-                <button onClick={() => window.open('/admin/comercial/parceiros', '_blank')} className={`${botaoCls('link')} mt-2`}>Abrir Parceiros ↗</button>
+                <button onClick={() => window.open('/admin/comercial/parceiros', '_blank')} className={`${botaoCls('link')} mt-2`}>Abrir Parceiros <Icone emoji="↗" /></button>
               </Aviso>
             )}
             {previa.erroConta && <Aviso tom="perigo">{previa.erroConta}</Aviso>}
@@ -509,8 +510,8 @@ export default function TitulosReceberPage() {
         {resultadoBoleto && 'etapa' in resultadoBoleto && (
           <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg px-4 py-3 text-[13px] leading-relaxed space-y-1">
             <p className="font-semibold">
-              {resultadoBoleto.etapa === 'simulacao' ? '✔ Simulação aprovada pelo Itaú — nada foi registrado.'
-                : resultadoBoleto.info.recuperado ? '✔ O boleto já estava registrado no Itaú — dados recuperados.' : '✔ Boleto registrado no Itaú.'}
+              {resultadoBoleto.etapa === 'simulacao' ? <><Icone emoji="✔" /> Simulação aprovada pelo Itaú — nada foi registrado.</>
+                : resultadoBoleto.info.recuperado ? <><Icone emoji="✔" /> O boleto já estava registrado no Itaú — dados recuperados.</> : <><Icone emoji="✔" /> Boleto registrado no Itaú.</>}
             </p>
             <p>Nosso número {resultadoBoleto.info.nossoNumero}</p>
             {resultadoBoleto.info.dados.linhaDigitavel && <p className="font-mono break-all">{formatarLinhaDigitavel(resultadoBoleto.info.dados.linhaDigitavel)}</p>}

@@ -7,6 +7,7 @@ import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Icone, comIcones } from '../../../components/ui/Icone';
 
 interface LogEntry {
   id: string;
@@ -351,7 +352,7 @@ export default function PainelAuditoria() {
             className="p-2.5 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent bg-white lg:w-44 shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
             title="Aproxima pela empresa do usuário que fez a ação — não reflete necessariamente a empresa do registro afetado"
           >
-            {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
+            {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
             {empresasCatalogoVisivel.map(e => (
               <option key={e.id} value={e.id}>{e.nome}</option>
             ))}
@@ -406,7 +407,7 @@ export default function PainelAuditoria() {
                     <td className="p-4 text-center">
                       {log.setor ? (
                         <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold tracking-wider border whitespace-nowrap ${SETOR_STYLE[log.setor] ?? 'bg-gray-100 text-gray-600 border-gray-200'}`}>
-                          {SETOR_ICON[log.setor] ?? '•'} {log.setor}
+                          {comIcones(SETOR_ICON[log.setor] ?? '•')} {log.setor}
                         </span>
                       ) : (
                         <span className="text-line-strong">—</span>
@@ -525,8 +526,8 @@ export default function PainelAuditoria() {
             className="p-2.5 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent bg-white lg:w-36 shrink-0"
           >
             <option value="">Todos os status</option>
-            <option value="sucesso">✅ Sucesso</option>
-            <option value="erro">❌ Erro</option>
+            <option value="sucesso">Sucesso</option>
+            <option value="erro">Erro</option>
           </select>
 
           <input
@@ -587,7 +588,7 @@ export default function PainelAuditoria() {
 
                     <td className="p-4">
                       <span className="font-bold text-navy block">
-                        {INTEGRACAO_LABEL[log.integracao] || log.integracao}
+                        {comIcones(INTEGRACAO_LABEL[log.integracao] || log.integracao)}
                       </span>
                     </td>
 
@@ -603,7 +604,7 @@ export default function PainelAuditoria() {
 
                     <td className="p-4 text-center">
                       <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold tracking-wider border whitespace-nowrap ${log.status === 'sucesso' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200'}`}>
-                        {log.status === 'sucesso' ? '✅' : '❌'} {log.status}
+                        {log.status === 'sucesso' ? <><Icone emoji="✅" /></> : <><Icone emoji="❌" /></>} {log.status}
                       </span>
                     </td>
 

@@ -25,6 +25,7 @@ import { ordenarModulos } from '../lib/ordemHubs';
 import { HUBS, MODULOS_SISTEMA } from './hubsCatalogo';
 import type { ModuloCard } from '../components/ui/ModuleGrid';
 import { contadoresSuporteAction } from './suporte/actions';
+import { Icone } from '../components/ui/Icone';
 import logoPB from '../imgs/logo_pb.png';
 
 const CHAVE_MENU_RECOLHIDO = 'rentech_menu_recolhido';
@@ -181,7 +182,7 @@ export default function ErpShell({ children }: { children: React.ReactNode }) {
             title="Início"
             className={`mb-1 flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors ${pathname === '/admin' ? 'bg-white/12 text-white' : 'hover:bg-white/6 hover:text-white'}`}
           >
-            <span className="w-5 shrink-0 text-center text-base leading-none">🏠</span>
+            <span className="w-5 shrink-0 text-center text-base leading-none"><Icone emoji="🏠" /></span>
             <span className="erp-so-aberto truncate font-medium">Início</span>
           </Link>
 
@@ -204,8 +205,8 @@ export default function ErpShell({ children }: { children: React.ReactNode }) {
                     className="flex min-w-0 flex-1 items-center gap-3 px-2.5 py-2"
                     onClick={() => setAbertos(a => ({ ...a, [item.link]: true }))}
                   >
-                    <span className="relative w-5 shrink-0 text-center text-base leading-none">
-                      {item.icone}
+                    <span className="relative flex w-5 shrink-0 justify-center">
+                      <Icone emoji={item.icone} className="h-[18px] w-[18px]" />
                       {badge > 0 && recolhido && <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-red-500" />}
                     </span>
                     <span className="erp-so-aberto truncate font-medium">{item.titulo}</span>

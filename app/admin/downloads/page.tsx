@@ -9,6 +9,7 @@ import { usePageAccess } from '../../components/hooks/usePageAccess';
 import { HubErro } from '../../components/ui/HubStates';
 import { useToast, useConfirm } from '../../components/ui/NotificationProvider';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../components/ui/erp';
+import { Icone } from '../../components/ui/Icone';
 
 const TAMANHO_PAGINA = 30;
 
@@ -204,14 +205,14 @@ export default function GestorDownloads() {
                 onClick={() => setTipoOrigem('ARQUIVO')}
                 className={`py-2 text-center text-xs font-bold rounded-lg transition-all ${tipoOrigem === 'ARQUIVO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}
               >
-                📄 Arquivo Local
+                <Icone emoji="📄" /> Arquivo Local
               </button>
               <button
                 type="button"
                 onClick={() => setTipoOrigem('LINK')}
                 className={`py-2 text-center text-xs font-bold rounded-lg transition-all ${tipoOrigem === 'LINK' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}
               >
-                🔗 Link Externo
+                <Icone emoji="🔗" /> Link Externo
               </button>
             </div>
 
@@ -257,7 +258,7 @@ export default function GestorDownloads() {
             )}
 
             <button type="submit" disabled={isUploading} className={`${botaoCls('primario', 'sm')} w-full mt-4`}>
-              {isUploading ? 'A Processar...' : '💾 Salvar no Portal'}
+              {isUploading ? 'A Processar...' : <><Icone emoji="💾" /> Salvar no Portal</>}
             </button>
           </form>
         </div>
@@ -286,7 +287,7 @@ export default function GestorDownloads() {
                         <div className="flex items-center gap-2 mb-1 flex-wrap">
                           <span className="bg-blue-100 text-accent text-[11px] font-semibold px-2 py-0.5 rounded">{arq.categoria}</span>
                           <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${ehLink ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-slate-50 text-slate-700 ring-slate-200'}`}>
-                            {ehLink ? '🔗 Link Externo' : '📄 Local'}
+                            {ehLink ? <><Icone emoji="🔗" /> Link Externo</> : <><Icone emoji="📄" /> Local</>}
                           </span>
                         </div>
                         <strong className="text-sm text-navy block truncate" title={arq.nome}>{arq.nome}</strong>

@@ -5,6 +5,7 @@
 // o botão Câmera usa o BarcodeDetector. Ignora a mesma leitura repetida em
 // menos de 2,5 s (a câmera lê várias vezes por segundo). Bipa ok/erro.
 import { useState, useEffect, useRef } from 'react';
+import { Icone } from './Icone';
 
 export function bipLeitura(ok: boolean) {
   try {
@@ -74,7 +75,7 @@ export default function LeitorQR({ onLer, desabilitado, placeholder }: {
         {temCamera && (
           <button type="button" onClick={() => setCamera(c => !c)} disabled={desabilitado}
             className={`px-4 rounded-lg font-bold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-white border-line-strong text-navy'}`}>
-            {camera ? 'Fechar' : '📷 Câmera'}
+            {camera ? 'Fechar' : <><Icone emoji="📷" /> Câmera</>}
           </button>
         )}
       </form>

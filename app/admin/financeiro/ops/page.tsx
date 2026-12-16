@@ -17,6 +17,7 @@ import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, cls, tab } from '../../../components/ui/erp';
+import { Icone } from '../../../components/ui/Icone';
 
 // Os itens em memória já chegam normalizados (ver normalizarItensOP) — não há
 // mais motivo para este tipo carregar os campos legados (description/quantity)
@@ -566,7 +567,7 @@ export default function PainelFinanceiro() {
               title="Puxa contas a pagar quitadas, parceiros e colaboradores direto do PrimeStart — atualiza a base usada pra vincular o fornecedor ao enviar uma OP"
               className={botaoCls('secundario', 'sm')}
             >
-              {sincronizandoContasPagar ? '🔄 Sincronizando...' : '🔄 Sincronizar Contas a Pagar'}
+              {sincronizandoContasPagar ? <><Icone emoji="🔄" /> Sincronizando...</> : <><Icone emoji="🔄" /> Sincronizar Contas a Pagar</>}
             </button>
             <button
               onClick={conciliarPagamentos}
@@ -574,7 +575,7 @@ export default function PainelFinanceiro() {
               title='Busca contas a pagar já quitadas no PrimeStart com "OP: número" ou "#número" na descrição, E reconsulta o Itaú pras OPs já enviadas via nosso lote — baixa pra PAGO o que confirmar nos dois'
               className={botaoCls('sucesso', 'sm')}
             >
-              {conciliando ? 'Conciliando...' : '🔗 Conciliar Contas Pagas'}
+              {conciliando ? 'Conciliando...' : <><Icone emoji="🔗" /> Conciliar Contas Pagas</>}
             </button>
             </>}
           />
@@ -589,7 +590,7 @@ export default function PainelFinanceiro() {
               ficavam espremidos, sem dar pra saber qual filtro era qual. */}
           <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col gap-3">
             <div className="flex flex-col sm:flex-row gap-3">
-              <input type="text" placeholder="🔍 Busca livre (Nº OP, OS, Cliente, Evento, Período, etc)..." className={`${cls.input} flex-1 min-w-0`} value={busca} onChange={(e) => setBusca(e.target.value)} />
+              <input type="text" placeholder="Busca livre (Nº OP, OS, Cliente, Evento, Período, etc)..." className={`${cls.input} flex-1 min-w-0`} value={busca} onChange={(e) => setBusca(e.target.value)} />
               {temFiltroAtivo && (
                 <button onClick={limparFiltros} className={botaoCls('perigo', 'md')}>
                   ✕ Limpar filtros
@@ -599,7 +600,7 @@ export default function PainelFinanceiro() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <div className="min-w-0">
-                <label className={ROTULO_FILTRO}>📅 Criação</label>
+                <label className={ROTULO_FILTRO}><Icone emoji="📅" /> Criação</label>
                 <div className="flex shadow-sm rounded-lg">
                   <select className="p-2.5 border-y border-l border-line-strong rounded-l-lg text-xs font-semibold text-navy outline-none focus:border-accent bg-surface-alt cursor-pointer shrink-0" value={tipoFiltroData} onChange={(e) => { setTipoFiltroData(e.target.value as 'DIA' | 'MES' | 'ANO'); setFiltroData(''); }}>
                     <option value="DIA">Dia</option>
@@ -618,7 +619,7 @@ export default function PainelFinanceiro() {
               </div>
 
               <div className="min-w-0">
-                <label className={ROTULO_FILTRO}>🏭 Empresa</label>
+                <label className={ROTULO_FILTRO}><Icone emoji="🏭" /> Empresa</label>
                 <select
                   className={`${SELECT_FILTRO} disabled:opacity-70 disabled:cursor-not-allowed`}
                   value={filtroEmpresa ?? ''}
@@ -633,7 +634,7 @@ export default function PainelFinanceiro() {
               </div>
 
               <div className="min-w-0">
-                <label className={ROTULO_FILTRO}>👤 Solicitante</label>
+                <label className={ROTULO_FILTRO}><Icone emoji="👤" /> Solicitante</label>
                 <select className={SELECT_FILTRO} value={filtroResponsavel} onChange={(e) => setFiltroResponsavel(e.target.value)}>
                   <option value="">Todos</option>
                   {responsaveisUnicos.map(r => <option key={r} value={r}>{r}</option>)}
@@ -641,7 +642,7 @@ export default function PainelFinanceiro() {
               </div>
 
               <div className="min-w-0">
-                <label className={ROTULO_FILTRO}>🏢 Favorecido</label>
+                <label className={ROTULO_FILTRO}><Icone emoji="🏢" /> Favorecido</label>
                 <select className={SELECT_FILTRO} value={filtroFavorecido} onChange={(e) => setFiltroFavorecido(e.target.value)}>
                   <option value="">Todos</option>
                   {favorecidosUnicos.map(f => <option key={f} value={f}>{f}</option>)}
@@ -649,7 +650,7 @@ export default function PainelFinanceiro() {
               </div>
 
               <div className="min-w-0">
-                <label className={ROTULO_FILTRO}>🏷️ Status</label>
+                <label className={ROTULO_FILTRO}><Icone emoji="🏷️" /> Status</label>
                 <select className={SELECT_FILTRO} value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)}>
                   <option value="">Todos</option>
                   {statusUnicos.map(s => <option key={s} value={s}>{s}</option>)}
@@ -657,7 +658,7 @@ export default function PainelFinanceiro() {
               </div>
 
               <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-                <label className={ROTULO_FILTRO}>📆 Vencimento</label>
+                <label className={ROTULO_FILTRO}><Icone emoji="📆" /> Vencimento</label>
                 <div className="flex items-center gap-1.5">
                   <input type="date" title="Vencimento de" className="w-full min-w-0 p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent" value={filtroVencimentoDe} onChange={(e) => setFiltroVencimentoDe(e.target.value)} />
                   <span className="text-subtle text-xs shrink-0">até</span>
@@ -703,7 +704,7 @@ export default function PainelFinanceiro() {
                           <div className="whitespace-nowrap mb-1">
                             <span className="bg-sky-100 text-sky-700 font-semibold px-2 py-1 rounded-md text-xs mr-1.5 inline-block">{op.os_numero || 'S/N'}</span>
                             {((op.file_urls && op.file_urls.length > 0) ? op.file_urls : (op.file_url ? [op.file_url] : [])).map((url, i, arr) => (
-                              <a key={i} href={url} target="_blank" rel="noreferrer" className="text-base hover:scale-110 transition-transform inline-block mr-0.5" title={arr.length > 1 ? `Ver Comprovante ${i + 1} de ${arr.length}` : 'Ver Comprovante'}>📎</a>
+                              <a key={i} href={url} target="_blank" rel="noreferrer" className="text-base hover:scale-110 transition-transform inline-block mr-0.5" title={arr.length > 1 ? `Ver Comprovante ${i + 1} de ${arr.length}` : 'Ver Comprovante'}><Icone emoji="📎" /></a>
                             ))}
                           </div>
                           <div className="text-xs text-muted font-semibold truncate max-w-[120px]" title={op.os_evento}>{op.os_evento || '—'}</div>
@@ -728,7 +729,7 @@ export default function PainelFinanceiro() {
                           </span>
                           {statusAtual === 'PENDENTE' && op.pago_em && (
                             <span title={`Enviado via Pix pelo lote do Financeiro em ${formatarData(op.pago_em)} — aguardando confirmação bancária, ainda não baixado como pago.`} className="block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap bg-blue-100 text-blue-700 border border-blue-200">
-                              📡 Enviado via Pix
+                              <Icone emoji="📡" /> Enviado via Pix
                             </span>
                           )}
                         </td>
@@ -740,52 +741,52 @@ export default function PainelFinanceiro() {
                             {statusAtual === 'PENDENTE' ? (
                               <>
                                 <button onClick={() => confirmarBaixa(op.id, op.os_numero)} title="Baixar OP" className={`${botaoCls('sucesso', 'md')} w-8 justify-center shrink-0`}>
-                                  ✅
+                                  <Icone emoji="✅" />
                                 </button>
                                 <button onClick={() => reprovarOP(op)} title="Reprovar OP" className={`${botaoCls('perigo', 'md')} w-8 justify-center shrink-0`}>
-                                  ❌
+                                  <Icone emoji="❌" />
                                 </button>
                               </>
                             ) : statusAtual === 'REPROVADA' ? (
                               <>
-                                <span title="Reprovada" className="w-8 h-8 flex items-center justify-center bg-red-50 text-red-600 rounded shrink-0">❌</span>
+                                <span title="Reprovada" className="w-8 h-8 flex items-center justify-center bg-red-50 text-red-600 rounded shrink-0"><Icone emoji="❌" /></span>
                                 <button onClick={() => reabrirOP(op)} title="Reabrir OP (volta pra Pendente)" className={`${botaoCls('secundario', 'md')} w-8 justify-center shrink-0`}>
                                   ↺
                                 </button>
                               </>
                             ) : (
-                              <span title="Pago" className="w-8 h-8 flex items-center justify-center bg-green-50 text-green-600 rounded shrink-0">✅</span>
+                              <span title="Pago" className="w-8 h-8 flex items-center justify-center bg-green-50 text-green-600 rounded shrink-0"><Icone emoji="✅" /></span>
                             )}
 
                             <button onClick={() => setModalRecibo({ open: true, op })} disabled={statusAtual === 'REPROVADA'} title={statusAtual === 'REPROVADA' ? 'OP reprovada — sem ações disponíveis' : 'Gerar Recibo'} className={`${botaoCls('secundario', 'md')} w-8 justify-center shrink-0`}>
-                              📄
+                              <Icone emoji="📄" />
                             </button>
 
                             <BotaoLinkAssinatura opId={op.id} disabled={statusAtual === 'REPROVADA'} />
 
                             {op.recibo_url && (
                               statusAtual === 'REPROVADA' ? (
-                                <span title="OP reprovada — sem ações disponíveis" className="w-8 h-8 flex items-center justify-center bg-purple-50 border border-purple-100 text-purple-300 rounded shrink-0 opacity-40 cursor-not-allowed">👁️</span>
+                                <span title="OP reprovada — sem ações disponíveis" className="w-8 h-8 flex items-center justify-center bg-purple-50 border border-purple-100 text-purple-300 rounded shrink-0 opacity-40 cursor-not-allowed"><Icone emoji="👁️" /></span>
                               ) : (
                                 <a href={op.recibo_url} target="_blank" rel="noreferrer" title="Ver Assinatura" className="w-8 h-8 flex items-center justify-center bg-purple-100 hover:bg-purple-200 border border-purple-300 text-purple-700 rounded transition-colors shadow-sm shrink-0">
-                                  👁️
+                                  <Icone emoji="👁️" />
                                 </a>
                               )
                             )}
 
                             <button onClick={() => dispararReenvio(op)} disabled={statusAtual === 'REPROVADA'} title={statusAtual === 'REPROVADA' ? 'OP reprovada — sem ações disponíveis' : 'Reenviar'} className="w-8 h-8 flex items-center justify-center bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-600 rounded transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-orange-50">
-                              🔄
+                              <Icone emoji="🔄" />
                             </button>
 
                             {statusAtual === 'REPROVADA' ? (
                               op.p2s_conta_pagar_oid && (
-                                <span title="Já enviado pro PrimeStart" className="w-8 h-8 flex items-center justify-center bg-blue-50 text-blue-600 rounded shrink-0 opacity-40">🏦</span>
+                                <span title="Já enviado pro PrimeStart" className="w-8 h-8 flex items-center justify-center bg-blue-50 text-blue-600 rounded shrink-0 opacity-40"><Icone emoji="🏦" /></span>
                               )
                             ) : op.p2s_conta_pagar_oid ? (
-                              <span title="Já enviado pro PrimeStart" className="w-8 h-8 flex items-center justify-center bg-blue-50 text-blue-600 rounded shrink-0">🏦</span>
+                              <span title="Já enviado pro PrimeStart" className="w-8 h-8 flex items-center justify-center bg-blue-50 text-blue-600 rounded shrink-0"><Icone emoji="🏦" /></span>
                             ) : (
                               <button onClick={() => enviarParaPrimeStart(op)} title="Enviar pro PrimeStart (cria Conta a Pagar)" className={`${botaoCls('secundario', 'md')} w-8 justify-center shrink-0`}>
-                                🏦
+                                <Icone emoji="🏦" />
                               </button>
                             )}
                           </div>
@@ -836,10 +837,10 @@ export default function PainelFinanceiro() {
           <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
             <div className="bg-gray-100 rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[95vh]">
               <div className="bg-navy p-4 flex justify-between items-center text-white flex-shrink-0">
-                <h3 className="font-bold text-sm">📄 Gerador de Recibo de Pagamento</h3>
+                <h3 className="font-bold text-sm"><Icone emoji="📄" /> Gerador de Recibo de Pagamento</h3>
                 <div className="flex gap-3">
                   <button onClick={() => window.print()} className={botaoCls('sucesso', 'sm')}>
-                    🖨️ Imprimir Recibo
+                    <Icone emoji="🖨️" /> Imprimir Recibo
                   </button>
                   <button onClick={() => setModalRecibo({ open: false, op: null })} className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg text-[11px] font-semibold">
                     Fechar

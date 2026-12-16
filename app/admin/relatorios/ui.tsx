@@ -13,6 +13,7 @@ import { useToast } from '../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../lib/coresEmpresa';
 import { relatorioPdfAction } from './actions';
 import type { DadosRelatorioPdf } from '../../lib/relatorios/gerarRelatorioPdf';
+import { Icone } from '../../components/ui/Icone';
 
 export const SERIE_1 = '#2a78d6';
 export const SERIE_2 = '#eb6834';
@@ -284,8 +285,8 @@ export function BotoesExportar({ nome, accessToken, montar, avisar }: {
   };
   return (
     <>
-      <button onClick={excel} className={botaoCls('secundario')}>⬇ Excel</button>
-      <button onClick={pdf} disabled={gerando} className={botaoCls('secundario')}>{gerando ? 'Gerando…' : '🖨 PDF'}</button>
+      <button onClick={excel} className={botaoCls('secundario')}><Icone emoji="⬇" /> Excel</button>
+      <button onClick={pdf} disabled={gerando} className={botaoCls('secundario')}>{gerando ? 'Gerando…' : <><Icone emoji="🖨" /> PDF</>}</button>
     </>
   );
 }

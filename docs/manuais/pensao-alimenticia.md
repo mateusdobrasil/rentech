@@ -17,7 +17,7 @@ A OP sai com a natureza **PENSÃO ALIMENTÍCIA** (03 - RH / 3.4 SALARIO), em nom
 ## Cadastrar a pensão
 
 1. Abra o colaborador em RH → Holerites, aba **💵 Bônus e Descontos**.
-2. No quadro **⚖️ Pensão Alimentícia**, clique em **+ ADICIONAR**.
+2. No quadro **⚖️ Pensão Alimentícia**, clique em **+ Adicionar**.
 3. Preencha:
    - **Descrição** (opcional): aparece no holerite e na OP. Ex.: PENSÃO — FILHOS (PROC. 1001234-56).
    - **Tipo:** **Percentual** ou **Valor fixo**.

@@ -134,11 +134,11 @@ Abaixo das caixas, o painel mostra o cadastro de vendedor ligado (número e orig
 
 ## Desligar e religar um colaborador
 
-**Desligar:** a homologação da rescisão desliga a ficha sozinha (inativa e grava a data de desligamento). Também dá para preencher a **Data de Desligamento** na ficha. **SUSPENDER**, sem data de desligamento, só tira a pessoa de atividade, sem desligar.
+**Desligar:** a homologação da rescisão desliga a ficha sozinha (inativa e grava a data de desligamento). Também dá para preencher a **Data de Desligamento** na ficha. **Suspender**, sem data de desligamento, só tira a pessoa de atividade, sem desligar.
 
 **Religar** (quem voltou a trabalhar na empresa):
 
-1. Na ficha, clique em **REATIVAR**. Como a ficha tem data de desligamento, o sistema pede a **data da nova admissão**, que precisa ser depois do desligamento.
+1. Na ficha, clique em **Reativar**. Como a ficha tem data de desligamento, o sistema pede a **data da nova admissão**, que precisa ser depois do desligamento.
 2. Clique em **Gravar Ficha**. O vínculo anterior (admissão, desligamento, cargo, contrato e salários) vai para o **🗂 Histórico de vínculos**; a ficha fica com a nova admissão e sem data de desligamento.
 
 O **🗂 Histórico de vínculos** aparece na ficha, abaixo das datas de admissão e desligamento, só para leitura: cada vínculo anterior, quando foi religado e por quem.

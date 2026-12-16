@@ -39,12 +39,12 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/locacao.md',
   },
   {
-    slug: 'cadastros', titulo: 'Cadastros do sistema', grupo: 'SISTEMA', icone: '🗂️', atualizadoEm: '2026-11-29',
+    slug: 'cadastros', titulo: 'Cadastros do sistema', grupo: 'SISTEMA', icone: '🗂️', atualizadoEm: '2026-12-16',
     descricao: 'Clientes e fornecedores, produtos, eventos, plano de contas, os papéis comerciais na Ficha do RH e o religamento de colaborador (histórico de vínculos), com as regras antes e depois da virada.',
     fonte: 'docs/manuais/cadastros.md',
   },
   {
-    slug: 'parceiros', titulo: 'Clientes e fornecedores (Parceiros)', grupo: 'SISTEMA', icone: '🤝', atualizadoEm: '2026-11-27',
+    slug: 'parceiros', titulo: 'Clientes e fornecedores (Parceiros)', grupo: 'SISTEMA', icone: '🤝', atualizadoEm: '2026-12-16',
     descricao: 'Cadastrar cliente e fornecedor (gráfica, engenheiro, papelaria…), Ramo / serviço, contatos, carteira do vendedor, bloqueio e os cadastros que vieram do P2S.',
     fonte: 'docs/manuais/parceiros.md',
   },
@@ -79,7 +79,7 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/ponto-whatsapp.md',
   },
   {
-    slug: 'feriados', titulo: 'Feriados', grupo: 'SISTEMA', icone: '📅', atualizadoEm: '2026-11-28',
+    slug: 'feriados', titulo: 'Feriados', grupo: 'SISTEMA', icone: '📅', atualizadoEm: '2026-12-16',
     descricao: 'Feriados nacionais, estaduais e municipais por empresa, o botão Buscar feriados do ano (BrasilAPI + agente de IA com a lei de cada data) e o cadastro manual.',
     fonte: 'docs/manuais/feriados.md',
   },
@@ -89,7 +89,7 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/convencao-coletiva.md',
   },
   {
-    slug: 'pensao-alimenticia', titulo: 'Pensão Alimentícia', grupo: 'SISTEMA', icone: '⚖️', atualizadoEm: '2026-12-05',
+    slug: 'pensao-alimenticia', titulo: 'Pensão Alimentícia', grupo: 'SISTEMA', icone: '⚖️', atualizadoEm: '2026-12-16',
     descricao: 'Cadastro na aba Bônus e Descontos do Holerite (valor fixo ou % sobre a base escolhida), desconto no holerite, no 13º e nas férias, e a OP do beneficiário criada no fechamento com vencimento na data do pagamento.',
     fonte: 'docs/manuais/pensao-alimenticia.md',
   },

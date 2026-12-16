@@ -376,6 +376,19 @@ No exemplo, depois da devolução, a FR-111012 aparece no Histórico do cliente 
 
 **Na fase paralela:** o Portal mostra só as fichas feitas no sistema, sem as do P2S, e ainda não mostra títulos. As duas coisas são ligadas na virada da chave.
 
+### Agenda da operação (TV)
+
+**Onde fica:** Painel → Agenda.
+
+Mostra as fichas **aprovadas** (reservadas, em locação ou finalizadas) em três grupos: 🚚 **Entregas** (dia em que o material sai), 🎪 **Em andamento** (evento acontecendo) e ↩️ **Retiradas** (dia em que o material volta). As fichas do mesmo evento aparecem juntas num cartão, com o local, os clientes, a empresa, o responsável e a situação da Expedição.
+
+- **Dia, Semana ou Mês:** escolha no topo. O Dia mostra as três colunas e, embaixo, o resumo de amanhã. A Semana tem uma coluna por dia e o Mês é um calendário; clique num dia para abri-lo.
+- **Situação:** na entrega, "A sair", "2/5 saíram" ou "✓ Saiu"; na retirada, "A retirar", "✓ Retornou" ou **"Atrasada"** (em vermelho), quando o dia da retirada passou e o material ainda está em locação.
+- **Datas:** valem as datas informadas na OS. Sem montagem, a Agenda considera **2 dias antes do início** do evento; sem desmontagem, **o fim do evento**. Sem saída, o material sai na montagem; sem retorno, volta na desmontagem. A data deduzida aparece com o selo "estimada".
+- **Mudou a montagem, a desmontagem ou o retorno?** Na ficha aprovada (reservada ou em locação), inclusive a do P2S, use **✏️ Alterar montagem, desmontagem e retorno** no quadro Datas. Na ficha do sistema, a reserva dos equipamentos acompanha: se os dias aumentam, o sistema confere a disponibilidade antes. Na ficha do P2S, as datas ficam só aqui e o P2S não muda.
+- **Locação longa** (mais de 31 dias) aparece só na entrega e na retirada, não em "Em andamento".
+- **Na TV:** clique em **⛶ Tela cheia**. A tela se atualiza sozinha a cada minuto, as colunas rolam sozinhas quando não cabem e, enquanto a Agenda estiver aberta, o sistema não desloga por inatividade. O modo e a empresa escolhidos ficam guardados naquele aparelho.
+
 ### Indicadores de Utilização
 
 **Onde fica:** Locações → Indicadores de Utilização.

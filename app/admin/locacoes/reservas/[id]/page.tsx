@@ -5,7 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import {
   contextoNovaFichaAction, carregarFichaAction, salvarFichaAction, mudarStatusFichaAction, duplicarFichaAction,
-  aprovarDescontoFichaAction, excluirFichaAction,
+  aprovarDescontoFichaAction, excluirFichaAction, alterarDatasOperacaoFichaAction,
   precificarFichaAction, verificarDisponibilidadeFichaAction,
   buscarClientesFichaAction, buscarEventosFichaAction, buscarProdutosFichaAction,
   type StatusFicha, type TipoItem, type AcaoStatus, type DadosFicha,
@@ -172,10 +172,13 @@ export default function EditorFichaPage() {
   const [carteira, setCarteira] = useState<{ vendedor_id: number; nome: string } | null>(null);
   const [descPendente, setDescPendente] = useState(false);
   const [regrasComissao, setRegrasComissao] = useState<Record<number, RegraComissao>>({});
+  // Montagem, desmontagem e retorno depois de aprovar (inclusive ficha do P2S)
+  const [datasOp, setDatasOp] = useState<{ data_montagem: string; data_desmontagem: string; data_retorno: string } | null>(null);
 
   const doP2s = fichaInfo?.origem === 'P2S';
   const podeAlterar = !!acesso && (ehNova ? acesso.podeCriar : acesso.podeEditar);
   const editavel = EDITAVEIS.includes(status) && !doP2s && podeAlterar;
+  const podeAlterarDatasOp = !ehNova && !editavel && !!acesso?.podeEditar && ['RESERVADA', 'EM_LOCACAO'].includes(status);
   const diasEvento = dataValida(cab.data_inicio) && dataValida(cab.data_fim) && cab.data_fim >= cab.data_inicio ? diasInclusivos(cab.data_inicio, cab.data_fim) : null;
   const diasCobrados = Math.max(1, Number(cab.dias_cobrados) || diasEvento || 1);
 
@@ -553,6 +556,21 @@ export default function EditorFichaPage() {
     if (rec.ok) aplicarFicha(rec.info);
   };
 
+  const salvarDatasOp = async () => {
+    if (!fichaIdUrl || !datasOp) return;
+    setSalvando(true);
+    const r = await alterarDatasOperacaoFichaAction(fichaIdUrl, datasOp, accessToken);
+    setSalvando(false);
+    if (!r.ok) {
+      const faltas = (r.info?.faltas || []) as LinhaDisponibilidade[];
+      return toast([r.erro || 'Erro ao alterar as datas.', ...faltas.slice(0, 5).map(l => `${l.nome}: faltam ${l.falta}`)].join(' · '), 'error');
+    }
+    toast(r.info?.mudancas?.length ? 'Datas alteradas.' : 'Nada mudou.', 'success');
+    setDatasOp(null);
+    const rec = await carregarFichaAction(fichaIdUrl, accessToken);
+    if (rec.ok) aplicarFicha(rec.info);
+  };
+
   const excluir = async () => {
     if (!fichaIdUrl) return;
     if (!(await confirmar({ title: 'Excluir ficha', danger: true, confirmLabel: 'Excluir', message: 'Apaga a ficha de vez (itens, histórico e propostas canceladas). Não dá para desfazer. Se ela teve movimento, prefira Cancelar.' }))) return;
@@ -902,7 +920,19 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
 
           {/* ---------- datas ---------- */}
           <div className={cardCls}>
-            <h2 className="text-sm font-semibold text-navy mb-4">Datas</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 className="text-sm font-semibold text-navy">Datas</h2>
+              {podeAlterarDatasOp && (datasOp ? (
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-muted">Alterando montagem, desmontagem e retorno{doP2s ? ' (só neste sistema; o P2S não muda)' : ''}</span>
+                  <button onClick={() => setDatasOp(null)} disabled={salvando} className={botaoCls('secundario', 'sm')}>Cancelar</button>
+                  <button onClick={salvarDatasOp} disabled={salvando} className={botaoCls('primario', 'sm')}>Salvar datas</button>
+                </div>
+              ) : (
+                <button onClick={() => setDatasOp({ data_montagem: cab.data_montagem, data_desmontagem: cab.data_desmontagem, data_retorno: cab.data_retorno })}
+                  className={botaoCls('secundario', 'sm')} title="Montagem, desmontagem e retorno podem mudar depois da aprovação">✏️ Alterar montagem, desmontagem e retorno</button>
+              ))}
+            </div>
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 items-end">
               {([
                 ['data_saida', 'Saída'], ['data_montagem', 'Montagem'], ['data_inicio', 'Início do evento *'], ['data_fim', 'Fim do evento *'],
@@ -910,7 +940,9 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
               ] as [keyof Cabecalho, string][]).map(([k, rot]) => (
                 <div key={k}>
                   <label className={labelCls}>{rot}</label>
-                  <input type="date" value={cab[k] as string} onChange={e => mudarCab({ [k]: e.target.value } as Partial<Cabecalho>)} disabled={!editavel} className={inputCls} />
+                  {datasOp && k in datasOp
+                    ? <input type="date" value={datasOp[k as keyof typeof datasOp]} onChange={e => setDatasOp({ ...datasOp, [k]: e.target.value })} className={`${inputCls} ring-2 ring-accent/40`} />
+                    : <input type="date" value={cab[k] as string} onChange={e => mudarCab({ [k]: e.target.value } as Partial<Cabecalho>)} disabled={!editavel} className={inputCls} />}
                 </div>
               ))}
               <div>

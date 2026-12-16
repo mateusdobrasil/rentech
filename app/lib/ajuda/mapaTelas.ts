@@ -3,6 +3,11 @@
 export interface TelaMapa { rota: string; caminho: string; descricao: string }
 export const MAPA_TELAS: TelaMapa[] = [
   {
+    "rota": "/admin/agenda",
+    "caminho": "Painel → Agenda",
+    "descricao": "Entregas, eventos em andamento e retiradas das fichas aprovadas, por dia, semana ou mês. Feita para a TV da operação."
+  },
+  {
     "rota": "/admin/freelance",
     "caminho": "Painel → Banco de Talentos",
     "descricao": "Acesso à lista de colaboradores Freelance, especialidades e chaves PIX."

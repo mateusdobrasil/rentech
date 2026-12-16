@@ -61,6 +61,14 @@ export const MODULOS_SISTEMA: ModuloCard[] = [
     bgIcon: 'bg-slate-50 text-slate-600'
   },
   {
+    titulo: 'Agenda',
+    descricao: 'Entregas, eventos em andamento e retiradas das fichas aprovadas, por dia, semana ou mês. Feita para a TV da operação.',
+    icone: '📅',
+    link: '/admin/agenda',
+    cor: 'border-teal-500/50 hover:border-teal-500',
+    bgIcon: 'bg-teal-50 text-teal-600'
+  },
+  {
     titulo: 'Locações',
     descricao: 'Fichas de reserva e de locação: orçamentos, reservas, disponibilidade de equipamentos e tabelas de preço.',
     icone: '🎛️',

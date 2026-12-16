@@ -632,6 +632,102 @@ async function estimarProrrogacao(db: Db, r: any, delta: number): Promise<number
 }
 
 // ============================================================================
+// DATAS DE OPERAÇÃO (montagem, desmontagem, retorno) DEPOIS DA APROVAÇÃO
+// ============================================================================
+// Pedido do usuário (2026-12-16): montagem, desmontagem e retorno mudam depois
+// de aprovar, inclusive com o material na rua e nas fichas do P2S (lá só vêm
+// início e fim; essas datas são nossas e o sync do P2S não as sobrescreve).
+// Ficha do sistema: a reserva dos equipamentos acompanha as datas novas — o
+// que alonga confere disponibilidade, o que encurta só libera.
+export interface DatasOperacao { data_montagem: string | null; data_desmontagem: string | null; data_retorno: string | null }
+
+export async function alterarDatasOperacao(db: Db, reservaId: number, novas: DatasOperacao, usuario: string):
+  Promise<{ ok: true; mudancas: string[] } | { ok: false; erro: string; faltas?: LinhaDisponibilidade[] }> {
+  const r = await carregarReserva(db, reservaId);
+  if (!['RESERVADA', 'EM_LOCACAO'].includes(r.status)) return { ok: false, erro: 'Só dá para alterar estas datas com a ficha aprovada (reservada ou em locação).' };
+  for (const [k, v] of Object.entries(novas)) if (v !== null && !dataValida(v)) return { ok: false, erro: `Data inválida (${k.replace('data_', '')}).` };
+  const { data_montagem: mont, data_desmontagem: desm, data_retorno: ret } = novas;
+  const br = (iso: string | null) => (iso ? iso.split('-').reverse().join('/') : '—');
+  if (mont && mont > r.data_inicio) return { ok: false, erro: `A montagem precisa ser até o início do evento (${br(r.data_inicio)}).` };
+  if (mont && r.data_saida && mont < r.data_saida) return { ok: false, erro: `A montagem não pode ser antes da saída (${br(r.data_saida)}).` };
+  if (desm && desm < r.data_fim) return { ok: false, erro: `A desmontagem precisa ser no fim do evento (${br(r.data_fim)}) ou depois.` };
+  if (ret && ret < (desm || r.data_fim)) return { ok: false, erro: `O retorno precisa ser na desmontagem ou depois (${br(desm || r.data_fim)}).` };
+
+  const mudancas: string[] = [];
+  if ((r.data_montagem || null) !== mont) mudancas.push(`Montagem ${br(r.data_montagem)} → ${br(mont)}`);
+  if ((r.data_desmontagem || null) !== desm) mudancas.push(`Desmontagem ${br(r.data_desmontagem)} → ${br(desm)}`);
+  if ((r.data_retorno || null) !== ret) mudancas.push(`Retorno ${br(r.data_retorno)} → ${br(ret)}`);
+  if (!mudancas.length) return { ok: true, mudancas };
+
+  if (r.origem === 'SISTEMA') {
+    const novasDatas: DatasFicha = {
+      data_saida: r.data_saida, data_montagem: mont, data_inicio: r.data_inicio, data_fim: r.data_fim, data_desmontagem: desm, data_retorno: ret,
+    };
+    const saidaAntiga = r.data_saida || r.data_montagem || r.data_inicio, saidaNova = r.data_saida || mont || r.data_inicio;
+    const voltaAntiga = r.data_retorno || r.data_desmontagem || r.data_fim, voltaNova = ret || desm || r.data_fim;
+    const { data: ativas, error } = await db.from('locacao_alocacoes').select('id, produto_id, patrimonio_id, quantidade, periodo, status')
+      .eq('ficha_id', reservaId).in('status', ['RESERVADO', 'LOCADO']);
+    if (error) throw error;
+    const lista = (ativas || []) as any[];
+    // o que já saiu (LOCADO) mantém o começo; só o reservado pode adiantar
+    const demandaAntes = new Map<number, number>(), demandaDepois = new Map<number, number>();
+    for (const x of lista) {
+      if (x.status === 'RESERVADO') demandaAntes.set(x.produto_id, (demandaAntes.get(x.produto_id) || 0) + n(x.quantidade));
+      demandaDepois.set(x.produto_id, (demandaDepois.get(x.produto_id) || 0) + n(x.quantidade));
+    }
+    const conferir = async (de: string, ate: string, demanda: Map<number, number>) => {
+      if (!demanda.size || ate < de) return null;
+      const v = await verificarDisponibilidade(db, {
+        empresaId: r.empresa_id, ignorarFichaId: reservaId, datas: { data_inicio: de, data_fim: ate },
+        itens: [...demanda].map(([produto_id, quantidade]) => ({ produto_id, quantidade })),
+      });
+      return v.temFalta ? v.linhas.filter(l => l.falta > 0) : null;
+    };
+    if (saidaNova < saidaAntiga) {
+      const faltas = await conferir(saidaNova, somarDias(saidaAntiga, -1), demandaAntes);
+      if (faltas) return { ok: false, erro: 'Falta equipamento para adiantar a montagem.', faltas };
+    }
+    if (voltaNova > voltaAntiga) {
+      const faltas = await conferir(somarDias(voltaAntiga, 1), voltaNova, demandaDepois);
+      if (faltas) return { ok: false, erro: 'Falta equipamento para os dias a mais até o retorno.', faltas };
+    }
+    const { data: prods } = await db.from('produtos').select('id, dias_preparo, dias_retorno').in('id', [...demandaDepois.keys(), 0]);
+    const info = new Map(((prods || []) as any[]).map(p => [p.id, p]));
+    const novoPeriodo = (x: any) => {
+      const p = periodoAlocacao(novasDatas, n(info.get(x.produto_id)?.dias_preparo), n(info.get(x.produto_id)?.dias_retorno));
+      const per = lerDaterange(x.periodo);
+      return { per, inicio: x.status === 'LOCADO' && per ? per.inicio : p.inicio, fim: p.fim };
+    };
+    // peça a peça: o trecho a mais não pode estar preso em outra ficha
+    for (const x of lista.filter(a => a.patrimonio_id)) {
+      const { per, inicio, fim } = novoPeriodo(x);
+      if (!per) continue;
+      const trechos: [string, string][] = [];
+      if (inicio < per.inicio) trechos.push([inicio, somarDias(per.inicio, -1)]);
+      if (fim > per.fim) trechos.push([somarDias(per.fim, 1), fim]);
+      for (const [de, ate] of trechos) {
+        const { data: c } = await db.from('locacao_alocacoes').select('ficha_id, patrimonio:locacao_patrimonios(numero_patrimonio)').eq('patrimonio_id', x.patrimonio_id).neq('ficha_id', reservaId)
+          .in('status', ['RESERVADO', 'LOCADO']).overlaps('periodo', daterangeInclusivo(de, ate)).limit(1);
+        if (c?.length) return { ok: false, erro: `A peça ${(c[0] as any).patrimonio?.numero_patrimonio || ''} está reservada para ${numeroFichaPorId(c[0].ficha_id)} nesses dias — faça uma troca de peça antes.` };
+      }
+    }
+    for (const x of lista) {
+      const { per, inicio, fim } = novoPeriodo(x);
+      if (!per || (inicio === per.inicio && fim === per.fim)) continue;
+      const { error: eU } = await db.from('locacao_alocacoes').update({ periodo: daterangeInclusivo(inicio, fim), updated_at: new Date().toISOString() }).eq('id', x.id);
+      if (eU) throw new Error(eU.message.includes('patrimonio_sem_conflito') ? 'Uma peça ficou reservada para outra ficha agora há pouco. Tente de novo.' : eU.message);
+    }
+  }
+
+  const { error: eF } = await db.from('locacao_fichas_reserva').update({
+    data_montagem: mont, data_desmontagem: desm, data_retorno: ret, updated_at: new Date().toISOString(),
+  }).eq('id', reservaId);
+  if (eF) throw eF;
+  await historicoReserva(db, reservaId, usuario, 'ALTEROU_DATAS', mudancas.join('; '));
+  return { ok: true, mudancas };
+}
+
+// ============================================================================
 // COMPLEMENTO (/B, /C…): cliente pede mais equipamento durante o evento
 // ============================================================================
 export async function complementarLocacao(db: Db, reservaId: number, itens: { produto_id: number; quantidade: number; valor_unitario?: number | null }[], usuario: string):

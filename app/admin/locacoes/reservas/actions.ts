@@ -27,6 +27,7 @@ import { calcularDescontoPct, descontoPendente } from '../../../lib/locacao/desc
 import { BUCKET_PROPOSTAS } from './propostaCore';
 import { FORMAS_PAGAMENTO } from '../../../lib/locacao/textosPadrao';
 import { avisarOsParaSeparar } from '../../../lib/locacao/avisoExpedicao';
+import { alterarDatasOperacao } from '../../../lib/locacao/fichaLocacao';
 import { especDoProduto } from '../../../lib/locacao/ledTecnico';
 import { regrasVendedores } from '../../../lib/comercial/comissoes';
 import type { RegraComissao } from '../../../lib/comercial/regraComissao';
@@ -677,6 +678,28 @@ export async function mudarStatusFichaAction(id: number, acao: AcaoStatus, motiv
     if (acao === 'RESERVAR') await avisarOsParaSeparar(db, id);
     log(ctx.perfil.nome, `FICHA DE RESERVA: ${acao}`, `#${id} ${de} → ${regra.para}${motivo ? ` (${motivo})` : ''}`);
     return { ok: true, info: { status: regra.para } };
+  } catch (e: any) {
+    return { ok: false, erro: e.message };
+  }
+}
+
+/**
+ * Montagem, desmontagem e retorno depois da aprovação (reservada ou em locação),
+ * inclusive em ficha do P2S. Na ficha do sistema a reserva acompanha as datas.
+ */
+export async function alterarDatasOperacaoFichaAction(id: number, datas: { data_montagem: string; data_desmontagem: string; data_retorno: string }, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  if (!ctx.acesso.podeEditar) return { ok: false, erro: SEM_PERMISSAO.editar };
+  try {
+    const atual = await fichaDoUsuario(id, ctx);
+    if ('erro' in atual) return { ok: false, erro: atual.erro };
+    const r = await alterarDatasOperacao(supabaseAdmin(), id, {
+      data_montagem: dataOuNull(datas.data_montagem), data_desmontagem: dataOuNull(datas.data_desmontagem), data_retorno: dataOuNull(datas.data_retorno),
+    }, ctx.perfil.nome);
+    if (!r.ok) return { ok: false, erro: r.erro, info: { faltas: r.faltas || [] } };
+    if (r.mudancas.length) log(ctx.perfil.nome, 'FICHA DE RESERVA: ALTEROU DATAS', `#${id} ${r.mudancas.join('; ')}`);
+    return { ok: true, info: { mudancas: r.mudancas } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }

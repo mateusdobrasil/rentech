@@ -535,7 +535,7 @@ export default function PainelResponsavel() {
             ))}
           </select>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0 max-w-full">
             <span className="text-[12px] font-medium text-muted whitespace-nowrap">Venc. de</span>
             <input
               type="date"

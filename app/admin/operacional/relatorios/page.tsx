@@ -178,7 +178,7 @@ function getUrgenciaVeiculo(v: Veiculo): { texto: string; cor: string; urgencia:
 const CardKPI = ({ titulo, valor, cor, sub }: { titulo: string; valor: string; cor: string; sub?: string }) => (
   <div className="bg-white rounded-xl shadow-sm border border-line p-5">
     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{titulo}</p>
-    <p className="text-2xl font-bold" style={{ color: cor }}>{valor}</p>
+    <p className="text-xl sm:text-2xl font-bold break-words" style={{ color: cor }}>{valor}</p>
     {sub && <p className="text-[11px] font-semibold text-gray-500 mt-1">{sub}</p>}
   </div>
 );

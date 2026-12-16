@@ -334,7 +334,7 @@ export default function GestaoAgendamentos() {
       <div className="flex-grow p-4 md:p-8 max-w-7xl mx-auto w-full space-y-6">
         
         <div className="flex justify-end">
-          <div className="flex items-center gap-2 w-full md:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <select
               value={filtroEmpresa ?? ''}
               onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}

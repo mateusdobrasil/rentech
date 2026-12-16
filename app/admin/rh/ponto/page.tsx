@@ -1070,7 +1070,7 @@ export default function GestaoDePonto() {
       </div>
 
       <div className="px-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full print:hidden flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex bg-surface-muted p-1 rounded-lg border border-line">
+        <div className="inline-flex max-w-full overflow-x-auto bg-surface-muted p-1 rounded-lg border border-line">
           <button onClick={() => setAbaPrincipal('gestao')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'gestao' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
             📊 Gestão de Ponto
           </button>

@@ -653,7 +653,7 @@ export default function AssinaturasPage() {
       <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full space-y-6">
 
         {/* ABAS */}
-        <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1">
+        <div className="flex bg-white p-1 rounded-lg border border-line w-fit max-w-full overflow-x-auto shadow-sm gap-1">
           <button onClick={() => setAba('HOLERITES')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'HOLERITES' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
             💰 Holerites
           </button>

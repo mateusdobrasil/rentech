@@ -168,12 +168,12 @@ export default function NaturezasPagamentoPage() {
       <div className="max-w-4xl mx-auto">
         <CabecalhoPagina titulo="Natureza & Classificação Financeira" descricao="Naturezas de pagamento disponíveis na Nova OP, com a Classificação Financeira (Centro/Sub-Centro) enviada ao PrimeStart ao lançar a Conta a Pagar." />
 
-        <div className="bg-white rounded-lg shadow-sm border border-line p-4 mb-4 flex gap-2">
+        <div className="bg-white rounded-lg shadow-sm border border-line p-4 mb-4 flex flex-wrap gap-2">
           <input
             type="text" value={novaNatureza} onChange={e => setNovaNatureza(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') criar(); }}
             placeholder="Nova natureza (ex.: MANUTENÇÃO)"
-            className="flex-1 p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent text-ink"
+            className="flex-1 min-w-[12rem] p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent text-ink"
           />
           <button onClick={criar} disabled={criando || !novaNatureza.trim()} className={`${botaoCls('sucesso', 'sm')} shrink-0`}>
             {criando ? 'Criando...' : '+ Nova Natureza'}

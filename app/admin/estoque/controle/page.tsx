@@ -550,16 +550,16 @@ export default function PainelEstoque() {
       {abaAtiva === 'equipamentos' && (
       <div className="px-4 md:px-8 pt-6 flex-shrink-0">
         <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col md:flex-row gap-4 justify-between items-center">
-          <div className="flex w-full md:w-auto gap-4 flex-grow max-w-2xl">
+          <div className="flex flex-col sm:flex-row w-full md:w-auto gap-4 flex-grow max-w-2xl">
             <input
               type="text"
               placeholder="🔍 Buscar equipamento..."
-              className="flex-grow p-3 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none"
+              className="flex-grow min-w-0 p-3 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
             />
             <select
-              className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer w-48"
+              className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer w-full sm:w-48"
               value={filtroCategoria}
               onChange={(e) => setFiltroCategoria(e.target.value)}
             >

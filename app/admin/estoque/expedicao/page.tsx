@@ -202,6 +202,9 @@ const gerarNumeroExibicao = (n: number) => `CKL-${String(n).padStart(6, '0')}`;
 // Seção usada para itens "livres" (sem vínculo com o catálogo de equipamentos) —
 // evita que o usuário crie categorias/seções avulsas digitando texto livre.
 const SECAO_DIVERSOS = 'DIVERSOS';
+// OSs do sistema ("FR-07050") citadas em checklist_itens.os_numero — só elas
+// viram movimento na ficha de locação (as do P2S seguem no PrimeStart).
+const tokensOsSistema = (t: string | null | undefined) => String(t || '').toUpperCase().split(/[,;/\s]+/).filter(x => /^FR-\d+$/.test(x));
 
 // Colunas do tipo "date" no Postgres rejeitam string vazia — normaliza para null
 const dataOuNulo = (v?: string | null) => (v && v.trim() !== '' ? v : null);
@@ -386,6 +389,10 @@ export default function ChecklistCargaRetorno() {
 
   const [agruparPor, setAgruparPor] = useState<'CATEGORIA' | 'LOCAL'>('CATEGORIA');
   const [localNovoItem, setLocalNovoItem] = useState<string | null>(null);
+  // OS escolhida para o item adicionado à mão (+ Item / acessórios): com ela o
+  // item leva o produto do equipamento e, ao salvar a conferência, entra na
+  // ficha de locação como extra — só controle de saída/retorno, sem valor.
+  const [osNovoItem, setOsNovoItem] = useState('');
   const [modalAddItem, setModalAddItem] = useState<{ open: boolean; modo: 'catalogo' | 'livre'; categoriaId: string; equipamentoId: string; descricaoLivre: string; observacaoCatalogo: string; qtdPrevista: string; extra: boolean }>({
     open: false, modo: 'livre', categoriaId: '', equipamentoId: '', descricaoLivre: '', observacaoCatalogo: '', qtdPrevista: '', extra: false,
   });
@@ -572,6 +579,42 @@ export default function ChecklistCargaRetorno() {
   // Catálogo agrupado por categoria (para os selects de "Do catálogo")
   // ------------------------------------------------------------------------
   const equipamentosAtivos = useMemo(() => equipamentos.filter(e => e.ativo), [equipamentos]);
+  const osDoSistemaNoChecklist = useMemo(() => [...new Set(itens.flatMap(i => tokensOsSistema(i.os_numero)))].sort(), [itens]);
+  const produtoDoEquipamento = (equipamentoId: string | null | undefined) => (equipamentoId ? equipamentos.find(e => e.id === equipamentoId)?.produto_id ?? null : null);
+  // Vínculo do item adicionado à mão com a OS escolhida. Só vale com produto
+  // (é por ele que a ficha de locação conta saída e retorno); sem produto o
+  // item fica só no checklist.
+  const vinculoOsNovoItem = (equipamentoId: string | null) => {
+    const produtoId = osNovoItem ? produtoDoEquipamento(equipamentoId) : null;
+    return produtoId ? { os_numero: osNovoItem, produto_id: produtoId } : { os_numero: null, produto_id: null };
+  };
+  // "Vincular à OS" das janelas de + Item e de acessórios. equipamentoIds = os
+  // itens que vão entrar (para avisar quem não tem produto ligado); null = item livre.
+  const seletorOsNovoItem = (equipamentoIds: (string | null)[] | null) => {
+    if (!osDoSistemaNoChecklist.length) return null;
+    const semProduto = (equipamentoIds || []).filter(id => id && !produtoDoEquipamento(id)).map(id => equipamentos.find(e => e.id === id)?.nome || '');
+    return (
+      <div className="border border-line rounded-lg p-3 bg-surface-alt space-y-1">
+        <label className="block text-[10px] font-semibold text-muted uppercase">Vincular à OS (ficha de locação)</label>
+        {equipamentoIds === null ? (
+          <p className="text-[10px] text-subtle">Item livre não tem produto: fica só neste checklist. Para ir à ficha de locação e ao comprovante, use <strong>Do Catálogo</strong>.</p>
+        ) : (
+          <>
+            <select className="w-full p-2 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={osNovoItem} onChange={e => setOsNovoItem(e.target.value)}>
+              <option value="">Nenhuma — só neste checklist</option>
+              {osDoSistemaNoChecklist.map(o => <option key={o} value={o}>{o}</option>)}
+            </select>
+            <p className="text-[10px] text-subtle">{osNovoItem
+              ? <>Com a saída conferida e o checklist salvo, entra na ficha de locação da {osNovoItem} como <strong>extra</strong> — só controle de saída e retorno, <strong>sem valor</strong> — e sai no comprovante de entrega e de devolução.</>
+              : <>Sem OS, aparece só neste checklist (não vai para a ficha de locação nem para o comprovante).</>}</p>
+            {osNovoItem && semProduto.length > 0 && (
+              <p className="text-[10px] text-amber-700 font-semibold">Sem produto ligado (Controle de Estoque → Ligar a Produtos), fica só no checklist: {semProduto.join(', ')}.</p>
+            )}
+          </>
+        )}
+      </div>
+    );
+  };
 
   // Local padrão cadastrado em eventos_feiras para um nome de evento/feira, se houver.
   const buscarLocalPadrao = (nomeEvento: string): string | undefined =>
@@ -1042,6 +1085,8 @@ export default function ChecklistCargaRetorno() {
     setLocalNovoItem(grupoLocal);
     if (porLocal) secaoPreSelecionada = '';
     const categoriaCorrespondente = categorias.find(c => c.nome.toUpperCase() === secaoPreSelecionada.toUpperCase());
+    // uma OS do sistema só no checklist: já vem escolhida
+    setOsNovoItem(osDoSistemaNoChecklist.length === 1 ? osDoSistemaNoChecklist[0] : '');
     setModalAddItem({
       open: true,
       modo: categoriaCorrespondente ? 'catalogo' : 'livre',
@@ -1128,7 +1173,8 @@ export default function ChecklistCargaRetorno() {
 
     adicionarItensNaLista([{
       secao, equipamento_id: equipamentoId, descricao, qtd_prevista: modalAddItem.qtdPrevista,
-      saida_ok: false, saida_qtd: null, retorno_ok: false, retorno_qtd: null, extra: modalAddItem.extra, os_numero: null,
+      saida_ok: false, saida_qtd: null, retorno_ok: false, retorno_qtd: null, extra: modalAddItem.extra,
+      ...vinculoOsNovoItem(equipamentoId),
     }]);
     setModalAddItem(modalAddItemFechado);
   };
@@ -1148,7 +1194,8 @@ export default function ChecklistCargaRetorno() {
         adicionarItensNaLista(modalSugestaoAcessorios.acessorios.filter(a => a.selecionado).map(a => ({
           secao: categorias.find(c => c.id === a.categoriaId)?.nome.toUpperCase() || SECAO_DIVERSOS,
           equipamento_id: a.id, descricao: a.nome, qtd_prevista: a.qtd,
-          saida_ok: false, saida_qtd: null, retorno_ok: false, retorno_qtd: null, extra: false, os_numero: null,
+          saida_ok: false, saida_qtd: null, retorno_ok: false, retorno_qtd: null, extra: false,
+          ...vinculoOsNovoItem(a.id),
         })));
       }
       setModalSugestaoAcessorios({ open: false, itemPrincipal: null, acessorios: [] });
@@ -1158,7 +1205,8 @@ export default function ChecklistCargaRetorno() {
 
     const novos: Omit<ChecklistItem, 'id' | 'ordem'>[] = [{
       secao: principal.secao, equipamento_id: principal.equipamentoId, descricao: principal.descricao,
-      qtd_prevista: principal.qtd, saida_ok: false, saida_qtd: null, retorno_ok: false, retorno_qtd: null, extra: principal.extra, os_numero: null,
+      qtd_prevista: principal.qtd, saida_ok: false, saida_qtd: null, retorno_ok: false, retorno_qtd: null, extra: principal.extra,
+      ...vinculoOsNovoItem(principal.equipamentoId),
     }];
 
     if (incluirAcessorios) {
@@ -1171,7 +1219,8 @@ export default function ChecklistCargaRetorno() {
           qtd_prevista: a.qtd,
           // Acessório de um item extra também nasce marcado como extra (ex: cabo/suporte
           // das 3 TVs a mais também não fazem parte do pedido original).
-          saida_ok: false, saida_qtd: null, retorno_ok: false, retorno_qtd: null, extra: principal.extra, os_numero: null,
+          saida_ok: false, saida_qtd: null, retorno_ok: false, retorno_qtd: null, extra: principal.extra,
+          ...vinculoOsNovoItem(a.id),
         });
       });
     }
@@ -1421,7 +1470,14 @@ export default function ChecklistCargaRetorno() {
         sugeridos.set(a.id, { id: a.id, nome: a.nome, categoriaId: a.categoria_id, selecionado: false, qtd: n.qtd_prevista || '1' });
       }
     }
-    if (sugeridos.size) { setLocalNovoItem(null); setModalSugestaoAcessorios({ open: true, itemPrincipal: null, acessorios: [...sugeridos.values()], posImportacao: true }); }
+    if (sugeridos.size) {
+      // acessórios da importação: a OS dos itens importados (se for uma só)
+      const osImportadas = [...new Set(novos.flatMap(n => tokensOsSistema(n.os_numero)))];
+      const osTodas = [...new Set([...itens, ...novos].flatMap(i => tokensOsSistema(i.os_numero)))];
+      setOsNovoItem(osImportadas.length === 1 ? osImportadas[0] : osTodas.length === 1 ? osTodas[0] : '');
+      setLocalNovoItem(null);
+      setModalSugestaoAcessorios({ open: true, itemPrincipal: null, acessorios: [...sugeridos.values()], posImportacao: true });
+    }
 
     registrarLogAuditoria({
       usuario_nome: usuarioAtual,
@@ -2638,6 +2694,8 @@ export default function ChecklistCargaRetorno() {
                 <input type="checkbox" className="w-4 h-4 accent-amber-600 flex-shrink-0" checked={modalAddItem.extra} onChange={e => setModalAddItem(prev => ({ ...prev, extra: e.target.checked }))} />
                 <span className="text-xs font-semibold text-amber-800 uppercase">Equipamento Extra (a mais do que o pedido original)</span>
               </label>
+
+              {seletorOsNovoItem(modalAddItem.modo === 'catalogo' ? (modalAddItem.equipamentoId ? [modalAddItem.equipamentoId] : []) : null)}
             </div>
 
             <div className="p-5 border-t border-line bg-white flex-shrink-0">
@@ -2670,6 +2728,10 @@ export default function ChecklistCargaRetorno() {
                   <input type="text" className="w-16 flex-shrink-0 bg-transparent border-b border-line-strong outline-none text-xs text-center uppercase" placeholder="Qtd." value={a.qtd} onChange={e => atualizarAcessorioSugerido(a.id, { qtd: up(e.target.value) })} />
                 </div>
               ))}
+              {seletorOsNovoItem([
+                ...(modalSugestaoAcessorios.itemPrincipal ? [modalSugestaoAcessorios.itemPrincipal.equipamentoId] : []),
+                ...modalSugestaoAcessorios.acessorios.filter(a => a.selecionado).map(a => a.id),
+              ])}
             </div>
 
             <div className="p-5 border-t border-line bg-white flex-shrink-0 flex gap-3">

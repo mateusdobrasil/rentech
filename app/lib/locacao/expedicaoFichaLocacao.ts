@@ -8,6 +8,9 @@
 // checklist (movimentos.checklist_item_id) e grava só a diferença. Peças
 // lidas por QR (checklist_item_pecas) entram com o patrimônio.
 // Fichas do P2S (nº sem "FR-") não são tocadas — seguem no PrimeStart.
+// Periférico/acessório adicionado à mão no checklist entra aqui quando foi
+// vinculado a uma OS ("Vincular à OS", 2026-12-16): como não está previsto,
+// vira item extra da ficha — só controle, sem valor (o faturamento é da OS).
 // Checklist FINALIZADO = retorno encerrado: o que saiu por ele e não teve
 // entrada vira extravio automático com cobrança de reposição (2026-11-20).
 // Só servidor, sem checagem de acesso (a action da Expedição valida).
@@ -132,7 +135,13 @@ export async function sincronizarChecklistComFichasLocacao(db: Db, checklistId: 
           if (extra) {
             saldosCache.delete(fl.id);
             addLinha(fl.id, fl.numero, 'SAIDA', { previsto_id: extra.id, quantidade: delta, checklist_id: checklistId, checklist_item_id: it.id });
-            res.avisos.push(`"${it.descricao}": ${delta} a mais que o previsto — registrado como extra em ${fl.numero}.`);
+            // periférico/acessório adicionado no checklist com "Vincular à OS"
+            // (2026-12-16): não está na OS — entra como extra, só controle de
+            // saída/retorno (a ficha de locação não tem valor; o faturamento é da OS)
+            const naOs = (await saldos(fl.id)).some(s => s.produto_id === it.produto_id && !s.extra);
+            res.avisos.push(naOs
+              ? `"${it.descricao}": ${delta} a mais que o previsto — registrado como extra em ${fl.numero}.`
+              : `"${it.descricao}": não está na OS — registrado como extra em ${fl.numero} (controle de saída e retorno, sem valor).`);
           }
         } else {
           res.avisos.push(`"${it.descricao}": voltaram ${delta} a mais do que saiu pela ficha de locação — confira.`);

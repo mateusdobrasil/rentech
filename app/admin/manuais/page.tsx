@@ -10,7 +10,7 @@ import { usePageAccess } from '../../components/hooks/usePageAccess';
 import { HubErro } from '../../components/ui/HubStates';
 import { formatarDataBR } from '../../lib/formatadores';
 import { GRUPOS, MANUAIS, podeVerManual } from './catalogo';
-import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../components/ui/erp';
+import { AcessoNegado, CabecalhoPagina, CarregandoPagina } from '../../components/ui/erp';
 
 const normalizar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -50,7 +50,7 @@ export default function ManuaisHub() {
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {itens.map(m => (
                   <button key={m.slug} onClick={() => router.push(`/admin/manuais/${m.slug}`)}
-                    className={botaoCls('secundario', 'md')}>
+                    className="text-left bg-white border border-line hover:border-accent rounded-lg p-5 shadow-sm hover:shadow-md transition-all flex flex-col gap-2">
                     <div className="flex items-start justify-between gap-2">
                       <span className="text-3xl leading-none">{m.icone}</span>
                       <span className="flex flex-wrap justify-end gap-1">

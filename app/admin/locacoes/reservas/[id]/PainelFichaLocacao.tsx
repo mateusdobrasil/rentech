@@ -14,7 +14,6 @@ import Modal from '../../../../components/ui/Modal';
 import { useToast } from '../../../../components/ui/NotificationProvider';
 import { formatarDataBR, formatarMoeda } from '../../../../lib/formatadores';
 import type { StatusFicha } from '../actions';
-import { botaoCls } from '../../../../components/ui/erp';
 
 const VISIVEL: StatusFicha[] = ['RESERVADA', 'EM_LOCACAO', 'FINALIZADA'];
 const ALTERAVEL: StatusFicha[] = ['RESERVADA', 'EM_LOCACAO'];
@@ -118,8 +117,8 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
         <div className="flex flex-wrap gap-2 mt-4">
           {fls!.map(f => (
             <button key={f.id} onClick={() => router.push(`/admin/locacoes/fichas-locacao/${f.id}`)}
-              className={botaoCls('secundario', 'md')}>
-              <p className="text-sm font-bold text-navy">{f.numero} <span className={`ml-1 text-[11px] px-2 py-0.5 rounded-full uppercase ${f.status === 'F' ? 'bg-gray-200 text-gray-600' : f.data_saida ? 'bg-violet-50 text-violet-700 ring-violet-200' : 'bg-cyan-50 text-cyan-700 ring-cyan-200'}`}>{f.status === 'F' ? 'finalizada' : f.data_saida ? 'em locação' : 'aguardando saída'}</span></p>
+              className="text-left bg-white border border-line hover:border-accent rounded-lg px-4 py-2.5 shadow-sm transition-all">
+              <p className="text-sm font-bold text-navy">{f.numero} <span className={`ml-1 text-[11px] px-2 py-0.5 rounded-full ${f.status === 'F' ? 'bg-gray-200 text-gray-600' : f.data_saida ? 'bg-violet-50 text-violet-700 ring-violet-200' : 'bg-cyan-50 text-cyan-700 ring-cyan-200'}`}>{f.status === 'F' ? 'finalizada' : f.data_saida ? 'em locação' : 'aguardando saída'}</span></p>
               <p className="text-[11px] text-gray-500">saída {formatarDataBR(f.data_saida)} · devolução {formatarDataBR(f.data_devolucao)}</p>
             </button>
           ))}

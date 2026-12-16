@@ -11,6 +11,7 @@ import { exportarFichasAction } from '../actions/actions-exportar-fichas';
 import { GRUPOS_CAMPOS_FICHA, CAMPOS_FICHA, type CampoFicha } from '../../../lib/camposFichaExport';
 import { formatarDataBR } from '../../../lib/formatadores';
 import { useToast } from '../../../components/ui/NotificationProvider';
+import { botaoCls } from '../../../components/ui/erp';
 
 interface FuncLista { id?: string; nome_completo: string; ativo?: boolean }
 
@@ -143,29 +144,29 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
     <>
       <button
         onClick={abrir}
-        className="w-full mt-3 bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-[10px] uppercase tracking-wider py-2.5 rounded-lg transition-colors"
+        className={`${botaoCls('sucesso', 'sm')} w-full mt-3`}
       >
         📗 Exportar Excel
       </button>
 
       {mostrar && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-3 overflow-y-auto overscroll-contain text-[#0A2A4A]" onClick={() => !gerando && setMostrar(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
-            <div className="flex justify-between items-center px-5 py-4 border-b border-[#F1F5F9]">
-              <h3 className="font-black text-[#0C1D4D] uppercase tracking-wide text-sm">📗 Exportar fichas para Excel</h3>
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-3 overflow-y-auto overscroll-contain text-ink" onClick={() => !gerando && setMostrar(false)}>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
+            <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
+              <h3 className="font-bold text-navy text-sm">📗 Exportar fichas para Excel</h3>
               <button onClick={() => !gerando && setMostrar(false)} className="text-gray-400 hover:text-gray-700 text-xl leading-none" aria-label="Fechar">×</button>
             </div>
 
             <div className="p-5 space-y-5">
               {/* quem entra */}
               <div className="space-y-2">
-                <p className="text-[10px] font-black uppercase tracking-wider text-gray-500">Quem entra na planilha</p>
+                <p className="text-[12px] font-medium text-gray-500">Quem entra na planilha</p>
                 <label className="flex items-start gap-2 text-sm cursor-pointer">
                   <input type="radio" name="quem" checked={quem === 'LISTA'} onChange={() => setQuem('LISTA')} className="mt-1" />
                   <span><strong>Colaboradores da lista</strong> — os {listaFiltrada.length} que aparecem à esquerda, com a busca e os filtros atuais</span>
                 </label>
                 {quem === 'LISTA' && inativosNaLista > 0 && (
-                  <label className="flex items-center gap-2 ml-6 text-xs font-bold text-gray-600 cursor-pointer">
+                  <label className="flex items-center gap-2 ml-6 text-xs font-semibold text-gray-600 cursor-pointer">
                     <input type="checkbox" checked={incluirInativos} onChange={e => setIncluirInativos(e.target.checked)} />
                     Incluir os {inativosNaLista} inativo(s)
                   </label>
@@ -179,10 +180,10 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
               {/* campos */}
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <p className="text-[10px] font-black uppercase tracking-wider text-gray-500">Dados da ficha ({totalMarcados} de {CAMPOS_FICHA.length} + nome)</p>
-                  <div className="flex gap-3 text-[10px] font-black uppercase tracking-wider">
-                    <button onClick={() => setMarcados(new Set(CAMPOS_FICHA.map(c => c.coluna)))} className="text-[#336699] hover:underline">Marcar tudo</button>
-                    <button onClick={() => setMarcados(camposPadrao())} className="text-[#336699] hover:underline">Padrão</button>
+                  <p className="text-[12px] font-medium text-gray-500">Dados da ficha ({totalMarcados} de {CAMPOS_FICHA.length} + nome)</p>
+                  <div className="flex gap-3 text-[11px] font-semibold">
+                    <button onClick={() => setMarcados(new Set(CAMPOS_FICHA.map(c => c.coluna)))} className="text-accent hover:underline">Marcar tudo</button>
+                    <button onClick={() => setMarcados(camposPadrao())} className="text-accent hover:underline">Padrão</button>
                     <button onClick={() => setMarcados(new Set())} className="text-gray-500 hover:underline">Limpar</button>
                   </div>
                 </div>
@@ -192,20 +193,20 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
                     const cols = g.campos.map(c => c.coluna);
                     const qtd = cols.filter(c => marcados.has(c)).length;
                     return (
-                      <div key={g.id} className="border border-[#E2E8F0] rounded-xl p-3">
-                        <label className="flex items-center gap-2 cursor-pointer mb-2 pb-2 border-b border-[#F1F5F9]">
+                      <div key={g.id} className="border border-line rounded-lg p-3">
+                        <label className="flex items-center gap-2 cursor-pointer mb-2 pb-2 border-b border-surface-muted">
                           <input
                             type="checkbox"
                             checked={qtd === cols.length}
                             ref={el => { if (el) el.indeterminate = qtd > 0 && qtd < cols.length; }}
                             onChange={e => alternarGrupo(cols, e.target.checked)}
                           />
-                          <span className="text-[11px] font-black uppercase tracking-wider text-[#0C1D4D]">{g.titulo}</span>
-                          <span className="ml-auto text-[10px] font-bold text-gray-400">{qtd}/{cols.length}</span>
+                          <span className="text-[11px] font-semibold text-navy">{g.titulo}</span>
+                          <span className="ml-auto text-[11px] font-semibold text-gray-400">{qtd}/{cols.length}</span>
                         </label>
                         <div className="grid grid-cols-1 gap-1">
                           {g.campos.map(c => (
-                            <label key={c.coluna} className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer">
+                            <label key={c.coluna} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                               <input type="checkbox" checked={marcados.has(c.coluna)} onChange={() => alternar(c.coluna)} />
                               {c.rotulo}
                             </label>
@@ -214,12 +215,12 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
                       </div>
                     );
                   })}
-                  <div className="border border-[#E2E8F0] rounded-xl p-3">
-                    <p className="text-[11px] font-black uppercase tracking-wider text-[#0C1D4D] mb-2 pb-2 border-b border-[#F1F5F9]">Abas extras na planilha</p>
-                    <label className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer">
+                  <div className="border border-line rounded-lg p-3">
+                    <p className="text-[11px] font-semibold text-navy mb-2 pb-2 border-b border-surface-muted">Abas extras na planilha</p>
+                    <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                       <input type="checkbox" checked={dependentes} onChange={e => setDependentes(e.target.checked)} /> Dependentes
                     </label>
-                    <label className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer mt-1">
+                    <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer mt-1">
                       <input type="checkbox" checked={movimentacoes} onChange={e => setMovimentacoes(e.target.checked)} /> Movimentações (admissão, cargo, desligamento)
                     </label>
                   </div>
@@ -227,9 +228,9 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
               </div>
             </div>
 
-            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 px-5 py-4 border-t border-[#F1F5F9]">
-              <button onClick={() => setMostrar(false)} disabled={gerando} className="px-5 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-black uppercase tracking-wider text-gray-600 hover:bg-gray-50 disabled:opacity-50">Cancelar</button>
-              <button onClick={gerar} disabled={gerando || alvos.length === 0} className="px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-black uppercase tracking-wider shadow-md disabled:opacity-50">
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 px-5 py-4 border-t border-surface-muted">
+              <button onClick={() => setMostrar(false)} disabled={gerando} className={botaoCls('secundario', 'sm')}>Cancelar</button>
+              <button onClick={gerar} disabled={gerando || alvos.length === 0} className={botaoCls('sucesso', 'sm')}>
                 {gerando ? 'Gerando...' : `Gerar Excel (${alvos.length} colaborador${alvos.length === 1 ? '' : 'es'})`}
               </button>
             </div>

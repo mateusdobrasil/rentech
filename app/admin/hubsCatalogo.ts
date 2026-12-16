@@ -17,16 +17,16 @@ export const MODULOS_SISTEMA: ModuloCard[] = [
     descricao: 'Relatório diário de cada empresa: recebimentos, pagamentos, locações, expedição, frota, RH e o que pede atenção.',
     icone: '🧭',
     link: '/admin/diretoria',
-    cor: 'border-[#0C1D4D]/50 hover:border-[#0C1D4D]',
-    bgIcon: 'bg-slate-100 text-[#0C1D4D]'
+    cor: 'border-navy/50 hover:border-navy',
+    bgIcon: 'bg-slate-100 text-navy'
   },
   {
     titulo: 'Ordens de Pagamentos',
     descricao: 'Solicite novas Ordens de Pagamento, acompanhe as suas e gerencie assinaturas de contratos.',
     icone: '📋',
     link: '/admin/op',
-    cor: 'border-[#336699]/50 hover:border-[#336699]',
-    bgIcon: 'bg-blue-50 text-[#336699]'
+    cor: 'border-accent/50 hover:border-accent',
+    bgIcon: 'bg-blue-50 text-accent'
   }, 
   {
     titulo: 'RH',
@@ -474,7 +474,7 @@ export const modulosParametros: ModuloCard[] = [
     titulo: 'Conteúdo do Site',
     descricao: 'Textos, imagens e vídeos do site institucional exibidos em tempo real.',
     icone: '🌐', link: '/admin/parametros/conteudo',
-    cor: 'border-[#336699]/50 hover:border-[#336699]', bgIcon: 'bg-blue-50 text-[#336699]'
+    cor: 'border-accent/50 hover:border-accent', bgIcon: 'bg-blue-50 text-accent'
   },
   {
     titulo: 'Integrações',

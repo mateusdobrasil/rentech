@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../../lib/supabase';
+import { tab } from '../../../components/ui/erp';
 
 // Data (YYYY-MM-DD) de hoje no fuso de São Paulo — mesma convenção usada no
 // motor de ponto via WhatsApp (app/lib/pontoWhatsapp.ts), pra não desalinhar
@@ -160,26 +161,26 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
   return (
     <div>
       <div className="flex flex-col md:flex-row gap-4 mb-6">
-        <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-wrap items-center gap-3">
-          <label className="text-[10px] font-black text-gray-500 uppercase tracking-wider">Dia</label>
-          <input type="date" value={dataSelecionada} onChange={(e) => setDataSelecionada(e.target.value)} className="p-2 border border-[#CBD5E1] rounded-lg text-sm font-bold outline-none focus:border-[#336699] bg-[#F8FAFC] flex-grow sm:flex-grow-0" />
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3">
+          <label className="text-[12px] font-medium text-gray-500">Dia</label>
+          <input type="date" value={dataSelecionada} onChange={(e) => setDataSelecionada(e.target.value)} className="p-2 border border-line-strong rounded-lg text-sm font-semibold outline-none focus:border-accent bg-surface-alt flex-grow sm:flex-grow-0" />
           {!ehHoje && (
-            <button onClick={() => setDataSelecionada(hojeSaoPaulo())} className="text-[10px] font-black text-[#336699] hover:underline uppercase">Voltar para hoje</button>
+            <button onClick={() => setDataSelecionada(hojeSaoPaulo())} className="text-[12px] font-medium text-accent hover:underline">Voltar para hoje</button>
           )}
         </div>
-        <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex items-center gap-3 flex-grow">
-          <label className="text-[10px] font-black text-gray-500 uppercase tracking-wider shrink-0">Buscar</label>
-          <input type="text" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome do colaborador..." className="p-2 border border-[#CBD5E1] rounded-lg text-sm font-medium outline-none focus:border-[#336699] bg-[#F8FAFC] flex-grow min-w-0" />
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex items-center gap-3 flex-grow">
+          <label className="text-[12px] font-medium text-gray-500 shrink-0">Buscar</label>
+          <input type="text" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome do colaborador..." className="p-2 border border-line-strong rounded-lg text-sm font-medium outline-none focus:border-accent bg-surface-alt flex-grow min-w-0" />
         </div>
       </div>
 
       <div className="flex flex-wrap gap-2 mb-6">
         <button
           onClick={() => setFiltroStatus('TODOS')}
-          className={`text-xs font-black px-3 py-1.5 rounded-full uppercase border transition-all ${
+          className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
             filtroStatus === 'TODOS'
-              ? 'bg-[#0C1D4D] text-white border-[#0C1D4D] ring-2 ring-offset-1 ring-[#0C1D4D]'
-              : 'bg-white text-[#0C1D4D] border-[#CBD5E1] hover:bg-[#F8FAFC]'
+              ? 'bg-navy text-white border-navy ring-2 ring-offset-1 ring-navy'
+              : 'bg-white text-navy border-line-strong hover:bg-surface-alt'
           }`}
         >
           Todos: {linhas.length}
@@ -188,7 +189,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
           <button
             key={s}
             onClick={() => setFiltroStatus(filtroStatus === s ? 'TODOS' : s)}
-            className={`text-xs font-black px-3 py-1.5 rounded-full uppercase border transition-all ${COR_STATUS[s]} ${
+            className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${COR_STATUS[s]} ${
               filtroStatus === s ? 'ring-2 ring-offset-1 ring-current' : filtroStatus !== 'TODOS' ? 'opacity-40' : ''
             }`}
           >
@@ -198,23 +199,23 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
       </div>
 
       {mostrarPainelDesabilitados && !loading && desabilitados.length > 0 && (
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] mb-6 overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-line mb-6 overflow-hidden">
           <button
             onClick={() => setDesabilitadosAberto(v => !v)}
-            className="w-full flex items-center justify-between gap-3 p-4 hover:bg-[#F8FAFC] transition-colors"
+            className="w-full flex items-center justify-between gap-3 p-4 hover:bg-surface-alt transition-colors"
           >
-            <span className="text-xs font-black uppercase tracking-wider text-gray-500 flex items-center gap-2">
+            <span className="text-xs font-medium text-gray-500 flex items-center gap-2">
               🚫 Desabilitados para WhatsApp
-              <span className="text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-black">{desabilitados.length}</span>
+              <span className="text-[11px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full font-bold">{desabilitados.length}</span>
             </span>
-            <span className="text-xs font-black text-[#336699]">{desabilitadosAberto ? '▲ Ocultar' : '▼ Ver'}</span>
+            <span className="text-xs font-bold text-accent">{desabilitadosAberto ? '▲ Ocultar' : '▼ Ver'}</span>
           </button>
           {desabilitadosAberto && (
-            <div className="border-t border-[#E2E8F0] p-4 flex flex-wrap gap-2">
+            <div className="border-t border-line p-4 flex flex-wrap gap-2">
               {desabilitados.map(l => (
-                <div key={l.funcionario.nome_completo} className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-xs">
-                  <div className="font-bold text-[#0C1D4D]">{l.funcionario.nome_completo}</div>
-                  <div className="text-[10px] text-gray-400 font-medium">{l.funcionario.cargo || 'Sem função'}</div>
+                <div key={l.funcionario.nome_completo} className="bg-surface-alt border border-line rounded-lg px-3 py-2 text-xs">
+                  <div className="font-semibold text-navy">{l.funcionario.nome_completo}</div>
+                  <div className="text-[11px] text-gray-400 font-medium">{l.funcionario.cargo || 'Sem função'}</div>
                 </div>
               ))}
             </div>
@@ -223,9 +224,9 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
       )}
 
       {loading ? (
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-8 text-center text-gray-400 font-bold">Carregando...</div>
+        <div className="bg-white rounded-xl shadow-sm border border-line p-8 text-center text-gray-400 font-semibold">Carregando...</div>
       ) : linhasFiltradas.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-8 text-center text-gray-400 font-bold">
+        <div className="bg-white rounded-xl shadow-sm border border-line p-8 text-center text-gray-400 font-semibold">
           {linhas.length === 0 ? 'Nenhum colaborador encontrado.' : 'Nenhum colaborador com esse status.'}
         </div>
       ) : (
@@ -234,13 +235,13 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
               tela de celular sem cortar/espremer texto. */}
           <div className="md:hidden space-y-3">
             {linhasFiltradas.map(l => (
-              <div key={l.funcionario.nome_completo} className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4">
+              <div key={l.funcionario.nome_completo} className="bg-white rounded-xl shadow-sm border border-line p-4">
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <div className="min-w-0">
-                    <div className="font-bold text-[#0C1D4D] leading-tight">{l.funcionario.nome_completo}</div>
+                    <div className="font-semibold text-navy leading-tight">{l.funcionario.nome_completo}</div>
                     <div className="text-[11px] text-gray-400 font-medium">{l.funcionario.cargo || 'Sem função'}</div>
                   </div>
-                  <span className={`shrink-0 text-[10px] font-black px-2.5 py-1 rounded-full uppercase border ${COR_STATUS[l.status]}`} title={l.abono?.motivo || undefined}>
+                  <span className={`shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full border ${COR_STATUS[l.status]}`} title={l.abono?.motivo || undefined}>
                     {ROTULO_STATUS[l.status]}
                   </span>
                 </div>
@@ -252,53 +253,53 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
                     { rotulo: 'Entrada 2', valor: l.e2 },
                     { rotulo: 'Saída 2', valor: l.s2 },
                   ].map(b => (
-                    <div key={b.rotulo} className="bg-[#F8FAFC] rounded-lg py-2 px-2 flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-black text-gray-400 uppercase tracking-wide">{b.rotulo}</span>
-                      <span className="text-xs font-bold text-[#0C1D4D]">{b.valor || '--:--'}</span>
+                    <div key={b.rotulo} className="bg-surface-alt rounded-lg py-2 px-2 flex items-center justify-between gap-2">
+                      <span className="text-[12px] font-medium text-gray-400">{b.rotulo}</span>
+                      <span className="text-xs font-semibold text-navy">{b.valor || '--:--'}</span>
                     </div>
                   ))}
                 </div>
 
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="text-[10px] font-bold text-gray-500">{l.origem ? (ROTULO_ORIGEM[l.origem] || l.origem) : '—'}</span>
-                  {l.funcionario.ponto_whatsapp_ativo && <span className="text-[9px] bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded-full font-black uppercase">WhatsApp habilitado</span>}
+                  <span className="text-[11px] font-semibold text-gray-500">{l.origem ? (ROTULO_ORIGEM[l.origem] || l.origem) : '—'}</span>
+                  {l.funcionario.ponto_whatsapp_ativo && <span className="text-[11px] bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded-full font-medium">WhatsApp habilitado</span>}
                 </div>
               </div>
             ))}
           </div>
 
           {/* Desktop: tabela completa */}
-          <div className="hidden md:block bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+          <div className="hidden md:block bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-center border-collapse">
+              <table className={tab.tabela}>
                 <thead>
-                  <tr className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0] text-xs uppercase font-black tracking-wider text-[#0C1D4D]">
-                    <th className="p-3 text-left">Colaborador</th>
-                    <th className="p-3">Entrada 1</th>
-                    <th className="p-3">Saída 1</th>
-                    <th className="p-3">Entrada 2</th>
-                    <th className="p-3">Saída 2</th>
-                    <th className="p-3">Origem</th>
-                    <th className="p-3">Status</th>
+                  <tr className={tab.cabecalho}>
+                    <th className={`${tab.th} text-left`}>Colaborador</th>
+                    <th className={tab.th}>Entrada 1</th>
+                    <th className={tab.th}>Saída 1</th>
+                    <th className={tab.th}>Entrada 2</th>
+                    <th className={tab.th}>Saída 2</th>
+                    <th className={tab.th}>Origem</th>
+                    <th className={tab.th}>Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0]">
+                <tbody className="divide-y divide-line">
                   {linhasFiltradas.map(l => (
-                    <tr key={l.funcionario.nome_completo} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="p-3 text-left">
-                        <div className="font-bold text-[#0C1D4D]">{l.funcionario.nome_completo}</div>
-                        <div className="text-[10px] text-gray-400 font-medium flex items-center gap-1.5">
+                    <tr key={l.funcionario.nome_completo} className="hover:bg-surface-alt transition-colors">
+                      <td className="px-3 py-2.5 text-left">
+                        <div className="font-semibold text-navy">{l.funcionario.nome_completo}</div>
+                        <div className="text-[11px] text-gray-400 font-medium flex items-center gap-1.5">
                           {l.funcionario.cargo || 'Sem função'}
-                          {l.funcionario.ponto_whatsapp_ativo && <span className="text-[9px] bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded-full font-black uppercase">WhatsApp habilitado</span>}
+                          {l.funcionario.ponto_whatsapp_ativo && <span className="text-[11px] bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded-full font-medium">WhatsApp habilitado</span>}
                         </div>
                       </td>
-                      <td className="p-3 font-medium">{l.e1 || '--:--'}</td>
-                      <td className="p-3 font-medium">{l.s1 || '--:--'}</td>
-                      <td className="p-3 font-medium">{l.e2 || '--:--'}</td>
-                      <td className="p-3 font-medium">{l.s2 || '--:--'}</td>
-                      <td className="p-3 text-[11px] font-bold text-gray-500">{l.origem ? (ROTULO_ORIGEM[l.origem] || l.origem) : '—'}</td>
-                      <td className="p-3">
-                        <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase border ${COR_STATUS[l.status]}`} title={l.abono?.motivo || undefined}>
+                      <td className="px-3 py-2.5 font-medium">{l.e1 || '--:--'}</td>
+                      <td className="px-3 py-2.5 font-medium">{l.s1 || '--:--'}</td>
+                      <td className="px-3 py-2.5 font-medium">{l.e2 || '--:--'}</td>
+                      <td className="px-3 py-2.5 font-medium">{l.s2 || '--:--'}</td>
+                      <td className="px-3 py-2.5 text-[11px] font-semibold text-gray-500">{l.origem ? (ROTULO_ORIGEM[l.origem] || l.origem) : '—'}</td>
+                      <td className="px-3 py-2.5">
+                        <span className={`text-[11px] font-medium px-2.5 py-1 rounded-full border ${COR_STATUS[l.status]}`} title={l.abono?.motivo || undefined}>
                           {ROTULO_STATUS[l.status]}
                         </span>
                       </td>

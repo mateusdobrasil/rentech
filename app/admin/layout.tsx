@@ -7,6 +7,7 @@ import ExigirMFA from './ExigirMFA';
 import { NotificationProvider } from '../components/ui/NotificationProvider';
 import VersaoSistema from '../components/ui/VersaoSistema';
 import { aplicarTemaTela, lerTemaTela, salvarTemaTela, CHAVE_TEMA_TELA } from '../lib/temaTela';
+import ErpShell from './ErpShell';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -140,15 +141,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (!isAuthorized || !mfaCarregado) {
     return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <div className="w-9 h-9 border-[3px] border-line border-t-accent rounded-full animate-spin"></div>
       </div>
     );
   }
 
   return (
     <NotificationProvider>
-      <ExigirMFA ativo={requerMfa}>{children}</ExigirMFA>
+      <ErpShell>
+        <ExigirMFA ativo={requerMfa}>{children}</ExigirMFA>
+      </ErpShell>
       <VersaoSistema />
     </NotificationProvider>
   );

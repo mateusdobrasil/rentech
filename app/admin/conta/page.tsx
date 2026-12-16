@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { useConfirm } from '../../components/ui/NotificationProvider';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { registrarLogAuditoria } from '../../actions';
 import { Analytics } from "@vercel/analytics/next";
 import { lerTemaTela, salvarTemaTela, type TemaTela } from '../../lib/temaTela';
 import { salvarTemaTelaAction } from './actions';
+import { botaoCls, CabecalhoPagina, CarregandoPagina } from '../../components/ui/erp';
 
 // Página aberta a QUALQUER usuário autenticado — de propósito não checa
 // parametros_paginas_permissoes (diferente das demais páginas do /admin). Um
@@ -194,30 +194,18 @@ export default function MinhaConta() {
     }
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-4">
       <Analytics />
 
-      <div className="px-4 md:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4 flex-shrink-0">
-        <div>
-          <h1 className="text-2xl font-black text-[#0C1D4D] uppercase tracking-wider">Minha Conta</h1>
-          <p className="text-sm font-medium text-gray-500">Gerencie seus dados de acesso ao sistema.</p>
-        </div>
-        <Link href="/admin" className="text-xs font-bold bg-white hover:bg-gray-100 border border-gray-300 text-gray-600 px-6 py-3 rounded-lg transition-colors uppercase tracking-wider shadow-sm">
-          ⬅ Voltar ao Hub
-        </Link>
+      <div className="px-4 md:px-8 pt-2 pb-4 flex-shrink-0">
+        <CabecalhoPagina titulo="Minha Conta" descricao="Gerencie seus dados de acesso ao sistema." />
       </div>
 
       {feedback.show && (
-        <div className={`fixed top-6 right-8 px-6 py-3 rounded-lg shadow-xl z-50 font-black text-xs uppercase tracking-wider ${feedback.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>
+        <div className={`fixed top-6 right-8 px-6 py-3 rounded-lg shadow-xl z-50 font-semibold text-xs ${feedback.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>
           {feedback.type === 'success' ? '✅ ' : '❌ '}{feedback.msg}
         </div>
       )}
@@ -225,30 +213,30 @@ export default function MinhaConta() {
       <div className="px-4 md:px-8 pb-8 flex-grow flex justify-center">
         <div className="w-full max-w-lg space-y-6">
 
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0]">
-            <div className="w-14 h-14 bg-[#336699] text-white rounded-full flex items-center justify-center text-xl font-black mx-auto mb-3">
+          <div className="bg-white p-5 rounded-xl shadow-sm border border-line">
+            <div className="w-14 h-14 bg-accent text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-3">
               {perfil?.nome.charAt(0)}
             </div>
             <div className="text-center">
-              <strong className="block text-base text-[#0C1D4D] font-black uppercase tracking-tight">{perfil?.nome}</strong>
-              <span className="text-xs text-[#64748B] font-bold block">{perfil?.email}</span>
+              <strong className="block text-base text-navy font-semibold">{perfil?.nome}</strong>
+              <span className="text-xs text-muted font-semibold block">{perfil?.email}</span>
               {perfil?.permissao && (
-                <span className="inline-block mt-2 px-3 py-1 border rounded-full text-[10px] font-black tracking-widest bg-blue-100 text-blue-700 border-blue-300">
+                <span className="inline-block mt-2 px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest bg-blue-100 text-blue-700 border-blue-300">
                   {perfil.permissao}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] space-y-4">
+          <div className="bg-white p-5 rounded-xl shadow-sm border border-line space-y-4">
             <div className="border-b border-gray-100 pb-2">
-              <h2 className="text-base font-black text-[#0C1D4D] uppercase tracking-wider">Tema da Tela</h2>
-              <p className="text-[11px] text-gray-400 font-bold uppercase mt-0.5">Fica salvo no seu usuário e vale em qualquer aparelho</p>
+              <h2 className="text-base font-semibold text-navy">Tema da Tela</h2>
+              <p className="text-[12px] text-gray-400 font-medium mt-0.5">Fica salvo no seu usuário e vale em qualquer aparelho</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {([
-                { valor: 'claro', titulo: '☀️ Claro', fundo: 'bg-[#F0F4F8]', cartao: 'bg-white', linha: 'bg-[#CBD5E1]' },
-                { valor: 'escuro', titulo: '🌙 Escuro', fundo: 'bg-[#0F172A]', cartao: 'bg-[#1E293B]', linha: 'bg-[#475569]' },
+                { valor: 'claro', titulo: '☀️ Claro', fundo: 'bg-canvas', cartao: 'bg-white', linha: 'bg-line-strong' },
+                { valor: 'escuro', titulo: '🌙 Escuro', fundo: 'bg-slate-900', cartao: 'bg-[#1E293B]', linha: 'bg-slate-600' },
               ] as const).map(op => {
                 const ativo = tema === op.valor;
                 return (
@@ -257,19 +245,19 @@ export default function MinhaConta() {
                     type="button"
                     onClick={() => escolherTema(op.valor)}
                     aria-pressed={ativo}
-                    className={`rounded-xl border-2 p-3 text-left transition-all ${ativo ? 'border-[#336699] ring-2 ring-[#336699]/30' : 'border-[#E2E8F0] hover:border-[#94A3B8]'}`}
+                    className={`rounded-lg border-2 p-3 text-left transition-all ${ativo ? 'border-accent ring-2 ring-accent/30' : 'border-line hover:border-subtle'}`}
                   >
                     {/* miniatura com as cores de origem (não inverte no tema escuro) */}
                     <div data-tema-original className={`${op.fundo} rounded-lg p-2 mb-2 h-16 flex flex-col gap-1.5`}>
-                      <div className="h-2 w-10 rounded bg-[#0C1D4D]" />
+                      <div className="h-2 w-10 rounded bg-navy" />
                       <div className={`${op.cartao} rounded flex-grow p-1.5 flex flex-col gap-1`}>
                         <div className={`h-1.5 w-3/4 rounded ${op.linha}`} />
                         <div className={`h-1.5 w-1/2 rounded ${op.linha}`} />
                       </div>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black uppercase tracking-wider text-[#0C1D4D]">{op.titulo}</span>
-                      {ativo && <span className="text-[10px] font-black text-[#336699] uppercase">✓ Em uso</span>}
+                      <span className="text-xs font-semibold text-navy">{op.titulo}</span>
+                      {ativo && <span className="text-[11px] font-semibold text-accent ">✓ Em uso</span>}
                     </div>
                   </button>
                 );
@@ -277,52 +265,52 @@ export default function MinhaConta() {
             </div>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] space-y-4">
+          <div className="bg-white p-5 rounded-xl shadow-sm border border-line space-y-4">
             <div className="border-b border-gray-100 pb-2">
-              <h2 className="text-base font-black text-[#0C1D4D] uppercase tracking-wider">Alterar Senha</h2>
-              <p className="text-[11px] text-gray-400 font-bold uppercase mt-0.5">Defina uma nova senha para o seu acesso</p>
+              <h2 className="text-base font-semibold text-navy">Alterar Senha</h2>
+              <p className="text-[12px] text-gray-400 font-medium mt-0.5">Defina uma nova senha para o seu acesso</p>
             </div>
 
             <div>
-              <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Nova Senha</label>
+              <label className="block text-[12px] font-medium text-gray-500 mb-1">Nova Senha</label>
               <input
                 type="password"
                 placeholder="Mínimo 8 caracteres"
                 value={novaSenha}
                 onChange={e => setNovaSenha(e.target.value)}
-                className="w-full p-3 border-2 border-[#CBD5E1] rounded-xl text-sm font-bold bg-gray-50 text-[#0C1D4D] outline-none focus:border-[#336699]"
+                className="w-full p-3 border-2 border-line-strong rounded-lg text-sm font-semibold bg-gray-50 text-navy outline-none focus:border-accent"
               />
             </div>
 
             <div>
-              <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Confirmar Nova Senha</label>
+              <label className="block text-[12px] font-medium text-gray-500 mb-1">Confirmar Nova Senha</label>
               <input
                 type="password"
                 placeholder="Repita a nova senha"
                 value={confirmarSenha}
                 onChange={e => setConfirmarSenha(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && alterarSenha()}
-                className="w-full p-3 border-2 border-[#CBD5E1] rounded-xl text-sm font-bold bg-gray-50 text-[#0C1D4D] outline-none focus:border-[#336699]"
+                className="w-full p-3 border-2 border-line-strong rounded-lg text-sm font-semibold bg-gray-50 text-navy outline-none focus:border-accent"
               />
             </div>
 
             <button
               onClick={alterarSenha}
               disabled={salvando}
-              className="w-full bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs py-3 rounded-xl hover:bg-[#284B8C] transition-all shadow-md disabled:opacity-50"
+              className={`${botaoCls('primario', 'sm')} w-full`}
             >
               {salvando ? '...' : '🔒 Salvar Nova Senha'}
             </button>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] space-y-4">
+          <div className="bg-white p-5 rounded-xl shadow-sm border border-line space-y-4">
             <div className="border-b border-gray-100 pb-2 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-black text-[#0C1D4D] uppercase tracking-wider">🔐 Autenticação em Duas Etapas</h2>
-                <p className="text-[11px] text-gray-400 font-bold uppercase mt-0.5">Obrigatória para acessar a área Financeira</p>
+                <h2 className="text-base font-semibold text-navy">🔐 Autenticação em Duas Etapas</h2>
+                <p className="text-[12px] text-gray-400 font-medium mt-0.5">Obrigatória para acessar a área Financeira</p>
               </div>
               {!carregandoMfa && fatorMfa && !ativacaoMfa && (
-                <span className="text-[9px] font-black px-2.5 py-1 rounded-full uppercase bg-emerald-100 text-emerald-700 shrink-0">✓ Ativado</span>
+                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 shrink-0">✓ Ativado</span>
               )}
             </div>
 
@@ -331,7 +319,7 @@ export default function MinhaConta() {
             {!carregandoMfa && !ativacaoMfa && !fatorMfa && (
               <div className="text-center py-2">
                 <p className="text-xs text-gray-500 mb-4">Ative um aplicativo autenticador (Google Authenticator, Authy, etc.) para proteger seu acesso ao Financeiro com um código extra.</p>
-                <button onClick={iniciarAtivacaoMfa} className="w-full bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs py-3 rounded-xl hover:bg-[#284B8C] transition-all shadow-md">
+                <button onClick={iniciarAtivacaoMfa} className={`${botaoCls('primario', 'sm')} w-full`}>
                   🔐 Ativar 2FA
                 </button>
               </div>
@@ -340,7 +328,7 @@ export default function MinhaConta() {
             {!carregandoMfa && !ativacaoMfa && fatorMfa && (
               <div className="text-center py-2">
                 <p className="text-xs text-gray-500 mb-4">Seu acesso à área Financeira está protegido por um código de verificação adicional.</p>
-                <button onClick={desativarMfa} disabled={processandoMfa} className="w-full bg-white border-2 border-red-300 text-red-600 font-black uppercase tracking-widest text-xs py-3 rounded-xl hover:bg-red-50 transition-all disabled:opacity-50">
+                <button onClick={desativarMfa} disabled={processandoMfa} className={`${botaoCls('secundario', 'sm')} w-full`}>
                   {processandoMfa ? '...' : 'Desativar 2FA'}
                 </button>
               </div>
@@ -353,25 +341,25 @@ export default function MinhaConta() {
                   <img src={ativacaoMfa.qrCode} alt="QR code para ativar 2FA" className="w-40 h-40 border border-gray-200 rounded-lg" />
                 </div>
                 <div className="bg-gray-50 rounded-lg p-2 text-center">
-                  <p className="text-[9px] font-black text-gray-400 uppercase mb-1">Código manual</p>
-                  <p className="text-xs font-mono font-bold text-[#0C1D4D] break-all">{ativacaoMfa.segredo}</p>
+                  <p className="text-[12px] font-medium text-gray-400 mb-1">Código manual</p>
+                  <p className="text-xs font-mono font-semibold text-navy break-all">{ativacaoMfa.segredo}</p>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Código de 6 dígitos do app</label>
+                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Código de 6 dígitos do app</label>
                   <input
                     type="text" inputMode="numeric" maxLength={6} value={codigoMfa} autoFocus
                     onChange={e => setCodigoMfa(e.target.value.replace(/\D/g, ''))}
                     onKeyDown={e => e.key === 'Enter' && confirmarAtivacaoMfa()}
                     placeholder="000000"
-                    className="w-full text-center text-xl font-black tracking-[0.4em] p-3 border-2 border-[#CBD5E1] rounded-xl outline-none focus:border-[#336699]"
+                    className="w-full text-center text-xl font-bold tracking-[0.4em] p-3 border-2 border-line-strong rounded-lg outline-none focus:border-accent"
                   />
                 </div>
-                {erroMfa && <p className="text-xs text-red-600 font-bold text-center">{erroMfa}</p>}
+                {erroMfa && <p className="text-xs text-red-600 font-semibold text-center">{erroMfa}</p>}
                 <div className="flex gap-2">
-                  <button onClick={cancelarAtivacaoMfa} className="flex-1 bg-white border-2 border-gray-300 text-gray-500 font-black uppercase tracking-widest text-xs py-3 rounded-xl hover:bg-gray-50 transition-all">
+                  <button onClick={cancelarAtivacaoMfa} className={`${botaoCls('secundario', 'sm')} flex-1`}>
                     Cancelar
                   </button>
-                  <button onClick={confirmarAtivacaoMfa} disabled={processandoMfa || codigoMfa.length !== 6} className="flex-1 bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs py-3 rounded-xl hover:bg-[#284B8C] transition-all disabled:opacity-50">
+                  <button onClick={confirmarAtivacaoMfa} disabled={processandoMfa || codigoMfa.length !== 6} className={`${botaoCls('primario', 'sm')} flex-1`}>
                     {processandoMfa ? '...' : 'Confirmar'}
                   </button>
                 </div>

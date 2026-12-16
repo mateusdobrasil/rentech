@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import { supabase } from '../../../lib/supabase';
 import {
@@ -20,6 +19,7 @@ import { useToast, useConfirm } from '../../../components/ui/NotificationProvide
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { formatarDataBR } from '../../../lib/formatadores';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 const fmtTamanho = (b: number | null) => {
   if (!b) return '—';
@@ -52,7 +52,6 @@ interface DocumentoEmpresa {
 interface EmpresaCatalogo { id: number; nome: string; }
 
 export default function DocumentosPage() {
-  const router = useRouter();
   const [aba, setAba] = useState<'funcionarios' | 'empresa'>('funcionarios');
   const [loading, setLoading] = useState(true);
   const [linhas, setLinhas] = useState<LinhaPainel[]>([]);
@@ -382,63 +381,39 @@ export default function DocumentosPage() {
   const isPdf = (mime: string | null) => mime === 'application/pdf';
 
   const badgeValidade = (s: Documento['statusValidade']) => {
-    if (s === 'VENCIDO') return <span className="text-[9px] font-black bg-red-100 text-red-700 px-2 py-0.5 rounded-full uppercase">⚠ Vencido</span>;
-    if (s === 'VENCENDO') return <span className="text-[9px] font-black bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full uppercase">⏳ Vencendo</span>;
-    if (s === 'OK') return <span className="text-[9px] font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full uppercase">✓ Válido</span>;
+    if (s === 'VENCIDO') return <span className="text-[11px] font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded-full ">⚠ Vencido</span>;
+    if (s === 'VENCENDO') return <span className="text-[11px] font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full ">⏳ Vencendo</span>;
+    if (s === 'OK') return <span className="text-[11px] font-semibold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full ">✓ Válido</span>;
     return null;
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar esta página.</p>
-          <button onClick={() => router.push('/admin')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar esta página." voltarPara="/admin" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-4">
       <Analytics />
 
-      <div className="bg-[#DBEAFE] border-b border-[#BFDBFE] px-4 md:px-8 py-4 flex justify-between items-center shadow-sm">
-        <p className="text-[#1E40AF] font-medium text-sm">
-          📁 <strong>Gestão de Documentos</strong>. Arquivos da empresa e de cada colaborador.
-        </p>
-        <button onClick={() => router.push('/admin/rh')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BFDBFE] text-[#1E40AF] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR AO RH
-        </button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Gestão de Documentos" descricao="Gestão de RG, CPF, CTPS, comprovante de residência, contrato, ASO admissional/periódico, CNH, certificados, advertência e outros" /></div>
       </div>
 
       {/* ABAS */}
-      <div className="px-4 md:px-8 pt-4 flex-shrink-0 flex gap-2 border-b border-[#E2E8F0] bg-white">
+      <div className="px-4 md:px-8 pt-4 flex-shrink-0 flex gap-2 border-b border-line bg-white">
         <button
           onClick={() => setAba('funcionarios')}
-          className={`px-5 py-3 text-xs font-black uppercase tracking-wider rounded-t-lg transition-colors ${aba === 'funcionarios' ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}
+          className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'funcionarios' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
         >
           👤 Funcionários
         </button>
         <button
           onClick={() => setAba('empresa')}
-          className={`px-5 py-3 text-xs font-black uppercase tracking-wider rounded-t-lg transition-colors ${aba === 'empresa' ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}
+          className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'empresa' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
         >
-          🏢 Empresa {(totaisEmpresa.vencidos + totaisEmpresa.vencendo) > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{totaisEmpresa.vencidos + totaisEmpresa.vencendo}</span>}
+          🏢 Empresa {(totaisEmpresa.vencidos + totaisEmpresa.vencendo) > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{totaisEmpresa.vencidos + totaisEmpresa.vencendo}</span>}
         </button>
       </div>
 
@@ -450,41 +425,41 @@ export default function DocumentosPage() {
 
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Funcionários</p>
-            <p className="text-2xl font-black text-[#0C1D4D]">{totaisEscopo.funcionarios}</p>
+          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <p className="text-[12px] font-medium text-gray-400 mb-1">Funcionários</p>
+            <p className="text-2xl font-bold text-navy">{totaisEscopo.funcionarios}</p>
           </div>
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Total de documentos</p>
-            <p className="text-2xl font-black text-[#336699]">{totaisEscopo.totalDocs}</p>
+          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <p className="text-[12px] font-medium text-gray-400 mb-1">Total de documentos</p>
+            <p className="text-2xl font-bold text-accent">{totaisEscopo.totalDocs}</p>
           </div>
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Sem documentos</p>
-            <p className={`text-2xl font-black ${totaisEscopo.semDocumentos > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisEscopo.semDocumentos}</p>
+          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <p className="text-[12px] font-medium text-gray-400 mb-1">Sem documentos</p>
+            <p className={`text-2xl font-bold ${totaisEscopo.semDocumentos > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisEscopo.semDocumentos}</p>
           </div>
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Vencendo (30d)</p>
-            <p className={`text-2xl font-black ${totaisEscopo.vencendo > 0 ? 'text-amber-600' : 'text-gray-300'}`}>{totaisEscopo.vencendo}</p>
+          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <p className="text-[12px] font-medium text-gray-400 mb-1">Vencendo (30d)</p>
+            <p className={`text-2xl font-bold ${totaisEscopo.vencendo > 0 ? 'text-amber-600' : 'text-gray-300'}`}>{totaisEscopo.vencendo}</p>
           </div>
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Vencidos</p>
-            <p className={`text-2xl font-black ${totaisEscopo.vencidos > 0 ? 'text-red-600' : 'text-gray-300'}`}>{totaisEscopo.vencidos}</p>
+          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <p className="text-[12px] font-medium text-gray-400 mb-1">Vencidos</p>
+            <p className={`text-2xl font-bold ${totaisEscopo.vencidos > 0 ? 'text-red-600' : 'text-gray-300'}`}>{totaisEscopo.vencidos}</p>
           </div>
         </div>
 
         {/* Controles */}
-        <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <input type="text" placeholder="Buscar funcionário..." value={busca} onChange={e => setBusca(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC]" />
-            <div className="flex bg-gray-100 p-1 rounded-xl">
+            <input type="text" placeholder="Buscar funcionário..." value={busca} onChange={e => setBusca(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
+            <div className="flex bg-gray-100 p-1 rounded-lg">
               {(['TODOS', 'SEM', 'PENDENCIAS'] as const).map(f => (
-                <button key={f} onClick={() => setFiltro(f)} className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtro === f ? 'bg-[#0C1D4D] text-white' : 'text-gray-500'}`}>
+                <button key={f} onClick={() => setFiltro(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white' : 'text-gray-500'}`}>
                   {f === 'TODOS' ? 'Todos' : f === 'SEM' ? 'Sem docs' : 'Vencimentos'}
                 </button>
               ))}
             </div>
             {empresasCatalogoVisivel.length > 1 && (
-              <select value={filtroEmpresaFunc} onChange={e => setFiltroEmpresaFunc(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC]">
+              <select value={filtroEmpresaFunc} onChange={e => setFiltroEmpresaFunc(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt">
                 <option value="TODAS">🏭 Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
@@ -492,24 +467,24 @@ export default function DocumentosPage() {
           </div>
           <div className="flex items-center gap-2">
             <ExportarDocumentos accessToken={accessToken} nomesLista={filtradas.map(l => l.nome)} categorias={categorias} />
-            <button onClick={() => setMostrarCats(!mostrarCats)} className="text-[10px] font-black bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2.5 rounded-lg uppercase tracking-wider">⚙ Categorias</button>
+            <button onClick={() => setMostrarCats(!mostrarCats)} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2.5 rounded-lg">⚙ Categorias</button>
           </div>
         </div>
 
         {/* Painel de categorias */}
         {mostrarCats && (
-          <div className="bg-white p-5 rounded-2xl shadow-sm border-2 border-blue-200 mb-6">
-            <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider mb-3">Categorias de documento</h3>
+          <div className="bg-white p-5 rounded-xl shadow-sm border-2 border-blue-200 mb-6">
+            <h3 className="text-xs font-bold text-navy mb-3">Categorias de documento</h3>
             <div className="flex flex-wrap gap-2 items-end mb-4">
               <input type="text" value={novaCat} onChange={e => setNovaCat(e.target.value)} placeholder="Nova categoria..." className="p-2 border border-gray-300 rounded text-sm uppercase" />
-              <label className="flex items-center gap-2 text-[11px] font-black uppercase text-gray-600 cursor-pointer">
+              <label className="flex items-center gap-2 text-[12px] font-medium text-gray-600 cursor-pointer">
                 <input type="checkbox" checked={novaCatValidade} onChange={e => setNovaCatValidade(e.target.checked)} /> Tem validade
               </label>
-              <button onClick={adicionarCategoria} className="bg-[#336699] text-white font-black text-xs px-4 py-2 rounded-lg uppercase">Add</button>
+              <button onClick={adicionarCategoria} className={botaoCls('primario', 'sm')}>Add</button>
             </div>
             <div className="flex flex-wrap gap-2">
               {categorias.map(c => (
-                <span key={c.id} className="text-[10px] font-black bg-blue-50 text-blue-700 px-2 py-1 rounded uppercase">
+                <span key={c.id} className="text-[11px] font-semibold bg-blue-50 text-blue-700 px-2 py-1 rounded ">
                   {c.nome}{c.exige_validade && <span className="text-amber-500 ml-1">⏳</span>}
                 </span>
               ))}
@@ -518,45 +493,45 @@ export default function DocumentosPage() {
         )}
 
         {/* Lista de funcionários */}
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
-            <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider">Carregando...</div>
+            <div className="p-16 text-center text-gray-400 font-semibold">Carregando...</div>
           ) : filtradas.length === 0 ? (
-            <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider">Nenhum funcionário neste filtro.</div>
+            <div className="p-16 text-center text-gray-400 font-semibold">Nenhum funcionário neste filtro.</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm border-collapse">
+              <table className={tab.tabela}>
                 <thead>
-                  <tr className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                    <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px] tracking-wider">Funcionário</th>
-                    <th className="p-3 text-center font-black text-[#0C1D4D] uppercase text-[10px] tracking-wider">Docs</th>
-                    <th className="p-3 text-center font-black text-[#0C1D4D] uppercase text-[10px] tracking-wider">Situação</th>
-                    <th className="p-3 text-right font-black text-[#0C1D4D] uppercase text-[10px] tracking-wider">Ações</th>
+                  <tr className={tab.cabecalho}>
+                    <th className={`${tab.th} text-left`}>Funcionário</th>
+                    <th className={`${tab.th} text-center`}>Docs</th>
+                    <th className={`${tab.th} text-center`}>Situação</th>
+                    <th className={`${tab.th} text-right`}>Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtradas.map((l, idx) => (
-                    <tr key={l.nome} className={`${idx % 2 === 1 ? 'bg-[#F8FAFC]' : 'bg-white'} border-b border-[#E2E8F0] hover:bg-blue-50/40 cursor-pointer`} onClick={() => abrirFuncionario(l.nome)}>
-                      <td className="p-3">
-                        <span className="font-black text-[#0C1D4D] block">{l.nome}</span>
-                        <span className="text-[10px] text-gray-400 font-bold uppercase">{l.cargo || '—'}</span>
+                    <tr key={l.nome} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-white'} border-b border-line hover:bg-blue-50/40 cursor-pointer`} onClick={() => abrirFuncionario(l.nome)}>
+                      <td className="px-3 py-2.5">
+                        <span className="font-bold text-navy block">{l.nome}</span>
+                        <span className="text-[12px] text-gray-400 font-medium">{l.cargo || '—'}</span>
                         {empresasCatalogoVisivel.length > 1 && (
-                          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>
+                          <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>
                             🏭 {nomeEmpresa(l.empresaId)}
                           </span>
                         )}
                       </td>
-                      <td className="p-3 text-center font-black text-[#336699]">{l.totalDocs}</td>
-                      <td className="p-3 text-center">
-                        {l.semDocumentos ? <span className="text-[10px] font-black text-amber-500 uppercase">⚠ Sem documentos</span>
-                          : l.vencidos > 0 ? <span className="text-[10px] font-black text-red-600 uppercase">{l.vencidos} vencido(s)</span>
-                          : l.vencendo > 0 ? <span className="text-[10px] font-black text-amber-600 uppercase">{l.vencendo} vencendo</span>
-                          : <span className="text-[10px] font-black text-emerald-600 uppercase">✓ Em dia</span>}
+                      <td className="px-3 py-2.5 text-center font-bold text-accent">{l.totalDocs}</td>
+                      <td className="px-3 py-2.5 text-center">
+                        {l.semDocumentos ? <span className="text-[11px] font-semibold text-amber-500 ">⚠ Sem documentos</span>
+                          : l.vencidos > 0 ? <span className="text-[11px] font-semibold text-red-600 ">{l.vencidos} vencido(s)</span>
+                          : l.vencendo > 0 ? <span className="text-[11px] font-semibold text-amber-600 ">{l.vencendo} vencendo</span>
+                          : <span className="text-[11px] font-semibold text-emerald-600 ">✓ Em dia</span>}
                       </td>
-                      <td className="p-3 text-right" onClick={(e) => e.stopPropagation()}>
+                      <td className="px-3 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-2">
-                          <button onClick={() => abrirFuncionario(l.nome)} className="text-[10px] font-black text-[#0C1D4D] bg-white border border-[#0C1D4D] hover:bg-[#0C1D4D] hover:text-white px-3 py-1.5 rounded-lg uppercase transition-colors">👁 Ver</button>
-                          <button onClick={() => abrirParaEnviar(l.nome)} className="text-[10px] font-black text-white bg-[#16A34A] hover:bg-[#15803D] px-3 py-1.5 rounded-lg uppercase">＋ Enviar</button>
+                          <button onClick={() => abrirFuncionario(l.nome)} className={botaoCls('secundario', 'sm')}>👁 Ver</button>
+                          <button onClick={() => abrirParaEnviar(l.nome)} className={botaoCls('sucesso', 'sm')}>＋ Enviar</button>
                         </div>
                       </td>
                     </tr>
@@ -577,39 +552,39 @@ export default function DocumentosPage() {
 
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Total de documentos</p>
-            <p className="text-2xl font-black text-[#336699]">{totaisEmpresa.total}</p>
+          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <p className="text-[12px] font-medium text-gray-400 mb-1">Total de documentos</p>
+            <p className="text-2xl font-bold text-accent">{totaisEmpresa.total}</p>
           </div>
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Vencendo (30d)</p>
-            <p className={`text-2xl font-black ${totaisEmpresa.vencendo > 0 ? 'text-amber-600' : 'text-gray-300'}`}>{totaisEmpresa.vencendo}</p>
+          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <p className="text-[12px] font-medium text-gray-400 mb-1">Vencendo (30d)</p>
+            <p className={`text-2xl font-bold ${totaisEmpresa.vencendo > 0 ? 'text-amber-600' : 'text-gray-300'}`}>{totaisEmpresa.vencendo}</p>
           </div>
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Vencidos</p>
-            <p className={`text-2xl font-black ${totaisEmpresa.vencidos > 0 ? 'text-red-600' : 'text-gray-300'}`}>{totaisEmpresa.vencidos}</p>
+          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <p className="text-[12px] font-medium text-gray-400 mb-1">Vencidos</p>
+            <p className={`text-2xl font-bold ${totaisEmpresa.vencidos > 0 ? 'text-red-600' : 'text-gray-300'}`}>{totaisEmpresa.vencidos}</p>
           </div>
         </div>
 
         {/* Controles */}
-        <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <input type="text" placeholder="Buscar documento..." value={buscaEmpresa} onChange={e => setBuscaEmpresa(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC]" />
-            <select value={filtroEmpresaId} onChange={e => setFiltroEmpresaId(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC]">
+            <input type="text" placeholder="Buscar documento..." value={buscaEmpresa} onChange={e => setBuscaEmpresa(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
+            <select value={filtroEmpresaId} onChange={e => setFiltroEmpresaId(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt">
               <option value="TODAS">Todas as empresas</option>
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
-            <div className="flex bg-gray-100 p-1 rounded-xl">
+            <div className="flex bg-gray-100 p-1 rounded-lg">
               {(['TODOS', 'PENDENCIAS'] as const).map(f => (
-                <button key={f} onClick={() => setFiltroEmpresa(f)} className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtroEmpresa === f ? 'bg-[#0C1D4D] text-white' : 'text-gray-500'}`}>
+                <button key={f} onClick={() => setFiltroEmpresa(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroEmpresa === f ? 'bg-navy text-white' : 'text-gray-500'}`}>
                   {f === 'TODOS' ? 'Todos' : 'Vencimentos'}
                 </button>
               ))}
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => setMostrarCatsEmpresa(!mostrarCatsEmpresa)} className="text-[10px] font-black bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2.5 rounded-lg uppercase tracking-wider">⚙ Categorias</button>
-            <button onClick={() => setMostrarUploadEmpresa(!mostrarUploadEmpresa)} className={`text-[10px] font-black uppercase tracking-wider px-4 py-2.5 rounded-lg transition-colors ${mostrarUploadEmpresa ? 'bg-gray-200 text-gray-700' : 'bg-[#16A34A] text-white hover:bg-[#15803D]'}`}>
+            <button onClick={() => setMostrarCatsEmpresa(!mostrarCatsEmpresa)} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2.5 rounded-lg">⚙ Categorias</button>
+            <button onClick={() => setMostrarUploadEmpresa(!mostrarUploadEmpresa)} className={`text-[11px] font-bold px-4 py-2.5 rounded-lg transition-colors ${mostrarUploadEmpresa ? 'bg-gray-200 text-gray-700' : 'bg-green-600 text-white hover:bg-green-700'}`}>
               {mostrarUploadEmpresa ? '✕ Fechar envio' : '＋ Enviar documento'}
             </button>
           </div>
@@ -617,18 +592,18 @@ export default function DocumentosPage() {
 
         {/* Painel de categorias */}
         {mostrarCatsEmpresa && (
-          <div className="bg-white p-5 rounded-2xl shadow-sm border-2 border-blue-200 mb-6">
-            <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider mb-3">Categorias de documento da empresa</h3>
+          <div className="bg-white p-5 rounded-xl shadow-sm border-2 border-blue-200 mb-6">
+            <h3 className="text-xs font-bold text-navy mb-3">Categorias de documento da empresa</h3>
             <div className="flex flex-wrap gap-2 items-end mb-4">
               <input type="text" value={novaCatEmpresa} onChange={e => setNovaCatEmpresa(e.target.value)} placeholder="Nova categoria..." className="p-2 border border-gray-300 rounded text-sm uppercase" />
-              <label className="flex items-center gap-2 text-[11px] font-black uppercase text-gray-600 cursor-pointer">
+              <label className="flex items-center gap-2 text-[12px] font-medium text-gray-600 cursor-pointer">
                 <input type="checkbox" checked={novaCatValidadeEmpresa} onChange={e => setNovaCatValidadeEmpresa(e.target.checked)} /> Tem validade
               </label>
-              <button onClick={adicionarCategoriaEmpresa} className="bg-[#336699] text-white font-black text-xs px-4 py-2 rounded-lg uppercase">Add</button>
+              <button onClick={adicionarCategoriaEmpresa} className={botaoCls('primario', 'sm')}>Add</button>
             </div>
             <div className="flex flex-wrap gap-2">
               {categoriasEmpresa.map(c => (
-                <span key={c.id} className="text-[10px] font-black bg-blue-50 text-blue-700 px-2 py-1 rounded uppercase">
+                <span key={c.id} className="text-[11px] font-semibold bg-blue-50 text-blue-700 px-2 py-1 rounded ">
                   {c.nome}{c.exige_validade && <span className="text-amber-500 ml-1">⏳</span>}
                 </span>
               ))}
@@ -638,69 +613,69 @@ export default function DocumentosPage() {
 
         {/* Formulário de upload */}
         {mostrarUploadEmpresa && (
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] mb-6 space-y-3">
-            <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider mb-1">Enviar documento da empresa</h3>
+          <div className="bg-white p-5 rounded-xl shadow-sm border border-line mb-6 space-y-3">
+            <h3 className="text-xs font-bold text-navy mb-1">Enviar documento da empresa</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Empresa (CNPJ)</label>
-                <select value={upEmpresaEmpresa} onChange={e => setUpEmpresaEmpresa(e.target.value)} className="w-full p-2 border border-gray-300 rounded-lg text-sm font-bold bg-white">
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Empresa (CNPJ)</label>
+                <select value={upEmpresaEmpresa} onChange={e => setUpEmpresaEmpresa(e.target.value)} className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
                   <option value="">— Selecione —</option>
                   {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Categoria</label>
-                <select value={upCategoriaEmpresa} onChange={e => setUpCategoriaEmpresa(e.target.value)} className="w-full p-2 border border-gray-300 rounded-lg text-sm font-bold bg-white">
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Categoria</label>
+                <select value={upCategoriaEmpresa} onChange={e => setUpCategoriaEmpresa(e.target.value)} className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
                   <option value="">— Selecione —</option>
                   {categoriasEmpresa.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">
                   Validade {catSelecionadaEmpresa?.exige_validade && <span className="text-amber-500">(recomendada)</span>}
                 </label>
                 <input type="date" value={upValidadeEmpresa} onChange={e => setUpValidadeEmpresa(e.target.value)} className="w-full p-2 border border-gray-300 rounded-lg text-sm" />
               </div>
             </div>
             <div>
-              <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Título / descrição (opcional)</label>
+              <label className="block text-[12px] font-medium text-gray-500 mb-1">Título / descrição (opcional)</label>
               <input type="text" value={upTituloEmpresa} onChange={e => setUpTituloEmpresa(e.target.value)} placeholder="Ex: Cartão CNPJ atualizado 2026" className="w-full p-2 border border-gray-300 rounded-lg text-sm" />
             </div>
             <div>
-              <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Arquivo (PDF ou imagem)</label>
-              <input ref={upRefEmpresa} type="file" accept="application/pdf,image/*" onChange={e => setUpArquivoEmpresa(e.target.files?.[0] || null)} className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#0C1D4D] file:text-white file:font-bold file:text-xs file:uppercase" />
+              <label className="block text-[12px] font-medium text-gray-500 mb-1">Arquivo (PDF ou imagem)</label>
+              <input ref={upRefEmpresa} type="file" accept="application/pdf,image/*" onChange={e => setUpArquivoEmpresa(e.target.files?.[0] || null)} className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-navy file:text-white file:font-semibold file:text-xs file:uppercase" />
             </div>
-            <button onClick={enviarUploadEmpresa} disabled={enviandoEmpresa} className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-black uppercase tracking-widest text-xs py-3 rounded-xl disabled:opacity-50">
+            <button onClick={enviarUploadEmpresa} disabled={enviandoEmpresa} className={`${botaoCls('sucesso', 'sm')} w-full`}>
               {enviandoEmpresa ? '⏳ Enviando...' : '📤 Enviar Documento'}
             </button>
           </div>
         )}
 
         {/* Lista de documentos da empresa */}
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-3 md:p-4 space-y-2">
+        <div className="bg-white rounded-xl shadow-sm border border-line p-3 md:p-4 space-y-2">
           {carregandoEmpresa ? (
-            <p className="text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Carregando...</p>
+            <p className="text-center py-12 text-gray-400 font-semibold">Carregando...</p>
           ) : docsEmpresaFiltrados.length === 0 ? (
-            <p className="text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Nenhum documento da empresa encontrado.</p>
+            <p className="text-center py-12 text-gray-400 font-semibold">Nenhum documento da empresa encontrado.</p>
           ) : docsEmpresaFiltrados.map(doc => (
-            <div key={doc.id} className="bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] p-3 flex items-center gap-3">
+            <div key={doc.id} className="bg-surface-alt rounded-lg border border-line p-3 flex items-center gap-3">
               <div className="text-2xl">{isImagem(doc.tipo_mime) ? '🖼️' : isPdf(doc.tipo_mime) ? '📄' : '📎'}</div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-black text-[#0C1D4D] text-[13px] uppercase">{doc.categoria}</span>
+                  <span className="font-semibold text-navy text-[13px] ">{doc.categoria}</span>
                   {badgeValidade(doc.statusValidade)}
-                  <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase ${corSeloEmpresa(doc.empresa_id)}`}>
+                  <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corSeloEmpresa(doc.empresa_id)}`}>
                     {doc.empresa_id ? `🏢 ${empresasCatalogo.find(e => e.id === doc.empresa_id)?.nome || '?'}` : '🌐 Todas as empresas'}
                   </span>
                 </div>
                 {doc.titulo && <p className="text-[11px] text-gray-600">{doc.titulo}</p>}
-                <p className="text-[10px] text-gray-400">
+                <p className="text-[11px] text-gray-400">
                   {doc.nome_arquivo} · {fmtTamanho(doc.tamanho_bytes)}
                   {doc.data_validade && <> · vence {fmtData(doc.data_validade)}</>}
                 </p>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => abrirPreviewEmpresa(doc)} title="Visualizar" className="text-gray-400 hover:text-[#0C1D4D] p-1.5">👁</button>
+                <button onClick={() => abrirPreviewEmpresa(doc)} title="Visualizar" className="text-gray-400 hover:text-navy p-1.5">👁</button>
                 <button onClick={() => baixarEmpresa(doc)} title="Baixar" className="text-gray-400 hover:text-emerald-600 p-1.5">⬇</button>
                 <button onClick={() => excluirEmpresa(doc)} title="Excluir" className="text-gray-400 hover:text-red-600 p-1.5">🗑</button>
               </div>
@@ -713,14 +688,14 @@ export default function DocumentosPage() {
       {/* Drawer de documentos do funcionário */}
       {funcSel && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-end z-40" onClick={() => setFuncSel(null)}>
-          <div className="bg-[#F0F4F8] h-full w-full max-w-2xl shadow-2xl flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="bg-[#0C1D4D] text-white p-5 flex justify-between items-center">
+          <div className="bg-canvas h-full w-full max-w-2xl shadow-2xl flex flex-col" onClick={e => e.stopPropagation()}>
+            <div className="bg-navy text-white p-5 flex justify-between items-center">
               <div>
-                <h2 className="font-black uppercase tracking-wider">{funcSel}</h2>
+                <h2 className="font-bold">{funcSel}</h2>
                 <p className="text-[11px] text-blue-200">{docsFunc.length} documento(s)</p>
               </div>
               <div className="flex items-center gap-2">
-                <button onClick={() => setMostrarUpload(!mostrarUpload)} className={`font-black uppercase tracking-wider text-[10px] px-4 py-2 rounded-lg transition-colors ${mostrarUpload ? 'bg-white/20 text-white' : 'bg-[#16A34A] text-white hover:bg-[#15803D]'}`}>
+                <button onClick={() => setMostrarUpload(!mostrarUpload)} className={`font-bold text-[11px] px-4 py-2 rounded-lg transition-colors ${mostrarUpload ? 'bg-white/20 text-white' : 'bg-green-600 text-white hover:bg-green-700'}`}>
                   {mostrarUpload ? '✕ Fechar envio' : '＋ Enviar documento'}
                 </button>
                 <button onClick={() => setFuncSel(null)} className="text-white/70 hover:text-white text-xl px-2">✕</button>
@@ -732,32 +707,32 @@ export default function DocumentosPage() {
               <div className="bg-white border-b border-gray-200 p-5 space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Categoria</label>
-                    <select value={upCategoria} onChange={e => setUpCategoria(e.target.value)} className="w-full p-2 border border-gray-300 rounded-lg text-sm font-bold bg-white">
+                    <label className="block text-[12px] font-medium text-gray-500 mb-1">Categoria</label>
+                    <select value={upCategoria} onChange={e => setUpCategoria(e.target.value)} className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
                       <option value="">— Selecione —</option>
                       {categorias.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">
+                    <label className="block text-[12px] font-medium text-gray-500 mb-1">
                       Validade {catSelecionada?.exige_validade && <span className="text-amber-500">(recomendada)</span>}
                     </label>
                     <input type="date" value={upValidade} onChange={e => setUpValidade(e.target.value)} className="w-full p-2 border border-gray-300 rounded-lg text-sm" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Título / descrição (opcional)</label>
+                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Título / descrição (opcional)</label>
                   <input type="text" value={upTitulo} onChange={e => setUpTitulo(e.target.value)} placeholder="Ex: RG frente e verso" className="w-full p-2 border border-gray-300 rounded-lg text-sm" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Arquivo (PDF ou imagem)</label>
-                  <input ref={upRef} type="file" accept="application/pdf,image/*" onChange={e => setUpArquivo(e.target.files?.[0] || null)} className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-[#0C1D4D] file:text-white file:font-bold file:text-xs file:uppercase" />
+                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Arquivo (PDF ou imagem)</label>
+                  <input ref={upRef} type="file" accept="application/pdf,image/*" onChange={e => setUpArquivo(e.target.files?.[0] || null)} className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-navy file:text-white file:font-semibold file:text-xs file:uppercase" />
                 </div>
-                <label className="flex items-center gap-2 text-[11px] font-black uppercase text-gray-600 cursor-pointer bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 w-fit">
+                <label className="flex items-center gap-2 text-[11px] font-semibold text-gray-600 cursor-pointer bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 w-fit">
                   <input type="checkbox" checked={upVisivelPortal} onChange={e => setUpVisivelPortal(e.target.checked)} />
                   👤 Visível no Portal do Funcionário
                 </label>
-                <button onClick={enviarUpload} disabled={enviando} className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-black uppercase tracking-widest text-xs py-3 rounded-xl disabled:opacity-50">
+                <button onClick={enviarUpload} disabled={enviando} className={`${botaoCls('sucesso', 'sm')} w-full`}>
                   {enviando ? '⏳ Enviando...' : '📤 Enviar Documento'}
                 </button>
               </div>
@@ -766,19 +741,19 @@ export default function DocumentosPage() {
             {/* Lista de documentos */}
             <div className="flex-1 overflow-y-auto p-5 space-y-2">
               {carregandoDocs ? (
-                <p className="text-center py-12 text-gray-400 font-bold uppercase">Carregando...</p>
+                <p className="text-center py-12 text-gray-400 font-semibold ">Carregando...</p>
               ) : docsFunc.length === 0 ? (
-                <p className="text-center py-12 text-gray-400 font-bold uppercase">Nenhum documento. Clique em "Enviar" para adicionar.</p>
+                <p className="text-center py-12 text-gray-400 font-semibold ">Nenhum documento. Clique em "Enviar" para adicionar.</p>
               ) : docsFunc.map(doc => (
-                <div key={doc.id} className="bg-white rounded-xl border border-[#E2E8F0] p-3 flex items-center gap-3">
+                <div key={doc.id} className="bg-white rounded-lg border border-line p-3 flex items-center gap-3">
                   <div className="text-2xl">{isImagem(doc.tipo_mime) ? '🖼️' : isPdf(doc.tipo_mime) ? '📄' : '📎'}</div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-black text-[#0C1D4D] text-[13px] uppercase">{doc.categoria}</span>
+                      <span className="font-semibold text-navy text-[13px] ">{doc.categoria}</span>
                       {badgeValidade(doc.statusValidade)}
                     </div>
                     {doc.titulo && <p className="text-[11px] text-gray-600">{doc.titulo}</p>}
-                    <p className="text-[10px] text-gray-400">
+                    <p className="text-[11px] text-gray-400">
                       {doc.nome_arquivo} · {fmtTamanho(doc.tamanho_bytes)}
                       {doc.data_validade && <> · vence {fmtData(doc.data_validade)}</>}
                     </p>
@@ -786,12 +761,12 @@ export default function DocumentosPage() {
                   <div className="flex items-center gap-1">
                     <label
                       title="Visível no Portal do Funcionário"
-                      className={`flex items-center gap-1 text-[9px] font-black uppercase px-2 py-1.5 rounded-lg cursor-pointer transition-colors ${doc.visivel_portal ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-400'}`}
+                      className={`flex items-center gap-1 text-[11px] font-semibold px-2 py-1.5 rounded-lg cursor-pointer transition-colors ${doc.visivel_portal ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-gray-50 text-gray-400 ring-gray-200'}`}
                     >
                       <input type="checkbox" className="hidden" checked={doc.visivel_portal} onChange={() => alternarVisivelPortal(doc)} />
                       👤 Portal
                     </label>
-                    <button onClick={() => abrirPreview(doc)} title="Visualizar" className="text-gray-400 hover:text-[#0C1D4D] p-1.5">👁</button>
+                    <button onClick={() => abrirPreview(doc)} title="Visualizar" className="text-gray-400 hover:text-navy p-1.5">👁</button>
                     <button onClick={() => baixar(doc)} title="Baixar" className="text-gray-400 hover:text-emerald-600 p-1.5">⬇</button>
                     <button onClick={() => excluir(doc)} title="Excluir" className="text-gray-400 hover:text-red-600 p-1.5">🗑</button>
                   </div>
@@ -805,15 +780,15 @@ export default function DocumentosPage() {
       {/* Preview inline */}
       {previewUrl && previewDoc && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50" onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+          <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center p-4 border-b border-gray-200">
               <div>
-                <h3 className="font-black text-[#0C1D4D] uppercase text-sm">{previewDoc.categoria}</h3>
+                <h3 className="font-bold text-navy text-sm">{previewDoc.categoria}</h3>
                 <p className="text-[11px] text-gray-500">{previewDoc.nome_arquivo}</p>
               </div>
               <div className="flex items-center gap-2">
-                <button onClick={() => baixar(previewDoc)} className="text-[10px] font-black bg-emerald-600 text-white px-3 py-2 rounded-lg uppercase">⬇ Baixar</button>
-                <button onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }} className="text-[10px] font-black bg-gray-100 px-3 py-2 rounded-lg uppercase">Fechar</button>
+                <button onClick={() => baixar(previewDoc)} className={botaoCls('sucesso', 'sm')}>⬇ Baixar</button>
+                <button onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }} className="text-[11px] font-bold bg-gray-100 px-3 py-2 rounded-lg">Fechar</button>
               </div>
             </div>
             <div className="flex-1 overflow-auto bg-gray-100 flex items-center justify-center">
@@ -824,7 +799,7 @@ export default function DocumentosPage() {
               ) : (
                 <div className="p-12 text-center">
                   <p className="text-gray-500 mb-3">Este tipo de arquivo não tem pré-visualização.</p>
-                  <button onClick={() => baixar(previewDoc)} className="bg-[#0C1D4D] text-white font-black uppercase text-xs px-5 py-3 rounded-xl">⬇ Baixar arquivo</button>
+                  <button onClick={() => baixar(previewDoc)} className={botaoCls('primario', 'sm')}>⬇ Baixar arquivo</button>
                 </div>
               )}
             </div>
@@ -835,15 +810,15 @@ export default function DocumentosPage() {
       {/* Preview inline — documentos da empresa */}
       {previewUrlEmpresa && previewDocEmpresa && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50" onClick={() => { setPreviewUrlEmpresa(null); setPreviewDocEmpresa(null); }}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+          <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center p-4 border-b border-gray-200">
               <div>
-                <h3 className="font-black text-[#0C1D4D] uppercase text-sm">{previewDocEmpresa.categoria}</h3>
+                <h3 className="font-bold text-navy text-sm">{previewDocEmpresa.categoria}</h3>
                 <p className="text-[11px] text-gray-500">{previewDocEmpresa.nome_arquivo}</p>
               </div>
               <div className="flex items-center gap-2">
-                <button onClick={() => baixarEmpresa(previewDocEmpresa)} className="text-[10px] font-black bg-emerald-600 text-white px-3 py-2 rounded-lg uppercase">⬇ Baixar</button>
-                <button onClick={() => { setPreviewUrlEmpresa(null); setPreviewDocEmpresa(null); }} className="text-[10px] font-black bg-gray-100 px-3 py-2 rounded-lg uppercase">Fechar</button>
+                <button onClick={() => baixarEmpresa(previewDocEmpresa)} className={botaoCls('sucesso', 'sm')}>⬇ Baixar</button>
+                <button onClick={() => { setPreviewUrlEmpresa(null); setPreviewDocEmpresa(null); }} className="text-[11px] font-bold bg-gray-100 px-3 py-2 rounded-lg">Fechar</button>
               </div>
             </div>
             <div className="flex-1 overflow-auto bg-gray-100 flex items-center justify-center">
@@ -854,7 +829,7 @@ export default function DocumentosPage() {
               ) : (
                 <div className="p-12 text-center">
                   <p className="text-gray-500 mb-3">Este tipo de arquivo não tem pré-visualização.</p>
-                  <button onClick={() => baixarEmpresa(previewDocEmpresa)} className="bg-[#0C1D4D] text-white font-black uppercase text-xs px-5 py-3 rounded-xl">⬇ Baixar arquivo</button>
+                  <button onClick={() => baixarEmpresa(previewDocEmpresa)} className={botaoCls('primario', 'sm')}>⬇ Baixar arquivo</button>
                 </div>
               )}
             </div>

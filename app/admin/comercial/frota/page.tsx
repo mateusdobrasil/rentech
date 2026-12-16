@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import { supabase } from '../../../lib/supabase';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
+import { AcessoNegado, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
 
 // Listas fixas de apoio
 const ICONE_TIPO: Record<string, string> = {
@@ -98,7 +98,6 @@ function getUrgenciaVeiculo(v: Veiculo): 'vencido' | 'proximo' | null {
 }
 
 export default function ComercialFrotaPage() {
-  const router = useRouter();
   const { authLoading, acessoNegado, erro, tentarNovamente, permissaoBruta } = usePageAccess();
 
   // Estados de Dados
@@ -216,55 +215,31 @@ export default function ComercialFrotaPage() {
   // RENDERIZAÇÃO
   // ============================================================================
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar a Frota.</p>
-          <button onClick={() => router.push('/admin/comercial')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Comercial
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar a Frota." voltarPara="/admin/comercial" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-4">
       <Analytics />
 
-      <div className="bg-[#DBEAFE] border-b border-[#BFDBFE] px-4 md:px-8 py-4 flex-shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
-        <p className="text-[#1E40AF] font-medium text-sm">
-          🚚 <strong>Frota da Empresa</strong>. Consulte os veículos liberados para visualização pelo comercial.
-        </p>
-        <button onClick={() => router.push('/admin/comercial')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BFDBFE] text-[#1E40AF] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR AO COMERCIAL
-        </button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Documentos da Frota" descricao="Ficha dos veículos e documentos dos veículos da empresa." /></div>
       </div>
 
       <div className="px-4 md:px-8 py-6 flex-grow flex flex-col">
         {veiculosComAlerta.length > 0 && (
-          <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold px-4 py-3 rounded-lg">
+          <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold px-4 py-3 rounded-lg">
             ⚠️ {veiculosComAlerta.length} veículo(s) com Seguro, Licenciamento, IPVA ou Contrato de Locação vencido ou vencendo nos próximos 30 dias.
           </div>
         )}
 
         {loading ? (
-          <div className="text-center py-12 text-[#94A3B8] font-bold text-sm">Carregando frota...</div>
+          <div className="text-center py-12 text-subtle font-semibold text-sm">Carregando frota...</div>
         ) : veiculos.length === 0 ? (
-          <div className="text-center py-12 text-[#94A3B8] font-bold text-sm bg-white rounded-xl border border-dashed border-[#CBD5E1]">Nenhum veículo disponível para visualização no momento.</div>
+          <div className="text-center py-12 text-subtle font-semibold text-sm bg-white rounded-lg border border-dashed border-line-strong">Nenhum veículo disponível para visualização no momento.</div>
         ) : (
           <div className="flex flex-col md:flex-row gap-5 flex-grow min-h-0">
             {/* SIDEBAR: busca, filtros e lista de veículos */}
@@ -272,47 +247,47 @@ export default function ComercialFrotaPage() {
               <input
                 type="text"
                 placeholder="🔍 Buscar..."
-                className="p-2.5 border-2 border-[#E2E8F0] rounded-lg text-sm font-semibold text-[#0C1D4D] focus:border-[#336699] outline-none bg-white"
+                className="p-2.5 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none bg-white"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
               />
               <div className="flex gap-2">
                 <select
-                  className="flex-1 p-2 border-2 border-[#E2E8F0] rounded-lg text-[11px] font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer bg-white"
+                  className="flex-1 p-2 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white"
                   value={filtroStatus}
                   onChange={(e) => setFiltroStatus(e.target.value)}
                 >
-                  <option value="TODOS">TODOS OS STATUS</option>
+                  <option value="TODOS">Todos os status</option>
                   {STATUS_VEICULO.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
                 <select
-                  className="flex-1 p-2 border-2 border-[#E2E8F0] rounded-lg text-[11px] font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer bg-white"
+                  className="flex-1 p-2 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white"
                   value={filtroPropriedade}
                   onChange={(e) => setFiltroPropriedade(e.target.value)}
                 >
-                  <option value="TODOS">PRÓPRIO / ALUGADO</option>
+                  <option value="TODOS">Próprio / alugado</option>
                   {PROPRIEDADE_VEICULO.map(p => <option key={p} value={p}>{p}</option>)}
                 </select>
               </div>
               <select
-                className="p-2 border-2 border-[#E2E8F0] rounded-lg text-[11px] font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+                className="p-2 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
                 value={filtroEmpresaId ?? ''}
                 onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                 disabled={empresasCatalogoVisivel.length <= 1}
               >
-                {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 TODAS AS EMPRESAS</option>}
+                {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
 
-              <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-sm overflow-y-auto flex-grow max-h-[70vh] md:max-h-none divide-y divide-[#F1F5F9]">
+              <div className="bg-white rounded-lg border border-line shadow-sm overflow-y-auto flex-grow max-h-[70vh] md:max-h-none divide-y divide-surface-muted">
                 {veiculosFiltrados.length === 0 ? (
-                  <p className="text-center text-[#94A3B8] text-xs font-bold p-6">Nenhum veículo encontrado.</p>
+                  <p className="text-center text-subtle text-xs font-semibold p-6">Nenhum veículo encontrado.</p>
                 ) : (
                   veiculosFiltrados.map(v => (
                     <button
                       key={v.id}
                       onClick={() => setVeiculoSelecionadoId(v.id)}
-                      className={`w-full text-left p-3 flex items-center gap-3 transition-colors ${v.id === veiculoSelecionadoId ? 'bg-blue-50 border-l-4 border-[#336699]' : 'hover:bg-[#F8FAFC] border-l-4 border-transparent'}`}
+                      className={`w-full text-left p-3 flex items-center gap-3 transition-colors ${v.id === veiculoSelecionadoId ? 'bg-blue-50 border-l-4 border-accent' : 'hover:bg-surface-alt border-l-4 border-transparent'}`}
                     >
                       <span className="relative text-2xl flex-shrink-0">
                         {ICONE_TIPO[v.tipo] || '🚙'}
@@ -328,10 +303,10 @@ export default function ComercialFrotaPage() {
                         })()}
                       </span>
                       <div className="min-w-0 flex-grow">
-                        <p className="font-black text-[#0C1D4D] text-xs uppercase truncate">{v.apelido}</p>
-                        <p className="text-[10px] text-[#64748B] font-bold uppercase">{v.placa}</p>
+                        <p className="font-medium text-navy text-xs truncate">{v.apelido}</p>
+                        <p className="text-[12px] text-muted font-medium">{v.placa}</p>
                       </div>
-                      <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full border flex-shrink-0 ${COR_STATUS[v.status] || COR_STATUS['INATIVO']}`}>{v.status}</span>
+                      <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded-full border flex-shrink-0 ${COR_STATUS[v.status] || COR_STATUS['INATIVO']}`}>{v.status}</span>
                     </button>
                   ))
                 )}
@@ -339,9 +314,9 @@ export default function ComercialFrotaPage() {
             </div>
 
             {/* FICHA COMPLETA DO VEÍCULO SELECIONADO */}
-            <div className="flex-grow bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-y-auto">
+            <div className="flex-grow bg-white rounded-xl border border-line shadow-sm overflow-y-auto">
               {!veiculoDetalhe ? (
-                <div className="h-full flex items-center justify-center text-[#94A3B8] text-sm font-bold p-12 text-center">Selecione um veículo na lista ao lado para ver a ficha completa.</div>
+                <div className="h-full flex items-center justify-center text-subtle text-sm font-semibold p-12 text-center">Selecione um veículo na lista ao lado para ver a ficha completa.</div>
               ) : (
                 <FichaVeiculo veiculo={veiculoDetalhe} documentos={documentos.filter(d => d.veiculo_id === veiculoDetalhe.id)} empresasCatalogo={empresasCatalogo} />
               )}
@@ -359,8 +334,8 @@ export default function ComercialFrotaPage() {
 function Campo({ label, valor }: { label: string; valor?: string | number | null }) {
   return (
     <div>
-      <span className="block text-[10px] font-bold text-[#94A3B8] uppercase tracking-wide mb-0.5">{label}</span>
-      <span className="block text-sm font-bold text-[#0C1D4D]">{valor || valor === 0 ? valor : '—'}</span>
+      <span className="block text-[12px] font-medium text-subtle mb-0.5">{label}</span>
+      <span className="block text-sm font-semibold text-navy">{valor || valor === 0 ? valor : '—'}</span>
     </div>
   );
 }
@@ -377,21 +352,21 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
         <div className="flex items-center gap-3">
           <span className="text-4xl">{ICONE_TIPO[veiculo.tipo] || '🚙'}</span>
           <div>
-            <h2 className="font-black text-[#0C1D4D] text-lg uppercase tracking-wide">{veiculo.apelido}</h2>
-            <p className="text-xs text-[#64748B] font-bold uppercase">{veiculo.placa} · {veiculo.tipo}</p>
+            <h2 className="font-bold text-navy text-lg">{veiculo.apelido}</h2>
+            <p className="text-xs text-muted font-semibold">{veiculo.placa} · {veiculo.tipo}</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <span className={`text-[10px] font-black uppercase px-3 py-1.5 rounded-full border ${COR_STATUS[veiculo.status] || COR_STATUS['INATIVO']}`}>{veiculo.status}</span>
-          <span className={`text-[10px] font-black uppercase px-3 py-1.5 rounded-full border ${COR_PROPRIEDADE[veiculo.propriedade] || COR_PROPRIEDADE['PRÓPRIO']}`}>{veiculo.propriedade || 'PRÓPRIO'}</span>
-          <span className="text-[10px] font-black uppercase px-3 py-1.5 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
+          <span className={`text-[11px] font-medium px-3 py-1.5 rounded-full border ${COR_STATUS[veiculo.status] || COR_STATUS['INATIVO']}`}>{veiculo.status}</span>
+          <span className={`text-[11px] font-medium px-3 py-1.5 rounded-full border ${COR_PROPRIEDADE[veiculo.propriedade] || COR_PROPRIEDADE['PRÓPRIO']}`}>{veiculo.propriedade || 'PRÓPRIO'}</span>
+          <span className="text-[11px] font-medium px-3 py-1.5 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
             🏭 {veiculo.empresa_id ? (empresasCatalogo.find(e => e.id === veiculo.empresa_id)?.nome || '?') : 'Sem empresa'}
           </span>
         </div>
       </div>
 
       <div>
-        <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">Dados do Veículo</h4>
+        <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Dados do Veículo</h4>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Campo label="Marca" valor={veiculo.marca} />
           <Campo label="Modelo" valor={veiculo.modelo} />
@@ -407,7 +382,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
 
       {veiculo.propriedade === 'ALUGADO' ? (
         <div>
-          <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">Dados da Locação</h4>
+          <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Dados da Locação</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Campo label="Locadora" valor={veiculo.locacao_locadora} />
             <Campo label="Apólice da Locadora" valor={veiculo.locacao_apolice} />
@@ -415,13 +390,13 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
             <Campo label="Telefone" valor={veiculo.locacao_contato_telefone} />
           </div>
           <div className="flex items-center gap-2 mt-4">
-            <span className="text-[10px] text-[#94A3B8] font-bold uppercase">Vigência do Contrato</span>
-            <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${locacao.cor}`}>{locacao.texto}</span>
+            <span className="text-[12px] text-subtle font-medium">Vigência do Contrato</span>
+            <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${locacao.cor}`}>{locacao.texto}</span>
           </div>
         </div>
       ) : (
         <div>
-          <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">Dados do Seguro</h4>
+          <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Dados do Seguro</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Campo label="Apólice" valor={veiculo.apolice_numero} />
             <Campo label="Seguradora" valor={veiculo.seguradora} />
@@ -431,29 +406,29 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
             <Campo label="Corretora" valor={veiculo.corretora} />
           </div>
           <div className="flex items-center gap-2 mt-4">
-            <span className="text-[10px] text-[#94A3B8] font-bold uppercase">Vigência do Seguro</span>
-            <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${seguro.cor}`}>{seguro.texto}</span>
+            <span className="text-[12px] text-subtle font-medium">Vigência do Seguro</span>
+            <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${seguro.cor}`}>{seguro.texto}</span>
           </div>
         </div>
       )}
 
       <div>
-        <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">Documentação</h4>
+        <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Documentação</h4>
         <div className="flex items-center gap-3 flex-wrap mb-3">
-          <span className="text-[10px] text-[#94A3B8] font-bold uppercase">Licenciamento</span>
-          <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${crlv.cor}`}>{crlv.texto}</span>
-          <span className="text-[10px] text-[#94A3B8] font-bold uppercase">IPVA</span>
-          <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${ipva.cor}`}>{ipva.texto}</span>
+          <span className="text-[12px] text-subtle font-medium">Licenciamento</span>
+          <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${crlv.cor}`}>{crlv.texto}</span>
+          <span className="text-[12px] text-subtle font-medium">IPVA</span>
+          <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${ipva.cor}`}>{ipva.texto}</span>
         </div>
         {documentos.length === 0 ? (
-          <p className="text-xs text-[#94A3B8] font-medium">Nenhum documento disponível para visualização.</p>
+          <p className="text-xs text-subtle font-medium">Nenhum documento disponível para visualização.</p>
         ) : (
           <div className="flex flex-col gap-2">
             {documentos.map(doc => (
-              <a key={doc.id} href={doc.arquivo_url} target="_blank" rel="noopener noreferrer" className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-2 w-fit">
+              <a key={doc.id} href={doc.arquivo_url} target="_blank" rel="noopener noreferrer" className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-2 w-fit">
                 <span>{ICONE_DOCUMENTO[doc.tipo] || '📎'}</span>
                 <span className="uppercase">{doc.tipo}</span>
-                {doc.descricao && <span className="text-[#94A3B8] font-medium normal-case">— {doc.descricao}</span>}
+                {doc.descricao && <span className="text-subtle font-medium normal-case">— {doc.descricao}</span>}
               </a>
             ))}
           </div>
@@ -462,8 +437,8 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
 
       {veiculo.observacoes && (
         <div>
-          <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">Observações</h4>
-          <p className="text-sm text-[#475569] font-medium whitespace-pre-wrap">{veiculo.observacoes}</p>
+          <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Observações</h4>
+          <p className="text-sm text-slate-600 font-medium whitespace-pre-wrap">{veiculo.observacoes}</p>
         </div>
       )}
     </div>

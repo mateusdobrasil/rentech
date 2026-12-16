@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { dadosAfdAction, salvarParametrosAfdAction, gerarAfdAction, type DadosAfd, type ArquivoAfd } from '../actions/actions-afd';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { useToast } from '../../../components/ui/NotificationProvider';
+import { botaoCls } from '../../../components/ui/erp';
 
 const dataBR = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/');
 const formatarDoc = (d: string) => (d.length === 14 ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : d.length === 11 ? d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4') : d);
@@ -74,28 +75,28 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
   };
 
   const p = dados?.parametros;
-  const campo = 'w-full p-2.5 border border-[#CBD5E1] rounded-lg text-sm font-bold outline-none focus:border-[#336699] bg-[#F8FAFC]';
-  const rotulo = 'block text-[10px] font-black text-[#64748B] uppercase tracking-wider mb-1';
+  const campo = 'w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold outline-none focus:border-accent bg-surface-alt';
+  const rotulo = 'block text-[12px] font-medium text-muted mb-1';
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-xl max-h-[92vh] overflow-y-auto border border-[#E2E8F0]" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between p-5 border-b border-[#E2E8F0]">
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-xl max-h-[92vh] overflow-y-auto border border-line" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center justify-between p-5 border-b border-line">
           <div>
-            <h3 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">📄 AFD — Portaria 671</h3>
-            <p className="text-[11px] text-[#64748B]">Arquivo Fonte de Dados do ponto via WhatsApp (REP-P), para a fiscalização.</p>
+            <h3 className="text-sm font-semibold text-navy">📄 AFD — Portaria 671</h3>
+            <p className="text-[11px] text-muted">Arquivo Fonte de Dados do ponto via WhatsApp (REP-P), para a fiscalização.</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
         </div>
 
         {erro ? (
-          <p className="p-5 text-sm font-bold text-red-600">{erro}</p>
+          <p className="p-5 text-sm font-semibold text-red-600">{erro}</p>
         ) : !dados ? (
-          <p className="p-5 text-xs font-bold text-gray-400 uppercase">Carregando...</p>
+          <p className="p-5 text-xs font-semibold text-gray-400 ">Carregando...</p>
         ) : (
           <div className="p-5 space-y-5">
             {p?.semSql && (
-              <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold px-4 py-3 rounded-lg">
+              <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-4 py-3 rounded-lg">
                 Falta rodar o SQL do AFD (.sql/Pendentes/ponto_afd_portaria_671.sql) antes de gerar.
               </div>
             )}
@@ -104,12 +105,12 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
               <div className="sm:col-span-3">
                 <label className={rotulo}>Empresa (empregador)</label>
                 {dados.empresas.length === 0 ? (
-                  <p className="text-xs font-bold text-red-600">Nenhuma empresa liberada com CNPJ cadastrado.</p>
+                  <p className="text-xs font-semibold text-red-600">Nenhuma empresa liberada com CNPJ cadastrado.</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {dados.empresas.map(e => (
                       <button key={e.id} onClick={() => { setEmpresaId(e.id); setResultado(null); }}
-                        className={`px-3 py-1.5 rounded-full text-[11px] font-black uppercase border-2 transition-all ${corSeloEmpresa(e.id)} ${empresaId === e.id ? 'border-[#0C1D4D] shadow-sm' : 'border-transparent opacity-60 hover:opacity-100'}`}>
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 transition-all ${corSeloEmpresa(e.id)} ${empresaId === e.id ? 'border-navy shadow-sm' : 'border-transparent opacity-60 hover:opacity-100'}`}>
                         {e.nome}
                       </button>
                     ))}
@@ -126,7 +127,7 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
               </div>
               <div className="flex items-end">
                 <button onClick={() => gerar(false)} disabled={gerando || !empresaId || !!p?.semSql}
-                  className="w-full bg-[#0C1D4D] hover:bg-[#284B8C] disabled:opacity-40 text-white font-black uppercase tracking-widest text-xs py-3 rounded-lg transition-colors">
+                  className={`${botaoCls('primario', 'sm')} w-full`}>
                   {gerando ? 'Gerando...' : '⬇ Gerar AFD'}
                 </button>
               </div>
@@ -134,7 +135,7 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
             <div className="flex flex-wrap items-center justify-between gap-2 -mt-2">
               <p className="text-[11px] text-gray-400 flex-1 min-w-[200px]">O primeiro AFD oficial congela as marcações (não mudam mais). Para a contabilidade conferir antes, use a prévia.</p>
               <button onClick={() => gerar(true)} disabled={gerando || !empresaId}
-                className="text-[11px] font-black uppercase tracking-wider text-[#336699] border border-[#336699] hover:bg-[#F0F4F8] disabled:opacity-40 px-3 py-2 rounded-lg">
+                className={botaoCls('secundario', 'sm')}>
                 👁 Prévia (não congela)
               </button>
             </div>
@@ -150,26 +151,26 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
             )}
 
             {resultado && (
-              <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-4 space-y-2">
-                <p className="text-xs font-black text-[#0C1D4D] uppercase">✅ AFD gerado</p>
-                <p className="text-xs text-[#334155]">
+              <div className="bg-surface-alt border border-line rounded-lg p-4 space-y-2">
+                <p className="text-xs font-semibold text-navy ">✅ AFD gerado</p>
+                <p className="text-xs text-slate-700">
                   {resultado.marcacoes} marcação(ões) de {resultado.funcionarios} funcionário(s)
                   {resultado.primeiroNsr !== null && <> · NSR {resultado.primeiroNsr} a {resultado.ultimoNsr}</>}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={() => baixar(resultado.nomeTxt, resultado.txtBase64, 'text/plain')} className="text-[11px] font-black text-[#336699] underline">{resultado.nomeTxt}</button>
+                  <button onClick={() => baixar(resultado.nomeTxt, resultado.txtBase64, 'text/plain')} className="text-[11px] font-bold text-accent underline">{resultado.nomeTxt}</button>
                   {resultado.nomeP7s && resultado.p7sBase64 && (
-                    <button onClick={() => baixar(resultado.nomeP7s!, resultado.p7sBase64!, 'application/pkcs7-signature')} className="text-[11px] font-black text-[#336699] underline">{resultado.nomeP7s}</button>
+                    <button onClick={() => baixar(resultado.nomeP7s!, resultado.p7sBase64!, 'application/pkcs7-signature')} className="text-[11px] font-bold text-accent underline">{resultado.nomeP7s}</button>
                   )}
                 </div>
-                {resultado.avisos.map(a => <p key={a} className="text-[11px] font-bold text-amber-700">⚠ {a}</p>)}
+                {resultado.avisos.map(a => <p key={a} className="text-[11px] font-semibold text-amber-700">⚠ {a}</p>)}
               </div>
             )}
 
-            <div className="border-t border-[#E2E8F0] pt-4">
+            <div className="border-t border-line pt-4">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-[10px] font-black text-[#64748B] uppercase tracking-wider">Dados do REP-P</p>
-                {!editando && <button onClick={() => setEditando(true)} disabled={!!p?.semSql} className="text-[11px] font-black text-[#336699] disabled:opacity-40">Editar</button>}
+                <p className="text-[12px] font-medium text-muted">Dados do REP-P</p>
+                {!editando && <button onClick={() => setEditando(true)} disabled={!!p?.semSql} className="text-[11px] font-bold text-accent disabled:opacity-40">Editar</button>}
               </div>
               {editando ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -191,15 +192,15 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
                     <p className="text-[11px] text-gray-400 mt-1">Vale para as marcações que ainda não entraram em nenhum AFD; as já geradas ficam como estão.</p>
                   </div>
                   <div className="sm:col-span-2 flex gap-2">
-                    <button onClick={() => setEditando(false)} className="flex-1 text-[#64748B] font-bold text-xs py-2.5 rounded-lg border border-[#E2E8F0]">Cancelar</button>
-                    <button onClick={salvar} disabled={salvando} className="flex-1 bg-[#336699] hover:bg-[#284B8C] disabled:opacity-40 text-white font-black uppercase text-xs py-2.5 rounded-lg">{salvando ? 'Salvando...' : 'Salvar'}</button>
+                    <button onClick={() => setEditando(false)} className={`${botaoCls('secundario', 'sm')} flex-1`}>Cancelar</button>
+                    <button onClick={salvar} disabled={salvando} className={`${botaoCls('primario', 'sm')} flex-1`}>{salvando ? 'Salvando...' : 'Salvar'}</button>
                   </div>
                 </div>
               ) : (
                 <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                  <div><dt className="text-[10px] text-gray-400 font-bold uppercase">INPI</dt><dd className={`font-bold ${p?.inpiRegistro ? 'text-[#0C1D4D]' : 'text-amber-700'}`}>{p?.inpiRegistro || 'Ainda não registrado'}</dd></div>
-                  <div><dt className="text-[10px] text-gray-400 font-bold uppercase">Desenvolvedor</dt><dd className="font-bold text-[#0C1D4D]">{p?.desenvolvedorDocumento ? formatarDoc(p.desenvolvedorDocumento) : 'CNPJ da empresa'}</dd></div>
-                  <div><dt className="text-[10px] text-gray-400 font-bold uppercase">Coletor</dt><dd className="font-bold text-[#0C1D4D]">{p?.coletor} — {dados.coletores[p?.coletor || '01']}</dd></div>
+                  <div><dt className="text-[12px] text-gray-400 font-medium">INPI</dt><dd className={`font-semibold ${p?.inpiRegistro ? 'text-navy' : 'text-amber-700'}`}>{p?.inpiRegistro || 'Ainda não registrado'}</dd></div>
+                  <div><dt className="text-[12px] text-gray-400 font-medium">Desenvolvedor</dt><dd className="font-semibold text-navy">{p?.desenvolvedorDocumento ? formatarDoc(p.desenvolvedorDocumento) : 'CNPJ da empresa'}</dd></div>
+                  <div><dt className="text-[12px] text-gray-400 font-medium">Coletor</dt><dd className="font-semibold text-navy">{p?.coletor} — {dados.coletores[p?.coletor || '01']}</dd></div>
                 </dl>
               )}
             </div>

@@ -10,6 +10,7 @@ import {
 import { usePageAccess } from '../../components/hooks/usePageAccess';
 import { HubErro } from '../../components/ui/HubStates';
 import HubBackButton from '../../components/ui/HubBackButton';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, ChipFiltro, tab } from '../../components/ui/erp';
 import { useToast } from '../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../lib/coresEmpresa';
 import { formatarMoeda } from '../../lib/formatadores';
@@ -96,7 +97,6 @@ const rotuloPeriodo = (tipo: TipoRel, iso: string) => tipo === 'SEMANAL' ? `${da
 const pct = (v: number | null | undefined) => (v == null ? 'sem base de comparação' : `${v > 0 ? '+' : ''}${String(v).replace('.', ',')}% vs. média de 4 semanas`);
 
 export default function DiretoriaPage() {
-  const router = useRouter();
   const toast = useToast();
   const { authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
 
@@ -207,73 +207,44 @@ export default function DiretoriaPage() {
     if (res.ok) { toast('Parâmetro salvo.', 'success'); carregarParametros(); } else toast(res.erro || 'Erro ao salvar.', 'error');
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar o Diretor (IA).</p>
-          <button onClick={() => router.push('/admin')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Início
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar o Diretor (IA)." />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans pt-12 px-4 pb-16">
+    <div className="min-h-screen bg-canvas text-ink pt-6 px-4 pb-16">
       <Analytics />
       <div className="max-w-6xl mx-auto">
-        <div className="mb-6 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-black text-[#0C1D4D] uppercase tracking-tight">Diretor (IA)</h1>
-            <p className="text-[#64748B] font-medium">Diário às 10h, semanal na segunda às 8h, mensal no dia 1 e anual em 1º de janeiro, alertas às 12h e 18h — de cada empresa.</p>
-          </div>
-          {ehRelatorio && (
-            <button
-              onClick={gerarAgora}
-              disabled={gerando || !empresaId}
-              className="bg-[#0C1D4D] text-white px-5 py-3 rounded-lg font-bold uppercase text-xs tracking-wider hover:bg-[#284B8C] transition-colors disabled:opacity-50 disabled:cursor-wait shrink-0"
-              title="Calcula os números e pede à IA um relatório novo (sem enviar e-mail). Leva 1 a 2 minutos."
-            >
-              {gerando ? 'Gerando… (1–2 min)' : ehTipoRel(aba) ? `⟳ Gerar ${ROTULO_GERAR[aba]} agora` : ''}
-            </button>
-          )}
-          {aba === 'ALERTAS' && (
-            <button onClick={verificarAgora} disabled={verificando || !empresaId}
-              className="bg-[#0C1D4D] text-white px-5 py-3 rounded-lg font-bold uppercase text-xs tracking-wider hover:bg-[#284B8C] transition-colors disabled:opacity-50 disabled:cursor-wait shrink-0"
-              title="Procura alertas novos agora. O envio por e-mail continua sendo às 12h e às 18h.">
-              {verificando ? 'Verificando…' : '🔎 Verificar agora'}
-            </button>
-          )}
+        <div className="mb-5">
+          <CabecalhoPagina titulo="Diretor (IA)" descricao="Diário às 10h, semanal na segunda às 8h, mensal no dia 1 e anual em 1º de janeiro, alertas às 12h e 18h — de cada empresa."
+            acoes={<>
+              {ehRelatorio && (
+                <button onClick={gerarAgora} disabled={gerando || !empresaId} className={botaoCls('primario')}
+                  title="Calcula os números e pede à IA um relatório novo (sem enviar e-mail). Leva 1 a 2 minutos.">
+                  {gerando ? 'Gerando… (1–2 min)' : ehTipoRel(aba) ? `⟳ Gerar ${ROTULO_GERAR[aba]} agora` : ''}
+                </button>
+              )}
+              {aba === 'ALERTAS' && (
+                <button onClick={verificarAgora} disabled={verificando || !empresaId} className={botaoCls('primario')}
+                  title="Procura alertas novos agora. O envio por e-mail continua sendo às 12h e às 18h.">
+                  {verificando ? 'Verificando…' : '🔎 Verificar agora'}
+                </button>
+              )}
+            </>} />
         </div>
 
         <div className="flex flex-wrap items-center gap-2 mb-6">
           {empresas.length > 1 && empresas.map(e => (
-            <button
-              key={e.id}
-              onClick={() => { setEmpresaId(e.id); mostrar(aba, e.id, lista); }}
-              className={`px-4 py-2 rounded-full text-xs font-black uppercase tracking-wider border-2 transition-all ${e.id === empresaId ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-[#E2E8F0] hover:border-[#336699]'}`}
-            >
+            <ChipFiltro key={e.id} ativo={e.id === empresaId} corAtivo={corSeloEmpresa(e.id)} onClick={() => { setEmpresaId(e.id); mostrar(aba, e.id, lista); }}>
               {e.nome}
-            </button>
+            </ChipFiltro>
           ))}
-          <div className="flex bg-white rounded-full border border-[#E2E8F0] p-1 md:ml-auto overflow-x-auto max-w-full">
+          <div className="flex bg-white rounded-full border border-line p-1 md:ml-auto overflow-x-auto max-w-full">
             {ABAS.map(a => {
               const ativa = a.valor === 'RELATORIOS' ? ehRelatorio : aba === a.valor;
               return (
                 <button key={a.valor} onClick={() => mostrar(a.valor === 'RELATORIOS' ? ultimoTipo : a.valor, empresaId, lista)}
-                  className={`px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider whitespace-nowrap transition-colors ${ativa ? 'bg-[#0C1D4D] text-white' : 'text-gray-500 hover:text-[#0C1D4D]'}`}>
+                  className={`px-4 py-1.5 rounded-full text-[13px] whitespace-nowrap transition-colors ${ativa ? 'bg-navy text-white font-medium' : 'text-muted hover:text-ink'}`}>
                   {a.rotulo}
                 </button>
               );
@@ -285,7 +256,7 @@ export default function DiretoriaPage() {
           <div className="flex gap-1 mb-4 overflow-x-auto">
             {TIPOS_REL.map(t => (
               <button key={t} onClick={() => mostrar(t, empresaId, lista)}
-                className={`px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider whitespace-nowrap border transition-colors ${aba === t ? 'bg-white border-[#336699] text-[#0C1D4D]' : 'border-transparent text-gray-500 hover:text-[#0C1D4D]'}`}>
+                className={`px-3 py-1 rounded-lg text-[13px] whitespace-nowrap border transition-colors ${aba === t ? 'bg-white border-line-strong text-navy font-medium' : 'border-transparent text-muted hover:text-ink'}`}>
                 {ROTULO_TIPO[t]}
               </button>
             ))}
@@ -293,13 +264,13 @@ export default function DiretoriaPage() {
         )}
 
         {carregando ? (
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 text-center text-sm text-gray-400">Carregando…</div>
+          <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-gray-400">Carregando…</div>
         ) : empresas.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 text-center text-sm text-gray-500">Seu usuário não está vinculado a nenhuma empresa.</div>
+          <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-gray-500">Seu usuário não está vinculado a nenhuma empresa.</div>
         ) : ehRelatorio ? (
           <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-6">
-            <aside className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden lg:max-h-[80vh] lg:overflow-y-auto">
-              <p className="px-4 pt-4 pb-2 text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ DIARIO: 'Dias', SEMANAL: 'Semanas', MENSAL: 'Meses', ANUAL: 'Anos' }[aba as TipoRel]} — {empresaAtual?.nome}</p>
+            <aside className="bg-white rounded-xl border border-line shadow-sm overflow-hidden lg:max-h-[80vh] lg:overflow-y-auto">
+              <p className="px-4 pt-4 pb-2 text-[12px] font-medium text-gray-400">{{ DIARIO: 'Dias', SEMANAL: 'Semanas', MENSAL: 'Meses', ANUAL: 'Anos' }[aba as TipoRel]} — {empresaAtual?.nome}</p>
               {listaAba.length === 0 && (
                 <p className="px-4 pb-4 text-xs text-gray-500">
                   {{
@@ -317,15 +288,15 @@ export default function DiretoriaPage() {
                     <li key={r.id} className="shrink-0 lg:shrink">
                       <button
                         onClick={() => abrir(r.id)}
-                        className={`w-56 lg:w-full text-left px-4 py-3 border-l-4 transition-colors ${r.id === selecionadoId ? 'bg-[#F0F4F8] border-[#336699]' : 'border-transparent hover:bg-slate-50'}`}
+                        className={`w-56 lg:w-full text-left px-4 py-3 border-l-4 transition-colors ${r.id === selecionadoId ? 'bg-canvas border-accent' : 'border-transparent hover:bg-slate-50'}`}
                       >
                         <div className="flex items-center gap-2">
                           <span className={`w-2 h-2 rounded-full ${cor}`} />
-                          <span className="text-xs font-black text-[#0C1D4D]">
+                          <span className="text-xs font-bold text-navy">
                             {rotuloPeriodo(r.tipo, r.data_referencia)}
                           </span>
-                          {r.tipo === 'DIARIO' && <span className="text-[10px] text-gray-400 uppercase">{diaSemana(r.data_referencia)}</span>}
-                          {r.status === 'ERRO' && <span className="text-[9px] font-black text-red-600 uppercase ml-auto">erro</span>}
+                          {r.tipo === 'DIARIO' && <span className="text-[12px] text-gray-400">{diaSemana(r.data_referencia)}</span>}
+                          {r.status === 'ERRO' && <span className="text-[11px] font-semibold text-red-600 ml-auto">erro</span>}
                         </div>
                         <p className="text-[11px] text-gray-500 mt-1 line-clamp-2">{r.manchete || r.erro || '—'}</p>
                       </button>
@@ -335,7 +306,7 @@ export default function DiretoriaPage() {
               </ul>
             </aside>
             <main className="min-w-0">
-              {abrindo && !relatorio && <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 text-center text-sm text-gray-400">Abrindo…</div>}
+              {abrindo && !relatorio && <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-gray-400">Abrindo…</div>}
               {relatorio && relatorio.tipo === aba && <DetalheRelatorio r={relatorio} empresaNome={empresaAtual?.nome || ''} />}
             </main>
           </div>
@@ -348,9 +319,9 @@ export default function DiretoriaPage() {
         ) : (
           <div className="space-y-6">
           {empresaId && <Metas key={empresaId} accessToken={accessToken} empresaId={empresaId} empresaNome={empresaAtual?.nome || ''} />}
-          <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-5 space-y-4">
+          <section className="bg-white rounded-xl border border-line shadow-sm p-5 space-y-4">
             <div>
-              <p className="text-sm font-black text-[#0C1D4D]">Valores de corte dos alertas</p>
+              <p className="text-sm font-bold text-navy">Valores de corte dos alertas</p>
               <p className="text-xs text-gray-500">Valem para todas as empresas. Mudanças entram na próxima verificação.</p>
             </div>
             {parametros === null ? <p className="text-xs text-gray-400">Carregando…</p> : parametros.length === 0 ? (
@@ -358,16 +329,16 @@ export default function DiretoriaPage() {
             ) : parametros.map(p => (
               <div key={p.chave} className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 border-t border-gray-100 pt-4 first:border-t-0 first:pt-0">
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-black text-[#0C1D4D]">{p.rotulo}</p>
+                  <p className="text-xs font-bold text-navy">{p.rotulo}</p>
                   {p.descricao && <p className="text-[11px] text-gray-500">{p.descricao}</p>}
-                  {p.atualizado_por && <p className="text-[10px] text-gray-400 mt-0.5">Alterado por {p.atualizado_por} em {dataHora(p.atualizado_em)}</p>}
+                  {p.atualizado_por && <p className="text-[11px] text-gray-400 mt-0.5">Alterado por {p.atualizado_por} em {dataHora(p.atualizado_em)}</p>}
                 </div>
                 <div className="flex gap-2 shrink-0">
                   <input type="text" inputMode="decimal" value={edicao[p.chave] ?? String(p.valor).replace('.', ',')}
                     onChange={e => setEdicao({ ...edicao, [p.chave]: e.target.value })}
-                    className="w-32 p-2 border border-gray-300 rounded-lg text-xs font-bold text-right bg-gray-50 text-[#0C1D4D] outline-none focus:border-[#336699]" />
+                    className="w-32 p-2 border border-gray-300 rounded-lg text-xs font-semibold text-right bg-gray-50 text-navy outline-none focus:border-accent" />
                   <button onClick={() => salvarParametro(p)} disabled={edicao[p.chave] === undefined}
-                    className="bg-[#0C1D4D] text-white px-3 py-2 rounded-lg font-black uppercase text-[10px] tracking-wider hover:bg-[#284B8C] disabled:opacity-30">Salvar</button>
+                    className={botaoCls('primario', 'sm')}>Salvar</button>
                 </div>
               </div>
             ))}
@@ -394,28 +365,28 @@ function caminhoInterno(link: string): string {
 
 function ListaAlertas({ alertas }: { alertas: Alerta[] | null }) {
   const router = useRouter();
-  if (alertas === null) return <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 text-center text-sm text-gray-400">Carregando alertas…</div>;
-  if (alertas.length === 0) return <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 text-center text-sm text-emerald-700 font-bold">✓ Nenhum alerta registrado para esta empresa.</div>;
+  if (alertas === null) return <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-gray-400">Carregando alertas…</div>;
+  if (alertas.length === 0) return <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-emerald-700 font-semibold">✓ Nenhum alerta registrado para esta empresa.</div>;
   return (
     <div className="space-y-3">
       {alertas.map(a => {
         const t = TIPO_ALERTA[a.tipo] || { icone: '⚠️', rotulo: a.tipo };
         return (
-          <div key={a.id} className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 flex items-start gap-3">
+          <div key={a.id} className="bg-white rounded-xl border border-line shadow-sm p-4 flex items-start gap-3">
             <span className="text-lg leading-none mt-0.5">{t.icone}</span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-black text-[#0C1D4D]">{a.titulo}</p>
-                <span className="text-[9px] font-black text-gray-400 uppercase">{t.rotulo}</span>
+                <p className="text-sm font-bold text-navy">{a.titulo}</p>
+                <span className="text-[12px] font-medium text-gray-400">{t.rotulo}</span>
               </div>
               {a.detalhe && <p className="text-sm text-gray-600 mt-1">{a.detalhe}</p>}
-              <p className="text-[10px] text-gray-400 mt-2">
+              <p className="text-[11px] text-gray-400 mt-2">
                 Detectado {dataHora(a.detectado_em)} · {a.enviado_em ? `enviado ${dataHora(a.enviado_em)}` : a.envio_resultado || 'aguardando o próximo envio (12h ou 18h)'}
               </p>
             </div>
             {a.link && (
               <button onClick={() => router.push(caminhoInterno(a.link!))}
-                className="text-[10px] font-black text-[#336699] uppercase tracking-wider hover:underline shrink-0">Abrir</button>
+                className="text-[12px] font-medium text-accent hover:underline shrink-0">Abrir</button>
             )}
           </div>
         );
@@ -504,14 +475,14 @@ function MetasProgresso({ metas, avaliacoes }: { metas: any; avaliacoes?: { meta
     if (!comMeta.length) return null;
     const tipos = (comMeta[0].metas as any[]).map(x => ({ tipo: x.tipo, rotulo: x.rotulo }));
     return (
-      <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 overflow-x-auto">
-        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Metas mês a mês — realizado / meta</p>
-        <table className="w-full text-xs">
-          <thead><tr className="text-left text-[10px] text-gray-400 uppercase"><th className="pb-2 pr-3">Mês</th>{tipos.map(t => <th key={t.tipo} className="pb-2 pr-3">{t.rotulo}</th>)}</tr></thead>
+      <section className="bg-white rounded-xl border border-line shadow-sm p-4 overflow-x-auto">
+        <p className="text-[12px] font-medium text-gray-400 mb-3">Metas mês a mês — realizado / meta</p>
+        <table className={tab.tabela}>
+          <thead><tr className={tab.cabecalho}><th className={`${tab.th} pr-3`}>Mês</th>{tipos.map(t => <th key={t.tipo} className="pb-2 pr-3">{t.rotulo}</th>)}</tr></thead>
           <tbody>
             {comMeta.map(m => (
               <tr key={m.mes} className="border-t border-gray-100">
-                <td className="py-1.5 pr-3 font-bold text-[#0C1D4D]">{MESES_CURTOS[Number(m.mes.slice(5)) - 1]}</td>
+                <td className="py-1.5 pr-3 font-semibold text-navy">{MESES_CURTOS[Number(m.mes.slice(5)) - 1]}</td>
                 {(m.metas as any[]).map(x => (
                   <td key={x.tipo} className={`py-1.5 pr-3 ${COR_META[x.situacao] || 'text-gray-400'}`}>
                     {x.meta ? `${BRL(x.realizado ?? 0)} / ${BRL(x.meta)} (${String(x.pct_da_meta ?? 0).replace('.', ',')}%)` : '—'}
@@ -528,8 +499,8 @@ function MetasProgresso({ metas, avaliacoes }: { metas: any; avaliacoes?: { meta
   const lista = ((metas.metas || []) as any[]).filter(m => m.meta);
   if (!lista.length) return null;
   return (
-    <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4">
-      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Metas de {MESES_CURTOS[Number(String(metas.mes).slice(5)) - 1]}/{String(metas.mes).slice(0, 4)}</p>
+    <section className="bg-white rounded-xl border border-line shadow-sm p-4">
+      <p className="text-[12px] font-medium text-gray-400 mb-3">Metas de {MESES_CURTOS[Number(String(metas.mes).slice(5)) - 1]}/{String(metas.mes).slice(0, 4)}</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {lista.map(m => {
           const pctBarra = Math.max(0, Math.min(100, m.pct_da_meta ?? 0));
@@ -538,12 +509,12 @@ function MetasProgresso({ metas, avaliacoes }: { metas: any; avaliacoes?: { meta
           return (
             <div key={m.tipo}>
               <div className="flex items-baseline justify-between gap-2">
-                <p className="text-xs font-black text-[#0C1D4D]">{m.rotulo}</p>
-                <p className={`text-[10px] font-black uppercase ${COR_META[m.situacao] || 'text-gray-400'}`}>{ROTULO_SITUACAO_META[m.situacao] || ''}</p>
+                <p className="text-xs font-bold text-navy">{m.rotulo}</p>
+                <p className={`text-[11px] font-semibold ${COR_META[m.situacao] || 'text-gray-400'}`}>{ROTULO_SITUACAO_META[m.situacao] || ''}</p>
               </div>
-              <div className="relative h-2 bg-[#F0F4F8] rounded-full mt-1.5" title={esperado != null ? `Ritmo esperado até agora: ${BRL(m.esperado_ate_agora)}` : undefined}>
+              <div className="relative h-2 bg-canvas rounded-full mt-1.5" title={esperado != null ? `Ritmo esperado até agora: ${BRL(m.esperado_ate_agora)}` : undefined}>
                 <div className={`h-2 rounded-full ${cor}`} style={{ width: `${pctBarra}%` }} />
-                {esperado != null && !m.eh_teto && <div className="absolute top-[-3px] w-0.5 h-3.5 bg-[#0C1D4D]" style={{ left: `${esperado}%` }} />}
+                {esperado != null && !m.eh_teto && <div className="absolute top-[-3px] w-0.5 h-3.5 bg-navy" style={{ left: `${esperado}%` }} />}
               </div>
               <p className="text-[11px] text-gray-500 mt-1">
                 {m.realizado == null ? 'Sem dado no sistema' : `${BRL(m.realizado)} de ${BRL(m.meta)} (${String(m.pct_da_meta).replace('.', ',')}%)`}
@@ -579,20 +550,20 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
 
   return (
     <div className="space-y-5">
-      <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-5 md:p-6">
+      <section className="bg-white rounded-xl border border-line shadow-sm p-5 md:p-6">
         <div className="flex flex-wrap items-center gap-2 mb-3">
-          <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase ${corSeloEmpresa(r.empresa_id)}`}>{empresaNome}</span>
-          <span className="text-xs font-bold text-gray-500 capitalize">{periodo}</span>
-          {situacao && <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase border ${situacao.selo}`}>{situacao.rotulo}</span>}
+          <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${corSeloEmpresa(r.empresa_id)}`}>{empresaNome}</span>
+          <span className="text-xs font-semibold text-gray-500 capitalize">{periodo}</span>
+          {situacao && <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${situacao.selo}`}>{situacao.rotulo}</span>}
         </div>
         {c ? (
           <>
-            <h2 className="text-xl md:text-2xl font-black text-[#0C1D4D] leading-snug">{c.manchete}</h2>
+            <h2 className="text-xl md:text-2xl font-bold text-navy leading-snug">{c.manchete}</h2>
             {(c.resumo_semana || c.resumo) && <p className="text-sm text-gray-600 mt-3">{c.resumo_semana || c.resumo}</p>}
           </>
         ) : (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-            <p className="text-sm font-black text-red-700">A IA não conseguiu escrever este relatório.</p>
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+            <p className="text-sm font-bold text-red-700">A IA não conseguiu escrever este relatório.</p>
             <p className="text-xs text-red-600 mt-1">{r.erro}</p>
             <p className="text-xs text-gray-500 mt-2">Os números abaixo foram calculados normalmente. Use o botão de gerar para tentar de novo.</p>
           </div>
@@ -600,13 +571,13 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
       </section>
 
       <section>
-        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">{{ DIARIO: 'Números do dia', SEMANAL: 'Números da semana', MENSAL: 'Números do mês', ANUAL: 'Números do ano' }[r.tipo]}</p>
+        <p className="text-[12px] font-medium text-gray-400 mb-2">{{ DIARIO: 'Números do dia', SEMANAL: 'Números da semana', MENSAL: 'Números do mês', ANUAL: 'Números do ano' }[r.tipo]}</p>
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
           {numeros.map(n => (
-            <div key={n.titulo} className={`bg-white p-4 rounded-2xl border shadow-sm min-w-0 ${n.alerta ? 'border-red-200' : 'border-[#E2E8F0]'}`}>
-              <p className={`text-base font-black leading-tight truncate ${n.alerta ? 'text-red-600' : 'text-[#0C1D4D]'}`} title={n.valor}>{n.valor}</p>
-              <p className="text-[9px] font-black text-gray-500 uppercase tracking-wider leading-tight mt-1">{n.titulo}</p>
-              <p className="text-[10px] text-gray-400 font-medium mt-1 truncate" title={n.sub}>{n.sub}</p>
+            <div key={n.titulo} className={`bg-white p-4 rounded-xl border shadow-sm min-w-0 ${n.alerta ? 'border-red-200' : 'border-line'}`}>
+              <p className={`text-base font-bold leading-tight truncate ${n.alerta ? 'text-red-600' : 'text-navy'}`} title={n.valor}>{n.valor}</p>
+              <p className="text-[12px] font-medium text-gray-500 leading-tight mt-1">{n.titulo}</p>
+              <p className="text-[11px] text-gray-400 font-medium mt-1 truncate" title={n.sub}>{n.sub}</p>
             </div>
           ))}
         </div>
@@ -615,8 +586,8 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
       <MetasProgresso metas={ind.metas} avaliacoes={c?.metas} />
 
       {c && fechamento && c.caixa && (
-        <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Caixa — próximos 30/60/90 dias</p>
+        <section className="bg-white rounded-xl border border-line shadow-sm p-4">
+          <p className="text-[12px] font-medium text-gray-400 mb-2">Caixa — próximos 30/60/90 dias</p>
           <p className="text-sm text-gray-600">{c.caixa}</p>
         </section>
       )}
@@ -624,16 +595,16 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
       {c && (semanal || fechamento) && (prioridades.length > 0 || (c.tendencias || []).length > 0) && (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {prioridades.length > 0 && (
-            <div className="bg-[#0C1D4D] text-white rounded-2xl shadow-sm p-4">
-              <p className="text-[10px] font-black uppercase tracking-widest text-white/60 mb-2">{tituloPrioridades}</p>
+            <div className="bg-navy text-white rounded-xl shadow-sm p-4">
+              <p className="text-[11px] font-semibold text-white/60 mb-2">{tituloPrioridades}</p>
               <ol className="space-y-1.5">
-                {prioridades.map((p, i) => <li key={i} className="text-sm flex gap-2"><span className="font-black text-white/60">{i + 1}.</span><span>{p}</span></li>)}
+                {prioridades.map((p, i) => <li key={i} className="text-sm flex gap-2"><span className="font-bold text-white/60">{i + 1}.</span><span>{p}</span></li>)}
               </ol>
             </div>
           )}
           {(c.tendencias || []).length > 0 && (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4">
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Tendências</p>
+            <div className="bg-white rounded-xl border border-line shadow-sm p-4">
+              <p className="text-[12px] font-medium text-gray-400 mb-2">Tendências</p>
               <ul className="space-y-1">
                 {(c.tendencias || []).map((t, i) => <li key={i} className="text-xs text-gray-600 pl-3 relative before:content-['•'] before:absolute before:left-0 before:text-gray-400">{t}</li>)}
               </ul>
@@ -644,25 +615,25 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
 
       {c && (
         <section>
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Pontos de atenção</p>
+          <p className="text-[12px] font-medium text-gray-400 mb-2">Pontos de atenção</p>
           {c.pontos_de_atencao.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 text-sm text-emerald-700 font-bold">✓ Nada fora do normal {semanal ? 'nesta semana' : 'neste dia'}.</div>
+            <div className="bg-white rounded-xl border border-line p-5 text-sm text-emerald-700 font-semibold">✓ Nada fora do normal {semanal ? 'nesta semana' : 'neste dia'}.</div>
           ) : (
             <div className="space-y-3">
               {c.pontos_de_atencao.map((p, i) => (
-                <div key={i} className={`bg-white rounded-2xl border border-[#E2E8F0] border-l-4 ${COR_GRAVIDADE[p.gravidade]} shadow-sm p-4`}>
+                <div key={i} className={`bg-white rounded-xl border border-line border-l-4 ${COR_GRAVIDADE[p.gravidade]} shadow-sm p-4`}>
                   <div className="flex items-start gap-3">
                     <span className="text-lg leading-none mt-0.5">{ICONE_AREA[p.area]}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-black text-[#0C1D4D]">{p.titulo}</p>
-                        <span className="text-[9px] font-black text-gray-400 uppercase">{ROTULO_AREA[p.area]} · {p.gravidade.toLowerCase()}</span>
+                        <p className="text-sm font-bold text-navy">{p.titulo}</p>
+                        <span className="text-[12px] font-medium text-gray-400">{ROTULO_AREA[p.area]} · {p.gravidade.toLowerCase()}</span>
                       </div>
                       <p className="text-sm text-gray-600 mt-1">{p.detalhe}</p>
-                      {p.acao_sugerida && <p className="text-xs text-[#284B8C] font-bold mt-2">→ {p.acao_sugerida}</p>}
+                      {p.acao_sugerida && <p className="text-xs text-navy-hover font-semibold mt-2">→ {p.acao_sugerida}</p>}
                     </div>
                     {LINK_AREA[p.area] && (
-                      <button onClick={() => router.push(LINK_AREA[p.area]!)} className="text-[10px] font-black text-[#336699] uppercase tracking-wider hover:underline shrink-0">Abrir</button>
+                      <button onClick={() => router.push(LINK_AREA[p.area]!)} className="text-[12px] font-medium text-accent hover:underline shrink-0">Abrir</button>
                     )}
                   </div>
                 </div>
@@ -673,12 +644,12 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
       )}
 
       {c && semanal && (c.agenda_proxima_semana || []).length > 0 && (
-        <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Agenda da semana que começa</p>
+        <section className="bg-white rounded-xl border border-line shadow-sm p-4">
+          <p className="text-[12px] font-medium text-gray-400 mb-3">Agenda da semana que começa</p>
           <ul className="space-y-2">
             {(c.agenda_proxima_semana || []).map((a, i) => (
               <li key={i} className="flex gap-3 text-sm">
-                <span className="text-xs font-black text-[#0C1D4D] w-16 shrink-0">{/^\d{4}-\d{2}-\d{2}$/.test(a.data) ? `${dataCurta(a.data)} ${diaSemana(a.data)}` : a.data}</span>
+                <span className="text-xs font-bold text-navy w-16 shrink-0">{/^\d{4}-\d{2}-\d{2}$/.test(a.data) ? `${dataCurta(a.data)} ${diaSemana(a.data)}` : a.data}</span>
                 <span className="text-gray-600">{a.descricao}</span>
               </li>
             ))}
@@ -689,8 +660,8 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
       {c && c.secoes.length > 0 && (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {c.secoes.map((s, i) => (
-            <div key={i} className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4">
-              <p className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider mb-1">{ICONE_AREA[s.area]} {ROTULO_AREA[s.area]}</p>
+            <div key={i} className="bg-white rounded-xl border border-line shadow-sm p-4">
+              <p className="text-xs font-semibold text-navy mb-1">{ICONE_AREA[s.area]} {ROTULO_AREA[s.area]}</p>
               <p className="text-sm text-gray-600">{s.resumo}</p>
               {s.itens.length > 0 && (
                 <ul className="mt-2 space-y-1">
@@ -703,21 +674,21 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
       )}
 
       {c && (pendAbertas.length > 0 || pendResolvidas.length > 0) && (
-        <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">Pendências que o diretor está acompanhando</p>
+        <section className="bg-white rounded-xl border border-line shadow-sm p-4">
+          <p className="text-[12px] font-medium text-gray-400 mb-3">Pendências que o diretor está acompanhando</p>
           <ul className="space-y-2">
             {pendAbertas.map(p => (
               <li key={p.id} className="flex items-start gap-2 text-sm">
                 <span className="text-amber-500 mt-0.5">●</span>
                 <span className="flex-1 text-gray-700">{p.descricao}</span>
-                <span className="text-[10px] text-gray-400 font-bold shrink-0">desde {dataCurta(p.desde)}</span>
+                <span className="text-[11px] text-gray-400 font-semibold shrink-0">desde {dataCurta(p.desde)}</span>
               </li>
             ))}
             {pendResolvidas.map(p => (
               <li key={p.id} className="flex items-start gap-2 text-sm">
                 <span className="text-emerald-500 mt-0.5">✓</span>
                 <span className="flex-1 text-gray-400 line-through">{p.descricao}</span>
-                <span className="text-[10px] text-emerald-600 font-bold shrink-0">resolvida</span>
+                <span className="text-[11px] text-emerald-600 font-semibold shrink-0">resolvida</span>
               </li>
             ))}
           </ul>
@@ -725,8 +696,8 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
       )}
 
       {(c?.observacoes_dados || (ind.avisos || []).length > 0) && (
-        <section className="bg-slate-50 rounded-2xl border border-[#E2E8F0] p-4">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Sobre os dados</p>
+        <section className="bg-slate-50 rounded-xl border border-line p-4">
+          <p className="text-[12px] font-medium text-gray-400 mb-2">Sobre os dados</p>
           {c?.observacoes_dados && <p className="text-xs text-gray-600 mb-2">{c.observacoes_dados}</p>}
           <ul className="space-y-1">
             {(ind.avisos || []).map((a: string, i: number) => <li key={i} className="text-[11px] text-gray-500">• {a}</li>)}
@@ -734,7 +705,7 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
         </section>
       )}
 
-      <p className="text-[10px] text-gray-400">
+      <p className="text-[11px] text-gray-400">
         Gerado {r.gerado_por === 'CRON' ? 'automaticamente' : `por ${r.gerado_por}`} em {new Date(r.gerado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
         {r.modelo && ` · ${r.modelo}`}
         {r.custo_usd != null && ` · US$ ${Number(r.custo_usd).toFixed(4)}`}

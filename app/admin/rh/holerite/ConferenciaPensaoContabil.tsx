@@ -7,6 +7,7 @@
 // (contrato só documental; 13º/férias Via Contabilidade). Servidor em
 // app/lib/pensaoContabil.ts.
 import { formatarMoeda } from '../../../lib/formatadores';
+import { tab } from '../../../components/ui/erp';
 
 export interface LinhaConferenciaPensaoUI {
   chave: string;
@@ -36,38 +37,38 @@ export default function ConferenciaPensaoContabil({ linhas, carregando, msgSql, 
 }) {
   return (
     <div className="mt-4 border-t border-purple-100 pt-3">
-      <h4 className="text-[10px] font-black text-purple-700 uppercase tracking-wider mb-1">🔍 Conferência com a contabilidade</h4>
-      <p className="text-[9px] font-bold text-gray-500 uppercase mb-2 leading-relaxed">
+      <h4 className="text-[11px] font-bold text-purple-700 mb-1">🔍 Conferência com a contabilidade</h4>
+      <p className="text-[12px] font-medium text-gray-500 mb-2 leading-relaxed">
         Pensão lida nos PDFs importados (holerite mensal, 13º e recibo de férias) × o nosso pagamento. Quem recebe pela nossa folha tem o desconto aqui e a OP sai com o nosso valor;
         quando quem paga é a contabilidade, ela desconta e a OP sai com o valor lido.
       </p>
-      {msgSql && <p className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-2">⚠ {msgSql}</p>}
-      {carregando && <p className="text-[10px] font-bold text-purple-500 uppercase animate-pulse">Lendo os documentos da contabilidade…</p>}
+      {msgSql && <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-2">⚠ {msgSql}</p>}
+      {carregando && <p className="text-[11px] font-semibold text-purple-500 animate-pulse">Lendo os documentos da contabilidade…</p>}
       {!carregando && !msgSql && linhas.length === 0 && (
-        <p className="text-[10px] font-bold text-gray-400 uppercase">Nenhum documento da contabilidade com pensão para conferir.</p>
+        <p className="text-[12px] font-medium text-gray-400">Nenhum documento da contabilidade com pensão para conferir.</p>
       )}
       {linhas.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full text-[10px]">
+          <table className={tab.tabela}>
             <thead>
-              <tr className="text-[9px] uppercase text-gray-500 border-b border-purple-100">
-                <th className="text-left py-1 pr-2">Pagamento</th>
-                <th className="text-right py-1 px-2">Contabilidade</th>
-                <th className="text-right py-1 px-2">Nosso / OP</th>
-                <th className="text-right py-1 px-2">Diferença</th>
-                <th className="py-1 pl-2"></th>
+              <tr className={tab.cabecalho}>
+                <th className={`${tab.th} text-left pr-2`}>Pagamento</th>
+                <th className={`${tab.th} text-right`}>Contabilidade</th>
+                <th className={`${tab.th} text-right`}>Nosso / OP</th>
+                <th className={`${tab.th} text-right`}>Diferença</th>
+                <th className={`${tab.th} pl-2`}></th>
               </tr>
             </thead>
             <tbody>
               {linhas.map(l => {
                 const lt = l.leitura;
-                const contab = lt.erro ? <span className="text-red-600 font-bold" title={lt.erro}>não lido</span>
+                const contab = lt.erro ? <span className="text-red-600 font-semibold" title={lt.erro}>não lido</span>
                   : lt.total == null ? <span className="text-gray-400">—</span>
                   : (
                     <span title={lt.itens.map(i => `${i.descricao}: ${formatarMoeda(i.valor)}`).join('\n') || 'Sem linha de pensão'}>
                       <b className="text-purple-800">{formatarMoeda(lt.total)}</b>
                       {lt.itens.length === 1 && lt.itens[0].referencia ? <span className="text-gray-500"> ({pct(lt.itens[0].referencia)})</span> : null}
-                      {lt.inss != null && <span className="block text-[9px] text-gray-400">INSS {formatarMoeda(lt.inss)}</span>}
+                      {lt.inss != null && <span className="block text-[11px] text-gray-400">INSS {formatarMoeda(lt.inss)}</span>}
                     </span>
                   );
                 const nosso = l.via === 'CONTABILIDADE'
@@ -75,21 +76,21 @@ export default function ConferenciaPensaoContabil({ linhas, carregando, msgSql, 
                     ? <span>OP {l.opNumeros.map(n => `#${n}`).join(', ')}: <b>{formatarMoeda(l.opTotal)}</b></span>
                     : <span className="text-gray-400">sem OP</span>)
                   : l.nosso != null
-                    ? <span title={l.nossoDetalhe.join('\n')}><b>{formatarMoeda(l.nosso)}</b>{l.opTotal != null && <span className="block text-[9px] text-gray-400">OP {l.opNumeros.map(n => `#${n}`).join(', ')}</span>}</span>
+                    ? <span title={l.nossoDetalhe.join('\n')}><b>{formatarMoeda(l.nosso)}</b>{l.opTotal != null && <span className="block text-[11px] text-gray-400">OP {l.opNumeros.map(n => `#${n}`).join(', ')}</span>}</span>
                     : <span className="text-gray-400">{l.via === 'NENHUMA' ? 'não pago aqui' : 'não fechado'}</span>;
                 const dif = l.diferenca;
                 return (
                   <tr key={l.chave} className="border-b border-purple-50 align-top">
                     <td className="py-1.5 pr-2">
-                      <span className="font-black text-gray-700 uppercase">{l.rotulo}</span>
-                      <span className={`ml-1 text-[8px] font-black px-1.5 py-0.5 rounded uppercase ${l.via === 'CONTABILIDADE' ? 'bg-sky-100 text-sky-700' : l.via === 'EMPRESA' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-500'}`}>
+                      <span className="font-semibold text-gray-700 ">{l.rotulo}</span>
+                      <span className={`ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded ${l.via === 'CONTABILIDADE' ? 'bg-sky-50 text-sky-700 ring-sky-200' : l.via === 'EMPRESA' ? 'bg-purple-50 text-purple-700 ring-purple-200' : 'bg-gray-50 text-gray-500 ring-gray-200'}`}>
                         {l.via === 'CONTABILIDADE' ? 'Contabilidade paga' : l.via === 'EMPRESA' ? 'Nossa folha' : 'Fora daqui'}
                       </span>
-                      {!l.pensaoAtiva && <span className="block text-[9px] font-bold text-gray-400 uppercase">pensão cadastrada fora da vigência</span>}
+                      {!l.pensaoAtiva && <span className="block text-[12px] font-medium text-gray-400">pensão cadastrada fora da vigência</span>}
                     </td>
                     <td className="py-1.5 px-2 text-right">{contab}</td>
                     <td className="py-1.5 px-2 text-right">{nosso}</td>
-                    <td className="py-1.5 px-2 text-right font-black">
+                    <td className="py-1.5 px-2 text-right font-bold">
                       {dif == null ? <span className="text-gray-300">—</span>
                         : Math.abs(dif) < 0.01 ? <span className="text-emerald-600">✓ bate</span>
                         : <span className="text-red-600" title="Contabilidade − nosso">⚠ {dif > 0 ? '+' : '−'}{formatarMoeda(Math.abs(dif))}</span>}
@@ -97,12 +98,12 @@ export default function ConferenciaPensaoContabil({ linhas, carregando, msgSql, 
                     <td className="py-1.5 pl-2 text-right whitespace-nowrap">
                       {l.podeGerarOp && (
                         <button onClick={() => onGerarOp(l)} disabled={!!ocupado}
-                          className="text-[9px] font-black uppercase bg-purple-600 text-white px-2 py-1 rounded mr-1 disabled:opacity-50">
+                          className="text-[11px] font-bold bg-purple-600 text-white px-2 py-1 rounded mr-1 disabled:opacity-50">
                           {ocupado === l.chave ? '…' : 'Gerar OP'}
                         </button>
                       )}
                       <button onClick={() => onReler(l)} disabled={!!ocupado} title="Ler de novo o PDF da contabilidade"
-                        className="text-[9px] font-black uppercase bg-purple-100 text-purple-700 px-2 py-1 rounded disabled:opacity-50">
+                        className="text-[11px] font-bold bg-purple-100 text-purple-700 px-2 py-1 rounded disabled:opacity-50">
                         {ocupado === l.chave ? '…' : '↻ Reler'}
                       </button>
                     </td>

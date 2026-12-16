@@ -7,7 +7,6 @@
 // abaixo). Escala é por dia (não é modelo semanal fixo); "Copiar de ontem"
 // cobre a rotina que se repete sem precisar remontar tudo.
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import {
   DndContext, DragOverlay, useDraggable, useDroppable, PointerSensor, useSensor, useSensors,
@@ -26,6 +25,7 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, usePrompt, useConfirm } from '../../../components/ui/NotificationProvider';
 import logoColorido from '../../../imgs/logo.png';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
 
 interface Empresa { id: number; nome: string; }
 interface Funcionario { nome_completo: string; cargo: string | null; departamento: string | null; empresa_id: number | null; ativo: boolean; }
@@ -76,15 +76,15 @@ function FuncionarioCard({ dragId, nome, cargo, arrastando, confirmado, notifica
     <div
       ref={dragId ? setNodeRef : undefined} {...(dragId ? { ...listeners, ...attributes } : {})}
       onClick={onClick}
-      className={`${dragId ? 'touch-none select-none cursor-grab active:cursor-grabbing' : ''} bg-white rounded-xl border-2 px-3 py-2 shadow-sm transition-all ${
-        isDragging || arrastando ? 'opacity-30 border-[#336699]' : selecionado ? 'border-[#336699] bg-blue-50 ring-2 ring-[#336699]/30' : 'border-[#E2E8F0]'
+      className={`${dragId ? 'touch-none select-none cursor-grab active:cursor-grabbing' : ''} bg-white rounded-lg border-2 px-3 py-2 shadow-sm transition-all ${
+        isDragging || arrastando ? 'opacity-30 border-accent' : selecionado ? 'border-accent bg-blue-50 ring-2 ring-accent/30' : 'border-line'
       }`}
     >
       <div className="flex items-center justify-between gap-1">
-        <p className="text-sm font-bold text-[#0C1D4D] truncate">{nome}</p>
+        <p className="text-sm font-semibold text-navy truncate">{nome}</p>
         <div className="flex items-center gap-1 shrink-0">
           {!!turnos && turnos > 0 && (
-            <span title={`Já tem ${turnos} turno(s) hoje`} className="text-[9px] font-black text-amber-700 bg-amber-100 rounded-full px-1.5 py-0.5">{turnos}×</span>
+            <span title={`Já tem ${turnos} turno(s) hoje`} className="text-[11px] font-bold text-amber-700 bg-amber-100 rounded-full px-1.5 py-0.5">{turnos}×</span>
           )}
           {/* Sem notificação ainda: sem ícone (evita poluir antes do 1º envio).
               Notificado mas sem confirmar: 📨. Confirmou: ✅. */}
@@ -95,7 +95,7 @@ function FuncionarioCard({ dragId, nome, cargo, arrastando, confirmado, notifica
           ) : null}
         </div>
       </div>
-      {cargo && <p className="text-[10px] text-gray-400 font-medium truncate">{cargo}</p>}
+      {cargo && <p className="text-[11px] text-gray-400 font-medium truncate">{cargo}</p>}
     </div>
   );
 }
@@ -114,26 +114,26 @@ function Pool({ funcionarios, turnosPorNome, selecionados, onSelecionar, onColoc
   return (
     <div
       ref={setNodeRef}
-      className={`rounded-2xl border-2 p-3 mb-6 transition-colors ${isOver || algumTurnoSelecionado ? 'border-[#336699] bg-blue-50' : 'border-dashed border-[#CBD5E1] bg-white'}`}
+      className={`rounded-xl border-2 p-3 mb-6 transition-colors ${isOver || algumTurnoSelecionado ? 'border-accent bg-blue-50' : 'border-dashed border-line-strong bg-white'}`}
     >
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wide">Colaboradores do departamento</h3>
+        <h3 className="text-xs font-bold text-navy">Colaboradores do departamento</h3>
         <div className="flex items-center gap-2 shrink-0">
           {funcionarios.length > 0 && (
-            <button type="button" onClick={onAlternarTodos} className="text-[10px] font-bold text-[#336699] hover:underline">
+            <button type="button" onClick={onAlternarTodos} className="text-[12px] font-medium text-accent hover:underline">
               {todosSelecionados ? 'Limpar seleção' : 'Selecionar todos'}
             </button>
           )}
-          <span className="text-[10px] font-bold text-gray-400">{funcionarios.length}</span>
+          <span className="text-[11px] font-semibold text-gray-400">{funcionarios.length}</span>
         </div>
       </div>
-      <p className="text-[10px] text-gray-400 mb-2">
+      <p className="text-[11px] text-gray-400 mb-2">
         Toque em um ou mais colaboradores e depois em &quot;Colocar aqui&quot; no local desejado, pra colocar todos de uma vez (ou arraste, se preferir um por vez). Dá pra tocar na mesma pessoa mais de uma vez, pra colocar mais de um turno no dia.
       </p>
       {algumTurnoSelecionado && (
         <button
           type="button" onClick={onColocarAqui}
-          className="w-full mb-2 text-[11px] font-black uppercase tracking-wider text-white bg-[#336699] hover:bg-[#284B8C] rounded-lg py-2"
+          className={`${botaoCls('primario', 'sm')} w-full mb-2`}
         >
           📥 Colocar aqui (tirar do local)
         </button>
@@ -147,7 +147,7 @@ function Pool({ funcionarios, turnosPorNome, selecionados, onSelecionar, onColoc
             onClick={() => onSelecionar(`pool:${f.nome_completo}`)}
           />
         ))}
-        {funcionarios.length === 0 && <p className="text-[10px] text-gray-400 py-2">Nenhum colaborador nesse departamento.</p>}
+        {funcionarios.length === 0 && <p className="text-[11px] text-gray-400 py-2">Nenhum colaborador nesse departamento.</p>}
       </div>
     </div>
   );
@@ -178,27 +178,27 @@ function LocalColuna({
   return (
     <div
       ref={setNodeRef}
-      className={`rounded-2xl border-2 p-3 min-h-[140px] transition-colors ${isOver || mostrarColocarAqui ? 'border-[#336699] bg-blue-50' : 'border-dashed border-[#CBD5E1] bg-[#F8FAFC]'}`}
+      className={`rounded-xl border-2 p-3 min-h-[140px] transition-colors ${isOver || mostrarColocarAqui ? 'border-accent bg-blue-50' : 'border-dashed border-line-strong bg-surface-alt'}`}
     >
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wide truncate">
+        <h3 className="text-xs font-bold text-navy truncate">
           📍 {local.nome}
           {contexto?.vai_para_local_nome && (
-            <span className="ml-1.5 text-[9px] font-bold text-amber-700 bg-amber-100 rounded-full px-1.5 py-0.5 normal-case tracking-normal align-middle">
+            <span className="ml-1.5 text-[11px] font-semibold text-amber-700 bg-amber-100 rounded-full px-1.5 py-0.5 normal-case tracking-normal align-middle">
               🚚 depois: {contexto.vai_para_local_nome}
             </span>
           )}
         </h3>
         <div className="flex items-center gap-2 shrink-0 ml-2">
           {itens.length > 0 && (
-            <span className="text-[10px] font-bold text-emerald-600" title="Confirmaram ciência da escala">
+            <span className="text-[11px] font-semibold text-emerald-600" title="Confirmaram ciência da escala">
               ✅ {itens.filter(a => a.confirmado_em).length}/{itens.length}
             </span>
           )}
           {itens.length === 0 && (
             <button
               onClick={() => onRemoverLocalDia(local.id)} title="Tirar esse local da escala de hoje"
-              className="text-gray-300 hover:text-red-500 text-xs font-black"
+              className="text-gray-300 hover:text-red-500 text-xs font-bold"
             >✕</button>
           )}
         </div>
@@ -208,17 +208,17 @@ function LocalColuna({
           mundo já alocado ali (exceção pontual: editar o horário direto no
           card do colaborador, mais abaixo); tipo/evento/responsável não têm
           exceção por colaborador. */}
-      <div className="grid grid-cols-2 gap-1.5 mb-3 bg-white rounded-lg border border-[#E2E8F0] p-2">
+      <div className="grid grid-cols-2 gap-1.5 mb-3 bg-white rounded-lg border border-line p-2">
         <div>
-          <label className="text-[9px] font-black text-gray-400 uppercase tracking-wider block">Horário padrão</label>
+          <label className="text-[12px] font-medium text-gray-400 block">Horário padrão</label>
           <input
             type="time" defaultValue={contexto?.horario_padrao?.slice(0, 5) || ''}
             onBlur={e => onContextoChange(local.id, 'horario_padrao', e.target.value)}
-            className="w-full text-xs border border-[#E2E8F0] rounded p-1 mt-0.5"
+            className="w-full text-xs border border-line rounded p-1 mt-0.5"
           />
         </div>
         <div>
-          <label className="text-[9px] font-black text-gray-400 uppercase tracking-wider block">Tipo</label>
+          <label className="text-[12px] font-medium text-gray-400 block">Tipo</label>
           <select
             value={contexto?.tipo_id || ''}
             onChange={e => {
@@ -226,7 +226,7 @@ function LocalColuna({
               const tipo = tipos.find(t => t.id === e.target.value);
               onTipoChange(local.id, tipo?.id || null, tipo?.nome || null);
             }}
-            className="w-full text-xs border border-[#E2E8F0] rounded p-1 mt-0.5"
+            className="w-full text-xs border border-line rounded p-1 mt-0.5"
           >
             <option value="">—</option>
             {tipos.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}
@@ -234,19 +234,19 @@ function LocalColuna({
           </select>
         </div>
         <div className="col-span-2">
-          <label className="text-[9px] font-black text-gray-400 uppercase tracking-wider block">Evento</label>
+          <label className="text-[12px] font-medium text-gray-400 block">Evento</label>
           <input
             type="text" defaultValue={contexto?.evento || ''} placeholder="Ex: Rock in Rio"
             onBlur={e => onContextoChange(local.id, 'evento', e.target.value)}
-            className="w-full text-xs border border-[#E2E8F0] rounded p-1 mt-0.5"
+            className="w-full text-xs border border-line rounded p-1 mt-0.5"
           />
         </div>
         <div className="col-span-2">
-          <label className="text-[9px] font-black text-gray-400 uppercase tracking-wider block">Responsável</label>
+          <label className="text-[12px] font-medium text-gray-400 block">Responsável</label>
           <select
             value={contexto?.responsavel || ''}
             onChange={e => onContextoChange(local.id, 'responsavel', e.target.value)}
-            className="w-full text-xs border border-[#E2E8F0] rounded p-1 mt-0.5"
+            className="w-full text-xs border border-line rounded p-1 mt-0.5"
           >
             <option value="">{itens.length === 0 ? 'Aloque alguém primeiro' : '—'}</option>
             {/* dedupe: a mesma pessoa pode ter 2 turnos nesse local no mesmo dia */}
@@ -257,14 +257,14 @@ function LocalColuna({
           </select>
         </div>
         <div className="col-span-2">
-          <label className="text-[9px] font-black text-gray-400 uppercase tracking-wider block">🚚 Ir para (depois daqui)</label>
+          <label className="text-[12px] font-medium text-gray-400 block">🚚 Ir para (depois daqui)</label>
           <select
             value={contexto?.vai_para_local_id || ''}
             onChange={e => {
               const destino = locaisCatalogo.find(l => l.id === e.target.value);
               onVaiParaChange(local.id, destino?.id || null, destino?.nome || null);
             }}
-            className="w-full text-xs border border-[#E2E8F0] rounded p-1 mt-0.5"
+            className="w-full text-xs border border-line rounded p-1 mt-0.5"
           >
             <option value="">— Fica só aqui —</option>
             {locaisCatalogo.filter(l => l.id !== local.id).map(l => <option key={l.id} value={l.id}>{l.nome}</option>)}
@@ -275,7 +275,7 @@ function LocalColuna({
       {mostrarColocarAqui && (
         <button
           type="button" onClick={onColocarAqui}
-          className="w-full mb-2 text-[11px] font-black uppercase tracking-wider text-white bg-[#336699] hover:bg-[#284B8C] rounded-lg py-2"
+          className={`${botaoCls('primario', 'sm')} w-full mb-2`}
         >
           📥 Colocar aqui
         </button>
@@ -283,7 +283,7 @@ function LocalColuna({
 
       <div className="space-y-2">
         {itens.map(a => (
-          <div key={a.id} className="bg-white rounded-lg border border-[#E2E8F0] p-2">
+          <div key={a.id} className="bg-white rounded-lg border border-line p-2">
             <FuncionarioCard
               dragId={`turno:${a.id}`} nome={a.funcionario_nome} cargo={a.departamento}
               confirmado={!!a.confirmado_em} notificado={!!a.notificado_em}
@@ -294,16 +294,16 @@ function LocalColuna({
               <input
                 type="time" value={a.horario?.slice(0, 5) || ''} disabled={salvandoId === a.id}
                 onChange={e => onHorarioChange(a, e.target.value)}
-                className="flex-1 text-xs border border-[#E2E8F0] rounded-lg p-1.5 disabled:opacity-50"
+                className="flex-1 text-xs border border-line rounded-lg p-1.5 disabled:opacity-50"
               />
               <button
                 onClick={() => onRemover(a)} title="Remover da escala"
-                className="text-red-400 hover:text-red-600 text-sm font-black px-2 shrink-0"
+                className="text-red-400 hover:text-red-600 text-sm font-bold px-2 shrink-0"
               >✕</button>
             </div>
           </div>
         ))}
-        {itens.length === 0 && <p className="text-[10px] text-gray-400 text-center py-4">Arraste um colaborador aqui</p>}
+        {itens.length === 0 && <p className="text-[11px] text-gray-400 text-center py-4">Arraste um colaborador aqui</p>}
       </div>
     </div>
   );
@@ -338,22 +338,22 @@ function CalendarioEscalasMontadas({
   const totalAlocacoes = Array.from(diasComEscala.values()).reduce((a, b) => a + b, 0);
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 md:p-6">
+    <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
       <div className="flex items-center justify-between mb-4">
-        <button type="button" onClick={() => mudarMes(-1)} className="w-9 h-9 rounded-lg border border-[#E2E8F0] text-gray-500 hover:bg-[#F8FAFC] font-black shrink-0">‹</button>
+        <button type="button" onClick={() => mudarMes(-1)} className="w-9 h-9 rounded-lg border border-line text-gray-500 hover:bg-surface-alt font-bold shrink-0">‹</button>
         <div className="text-center">
-          <h2 className="text-base md:text-lg font-black text-[#0C1D4D] uppercase tracking-wide">
+          <h2 className="text-base md:text-base font-semibold text-navy">
             {new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
           </h2>
-          <p className="text-[10px] text-gray-400 font-bold uppercase">
+          <p className="text-[12px] text-gray-400 font-medium">
             {totalDias} dia(s) com escala · {totalAlocacoes} alocação(ões) no mês
           </p>
         </div>
-        <button type="button" onClick={() => mudarMes(1)} className="w-9 h-9 rounded-lg border border-[#E2E8F0] text-gray-500 hover:bg-[#F8FAFC] font-black shrink-0">›</button>
+        <button type="button" onClick={() => mudarMes(1)} className="w-9 h-9 rounded-lg border border-line text-gray-500 hover:bg-surface-alt font-bold shrink-0">›</button>
       </div>
 
       <div className="grid grid-cols-7 gap-1.5 text-center mb-1.5">
-        {NOMES_DIA_SEMANA.map((d, i) => <span key={i} className="text-[9px] font-black text-gray-400 uppercase">{d}</span>)}
+        {NOMES_DIA_SEMANA.map((d, i) => <span key={i} className="text-[12px] font-medium text-gray-400">{d}</span>)}
       </div>
       <div className="grid grid-cols-7 gap-1.5">
         {celulas.map((dia, i) => {
@@ -366,17 +366,17 @@ function CalendarioEscalasMontadas({
           return (
             <button
               type="button" key={i} onClick={() => onSelecionarDia(diaStr)}
-              className={`relative min-h-[52px] md:min-h-[64px] rounded-xl border-2 flex flex-col items-center justify-center gap-0.5 transition-colors ${
+              className={`relative min-h-[52px] md:min-h-[64px] rounded-lg border-2 flex flex-col items-center justify-center gap-0.5 transition-colors ${
                 selecionado
-                  ? 'bg-[#336699] border-[#336699] text-white'
+                  ? 'bg-accent border-accent text-white'
                   : temEscala
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:border-emerald-400'
                     : 'border-transparent text-gray-500 hover:bg-gray-50'
-              } ${ehHoje && !selecionado ? 'ring-2 ring-[#336699]/40' : ''}`}
+              } ${ehHoje && !selecionado ? 'ring-2 ring-accent/40' : ''}`}
             >
-              <span className="text-sm font-black">{dia}</span>
+              <span className="text-sm font-bold">{dia}</span>
               {temEscala && (
-                <span className={`text-[9px] font-black px-1.5 rounded-full ${selecionado ? 'bg-white/20' : 'bg-emerald-500 text-white'}`}>
+                <span className={`text-[11px] font-bold px-1.5 rounded-full ${selecionado ? 'bg-white/20' : 'bg-emerald-500 text-white'}`}>
                   {quantidade}
                 </span>
               )}
@@ -385,7 +385,7 @@ function CalendarioEscalasMontadas({
         })}
       </div>
 
-      <p className="text-[10px] text-gray-400 font-medium mt-4">
+      <p className="text-[11px] text-gray-400 font-medium mt-4">
         O número no dia é quantas alocações existem nele. Toque num dia pra abrir e montar/editar a escala dele.
       </p>
     </div>
@@ -411,12 +411,12 @@ function FolgaPorFuncionario({ folgas, carregando }: { folgas: FolgaFuncionario[
   const fmtFim = (d: string) => d === '9999-12-31' ? 'em aberto' : fmt(d);
 
   if (carregando) {
-    return <div className="text-center py-16 text-gray-400 font-bold uppercase text-sm">Carregando folgas...</div>;
+    return <div className="text-center py-16 text-gray-400 font-semibold text-sm">Carregando folgas...</div>;
   }
   if (folgas.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-8 text-center">
-        <p className="text-gray-400 font-bold uppercase text-sm">Nenhuma folga autorizada encontrada.</p>
+      <div className="bg-white rounded-xl border border-line shadow-sm p-8 text-center">
+        <p className="text-gray-400 font-semibold text-sm">Nenhuma folga autorizada encontrada.</p>
         <p className="text-[11px] text-gray-400 mt-2">
           Aparecem aqui férias agendadas, afastamentos ativos e folgas aprovadas (WhatsApp ou abono manual do RH),
           a partir de hoje.
@@ -426,18 +426,18 @@ function FolgaPorFuncionario({ folgas, carregando }: { folgas: FolgaFuncionario[
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 md:p-6">
+    <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
       <p className="text-[11px] text-gray-400 mb-4">
         Vem de Férias e Afastamentos + Folga/Abono aprovados — não cadastra nada aqui, só mostra o que já foi
         autorizado. Ao montar a escala, colocar alguém dessa lista num dia dentro do período avisa antes de confirmar.
       </p>
       <div className="space-y-4">
         {folgas.map(f => (
-          <div key={f.funcionario_nome} className="border border-[#E2E8F0] rounded-xl p-3">
-            <h3 className="text-sm font-black text-[#0C1D4D] mb-2">{f.funcionario_nome}</h3>
+          <div key={f.funcionario_nome} className="border border-line rounded-lg p-3">
+            <h3 className="text-sm font-semibold text-navy mb-2">{f.funcionario_nome}</h3>
             <div className="flex flex-wrap gap-2">
               {f.itens.map((item, i) => (
-                <span key={i} className={`text-[11px] font-bold border rounded-full px-3 py-1 ${BADGE_TIPO_FOLGA[item.tipo]}`}>
+                <span key={i} className={`text-[11px] font-semibold border rounded-full px-3 py-1 ${BADGE_TIPO_FOLGA[item.tipo]}`}>
                   {item.label}{item.detalhe ? ` · ${item.detalhe}` : ''}
                   {' — '}
                   {item.data_inicio === item.data_fim ? fmt(item.data_inicio) : `${fmt(item.data_inicio)} a ${fmtFim(item.data_fim)}`}
@@ -452,7 +452,6 @@ function FolgaPorFuncionario({ folgas, carregando }: { folgas: FolgaFuncionario[
 }
 
 export default function EscalaPage() {
-  const router = useRouter();
   const toast = useToast();
   const prompt = usePrompt();
   const confirm = useConfirm();
@@ -1027,57 +1026,30 @@ export default function EscalaPage() {
     }
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-[#0C1D4D] border-t-[#336699] rounded-full animate-spin mx-auto mb-4"></div>
-          <h2 className="text-[#0C1D4D] font-black uppercase tracking-widest text-sm">Verificando acesso...</h2>
-        </div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar esta página.</p>
-          <button onClick={() => router.push('/admin/operacional')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar esta página." voltarPara="/admin/operacional" />;
 
   const activeNome = activeId ? nomeFromDragId(activeId) : null;
   const nomesSelecionados = Array.from(selecionados).map(nomeFromDragId).filter((n): n is string => !!n);
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] pt-4 pb-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink pt-4 pb-16">
       <Analytics />
 
-      <div className="bg-emerald-50 border-b border-emerald-200 px-4 md:px-8 py-4 flex justify-between items-center shadow-sm">
-        <p className="text-emerald-800 font-medium text-sm">
-          🗓️ <strong>Escala de Trabalho</strong>. Toque num colaborador e depois no local (ou arraste, se preferir).
-        </p>
-        <button onClick={() => router.push('/admin/operacional')} className="text-[10px] md:text-xs font-black bg-white hover:bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR
-        </button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-6xl"><CabecalhoPagina titulo="Escala de Trabalho" descricao="Toque num colaborador e depois no local (ou arraste, se preferir)." /></div>
       </div>
 
       <div className="max-w-6xl mx-auto px-4 md:px-8 mt-6">
         {/* EMPRESA — compartilhada pelas duas abas */}
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 mb-4">
-          <label className="text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1 block">Empresa</label>
+        <div className="bg-white rounded-xl border border-line shadow-sm p-4 mb-4">
+          <label className="text-[12px] font-medium text-gray-500 mb-1 block">Empresa</label>
           <select
             value={empresaId ?? ''} onChange={e => setEmpresaId(e.target.value ? Number(e.target.value) : null)}
-            className="w-full p-2.5 border border-[#E2E8F0] rounded-lg text-sm"
+            className="w-full p-2.5 border border-line rounded-lg text-sm"
           >
             <option value="">Selecione...</option>
             {empresasVisiveis.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -1088,19 +1060,19 @@ export default function EscalaPage() {
         <div className="flex gap-2 mb-4">
           <button
             onClick={() => setAba('montar')}
-            className={`px-4 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider transition-colors ${aba === 'montar' ? 'bg-[#0C1D4D] text-white' : 'bg-white text-gray-500 border border-[#E2E8F0] hover:bg-[#F8FAFC]'}`}
+            className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors ${aba === 'montar' ? 'bg-navy text-white' : 'bg-white text-gray-500 border border-line hover:bg-surface-alt'}`}
           >
             📋 Montar Escala
           </button>
           <button
             onClick={abrirAbaCalendario} disabled={!empresaId}
-            className={`px-4 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider transition-colors disabled:opacity-40 ${aba === 'calendario' ? 'bg-[#0C1D4D] text-white' : 'bg-white text-gray-500 border border-[#E2E8F0] hover:bg-[#F8FAFC]'}`}
+            className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-40 ${aba === 'calendario' ? 'bg-navy text-white' : 'bg-white text-gray-500 border border-line hover:bg-surface-alt'}`}
           >
             📅 Escalas Montadas
           </button>
           <button
             onClick={() => setAba('folgas')} disabled={!empresaId}
-            className={`px-4 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider transition-colors disabled:opacity-40 ${aba === 'folgas' ? 'bg-[#0C1D4D] text-white' : 'bg-white text-gray-500 border border-[#E2E8F0] hover:bg-[#F8FAFC]'}`}
+            className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-40 ${aba === 'folgas' ? 'bg-navy text-white' : 'bg-white text-gray-500 border border-line hover:bg-surface-alt'}`}
           >
             🌴 Folga por Funcionário
           </button>
@@ -1108,7 +1080,7 @@ export default function EscalaPage() {
 
         {aba === 'calendario' ? (
           !empresaId ? (
-            <div className="text-center py-16 text-gray-400 font-bold uppercase text-sm">Selecione uma empresa para ver o calendário.</div>
+            <div className="text-center py-16 text-gray-400 font-semibold text-sm">Selecione uma empresa para ver o calendário.</div>
           ) : (
             <CalendarioEscalasMontadas
               data={data} mesAno={mesCalendario} diasComEscala={diasComEscala}
@@ -1117,49 +1089,49 @@ export default function EscalaPage() {
           )
         ) : aba === 'folgas' ? (
           !empresaId ? (
-            <div className="text-center py-16 text-gray-400 font-bold uppercase text-sm">Selecione uma empresa para ver as folgas.</div>
+            <div className="text-center py-16 text-gray-400 font-semibold text-sm">Selecione uma empresa para ver as folgas.</div>
           ) : (
             <FolgaPorFuncionario folgas={folgas} carregando={carregandoFolgas} />
           )
         ) : (
           <>
             {/* FILTROS da aba Montar Escala */}
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 mb-6">
+            <div className="bg-white rounded-xl border border-line shadow-sm p-4 mb-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1 block">Departamento</label>
+                  <label className="text-[12px] font-medium text-gray-500 mb-1 block">Departamento</label>
                   <select
                     value={departamento} onChange={e => setDepartamento(e.target.value)}
-                    className="w-full p-2.5 border border-[#E2E8F0] rounded-lg text-sm"
+                    className="w-full p-2.5 border border-line rounded-lg text-sm"
                   >
                     <option value="">Selecione...</option>
                     {departamentosCatalogo.map(d => <option key={d} value={d}>{d}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1 block">Data</label>
+                  <label className="text-[12px] font-medium text-gray-500 mb-1 block">Data</label>
                   <input
                     type="date" value={data} onChange={e => setData(e.target.value)}
-                    className="w-full p-2.5 border border-[#E2E8F0] rounded-lg text-sm"
+                    className="w-full p-2.5 border border-line rounded-lg text-sm"
                   />
                 </div>
               </div>
               <div className="flex flex-wrap gap-2 mt-3">
                 <button
                   onClick={copiarDeOntem} disabled={!empresaId || copiando}
-                  className="flex-1 min-w-[160px] p-2.5 rounded-lg text-xs font-black uppercase tracking-wider bg-[#0C1D4D] text-white hover:bg-[#284B8C] disabled:opacity-40 transition-colors"
+                  className={`${botaoCls('primario', 'sm')} flex-1 min-w-[160px]`}
                 >
                   {copiando ? 'Copiando...' : '↺ Copiar de Ontem'}
                 </button>
                 <button
                   onClick={compartilharEscala} disabled={!empresaId || compartilhando}
-                  className="flex-1 min-w-[160px] p-2.5 rounded-lg text-xs font-black uppercase tracking-wider bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-40 transition-colors"
+                  className={`${botaoCls('sucesso', 'sm')} flex-1 min-w-[160px]`}
                 >
                   {compartilhando ? 'Gerando...' : '🖼️ Exportar / Compartilhar'}
                 </button>
                 <button
                   onClick={notificarColaboradores} disabled={!empresaId || notificando}
-                  className="flex-1 min-w-[160px] p-2.5 rounded-lg text-xs font-black uppercase tracking-wider bg-[#25D366] text-white hover:bg-[#1ebe5a] disabled:opacity-40 transition-colors"
+                  className="flex-1 min-w-[160px] p-2.5 rounded-lg text-xs font-bold bg-[#25D366] text-white hover:bg-[#1ebe5a] disabled:opacity-40 transition-colors"
                 >
                   {notificando ? 'Enviando...' : '📣 Notificar Colaboradores'}
                 </button>
@@ -1167,9 +1139,9 @@ export default function EscalaPage() {
             </div>
 
             {!empresaId ? (
-              <div className="text-center py-16 text-gray-400 font-bold uppercase text-sm">Selecione uma empresa para começar.</div>
+              <div className="text-center py-16 text-gray-400 font-semibold text-sm">Selecione uma empresa para começar.</div>
             ) : carregandoEscala ? (
-              <div className="text-center py-16 text-gray-400 font-bold uppercase text-sm">Carregando escala...</div>
+              <div className="text-center py-16 text-gray-400 font-semibold text-sm">Carregando escala...</div>
             ) : (
               <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
                 {/* A escala já montada (locais + colaboradores) aparece
@@ -1182,7 +1154,7 @@ export default function EscalaPage() {
                     onAlternarTodos={handleAlternarTodosPool}
                   />
                 ) : (
-                  <div className="rounded-2xl border-2 border-dashed border-[#CBD5E1] bg-white p-3 mb-6 text-center text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+                  <div className="rounded-xl border-2 border-dashed border-line-strong bg-white p-3 mb-6 text-center text-[11px] text-gray-400 font-semibold">
                     Selecione um departamento pra adicionar novos colaboradores à escala
                   </div>
                 )}
@@ -1205,42 +1177,42 @@ export default function EscalaPage() {
                   ))}
 
                   {novoLocalAberto ? (
-                    <div className="rounded-2xl border-2 border-dashed border-[#CBD5E1] bg-white p-3 flex flex-col gap-2">
+                    <div className="rounded-xl border-2 border-dashed border-line-strong bg-white p-3 flex flex-col gap-2">
                       {locaisDisponiveis.length > 0 && (
                         <div className="mb-1">
-                          <p className="text-[9px] font-black text-gray-400 uppercase tracking-wider mb-1">Já cadastrados</p>
+                          <p className="text-[12px] font-medium text-gray-400 mb-1">Já cadastrados</p>
                           <div className="max-h-32 overflow-y-auto space-y-1">
                             {locaisDisponiveis.map(l => (
                               <button
                                 key={l.id} onClick={() => ativarLocalHoje(l)}
-                                className="w-full text-left text-xs font-bold text-[#0C1D4D] bg-[#F8FAFC] hover:bg-blue-50 border border-[#E2E8F0] rounded-lg px-2 py-1.5 transition-colors"
+                                className="w-full text-left text-xs font-semibold text-navy bg-surface-alt hover:bg-blue-50 border border-line rounded-lg px-2 py-1.5 transition-colors"
                               >📍 {l.nome}</button>
                             ))}
                           </div>
                         </div>
                       )}
-                      <p className="text-[9px] font-black text-gray-400 uppercase tracking-wider">Ou crie um novo</p>
+                      <p className="text-[12px] font-medium text-gray-400">Ou crie um novo</p>
                       <input
                         autoFocus value={novoLocalNome} onChange={e => setNovoLocalNome(e.target.value)}
                         onKeyDown={e => e.key === 'Enter' && criarLocal()}
                         placeholder="Nome do local (ex: Obra Centro)"
-                        className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm"
+                        className="w-full p-2 border border-line rounded-lg text-sm"
                       />
                       <div className="flex gap-2">
                         <button
                           onClick={criarLocal} disabled={criandoLocal || !novoLocalNome.trim()}
-                          className="flex-1 bg-[#0C1D4D] text-white text-xs font-black uppercase py-2 rounded-lg disabled:opacity-40"
+                          className={`${botaoCls('primario', 'sm')} flex-1`}
                         >Criar</button>
                         <button
                           onClick={() => { setNovoLocalAberto(false); setNovoLocalNome(''); }}
-                          className="px-3 text-xs font-black uppercase text-gray-400 hover:text-gray-600"
+                          className="px-3 text-xs font-bold text-gray-400 hover:text-gray-600"
                         >Cancelar</button>
                       </div>
                     </div>
                   ) : (
                     <button
                       onClick={() => setNovoLocalAberto(true)}
-                      className="rounded-2xl border-2 border-dashed border-[#CBD5E1] bg-white p-3 min-h-[140px] flex items-center justify-center text-gray-400 hover:text-[#336699] hover:border-[#336699] transition-colors text-sm font-black uppercase tracking-wide"
+                      className={`${botaoCls('secundario', 'md')} justify-center`}
                     >
                       + Adicionar Local
                     </button>
@@ -1261,11 +1233,11 @@ export default function EscalaPage() {
           rápido de cancelar. Mostra os nomes quando são poucos, ou só a
           contagem quando são muitos (senão a barra fica enorme). */}
       {nomesSelecionados.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-[#0C1D4D] text-white rounded-full shadow-xl px-4 py-2.5 flex items-center gap-3 max-w-[92vw]">
-          <span className="text-xs font-bold truncate">
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-navy text-white rounded-full shadow-xl px-4 py-2.5 flex items-center gap-3 max-w-[92vw]">
+          <span className="text-xs font-semibold truncate">
             👤 {nomesSelecionados.length === 1 ? nomesSelecionados[0] : `${nomesSelecionados.length} selecionados`} — toque em &quot;Colocar aqui&quot; no destino
           </span>
-          <button onClick={() => setSelecionados(new Set())} title="Cancelar seleção" className="text-white/70 hover:text-white text-xs font-black shrink-0">✕</button>
+          <button onClick={() => setSelecionados(new Set())} title="Cancelar seleção" className="text-white/70 hover:text-white text-xs font-bold shrink-0">✕</button>
         </div>
       )}
     </div>

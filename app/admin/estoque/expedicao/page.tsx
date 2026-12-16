@@ -17,6 +17,7 @@ import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
 
 // ============================================================================
 // TIPOS
@@ -1887,33 +1888,14 @@ export default function ChecklistCargaRetorno() {
   // ============================================================================
   // RENDERIZAÇÃO
   // ============================================================================
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar a Expedição.</p>
-          <button onClick={() => router.push('/admin/estoque')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar a Expedição." voltarPara="/admin/estoque" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
 
       <style jsx global>{`
@@ -1923,13 +1905,9 @@ export default function ChecklistCargaRetorno() {
         }
       `}</style>
 
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm no-print">
-        <p className="text-[#0369A1] font-medium text-sm">
-          ✅ <strong>Olá, {usuarioAtual}</strong>. Expedição: saída e retorno de equipamentos por evento.
-        </p>
-        <button onClick={() => (view === 'lista' ? router.push('/admin/estoque') : voltarParaLista())} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ {view === 'lista' ? 'VOLTAR AO HUB' : 'VOLTAR À LISTA'}
-        </button>
+      <div className="px-4 pt-2 md:px-8 no-print">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Expedição" descricao="Saída e retorno de equipamentos por evento, vinculado às fichas de reserva."
+          acoes={view !== 'lista' ? <button onClick={voltarParaLista} className={botaoCls('secundario')}>← Voltar à lista</button> : undefined} /></div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
@@ -1942,20 +1920,20 @@ export default function ChecklistCargaRetorno() {
           {view === 'lista' && accessToken && <PainelSublocacaoExpedicao accessToken={accessToken} />}
 
           {view === 'lista' && (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6">
+            <div className="bg-white rounded-xl border border-line shadow-sm p-6">
               <div className="mb-4">
                 <div className="flex flex-wrap justify-end gap-2 w-full">
-                  <button onClick={sincronizarFichasEEventos} disabled={sincronizandoP2s} className="bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 text-emerald-700 px-4 py-2.5 rounded-lg font-black text-xs uppercase tracking-wider transition-colors shadow-sm border border-emerald-200">
+                  <button onClick={sincronizarFichasEEventos} disabled={sincronizandoP2s} className="bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 text-emerald-700 px-4 py-2.5 rounded-lg font-bold text-xs transition-colors shadow-sm border border-emerald-200">
                     {sincronizandoP2s ? '🔄 Sincronizando...' : '🔄 Sincronizar Fichas/Eventos'}
                   </button>
-                  <button onClick={() => setView('divergencias')} className="bg-orange-50 hover:bg-orange-100 text-orange-700 px-4 py-2.5 rounded-lg font-black text-xs uppercase tracking-wider transition-colors shadow-sm border border-orange-200">
+                  <button onClick={() => setView('divergencias')} className="bg-orange-50 hover:bg-orange-100 text-orange-700 px-4 py-2.5 rounded-lg font-bold text-xs transition-colors shadow-sm border border-orange-200">
                     ⚠️ Divergências{totalDivergenciasAbertas > 0 ? ` (${totalDivergenciasAbertas})` : ''}
                   </button>
                   {/* "Modelo Padrão" saiu daqui (não era usado) — no lugar, o relatório de conferência */}
-                  <button onClick={() => setModalConferencia(true)} className="bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#0C1D4D] px-4 py-2.5 rounded-lg font-black text-xs uppercase tracking-wider transition-colors shadow-sm border border-[#CBD5E1]">
+                  <button onClick={() => setModalConferencia(true)} className="bg-line hover:bg-line-strong text-navy px-4 py-2.5 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong">
                     📋 Conferência Montagem/Desmontagem
                   </button>
-                  <button onClick={abrirModalNovo} className="bg-[#336699] hover:bg-[#284B8C] text-white px-6 py-2.5 rounded-lg font-black text-xs uppercase tracking-wider transition-colors shadow-md hover:shadow-lg">
+                  <button onClick={abrirModalNovo} className={botaoCls('primario', 'sm')}>
                     ➕ Novo Checklist
                   </button>
                 </div>
@@ -1967,12 +1945,12 @@ export default function ChecklistCargaRetorno() {
                   value={busca}
                   onChange={(e) => { setBusca(e.target.value); setPagina(0); }}
                   placeholder="Buscar por local do evento, evento/feira ou endereço..."
-                  className="flex-1 border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                  className="flex-1 border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                 />
                 <select
                   value={filtroStatus}
                   onChange={(e) => { setFiltroStatus(e.target.value); setPagina(0); }}
-                  className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                  className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                 >
                   <option value="">Todos os status</option>
                   {STATUS_CHECKLIST.map(s => <option key={s} value={s}>{LABEL_STATUS[s]}</option>)}
@@ -1981,22 +1959,22 @@ export default function ChecklistCargaRetorno() {
                   value={filtroEmpresaId ?? ''}
                   onChange={(e) => { setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null); setPagina(0); }}
                   disabled={empresasCatalogoVisivel.length <= 1}
-                  className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#336699] disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                   {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
                   {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                 </select>
               </div>
 
-              <div className="overflow-x-auto border border-[#E2E8F0] rounded-xl relative min-h-[120px]">
+              <div className="overflow-x-auto border border-line rounded-lg relative min-h-[120px]">
                 {(listaLoading || abrindoAutomatico) && (
                   <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
-                    <div className="w-8 h-8 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div>
+                    <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                   </div>
                 )}
                 <table className="w-full text-xs">
-                  <thead className="bg-[#F0F4F8] sticky top-0">
-                    <tr className="text-left text-[#64748B] uppercase tracking-wider font-black">
+                  <thead className="bg-canvas sticky top-0">
+                    <tr className="text-left text-muted uppercase tracking-wider font-bold">
                       <th className="p-2">Número</th>
                       <th className="p-2">Evento/Feira</th>
                       <th className="p-2">Local do Evento</th>
@@ -2009,14 +1987,14 @@ export default function ChecklistCargaRetorno() {
                   <tbody>
                     {checklists.length === 0 && !listaLoading ? (
                       <tr>
-                        <td colSpan={7} className="p-6 text-center text-[#94A3B8] font-bold uppercase text-xs">
+                        <td colSpan={7} className="p-6 text-center text-subtle font-semibold uppercase text-xs">
                           Nenhum checklist encontrado.
                         </td>
                       </tr>
                     ) : (
                       checklists.map((c) => (
-                        <tr key={c.id} className={`border-t border-[#E2E8F0] ${c.fixado_em ? 'bg-amber-50 hover:bg-amber-100/70' : 'hover:bg-[#F8FAFC]'}`}>
-                          <td className="p-2 font-bold whitespace-nowrap">
+                        <tr key={c.id} className={`border-t border-line ${c.fixado_em ? 'bg-amber-50 hover:bg-amber-100/70' : 'hover:bg-surface-alt'}`}>
+                          <td className="p-2 font-semibold whitespace-nowrap">
                             {c.fixado_em && <span title="Fixado no topo" className="mr-1">📌</span>}
                             {gerarNumeroExibicao(c.numero)}
                           </td>
@@ -2025,21 +2003,21 @@ export default function ChecklistCargaRetorno() {
                           <td className="p-2">{c.local || '—'}</td>
                           <td className="p-2">{formatarDataBR(c.periodo_inicio)} a {formatarDataBR(c.periodo_fim)}</td>
                           <td className="p-2">
-                            <span className={`text-[9px] font-black uppercase px-2 py-1 rounded-full border ${COR_STATUS[c.status]}`}>{LABEL_STATUS[c.status]}</span>
+                            <span className={`text-[9px] font-bold uppercase px-2 py-1 rounded-full border ${COR_STATUS[c.status]}`}>{LABEL_STATUS[c.status]}</span>
                           </td>
                           <td className="p-2 text-center space-x-2 whitespace-nowrap">
                             <button
                               onClick={() => alternarFixado(c)}
                               title={c.fixado_em ? 'Desafixar do topo' : 'Fixar no topo da lista (pra toda a equipe)'}
-                              className={`font-bold text-[10px] uppercase px-3 py-1.5 rounded border transition-colors ${c.fixado_em ? 'bg-amber-400 text-white border-amber-500 hover:bg-amber-500' : 'bg-white text-amber-600 border-amber-200 hover:bg-amber-50'}`}
+                              className={`font-semibold text-[10px] px-3 py-1.5 rounded border transition-colors ${c.fixado_em ? 'bg-amber-400 text-white border-amber-500 hover:bg-amber-500' : 'bg-white text-amber-600 border-amber-200 hover:bg-amber-50'}`}
                             >
                               📌 {c.fixado_em ? 'Fixado' : 'Fixar'}
                             </button>
-                            <button onClick={() => abrirChecklist(c.id)} className="bg-blue-50 text-[#336699] hover:bg-blue-100 border border-blue-200 font-bold text-[10px] uppercase px-3 py-1.5 rounded transition-colors">
+                            <button onClick={() => abrirChecklist(c.id)} className="bg-blue-50 text-accent hover:bg-blue-100 border border-blue-200 font-semibold text-[10px] px-3 py-1.5 rounded transition-colors">
                               📂 Abrir
                             </button>
                             {c.status !== 'FINALIZADO' && (
-                              <button onClick={() => excluirChecklist(c)} className="bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 font-bold text-[10px] uppercase px-3 py-1.5 rounded transition-colors">
+                              <button onClick={() => excluirChecklist(c)} className="bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 font-semibold text-[10px] px-3 py-1.5 rounded transition-colors">
                                 🗑️
                               </button>
                             )}
@@ -2052,13 +2030,13 @@ export default function ChecklistCargaRetorno() {
               </div>
 
               <div className="flex justify-between items-center mt-4">
-                <button onClick={() => setPagina(p => Math.max(0, p - 1))} disabled={pagina === 0 || listaLoading} className="text-xs font-black uppercase tracking-wider bg-[#F0F4F8] text-[#0C1D4D] px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E2E8F0] transition-colors">
+                <button onClick={() => setPagina(p => Math.max(0, p - 1))} disabled={pagina === 0 || listaLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
                   ⬅ Anterior
                 </button>
-                <span className="text-xs font-bold text-[#64748B]">
+                <span className="text-xs font-semibold text-muted">
                   Página {totalRegistros === 0 ? 0 : pagina + 1} de {Math.max(1, Math.ceil(totalRegistros / TAMANHO_PAGINA))}
                 </span>
-                <button onClick={() => setPagina(p => p + 1)} disabled={(pagina + 1) * TAMANHO_PAGINA >= totalRegistros || listaLoading} className="text-xs font-black uppercase tracking-wider bg-[#F0F4F8] text-[#0C1D4D] px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E2E8F0] transition-colors">
+                <button onClick={() => setPagina(p => p + 1)} disabled={(pagina + 1) * TAMANHO_PAGINA >= totalRegistros || listaLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
                   Próxima ➡
                 </button>
               </div>
@@ -2069,17 +2047,17 @@ export default function ChecklistCargaRetorno() {
           {/* VIEW: DIVERGÊNCIAS */}
           {/* ==================================================================== */}
           {view === 'divergencias' && (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6 no-print">
+            <div className="bg-white rounded-xl border border-line shadow-sm p-6 no-print">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
                 <div>
-                  <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">⚠️ Divergências</h2>
-                  <p className="text-xs text-[#64748B] mt-0.5">Itens salvos com quantidade diferente da esperada na Saída ou no Retorno.</p>
+                  <h2 className="text-base font-semibold text-navy">⚠️ Divergências</h2>
+                  <p className="text-xs text-muted mt-0.5">Itens salvos com quantidade diferente da esperada na Saída ou no Retorno.</p>
                 </div>
                 <div className="flex gap-2 items-center">
                   <select
                     value={filtroTipoDivergencia}
                     onChange={(e) => { setFiltroTipoDivergencia(e.target.value as '' | TipoDivergencia); setPaginaDivergencias(0); }}
-                    className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                    className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                   >
                     <option value="">Todos os tipos</option>
                     <option value="SAIDA">Saída</option>
@@ -2089,26 +2067,26 @@ export default function ChecklistCargaRetorno() {
                     value={filtroEmpresaId ?? ''}
                     onChange={(e) => { setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null); setPaginaDivergencias(0); }}
                     disabled={empresasCatalogoVisivel.length <= 1}
-                    className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#336699] disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
                     {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                   </select>
-                  <button onClick={imprimirDivergencias} disabled={imprimindoDivergencias} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-5 py-2.5 rounded-xl shadow-md hover:bg-[#284B8C] transition-all disabled:opacity-50">
+                  <button onClick={imprimirDivergencias} disabled={imprimindoDivergencias} className={botaoCls('primario', 'sm')}>
                     {imprimindoDivergencias ? '⏳ Gerando...' : '🖨️ Imprimir / PDF'}
                   </button>
                 </div>
               </div>
 
-              <div className="overflow-x-auto border border-[#E2E8F0] rounded-xl relative min-h-[120px]">
+              <div className="overflow-x-auto border border-line rounded-lg relative min-h-[120px]">
                 {divergenciasLoading && (
                   <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
-                    <div className="w-8 h-8 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div>
+                    <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                   </div>
                 )}
                 <table className="w-full text-xs">
-                  <thead className="bg-[#F0F4F8] sticky top-0">
-                    <tr className="text-left text-[#64748B] uppercase tracking-wider font-black">
+                  <thead className="bg-canvas sticky top-0">
+                    <tr className="text-left text-muted uppercase tracking-wider font-bold">
                       <th className="p-2">Data</th>
                       <th className="p-2">Checklist</th>
                       <th className="p-2">Tipo</th>
@@ -2122,30 +2100,30 @@ export default function ChecklistCargaRetorno() {
                   <tbody>
                     {divergencias.length === 0 && !divergenciasLoading ? (
                       <tr>
-                        <td colSpan={8} className="p-6 text-center text-[#94A3B8] font-bold uppercase text-xs">
+                        <td colSpan={8} className="p-6 text-center text-subtle font-semibold uppercase text-xs">
                           Nenhuma divergência registrada.
                         </td>
                       </tr>
                     ) : (
                       divergencias.map((d) => (
-                        <tr key={d.id} className="border-t border-[#E2E8F0] hover:bg-[#F8FAFC]">
+                        <tr key={d.id} className="border-t border-line hover:bg-surface-alt">
                           <td className="p-2 whitespace-nowrap">{formatarDataHoraBR(d.created_at)}</td>
                           <td className="p-2">
-                            <p className="font-bold">{gerarNumeroExibicao(d.checklist_numero)}</p>
-                            <p className="text-[10px] text-[#64748B]">{d.evento_feira || d.cliente || '—'}</p>
+                            <p className="font-semibold">{gerarNumeroExibicao(d.checklist_numero)}</p>
+                            <p className="text-[10px] text-muted">{d.evento_feira || d.cliente || '—'}</p>
                           </td>
                           <td className="p-2">
-                            <span className={`text-[9px] font-black uppercase px-2 py-1 rounded-full border ${COR_TIPO_DIVERGENCIA[d.tipo]}`}>{LABEL_TIPO_DIVERGENCIA[d.tipo]}</span>
+                            <span className={`text-[9px] font-bold uppercase px-2 py-1 rounded-full border ${COR_TIPO_DIVERGENCIA[d.tipo]}`}>{LABEL_TIPO_DIVERGENCIA[d.tipo]}</span>
                           </td>
                           <td className="p-2">
                             <p className="font-semibold">{d.descricao}</p>
-                            <p className="text-[10px] text-[#64748B]">{d.secao}</p>
+                            <p className="text-[10px] text-muted">{d.secao}</p>
                           </td>
                           <td className="p-2 text-center">{d.qtd_esperada ?? '—'}</td>
-                          <td className="p-2 text-center font-bold text-orange-600">{d.qtd_real ?? '—'}</td>
+                          <td className="p-2 text-center font-semibold text-orange-600">{d.qtd_real ?? '—'}</td>
                           <td className="p-2">{d.usuario_nome}</td>
                           <td className="p-2 text-center">
-                            <button onClick={() => abrirChecklist(d.checklist_id)} className="bg-blue-50 text-[#336699] hover:bg-blue-100 border border-blue-200 font-bold text-[10px] uppercase px-3 py-1.5 rounded transition-colors">
+                            <button onClick={() => abrirChecklist(d.checklist_id)} className="bg-blue-50 text-accent hover:bg-blue-100 border border-blue-200 font-semibold text-[10px] px-3 py-1.5 rounded transition-colors">
                               📂 Abrir
                             </button>
                           </td>
@@ -2157,13 +2135,13 @@ export default function ChecklistCargaRetorno() {
               </div>
 
               <div className="flex justify-between items-center mt-4">
-                <button onClick={() => setPaginaDivergencias(p => Math.max(0, p - 1))} disabled={paginaDivergencias === 0 || divergenciasLoading} className="text-xs font-black uppercase tracking-wider bg-[#F0F4F8] text-[#0C1D4D] px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E2E8F0] transition-colors">
+                <button onClick={() => setPaginaDivergencias(p => Math.max(0, p - 1))} disabled={paginaDivergencias === 0 || divergenciasLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
                   ⬅ Anterior
                 </button>
-                <span className="text-xs font-bold text-[#64748B]">
+                <span className="text-xs font-semibold text-muted">
                   Página {totalDivergencias === 0 ? 0 : paginaDivergencias + 1} de {Math.max(1, Math.ceil(totalDivergencias / TAMANHO_PAGINA))}
                 </span>
-                <button onClick={() => setPaginaDivergencias(p => p + 1)} disabled={(paginaDivergencias + 1) * TAMANHO_PAGINA >= totalDivergencias || divergenciasLoading} className="text-xs font-black uppercase tracking-wider bg-[#F0F4F8] text-[#0C1D4D] px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E2E8F0] transition-colors">
+                <button onClick={() => setPaginaDivergencias(p => p + 1)} disabled={(paginaDivergencias + 1) * TAMANHO_PAGINA >= totalDivergencias || divergenciasLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
                   Próxima ➡
                 </button>
               </div>
@@ -2175,7 +2153,7 @@ export default function ChecklistCargaRetorno() {
               à view Divergências pra não vazar pro print do checklist em outra aba. */}
           {view === 'divergencias' && divergenciasImpressao.length > 0 && (
             <div className="hidden print:block bg-white p-4">
-              <h1 className="text-xl font-black uppercase">Relatório de Divergências</h1>
+              <h1 className="text-xl font-semibold">Relatório de Divergências</h1>
               <p className="text-xs">
                 Gerado em {formatarDataHoraBR(new Date().toISOString())}
                 {filtroTipoDivergencia ? ` • Filtro: ${LABEL_TIPO_DIVERGENCIA[filtroTipoDivergencia]}` : ''}
@@ -2216,32 +2194,32 @@ export default function ChecklistCargaRetorno() {
           {view === 'editor' && (
             <>
               {/* Cabeçalho visível apenas na tela — edição dos campos do evento */}
-              <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6 no-print">
+              <div className="bg-white rounded-xl border border-line shadow-sm p-6 no-print">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
                   <div>
-                    <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">{gerarNumeroExibicao(checklistAtual.numero)}</h2>
+                    <h2 className="text-base font-semibold text-navy">{gerarNumeroExibicao(checklistAtual.numero)}</h2>
                   </div>
                   <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
                     <select
                       value={checklistAtual.status}
                       onChange={(e) => setChecklistAtual(prev => ({ ...prev, status: e.target.value as StatusChecklist }))}
-                      className={`text-xs font-black uppercase px-3 py-2 rounded-lg border ${COR_STATUS[checklistAtual.status]}`}
+                      className={`text-xs font-bold uppercase px-3 py-2 rounded-lg border ${COR_STATUS[checklistAtual.status]}`}
                     >
                       {STATUS_CHECKLIST.map(s => <option key={s} value={s}>{LABEL_STATUS[s]}</option>)}
                     </select>
-                    <button onClick={abrirImportarOS} className="bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#0C1D4D] font-black uppercase tracking-widest text-xs px-3 md:px-5 py-2.5 rounded-xl shadow-sm border border-[#CBD5E1] transition-colors">
+                    <button onClick={abrirImportarOS} className="bg-line hover:bg-line-strong text-navy font-bold text-xs px-3 md:px-5 py-2.5 rounded-lg shadow-sm border border-line-strong transition-colors">
                       📦 Importar das OS&apos;s
                     </button>
-                    <button onClick={() => setModalQR(true)} title="Ler as etiquetas QR dos patrimônios na saída e no retorno" className="bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#0C1D4D] font-black uppercase tracking-widest text-xs px-3 md:px-5 py-2.5 rounded-xl shadow-sm border border-[#CBD5E1] transition-colors">
+                    <button onClick={() => setModalQR(true)} title="Ler as etiquetas QR dos patrimônios na saída e no retorno" className="bg-line hover:bg-line-strong text-navy font-bold text-xs px-3 md:px-5 py-2.5 rounded-lg shadow-sm border border-line-strong transition-colors">
                       📷 Conferir por QR
                     </button>
-                    <button onClick={unificarItensDuplicados} title="Junta itens repetidos (mesma seção e mesmo item) somando as quantidades" className="bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#0C1D4D] font-black uppercase tracking-widest text-xs px-3 md:px-5 py-2.5 rounded-xl shadow-sm border border-[#CBD5E1] transition-colors">
+                    <button onClick={unificarItensDuplicados} title="Junta itens repetidos (mesma seção e mesmo item) somando as quantidades" className="bg-line hover:bg-line-strong text-navy font-bold text-xs px-3 md:px-5 py-2.5 rounded-lg shadow-sm border border-line-strong transition-colors">
                       🧩 Unificar Duplicados
                     </button>
-                    <button onClick={() => window.print()} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-3 md:px-5 py-2.5 rounded-xl shadow-md hover:bg-[#284B8C] transition-all">
+                    <button onClick={() => window.print()} className={botaoCls('primario', 'sm')}>
                       🖨️ Imprimir / PDF
                     </button>
-                    <button onClick={salvarChecklist} disabled={salvando} className="bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-xs uppercase tracking-widest px-3 md:px-5 py-2.5 rounded-xl shadow-md transition-colors disabled:opacity-50">
+                    <button onClick={salvarChecklist} disabled={salvando} className={botaoCls('sucesso', 'sm')}>
                       {salvando ? '⏳ Salvando...' : '💾 Salvar Checklist'}
                     </button>
                   </div>
@@ -2249,55 +2227,55 @@ export default function ChecklistCargaRetorno() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Evento / Feira</label>
-                    <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-bold uppercase" value={checklistAtual.evento_feira} onChange={e => { const v = up(e.target.value); const localAuto = buscarLocalPadrao(v); setChecklistAtual(prev => ({ ...prev, evento_feira: v, cliente: localAuto || prev.cliente })); }} />
+                    <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Evento / Feira</label>
+                    <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold uppercase" value={checklistAtual.evento_feira} onChange={e => { const v = up(e.target.value); const localAuto = buscarLocalPadrao(v); setChecklistAtual(prev => ({ ...prev, evento_feira: v, cliente: localAuto || prev.cliente })); }} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Local do Evento</label>
-                    <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm uppercase" value={checklistAtual.cliente} onChange={e => setChecklistAtual(prev => ({ ...prev, cliente: up(e.target.value) }))} />
+                    <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Local do Evento</label>
+                    <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm uppercase" value={checklistAtual.cliente} onChange={e => setChecklistAtual(prev => ({ ...prev, cliente: up(e.target.value) }))} />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Endereço do Local</label>
-                    <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm uppercase" value={checklistAtual.local} onChange={e => setChecklistAtual(prev => ({ ...prev, local: up(e.target.value) }))} />
+                    <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Endereço do Local</label>
+                    <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm uppercase" value={checklistAtual.local} onChange={e => setChecklistAtual(prev => ({ ...prev, local: up(e.target.value) }))} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Data de Entrega</label>
-                    <input type="text" placeholder="Ex: 02/08/2026" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={checklistAtual.data_entrega} onChange={e => setChecklistAtual(prev => ({ ...prev, data_entrega: up(e.target.value) }))} />
+                    <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Data de Entrega</label>
+                    <input type="text" placeholder="Ex: 02/08/2026" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={checklistAtual.data_entrega} onChange={e => setChecklistAtual(prev => ({ ...prev, data_entrega: up(e.target.value) }))} />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4 mt-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Período Início</label>
-                    <input type="date" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={checklistAtual.periodo_inicio} onChange={e => setChecklistAtual(prev => ({ ...prev, periodo_inicio: e.target.value }))} />
+                    <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Período Início</label>
+                    <input type="date" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={checklistAtual.periodo_inicio} onChange={e => setChecklistAtual(prev => ({ ...prev, periodo_inicio: e.target.value }))} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Período Fim</label>
-                    <input type="date" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={checklistAtual.periodo_fim} onChange={e => setChecklistAtual(prev => ({ ...prev, periodo_fim: e.target.value }))} />
+                    <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Período Fim</label>
+                    <input type="date" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={checklistAtual.periodo_fim} onChange={e => setChecklistAtual(prev => ({ ...prev, periodo_fim: e.target.value }))} />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Resp. Conferência / Saída</label>
-                    <input type="text" readOnly disabled className="w-full p-2 border border-[#E2E8F0] bg-[#F0F4F8] rounded outline-none text-sm uppercase text-[#64748B] cursor-not-allowed" value={checklistAtual.responsavel_saida} placeholder="Preenchido ao salvar como Saída Conferida" />
-                    <p className="mt-1 text-[9px] text-[#94A3B8]">Automático: preenchido com o usuário logado ao salvar como Saída Conferida.</p>
+                    <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Resp. Conferência / Saída</label>
+                    <input type="text" readOnly disabled className="w-full p-2 border border-line bg-canvas rounded outline-none text-sm uppercase text-muted cursor-not-allowed" value={checklistAtual.responsavel_saida} placeholder="Preenchido ao salvar como Saída Conferida" />
+                    <p className="mt-1 text-[9px] text-subtle">Automático: preenchido com o usuário logado ao salvar como Saída Conferida.</p>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Resp. Recebimento / Montagem</label>
-                    <input type="text" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm uppercase" value={checklistAtual.responsavel_montagem} onChange={e => setChecklistAtual(prev => ({ ...prev, responsavel_montagem: up(e.target.value) }))} />
+                    <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Resp. Recebimento / Montagem</label>
+                    <input type="text" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm uppercase" value={checklistAtual.responsavel_montagem} onChange={e => setChecklistAtual(prev => ({ ...prev, responsavel_montagem: up(e.target.value) }))} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Resp. Conferência / Retorno</label>
-                    <input type="text" readOnly disabled className="w-full p-2 border border-[#E2E8F0] bg-[#F0F4F8] rounded outline-none text-sm uppercase text-[#64748B] cursor-not-allowed" value={checklistAtual.responsavel_retorno} placeholder="Preenchido ao salvar como Finalizado" />
-                    <p className="mt-1 text-[9px] text-[#94A3B8]">Automático: preenchido com o usuário logado ao salvar como Finalizado.</p>
+                    <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Resp. Conferência / Retorno</label>
+                    <input type="text" readOnly disabled className="w-full p-2 border border-line bg-canvas rounded outline-none text-sm uppercase text-muted cursor-not-allowed" value={checklistAtual.responsavel_retorno} placeholder="Preenchido ao salvar como Finalizado" />
+                    <p className="mt-1 text-[9px] text-subtle">Automático: preenchido com o usuário logado ao salvar como Finalizado.</p>
                   </div>
                 </div>
               </div>
 
               {/* Cabeçalho de impressão — reproduz o layout do checklist físico */}
               <div className="hidden print:block bg-white border-2 border-black rounded-none p-4">
-                <h1 className="text-xl font-black uppercase">Checklist de Carga e Retorno</h1>
+                <h1 className="text-xl font-semibold">Checklist de Carga e Retorno</h1>
                 <p className="text-xs">Controle de Saída e Devolução de Equipamentos • {gerarNumeroExibicao(checklistAtual.numero)}</p>
                 <div className="grid grid-cols-2 gap-2 mt-3 text-xs">
                   <p><strong>Evento:</strong> {checklistAtual.evento_feira || '—'}</p>
@@ -2311,45 +2289,45 @@ export default function ChecklistCargaRetorno() {
               {/* Seções de itens */}
               <div className="space-y-5">
                 {itensPorSecao.map(([secao, linhas]) => (
-                  <div key={secao} className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden print:border print:border-black print:shadow-none print:break-inside-avoid">
-                    <div className="bg-[#0C1D4D] text-white px-4 py-2.5 flex justify-between items-center print:bg-white print:text-black print:border-b-2 print:border-black">
-                      <h3 className="font-black uppercase tracking-wider text-xs">{secao}</h3>
-                      <button onClick={() => abrirModalAddItem(secao)} className="no-print bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold uppercase px-2 py-1 rounded transition-colors">
+                  <div key={secao} className="bg-white rounded-xl border border-line shadow-sm overflow-hidden print:border print:border-black print:shadow-none print:break-inside-avoid">
+                    <div className="bg-navy text-white px-4 py-2.5 flex justify-between items-center print:bg-white print:text-black print:border-b-2 print:border-black">
+                      <h3 className="font-bold text-xs">{secao}</h3>
+                      <button onClick={() => abrirModalAddItem(secao)} className="no-print bg-white/10 hover:bg-white/20 text-white text-[10px] font-semibold px-2 py-1 rounded transition-colors">
                         + Item
                       </button>
                     </div>
                     {/* Mobile: cartões empilhados — a tabela abaixo não cabe numa tela de
                         celular sem cortar colunas, e é nela que o time preenche o checklist
                         em campo. */}
-                    <div className="md:hidden print:hidden divide-y divide-[#E2E8F0]">
+                    <div className="md:hidden print:hidden divide-y divide-line">
                       {linhas.map(item => (
                         <div key={item.id} className={`p-3 space-y-2.5 ${item.extra ? 'bg-amber-50' : ''}`}>
                           <div className="flex items-start gap-2">
                             <input type="text" className="flex-1 min-w-0 bg-transparent outline-none font-semibold uppercase text-sm" value={item.descricao} onChange={e => atualizarItem(item.id, { descricao: up(e.target.value) })} />
-                            {item.os_numero && <span className="flex-shrink-0 bg-blue-100 text-blue-700 text-[9px] font-black uppercase px-1.5 py-0.5 rounded" title="OS de origem">OS {item.os_numero}</span>}
-                            {item.extra && <span className="flex-shrink-0 bg-amber-400 text-amber-900 text-[9px] font-black uppercase px-1.5 py-0.5 rounded">Extra</span>}
-                            <button onClick={() => removerItem(item)} className="flex-shrink-0 text-red-500 hover:bg-red-50 rounded px-2 py-1 text-xs font-black">✕</button>
+                            {item.os_numero && <span className="flex-shrink-0 bg-blue-100 text-blue-700 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded" title="OS de origem">OS {item.os_numero}</span>}
+                            {item.extra && <span className="flex-shrink-0 bg-amber-400 text-amber-900 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded">Extra</span>}
+                            <button onClick={() => removerItem(item)} className="flex-shrink-0 text-red-500 hover:bg-red-50 rounded px-2 py-1 text-xs font-bold">✕</button>
                           </div>
                           <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 text-[11px] text-[#64748B] font-bold uppercase">
+                            <div className="flex items-center gap-2 text-[11px] text-muted font-semibold uppercase">
                               <span>Qtd. Prevista:</span>
-                              <input type="text" className="w-16 bg-transparent border-b border-[#CBD5E1] outline-none text-center uppercase text-[#0A2A4A]" value={item.qtd_prevista} onChange={e => atualizarItem(item.id, { qtd_prevista: up(e.target.value) })} />
+                              <input type="text" className="w-16 bg-transparent border-b border-line-strong outline-none text-center uppercase text-ink" value={item.qtd_prevista} onChange={e => atualizarItem(item.id, { qtd_prevista: up(e.target.value) })} />
                             </div>
-                            <label className="flex items-center gap-1.5 text-[10px] text-amber-700 font-bold uppercase">
+                            <label className="flex items-center gap-1.5 text-[10px] text-amber-700 font-semibold uppercase">
                               <input type="checkbox" className="w-4 h-4 accent-amber-600 flex-shrink-0" checked={item.extra} onChange={e => atualizarItem(item.id, { extra: e.target.checked })} />
                               Extra
                             </label>
                           </div>
                           <div className="grid grid-cols-2 gap-2">
-                            <label className="flex items-center justify-center gap-1.5 border border-[#E2E8F0] rounded-lg p-2">
-                              <input type="checkbox" className="w-4 h-4 accent-[#336699] flex-shrink-0" checked={item.saida_ok} onChange={e => alternarConferencia(item, 'saida', e.target.checked)} />
-                              <span className="text-[10px] text-[#94A3B8] font-bold uppercase">Saída:</span>
-                              <input type="number" className="w-12 bg-transparent border-b border-[#CBD5E1] outline-none text-center" value={item.saida_qtd ?? ''} onChange={e => atualizarItem(item.id, { saida_qtd: e.target.value === '' ? null : Number(e.target.value) })} />
+                            <label className="flex items-center justify-center gap-1.5 border border-line rounded-lg p-2">
+                              <input type="checkbox" className="w-4 h-4 accent-accent flex-shrink-0" checked={item.saida_ok} onChange={e => alternarConferencia(item, 'saida', e.target.checked)} />
+                              <span className="text-[10px] text-subtle font-semibold uppercase">Saída:</span>
+                              <input type="number" className="w-12 bg-transparent border-b border-line-strong outline-none text-center" value={item.saida_qtd ?? ''} onChange={e => atualizarItem(item.id, { saida_qtd: e.target.value === '' ? null : Number(e.target.value) })} />
                             </label>
-                            <label className="flex items-center justify-center gap-1.5 border border-[#E2E8F0] rounded-lg p-2">
-                              <input type="checkbox" className="w-4 h-4 accent-[#336699] flex-shrink-0" checked={item.retorno_ok} onChange={e => alternarConferencia(item, 'retorno', e.target.checked)} />
-                              <span className="text-[10px] text-[#94A3B8] font-bold uppercase">Retorno:</span>
-                              <input type="number" className="w-12 bg-transparent border-b border-[#CBD5E1] outline-none text-center" value={item.retorno_qtd ?? ''} onChange={e => atualizarItem(item.id, { retorno_qtd: e.target.value === '' ? null : Number(e.target.value) })} />
+                            <label className="flex items-center justify-center gap-1.5 border border-line rounded-lg p-2">
+                              <input type="checkbox" className="w-4 h-4 accent-accent flex-shrink-0" checked={item.retorno_ok} onChange={e => alternarConferencia(item, 'retorno', e.target.checked)} />
+                              <span className="text-[10px] text-subtle font-semibold uppercase">Retorno:</span>
+                              <input type="number" className="w-12 bg-transparent border-b border-line-strong outline-none text-center" value={item.retorno_qtd ?? ''} onChange={e => atualizarItem(item.id, { retorno_qtd: e.target.value === '' ? null : Number(e.target.value) })} />
                             </label>
                           </div>
                         </div>
@@ -2358,8 +2336,8 @@ export default function ChecklistCargaRetorno() {
 
                     {/* Desktop / impressão: tabela original */}
                     <table className="hidden md:table print:table w-full text-xs">
-                      <thead className="bg-[#F8FAFC] print:bg-white">
-                        <tr className="text-left text-[#64748B] uppercase tracking-wider font-black text-[10px]">
+                      <thead className="bg-surface-alt print:bg-white">
+                        <tr className="text-left text-muted uppercase tracking-wider font-bold text-[10px]">
                           <th className="p-2">Descrição do Item</th>
                           <th className="p-2 w-24 text-center">Qtd. Prevista</th>
                           <th className="p-2 w-16 text-center no-print">Extra</th>
@@ -2370,12 +2348,12 @@ export default function ChecklistCargaRetorno() {
                       </thead>
                       <tbody>
                         {linhas.map(item => (
-                          <tr key={item.id} className={`border-t border-[#E2E8F0] ${item.extra ? 'bg-amber-50' : ''}`}>
+                          <tr key={item.id} className={`border-t border-line ${item.extra ? 'bg-amber-50' : ''}`}>
                             <td className="p-2">
                               <div className="flex items-center gap-1.5">
                                 <input type="text" className="flex-1 min-w-0 bg-transparent outline-none font-semibold print:font-normal uppercase" value={item.descricao} onChange={e => atualizarItem(item.id, { descricao: up(e.target.value) })} />
-                                {item.os_numero && <span className="flex-shrink-0 bg-blue-100 text-blue-700 text-[9px] font-black uppercase px-1.5 py-0.5 rounded print:bg-white print:border print:border-black" title="OS de origem">OS {item.os_numero}</span>}
-                                {item.extra && <span className="flex-shrink-0 bg-amber-400 text-amber-900 text-[9px] font-black uppercase px-1.5 py-0.5 rounded">Extra</span>}
+                                {item.os_numero && <span className="flex-shrink-0 bg-blue-100 text-blue-700 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded print:bg-white print:border print:border-black" title="OS de origem">OS {item.os_numero}</span>}
+                                {item.extra && <span className="flex-shrink-0 bg-amber-400 text-amber-900 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded">Extra</span>}
                               </div>
                             </td>
                             <td className="p-2 text-center">
@@ -2386,20 +2364,20 @@ export default function ChecklistCargaRetorno() {
                             </td>
                             <td className="p-2">
                               <div className="flex items-center justify-center gap-1.5">
-                                <input type="checkbox" className="w-4 h-4 accent-[#336699]" checked={item.saida_ok} onChange={e => alternarConferencia(item, 'saida', e.target.checked)} />
-                                <span className="text-[10px] text-[#94A3B8]">Qtd:</span>
-                                <input type="number" className="w-14 bg-transparent border-b border-[#CBD5E1] outline-none text-center" value={item.saida_qtd ?? ''} onChange={e => atualizarItem(item.id, { saida_qtd: e.target.value === '' ? null : Number(e.target.value) })} />
+                                <input type="checkbox" className="w-4 h-4 accent-accent" checked={item.saida_ok} onChange={e => alternarConferencia(item, 'saida', e.target.checked)} />
+                                <span className="text-[10px] text-subtle">Qtd:</span>
+                                <input type="number" className="w-14 bg-transparent border-b border-line-strong outline-none text-center" value={item.saida_qtd ?? ''} onChange={e => atualizarItem(item.id, { saida_qtd: e.target.value === '' ? null : Number(e.target.value) })} />
                               </div>
                             </td>
                             <td className="p-2">
                               <div className="flex items-center justify-center gap-1.5">
-                                <input type="checkbox" className="w-4 h-4 accent-[#336699]" checked={item.retorno_ok} onChange={e => alternarConferencia(item, 'retorno', e.target.checked)} />
-                                <span className="text-[10px] text-[#94A3B8]">Qtd:</span>
-                                <input type="number" className="w-14 bg-transparent border-b border-[#CBD5E1] outline-none text-center" value={item.retorno_qtd ?? ''} onChange={e => atualizarItem(item.id, { retorno_qtd: e.target.value === '' ? null : Number(e.target.value) })} />
+                                <input type="checkbox" className="w-4 h-4 accent-accent" checked={item.retorno_ok} onChange={e => alternarConferencia(item, 'retorno', e.target.checked)} />
+                                <span className="text-[10px] text-subtle">Qtd:</span>
+                                <input type="number" className="w-14 bg-transparent border-b border-line-strong outline-none text-center" value={item.retorno_qtd ?? ''} onChange={e => atualizarItem(item.id, { retorno_qtd: e.target.value === '' ? null : Number(e.target.value) })} />
                               </div>
                             </td>
                             <td className="p-2 text-center no-print">
-                              <button onClick={() => removerItem(item)} className="text-red-500 hover:bg-red-50 rounded px-1.5 py-0.5 text-xs font-black">✕</button>
+                              <button onClick={() => removerItem(item)} className="text-red-500 hover:bg-red-50 rounded px-1.5 py-0.5 text-xs font-bold">✕</button>
                             </td>
                           </tr>
                         ))}
@@ -2410,28 +2388,28 @@ export default function ChecklistCargaRetorno() {
               </div>
 
               <div className="no-print">
-                <button onClick={() => abrirModalAddItem('')} className="bg-[#F0F4F8] hover:bg-[#E2E8F0] text-[#0C1D4D] border border-[#CBD5E1] font-black text-xs uppercase tracking-wider px-5 py-2.5 rounded-lg transition-colors">
+                <button onClick={() => abrirModalAddItem('')} className="bg-canvas hover:bg-line text-navy border border-line-strong font-bold text-xs px-5 py-2.5 rounded-lg transition-colors">
                   + Adicionar Item em Nova Seção
                 </button>
               </div>
 
-              <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6 print:border print:border-black print:shadow-none">
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Observações de Campo / Avarias / Faltas</label>
-                <textarea rows={3} className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm resize-none uppercase" value={checklistAtual.observacoes} onChange={e => setChecklistAtual(prev => ({ ...prev, observacoes: up(e.target.value) }))} />
+              <div className="bg-white rounded-xl border border-line shadow-sm p-6 print:border print:border-black print:shadow-none">
+                <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Observações de Campo / Avarias / Faltas</label>
+                <textarea rows={3} className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm resize-none uppercase" value={checklistAtual.observacoes} onChange={e => setChecklistAtual(prev => ({ ...prev, observacoes: up(e.target.value) }))} />
               </div>
 
               {/* Assinaturas — só aparece na impressão */}
               <div className="hidden print:grid print:grid-cols-3 print:gap-6 print:mt-8 text-xs text-center">
                 <div className="border-t border-black pt-2">
-                  <p className="font-bold">Conferência / Saída</p>
+                  <p className="font-semibold">Conferência / Saída</p>
                   <p>{checklistAtual.responsavel_saida || 'Responsável Estoque / Galpão'}</p>
                 </div>
                 <div className="border-t border-black pt-2">
-                  <p className="font-bold">Recebimento / Montagem</p>
+                  <p className="font-semibold">Recebimento / Montagem</p>
                   <p>{checklistAtual.responsavel_montagem || 'Técnico no Local (Evento)'}</p>
                 </div>
                 <div className="border-t border-black pt-2">
-                  <p className="font-bold">Conferência / Retorno</p>
+                  <p className="font-semibold">Conferência / Retorno</p>
                   <p>{checklistAtual.responsavel_retorno || 'Responsável Devolução'}</p>
                 </div>
               </div>
@@ -2450,20 +2428,20 @@ export default function ChecklistCargaRetorno() {
       {/* ============================================================================ */}
       {modalNovo && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-[#336699] p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-black uppercase tracking-wider text-sm">➕ Novo Checklist</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
+              <h3 className="font-bold text-sm">➕ Novo Checklist</h3>
               <button onClick={() => setModalNovo(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-5">
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Evento / Feira</label>
+                <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Evento / Feira</label>
                 <input
                   type="text"
                   placeholder="Buscar evento/feira cadastrado..."
                   autoComplete="off"
-                  className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm uppercase"
+                  className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm uppercase"
                   value={camposManuais.evento_feira}
                   onChange={e => {
                     setEventoSelecionado(null);
@@ -2473,22 +2451,22 @@ export default function ChecklistCargaRetorno() {
 
                 {!eventoSelecionado && (
                   <>
-                    <p className="mt-2 text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
+                    <p className="mt-2 text-[10px] font-semibold text-subtle uppercase tracking-wider">
                       {camposManuais.evento_feira.trim().length >= 2 ? 'Resultados da busca' : 'Eventos em aberto'}
                     </p>
-                    <div className="mt-1 border border-[#E2E8F0] rounded-lg divide-y divide-[#E2E8F0] max-h-56 overflow-y-auto relative min-h-[48px]">
+                    <div className="mt-1 border border-line rounded-lg divide-y divide-line max-h-56 overflow-y-auto relative min-h-[48px]">
                       {buscandoEvento && (
                         <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
-                          <div className="w-5 h-5 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div>
+                          <div className="w-5 h-5 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                         </div>
                       )}
                       {resultadosEvento.length === 0 && !buscandoEvento ? (
-                        <p className="p-3 text-center text-[10px] text-[#94A3B8] font-bold uppercase">Nenhum evento encontrado.</p>
+                        <p className="p-3 text-center text-[10px] text-subtle font-semibold uppercase">Nenhum evento encontrado.</p>
                       ) : (
                         resultadosEvento.map(ev => (
-                          <button key={ev.nome} onClick={() => selecionarEvento(ev)} className="w-full text-left p-2.5 hover:bg-[#F0F4F8] transition-colors">
-                            <p className="text-xs font-bold text-[#0C1D4D]">{ev.nome}</p>
-                            <p className="text-[10px] text-[#64748B]">{ev.local || 'Sem local cadastrado'} · {formatarDataBR(ev.data_inicial)} a {formatarDataBR(ev.data_final)}</p>
+                          <button key={ev.nome} onClick={() => selecionarEvento(ev)} className="w-full text-left p-2.5 hover:bg-canvas transition-colors">
+                            <p className="text-xs font-semibold text-navy">{ev.nome}</p>
+                            <p className="text-[10px] text-muted">{ev.local || 'Sem local cadastrado'} · {formatarDataBR(ev.data_inicial)} a {formatarDataBR(ev.data_final)}</p>
                           </button>
                         ))
                       )}
@@ -2497,17 +2475,17 @@ export default function ChecklistCargaRetorno() {
                 )}
 
                 {eventoSelecionado && (
-                  <p className="mt-2 text-xs font-bold text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2 flex justify-between items-center">
+                  <p className="mt-2 text-xs font-semibold text-green-700 bg-green-50 border border-green-200 rounded-lg px-3 py-2 flex justify-between items-center">
                     <span>✅ Vinculado ao evento {eventoSelecionado.nome}</span>
-                    <button onClick={() => { setEventoSelecionado(null); setNonceEvento(v => v + 1); }} className="text-[10px] uppercase underline text-green-800">Trocar</button>
+                    <button onClick={() => { setEventoSelecionado(null); setNonceEvento(v => v + 1); }} className="text-[10px] underline text-green-800">Trocar</button>
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Empresa</label>
+                <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Empresa</label>
                 <select
-                  className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm disabled:opacity-70 disabled:cursor-not-allowed"
                   value={checklistEmpresaId ?? ''}
                   onChange={e => setChecklistEmpresaId(e.target.value ? Number(e.target.value) : null)}
                   disabled={empresasCatalogoVisivel.length <= 1}
@@ -2516,37 +2494,37 @@ export default function ChecklistCargaRetorno() {
                   {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                 </select>
                 {eventoSelecionado && checklistEmpresaId && (
-                  <p className="mt-1 text-[10px] text-[#94A3B8]">Detectada automaticamente pela Ficha de Reserva do evento — pode trocar se estiver errada.</p>
+                  <p className="mt-1 text-[10px] text-subtle">Detectada automaticamente pela Ficha de Reserva do evento — pode trocar se estiver errada.</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Local do Evento</label>
-                <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm uppercase" value={camposManuais.cliente} onChange={e => setCamposManuais(prev => ({ ...prev, cliente: up(e.target.value) }))} />
+                <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Local do Evento</label>
+                <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm uppercase" value={camposManuais.cliente} onChange={e => setCamposManuais(prev => ({ ...prev, cliente: up(e.target.value) }))} />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Endereço do Local</label>
-                <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm uppercase" value={camposManuais.local} onChange={e => setCamposManuais(prev => ({ ...prev, local: up(e.target.value) }))} />
+                <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Endereço do Local</label>
+                <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm uppercase" value={camposManuais.local} onChange={e => setCamposManuais(prev => ({ ...prev, local: up(e.target.value) }))} />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Período Início</label>
-                  <input type="date" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={camposManuais.periodo_inicio} onChange={e => setCamposManuais(prev => ({ ...prev, periodo_inicio: e.target.value }))} />
+                  <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Período Início</label>
+                  <input type="date" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={camposManuais.periodo_inicio} onChange={e => setCamposManuais(prev => ({ ...prev, periodo_inicio: e.target.value }))} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Período Fim</label>
-                  <input type="date" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={camposManuais.periodo_fim} onChange={e => setCamposManuais(prev => ({ ...prev, periodo_fim: e.target.value }))} />
+                  <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Período Fim</label>
+                  <input type="date" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={camposManuais.periodo_fim} onChange={e => setCamposManuais(prev => ({ ...prev, periodo_fim: e.target.value }))} />
                 </div>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Data de Entrega</label>
-                <input type="text" placeholder="Ex: 02/08/2026" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={camposManuais.data_entrega} onChange={e => setCamposManuais(prev => ({ ...prev, data_entrega: up(e.target.value) }))} />
+                <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Data de Entrega</label>
+                <input type="text" placeholder="Ex: 02/08/2026" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={camposManuais.data_entrega} onChange={e => setCamposManuais(prev => ({ ...prev, data_entrega: up(e.target.value) }))} />
               </div>
-              <p className="text-[10px] text-[#64748B]">O checklist já nasce com o modelo padrão de itens (editável depois na tela do checklist).</p>
+              <p className="text-[10px] text-muted">O checklist já nasce com o modelo padrão de itens (editável depois na tela do checklist).</p>
             </div>
 
-            <div className="p-5 border-t border-[#E2E8F0] bg-white flex-shrink-0">
-              <button onClick={criarChecklist} disabled={criando || !checklistEmpresaId} className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-sm uppercase tracking-widest py-4 rounded-xl shadow-lg transition-colors disabled:opacity-50">
+            <div className="p-5 border-t border-line bg-white flex-shrink-0">
+              <button onClick={criarChecklist} disabled={criando || !checklistEmpresaId} className={`${botaoCls('sucesso', 'md')} w-full`}>
                 {criando ? '⏳ Criando...' : '💾 Criar Checklist'}
               </button>
             </div>
@@ -2559,66 +2537,66 @@ export default function ChecklistCargaRetorno() {
       {/* ============================================================================ */}
       {modalAddItem.open && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-[#336699] p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-black uppercase tracking-wider text-sm">+ Adicionar Item</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
+              <h3 className="font-bold text-sm">+ Adicionar Item</h3>
               <button onClick={() => setModalAddItem(prev => ({ ...prev, open: false }))} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-4">
               <div className="flex gap-2">
-                <button onClick={() => setModalAddItem(prev => ({ ...prev, modo: 'livre' }))} className={`flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-wider border transition-colors ${modalAddItem.modo === 'livre' ? 'bg-[#336699] text-white border-[#336699]' : 'bg-white text-[#64748B] border-[#CBD5E1]'}`}>Item Livre</button>
-                <button onClick={() => setModalAddItem(prev => ({ ...prev, modo: 'catalogo' }))} className={`flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-wider border transition-colors ${modalAddItem.modo === 'catalogo' ? 'bg-[#336699] text-white border-[#336699]' : 'bg-white text-[#64748B] border-[#CBD5E1]'}`}>Do Catálogo</button>
+                <button onClick={() => setModalAddItem(prev => ({ ...prev, modo: 'livre' }))} className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-colors ${modalAddItem.modo === 'livre' ? 'bg-accent text-white border-accent' : 'bg-white text-muted border-line-strong'}`}>Item Livre</button>
+                <button onClick={() => setModalAddItem(prev => ({ ...prev, modo: 'catalogo' }))} className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-colors ${modalAddItem.modo === 'catalogo' ? 'bg-accent text-white border-accent' : 'bg-white text-muted border-line-strong'}`}>Do Catálogo</button>
               </div>
 
               {modalAddItem.modo === 'livre' ? (
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Descrição</label>
-                  <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm uppercase" value={modalAddItem.descricaoLivre} onChange={e => setModalAddItem(prev => ({ ...prev, descricaoLivre: up(e.target.value) }))} placeholder="Ex: Cabos de Rede (Patch Cords)" />
-                  <p className="mt-1 text-[10px] text-[#94A3B8]">Itens livres entram na seção <strong>{SECAO_DIVERSOS}</strong>.</p>
+                  <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Descrição</label>
+                  <input type="text" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm uppercase" value={modalAddItem.descricaoLivre} onChange={e => setModalAddItem(prev => ({ ...prev, descricaoLivre: up(e.target.value) }))} placeholder="Ex: Cabos de Rede (Patch Cords)" />
+                  <p className="mt-1 text-[10px] text-subtle">Itens livres entram na seção <strong>{SECAO_DIVERSOS}</strong>.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Categoria</label>
-                    <select className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm" value={modalAddItem.categoriaId} onChange={e => setModalAddItem(prev => ({ ...prev, categoriaId: e.target.value, equipamentoId: '' }))}>
+                    <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Categoria</label>
+                    <select className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm" value={modalAddItem.categoriaId} onChange={e => setModalAddItem(prev => ({ ...prev, categoriaId: e.target.value, equipamentoId: '' }))}>
                       <option value="">-- Categoria --</option>
                       {categorias.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Equipamento</label>
-                    <select className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm" value={modalAddItem.equipamentoId} onChange={e => setModalAddItem(prev => ({ ...prev, equipamentoId: e.target.value }))}>
+                    <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Equipamento</label>
+                    <select className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm" value={modalAddItem.equipamentoId} onChange={e => setModalAddItem(prev => ({ ...prev, equipamentoId: e.target.value }))}>
                       <option value="">-- Equipamento --</option>
                       {equipamentosAtivos.filter(e => !modalAddItem.categoriaId || e.categoria_id === modalAddItem.categoriaId).map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                     </select>
                   </div>
                   <div className="col-span-2">
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Observação (opcional)</label>
-                    <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm uppercase" value={modalAddItem.observacaoCatalogo} onChange={e => setModalAddItem(prev => ({ ...prev, observacaoCatalogo: up(e.target.value) }))} placeholder="Ex: cor branca, com estabilizador..." />
+                    <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Observação (opcional)</label>
+                    <input type="text" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm uppercase" value={modalAddItem.observacaoCatalogo} onChange={e => setModalAddItem(prev => ({ ...prev, observacaoCatalogo: up(e.target.value) }))} placeholder="Ex: cor branca, com estabilizador..." />
                     {modalAddItem.equipamentoId && (
-                      <p className="mt-1 text-[10px] text-[#94A3B8]">
+                      <p className="mt-1 text-[10px] text-subtle">
                         Descrição final: <strong>{equipamentos.find(e => e.id === modalAddItem.equipamentoId)?.nome}{modalAddItem.observacaoCatalogo.trim() ? ` (${modalAddItem.observacaoCatalogo.trim()})` : ''}</strong>
                       </p>
                     )}
                   </div>
-                  <p className="col-span-2 text-[10px] text-[#94A3B8]">A seção do item é a categoria do equipamento escolhido — não é possível criar seções avulsas.</p>
+                  <p className="col-span-2 text-[10px] text-subtle">A seção do item é a categoria do equipamento escolhido — não é possível criar seções avulsas.</p>
                 </div>
               )}
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Qtd. Prevista</label>
-                <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm uppercase" value={modalAddItem.qtdPrevista} onChange={e => setModalAddItem(prev => ({ ...prev, qtdPrevista: up(e.target.value) }))} placeholder="Ex: 01, Lote, Pacote..." />
+                <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Qtd. Prevista</label>
+                <input type="text" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm uppercase" value={modalAddItem.qtdPrevista} onChange={e => setModalAddItem(prev => ({ ...prev, qtdPrevista: up(e.target.value) }))} placeholder="Ex: 01, Lote, Pacote..." />
               </div>
 
               <label className="flex items-center gap-2 p-2.5 border border-amber-300 bg-amber-50 rounded-lg cursor-pointer">
                 <input type="checkbox" className="w-4 h-4 accent-amber-600 flex-shrink-0" checked={modalAddItem.extra} onChange={e => setModalAddItem(prev => ({ ...prev, extra: e.target.checked }))} />
-                <span className="text-xs font-bold text-amber-800 uppercase">Equipamento Extra (a mais do que o pedido original)</span>
+                <span className="text-xs font-semibold text-amber-800 uppercase">Equipamento Extra (a mais do que o pedido original)</span>
               </label>
             </div>
 
-            <div className="p-5 border-t border-[#E2E8F0] bg-white flex-shrink-0">
-              <button onClick={confirmarAddItem} disabled={modalAddItem.modo === 'catalogo' ? !modalAddItem.equipamentoId : !modalAddItem.descricaoLivre.trim()} className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 disabled:cursor-not-allowed text-white font-black text-sm uppercase tracking-widest py-3 rounded-xl shadow-lg transition-colors">
+            <div className="p-5 border-t border-line bg-white flex-shrink-0">
+              <button onClick={confirmarAddItem} disabled={modalAddItem.modo === 'catalogo' ? !modalAddItem.equipamentoId : !modalAddItem.descricaoLivre.trim()} className={`${botaoCls('sucesso', 'md')} w-full`}>
                 Adicionar
               </button>
             </div>
@@ -2631,29 +2609,29 @@ export default function ChecklistCargaRetorno() {
       {/* ============================================================================ */}
       {modalSugestaoAcessorios.open && (modalSugestaoAcessorios.itemPrincipal || modalSugestaoAcessorios.posImportacao) && (
         <div className="fixed inset-0 z-[160] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-[#336699] p-5 text-white flex-shrink-0">
-              <h3 className="font-black uppercase tracking-wider text-sm">🧩 Acessórios Sugeridos</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-accent p-5 text-white flex-shrink-0">
+              <h3 className="font-bold text-sm">🧩 Acessórios Sugeridos</h3>
               <p className="text-[10px] text-blue-100 mt-0.5">{modalSugestaoAcessorios.itemPrincipal
                 ? <>Para {modalSugestaoAcessorios.itemPrincipal.descricao}, o estoque tem os seguintes acessórios vinculados:</>
                 : <>Os itens importados das OS&apos;s têm estes acessórios vinculados. Marque os que vão junto:</>}</p>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-2 bg-[#F8FAFC]">
+            <div className="p-6 overflow-y-auto space-y-2 bg-surface-alt">
               {modalSugestaoAcessorios.acessorios.map(a => (
-                <div key={a.id} className="flex items-center gap-2 p-2 border border-[#E2E8F0] bg-white rounded-lg">
-                  <input type="checkbox" className="w-4 h-4 accent-[#336699] flex-shrink-0" checked={a.selecionado} onChange={e => atualizarAcessorioSugerido(a.id, { selecionado: e.target.checked })} />
+                <div key={a.id} className="flex items-center gap-2 p-2 border border-line bg-white rounded-lg">
+                  <input type="checkbox" className="w-4 h-4 accent-accent flex-shrink-0" checked={a.selecionado} onChange={e => atualizarAcessorioSugerido(a.id, { selecionado: e.target.checked })} />
                   <span className="flex-1 min-w-0 text-xs font-semibold uppercase truncate">{a.nome}</span>
-                  <input type="text" className="w-16 flex-shrink-0 bg-transparent border-b border-[#CBD5E1] outline-none text-xs text-center uppercase" placeholder="Qtd." value={a.qtd} onChange={e => atualizarAcessorioSugerido(a.id, { qtd: up(e.target.value) })} />
+                  <input type="text" className="w-16 flex-shrink-0 bg-transparent border-b border-line-strong outline-none text-xs text-center uppercase" placeholder="Qtd." value={a.qtd} onChange={e => atualizarAcessorioSugerido(a.id, { qtd: up(e.target.value) })} />
                 </div>
               ))}
             </div>
 
-            <div className="p-5 border-t border-[#E2E8F0] bg-white flex-shrink-0 flex gap-3">
-              <button onClick={() => confirmarSugestaoAcessorios(false)} className="flex-1 bg-[#F0F4F8] hover:bg-[#E2E8F0] text-[#0C1D4D] border border-[#CBD5E1] font-black text-xs uppercase tracking-widest py-3 rounded-xl transition-colors">
+            <div className="p-5 border-t border-line bg-white flex-shrink-0 flex gap-3">
+              <button onClick={() => confirmarSugestaoAcessorios(false)} className="flex-1 bg-canvas hover:bg-line text-navy border border-line-strong font-bold text-xs py-3 rounded-lg transition-colors">
                 {modalSugestaoAcessorios.posImportacao ? 'Nenhum acessório' : 'Só o item principal'}
               </button>
-              <button onClick={() => confirmarSugestaoAcessorios(true)} className="flex-1 bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-xs uppercase tracking-widest py-3 rounded-xl shadow-lg transition-colors">
+              <button onClick={() => confirmarSugestaoAcessorios(true)} className={`${botaoCls('sucesso', 'sm')} flex-1`}>
                 {modalSugestaoAcessorios.posImportacao ? 'Adicionar selecionados' : 'Adicionar com selecionados'}
               </button>
             </div>
@@ -2683,46 +2661,46 @@ export default function ChecklistCargaRetorno() {
 
       {modalImportarOS && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-[#336699] p-5 flex justify-between items-center text-white flex-shrink-0">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-black uppercase tracking-wider text-sm">📦 Importar Itens das OS&apos;s</h3>
+                <h3 className="font-bold text-sm">📦 Importar Itens das OS&apos;s</h3>
                 <p className="text-[10px] text-blue-100 mt-0.5">Evento: {checklistAtual.evento_feira || '—'}</p>
               </div>
               <button onClick={() => setModalImportarOS(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-4 bg-[#F8FAFC]">
+            <div className="p-6 overflow-y-auto space-y-4 bg-surface-alt">
               {importandoOS ? (
-                <p className="text-center text-[#94A3B8] text-xs font-bold py-6">Buscando OS&apos;s do evento...</p>
+                <p className="text-center text-subtle text-xs font-semibold py-6">Buscando OS&apos;s do evento...</p>
               ) : itensImportadosOS.length === 0 ? (
-                <p className="text-center text-[#94A3B8] text-xs font-bold py-6">Nenhum item encontrado.</p>
+                <p className="text-center text-subtle text-xs font-semibold py-6">Nenhum item encontrado.</p>
               ) : (
                 <>
                   <div className="flex gap-2">
-                    <button onClick={() => setModoConsolidadoOS(false)} className={`flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-wider border transition-colors ${!modoConsolidadoOS ? 'bg-[#336699] text-white border-[#336699]' : 'bg-white text-[#64748B] border-[#CBD5E1]'}`}>
+                    <button onClick={() => setModoConsolidadoOS(false)} className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-colors ${!modoConsolidadoOS ? 'bg-accent text-white border-accent' : 'bg-white text-muted border-line-strong'}`}>
                       📋 Individual (por OS)
                     </button>
-                    <button onClick={() => setModoConsolidadoOS(true)} className={`flex-1 py-2 rounded-lg text-xs font-black uppercase tracking-wider border transition-colors ${modoConsolidadoOS ? 'bg-[#336699] text-white border-[#336699]' : 'bg-white text-[#64748B] border-[#CBD5E1]'}`}>
+                    <button onClick={() => setModoConsolidadoOS(true)} className={`flex-1 py-2 rounded-lg text-xs font-bold border transition-colors ${modoConsolidadoOS ? 'bg-accent text-white border-accent' : 'bg-white text-muted border-line-strong'}`}>
                       🔗 Consolidado (agrupado)
                     </button>
                   </div>
 
-                  <div className="bg-white p-2.5 rounded-lg border border-[#E2E8F0] space-y-2">
+                  <div className="bg-white p-2.5 rounded-lg border border-line space-y-2">
                     <div className="flex justify-between items-center">
-                      <p className="text-[10px] font-black text-[#64748B] uppercase">
+                      <p className="text-[10px] font-bold text-muted uppercase">
                         {modoConsolidadoOS
                           ? `${itensConsolidadosOS.filter(c => c.selecionado).length} de ${itensConsolidadosOS.length} selecionado(s)`
                           : `${itensImportadosOS.filter(i => i.selecionado).length} de ${itensImportadosOS.length} selecionado(s)`}
                       </p>
                       <div className="flex gap-3">
-                        <button onClick={() => alternarTodosImportadosOS(true)} className="text-[10px] font-black uppercase text-[#336699] underline">Marcar todos</button>
-                        <button onClick={() => alternarTodosImportadosOS(false)} className="text-[10px] font-black uppercase text-[#64748B] underline">Desmarcar todos</button>
+                        <button onClick={() => alternarTodosImportadosOS(true)} className="text-[10px] font-bold text-accent underline">Marcar todos</button>
+                        <button onClick={() => alternarTodosImportadosOS(false)} className="text-[10px] font-bold text-muted underline">Desmarcar todos</button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 border-t border-[#E2E8F0] pt-2">
-                      <label className="text-[10px] font-bold text-[#64748B] uppercase flex-shrink-0">Categoria p/ selecionados:</label>
-                      <select onChange={e => { if (e.target.value !== '__placeholder__') aplicarCategoriaSelecionadosOS(e.target.value); e.target.value = '__placeholder__'; }} defaultValue="__placeholder__" className="flex-1 p-1.5 border border-[#CBD5E1] rounded text-xs outline-none focus:border-[#336699]">
+                    <div className="flex items-center gap-2 border-t border-line pt-2">
+                      <label className="text-[10px] font-semibold text-muted uppercase flex-shrink-0">Categoria p/ selecionados:</label>
+                      <select onChange={e => { if (e.target.value !== '__placeholder__') aplicarCategoriaSelecionadosOS(e.target.value); e.target.value = '__placeholder__'; }} defaultValue="__placeholder__" className="flex-1 p-1.5 border border-line-strong rounded text-xs outline-none focus:border-accent">
                         <option value="__placeholder__" disabled>-- Aplicar categoria do catálogo --</option>
                         <option value="">DIVERSOS (sem categoria)</option>
                         {categorias.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
@@ -2733,40 +2711,40 @@ export default function ChecklistCargaRetorno() {
                   {modoConsolidadoOS ? (
                     <div className="space-y-1.5">
                       {itensConsolidadosOS.map(item => (
-                        <div key={item.descricao} className={`flex flex-wrap items-center gap-2 p-2 border rounded-lg ${item.jaExiste ? 'border-amber-200 bg-amber-50' : 'border-[#E2E8F0] bg-white'}`}>
-                          <input type="checkbox" className="w-4 h-4 accent-[#336699] flex-shrink-0" checked={item.selecionado} onChange={e => alternarConsolidadoOS(item.descricao, e.target.checked)} />
+                        <div key={item.descricao} className={`flex flex-wrap items-center gap-2 p-2 border rounded-lg ${item.jaExiste ? 'border-amber-200 bg-amber-50' : 'border-line bg-white'}`}>
+                          <input type="checkbox" className="w-4 h-4 accent-accent flex-shrink-0" checked={item.selecionado} onChange={e => alternarConsolidadoOS(item.descricao, e.target.checked)} />
                           <div className="flex-1 min-w-[120px]">
                             <p className="text-xs font-semibold">{item.descricao}</p>
-                            <p className="text-[9px] text-[#94A3B8]">OS&apos;s: {item.osNumeros.join(', ')}</p>
+                            <p className="text-[9px] text-subtle">OS&apos;s: {item.osNumeros.join(', ')}</p>
                           </div>
-                          <span className="flex-shrink-0 w-14 text-xs text-center font-bold">
+                          <span className="flex-shrink-0 w-14 text-xs text-center font-semibold">
                             {item.qtdSomada || '—'}{item.temQtdNaoNumerica && '+'}
                           </span>
-                          <select className="flex-shrink-0 w-36 p-1 border border-[#CBD5E1] rounded text-[10px] outline-none focus:border-[#336699]" value={item.categoriaId} onChange={e => aplicarCategoriaConsolidadoOS(item.descricao, e.target.value)}>
-                            <option value="">DIVERSOS</option>
+                          <select className="flex-shrink-0 w-36 p-1 border border-line-strong rounded text-[10px] outline-none focus:border-accent" value={item.categoriaId} onChange={e => aplicarCategoriaConsolidadoOS(item.descricao, e.target.value)}>
+                            <option value="">Diversos</option>
                             {categorias.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
                           </select>
-                          {item.jaExiste && <span className="flex-shrink-0 text-[8px] font-black uppercase text-amber-600">já existe</span>}
+                          {item.jaExiste && <span className="flex-shrink-0 text-[8px] font-bold uppercase text-amber-600">já existe</span>}
                         </div>
                       ))}
                     </div>
                   ) : (
                     itensImportadosPorOS.map(([numeroFicha, linhas]) => (
                       <div key={numeroFicha}>
-                        <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-2">
+                        <h4 className="text-[10px] font-bold text-ink border-b border-line-strong pb-2 mb-2">
                           OS Nº {numeroFicha}{linhas[0]?.ficha_cliente ? ` — ${linhas[0].ficha_cliente}` : ''}
                         </h4>
                         <div className="space-y-1.5">
                           {linhas.map(item => (
-                            <div key={item.key} className={`flex flex-wrap items-center gap-2 p-2 border rounded-lg ${item.jaExiste ? 'border-amber-200 bg-amber-50' : 'border-[#E2E8F0] bg-white'}`}>
-                              <input type="checkbox" className="w-4 h-4 accent-[#336699] flex-shrink-0" checked={item.selecionado} onChange={e => atualizarItemImportadoOS(item.key, { selecionado: e.target.checked })} />
+                            <div key={item.key} className={`flex flex-wrap items-center gap-2 p-2 border rounded-lg ${item.jaExiste ? 'border-amber-200 bg-amber-50' : 'border-line bg-white'}`}>
+                              <input type="checkbox" className="w-4 h-4 accent-accent flex-shrink-0" checked={item.selecionado} onChange={e => atualizarItemImportadoOS(item.key, { selecionado: e.target.checked })} />
                               <input type="text" className="flex-1 min-w-[120px] bg-transparent outline-none text-xs font-semibold uppercase" value={item.descricao} onChange={e => atualizarItemImportadoOS(item.key, { descricao: up(e.target.value) })} />
-                              <input type="text" className="w-14 flex-shrink-0 bg-transparent border-b border-[#CBD5E1] outline-none text-xs text-center uppercase" placeholder="Qtd." value={item.qtd} onChange={e => atualizarItemImportadoOS(item.key, { qtd: up(e.target.value) })} />
-                              <select className="flex-shrink-0 w-36 p-1 border border-[#CBD5E1] rounded text-[10px] outline-none focus:border-[#336699]" value={item.categoriaId} onChange={e => atualizarItemImportadoOS(item.key, { categoriaId: e.target.value })}>
-                                <option value="">DIVERSOS</option>
+                              <input type="text" className="w-14 flex-shrink-0 bg-transparent border-b border-line-strong outline-none text-xs text-center uppercase" placeholder="Qtd." value={item.qtd} onChange={e => atualizarItemImportadoOS(item.key, { qtd: up(e.target.value) })} />
+                              <select className="flex-shrink-0 w-36 p-1 border border-line-strong rounded text-[10px] outline-none focus:border-accent" value={item.categoriaId} onChange={e => atualizarItemImportadoOS(item.key, { categoriaId: e.target.value })}>
+                                <option value="">Diversos</option>
                                 {categorias.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
                               </select>
-                              {item.jaExiste && <span className="flex-shrink-0 text-[8px] font-black uppercase text-amber-600">já existe</span>}
+                              {item.jaExiste && <span className="flex-shrink-0 text-[8px] font-bold uppercase text-amber-600">já existe</span>}
                             </div>
                           ))}
                         </div>
@@ -2777,13 +2755,13 @@ export default function ChecklistCargaRetorno() {
               )}
             </div>
 
-            <div className="p-5 border-t border-[#E2E8F0] bg-white flex-shrink-0">
+            <div className="p-5 border-t border-line bg-white flex-shrink-0">
               {(() => {
                 const qtdSelecionados = modoConsolidadoOS
                   ? itensConsolidadosOS.filter(c => c.selecionado).length
                   : itensImportadosOS.filter(i => i.selecionado).length;
                 return (
-                  <button onClick={confirmarImportarOS} disabled={qtdSelecionados === 0} className="w-full bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 disabled:cursor-not-allowed text-white font-black text-sm uppercase tracking-widest py-3 rounded-xl shadow-lg transition-colors">
+                  <button onClick={confirmarImportarOS} disabled={qtdSelecionados === 0} className={`${botaoCls('sucesso', 'md')} w-full`}>
                     Importar {qtdSelecionados > 0 ? `(${qtdSelecionados})` : ''}
                   </button>
                 );
@@ -2798,76 +2776,76 @@ export default function ChecklistCargaRetorno() {
       {/* ============================================================================ */}
       {modalModelo && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white flex-shrink-0">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-black uppercase tracking-wider text-sm">🛠️ Modelo Padrão de Itens</h3>
+                <h3 className="font-bold text-sm">🛠️ Modelo Padrão de Itens</h3>
                 <p className="text-[10px] text-blue-200 mt-0.5">Usado para pré-carregar todo checklist novo.</p>
               </div>
               <button onClick={() => setModalModelo(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
-            <div className="p-6 overflow-y-auto bg-[#F8FAFC]">
-              <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-sm mb-6">
-                <h4 className="text-[10px] font-black uppercase text-[#64748B] mb-3">Adicionar Item ao Modelo</h4>
+            <div className="p-6 overflow-y-auto bg-surface-alt">
+              <div className="bg-white p-4 rounded-lg border border-line shadow-sm mb-6">
+                <h4 className="text-[10px] font-bold text-muted mb-3">Adicionar Item ao Modelo</h4>
                 <div className="flex gap-2 mb-3">
-                  <button onClick={() => setNovoModelo(prev => ({ ...prev, modo: 'livre' }))} className={`flex-1 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider border transition-colors ${novoModelo.modo === 'livre' ? 'bg-[#336699] text-white border-[#336699]' : 'bg-white text-[#64748B] border-[#CBD5E1]'}`}>Item Livre</button>
-                  <button onClick={() => setNovoModelo(prev => ({ ...prev, modo: 'catalogo' }))} className={`flex-1 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider border transition-colors ${novoModelo.modo === 'catalogo' ? 'bg-[#336699] text-white border-[#336699]' : 'bg-white text-[#64748B] border-[#CBD5E1]'}`}>Do Catálogo</button>
+                  <button onClick={() => setNovoModelo(prev => ({ ...prev, modo: 'livre' }))} className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold border transition-colors ${novoModelo.modo === 'livre' ? 'bg-accent text-white border-accent' : 'bg-white text-muted border-line-strong'}`}>Item Livre</button>
+                  <button onClick={() => setNovoModelo(prev => ({ ...prev, modo: 'catalogo' }))} className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold border transition-colors ${novoModelo.modo === 'catalogo' ? 'bg-accent text-white border-accent' : 'bg-white text-muted border-line-strong'}`}>Do Catálogo</button>
                 </div>
                 {novoModelo.modo === 'livre' ? (
                   <div className="mb-3">
-                    <input type="text" placeholder="Descrição do item" className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-xs uppercase" value={novoModelo.descricaoLivre} onChange={e => setNovoModelo(prev => ({ ...prev, descricaoLivre: up(e.target.value) }))} />
-                    <p className="mt-1 text-[10px] text-[#94A3B8]">Itens livres entram na seção <strong>{SECAO_DIVERSOS}</strong>.</p>
+                    <input type="text" placeholder="Descrição do item" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs uppercase" value={novoModelo.descricaoLivre} onChange={e => setNovoModelo(prev => ({ ...prev, descricaoLivre: up(e.target.value) }))} />
+                    <p className="mt-1 text-[10px] text-subtle">Itens livres entram na seção <strong>{SECAO_DIVERSOS}</strong>.</p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-3 mb-1">
-                    <select className="p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-xs" value={novoModelo.categoriaId} onChange={e => setNovoModelo(prev => ({ ...prev, categoriaId: e.target.value, equipamentoId: '' }))}>
+                    <select className="p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs" value={novoModelo.categoriaId} onChange={e => setNovoModelo(prev => ({ ...prev, categoriaId: e.target.value, equipamentoId: '' }))}>
                       <option value="">-- Categoria --</option>
                       {categorias.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
                     </select>
-                    <select className="p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-xs" value={novoModelo.equipamentoId} onChange={e => setNovoModelo(prev => ({ ...prev, equipamentoId: e.target.value }))}>
+                    <select className="p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs" value={novoModelo.equipamentoId} onChange={e => setNovoModelo(prev => ({ ...prev, equipamentoId: e.target.value }))}>
                       <option value="">-- Equipamento --</option>
                       {equipamentosAtivos.filter(e => !novoModelo.categoriaId || e.categoria_id === novoModelo.categoriaId).map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                     </select>
                     <div className="col-span-2">
-                      <input type="text" placeholder="Observação (opcional) — ex: cor branca, com estabilizador..." className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-xs uppercase" value={novoModelo.observacaoCatalogo} onChange={e => setNovoModelo(prev => ({ ...prev, observacaoCatalogo: up(e.target.value) }))} />
+                      <input type="text" placeholder="Observação (opcional) — ex: cor branca, com estabilizador..." className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs uppercase" value={novoModelo.observacaoCatalogo} onChange={e => setNovoModelo(prev => ({ ...prev, observacaoCatalogo: up(e.target.value) }))} />
                       {novoModelo.equipamentoId && (
-                        <p className="mt-1 text-[10px] text-[#94A3B8]">
+                        <p className="mt-1 text-[10px] text-subtle">
                           Descrição final: <strong>{equipamentosAtivos.find(e => e.id === novoModelo.equipamentoId)?.nome}{novoModelo.observacaoCatalogo.trim() ? ` (${novoModelo.observacaoCatalogo.trim()})` : ''}</strong>
                         </p>
                       )}
                     </div>
-                    <p className="col-span-2 text-[10px] text-[#94A3B8] mb-2">A seção do item é a categoria do equipamento escolhido — não é possível criar seções avulsas.</p>
+                    <p className="col-span-2 text-[10px] text-subtle mb-2">A seção do item é a categoria do equipamento escolhido — não é possível criar seções avulsas.</p>
                   </div>
                 )}
                 <div>
-                  <input type="text" placeholder="Qtd. Padrão (ex: 01, Lote, Pacote)" className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-xs mb-3 uppercase" value={novoModelo.qtdPadrao} onChange={e => setNovoModelo(prev => ({ ...prev, qtdPadrao: up(e.target.value) }))} />
+                  <input type="text" placeholder="Qtd. Padrão (ex: 01, Lote, Pacote)" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs mb-3 uppercase" value={novoModelo.qtdPadrao} onChange={e => setNovoModelo(prev => ({ ...prev, qtdPadrao: up(e.target.value) }))} />
                 </div>
-                <button onClick={adicionarItemModelo} disabled={novoModelo.modo === 'catalogo' ? !novoModelo.equipamentoId : !novoModelo.descricaoLivre.trim()} className="bg-[#16A34A] hover:bg-[#15803D] disabled:opacity-50 disabled:cursor-not-allowed text-white px-4 py-2.5 rounded-lg font-black text-[10px] uppercase tracking-widest transition-colors w-full">
+                <button onClick={adicionarItemModelo} disabled={novoModelo.modo === 'catalogo' ? !novoModelo.equipamentoId : !novoModelo.descricaoLivre.trim()} className={`${botaoCls('sucesso', 'sm')} w-full`}>
                   Adicionar ao Modelo
                 </button>
               </div>
 
               {modeloLoading ? (
-                <p className="text-center text-[#94A3B8] text-xs font-bold py-6">Carregando modelo...</p>
+                <p className="text-center text-subtle text-xs font-semibold py-6">Carregando modelo...</p>
               ) : (
                 <div className="space-y-4">
                   {modeloPorSecao.map(([secao, linhas]) => (
                     <div key={secao}>
-                      <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-2">{secao}</h4>
+                      <h4 className="text-[10px] font-bold text-ink border-b border-line-strong pb-2 mb-2">{secao}</h4>
                       <div className="space-y-1.5">
                         {linhas.map(item => (
-                          <div key={item.id} className={`flex justify-between items-center bg-white p-2.5 border border-[#E2E8F0] rounded-lg ${!item.ativo ? 'opacity-50' : ''}`}>
+                          <div key={item.id} className={`flex justify-between items-center bg-white p-2.5 border border-line rounded-lg ${!item.ativo ? 'opacity-50' : ''}`}>
                             <div className="flex-1 min-w-0">
-                              <p className="text-xs font-bold text-[#0C1D4D] truncate">{item.descricao}</p>
-                              <p className="text-[10px] text-[#94A3B8]">Qtd. padrão: {item.qtd_padrao || '—'}</p>
+                              <p className="text-xs font-semibold text-navy truncate">{item.descricao}</p>
+                              <p className="text-[10px] text-subtle">Qtd. padrão: {item.qtd_padrao || '—'}</p>
                             </div>
                             <div className="flex items-center gap-2 flex-shrink-0">
                               <label className="flex items-center gap-1 cursor-pointer" title="Ativo no modelo">
-                                <input type="checkbox" className="w-3.5 h-3.5 accent-[#336699]" checked={item.ativo} onChange={() => alternarAtivoModelo(item)} />
-                                <span className="text-[9px] font-bold text-[#64748B] uppercase">{item.ativo ? 'Ativo' : 'Inativo'}</span>
+                                <input type="checkbox" className="w-3.5 h-3.5 accent-accent" checked={item.ativo} onChange={() => alternarAtivoModelo(item)} />
+                                <span className="text-[9px] font-semibold text-muted uppercase">{item.ativo ? 'Ativo' : 'Inativo'}</span>
                               </label>
-                              <button onClick={() => removerItemModelo(item)} className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-black">🗑️</button>
+                              <button onClick={() => removerItemModelo(item)} className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold">🗑️</button>
                             </div>
                           </div>
                         ))}
@@ -2884,16 +2862,16 @@ export default function ChecklistCargaRetorno() {
       {/* DIALOG GERAL DE RESPOSTAS */}
       {dialog.open && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 no-print">
-          <div className="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full mx-4">
+          <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
             <div className="text-5xl mb-4">
               {dialog.type === 'loading' ? '⏳' : dialog.type === 'success' ? '✅' : '❌'}
             </div>
-            <h3 className={`text-xl font-black uppercase tracking-wider mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-[#0C1D4D]'}`}>
+            <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-navy'}`}>
               {dialog.title}
             </h3>
-            <p className="text-sm text-[#64748B] font-medium mb-6">{dialog.msg}</p>
+            <p className="text-sm text-muted font-medium mb-6">{dialog.msg}</p>
             {dialog.type !== 'loading' && (
-              <button onClick={() => setDialog(prev => ({ ...prev, open: false }))} className="w-full py-3 bg-[#0C1D4D] text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-lg">OK, Entendido</button>
+              <button onClick={() => setDialog(prev => ({ ...prev, open: false }))} className={`${botaoCls('primario', 'sm')} w-full`}>OK, Entendido</button>
             )}
           </div>
         </div>

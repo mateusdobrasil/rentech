@@ -6,6 +6,7 @@ import ModuleGrid from '../../components/ui/ModuleGrid';
 import { HubLoading, HubPerfilNaoLocalizado, HubErro } from '../../components/ui/HubStates';
 import HubBackButton from '../../components/ui/HubBackButton';
 import { modulosOp } from '../hubsCatalogo';
+import { CabecalhoPagina, PaginaErp } from '../../components/ui/erp';
 
 
 export default function OpHub() {
@@ -16,18 +17,13 @@ export default function OpHub() {
   if (!perfil) return <HubPerfilNaoLocalizado />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans pt-12 px-4">
+    <PaginaErp>
       <Analytics />
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-10">
-          <h1 className="text-3xl font-black text-[#0C1D4D] uppercase tracking-tight">Setor de OPs</h1>
-          <p className="text-[#64748B] font-medium">Gestão de Ordens de Pagamentos, solicitações e análises.</p>
-        </div>
+        <CabecalhoPagina titulo="Ordens de Pagamento" descricao="Solicitação, acompanhamento, assinatura e classificação das Ordens de Pagamento." />
 
         <ModuleGrid modulos={modulosAutorizados} variant="button-plain" />
 
         <HubBackButton />
-      </div>
-    </div>
+    </PaginaErp>
   );
 }

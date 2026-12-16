@@ -10,6 +10,7 @@ import MeuCracha, { type DadosCracha } from './MeuCracha';
 import ChecklistVeiculo from './ChecklistVeiculo';
 import EspelhoPonto from './EspelhoPonto';
 import { formatarDataBR } from '../lib/formatadores';
+import { Abas, botaoCls, CarregandoPagina } from '../components/ui/erp';
 
 // Mesma ideia do admin (app/admin/ExigirMFA.tsx), só que com limite de 30min
 // em vez de 1h — funcionário no celular/totem tende a esquecer aberto com
@@ -175,28 +176,27 @@ function PortalDashboardConteudo() {
 
   if (carregandoSessao) {
     return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
+      <div className="min-h-screen bg-canvas pt-16"><CarregandoPagina /></div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-4">
       <Analytics />
 
-      <div className="bg-[#DBEAFE] border-b border-[#BFDBFE] px-4 md:px-8 py-3 md:py-4 flex flex-wrap justify-between items-center gap-2 shadow-sm">
-        <p className="text-[#1E40AF] font-medium text-xs md:text-sm">
-          👤 <strong>Portal do Funcionário</strong><span className="hidden sm:inline">. Seus documentos pessoais e holerites.</span>
-        </p>
-        <button onClick={sair} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BFDBFE] text-[#1E40AF] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase shrink-0">
-          Sair
-        </button>
+      <div className="bg-white border-b border-line px-4 md:px-8 py-3">
+        <div className="max-w-[1200px] mx-auto flex justify-between items-center gap-3">
+          <div className="min-w-0">
+            <h1 className="text-lg md:text-xl font-semibold text-navy tracking-tight">Portal do Funcionário</h1>
+            <p className="text-[13px] text-muted hidden sm:block">Seus documentos pessoais, holerites e ponto.</p>
+          </div>
+          <button onClick={sair} className={botaoCls('secundario')}>Sair</button>
+        </div>
       </div>
 
       {ehAniversarioHoje && (
         <div className="bg-gradient-to-r from-pink-500 via-fuchsia-500 to-amber-400 px-4 md:px-8 py-3 text-center shadow-sm">
-          <p className="text-white font-black text-sm md:text-base tracking-wide">
+          <p className="text-white font-semibold text-sm md:text-base">
             🎉🎈 Feliz Aniversário, {cracha?.nome?.split(' ')[0]}! Que Deus te abençoe muito! Muitas felicidades! 🎂🥳🎊
           </p>
         </div>
@@ -217,20 +217,20 @@ function PortalDashboardConteudo() {
           <div className="md:hidden relative">
             <button
               onClick={() => setMenuAbasAberto(v => !v)}
-              className="w-full flex items-center justify-between gap-2 bg-white border border-[#E2E8F0] rounded-xl px-4 py-3 shadow-sm"
+              className={`${botaoCls('secundario', 'lg')} w-full justify-between`}
             >
-              <span className="text-xs font-black uppercase tracking-wider text-[#0C1D4D]">
+              <span className="text-sm font-medium text-navy">
                 {abaSelecionada.icone} {abaSelecionada.label}
               </span>
-              <span className="text-[#336699] text-lg leading-none">{menuAbasAberto ? '✕' : '☰'}</span>
+              <span className="text-accent text-lg leading-none">{menuAbasAberto ? '✕' : '☰'}</span>
             </button>
             {menuAbasAberto && (
-              <div className="absolute z-20 mt-1.5 w-full bg-white border border-[#E2E8F0] rounded-xl shadow-lg overflow-hidden">
+              <div className="absolute z-20 mt-1.5 w-full bg-white border border-line rounded-lg shadow-lg overflow-hidden">
                 {abas.map(a => (
                   <button
                     key={a.id}
                     onClick={() => { setAba(a.id); setMenuAbasAberto(false); }}
-                    className={`w-full text-left px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors ${aba === a.id ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}
+                    className={`w-full text-left px-4 py-3 text-sm transition-colors ${aba === a.id ? 'bg-surface-muted text-navy font-semibold' : 'text-ink hover:bg-surface-alt'}`}
                   >
                     {a.icone} {a.label}
                   </button>
@@ -239,33 +239,25 @@ function PortalDashboardConteudo() {
             )}
           </div>
 
-          <div className="hidden md:flex gap-2 border-b border-[#E2E8F0] bg-white rounded-t-xl">
-            {abas.map(a => (
-              <button
-                key={a.id}
-                onClick={() => setAba(a.id)}
-                className={`px-5 py-3 text-xs font-black uppercase tracking-wider rounded-t-lg transition-colors ${aba === a.id ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}
-              >
-                {a.icone} {a.label}
-              </button>
-            ))}
+          <div className="hidden md:block">
+            <Abas abas={abas.map(a => ({ id: a.id, rotulo: <>{a.icone} {a.label}</> }))} ativa={aba} onChange={setAba} />
           </div>
 
-          {erro && <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-bold px-4 py-3 rounded-lg">{erro}</div>}
+          {erro && <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-3 rounded-lg">{erro}</div>}
 
           {aba === 'documentos' && (
-            <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-3 md:p-4 space-y-2">
+            <div className="bg-white rounded-xl shadow-sm border border-line p-3 md:p-4 space-y-2">
               {loading ? (
-                <p className="text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Carregando...</p>
+                <p className="text-center py-12 text-gray-400 font-semibold">Carregando...</p>
               ) : documentos.length === 0 ? (
-                <p className="text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Nenhum documento disponível ainda.</p>
+                <p className="text-center py-12 text-gray-400 font-semibold">Nenhum documento disponível ainda.</p>
               ) : documentos.map(doc => (
-                <button key={doc.id} onClick={() => abrirDocumento(doc)} className="w-full text-left bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] p-3 flex items-center gap-3 hover:bg-blue-50 transition-colors">
+                <button key={doc.id} onClick={() => abrirDocumento(doc)} className="w-full text-left bg-surface-alt rounded-lg border border-line p-3 flex items-center gap-3 hover:bg-blue-50 transition-colors">
                   <div className="text-2xl">📎</div>
                   <div className="flex-1 min-w-0">
-                    <span className="font-black text-[#0C1D4D] text-[13px] uppercase">{doc.categoria}</span>
+                    <span className="font-semibold text-navy text-[13px] ">{doc.categoria}</span>
                     {doc.titulo && <p className="text-[11px] text-gray-600 break-words">{doc.titulo}</p>}
-                    <p className="text-[10px] text-gray-400 break-words">{doc.nome_arquivo}{doc.data_validade && <> · vence {fmtData(doc.data_validade)}</>}</p>
+                    <p className="text-[11px] text-gray-400 break-words">{doc.nome_arquivo}{doc.data_validade && <> · vence {fmtData(doc.data_validade)}</>}</p>
                   </div>
                   <span className="text-gray-400 shrink-0">⬇</span>
                 </button>
@@ -274,17 +266,17 @@ function PortalDashboardConteudo() {
           )}
 
           {aba === 'holerites' && (
-            <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-3 md:p-4 space-y-2">
+            <div className="bg-white rounded-xl shadow-sm border border-line p-3 md:p-4 space-y-2">
               {loading ? (
-                <p className="text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Carregando...</p>
+                <p className="text-center py-12 text-gray-400 font-semibold">Carregando...</p>
               ) : holerites.length === 0 ? (
-                <p className="text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Nenhum holerite disponível ainda.</p>
+                <p className="text-center py-12 text-gray-400 font-semibold">Nenhum holerite disponível ainda.</p>
               ) : holerites.map(h => (
-                <button key={h.id} onClick={() => abrirHolerite(h)} className="w-full text-left bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] p-3 flex items-center gap-3 hover:bg-blue-50 transition-colors">
+                <button key={h.id} onClick={() => abrirHolerite(h)} className="w-full text-left bg-surface-alt rounded-lg border border-line p-3 flex items-center gap-3 hover:bg-blue-50 transition-colors">
                   <div className="text-2xl">💰</div>
                   <div className="flex-1 min-w-0">
-                    <span className="font-black text-[#0C1D4D] text-[13px] uppercase">{fmtMesReferencia(h.mes_referencia)}</span>
-                    <p className="text-[10px] text-gray-400">Assinado em {h.assinado_em ? new Date(h.assinado_em).toLocaleDateString('pt-BR') : '—'}</p>
+                    <span className="font-semibold text-navy text-[13px] ">{fmtMesReferencia(h.mes_referencia)}</span>
+                    <p className="text-[11px] text-gray-400">Assinado em {h.assinado_em ? new Date(h.assinado_em).toLocaleDateString('pt-BR') : '—'}</p>
                   </div>
                   <span className="text-gray-400">⬇</span>
                 </button>

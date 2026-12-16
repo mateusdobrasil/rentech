@@ -9,6 +9,7 @@ import { CONTRATO_CLAUSULAS_PADRAO, PROPOSTA_EXTRAS_PADRAO, PROPOSTA_TERMO_PADRA
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { salvarEmpresaAction, consultarCnpjEmpresaAction, consultarCepEmpresaAction, type EmpresaCadastro } from './actions';
 import CredenciaisCofre from './CredenciaisCofre';
+import { botaoCls } from '../../../components/ui/erp';
 
 type Aba = 'dados' | 'endereco' | 'contatos' | 'bancario' | 'proposta' | 'credenciais';
 type Form = Record<string, string | boolean>;
@@ -23,7 +24,7 @@ const REGIMES = [
   { v: '', r: '—' }, { v: 'MEI', r: 'MEI' }, { v: 'SIMPLES', r: 'Simples Nacional' }, { v: 'PRESUMIDO', r: 'Lucro Presumido' }, { v: 'REAL', r: 'Lucro Real' },
 ];
 
-const CAMPO = 'w-full p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 text-gray-700 outline-none focus:border-[#336699]';
+const CAMPO = 'w-full p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 text-gray-700 outline-none focus:border-accent';
 const FormCtx = createContext<{ s: (k: string) => string; set: (k: string, v: string | boolean) => void }>({ s: () => '', set: () => {} });
 
 // Fora da ficha de propósito: componente declarado dentro do render é recriado
@@ -32,9 +33,9 @@ function C({ rotulo, k, col = 1, ph, tipo = 'text', mask, ajuda }: { rotulo: str
   const { s, set } = useContext(FormCtx);
   return (
     <div className={col === 2 ? 'sm:col-span-2' : col === 3 ? 'sm:col-span-3' : ''}>
-      <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">{rotulo}</label>
+      <label className="block text-[12px] font-medium text-gray-500 mb-1">{rotulo}</label>
       <input type={tipo} value={s(k)} placeholder={ph} onChange={e => set(k, mask ? mask(e.target.value) : e.target.value)} className={CAMPO} />
-      {ajuda && <p className="text-[10px] text-gray-400 mt-1">{ajuda}</p>}
+      {ajuda && <p className="text-[11px] text-gray-400 mt-1">{ajuda}</p>}
     </div>
   );
 }
@@ -43,15 +44,15 @@ function Texto({ rotulo, k, linhas, padrao, ajuda }: { rotulo: string; k: string
   return (
     <div className="sm:col-span-3">
       <div className="flex justify-between items-end mb-1">
-        <label className="block text-[10px] font-black text-gray-500 uppercase">{rotulo}</label>
-        {padrao && !s(k).trim() && <button type="button" onClick={() => set(k, padrao)} className="text-[9px] font-black uppercase text-[#336699]">carregar padrão</button>}
+        <label className="block text-[12px] font-medium text-gray-500">{rotulo}</label>
+        {padrao && !s(k).trim() && <button type="button" onClick={() => set(k, padrao)} className="text-[11px] font-bold text-accent">carregar padrão</button>}
       </div>
       <textarea rows={linhas} value={s(k)} onChange={e => set(k, e.target.value)} className={`${CAMPO} font-mono`} />
-      {ajuda && <p className="text-[10px] text-gray-400 mt-1">{ajuda}</p>}
+      {ajuda && <p className="text-[11px] text-gray-400 mt-1">{ajuda}</p>}
     </div>
   );
 }
-const Titulo = ({ children }: { children: ReactNode }) => <p className="sm:col-span-3 text-[10px] font-black text-[#336699] uppercase pt-2 border-t border-gray-100">{children}</p>;
+const Titulo = ({ children }: { children: ReactNode }) => <p className="sm:col-span-3 text-[11px] font-medium text-accent pt-2 border-t border-gray-100">{children}</p>;
 
 function formDe(e: EmpresaCadastro | null): Form {
   const f: Form = {};
@@ -134,30 +135,30 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
   const enderecoPrevia = [[s('logradouro'), s('numero')].filter(Boolean).join(', '), s('complemento'), s('bairro'), [s('cidade'), s('uf')].filter(Boolean).join('/'), so(s('cep')).length === 8 ? `CEP ${s('cep')}` : ''].filter(Boolean).join(' - ');
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 p-5 border-b border-[#E2E8F0]">
+    <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5 border-b border-line">
         <div className="flex items-center gap-3 min-w-0">
-          <button onClick={onFechar} className="text-xs font-black text-[#336699] uppercase whitespace-nowrap">← Lista</button>
-          <h2 className="text-base font-black text-[#0C1D4D] uppercase tracking-wider truncate">{titulo}</h2>
-          {empresa && <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${corSeloEmpresa(empresa.id)}`}>{empresa.nome_curto ? String(empresa.nome_curto) : empresa.nome}</span>}
+          <button onClick={onFechar} className="text-xs font-bold text-accent whitespace-nowrap">← Lista</button>
+          <h2 className="text-base font-semibold text-navy truncate">{titulo}</h2>
+          {empresa && <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${corSeloEmpresa(empresa.id)}`}>{empresa.nome_curto ? String(empresa.nome_curto) : empresa.nome}</span>}
         </div>
         {aba !== 'credenciais' && (
-          <button onClick={salvar} disabled={salvando} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl hover:bg-[#284B8C] disabled:opacity-50">
+          <button onClick={salvar} disabled={salvando} className={botaoCls('primario', 'sm')}>
             {salvando ? 'Gravando...' : empresa ? '💾 Gravar alterações' : '➕ Cadastrar empresa'}
           </button>
         )}
       </div>
 
-      <div className="flex gap-1 overflow-x-auto px-3 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+      <div className="flex gap-1 overflow-x-auto px-3 border-b border-line bg-surface-alt">
         {abas.map(a => (
-          <button key={a.id} onClick={() => setAba(a.id)} className={`px-4 py-3 text-[11px] font-black uppercase tracking-wider whitespace-nowrap border-b-2 ${aba === a.id ? 'border-[#336699] text-[#0C1D4D]' : 'border-transparent text-[#94A3B8] hover:text-[#64748B]'}`}>{a.rotulo}</button>
+          <button key={a.id} onClick={() => setAba(a.id)} className={`px-4 py-3 text-[11px] font-bold whitespace-nowrap border-b-2 ${aba === a.id ? 'border-accent text-navy' : 'border-transparent text-subtle hover:text-muted'}`}>{a.rotulo}</button>
         ))}
       </div>
 
       <FormCtx.Provider value={{ s, set }}>
       <div className="p-5">
         {!sqlCadastro && aba !== 'credenciais' && (
-          <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold px-4 py-3 rounded-lg">
+          <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-4 py-3 rounded-lg">
             Falta rodar o SQL do cadastro completo (.sql/Pendentes/empresas_cadastro_completo_e_cofre.sql): os campos novos ainda não são gravados.
           </div>
         )}
@@ -165,15 +166,15 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
         {aba === 'dados' && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
-              <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">CNPJ</label>
+              <label className="block text-[12px] font-medium text-gray-500 mb-1">CNPJ</label>
               <div className="flex gap-2">
                 <input inputMode="numeric" value={s('cnpj')} placeholder="00.000.000/0000-00" onChange={e => set('cnpj', mascCnpj(e.target.value))} className={campo} />
-                <button onClick={buscarCnpj} disabled={so(s('cnpj')).length !== 14 || buscando === 'cnpj'} className="text-[10px] font-black uppercase px-3 rounded-lg border border-[#336699] text-[#336699] whitespace-nowrap disabled:opacity-40">{buscando === 'cnpj' ? '...' : 'Buscar na Receita'}</button>
+                <button onClick={buscarCnpj} disabled={so(s('cnpj')).length !== 14 || buscando === 'cnpj'} className={`${botaoCls('secundario', 'sm')} whitespace-nowrap`}>{buscando === 'cnpj' ? '...' : 'Buscar na Receita'}</button>
               </div>
             </div>
             <div className="flex items-end">
-              <label className="flex items-center gap-2 font-bold text-xs text-[#0C1D4D] cursor-pointer select-none pb-2">
-                <input type="checkbox" checked={f.ativo === true} onChange={e => set('ativo', e.target.checked)} className="w-4 h-4 accent-[#336699]" /> Empresa ativa
+              <label className="flex items-center gap-2 font-semibold text-xs text-navy cursor-pointer select-none pb-2">
+                <input type="checkbox" checked={f.ativo === true} onChange={e => set('ativo', e.target.checked)} className="w-4 h-4 accent-accent" /> Empresa ativa
               </label>
             </div>
             <C rotulo="Nome (identificador)" k="nome" ph="Ex.: RENTECH" mask={v => v.toUpperCase()} />
@@ -181,7 +182,7 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
             <C rotulo="Nome fantasia" k="nome_fantasia" />
             <C rotulo="Razão social" k="razao_social" col={3} />
             <div>
-              <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Regime tributário</label>
+              <label className="block text-[12px] font-medium text-gray-500 mb-1">Regime tributário</label>
               <select value={s('regime_tributario')} onChange={e => set('regime_tributario', e.target.value)} className={campo}>
                 {REGIMES.map(r => <option key={r.v} value={r.v}>{r.r}</option>)}
               </select>
@@ -194,7 +195,7 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
             <C rotulo="CNO / CAEPF" k="cno_caepf" ajuda="Só se a empresa tiver (vai no AFD do ponto)." />
             <Titulo>Integração com o PrimeStart</Titulo>
             <div>
-              <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Fonte dos recebimentos</label>
+              <label className="block text-[12px] font-medium text-gray-500 mb-1">Fonte dos recebimentos</label>
               <select value={s('fonte_recebimentos')} onChange={e => set('fonte_recebimentos', e.target.value)} className={campo}>
                 <option value="P2S">PrimeStart (P2S)</option>
                 <option value="EXTERNA">Outra fonte (não integrada)</option>
@@ -209,10 +210,10 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
         {aba === 'endereco' && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">CEP</label>
+              <label className="block text-[12px] font-medium text-gray-500 mb-1">CEP</label>
               <div className="flex gap-2">
                 <input inputMode="numeric" value={s('cep')} placeholder="00000-000" onChange={e => set('cep', mascCep(e.target.value))} onBlur={() => so(s('cep')).length === 8 && !s('logradouro') && buscarCep()} className={campo} />
-                <button onClick={buscarCep} disabled={so(s('cep')).length !== 8 || buscando === 'cep'} className="text-[10px] font-black uppercase px-3 rounded-lg border border-[#336699] text-[#336699] disabled:opacity-40">{buscando === 'cep' ? '...' : 'Buscar'}</button>
+                <button onClick={buscarCep} disabled={so(s('cep')).length !== 8 || buscando === 'cep'} className={botaoCls('secundario', 'sm')}>{buscando === 'cep' ? '...' : 'Buscar'}</button>
               </div>
             </div>
             <C rotulo="Logradouro" k="logradouro" col={2} />
@@ -224,10 +225,10 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
               <C rotulo="UF" k="uf" mask={v => v.toUpperCase().slice(0, 2)} />
               <C rotulo="Cód. IBGE" k="codigo_ibge" />
             </div>
-            <div className="sm:col-span-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3">
-              <p className="text-[10px] font-black text-gray-500 uppercase mb-1">Como sai na proposta e no contrato</p>
-              <p className="text-xs text-[#334155]">{enderecoPrevia || s('endereco') || '—'}</p>
-              {!s('logradouro') && s('endereco') && <p className="text-[10px] text-amber-700 mt-1">Hoje vale o endereço antigo (texto único). Preencha os campos acima para trocar.</p>}
+            <div className="sm:col-span-3 bg-surface-alt border border-line rounded-lg p-3">
+              <p className="text-[12px] font-medium text-gray-500 mb-1">Como sai na proposta e no contrato</p>
+              <p className="text-xs text-slate-700">{enderecoPrevia || s('endereco') || '—'}</p>
+              {!s('logradouro') && s('endereco') && <p className="text-[11px] text-amber-700 mt-1">Hoje vale o endereço antigo (texto único). Preencha os campos acima para trocar.</p>}
             </div>
           </div>
         )}

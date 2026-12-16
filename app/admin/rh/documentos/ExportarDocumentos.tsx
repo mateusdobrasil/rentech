@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { exportarDocumentosAction } from '../actions/actions-exportar-documentos';
 import { formatarDataBR } from '../../../lib/formatadores';
 import { useToast } from '../../../components/ui/NotificationProvider';
+import { botaoCls } from '../../../components/ui/erp';
 
 type Situacao = 'VENCIDO' | 'VENCENDO' | 'OK' | 'SEM';
 interface CategoriaDoc { id: number; nome: string; exige_validade: boolean }
@@ -163,36 +164,36 @@ export default function ExportarDocumentos({ accessToken, nomesLista, categorias
 
   return (
     <>
-      <button onClick={() => setMostrar(true)} className="text-[10px] font-black bg-[#16A34A] hover:bg-[#15803D] text-white px-4 py-2.5 rounded-lg uppercase tracking-wider transition-colors">
+      <button onClick={() => setMostrar(true)} className={botaoCls('sucesso', 'sm')}>
         📗 Exportar Excel
       </button>
 
       {mostrar && (
-        <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-3 overflow-y-auto overscroll-contain text-[#0A2A4A]" onClick={() => !gerando && setMostrar(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
-            <div className="flex justify-between items-center px-5 py-4 border-b border-[#F1F5F9]">
-              <h3 className="font-black text-[#0C1D4D] uppercase tracking-wide text-sm">📗 Exportar documentos e validades</h3>
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-3 overflow-y-auto overscroll-contain text-ink" onClick={() => !gerando && setMostrar(false)}>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
+            <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
+              <h3 className="font-bold text-navy text-sm">📗 Exportar documentos e validades</h3>
               <button onClick={() => !gerando && setMostrar(false)} className="text-gray-400 hover:text-gray-700 text-xl leading-none" aria-label="Fechar">×</button>
             </div>
 
             <div className="p-5 space-y-5">
-              <p className="text-sm text-[#334155]">
+              <p className="text-sm text-slate-700">
                 Entram os <strong>{nomesLista.length} funcionário(s) da lista</strong>, com a busca e os filtros atuais. Para um funcionário só, busque o nome antes de exportar.
               </p>
 
               {/* categorias */}
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <p className="text-[10px] font-black uppercase tracking-wider text-gray-500">Categorias de documento ({marcadas.size} de {categorias.length})</p>
-                  <div className="flex gap-3 text-[10px] font-black uppercase tracking-wider">
-                    <button onClick={() => setMarcadas(new Set(categorias.map(c => c.id)))} className="text-[#336699] hover:underline">Todas</button>
-                    <button onClick={() => setMarcadas(new Set(categorias.filter(c => c.exige_validade).map(c => c.id)))} className="text-[#336699] hover:underline">Só com validade ⏳</button>
+                  <p className="text-[12px] font-medium text-gray-500">Categorias de documento ({marcadas.size} de {categorias.length})</p>
+                  <div className="flex gap-3 text-[11px] font-semibold">
+                    <button onClick={() => setMarcadas(new Set(categorias.map(c => c.id)))} className="text-accent hover:underline">Todas</button>
+                    <button onClick={() => setMarcadas(new Set(categorias.filter(c => c.exige_validade).map(c => c.id)))} className="text-accent hover:underline">Só com validade ⏳</button>
                     <button onClick={() => setMarcadas(new Set())} className="text-gray-500 hover:underline">Limpar</button>
                   </div>
                 </div>
-                <div className="border border-[#E2E8F0] rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-1">
+                <div className="border border-line rounded-lg p-3 grid grid-cols-1 sm:grid-cols-2 gap-1">
                   {categorias.map(c => (
-                    <label key={c.id} className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer">
+                    <label key={c.id} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
                       <input type="checkbox" checked={marcadas.has(c.id)} onChange={() => alternarCat(c.id)} />
                       {c.nome}{c.exige_validade && <span className="text-amber-500">⏳</span>}
                     </label>
@@ -202,46 +203,46 @@ export default function ExportarDocumentos({ accessToken, nomesLista, categorias
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {/* situação */}
-                <div className="border border-[#E2E8F0] rounded-xl p-3">
-                  <p className="text-[11px] font-black uppercase tracking-wider text-[#0C1D4D] mb-2 pb-2 border-b border-[#F1F5F9]">Situação da validade</p>
+                <div className="border border-line rounded-lg p-3">
+                  <p className="text-[11px] font-semibold text-navy mb-2 pb-2 border-b border-surface-muted">Situação da validade</p>
                   {SITUACOES.map(s => (
-                    <label key={s.valor} className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer mb-1">
+                    <label key={s.valor} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer mb-1">
                       <input type="checkbox" checked={situacoes.has(s.valor)} onChange={() => alternarSit(s.valor)} /> {s.rotulo}
                     </label>
                   ))}
-                  <p className="text-[10px] text-gray-400 mt-1">Vale para as abas de documentos.</p>
+                  <p className="text-[11px] text-gray-400 mt-1">Vale para as abas de documentos.</p>
                 </div>
 
                 {/* versões */}
-                <div className="border border-[#E2E8F0] rounded-xl p-3">
-                  <p className="text-[11px] font-black uppercase tracking-wider text-[#0C1D4D] mb-2 pb-2 border-b border-[#F1F5F9]">Versões</p>
-                  <label className="flex items-start gap-2 text-xs text-[#334155] cursor-pointer mb-1">
+                <div className="border border-line rounded-lg p-3">
+                  <p className="text-[11px] font-semibold text-navy mb-2 pb-2 border-b border-surface-muted">Versões</p>
+                  <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer mb-1">
                     <input type="radio" name="versoes" checked={soVigente} onChange={() => setSoVigente(true)} className="mt-0.5" /> Só o atual (nas categorias com validade)
                   </label>
-                  <label className="flex items-start gap-2 text-xs text-[#334155] cursor-pointer">
+                  <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
                     <input type="radio" name="versoes" checked={!soVigente} onChange={() => setSoVigente(false)} className="mt-0.5" /> Todos, com o histórico (ex.: ASO antigo)
                   </label>
                 </div>
 
                 {/* abas */}
-                <div className="border border-[#E2E8F0] rounded-xl p-3">
-                  <p className="text-[11px] font-black uppercase tracking-wider text-[#0C1D4D] mb-2 pb-2 border-b border-[#F1F5F9]">Abas na planilha</p>
+                <div className="border border-line rounded-lg p-3">
+                  <p className="text-[11px] font-semibold text-navy mb-2 pb-2 border-b border-surface-muted">Abas na planilha</p>
                   <label className="flex items-center gap-2 text-xs text-gray-400 mb-1">
                     <input type="checkbox" checked disabled /> Documentos
                   </label>
-                  <label className="flex items-start gap-2 text-xs text-[#334155] cursor-pointer mb-1">
+                  <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer mb-1">
                     <input type="checkbox" checked={quadro} onChange={e => setQuadro(e.target.checked)} className="mt-0.5" /> Quadro de validades (funcionário × categoria, com o que falta)
                   </label>
-                  <label className="flex items-start gap-2 text-xs text-[#334155] cursor-pointer">
+                  <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
                     <input type="checkbox" checked={daEmpresa} onChange={e => setDaEmpresa(e.target.checked)} className="mt-0.5" /> Documentos da empresa
                   </label>
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 px-5 py-4 border-t border-[#F1F5F9]">
-              <button onClick={() => setMostrar(false)} disabled={gerando} className="px-5 py-2.5 rounded-xl border border-[#CBD5E1] text-xs font-black uppercase tracking-wider text-gray-600 hover:bg-gray-50 disabled:opacity-50">Cancelar</button>
-              <button onClick={gerar} disabled={gerando || !podeGerar} className="px-5 py-2.5 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-black uppercase tracking-wider shadow-md disabled:opacity-50">
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 px-5 py-4 border-t border-surface-muted">
+              <button onClick={() => setMostrar(false)} disabled={gerando} className={botaoCls('secundario', 'sm')}>Cancelar</button>
+              <button onClick={gerar} disabled={gerando || !podeGerar} className={botaoCls('sucesso', 'sm')}>
                 {gerando ? 'Gerando...' : `Gerar Excel (${nomesLista.length} funcionário${nomesLista.length === 1 ? '' : 's'})`}
               </button>
             </div>

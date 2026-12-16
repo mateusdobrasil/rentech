@@ -59,8 +59,8 @@ export default function RelatorioAvariasPage() {
       </Cabecalho>
       <div className="px-4 md:px-8 pb-8 space-y-4">
         <BarraFiltros filtros={r.filtros} mudar={r.setFiltros} empresas={empresas} carregando={r.carregando} />
-        {r.falha && <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 text-sm">{r.falha}</div>}
-        <div className="bg-[#EFF6FF] border border-[#BFDBFE] text-[#1E3A8A] rounded-2xl px-4 py-3 text-xs">As <strong>ocorrências</strong> vêm do registro de avarias e extravios daqui (Estoque e Fichas de Locação). Do P2S entram só as <strong>cobranças</strong> de reposição (centro REPOSIÇÃO), porque o P2S não guarda a avaria em si.</div>
+        {r.falha && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm">{r.falha}</div>}
+        <div className="bg-[#EFF6FF] border border-blue-200 text-[#1E3A8A] rounded-xl px-4 py-3 text-xs">As <strong>ocorrências</strong> vêm do registro de avarias e extravios daqui (Estoque e Fichas de Locação). Do P2S entram só as <strong>cobranças</strong> de reposição (centro REPOSIÇÃO), porque o P2S não guarda a avaria em si.</div>
         {d && (
           <>
             <Indicadores itens={kpis} />

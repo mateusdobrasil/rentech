@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import * as XLSX from 'xlsx';
 import { supabase } from '../../../lib/supabase';
 import { registrarLogAuditoria } from '../../../actions';
@@ -12,6 +11,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import UltimaSincronizacaoInfo from '../../../components/ui/UltimaSincronizacaoInfo';
 import type { UltimaSincronizacao } from '../../../lib/syncLog';
 import FormEvento from './FormEvento';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 // ============================================================================
 // TIPOS
@@ -212,7 +212,6 @@ const formatarDataBR = (iso: string | null): string => {
 // COMPONENTE
 // ============================================================================
 export default function ImportadorEventosFeiras() {
-  const router = useRouter();
   const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
 
   const [nomeArquivo, setNomeArquivo] = useState('');
@@ -385,91 +384,67 @@ export default function ImportadorEventosFeiras() {
     }
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar Eventos/Feiras.</p>
-          <button onClick={() => router.push('/admin/comercial')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar Eventos/Feiras." voltarPara="/admin/comercial" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
 
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">
-          📥 <strong>Olá, {usuarioAtual}</strong>. Importe o cadastro de eventos/feiras (com local) a partir de uma planilha CSV.
-        </p>
-        <button onClick={() => router.push('/admin/comercial')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR AO HUB
-        </button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-6xl"><CabecalhoPagina titulo="Eventos/Feiras" descricao="Cadastro de eventos e feiras com local padrão, usado para localizar o calendário operacional." /></div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-6xl mx-auto space-y-6">
 
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6">
-            <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider mb-1">Sincronizar via API</h2>
-            <p className="text-xs text-[#64748B] mb-4">
+          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
+            <h2 className="text-base font-semibold text-navy mb-1">Sincronizar via API</h2>
+            <p className="text-xs text-muted mb-4">
               Puxa direto do PrimeStart (produção) os eventos/feiras com data inicial a partir de 60 dias atrás (mais todos os futuros) — sem precisar exportar e subir planilha. O status (Futuro/Em Execução/Finalizado) é calculado a partir das datas, já que o PrimeStart não expõe essa classificação pronta.
             </p>
             <button
               onClick={sincronizarViaApi}
               disabled={sincronizando}
-              className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-6 py-3 rounded-lg font-bold uppercase text-xs tracking-wider transition-colors"
+              className={botaoCls('sucesso', 'sm')}
             >
               {sincronizando ? 'Sincronizando...' : '🔄 Sincronizar agora'}
             </button>
             <UltimaSincronizacaoInfo info={ultimaSync} carregando={ultimaSyncLoading} />
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6">
-            <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider mb-1">Importar planilha</h2>
-            <p className="text-xs text-[#64748B] mb-4">
+          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
+            <h2 className="text-base font-semibold text-navy mb-1">Importar planilha</h2>
+            <p className="text-xs text-muted mb-4">
               Arquivo CSV (separado por ponto e vírgula) ou Excel (.xls/.xlsx), com as colunas Data Inicial, Data Final, Nome, Tipo de Evento, Local Padrão, Status e demais campos do evento.
             </p>
             <input
               type="file"
               accept=".csv,.xls,.xlsx"
               onChange={handleArquivo}
-              className="block w-full text-sm text-[#64748B] file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-black file:uppercase file:tracking-wider file:bg-[#336699] file:text-white hover:file:bg-[#284B8C] file:cursor-pointer cursor-pointer"
+              className="block w-full text-sm text-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-medium file:tracking-wider file:bg-accent file:text-white hover:file:bg-navy-hover file:cursor-pointer cursor-pointer"
             />
             {erroArquivo && (
-              <p className="mt-3 text-sm font-bold text-red-600">⚠ {erroArquivo}</p>
+              <p className="mt-3 text-sm font-semibold text-red-600">⚠ {erroArquivo}</p>
             )}
           </div>
 
           {feedback.show && (
-            <div className={`p-4 rounded-xl border font-bold text-sm ${feedback.tipo === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+            <div className={`p-4 rounded-lg border font-semibold text-sm ${feedback.tipo === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
               {feedback.tipo === 'success' ? '✅' : '⚠'} {feedback.msg}
             </div>
           )}
 
           {linhasProcessadas.length > 0 && (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6">
+            <div className="bg-white rounded-xl border border-line shadow-sm p-6">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-                <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">
+                <h2 className="text-base font-semibold text-navy">
                   Pré-visualização — {nomeArquivo}
                 </h2>
-                <div className="flex gap-2 text-xs font-black uppercase tracking-wider">
+                <div className="flex gap-2 text-xs font-medium">
                   <span className="px-3 py-1.5 rounded-lg bg-green-100 text-green-700 border border-green-300">{validas.length} válida(s)</span>
                   {invalidas.length > 0 && (
                     <span className="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 border border-red-300">{invalidas.length} com erro</span>
@@ -477,32 +452,32 @@ export default function ImportadorEventosFeiras() {
                 </div>
               </div>
 
-              <div className="overflow-x-auto max-h-96 border border-[#E2E8F0] rounded-xl">
-                <table className="w-full text-xs">
-                  <thead className="bg-[#F0F4F8] sticky top-0">
-                    <tr className="text-left text-[#64748B] uppercase tracking-wider font-black">
-                      <th className="p-2">Linha</th>
-                      <th className="p-2">Nome</th>
-                      <th className="p-2">Data Inicial</th>
-                      <th className="p-2">Data Final</th>
-                      <th className="p-2">Local</th>
-                      <th className="p-2">Status</th>
-                      <th className="p-2">Situação</th>
+              <div className="overflow-x-auto max-h-96 border border-line rounded-lg">
+                <table className={tab.tabela}>
+                  <thead className="sticky top-0 z-10">
+                    <tr className={tab.cabecalho}>
+                      <th className={tab.th}>Linha</th>
+                      <th className={tab.th}>Nome</th>
+                      <th className={tab.th}>Data Inicial</th>
+                      <th className={tab.th}>Data Final</th>
+                      <th className={tab.th}>Local</th>
+                      <th className={tab.th}>Status</th>
+                      <th className={tab.th}>Situação</th>
                     </tr>
                   </thead>
                   <tbody>
                     {linhasProcessadas.map((l, idx) => (
-                      <tr key={idx} className={`border-t border-[#E2E8F0] ${l.erros.length > 0 ? 'bg-red-50' : ''}`}>
-                        <td className="p-2 text-[#94A3B8]">{l.linha}</td>
-                        <td className="p-2 font-bold">{l.dados.nome || '—'}</td>
-                        <td className="p-2">{l.dados.data_inicial || '—'}</td>
-                        <td className="p-2">{l.dados.data_final || '—'}</td>
-                        <td className="p-2">{l.dados.local || '—'}</td>
-                        <td className="p-2">{l.dados.status || '—'}</td>
-                        <td className="p-2">
+                      <tr key={idx} className={`border-t border-line ${l.erros.length > 0 ? 'bg-red-50' : ''}`}>
+                        <td className="px-3 py-2 text-subtle">{l.linha}</td>
+                        <td className="px-3 py-2 font-semibold">{l.dados.nome || '—'}</td>
+                        <td className="px-3 py-2">{l.dados.data_inicial || '—'}</td>
+                        <td className="px-3 py-2">{l.dados.data_final || '—'}</td>
+                        <td className="px-3 py-2">{l.dados.local || '—'}</td>
+                        <td className="px-3 py-2">{l.dados.status || '—'}</td>
+                        <td className="px-3 py-2">
                           {l.erros.length === 0
-                            ? <span className="text-green-600 font-bold">OK</span>
-                            : <span className="text-red-600 font-bold">{l.erros.join('; ')}</span>}
+                            ? <span className="text-green-600 font-semibold">OK</span>
+                            : <span className="text-red-600 font-semibold">{l.erros.join('; ')}</span>}
                         </td>
                       </tr>
                     ))}
@@ -513,21 +488,21 @@ export default function ImportadorEventosFeiras() {
               <button
                 onClick={importar}
                 disabled={validas.length === 0 || importando}
-                className="mt-4 w-full md:w-auto bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs tracking-wider hover:bg-[#284B8C] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className={`${botaoCls('primario', 'sm')} mt-4 w-full md:w-auto`}
               >
                 {importando ? 'Importando...' : `Importar ${validas.length} registro(s) válido(s)`}
               </button>
             </div>
           )}
 
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6">
+          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-              <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">Eventos Cadastrados</h2>
+              <h2 className="text-base font-semibold text-navy">Eventos Cadastrados</h2>
               <div className="flex items-center gap-3">
-                <span className="text-xs font-black uppercase tracking-wider text-[#64748B]">
+                <span className="text-xs font-medium text-muted">
                   {totalRegistros} registro(s)
                 </span>
-                <button onClick={() => { setEventoForm(null); setFormEventoAberto(true); }} className="bg-[#0C1D4D] hover:bg-[#284B8C] text-white px-4 py-2 rounded-lg font-black uppercase text-[10px] tracking-wider">+ Novo evento</button>
+                <button onClick={() => { setEventoForm(null); setFormEventoAberto(true); }} className={botaoCls('primario', 'sm')}>+ Novo evento</button>
               </div>
             </div>
 
@@ -537,12 +512,12 @@ export default function ImportadorEventosFeiras() {
                 value={filtroTexto}
                 onChange={(e) => { setFiltroTexto(e.target.value); setPagina(0); }}
                 placeholder="Buscar por nome do evento ou local..."
-                className="flex-1 border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                className="flex-1 border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
               />
               <select
                 value={filtroStatus}
                 onChange={(e) => { setFiltroStatus(e.target.value); setPagina(0); }}
-                className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 <option value="">Todos os status</option>
                 {STATUS_DISPONIVEIS.map(s => <option key={s} value={s}>{s}</option>)}
@@ -550,42 +525,42 @@ export default function ImportadorEventosFeiras() {
             </div>
 
             {gridErro && (
-              <p className="mb-3 text-sm font-bold text-red-600">⚠ {gridErro}</p>
+              <p className="mb-3 text-sm font-semibold text-red-600">⚠ {gridErro}</p>
             )}
 
-            <div className="overflow-x-auto max-h-96 border border-[#E2E8F0] rounded-xl relative min-h-[120px]">
+            <div className="overflow-x-auto max-h-96 border border-line rounded-lg relative min-h-[120px]">
               {gridLoading && (
                 <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
-                  <div className="w-8 h-8 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div>
+                  <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                 </div>
               )}
-              <table className="w-full text-xs">
-                <thead className="bg-[#F0F4F8] sticky top-0">
-                  <tr className="text-left text-[#64748B] uppercase tracking-wider font-black">
-                    <th className="p-2">Nome</th>
-                    <th className="p-2">Data Inicial</th>
-                    <th className="p-2">Data Final</th>
-                    <th className="p-2">Local</th>
-                    <th className="p-2">Status</th>
-                    <th className="p-2">Responsável</th>
+              <table className={tab.tabela}>
+                <thead className="sticky top-0 z-10">
+                  <tr className={tab.cabecalho}>
+                    <th className={tab.th}>Nome</th>
+                    <th className={tab.th}>Data Inicial</th>
+                    <th className={tab.th}>Data Final</th>
+                    <th className={tab.th}>Local</th>
+                    <th className={tab.th}>Status</th>
+                    <th className={tab.th}>Responsável</th>
                   </tr>
                 </thead>
                 <tbody>
                   {eventosGrid.length === 0 && !gridLoading ? (
                     <tr>
-                      <td colSpan={6} className="p-6 text-center text-[#94A3B8] font-bold uppercase text-xs">
+                      <td colSpan={6} className="p-6 text-center text-subtle font-semibold text-xs">
                         Nenhum evento encontrado.
                       </td>
                     </tr>
                   ) : (
                     eventosGrid.map((ev) => (
-                      <tr key={ev.id} className="border-t border-[#E2E8F0] hover:bg-[#F8FAFC] cursor-pointer" onClick={() => { setEventoForm(ev.id); setFormEventoAberto(true); }}>
-                        <td className="p-2 font-bold">{ev.nome}</td>
-                        <td className="p-2">{formatarDataBR(ev.data_inicial)}</td>
-                        <td className="p-2">{formatarDataBR(ev.data_final)}</td>
-                        <td className="p-2">{ev.local || '—'}</td>
-                        <td className="p-2">{ev.status || '—'}</td>
-                        <td className="p-2">{ev.colaborador_responsavel || '—'}</td>
+                      <tr key={ev.id} className="border-t border-line hover:bg-surface-alt cursor-pointer" onClick={() => { setEventoForm(ev.id); setFormEventoAberto(true); }}>
+                        <td className="px-3 py-2 font-semibold">{ev.nome}</td>
+                        <td className="px-3 py-2">{formatarDataBR(ev.data_inicial)}</td>
+                        <td className="px-3 py-2">{formatarDataBR(ev.data_final)}</td>
+                        <td className="px-3 py-2">{ev.local || '—'}</td>
+                        <td className="px-3 py-2">{ev.status || '—'}</td>
+                        <td className="px-3 py-2">{ev.colaborador_responsavel || '—'}</td>
                       </tr>
                     ))
                   )}
@@ -597,17 +572,17 @@ export default function ImportadorEventosFeiras() {
               <button
                 onClick={() => setPagina(p => Math.max(0, p - 1))}
                 disabled={pagina === 0 || gridLoading}
-                className="text-xs font-black uppercase tracking-wider bg-[#F0F4F8] text-[#0C1D4D] px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E2E8F0] transition-colors"
+                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
                 ⬅ Anterior
               </button>
-              <span className="text-xs font-bold text-[#64748B]">
+              <span className="text-xs font-semibold text-muted">
                 Página {totalRegistros === 0 ? 0 : pagina + 1} de {Math.max(1, Math.ceil(totalRegistros / TAMANHO_PAGINA))}
               </span>
               <button
                 onClick={() => setPagina(p => p + 1)}
                 disabled={(pagina + 1) * TAMANHO_PAGINA >= totalRegistros || gridLoading}
-                className="text-xs font-black uppercase tracking-wider bg-[#F0F4F8] text-[#0C1D4D] px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E2E8F0] transition-colors"
+                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
                 Próxima ➡
               </button>

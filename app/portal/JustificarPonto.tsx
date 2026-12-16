@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { solicitarJustificativaBatidaAction, solicitarAbonoDiaAction, urlUploadAtestadoAction, type MinhaSolicitacaoPonto } from './actions/actions-ponto';
 import { supabase } from '../lib/supabase';
 import type { RegistroDia } from './EspelhoPonto';
+import { botaoCls } from '../components/ui/erp';
 
 const LIMITE_ATESTADO_MB = 10;
 
@@ -108,11 +109,11 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" onClick={onClose}>
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 border border-[#E2E8F0]" onClick={e => e.stopPropagation()}>
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 border border-line" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">{dataBR}</h3>
-            <p className="text-[11px] text-gray-500 font-bold uppercase">{falta ? 'Falta' : 'Ponto incompleto'}</p>
+            <h3 className="text-sm font-semibold text-navy">{dataBR}</h3>
+            <p className="text-[12px] text-gray-500 font-medium">{falta ? 'Falta' : 'Ponto incompleto'}</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
         </div>
@@ -120,9 +121,9 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
         {sucesso ? (
           <div className="text-center py-4">
             <div className="text-4xl mb-2">✅</div>
-            <p className="text-sm font-bold text-[#0C1D4D] mb-1">Solicitação enviada!</p>
+            <p className="text-sm font-semibold text-navy mb-1">Solicitação enviada!</p>
             <p className="text-xs text-gray-500 mb-4">Ela segue para análise do RH/gestor. Você será avisado pelo WhatsApp quando for decidida.</p>
-            <button onClick={onClose} className="w-full bg-[#0C1D4D] hover:bg-[#284B8C] text-white font-black text-xs uppercase tracking-widest py-3 rounded-xl transition-colors">
+            <button onClick={onClose} className={`${botaoCls('primario', 'lg')} w-full`}>
               Fechar
             </button>
           </div>
@@ -135,15 +136,15 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
             </p>
 
             {batidasDoDia.length > 0 && (
-              <p className="text-xs text-[#0C1D4D] font-bold mb-2">Batidas do dia: {batidasDoDia.join(', ')}</p>
+              <p className="text-xs text-navy font-semibold mb-2">Batidas do dia: {batidasDoDia.join(', ')}</p>
             )}
 
             {justificativas.map(sol => (
-              <div key={sol.id} className="p-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC]">
-                <span className="block text-sm font-bold text-[#0C1D4D]">
+              <div key={sol.id} className="p-3 rounded-lg border border-line bg-surface-alt">
+                <span className="block text-sm font-semibold text-navy">
                   Batida às {sol.horario_solicitado}{sol.dia_seguinte ? ' (madrugada seguinte)' : ''}
                 </span>
-                <span className={`block text-[10px] font-bold uppercase mt-0.5 ${STATUS_COR[sol.status]}`}>{STATUS_LABEL[sol.status]}</span>
+                <span className={`block text-[11px] font-semibold mt-0.5 ${STATUS_COR[sol.status]}`}>{STATUS_LABEL[sol.status]}</span>
                 {sol.status === 'REJEITADA' && sol.motivo_rejeicao && <span className="block text-[11px] text-gray-500 mt-0.5">{sol.motivo_rejeicao}</span>}
               </div>
             ))}
@@ -151,9 +152,9 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
             {podeIncluir ? (
               <button
                 onClick={abrirInclusao}
-                className="w-full text-left p-3 rounded-xl border border-[#E2E8F0] hover:border-[#336699] hover:bg-[#F8FAFC] transition-colors"
+                className="w-full text-left p-3 rounded-lg border border-line hover:border-accent hover:bg-surface-alt transition-colors"
               >
-                <span className="block text-sm font-bold text-[#0C1D4D]">Incluir batida esquecida</span>
+                <span className="block text-sm font-semibold text-navy">Incluir batida esquecida</span>
               </button>
             ) : !falta && (
               <p className="text-xs text-gray-400 font-medium">O dia já tem {MAX_BATIDAS_DIA} batidas (contando pedidos em análise). Se alguma está errada, fale com o RH.</p>
@@ -163,44 +164,44 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
               <button
                 disabled={statusAbono?.status === 'PENDENTE'}
                 onClick={() => { setMotivo(''); setErro(''); setModo('abono'); }}
-                className="w-full text-left p-3 rounded-xl border border-[#E2E8F0] hover:border-[#336699] hover:bg-[#F8FAFC] transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-[#E2E8F0] disabled:hover:bg-white"
+                className="w-full text-left p-3 rounded-lg border border-line hover:border-accent hover:bg-surface-alt transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-line disabled:hover:bg-white"
               >
-                <span className="block text-sm font-bold text-[#0C1D4D]">Pedir abono do dia inteiro</span>
-                {statusAbono && <span className={`block text-[10px] font-bold uppercase mt-0.5 ${STATUS_COR[statusAbono.status]}`}>{STATUS_LABEL[statusAbono.status]}</span>}
+                <span className="block text-sm font-semibold text-navy">Pedir abono do dia inteiro</span>
+                {statusAbono && <span className={`block text-[11px] font-semibold mt-0.5 ${STATUS_COR[statusAbono.status]}`}>{STATUS_LABEL[statusAbono.status]}</span>}
               </button>
             )}
           </div>
         ) : modo === 'justificar' ? (
           <div className="space-y-3">
-            <p className="text-xs text-gray-500 font-bold uppercase">Incluir batida esquecida</p>
+            <p className="text-xs text-gray-500 font-semibold ">Incluir batida esquecida</p>
             {batidasDoDia.length > 0 && <p className="text-xs text-gray-500">Batidas do dia: {batidasDoDia.join(', ')}</p>}
             <div>
-              <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Horário da batida</label>
+              <label className="block text-[12px] font-medium text-muted mb-1">Horário da batida</label>
               <input
                 type="time" value={horario} onChange={e => setHorario(e.target.value)}
-                className="w-full p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-semibold focus:border-[#336699] outline-none"
+                className="h-11 w-full px-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none"
               />
             </div>
             {madrugada && (
-              <label className="flex items-start gap-2 p-3 rounded-lg border-2 border-[#E2E8F0] text-xs font-semibold text-[#0C1D4D] cursor-pointer">
+              <label className="flex items-start gap-2 p-3 rounded-lg border-2 border-line text-xs font-semibold text-navy cursor-pointer">
                 <input type="checkbox" checked={diaSeguinte} onChange={e => setDiaSeguinte(e.target.checked)} className="mt-0.5" />
                 <span>Foi na madrugada seguinte ({dataSeguinteBR}), fechando o turno deste dia</span>
               </label>
             )}
             <div>
-              <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Motivo</label>
+              <label className="block text-[12px] font-medium text-muted mb-1">Motivo</label>
               <textarea
                 value={motivo} onChange={e => setMotivo(e.target.value)} rows={3}
                 placeholder="Ex: esqueci de bater o ponto"
-                className="w-full p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-medium focus:border-[#336699] outline-none resize-none"
+                className="w-full p-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none resize-none"
               />
             </div>
-            {erro && <p className="text-xs text-red-600 font-bold">{erro}</p>}
+            {erro && <p className="text-xs text-red-600 font-semibold">{erro}</p>}
             <div className="flex gap-2 pt-1">
-              <button onClick={() => setModo('menu')} className="flex-1 text-[#64748B] font-bold text-xs py-3 rounded-xl border border-[#E2E8F0]">Voltar</button>
+              <button onClick={() => setModo('menu')} className={`${botaoCls('secundario', 'sm')} flex-1`}>Voltar</button>
               <button
                 onClick={enviarJustificativa} disabled={enviando}
-                className="flex-1 bg-[#0C1D4D] hover:bg-[#284B8C] text-white font-black text-xs uppercase tracking-widest py-3 rounded-xl shadow-lg transition-colors disabled:opacity-40"
+                className={`${botaoCls('primario', 'sm')} flex-1`}
               >
                 {enviando ? 'Enviando...' : 'Enviar'}
               </button>
@@ -209,34 +210,34 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
         ) : (
           <div className="space-y-3">
             <div>
-              <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Motivo do abono</label>
+              <label className="block text-[12px] font-medium text-muted mb-1">Motivo do abono</label>
               <textarea
                 value={motivo} onChange={e => setMotivo(e.target.value)} rows={3}
                 placeholder="Ex: atestado médico, falta justificada"
-                className="w-full p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-medium focus:border-[#336699] outline-none resize-none"
+                className="w-full p-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none resize-none"
               />
             </div>
             <div>
-              <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Atestado (opcional)</label>
+              <label className="block text-[12px] font-medium text-muted mb-1">Atestado (opcional)</label>
               {atestado ? (
-                <div className="flex items-center justify-between gap-2 p-3 border-2 border-[#E2E8F0] rounded-lg bg-[#F8FAFC]">
-                  <span className="text-xs font-bold text-[#0C1D4D] truncate">📎 {atestado.name}</span>
-                  <button type="button" onClick={() => setAtestado(null)} className="text-[10px] font-black text-red-600 uppercase shrink-0">Remover</button>
+                <div className="flex items-center justify-between gap-2 p-3 border-2 border-line rounded-lg bg-surface-alt">
+                  <span className="text-xs font-semibold text-navy truncate">📎 {atestado.name}</span>
+                  <button type="button" onClick={() => setAtestado(null)} className="text-[11px] font-bold text-red-600 shrink-0">Remover</button>
                 </div>
               ) : (
-                <label className="flex items-center justify-center gap-2 p-3 border-2 border-dashed border-[#CBD5E1] rounded-lg text-xs font-bold text-[#336699] cursor-pointer hover:border-[#336699] hover:bg-[#F8FAFC] transition-colors">
+                <label className="flex items-center justify-center gap-2 p-3 border-2 border-dashed border-line-strong rounded-lg text-xs font-semibold text-accent cursor-pointer hover:border-accent hover:bg-surface-alt transition-colors">
                   📷 Foto ou PDF do atestado
                   <input type="file" accept="image/*,application/pdf" className="hidden" onChange={e => { setAtestado(e.target.files?.[0] || null); e.target.value = ''; }} />
                 </label>
               )}
               <p className="text-[11px] text-gray-400 mt-1">Até {LIMITE_ATESTADO_MB} MB. Só o RH vê o atestado. Sem anexo, o pedido segue para análise do mesmo jeito.</p>
             </div>
-            {erro && <p className="text-xs text-red-600 font-bold">{erro}</p>}
+            {erro && <p className="text-xs text-red-600 font-semibold">{erro}</p>}
             <div className="flex gap-2 pt-1">
-              <button onClick={() => setModo('menu')} className="flex-1 text-[#64748B] font-bold text-xs py-3 rounded-xl border border-[#E2E8F0]">Voltar</button>
+              <button onClick={() => setModo('menu')} className={`${botaoCls('secundario', 'sm')} flex-1`}>Voltar</button>
               <button
                 onClick={enviarAbono} disabled={enviando}
-                className="flex-1 bg-[#0C1D4D] hover:bg-[#284B8C] text-white font-black text-xs uppercase tracking-widest py-3 rounded-xl shadow-lg transition-colors disabled:opacity-40"
+                className={`${botaoCls('primario', 'sm')} flex-1`}
               >
                 {enviando ? 'Enviando...' : 'Enviar'}
               </button>

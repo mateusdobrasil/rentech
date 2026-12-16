@@ -46,7 +46,7 @@ export function situacaoPrazo(c: Pick<ChamadoLista, 'status' | 'prazo_em' | 'res
     return { texto: noPrazo ? 'No prazo' : 'Fora do prazo', cor: noPrazo ? 'text-emerald-600' : 'text-red-500', atrasado: false };
   }
   const resta = prazo - Date.now();
-  if (resta < 0) return { texto: `Atrasado ${duracao(resta)}`, cor: 'text-red-600 font-black', atrasado: true };
-  if (resta < 2 * 3600_000) return { texto: `Vence em ${duracao(resta)}`, cor: 'text-orange-600 font-black', atrasado: false };
-  return { texto: `Vence em ${duracao(resta)}`, cor: 'text-[#64748B]', atrasado: false };
+  if (resta < 0) return { texto: `Atrasado ${duracao(resta)}`, cor: 'text-red-600 font-bold', atrasado: true };
+  if (resta < 2 * 3600_000) return { texto: `Vence em ${duracao(resta)}`, cor: 'text-orange-600 font-bold', atrasado: false };
+  return { texto: `Vence em ${duracao(resta)}`, cor: 'text-muted', atrasado: false };
 }

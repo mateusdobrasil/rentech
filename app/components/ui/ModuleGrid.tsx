@@ -1,7 +1,11 @@
 "use client";
 
+// Cartões dos hubs. Padrão visual do ERP (2026-12-15): um só desenho de cartão
+// para todos os hubs — ícone num quadrado com a cor da área, título e
+// descrição. As variantes antigas continuam aceitas (só mudam de onde vem a
+// cor do ícone), para nenhum hub precisar mudar.
+
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 export interface ModuloCard {
@@ -27,80 +31,52 @@ interface ModuleGridProps {
 }
 
 const DEFAULT_EMPTY = (
-  <div className="col-span-full p-8 text-center text-gray-500 font-bold uppercase border-2 border-dashed border-gray-300 rounded-xl">
-    Você não tem permissão para aceder a nenhum módulo desta área.
+  <div className="col-span-full rounded-xl border border-dashed border-line-strong bg-white p-8 text-center text-sm text-muted">
+    Você não tem permissão para acessar nenhum módulo desta área.
   </div>
 );
 
-export default function ModuleGrid({ modulos, variant, emptyState = DEFAULT_EMPTY, emptyWrapsGrid = true }: ModuleGridProps) {
-  const router = useRouter();
+// Cor do quadrado do ícone: bgIcon (hub principal e Parâmetros) ou, nos hubs
+// de área, as classes de cor do próprio cartão (bg-*-50 border-*-200 text-*-700).
+function corIcone(m: ModuloCard, variant: Variant) {
+  if (m.bgIcon) return m.bgIcon;
+  if (variant === 'button-plain') return `${m.cor} border`;
+  return 'bg-surface-muted text-navy';
+}
 
+export default function ModuleGrid({ modulos, variant, emptyState = DEFAULT_EMPTY, emptyWrapsGrid = true }: ModuleGridProps) {
   if (modulos.length === 0) {
     return emptyWrapsGrid
-      ? <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">{emptyState}</div>
+      ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">{emptyState}</div>
       : <>{emptyState}</>;
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {modulos.map((m, index) => {
-        if (variant === 'link-icon') {
-          return (
-            <Link
-              href={m.link}
-              key={index}
-              className={`bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border-2 border-transparent ${m.cor} group relative overflow-hidden`}
-            >
-              <div className="absolute top-0 right-0 -mt-6 -mr-6 w-32 h-32 bg-gradient-to-bl from-current to-transparent opacity-[0.03] rounded-full group-hover:scale-150 transition-transform duration-500 pointer-events-none"></div>
-              {!!m.badge && m.badge > 0 && (
-                <span className="absolute top-5 right-5 min-w-[26px] h-[26px] px-2 rounded-full bg-red-500 text-white text-xs font-black flex items-center justify-center shadow-md" title={`${m.badge} pendente(s)`}>
-                  {m.badge > 99 ? '99+' : m.badge}
-                </span>
-              )}
-              <div className={`w-14 h-14 ${m.bgIcon} rounded-xl flex items-center justify-center text-3xl mb-6 shadow-sm`}>
-                {m.icone}
-              </div>
-              <h3 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider mb-3">
-                {m.titulo}
-              </h3>
-              <p className="text-[#64748B] text-sm font-medium leading-relaxed mb-8 h-10">
-                {m.descricao}
-              </p>
-              <div className="flex items-center text-[11px] font-black uppercase tracking-widest text-[#336699] group-hover:text-[#0C1D4D] transition-colors pt-4 border-t border-[#F1F5F9]">
-                Acessar Módulo <span className="ml-2 group-hover:translate-x-2 transition-transform">➔</span>
-              </div>
-            </Link>
-          );
-        }
-
-        if (variant === 'button-icon') {
-          return (
-            <button
-              key={m.titulo}
-              onClick={() => router.push(m.link)}
-              className={`text-left bg-white p-6 rounded-2xl border-2 transition-all shadow-sm ${m.cor} group`}
-            >
-              <div className={`w-14 h-14 ${m.bgIcon} rounded-xl flex items-center justify-center text-3xl mb-4 shadow-sm group-hover:scale-110 transition-transform duration-300`}>
-                {m.icone}
-              </div>
-              <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider mb-2">{m.titulo}</h2>
-              <p className="text-xs font-medium text-[#64748B]">{m.descricao}</p>
-            </button>
-          );
-        }
-
-        return (
-          <button
-            key={m.titulo}
-            onClick={() => router.push(m.link)}
-            className={`text-left p-6 rounded-2xl border-2 transition-all shadow-sm ${m.cor} ${m.hover} group`}
-          >
-            <div className="text-4xl mb-4 group-hover:scale-110 transition-transform duration-300">{m.icone}</div>
-            <h2 className="text-lg font-black uppercase tracking-wider mb-2">{m.titulo}</h2>
-            <p className="text-xs font-medium opacity-80">{m.descricao}</p>
-          </button>
-        );
-      })}
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {modulos.map(m => (
+        <Link
+          href={m.link}
+          key={m.link}
+          className="group relative flex items-start gap-4 rounded-xl border border-line bg-white p-5 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-accent/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[22px] ${corIcone(m, variant)}`}>
+            {m.icone}
+          </span>
+          <span className="min-w-0 flex-1 pr-6">
+            <span className="block text-[15px] font-semibold leading-snug text-navy group-hover:text-accent">{m.titulo}</span>
+            <span className="mt-1 block text-[13px] leading-relaxed text-muted">{m.descricao}</span>
+          </span>
+          {!!m.badge && m.badge > 0 ? (
+            <span className="absolute right-4 top-4 flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-semibold text-white" title={`${m.badge} pendente(s)`}>
+              {m.badge > 99 ? '99+' : m.badge}
+            </span>
+          ) : (
+            <svg viewBox="0 0 16 16" className="absolute right-4 top-5 h-4 w-4 text-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-accent" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+              <path d="M6 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+        </Link>
+      ))}
     </div>
   );
 }

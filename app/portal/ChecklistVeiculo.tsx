@@ -7,6 +7,7 @@ import {
   finalizarChecklistAction,
   registrarAvariaChecklistAction,
 } from './actions/actions-checklist-veiculo';
+import { botaoCls } from '../components/ui/erp';
 
 interface Veiculo { id: string; apelido: string; tipo: string; placa: string; }
 interface ModeloItem { id: string; ordem: number; descricao: string; }
@@ -155,39 +156,39 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
   const veiculoDoChecklistAberto = veiculos.find(v => v.id === checklistAberto?.veiculo_id);
 
   if (carregando) {
-    return <p className="text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Carregando...</p>;
+    return <p className="text-center py-12 text-gray-400 font-semibold">Carregando...</p>;
   }
 
   return (
     <div className="space-y-4">
       {mensagem && (
-        <div className={`text-xs font-bold px-4 py-3 rounded-lg border ${mensagem.tipo === 'erro' ? 'bg-red-50 border-red-200 text-red-700' : 'bg-green-50 border-green-200 text-green-700'}`}>
+        <div className={`text-xs font-semibold px-4 py-3 rounded-lg border ${mensagem.tipo === 'erro' ? 'bg-red-50 border-red-200 text-red-700' : 'bg-green-50 border-green-200 text-green-700'}`}>
           {mensagem.texto}
         </div>
       )}
 
-      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 md:p-5 space-y-4">
+      <div className="bg-white rounded-xl shadow-sm border border-line p-4 md:p-5 space-y-4">
         {etapaAtual === 'SAIDA' ? (
           <>
-            <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm">🚚 Iniciar Checklist de Saída</h3>
+            <h3 className="font-bold text-navy text-sm">🚚 Iniciar Checklist de Saída</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Veículo</label>
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Veículo</label>
                 <select value={veiculoId} onChange={e => setVeiculoId(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
                   <option value="">— Selecione —</option>
                   {veiculos.map(v => <option key={v.id} value={v.id}>{v.apelido} ({v.placa})</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Destino</label>
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Destino</label>
                 <input type="text" value={destino} onChange={e => setDestino(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">KM Inicial</label>
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">KM Inicial</label>
                 <input type="number" value={kmInicial} onChange={e => setKmInicial(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Combustível</label>
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Combustível</label>
                 <select value={combustivelSaida} onChange={e => setCombustivelSaida(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
                   <option value="">— Selecione —</option>
                   {NIVEIS_COMBUSTIVEL.map(n => <option key={n} value={n}>{n}</option>)}
@@ -197,18 +198,18 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
           </>
         ) : (
           <>
-            <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm">🔁 Finalizar Checklist de Retorno</h3>
+            <h3 className="font-bold text-navy text-sm">🔁 Finalizar Checklist de Retorno</h3>
             <p className="text-xs text-gray-500 -mt-2">
               {veiculoDoChecklistAberto ? `${veiculoDoChecklistAberto.apelido} (${veiculoDoChecklistAberto.placa})` : 'Veículo'}
               {checklistAberto?.destino ? ` · Destino: ${checklistAberto.destino}` : ''} · Saída em {fmtDataHora(checklistAberto?.saida_em)}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">KM Final</label>
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">KM Final</label>
                 <input type="number" value={kmFinal} onChange={e => setKmFinal(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Combustível</label>
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Combustível</label>
                 <select value={combustivelRetorno} onChange={e => setCombustivelRetorno(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
                   <option value="">— Selecione —</option>
                   {NIVEIS_COMBUSTIVEL.map(n => <option key={n} value={n}>{n}</option>)}
@@ -219,12 +220,12 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
         )}
 
         <div>
-          <h4 className="text-[10px] font-black text-gray-500 uppercase tracking-wider mb-2">Checklist</h4>
+          <h4 className="text-[11px] font-bold text-gray-500 mb-2">Checklist</h4>
           <div className="space-y-1.5">
             {itensModelo.map(item => (
-              <label key={item.id} className="flex items-center gap-2 bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] px-3 py-2 cursor-pointer">
+              <label key={item.id} className="flex items-center gap-2 bg-surface-alt rounded-lg border border-line px-3 py-2 cursor-pointer">
                 <input type="checkbox" checked={!!itensMarcados[item.id]} onChange={() => alternarItem(item.id)} className="w-4 h-4" />
-                <span className="text-[13px] font-semibold text-[#0C1D4D]">{item.descricao}</span>
+                <span className="text-[13px] font-semibold text-navy">{item.descricao}</span>
               </label>
             ))}
           </div>
@@ -232,24 +233,24 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
 
         <div>
           <div className="flex justify-between items-center mb-2">
-            <h4 className="text-[10px] font-black text-gray-500 uppercase tracking-wider">Avarias (opcional)</h4>
-            <button onClick={adicionarAvaria} className="text-[10px] font-black text-[#336699] uppercase">➕ Adicionar</button>
+            <h4 className="text-[11px] font-bold text-gray-500">Avarias (opcional)</h4>
+            <button onClick={adicionarAvaria} className="text-[11px] font-bold text-accent">➕ Adicionar</button>
           </div>
           {avarias.length === 0 ? (
             <p className="text-[11px] text-gray-400">Nenhuma avaria reportada.</p>
           ) : (
             <div className="space-y-2">
               {avarias.map((a, idx) => (
-                <div key={idx} className="bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] p-2.5 space-y-1.5">
+                <div key={idx} className="bg-surface-alt rounded-lg border border-line p-2.5 space-y-1.5">
                   <div className="flex gap-2">
                     <input
                       type="text" placeholder="Descreva a avaria..." value={a.descricao}
                       onChange={e => atualizarAvaria(idx, { descricao: e.target.value })}
                       className="flex-1 p-2 border border-gray-300 rounded text-xs"
                     />
-                    <button onClick={() => removerAvaria(idx)} className="text-red-500 text-xs font-black px-2">✕</button>
+                    <button onClick={() => removerAvaria(idx)} className="text-red-500 text-xs font-bold px-2">✕</button>
                   </div>
-                  <input type="file" accept="image/*" capture="environment" onChange={e => atualizarAvaria(idx, { arquivo: e.target.files?.[0] || null })} className="text-[10px] w-full" />
+                  <input type="file" accept="image/*" capture="environment" onChange={e => atualizarAvaria(idx, { arquivo: e.target.files?.[0] || null })} className="text-[11px] w-full" />
                 </div>
               ))}
             </div>
@@ -259,25 +260,25 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
         <button
           onClick={etapaAtual === 'SAIDA' ? enviarSaida : enviarRetorno}
           disabled={enviando}
-          className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-sm uppercase tracking-widest py-3.5 rounded-xl shadow-md transition-colors disabled:opacity-50"
+          className={`${botaoCls('sucesso', 'lg')} w-full`}
         >
           {enviando ? '⏳ Enviando...' : etapaAtual === 'SAIDA' ? '💾 Iniciar Checklist' : '💾 Finalizar Checklist'}
         </button>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 md:p-5">
-        <h4 className="text-[10px] font-black text-gray-500 uppercase tracking-wider mb-3">Meu Histórico</h4>
+      <div className="bg-white rounded-xl shadow-sm border border-line p-4 md:p-5">
+        <h4 className="text-[11px] font-bold text-gray-500 mb-3">Meu Histórico</h4>
         {historico.length === 0 ? (
           <p className="text-[11px] text-gray-400">Nenhum checklist registrado ainda.</p>
         ) : (
           <div className="space-y-2">
             {historico.map(c => (
-              <div key={c.id} className="flex items-center justify-between bg-[#F8FAFC] rounded-lg border border-[#E2E8F0] px-3 py-2.5">
+              <div key={c.id} className="flex items-center justify-between bg-surface-alt rounded-lg border border-line px-3 py-2.5">
                 <div>
-                  <p className="text-[13px] font-black text-[#0C1D4D]">{c.veiculo ? `${c.veiculo.apelido} (${c.veiculo.placa})` : 'Veículo'}</p>
-                  <p className="text-[10px] text-gray-400">{fmtDataHora(c.saida_em)} → {fmtDataHora(c.retorno_em)}</p>
+                  <p className="text-[13px] font-bold text-navy">{c.veiculo ? `${c.veiculo.apelido} (${c.veiculo.placa})` : 'Veículo'}</p>
+                  <p className="text-[11px] text-gray-400">{fmtDataHora(c.saida_em)} → {fmtDataHora(c.retorno_em)}</p>
                 </div>
-                <span className={`text-[9px] font-black uppercase px-2 py-1 rounded-full border ${c.status === 'FINALIZADO' ? 'bg-green-100 text-green-700 border-green-300' : 'bg-blue-100 text-blue-700 border-blue-300'}`}>
+                <span className={`text-[11px] font-semibold px-2 py-1 rounded-full border ${c.status === 'FINALIZADO' ? 'bg-green-100 text-green-700 border-green-300' : 'bg-blue-100 text-blue-700 border-blue-300'}`}>
                   {c.status === 'FINALIZADO' ? 'Finalizado' : 'Em Andamento'}
                 </span>
               </div>

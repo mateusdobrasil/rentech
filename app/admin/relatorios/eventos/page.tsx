@@ -50,8 +50,8 @@ export default function RelatorioEventosPage() {
       </Cabecalho>
       <div className="px-4 md:px-8 pb-8 space-y-4">
         <BarraFiltros filtros={r.filtros} mudar={r.setFiltros} empresas={empresas} vendedores={r.info?.vendedores} soDoVendedor={r.info?.soDoVendedor} carregando={r.carregando} />
-        {r.falha && <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 text-sm">{r.falha}</div>}
-        <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl px-4 py-3 text-xs">O evento só está ligado às fichas a partir de <strong>junho/2026</strong> (sincronização incremental). As fichas do histórico do P2S chegaram sem o evento, então períodos anteriores aparecem como &quot;OS sem evento&quot; e as edições anteriores ficam sem comparação.</div>
+        {r.falha && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm">{r.falha}</div>}
+        <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-4 py-3 text-xs">O evento só está ligado às fichas a partir de <strong>junho/2026</strong> (sincronização incremental). As fichas do histórico do P2S chegaram sem o evento, então períodos anteriores aparecem como &quot;OS sem evento&quot; e as edições anteriores ficam sem comparação.</div>
         {d && (
           <>
             <Indicadores itens={kpis} />

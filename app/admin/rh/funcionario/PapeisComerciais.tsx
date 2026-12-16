@@ -42,12 +42,12 @@ export default function PapeisComerciais({ funcionarioId, accessToken, cpfAltera
     toast(`${papel[0].toUpperCase()}${papel.slice(1)} ${valor ? 'marcado' : 'desmarcado'}.`, 'success');
   };
 
-  const caixa = 'flex items-center gap-2 text-[11px] font-bold text-gray-600 uppercase';
+  const caixa = 'flex items-center gap-2 text-[12px] font-medium text-gray-600';
   return (
     <div className="col-span-2 bg-white p-2.5 rounded-lg border border-indigo-100 space-y-2">
-      <div className="text-[9px] font-black text-gray-500 uppercase">💼 Papéis comerciais — grava na hora</div>
-      {erro && <p className="text-[10px] font-bold text-red-600">{erro}</p>}
-      {!p && !erro && <p className="text-[10px] text-gray-400">Carregando…</p>}
+      <div className="text-[12px] font-medium text-gray-500">💼 Papéis comerciais — grava na hora</div>
+      {erro && <p className="text-[11px] font-semibold text-red-600">{erro}</p>}
+      {!p && !erro && <p className="text-[11px] text-gray-400">Carregando…</p>}
       {p && (
         <>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
@@ -64,14 +64,14 @@ export default function PapeisComerciais({ funcionarioId, accessToken, cpfAltera
               🏭 Fornecedor{gravando === 'fornecedor' && '…'}
             </label>
           </div>
-          <div className="text-[10px] text-gray-500 space-y-0.5">
+          <div className="text-[11px] text-gray-500 space-y-0.5">
             {p.colaborador && (
               <p>Vendedor: cadastro nº {p.colaborador.id} ({p.colaborador.origem === 'SISTEMA' ? 'criado no sistema' : 'do P2S'}){p.colaborador.status_colaborador === 'I' ? ' — inativo (funcionário desligado)' : ''}. Carteira, comissões e fichas usam este cadastro.</p>
             )}
-            {!p.temCpf && <p className="text-amber-700 font-bold">Cliente/fornecedor precisa de um CPF válido salvo na ficha — o CPF é a chave do cadastro (evita duplicado).</p>}
+            {!p.temCpf && <p className="text-amber-700 font-semibold">Cliente/fornecedor precisa de um CPF válido salvo na ficha — o CPF é a chave do cadastro (evita duplicado).</p>}
             {p.parceiro && (
               <p>
-                Parceiro pelo CPF: <b className="text-[#0A2A4A]">{p.parceiro.nome}</b>
+                Parceiro pelo CPF: <b className="text-ink">{p.parceiro.nome}</b>
                 {' '}(código {p.parceiro.codigo ?? p.parceiro.id}, {p.parceiro.origem === 'SISTEMA' ? 'cadastro do sistema' : 'do P2S'})
                 {!p.parceiro.editavel && ' — enquanto o P2S for oficial, cliente/fornecedor deste cadastro muda lá.'}
               </p>

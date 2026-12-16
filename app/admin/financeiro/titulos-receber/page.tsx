@@ -17,6 +17,8 @@ import { useToast, useConfirm, usePrompt } from '../../../components/ui/Notifica
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import { somarDias, hojeISO } from '../../../lib/locacao/datas';
+import { AcessoNegado, Aviso, BarraFiltros, Botao, CabecalhoPagina, Card, Carregando, CarregandoPagina, ChipFiltro, Indicador, Indicadores, PaginaErp, Selo, Vazio, botaoCls, cls, tab } from '../../../components/ui/erp';
+import type { TomSelo } from '../../../components/ui/erp';
 
 // Títulos a Receber de locação (2026-11-17, Fase 3a). Regras em ./actions.ts.
 
@@ -41,13 +43,13 @@ interface DadosBoleto { nossoNumero: string; recuperado?: boolean; dados: { linh
 type ResultadoLote = { id: number; ok: boolean; msg: string };
 const temBoleto = (t: { boleto_status: string }) => t.boleto_status === 'EMITIDO' || t.boleto_status === 'BAIXADO';
 // BAIXADO = saiu do banco: pago (aviso do Itaú) ou baixado por nós no cancelamento
-function situacaoBoleto(t: { status: string; boleto_status: string }): { rotulo: string; cor: string } {
+function situacaoBoleto(t: { status: string; boleto_status: string }): { rotulo: string; tom: TomSelo } {
   if (t.boleto_status === 'EMITIDO') return t.status === 'CANCELADO'
-    ? { rotulo: '⚠ Boleto ativo — baixar no Itaú', cor: 'bg-amber-100 text-amber-800' }
-    : { rotulo: '🧾 Boleto emitido', cor: 'bg-indigo-100 text-indigo-700' };
+    ? { rotulo: '⚠ Boleto ativo — baixar no Itaú', tom: 'alerta' }
+    : { rotulo: '🧾 Boleto emitido', tom: 'roxo' };
   return t.status === 'PAGO'
-    ? { rotulo: '🧾 Boleto pago', cor: 'bg-emerald-100 text-emerald-700' }
-    : { rotulo: '🧾 Boleto baixado', cor: 'bg-gray-100 text-gray-600' };
+    ? { rotulo: '🧾 Boleto pago', tom: 'sucesso' }
+    : { rotulo: '🧾 Boleto baixado', tom: 'neutro' };
 }
 const docFormatado = (d: string) => d.length === 14
   ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')
@@ -68,7 +70,7 @@ export default function TitulosReceberPage() {
   const toast = useToast();
   const confirmar = useConfirm();
   const pedir = usePrompt();
-  const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
+  const { authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
 
   const [empresas, setEmpresas] = useState<{ id: number; nome: string }[]>([]);
   const [titulos, setTitulos] = useState<Titulo[]>([]);
@@ -262,90 +264,79 @@ export default function TitulosReceberPage() {
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Títulos'); XLSX.writeFile(wb, `titulos-receber-${hoje}.xlsx`);
   };
 
-  if (authLoading) return <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16"><div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin" /></div>;
+  if (authLoading) return <CarregandoPagina />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar os Títulos a Receber.</p>
-          <button onClick={() => router.push('/admin/financeiro')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full">Voltar ao Hub</button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar os Títulos a Receber." voltarPara="/admin/financeiro" />;
 
-  const labelCls = 'block text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1';
-  const inputCls = 'w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#336699]';
-  const cartao = (titulo: string, lista: Titulo[], sit: Situacao, cor?: string, campo: 'valor' | 'valor_pago' = 'valor', sub?: string) => (
-    <button onClick={() => setSituacao(sit)} className={`text-left bg-white p-4 rounded-2xl border shadow-sm hover:shadow-md min-w-0 ${situacao === sit ? 'border-[#336699]' : 'border-[#E2E8F0]'}`}>
-      <p className={`text-lg font-black truncate ${cor || 'text-[#0C1D4D]'}`}>{carregando ? '—' : formatarMoeda(soma(lista, campo))}</p>
-      <p className="text-[9px] font-black text-gray-500 uppercase tracking-wider mt-1">{titulo}</p>
-      <p className="text-[10px] text-gray-400 mt-1">{carregando ? '' : sub || `${lista.length} título(s)`}</p>
-    </button>
+  const labelCls = cls.rotulo;
+  const inputCls = cls.input;
+  const cartao = (titulo: string, lista: Titulo[], sit: Situacao, tom?: 'perigo' | 'sucesso', campo: 'valor' | 'valor_pago' = 'valor', sub?: string) => (
+    <Indicador
+      rotulo={titulo}
+      valor={carregando ? '—' : formatarMoeda(soma(lista, campo))}
+      sub={carregando ? '' : sub || `${lista.length} título(s)`}
+      tom={tom}
+      ativo={situacao === sit}
+      onClick={() => setSituacao(sit)}
+    />
   );
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <PaginaErp>
       <Analytics />
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">💵 <strong>Olá, {usuarioAtual}</strong>. Títulos a receber de locação.</p>
-        <button onClick={() => router.push('/admin/financeiro')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg shadow-sm uppercase">⬅ VOLTAR AO HUB</button>
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-4 md:p-8">
-        <div className="max-w-7xl mx-auto space-y-4">
-          <p className="text-xs bg-orange-50 border border-orange-200 text-orange-900 rounded-xl p-3">
+      <CabecalhoPagina
+        titulo="Títulos a Receber"
+        descricao="Títulos de locação, avarias, reposições e avulsos — com boleto BoleCode Itaú (boleto + PIX)."
+        acoes={<>
+          <Botao onClick={exportar} disabled={!visiveis.length}>⬇ Excel</Botao>
+          <Botao variante="primario" onClick={() => { setNovo({ empresa_id: filtroEmpresa || empresas[0]?.id || 0, descricao: '', valor: '', vencimento: somarDias(hoje, 7), obs: '' }); setClienteNovo(null); setModalNovo(true); }}>+ Título avulso</Botao>
+        </>}
+      />
+          <Aviso tom="alerta">
             <strong>Fase paralela:</strong> enquanto o P2S for oficial, a cobrança real é feita lá — estes títulos são o ensaio do faturamento do sistema. <strong>Boleto (BoleCode Itaú: boleto + PIX):</strong> todos podem <em>simular</em> (o Itaú valida e nada é registrado); <em>emitir</em> de verdade é só do Administrador. O pagamento dá baixa sozinho pelo aviso do Itaú.
-          </p>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          </Aviso>
+          <Indicadores>
             {cartao('A vencer', aVencer, 'a_vencer', undefined, 'valor', `${aVencer.length} título(s) · ${formatarMoeda(soma(prox7))} em 7 dias`)}
-            {cartao('Vencidos', vencidos, 'vencidos', vencidos.length ? 'text-red-600' : undefined)}
+            {cartao('Vencidos', vencidos, 'vencidos', vencidos.length ? 'perigo' : undefined)}
             {cartao('Em aberto (total)', abertos, 'abertos')}
-            {cartao('Recebido no mês', recebidoMes, 'pagos', 'text-emerald-700', 'valor_pago')}
-          </div>
+            {cartao('Recebido no mês', recebidoMes, 'pagos', 'sucesso', 'valor_pago')}
+          </Indicadores>
 
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 md:p-6">
-            <div className="flex flex-wrap items-center gap-2 mb-4">
-              <select value={situacao} onChange={e => setSituacao(e.target.value as Situacao)} className="border border-[#CBD5E1] rounded-lg px-2 py-2 text-xs font-bold">
+          <Card semPadding>
+            <div className="space-y-3 border-b border-line p-4">
+            <BarraFiltros>
+              <select value={situacao} onChange={e => setSituacao(e.target.value as Situacao)} className={cls.filtro}>
                 <option value="abertos">Em aberto</option><option value="vencidos">Vencidos</option><option value="a_vencer">A vencer</option>
                 <option value="pagos">Pagos</option><option value="cancelados">Cancelados</option><option value="todos">Todos</option>
               </select>
-              <select value={origem} onChange={e => setOrigem(e.target.value)} className="border border-[#CBD5E1] rounded-lg px-2 py-2 text-xs font-bold">
+              <select value={origem} onChange={e => setOrigem(e.target.value)} className={cls.filtro}>
                 <option value="">Todas as origens</option><option value="FICHA">Fichas</option><option value="AVARIA">Avarias</option><option value="REPOSICAO">Reposição (não devolvido)</option><option value="AVULSO">Avulsos</option>
               </select>
-              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Cliente, descrição, ficha, nº..." className="border border-[#CBD5E1] rounded-lg px-3 py-2 text-xs w-60" />
+              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Cliente, descrição, ficha, nº..." className={`${cls.filtro} w-64`} />
               {empresas.length > 1 && (
                 <>
-                  <button onClick={() => setFiltroEmpresa(null)} className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-gray-500 border-[#E2E8F0]'}`}>Todas</button>
-                  {empresas.map(e => <button key={e.id} onClick={() => setFiltroEmpresa(e.id)} className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-[#E2E8F0]'}`}>{e.nome}</button>)}
+                  <ChipFiltro ativo={filtroEmpresa === null} corAtivo={corSeloEmpresa(null)} onClick={() => setFiltroEmpresa(null)}>Todas</ChipFiltro>
+                  {empresas.map(e => <ChipFiltro key={e.id} ativo={filtroEmpresa === e.id} corAtivo={corSeloEmpresa(e.id)} onClick={() => setFiltroEmpresa(e.id)}>{e.nome}</ChipFiltro>)}
                 </>
               )}
-              <div className="ml-auto flex gap-2">
-                <button onClick={exportar} disabled={!visiveis.length} className="bg-white border border-[#CBD5E1] text-[#0C1D4D] px-3 py-2 rounded-lg text-[10px] font-black uppercase disabled:opacity-40">⬇ Excel</button>
-                <button onClick={() => { setNovo({ empresa_id: filtroEmpresa || empresas[0]?.id || 0, descricao: '', valor: '', vencimento: somarDias(hoje, 7), obs: '' }); setClienteNovo(null); setModalNovo(true); }}
-                  className="bg-[#0C1D4D] text-white px-4 py-2 rounded-lg text-[10px] font-black uppercase">+ Título avulso</button>
-              </div>
-            </div>
+            </BarraFiltros>
 
             {selecionados.size > 0 && (
-              <div className="mb-3 bg-[#F0F9FF] border border-[#BAE6FD] rounded-xl p-3 flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-bold text-[#0C1D4D]">{selecionados.size} selecionado(s) · {formatarMoeda(soma(titulos.filter(t => selecionados.has(t.id))))}</span>
-                <button onClick={() => rodarLote('simulacao')} disabled={!!lote?.rodando} className="bg-white border border-[#336699] text-[#336699] px-3 py-1.5 rounded-lg text-[10px] font-black uppercase disabled:opacity-40">🧪 Simular boletos</button>
-                {podeEmitirBoleto && <button onClick={() => rodarLote('efetivacao')} disabled={!!lote?.rodando} className="bg-[#0C1D4D] text-white px-3 py-1.5 rounded-lg text-[10px] font-black uppercase disabled:opacity-40">🧾 Emitir boletos</button>}
-                <button onClick={() => setSelecionados(new Set())} disabled={!!lote?.rodando} className="text-[10px] font-black uppercase text-gray-500 hover:underline disabled:opacity-40">Limpar</button>
+              <div className="bg-info-soft border border-blue-200 rounded-lg px-3 py-2 flex flex-wrap items-center gap-2 text-[13px]">
+                <span className="font-semibold text-navy">{selecionados.size} selecionado(s) · {formatarMoeda(soma(titulos.filter(t => selecionados.has(t.id))))}</span>
+                <button onClick={() => rodarLote('simulacao')} disabled={!!lote?.rodando} className={botaoCls('secundario', 'sm')}>🧪 Simular boletos</button>
+                {podeEmitirBoleto && <button onClick={() => rodarLote('efetivacao')} disabled={!!lote?.rodando} className={botaoCls('primario', 'sm')}>🧾 Emitir boletos</button>}
+                <button onClick={() => setSelecionados(new Set())} disabled={!!lote?.rodando} className="text-[12px] font-medium text-gray-500 hover:underline disabled:opacity-40">Limpar</button>
               </div>
             )}
             {lote && (
-              <div className="mb-3 border border-[#E2E8F0] rounded-xl p-3 text-xs">
+              <div className="border border-line rounded-lg p-3 text-[13px]">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="font-bold text-[#0C1D4D]">
+                  <p className="font-semibold text-navy">
                     {lote.etapa === 'simulacao' ? 'Simulação' : 'Emissão'} de boletos: {lote.feitos}/{lote.total}
                     {lote.rodando ? '…' : ` · ${lote.resultados.filter(r => r.ok).length} ok, ${lote.resultados.filter(r => !r.ok).length} com problema`}
                   </p>
-                  {!lote.rodando && <button onClick={() => setLote(null)} className="text-[10px] font-black uppercase text-gray-500 hover:underline">Fechar</button>}
+                  {!lote.rodando && <button onClick={() => setLote(null)} className="text-[12px] font-medium text-gray-500 hover:underline">Fechar</button>}
                 </div>
                 <ul className="space-y-1 max-h-48 overflow-y-auto">
                   {lote.resultados.map(r => (
@@ -354,73 +345,72 @@ export default function TitulosReceberPage() {
                 </ul>
               </div>
             )}
+            </div>
 
-            {carregando ? <p className="text-sm text-gray-400 py-8 text-center">Carregando...</p> : visiveis.length === 0 ? (
-              <p className="text-sm text-gray-400 py-8 text-center">Nenhum título. Gere a partir de uma ficha de reserva aprovada (Locações → Orçamentos e Reservas) ou de uma avaria a cobrar.</p>
+            {carregando ? <Carregando /> : visiveis.length === 0 ? (
+              <Vazio>Nenhum título. Gere a partir de uma ficha de reserva aprovada (Locações → Orçamentos e Reservas) ou de uma avaria a cobrar.</Vazio>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead><tr className="text-left text-[10px] font-black text-gray-500 uppercase border-b border-[#E2E8F0]">
-                    <th className="p-2 w-6">
+              <div className={tab.rolagem}>
+                <table className={tab.tabela}>
+                  <thead><tr className={tab.cabecalho}>
+                    <th className={`${tab.th} w-6`}>
                       {selecionaveis.length > 0 && (
                         <input type="checkbox" title="Selecionar os títulos em aberto sem boleto (simular/emitir em lote)"
                           checked={selecionaveis.every(t => selecionados.has(t.id))}
                           onChange={e => setSelecionados(e.target.checked ? new Set(selecionaveis.map(t => t.id)) : new Set())} />
                       )}
                     </th>
-                    <th className="p-2">Vencimento</th><th className="p-2">Cliente</th><th className="p-2">Descrição</th><th className="p-2 text-right">Valor</th><th className="p-2">Situação</th><th className="p-2"></th>
+                    <th className={tab.th}>Vencimento</th><th className={tab.th}>Cliente</th><th className={tab.th}>Descrição</th><th className={`${tab.th} text-right`}>Valor</th><th className={tab.th}>Situação</th><th className={tab.th}></th>
                   </tr></thead>
                   <tbody>
                     {visiveis.map(t => {
                       const vencido = t.status === 'ABERTO' && t.vencimento < hoje;
                       return (
-                        <tr key={t.id} className="border-b border-[#F1F5F9] hover:bg-[#F8FAFC] align-top">
-                          <td className="p-2">{t.status === 'ABERTO' && !temBoleto(t) && <input type="checkbox" checked={selecionados.has(t.id)} onChange={() => alternarSelecao(t.id)} />}</td>
-                          <td className={`p-2 whitespace-nowrap font-bold ${vencido ? 'text-red-600' : ''}`}>{formatarDataBR(t.vencimento)}<span className="block text-[9px] text-gray-400 font-normal">#{t.id}</span></td>
-                          <td className="p-2 min-w-[160px]"><p className="font-bold text-[#0C1D4D]">{t.cliente_nome}</p><span className={`text-[9px] font-black px-1.5 rounded ${corSeloEmpresa(t.empresa_id)}`}>{empresas.find(e => e.id === t.empresa_id)?.nome}</span></td>
-                          <td className="p-2 min-w-[220px]">
+                        <tr key={t.id} className={`${tab.linha} align-top`}>
+                          <td className="px-3 py-2">{t.status === 'ABERTO' && !temBoleto(t) && <input type="checkbox" checked={selecionados.has(t.id)} onChange={() => alternarSelecao(t.id)} />}</td>
+                          <td className={`${tab.td} whitespace-nowrap font-medium ${vencido ? 'text-danger' : ''}`}>{formatarDataBR(t.vencimento)}<span className="block text-[11px] text-subtle font-normal">#{t.id}</span></td>
+                          <td className="px-3 py-2 min-w-[160px]"><p className="font-medium text-navy">{t.cliente_nome}</p><span className={`text-[11px] font-medium px-1.5 rounded ${corSeloEmpresa(t.empresa_id)}`}>{empresas.find(e => e.id === t.empresa_id)?.nome}</span></td>
+                          <td className="px-3 py-2 min-w-[220px]">
                             <p>{t.descricao}</p>
-                            <p className="text-[10px] text-gray-400">
-                              {(t.origem === 'FICHA' || t.origem === 'REPOSICAO') && t.ficha_id ? <button onClick={() => router.push(`/admin/locacoes/reservas/${t.ficha_id}`)} className="text-[#336699] font-bold hover:underline">{t.origem === 'REPOSICAO' ? `reposição · ${t.ficha_numero}` : t.ficha_numero}</button> : t.origem.toLowerCase()}
+                            <p className="text-[11px] text-gray-400">
+                              {(t.origem === 'FICHA' || t.origem === 'REPOSICAO') && t.ficha_id ? <button onClick={() => router.push(`/admin/locacoes/reservas/${t.ficha_id}`)} className="text-accent font-semibold hover:underline">{t.origem === 'REPOSICAO' ? `reposição · ${t.ficha_numero}` : t.ficha_numero}</button> : t.origem.toLowerCase()}
                               {t.status === 'CANCELADO' && t.motivo_cancelamento ? ` · cancelado: ${t.motivo_cancelamento}` : ''}
                             </p>
                           </td>
-                          <td className="p-2 text-right whitespace-nowrap font-black">{formatarMoeda(Number(t.valor))}
-                            {t.status === 'PAGO' && Number(t.valor_pago) !== Number(t.valor) && <span className="block text-[10px] text-emerald-700 font-bold">pago {formatarMoeda(Number(t.valor_pago))}</span>}</td>
-                          <td className="p-2 whitespace-nowrap">
-                            <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase ${t.status === 'PAGO' ? 'bg-emerald-100 text-emerald-700' : t.status === 'CANCELADO' ? 'bg-gray-100 text-gray-500' : vencido ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-700'}`}>
+                          <td className={`${tab.td} ${tab.num} font-semibold`}>{formatarMoeda(Number(t.valor))}
+                            {t.status === 'PAGO' && Number(t.valor_pago) !== Number(t.valor) && <span className="block text-[11px] text-emerald-700 font-semibold">pago {formatarMoeda(Number(t.valor_pago))}</span>}</td>
+                          <td className="px-3 py-2 whitespace-nowrap">
+                            <Selo tom={t.status === 'PAGO' ? 'sucesso' : t.status === 'CANCELADO' ? 'neutro' : vencido ? 'perigo' : 'info'}>
                               {t.status === 'PAGO' ? 'Pago' : t.status === 'CANCELADO' ? 'Cancelado' : vencido ? 'Vencido' : 'Em aberto'}
-                            </span>
-                            {t.status === 'PAGO' && <span className="block text-[10px] text-gray-400">{formatarDataBR(t.data_pagamento)} · {t.forma_pagamento}</span>}
+                            </Selo>
+                            {t.status === 'PAGO' && <span className="block text-[11px] text-gray-400">{formatarDataBR(t.data_pagamento)} · {t.forma_pagamento}</span>}
                             {temBoleto(t) && (() => {
                               const s = situacaoBoleto(t);
-                              return <span className={`block mt-1 text-[9px] font-black px-2 py-0.5 rounded-full uppercase w-fit ${s.cor}`} title={`Nosso número ${t.boleto_nosso_numero}${t.boleto_baixa_pendente ? ` — ${t.boleto_baixa_pendente}` : ''}`}>{s.rotulo}</span>;
+                              return <Selo tom={s.tom} className="mt-1 flex" title={`Nosso número ${t.boleto_nosso_numero}${t.boleto_baixa_pendente ? ` — ${t.boleto_baixa_pendente}` : ''}`}>{s.rotulo}</Selo>;
                             })()}
-                            {t.boleto_status === 'ERRO' && <span className="block mt-1 text-[9px] font-black px-2 py-0.5 rounded-full uppercase bg-amber-100 text-amber-800 w-fit" title={t.boleto_erro || ''}>⚠ Boleto com erro</span>}
+                            {t.boleto_status === 'ERRO' && <Selo tom="alerta" className="mt-1 flex" title={t.boleto_erro || ''}>⚠ Boleto com erro</Selo>}
                           </td>
-                          <td className="p-2 text-right whitespace-nowrap space-x-2">
-                            {temBoleto(t) && <button onClick={() => abrirBoleto(t)} className="text-[10px] font-black uppercase text-indigo-700 hover:underline">🧾 Boleto</button>}
-                            {t.status === 'ABERTO' && !temBoleto(t) && <button onClick={() => abrirBoleto(t)} className="text-[10px] font-black uppercase text-[#336699] hover:underline">Boleto</button>}
-                            {t.status === 'ABERTO' && <button onClick={() => abrirBaixa(t)} className="text-[10px] font-black uppercase text-emerald-700 hover:underline">Receber</button>}
-                            {t.status === 'ABERTO' && <button onClick={() => cancelar(t)} className="text-[10px] font-black uppercase text-red-500 hover:underline">Cancelar</button>}
-                            {t.status === 'PAGO' && <button onClick={() => estornar(t)} className="text-[10px] font-black uppercase text-gray-500 hover:underline">Estornar</button>}
+                          <td className="px-3 py-2 text-right whitespace-nowrap space-x-2">
+                            {temBoleto(t) && <button onClick={() => abrirBoleto(t)} className="text-[12px] font-medium text-indigo-700 hover:underline">🧾 Boleto</button>}
+                            {t.status === 'ABERTO' && !temBoleto(t) && <button onClick={() => abrirBoleto(t)} className="text-[12px] font-medium text-accent hover:underline">Boleto</button>}
+                            {t.status === 'ABERTO' && <button onClick={() => abrirBaixa(t)} className="text-[12px] font-medium text-emerald-700 hover:underline">Receber</button>}
+                            {t.status === 'ABERTO' && <button onClick={() => cancelar(t)} className="text-[12px] font-medium text-red-500 hover:underline">Cancelar</button>}
+                            {t.status === 'PAGO' && <button onClick={() => estornar(t)} className="text-[12px] font-medium text-gray-500 hover:underline">Estornar</button>}
                           </td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
-                <p className="text-[10px] text-gray-400 mt-3">{visiveis.length} título(s) · {formatarMoeda(soma(visiveis))}</p>
+                <p className="border-t border-line px-4 py-2.5 text-[12px] text-muted">{visiveis.length} título(s) · {formatarMoeda(soma(visiveis))}</p>
               </div>
             )}
-          </div>
-        </div>
-      </div>
+          </Card>
 
       <Modal open={!!baixa} onClose={() => setBaixa(null)} title={`Registrar recebimento — título #${baixa?.id}`}
         footer={<div className="flex justify-end gap-2">
-          <button onClick={() => setBaixa(null)} className="px-4 py-2 rounded-lg text-xs font-bold uppercase text-gray-500 border border-[#E2E8F0]">Cancelar</button>
-          <button onClick={confirmarBaixa} disabled={salvando} className="bg-emerald-600 disabled:opacity-50 text-white px-5 py-2 rounded-lg text-xs font-bold uppercase">{salvando ? 'Salvando...' : 'Confirmar recebimento'}</button>
+          <Botao onClick={() => setBaixa(null)}>Cancelar</Botao>
+          <Botao variante="sucesso" onClick={confirmarBaixa} carregando={salvando}>Confirmar recebimento</Botao>
         </div>}>
         {baixa && <p className="text-sm"><strong>{baixa.cliente_nome}</strong> — {baixa.descricao} · {formatarMoeda(Number(baixa.valor))} venc. {formatarDataBR(baixa.vencimento)}</p>}
         <div className="grid grid-cols-2 gap-3">
@@ -437,17 +427,17 @@ export default function TitulosReceberPage() {
 
       <Modal open={!!boleto} onClose={() => { if (!processandoBoleto) setBoleto(null); }} title={`Boleto (BoleCode Itaú) — título #${boleto?.id}`}
         footer={<div className="flex flex-wrap justify-end gap-2">
-          <button onClick={() => setBoleto(null)} disabled={!!processandoBoleto} className="px-4 py-2 rounded-lg text-xs font-bold uppercase text-gray-500 border border-[#E2E8F0]">Fechar</button>
+          <Botao onClick={() => setBoleto(null)} disabled={!!processandoBoleto}>Fechar</Botao>
           {boleto && boleto.status === 'CANCELADO' && boleto.boleto_status === 'EMITIDO' && (
-            <button onClick={() => baixarNoItau(boleto)} disabled={!!processandoBoleto} className="bg-amber-600 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-xs font-bold uppercase">{processandoBoleto === 'baixa' ? 'Baixando...' : 'Baixar no Itaú'}</button>
+            <button onClick={() => baixarNoItau(boleto)} disabled={!!processandoBoleto} className={botaoCls('alerta', 'sm')}>{processandoBoleto === 'baixa' ? 'Baixando...' : 'Baixar no Itaú'}</button>
           )}
           {boleto && (temBoleto(boleto) || (resultadoBoleto && 'etapa' in resultadoBoleto && resultadoBoleto.etapa === 'efetivacao')) ? (
-            <button onClick={() => pdfBoleto(boleto)} disabled={!!processandoBoleto} className="bg-indigo-600 disabled:opacity-50 text-white px-5 py-2 rounded-lg text-xs font-bold uppercase">{processandoBoleto === 'pdf' ? 'Gerando...' : '⬇ PDF do boleto'}</button>
+            <button onClick={() => pdfBoleto(boleto)} disabled={!!processandoBoleto} className={botaoCls('primario', 'sm')}>{processandoBoleto === 'pdf' ? 'Gerando...' : '⬇ PDF do boleto'}</button>
           ) : boleto && previa && (<>
             <button onClick={simularBoleto} disabled={!!processandoBoleto || previa.faltas.length > 0 || !!previa.erroConta}
-              className="bg-white border border-[#336699] text-[#336699] disabled:opacity-40 px-4 py-2 rounded-lg text-xs font-bold uppercase">{processandoBoleto === 'simular' ? 'Simulando...' : '🧪 Simular'}</button>
+              className={botaoCls('secundario', 'sm')}>{processandoBoleto === 'simular' ? 'Simulando...' : '🧪 Simular'}</button>
             {previa.podeEmitir && <button onClick={emitirBoleto} disabled={!!processandoBoleto || previa.faltas.length > 0 || !!previa.erroConta}
-              className="bg-[#0C1D4D] disabled:opacity-40 text-white px-5 py-2 rounded-lg text-xs font-bold uppercase">{processandoBoleto === 'emitir' ? 'Emitindo...' : '🧾 Emitir boleto'}</button>}
+              className={botaoCls('primario', 'sm')}>{processandoBoleto === 'emitir' ? 'Emitindo...' : '🧾 Emitir boleto'}</button>}
           </>)}
         </div>}>
         {boleto && <p className="text-sm"><strong>{boleto.cliente_nome}</strong> — {boleto.descricao} · <strong>{formatarMoeda(Number(boleto.valor))}</strong></p>}
@@ -460,21 +450,21 @@ export default function TitulosReceberPage() {
               {' · '}<strong>{situacaoBoleto(boleto).rotulo.replace(/^\S+ /, '')}</strong>
             </p>
             {boleto.status === 'CANCELADO' && boleto.boleto_status === 'EMITIDO' && (
-              <p className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs">
+              <Aviso tom="alerta">
                 O título foi cancelado, mas o boleto <strong>continua ativo no Itaú</strong> — o cliente ainda consegue pagar.
                 {boleto.boleto_baixa_pendente ? <> Última tentativa: {boleto.boleto_baixa_pendente}</> : null} Use <strong>Baixar no Itaú</strong> ou dê baixa no Itaú Empresas.
-              </p>
+              </Aviso>
             )}
             {boleto.boleto_linha_digitavel && (
               <div><label className={labelCls}>Linha digitável</label>
                 <div className="flex gap-2"><input readOnly value={formatarLinhaDigitavel(boleto.boleto_linha_digitavel)} className={`${inputCls} font-mono text-xs`} />
-                  <button onClick={() => copiar(boleto.boleto_linha_digitavel || '', 'Linha digitável')} className="text-[10px] font-black uppercase text-[#336699] border border-[#CBD5E1] rounded-lg px-3">Copiar</button></div>
+                  <button onClick={() => copiar(boleto.boleto_linha_digitavel || '', 'Linha digitável')} className={botaoCls('secundario', 'sm')}>Copiar</button></div>
               </div>
             )}
             {boleto.boleto_pix_copia_cola && (
               <div><label className={labelCls}>PIX copia e cola</label>
                 <div className="flex gap-2"><input readOnly value={boleto.boleto_pix_copia_cola} className={`${inputCls} font-mono text-xs`} />
-                  <button onClick={() => copiar(boleto.boleto_pix_copia_cola || '', 'PIX copia e cola')} className="text-[10px] font-black uppercase text-[#336699] border border-[#CBD5E1] rounded-lg px-3">Copiar</button></div>
+                  <button onClick={() => copiar(boleto.boleto_pix_copia_cola || '', 'PIX copia e cola')} className={botaoCls('secundario', 'sm')}>Copiar</button></div>
               </div>
             )}
           </div>
@@ -482,25 +472,25 @@ export default function TitulosReceberPage() {
 
         {boleto && !temBoleto(boleto) && (!previa ? <p className="text-sm text-gray-400">Carregando...</p> : (
           <div className="space-y-3 text-sm">
-            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3 text-xs space-y-0.5">
+            <div className="bg-surface-alt border border-line rounded-lg p-3 text-xs space-y-0.5">
               <p className={labelCls}>Pagador (como vai para o banco)</p>
-              <p className="font-bold">{previa.pagador.nome || '—'}{previa.pagador.documento && <span className="font-normal text-gray-500"> · {docFormatado(previa.pagador.documento)}</span>}</p>
+              <p className="font-semibold">{previa.pagador.nome || '—'}{previa.pagador.documento && <span className="font-normal text-gray-500"> · {docFormatado(previa.pagador.documento)}</span>}</p>
               <p>{previa.pagador.logradouro || '—'}{previa.pagador.bairro ? ` — ${previa.pagador.bairro}` : ''}</p>
               <p>{[previa.pagador.cep.replace(/^(\d{5})(\d{3})$/, '$1-$2'), [previa.pagador.cidade, previa.pagador.uf].filter(Boolean).join('/')].filter(Boolean).join(' — ') || '—'}</p>
             </div>
             {previa.faltas.length > 0 && (
-              <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs">
+              <Aviso tom="perigo">
                 Cadastro do cliente incompleto para boleto — falta: <strong>{previa.faltas.join(', ')}</strong>. Corrija em Comercial → Parceiros e abra este boleto de novo.
-                <button onClick={() => window.open('/admin/comercial/parceiros', '_blank')} className="block mt-2 text-[10px] font-black uppercase underline">Abrir Parceiros ↗</button>
-              </div>
+                <button onClick={() => window.open('/admin/comercial/parceiros', '_blank')} className={`${botaoCls('link')} mt-2`}>Abrir Parceiros ↗</button>
+              </Aviso>
             )}
-            {previa.erroConta && <p className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs">{previa.erroConta}</p>}
+            {previa.erroConta && <Aviso tom="perigo">{previa.erroConta}</Aviso>}
             {previa.pendenteConfirmacao && (
-              <p className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs">
+              <Aviso tom="alerta">
                 A última emissão ficou sem resposta do Itaú (nosso número {previa.proximoNossoNumero}). Ao emitir de novo, o sistema primeiro confere no Itaú se esse boleto já foi registrado — não há risco de duplicar.
-              </p>
+              </Aviso>
             )}
-            {previa.ultimoErro && !previa.pendenteConfirmacao && <p className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-3 text-xs"><strong>Última tentativa:</strong> {previa.ultimoErro}</p>}
+            {previa.ultimoErro && !previa.pendenteConfirmacao && <Aviso tom="alerta"><strong>Última tentativa:</strong> {previa.ultimoErro}</Aviso>}
             <div className="grid grid-cols-2 gap-3">
               <div><label className={labelCls}>Vencimento do boleto</label>
                 <input type="date" min={hoje} value={vencBoleto} onChange={e => { setVencBoleto(e.target.value); setResultadoBoleto(null); }} className={inputCls} /></div>
@@ -515,24 +505,24 @@ export default function TitulosReceberPage() {
           </div>
         ))}
 
-        {resultadoBoleto && 'erro' in resultadoBoleto && <p className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-3 text-xs whitespace-pre-wrap">{resultadoBoleto.erro}</p>}
+        {resultadoBoleto && 'erro' in resultadoBoleto && <Aviso tom="perigo" className="whitespace-pre-wrap">{resultadoBoleto.erro}</Aviso>}
         {resultadoBoleto && 'etapa' in resultadoBoleto && (
-          <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl p-3 text-xs space-y-1">
-            <p className="font-bold">
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-lg px-4 py-3 text-[13px] leading-relaxed space-y-1">
+            <p className="font-semibold">
               {resultadoBoleto.etapa === 'simulacao' ? '✔ Simulação aprovada pelo Itaú — nada foi registrado.'
                 : resultadoBoleto.info.recuperado ? '✔ O boleto já estava registrado no Itaú — dados recuperados.' : '✔ Boleto registrado no Itaú.'}
             </p>
             <p>Nosso número {resultadoBoleto.info.nossoNumero}</p>
             {resultadoBoleto.info.dados.linhaDigitavel && <p className="font-mono break-all">{formatarLinhaDigitavel(resultadoBoleto.info.dados.linhaDigitavel)}</p>}
-            {resultadoBoleto.info.dados.pixCopiaECola && <p className="font-mono break-all text-[10px] text-emerald-800">{resultadoBoleto.info.dados.pixCopiaECola}</p>}
+            {resultadoBoleto.info.dados.pixCopiaECola && <p className="font-mono break-all text-[11px] text-emerald-800">{resultadoBoleto.info.dados.pixCopiaECola}</p>}
           </div>
         )}
       </Modal>
 
       <Modal open={modalNovo} onClose={() => setModalNovo(false)} title="Título a receber avulso"
         footer={<div className="flex justify-end gap-2">
-          <button onClick={() => setModalNovo(false)} className="px-4 py-2 rounded-lg text-xs font-bold uppercase text-gray-500 border border-[#E2E8F0]">Cancelar</button>
-          <button onClick={criarAvulso} disabled={salvando} className="bg-[#0C1D4D] disabled:opacity-50 text-white px-5 py-2 rounded-lg text-xs font-bold uppercase">{salvando ? 'Salvando...' : 'Criar'}</button>
+          <Botao onClick={() => setModalNovo(false)}>Cancelar</Botao>
+          <Botao variante="primario" onClick={criarAvulso} carregando={salvando}>Criar</Botao>
         </div>}>
         {empresas.length > 1 && <div><label className={labelCls}>Empresa</label><select value={novo.empresa_id} onChange={e => setNovo({ ...novo, empresa_id: Number(e.target.value) })} className={inputCls}>{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</select></div>}
         <div><label className={labelCls}>Cliente</label><CampoBusca placeholder="Buscar cliente..." buscar={buscarCli} valor={clienteNovo} onEscolher={setClienteNovo} onLimpar={() => setClienteNovo(null)} /></div>
@@ -543,6 +533,6 @@ export default function TitulosReceberPage() {
         </div>
         <div><label className={labelCls}>Observação</label><input value={novo.obs} onChange={e => setNovo({ ...novo, obs: e.target.value })} className={inputCls} /></div>
       </Modal>
-    </div>
+    </PaginaErp>
   );
 }

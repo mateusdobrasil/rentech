@@ -9,15 +9,16 @@
 import { useState } from 'react';
 import { importarRetornoSispagAction, type LinhaRetornoSispag } from '../../rh/actions/actions-financeiro';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
+import { botaoCls, tab } from '../../../components/ui/erp';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dataBR = (iso: string | null) => iso ? iso.split('-').reverse().join('/') : '—';
 
 const SELO_SITUACAO: Record<LinhaRetornoSispag['situacao'], { rotulo: string; cor: string }> = {
-  PAGO: { rotulo: 'Pago', cor: 'bg-emerald-100 text-emerald-700' },
-  AGENDADO: { rotulo: 'Agendado', cor: 'bg-sky-100 text-sky-700' },
-  PARCIAL: { rotulo: 'Pago em parte', cor: 'bg-amber-100 text-amber-800' },
-  RECUSADO: { rotulo: 'Recusado', cor: 'bg-red-100 text-red-700' },
+  PAGO: { rotulo: 'Pago', cor: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
+  AGENDADO: { rotulo: 'Agendado', cor: 'bg-sky-50 text-sky-700 ring-sky-200' },
+  PARCIAL: { rotulo: 'Pago em parte', cor: 'bg-amber-50 text-amber-800 ring-amber-200' },
+  RECUSADO: { rotulo: 'Recusado', cor: 'bg-red-50 text-red-700 ring-red-200' },
 };
 
 const ROTULO_ACAO: Record<LinhaRetornoSispag['acao'], { rotulo: string; cor: string }> = {
@@ -83,62 +84,62 @@ export default function RetornoArquivoSispag({ accessToken }: { accessToken: str
   };
 
   return (
-    <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0]">
-      <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider mb-1">📥 Retorno de arquivo SISPAG (boletos)</h3>
+    <div className="bg-white p-4 rounded-xl shadow-sm border border-line">
+      <h3 className="text-xs font-bold text-navy mb-1">📥 Retorno de arquivo SISPAG (boletos)</h3>
       <p className="text-[11px] text-gray-500 mb-4">
         Arquivo baixado no Itaú Empresas em Transmissão de Arquivo → Transmissão (Produção) → Retorno. Cada pagamento é ligado à OP ou conta a pagar
         pelo &quot;seu número&quot; (OP622, CP45). Só ocorrência <strong>00 — Pagamento efetuado</strong> dá baixa; agendados e recusados aparecem só para conferência.
       </p>
 
-      <label className={`inline-flex items-center gap-2 text-xs font-black px-4 py-2.5 rounded-lg uppercase tracking-wider cursor-pointer ${processando ? 'bg-gray-200 text-gray-500' : 'bg-[#0C1D4D] hover:bg-[#13296b] text-white'}`}>
+      <label className={`inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-lg cursor-pointer ${processando ? 'bg-gray-200 text-gray-500' : 'bg-navy hover:bg-[#13296b] text-white'}`}>
         {processando ? '⏳ Lendo...' : '📂 Escolher arquivo de retorno'}
         <input type="file" accept=".txt,.ret,.rem,text/plain" className="hidden" disabled={processando}
           onChange={e => { ler(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
-      {arquivo && <span className="ml-3 text-[11px] font-bold text-gray-500">{arquivo.nome}</span>}
+      {arquivo && <span className="ml-3 text-[11px] font-semibold text-gray-500">{arquivo.nome}</span>}
 
       {linhas && linhas.length > 0 && (
         <>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-xs">
+            <table className={tab.tabela}>
               <thead>
-                <tr className="text-left text-[10px] font-black text-gray-500 uppercase border-b border-[#E2E8F0]">
-                  <th className="p-2">Seu nº</th>
-                  <th className="p-2">Favorecido</th>
-                  <th className="p-2 text-right">Valor pago</th>
-                  <th className="p-2">Data</th>
-                  <th className="p-2">Retorno do Itaú</th>
-                  <th className="p-2">Ação</th>
-                  <th className="p-2">Observação</th>
+                <tr className={tab.cabecalho}>
+                  <th className={tab.th}>Seu nº</th>
+                  <th className={tab.th}>Favorecido</th>
+                  <th className={`${tab.th} text-right`}>Valor pago</th>
+                  <th className={tab.th}>Data</th>
+                  <th className={tab.th}>Retorno do Itaú</th>
+                  <th className={tab.th}>Ação</th>
+                  <th className={tab.th}>Observação</th>
                 </tr>
               </thead>
               <tbody>
                 {linhas.map((l, i) => (
-                  <tr key={`${l.seuNumero}-${i}`} className={`border-b border-[#E2E8F0] ${i % 2 ? 'bg-[#F8FAFC]' : ''}`}>
-                    <td className="p-2 font-black text-[#0C1D4D] whitespace-nowrap">{l.seuNumero || '—'}</td>
-                    <td className="p-2">{l.favorecido}</td>
-                    <td className="p-2 text-right tabular-nums whitespace-nowrap">
+                  <tr key={`${l.seuNumero}-${i}`} className={`border-b border-line ${i % 2 ? 'bg-surface-alt' : ''}`}>
+                    <td className="px-3 py-2 font-bold text-navy whitespace-nowrap">{l.seuNumero || '—'}</td>
+                    <td className="px-3 py-2">{l.favorecido}</td>
+                    <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">
                       {BRL(l.valorPago)}
                       {l.valorEsperado != null && Math.abs(l.valorEsperado - l.valorPago) > 0.009 && (
-                        <span className="block text-[10px] text-amber-700">sistema: {BRL(l.valorEsperado)}</span>
+                        <span className="block text-[11px] text-amber-700">sistema: {BRL(l.valorEsperado)}</span>
                       )}
                     </td>
-                    <td className="p-2 whitespace-nowrap">{dataBR(l.dataPagamento)}</td>
-                    <td className="p-2">
-                      <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase ${SELO_SITUACAO[l.situacao].cor}`}>{SELO_SITUACAO[l.situacao].rotulo}</span>
-                      <span className="block text-[10px] text-gray-500 mt-0.5">{l.descricao}</span>
+                    <td className="px-3 py-2 whitespace-nowrap">{dataBR(l.dataPagamento)}</td>
+                    <td className="px-3 py-2">
+                      <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${SELO_SITUACAO[l.situacao].cor}`}>{SELO_SITUACAO[l.situacao].rotulo}</span>
+                      <span className="block text-[11px] text-gray-500 mt-0.5">{l.descricao}</span>
                     </td>
-                    <td className={`p-2 font-black whitespace-nowrap ${ROTULO_ACAO[l.acao].cor}`}>{ROTULO_ACAO[l.acao].rotulo}</td>
-                    <td className="p-2 text-[10px] text-amber-700">{l.aviso || ''}</td>
+                    <td className={`p-2 font-bold whitespace-nowrap ${ROTULO_ACAO[l.acao].cor}`}>{ROTULO_ACAO[l.acao].rotulo}</td>
+                    <td className="px-3 py-2 text-[11px] text-amber-700">{l.aviso || ''}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {ignorados > 0 && <p className="mt-2 text-[10px] text-gray-500">{ignorados} registro(s) de outro tipo (PIX/TED) ignorados — esses são conferidos pela aba Retorno API Itaú.</p>}
+          {ignorados > 0 && <p className="mt-2 text-[11px] text-gray-500">{ignorados} registro(s) de outro tipo (PIX/TED) ignorados — esses são conferidos pela aba Retorno API Itaú.</p>}
           <div className="mt-4 flex items-center gap-3">
             <button onClick={aplicar} disabled={processando || aBaixar.length === 0}
-              className="text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg uppercase tracking-wider disabled:opacity-40">
+              className={botaoCls('sucesso', 'sm')}>
               ✓ Dar baixa em {aBaixar.length} pagamento(s)
             </button>
             {aBaixar.length === 0 && <span className="text-[11px] text-gray-500">Nenhum pagamento novo com ocorrência 00 neste arquivo.</span>}

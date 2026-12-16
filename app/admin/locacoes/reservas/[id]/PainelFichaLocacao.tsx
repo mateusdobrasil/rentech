@@ -14,11 +14,12 @@ import Modal from '../../../../components/ui/Modal';
 import { useToast } from '../../../../components/ui/NotificationProvider';
 import { formatarDataBR, formatarMoeda } from '../../../../lib/formatadores';
 import type { StatusFicha } from '../actions';
+import { botaoCls } from '../../../../components/ui/erp';
 
 const VISIVEL: StatusFicha[] = ['RESERVADA', 'EM_LOCACAO', 'FINALIZADA'];
 const ALTERAVEL: StatusFicha[] = ['RESERVADA', 'EM_LOCACAO'];
 const num = (s: string) => { const x = Number(String(s || '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
-const btn = 'text-[10px] md:text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
+const btn = 'text-[11px] md:text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
 
 export default function PainelFichaLocacao({ fichaId, accessToken, status, alterado, podeEditar, dataFim, onMudou }: {
   fichaId: number; accessToken: string; status: StatusFicha; alterado: boolean; podeEditar: boolean; dataFim: string; onMudou: () => void;
@@ -89,25 +90,25 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
   };
 
   return (
-    <div className="bg-white p-6 rounded-2xl border border-[#E2E8F0] shadow-sm">
+    <div className="bg-white p-6 rounded-xl border border-line shadow-sm">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">🚚 Ficha de locação</h2>
+          <h2 className="text-sm font-semibold text-navy">🚚 Ficha de locação</h2>
           <p className="text-xs text-gray-500 mt-1">Saída e devolução dos equipamentos desta OS, com a OS assinada pelo cliente na tela. A conferência da Expedição registra aqui sozinha.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {status === 'RESERVADA' && !(fls || []).length && podeEditar && (
-            <button disabled={ocupado || alterado} onClick={abrir} title={alterado ? 'Salve a ficha antes' : ''} className={`${btn} bg-[#0C1D4D] text-white hover:bg-[#284B8C]`}>
+            <button disabled={ocupado || alterado} onClick={abrir} title={alterado ? 'Salve a ficha antes' : ''} className={`${btn} bg-navy text-white hover:bg-navy-hover`}>
               {ocupado ? 'Abrindo…' : 'Abrir ficha de locação'}
             </button>
           )}
           {ALTERAVEL.includes(status) && podeEditar && (
             <>
               <button disabled={ocupado || alterado} title={alterado ? 'Salve a ficha antes' : ''} onClick={() => { setProrr(true); setProrrFim(dataFim); setProrrMotivo(''); setFaltas([]); }}
-                className={`${btn} bg-white border border-[#E2E8F0] text-[#0C1D4D] hover:bg-gray-50`}>📅 Prorrogar</button>
+                className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}>📅 Prorrogar</button>
               {(status === 'EM_LOCACAO' || algumaSaida) && (
                 <button disabled={ocupado || alterado} title={alterado ? 'Salve a ficha antes' : ''} onClick={() => { setCompl(true); setItens([]); setBusca(''); setAchados([]); setFaltas([]); }}
-                  className={`${btn} bg-white border border-[#E2E8F0] text-[#0C1D4D] hover:bg-gray-50`}>➕ Complemento</button>
+                  className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}>➕ Complemento</button>
               )}
             </>
           )}
@@ -117,42 +118,42 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
         <div className="flex flex-wrap gap-2 mt-4">
           {fls!.map(f => (
             <button key={f.id} onClick={() => router.push(`/admin/locacoes/fichas-locacao/${f.id}`)}
-              className="text-left border border-[#E2E8F0] rounded-xl px-4 py-2.5 hover:border-[#336699] hover:shadow-sm">
-              <p className="text-sm font-black text-[#0C1D4D]">{f.numero} <span className={`ml-1 text-[9px] px-2 py-0.5 rounded-full uppercase ${f.status === 'F' ? 'bg-gray-200 text-gray-600' : f.data_saida ? 'bg-violet-100 text-violet-700' : 'bg-cyan-100 text-cyan-700'}`}>{f.status === 'F' ? 'finalizada' : f.data_saida ? 'em locação' : 'aguardando saída'}</span></p>
-              <p className="text-[10px] text-gray-500">saída {formatarDataBR(f.data_saida)} · devolução {formatarDataBR(f.data_devolucao)}</p>
+              className={botaoCls('secundario', 'md')}>
+              <p className="text-sm font-bold text-navy">{f.numero} <span className={`ml-1 text-[11px] px-2 py-0.5 rounded-full uppercase ${f.status === 'F' ? 'bg-gray-200 text-gray-600' : f.data_saida ? 'bg-violet-50 text-violet-700 ring-violet-200' : 'bg-cyan-50 text-cyan-700 ring-cyan-200'}`}>{f.status === 'F' ? 'finalizada' : f.data_saida ? 'em locação' : 'aguardando saída'}</span></p>
+              <p className="text-[11px] text-gray-500">saída {formatarDataBR(f.data_saida)} · devolução {formatarDataBR(f.data_devolucao)}</p>
             </button>
           ))}
         </div>
       )}
       {fls !== null && !fls.length && status !== 'RESERVADA' && <p className="text-xs text-gray-400 mt-3">Sem ficha de locação.</p>}
-      {status === 'RESERVADA' && !algumaSaida && podeEditar && <p className="text-[10px] text-gray-400 mt-3">Antes da saída, para incluir equipamento basta editar a ficha (a reserva é refeita ao salvar). Depois da saída, use Complemento.</p>}
+      {status === 'RESERVADA' && !algumaSaida && podeEditar && <p className="text-[11px] text-gray-400 mt-3">Antes da saída, para incluir equipamento basta editar a ficha (a reserva é refeita ao salvar). Depois da saída, use Complemento.</p>}
 
       <Modal open={prorr} onClose={() => setProrr(false)} title="📅 Prorrogar locação"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setProrr(false)} className={`${btn} bg-white border border-[#E2E8F0]`}>Cancelar</button><button disabled={ocupado} onClick={enviarProrr} className={`${btn} bg-[#0C1D4D] text-white`}>{ocupado ? 'Conferindo…' : 'Prorrogar'}</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setProrr(false)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={enviarProrr} className={`${btn} bg-navy text-white`}>{ocupado ? 'Conferindo…' : 'Prorrogar'}</button></div>}>
         <p className="text-xs text-gray-600">Término atual: <strong>{formatarDataBR(dataFim)}</strong>. O sistema confere se os equipamentos (com o cliente e ainda reservados) estão livres nos dias a mais, estende a reserva e estima o valor das diárias a mais pela tabela.</p>
-        <label className="block text-xs font-bold">Novo término<input type="date" value={prorrFim} min={dataFim} onChange={e => setProrrFim(e.target.value)} className="mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm" /></label>
-        <label className="block text-xs font-bold">Motivo<input value={prorrMotivo} onChange={e => setProrrMotivo(e.target.value)} placeholder="ex.: cliente estendeu o evento" className="mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm" /></label>
+        <label className="block text-xs font-semibold">Novo término<input type="date" value={prorrFim} min={dataFim} onChange={e => setProrrFim(e.target.value)} className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm" /></label>
+        <label className="block text-xs font-semibold">Motivo<input value={prorrMotivo} onChange={e => setProrrMotivo(e.target.value)} placeholder="ex.: cliente estendeu o evento" className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm" /></label>
         <ListaFaltas faltas={faltas} />
       </Modal>
 
       <Modal open={compl} onClose={() => setCompl(false)} title="➕ Complemento (mais equipamento)" maxWidthClassName="max-w-3xl"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setCompl(false)} className={`${btn} bg-white border border-[#E2E8F0]`}>Cancelar</button><button disabled={ocupado || !itens.length} onClick={enviarCompl} className={`${btn} bg-[#0C1D4D] text-white`}>Reservar e incluir</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setCompl(false)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado || !itens.length} onClick={enviarCompl} className={`${btn} bg-navy text-white`}>Reservar e incluir</button></div>}>
         <p className="text-xs text-gray-600">Os itens entram nesta OS pelo preço da tabela (ou o valor informado), são reservados para o mesmo período e, como já houve saída, ganham uma ficha de locação própria (/B, /C…).</p>
-        <input value={busca} onChange={e => { setBusca(e.target.value); if (e.target.value.trim().length < 2) setAchados([]); }} placeholder="Buscar equipamento por nome, código ou categoria…" className="w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm" />
+        <input value={busca} onChange={e => { setBusca(e.target.value); if (e.target.value.trim().length < 2) setAchados([]); }} placeholder="Buscar equipamento por nome, código ou categoria…" className="w-full border border-line rounded-lg px-3 py-2 text-sm" />
         {achados.length > 0 && (
-          <div className="border border-[#E2E8F0] rounded-xl max-h-48 overflow-y-auto divide-y divide-[#E2E8F0]">
+          <div className="border border-line rounded-lg max-h-48 overflow-y-auto divide-y divide-line">
             {achados.map(p => (
               <button key={p.id} onClick={() => { if (!itens.some(i => i.produto_id === p.id)) setItens(prev => [...prev, { produto_id: p.id, nome: p.nome_item, codigo: p.codigo_formatado, quantidade: '1', valor: '' }]); setBusca(''); setAchados([]); }}
-                className="w-full text-left px-3 py-2 text-xs hover:bg-[#F8FAFC]"><strong>{p.nome_item}</strong> <span className="text-gray-400">{p.codigo_formatado} · {p.categoria_nome}</span></button>
+                className="w-full text-left px-3 py-2 text-xs hover:bg-surface-alt"><strong>{p.nome_item}</strong> <span className="text-gray-400">{p.codigo_formatado} · {p.categoria_nome}</span></button>
             ))}
           </div>
         )}
         {itens.map((it, k) => (
           <div key={it.produto_id} className="flex items-center gap-2 text-xs">
-            <span className="flex-1 font-bold">{it.nome} <span className="text-gray-400 font-normal">{it.codigo}</span></span>
+            <span className="flex-1 font-semibold">{it.nome} <span className="text-gray-400 font-normal">{it.codigo}</span></span>
             <input value={it.quantidade} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, quantidade: e.target.value } : x))} className="w-20 border rounded-lg px-2 py-1.5 text-right" placeholder="Qtd" />
             <input value={it.valor} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, valor: e.target.value } : x))} className="w-32 border rounded-lg px-2 py-1.5 text-right" placeholder="R$ unit. (tabela)" />
-            <button onClick={() => setItens(prev => prev.filter((_, j) => j !== k))} className="text-red-500 font-black px-2">✕</button>
+            <button onClick={() => setItens(prev => prev.filter((_, j) => j !== k))} className="text-red-500 font-bold px-2">✕</button>
           </div>
         ))}
         <ListaFaltas faltas={faltas} />
@@ -164,8 +165,8 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
 function ListaFaltas({ faltas }: { faltas: any[] }) {
   if (!faltas.length) return null;
   return (
-    <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700 space-y-1">
-      <p className="font-black uppercase">Falta equipamento:</p>
+    <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-xs text-red-700 space-y-1">
+      <p className="font-semibold ">Falta equipamento:</p>
       {faltas.map((l: any) => <p key={l.produto_id}>• {l.nome}: precisa {l.demanda}, livre {l.disponivel} ({String(l.periodo.inicio).split('-').reverse().join('/')} a {String(l.periodo.fim).split('-').reverse().join('/')})</p>)}
     </div>
   );

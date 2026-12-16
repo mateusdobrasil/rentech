@@ -172,20 +172,20 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
 
   if (estado === 'verificando') {
     return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center">
-        <p className="text-[#64748B] font-bold text-sm uppercase tracking-wider">Verificando segurança...</p>
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <p className="text-muted font-semibold text-sm">Verificando segurança...</p>
       </div>
     );
   }
 
   if (estado === 'nao_cadastrado') {
     return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-amber-200">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
           <div className="text-5xl mb-4">🔐</div>
-          <h2 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider mb-2">Autenticação em Duas Etapas Obrigatória</h2>
+          <h2 className="text-xl font-bold text-navy mb-2">Autenticação em Duas Etapas Obrigatória</h2>
           <p className="text-sm text-gray-500 mb-6">Esta área exige autenticação em duas etapas (2FA) ativa. Ative em Minha Conta antes de continuar.</p>
-          <button onClick={() => router.push('/admin/conta')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
+          <button onClick={() => router.push('/admin/conta')} className="bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs w-full hover:bg-navy-hover transition-colors">
             Ir para Minha Conta
           </button>
         </div>
@@ -200,24 +200,24 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
         onChange={e => setCodigo(e.target.value.replace(/\D/g, ''))}
         onKeyDown={e => e.key === 'Enter' && aoConfirmar()}
         placeholder="000000"
-        className="w-full text-center text-2xl font-black tracking-[0.5em] p-3 border-2 border-[#CBD5E1] rounded-xl mb-3 outline-none focus:border-[#336699]"
+        className="w-full text-center text-2xl font-bold tracking-[0.5em] p-3 border-2 border-line-strong rounded-lg mb-3 outline-none focus:border-accent"
       />
     );
     return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-[#E2E8F0]">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-line">
           <div className="text-5xl mb-4">{modoEmail ? '📧' : '🔐'}</div>
-          <h2 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider mb-2">Confirme sua identidade</h2>
+          <h2 className="text-xl font-bold text-navy mb-2">Confirme sua identidade</h2>
 
           {!modoEmail ? (
             <>
               <p className="text-sm text-gray-500 mb-6">Digite o código do seu aplicativo autenticador para continuar.</p>
               {campoCodigo(confirmar)}
-              {erro && <p className="text-xs text-red-600 font-bold mb-3">{erro}</p>}
-              <button onClick={confirmar} disabled={verificando || codigo.length !== 6} className="w-full bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs tracking-wider hover:bg-[#284B8C] transition-colors disabled:opacity-50">
+              {erro && <p className="text-xs text-red-600 font-semibold mb-3">{erro}</p>}
+              <button onClick={confirmar} disabled={verificando || codigo.length !== 6} className="w-full bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs hover:bg-navy-hover transition-colors disabled:opacity-50">
                 {verificando ? 'Verificando...' : 'Confirmar'}
               </button>
-              <button onClick={() => trocarModo(true)} className="mt-4 text-xs font-bold text-[#336699] hover:underline">
+              <button onClick={() => trocarModo(true)} className="mt-4 text-xs font-semibold text-accent hover:underline">
                 📵 Não estou com meu celular
               </button>
             </>
@@ -227,29 +227,29 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
                 Enviamos um código de 6 dígitos para o e-mail do seu login. Ele vale por 10 minutos e libera <strong>só este acesso</strong>, neste navegador.
               </p>
               {!emailEnviadoPara ? (
-                <button onClick={pedirCodigoEmail} disabled={enviandoEmail} className="w-full bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs tracking-wider hover:bg-[#284B8C] transition-colors disabled:opacity-50 mb-3">
+                <button onClick={pedirCodigoEmail} disabled={enviandoEmail} className="w-full bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs hover:bg-navy-hover transition-colors disabled:opacity-50 mb-3">
                   {enviandoEmail ? 'Enviando...' : '📧 Enviar código por e-mail'}
                 </button>
               ) : (
                 <>
                   {campoCodigo(confirmarCodigoEmail)}
-                  <button onClick={confirmarCodigoEmail} disabled={verificando || codigo.length !== 6} className="w-full bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs tracking-wider hover:bg-[#284B8C] transition-colors disabled:opacity-50 mb-2">
+                  <button onClick={confirmarCodigoEmail} disabled={verificando || codigo.length !== 6} className="w-full bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs hover:bg-navy-hover transition-colors disabled:opacity-50 mb-2">
                     {verificando ? 'Verificando...' : 'Confirmar código do e-mail'}
                   </button>
-                  <button onClick={pedirCodigoEmail} disabled={enviandoEmail} className="text-[11px] font-bold text-gray-500 hover:text-[#336699] disabled:opacity-50">
+                  <button onClick={pedirCodigoEmail} disabled={enviandoEmail} className="text-[11px] font-semibold text-gray-500 hover:text-accent disabled:opacity-50">
                     {enviandoEmail ? 'Enviando...' : 'Não chegou? Reenviar'}
                   </button>
                 </>
               )}
-              {aviso && <p className="text-xs text-emerald-700 font-bold mt-3">{aviso}</p>}
-              {erro && <p className="text-xs text-red-600 font-bold mt-3">{erro}</p>}
-              <button onClick={() => trocarModo(false)} className="mt-4 block mx-auto text-xs font-bold text-[#336699] hover:underline">
+              {aviso && <p className="text-xs text-emerald-700 font-semibold mt-3">{aviso}</p>}
+              {erro && <p className="text-xs text-red-600 font-semibold mt-3">{erro}</p>}
+              <button onClick={() => trocarModo(false)} className="mt-4 block mx-auto text-xs font-semibold text-accent hover:underline">
                 ← Usar o aplicativo autenticador
               </button>
             </>
           )}
 
-          <p className="text-[10px] text-gray-400 font-bold mt-6 pt-4 border-t border-[#E2E8F0]">
+          <p className="text-[11px] text-gray-400 font-semibold mt-6 pt-4 border-t border-line">
             Perdeu ou trocou de celular? Peça ao Administrador para resetar sua autenticação em duas etapas e cadastre o celular novo.
           </p>
         </div>

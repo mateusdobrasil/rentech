@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 import { listarOPs, atualizarOP, dispararEmailOP } from '../actions';
 import { listarNaturezasPagamentoParaSelectAction } from '../actions-naturezas';
 import { registrarLogAuditoria } from '../../../actions';
@@ -14,6 +13,7 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { buscarColaboradoresParaOpAction, type ColaboradorParaOp } from '../../comercial/parceiros/actions';
 import { formatarMoeda } from '../../../lib/formatadores';
 import VisualizarOP from '../VisualizarOP';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 // Os itens em memória já chegam normalizados (ver normalizarItensOP) — não há
 // mais motivo para este tipo carregar os campos legados (description/quantity)
@@ -78,7 +78,6 @@ interface OP {
 }
 
 export default function PainelResponsavel() {
-  const router = useRouter();
 
   // Sessão + permissão da rota, resolvidas pelo hook compartilhado do módulo.
   const { authLoading, acessoNegado, perfil } = useAcessoRota('/admin/op/responsavel');
@@ -469,54 +468,26 @@ export default function PainelResponsavel() {
     }
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
-  if (acessoNegado || !perfil) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar o painel de Minhas OPs.</p>
-          <button onClick={() => router.push('/admin')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado || !perfil) return <AcessoNegado mensagem="Você não possui permissão para acessar as OPs." voltarPara="/admin/op" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-4">
       <Analytics />
 
       {/* HEADER */}
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex justify-between items-center shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">
-          👤 <strong>Olá, {perfil.nome || 'Usuário'}</strong>.{' '}
-          {perfil.altaGestao
-            ? 'Você tem visão administrativa sobre todas as OPs do sistema.'
-            : 'Estas são as solicitações sob sua responsabilidade.'}
-        </p>
-        <button
-          onClick={() => router.push('/admin/op')}
-          className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase"
-        >
-          ⬅ VOLTAR AO OP
-        </button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Minhas OPs" descricao={perfil.altaGestao
+          ? 'Você tem visão administrativa sobre todas as OPs do sistema.'
+          : 'Acompanhe o status ou edite as Ordens de Pagamento sob sua responsabilidade.'} /></div>
       </div>
 
       {/* BARRA DE FILTROS */}
       <div className="px-4 md:px-8 pt-5 pb-3 flex-shrink-0">
-        <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-sm px-4 py-4 flex flex-col md:flex-row md:flex-wrap gap-3 items-stretch md:items-center">
+        <div className="bg-white rounded-lg border border-line shadow-sm px-4 py-4 flex flex-col md:flex-row md:flex-wrap gap-3 items-stretch md:items-center">
           <div className="relative flex-1 min-w-[220px]">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-subtle">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
               </svg>
@@ -526,7 +497,7 @@ export default function PainelResponsavel() {
               placeholder="Buscar por Nº da OP, OS, cliente, evento, período, natureza..."
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 border border-[#CBD5E1] rounded-lg text-sm outline-none focus:border-[#336699] focus:ring-1 focus:ring-[#336699]/30 transition-all placeholder:text-[#94A3B8]"
+              className="w-full pl-9 pr-4 py-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all placeholder:text-subtle"
             />
           </div>
 
@@ -534,7 +505,7 @@ export default function PainelResponsavel() {
             value={filtroEmpresa ?? ''}
             onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
             disabled={empresasCatalogoVisivel.length <= 1}
-            className="py-2.5 px-3 border border-[#CBD5E1] rounded-lg text-sm outline-none focus:border-[#336699] focus:ring-1 focus:ring-[#336699]/30 transition-all text-[#0A2A4A] bg-white md:w-52 shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="py-2.5 px-3 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white md:w-52 shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
             {empresasCatalogoVisivel.map((e) => (
@@ -545,7 +516,7 @@ export default function PainelResponsavel() {
           <select
             value={filtroResponsavel}
             onChange={(e) => setFiltroResponsavel(e.target.value)}
-            className="py-2.5 px-3 border border-[#CBD5E1] rounded-lg text-sm outline-none focus:border-[#336699] focus:ring-1 focus:ring-[#336699]/30 transition-all text-[#0A2A4A] bg-white md:w-52 shrink-0"
+            className="py-2.5 px-3 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white md:w-52 shrink-0"
           >
             <option value="">👤 Todos os responsáveis</option>
             {responsaveisUnicos.map((r) => (
@@ -556,7 +527,7 @@ export default function PainelResponsavel() {
           <select
             value={filtroFavorecido}
             onChange={(e) => setFiltroFavorecido(e.target.value)}
-            className="py-2.5 px-3 border border-[#CBD5E1] rounded-lg text-sm outline-none focus:border-[#336699] focus:ring-1 focus:ring-[#336699]/30 transition-all text-[#0A2A4A] bg-white md:w-52 shrink-0"
+            className="py-2.5 px-3 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white md:w-52 shrink-0"
           >
             <option value="">🏢 Todos os favorecidos</option>
             {favorecidosUnicos.map((f) => (
@@ -565,34 +536,34 @@ export default function PainelResponsavel() {
           </select>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-[10px] font-bold text-[#64748B] uppercase whitespace-nowrap">Venc. de</span>
+            <span className="text-[12px] font-medium text-muted whitespace-nowrap">Venc. de</span>
             <input
               type="date"
               value={vencimentoDe}
               max={vencimentoAte || undefined}
               onChange={(e) => setVencimentoDe(e.target.value)}
-              className="py-2.5 px-2 border border-[#CBD5E1] rounded-lg text-sm outline-none focus:border-[#336699] focus:ring-1 focus:ring-[#336699]/30 transition-all text-[#0A2A4A] bg-white"
+              className="py-2.5 px-2 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white"
             />
-            <span className="text-[10px] font-bold text-[#64748B] uppercase">até</span>
+            <span className="text-[12px] font-medium text-muted">até</span>
             <input
               type="date"
               value={vencimentoAte}
               min={vencimentoDe || undefined}
               onChange={(e) => setVencimentoAte(e.target.value)}
-              className="py-2.5 px-2 border border-[#CBD5E1] rounded-lg text-sm outline-none focus:border-[#336699] focus:ring-1 focus:ring-[#336699]/30 transition-all text-[#0A2A4A] bg-white"
+              className="py-2.5 px-2 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white"
             />
           </div>
 
           {filtrosAtivos && (
             <button
               onClick={limparFiltros}
-              className="shrink-0 py-2.5 px-4 bg-red-50 border border-red-200 text-red-500 font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-red-100 transition-colors"
+              className="shrink-0 py-2.5 px-4 bg-red-50 border border-red-200 text-red-500 font-semibold text-xs rounded-lg hover:bg-red-100 transition-colors"
             >
               ✕ Limpar
             </button>
           )}
         </div>
-        <p className="text-[11px] text-[#94A3B8] font-medium mt-2 ml-1">
+        <p className="text-[11px] text-subtle font-medium mt-2 ml-1">
           {filtrosAtivos
             ? `${opsFiltradas.length} de ${ops.length} OPs encontradas`
             : `${ops.length} OPs no total`}
@@ -601,32 +572,32 @@ export default function PainelResponsavel() {
 
       {/* TABELA RECALIBRADA */}
       <div className="px-4 md:px-8 pb-6 flex-grow overflow-hidden flex flex-col">
-        <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] flex-grow overflow-auto">
-          <table className="w-full text-left border-collapse min-w-[1000px]">
-            <thead className="bg-[#F8FAFC] sticky top-0 shadow-sm z-10">
-              <tr className="text-[#64748B] text-[10px] uppercase tracking-wider font-bold">
-                <th className="p-2.5 border-b-2 border-[#E2E8F0] w-20">Data OP</th>
-                <th className="p-2.5 border-b-2 border-[#E2E8F0] w-20">Vencimento</th>
-                <th className="p-2.5 border-b-2 border-[#E2E8F0] w-16">Nº OP</th>
-                <th className="p-2.5 border-b-2 border-[#E2E8F0] min-w-[120px] max-w-[135px]">OS / Evento / Período</th>
-                <th className="p-2.5 border-b-2 border-[#E2E8F0] w-28">Responsável</th>
-                <th className="p-2.5 border-b-2 border-[#E2E8F0] min-w-[100px] max-w-[120px]">Cliente</th>
-                <th className="p-2.5 border-b-2 border-[#E2E8F0] min-w-[130px] max-w-[150px]">Natureza / Descrição</th>
-                <th className="p-2.5 border-b-2 border-[#E2E8F0] min-w-[110px] max-w-[130px]">Favorecido</th>
-                <th className="p-2.5 border-b-2 border-[#E2E8F0] w-24">Valor Total</th>
-                <th className="p-2.5 border-b-2 border-[#E2E8F0] w-24">Status</th>
-                <th className="p-2.5 border-b-2 border-[#E2E8F0] w-28 text-center">Ações</th>
+        <div className="bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+          <table className={`${tab.tabela} min-w-[1000px]`}>
+            <thead className="sticky top-0 z-10">
+              <tr className={tab.cabecalho}>
+                <th className={`${tab.th} border-b-2 border-line w-20`}>Data OP</th>
+                <th className={`${tab.th} border-b-2 border-line w-20`}>Vencimento</th>
+                <th className={`${tab.th} border-b-2 border-line w-16`}>Nº OP</th>
+                <th className={`${tab.th} border-b-2 border-line min-w-[120px] max-w-[135px]`}>OS / Evento / Período</th>
+                <th className={`${tab.th} border-b-2 border-line w-28`}>Responsável</th>
+                <th className={`${tab.th} border-b-2 border-line min-w-[100px] max-w-[120px]`}>Cliente</th>
+                <th className={`${tab.th} border-b-2 border-line min-w-[130px] max-w-[150px]`}>Natureza / Descrição</th>
+                <th className={`${tab.th} border-b-2 border-line min-w-[110px] max-w-[130px]`}>Favorecido</th>
+                <th className={`${tab.th} border-b-2 border-line w-24`}>Valor Total</th>
+                <th className={`${tab.th} border-b-2 border-line w-24`}>Status</th>
+                <th className={`${tab.th} border-b-2 border-line w-28 text-center`}>Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] text-xs">
+            <tbody className="divide-y divide-line text-xs">
               {loading ? (
-                <tr><td colSpan={11} className="text-center py-12 text-[#94A3B8] font-bold text-sm">Buscando as solicitações...</td></tr>
+                <tr><td colSpan={11} className="text-center py-12 text-subtle font-semibold text-sm">Buscando as solicitações...</td></tr>
               ) : opsFiltradas.length === 0 ? (
                 <tr>
                   <td colSpan={11} className="text-center py-12">
-                    <p className="text-[#94A3B8] font-bold text-sm">Nenhuma OP encontrada.</p>
+                    <p className="text-subtle font-semibold text-sm">Nenhuma OP encontrada.</p>
                     {filtrosAtivos && (
-                      <button onClick={limparFiltros} className="mt-3 text-[#336699] font-bold text-xs underline">
+                      <button onClick={limparFiltros} className="mt-3 text-accent font-semibold text-xs underline">
                         Limpar filtros
                       </button>
                     )}
@@ -636,29 +607,29 @@ export default function PainelResponsavel() {
                 opsFiltradas.map((op) => {
                   const isPago = op.status.includes('PAGO');
                   return (
-                    <tr key={op.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="p-2.5 font-semibold text-[#94A3B8] whitespace-nowrap">{formatarData(op.data_criacao)}</td>
-                      <td className="p-2.5 font-semibold text-[#0C1D4D] whitespace-nowrap">{formatarData(op.data_vencimento)}</td>
-                      <td className="p-2.5 font-black text-[#0C1D4D]">#{op.numero_op}</td>
-                      <td className="p-2.5">
-                        <span className="bg-[#E0F2FE] text-[#0369A1] font-bold px-2 py-1 rounded-md text-xs whitespace-nowrap inline-block mb-1">{op.os_numero || 'S/N'}</span>
-                        <div className="text-xs text-[#64748B] font-semibold truncate max-w-[120px]" title={op.os_evento}>{op.os_evento || '—'}</div>
-                        <div className="text-xs text-[#94A3B8] truncate max-w-[120px]" title={op.os_periodo}>{op.os_periodo || '—'}</div>
+                    <tr key={op.id} className="hover:bg-surface-alt transition-colors">
+                      <td className="px-3 py-2.5 font-semibold text-subtle whitespace-nowrap">{formatarData(op.data_criacao)}</td>
+                      <td className="px-3 py-2.5 font-semibold text-navy whitespace-nowrap">{formatarData(op.data_vencimento)}</td>
+                      <td className="px-3 py-2.5 font-bold text-navy">#{op.numero_op}</td>
+                      <td className="px-3 py-2.5">
+                        <span className="bg-sky-100 text-sky-700 font-semibold px-2 py-1 rounded-md text-xs whitespace-nowrap inline-block mb-1">{op.os_numero || 'S/N'}</span>
+                        <div className="text-xs text-muted font-semibold truncate max-w-[120px]" title={op.os_evento}>{op.os_evento || '—'}</div>
+                        <div className="text-xs text-subtle truncate max-w-[120px]" title={op.os_periodo}>{op.os_periodo || '—'}</div>
                       </td>
-                      <td className="p-2.5 font-bold text-[#336699] truncate max-w-[110px]" title={op.responsavel_nome}>{op.responsavel_nome}</td>
-                      <td className="p-2.5 font-bold truncate max-w-[120px]" title={op.os_cliente}>{op.os_cliente}</td>
-                      <td className="p-2.5">
-                        <div className="font-semibold text-[#0A2A4A] truncate max-w-[150px] mb-1">{op.natureza_pagamento}</div>
-                        <button onClick={() => setModalDetalhes({ open: true, op })} className="text-[9px] font-black uppercase tracking-wider text-[#336699] hover:underline">🔍 Ver OP completa</button>
+                      <td className="px-3 py-2.5 font-semibold text-accent truncate max-w-[110px]" title={op.responsavel_nome}>{op.responsavel_nome}</td>
+                      <td className="px-3 py-2.5 font-semibold truncate max-w-[120px]" title={op.os_cliente}>{op.os_cliente}</td>
+                      <td className="px-3 py-2.5">
+                        <div className="font-semibold text-ink truncate max-w-[150px] mb-1">{op.natureza_pagamento}</div>
+                        <button onClick={() => setModalDetalhes({ open: true, op })} className="text-[12px] font-medium text-accent hover:underline">🔍 Ver OP completa</button>
                       </td>
-                      <td className="p-2.5 font-bold text-[#64748B] truncate max-w-[130px]" title={op.empresa_recebedora}>{op.empresa_recebedora}</td>
-                      <td className="p-2.5 font-black text-[#0C1D4D] whitespace-nowrap">{formatarMoeda(op.total_geral)}</td>
-                      <td className="p-2.5">
-                        <span className={`px-2 py-1 rounded-full text-[9px] font-black tracking-wider whitespace-nowrap ${op.status.includes('ASSINADO') ? 'bg-purple-100 text-purple-700 border border-purple-200' : isPago ? 'bg-green-100 text-green-700 border border-green-200' : op.status === 'REPROVADA' ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-orange-100 text-orange-700 border border-orange-200'}`}>
+                      <td className="px-3 py-2.5 font-semibold text-muted truncate max-w-[130px]" title={op.empresa_recebedora}>{op.empresa_recebedora}</td>
+                      <td className="px-3 py-2.5 font-bold text-navy whitespace-nowrap">{formatarMoeda(op.total_geral)}</td>
+                      <td className="px-3 py-2.5">
+                        <span className={`px-2 py-1 rounded-full text-[11px] font-bold tracking-wider whitespace-nowrap ${op.status.includes('ASSINADO') ? 'bg-purple-100 text-purple-700 border border-purple-200' : isPago ? 'bg-green-100 text-green-700 border border-green-200' : op.status === 'REPROVADA' ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-orange-100 text-orange-700 border border-orange-200'}`}>
                           {op.status}
                         </span>
                       </td>
-                      <td className="p-2.5">
+                      <td className="px-3 py-2.5">
                         <div className="flex items-center justify-center gap-1 flex-wrap">
                           <button
                             onClick={() => abrirEdicao(op)}
@@ -680,7 +651,7 @@ export default function PainelResponsavel() {
                           <button
                             onClick={() => solicitarCopia(op)}
                             title="Receber Cópia"
-                            className="w-8 h-8 flex items-center justify-center bg-[#F0F4F8] border border-[#CBD5E1] text-[#64748B] rounded transition-colors hover:bg-[#E2E8F0] shrink-0"
+                            className="w-8 h-8 flex items-center justify-center bg-canvas border border-line-strong text-muted rounded transition-colors hover:bg-line shrink-0"
                           >
                             📩
                           </button>
@@ -703,36 +674,36 @@ export default function PainelResponsavel() {
       {/* MODAL: Banco de Talentos (freelancers) — "puxar dados" dentro da EDIÇÃO */}
       {modalFreelanceAberto && (
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white">
-              <h3 className="font-black uppercase tracking-wider text-sm">👷 Buscar no Banco de Talentos</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white">
+              <h3 className="font-bold text-sm">👷 Buscar no Banco de Talentos</h3>
               <button onClick={() => setModalFreelanceAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
             </div>
-            <div className="p-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="p-4 border-b border-line bg-surface-alt">
               <input
                 type="text"
                 placeholder="Pesquisar por nome ou CPF..."
-                className="w-full p-3 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699]"
+                className="w-full p-3 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent"
                 value={termoBuscaFree}
                 onChange={(e) => setTermoBuscaFree(e.target.value)}
               />
             </div>
             <div className="overflow-y-auto flex-grow p-4 bg-white">
               {loadingFree ? (
-                <div className="text-center py-10 text-[#64748B] font-bold text-sm">Carregando freelancers...</div>
+                <div className="text-center py-10 text-muted font-semibold text-sm">Carregando freelancers...</div>
               ) : freelancersFiltrados.length === 0 ? (
-                <div className="text-center py-10 text-[#64748B] font-bold text-sm">Nenhum profissional encontrado.</div>
+                <div className="text-center py-10 text-muted font-semibold text-sm">Nenhum profissional encontrado.</div>
               ) : (
                 <div className="space-y-3">
                   {freelancersFiltrados.map((free) => (
-                    <div key={free.id} className="border border-[#E2E8F0] rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-[#336699] transition-colors">
+                    <div key={free.id} className="border border-line rounded-lg p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-accent transition-colors">
                       <div>
-                        <strong className="block text-sm font-black text-[#0C1D4D]">{free.nome}</strong>
-                        <p className="text-xs text-[#64748B] mt-1">CPF: {free.cpf || 'Não info.'} | Cel: {free.telefone}</p>
+                        <strong className="block text-sm font-bold text-navy">{free.nome}</strong>
+                        <p className="text-xs text-muted mt-1">CPF: {free.cpf || 'Não info.'} | Cel: {free.telefone}</p>
                       </div>
                       <button
                         onClick={() => selecionarFreelancer(free)}
-                        className="w-full sm:w-auto bg-[#E0F2FE] text-[#0369A1] hover:bg-[#BAE6FD] font-bold text-[10px] uppercase tracking-wider px-4 py-2 rounded-lg transition-colors flex-shrink-0"
+                        className="w-full sm:w-auto bg-sky-100 text-sky-700 hover:bg-sky-200 font-semibold text-[11px] px-4 py-2 rounded-lg transition-colors flex-shrink-0"
                       >
                         Selecionar Dados
                       </button>
@@ -748,42 +719,42 @@ export default function PainelResponsavel() {
       {/* MODAL: Banco de Colaboradores (folha_funcionarios) — "puxar dados" dentro da EDIÇÃO */}
       {modalColaboradorAberto && (
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white">
-              <h3 className="font-black uppercase tracking-wider text-sm">🪪 Buscar no Banco de Colaboradores</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white">
+              <h3 className="font-bold text-sm">🪪 Buscar no Banco de Colaboradores</h3>
               <button onClick={() => setModalColaboradorAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
             </div>
-            <div className="p-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="p-4 border-b border-line bg-surface-alt">
               <input
                 type="text"
                 placeholder="Pesquisar por nome ou CPF..."
-                className="w-full p-3 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699]"
+                className="w-full p-3 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent"
                 value={termoBuscaColaborador}
                 onChange={(e) => setTermoBuscaColaborador(e.target.value)}
               />
-              <p className="text-[10px] text-[#94A3B8] font-semibold mt-2">
+              <p className="text-[11px] text-subtle font-semibold mt-2">
                 ℹ Nome/CPF/endereço/celular vêm do PrimeStart e/ou da folha. PIX/conta bancária vêm da folha quando cadastrados.
               </p>
             </div>
             <div className="overflow-y-auto flex-grow p-4 bg-white">
               {loadingColaborador ? (
-                <div className="text-center py-10 text-[#64748B] font-bold text-sm">Carregando colaboradores...</div>
+                <div className="text-center py-10 text-muted font-semibold text-sm">Carregando colaboradores...</div>
               ) : colaboradoresFiltrados.length === 0 ? (
-                <div className="text-center py-10 text-[#64748B] font-bold text-sm">Nenhum colaborador encontrado.</div>
+                <div className="text-center py-10 text-muted font-semibold text-sm">Nenhum colaborador encontrado.</div>
               ) : (
                 <div className="space-y-3">
                   {colaboradoresFiltrados.map((col) => (
-                    <div key={col.chave} className="border border-[#E2E8F0] rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-[#336699] transition-colors">
+                    <div key={col.chave} className="border border-line rounded-lg p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-accent transition-colors">
                       <div>
-                        <strong className="block text-sm font-black text-[#0C1D4D]">{col.nome}</strong>
-                        <p className="text-xs text-[#64748B] mt-1">CPF: {col.cpf || 'Não info.'} | Cel: {col.telefone || 'Não info.'}</p>
+                        <strong className="block text-sm font-bold text-navy">{col.nome}</strong>
+                        <p className="text-xs text-muted mt-1">CPF: {col.cpf || 'Não info.'} | Cel: {col.telefone || 'Não info.'}</p>
                         {(col.pix_chave || col.banco_conta) && (
-                          <p className="text-[10px] text-emerald-600 mt-1 font-bold">✓ PIX/conta cadastrados (folha)</p>
+                          <p className="text-[11px] text-emerald-600 mt-1 font-semibold">✓ PIX/conta cadastrados (folha)</p>
                         )}
                       </div>
                       <button
                         onClick={() => selecionarColaborador(col)}
-                        className="w-full sm:w-auto bg-[#E0F2FE] text-[#0369A1] hover:bg-[#BAE6FD] font-bold text-[10px] uppercase tracking-wider px-4 py-2 rounded-lg transition-colors flex-shrink-0"
+                        className="w-full sm:w-auto bg-sky-100 text-sky-700 hover:bg-sky-200 font-semibold text-[11px] px-4 py-2 rounded-lg transition-colors flex-shrink-0"
                       >
                         Selecionar Dados
                       </button>
@@ -799,21 +770,21 @@ export default function PainelResponsavel() {
       {/* MODAL: EDIÇÃO */}
       {modalEdit.open && modalEdit.op && (
         <div className="fixed inset-0 z-[200] flex items-start justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto py-10">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden mb-10 relative">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden mb-10 relative">
             <div className="bg-amber-500 p-5 flex justify-between items-center text-white sticky top-0 z-10">
-              <h3 className="font-black uppercase tracking-wider text-sm">✏️ Editando OP #{modalEdit.op.numero_op} - OS: {modalEdit.op.os_numero}</h3>
+              <h3 className="font-bold text-sm">✏️ Editando OP #{modalEdit.op.numero_op} - OS: {modalEdit.op.os_numero}</h3>
               <button onClick={() => setModalEdit({ open: false, op: null })} className="text-white hover:text-red-900 text-2xl leading-none">&times;</button>
             </div>
             <div className="p-6 space-y-6">
               <div>
-                <h4 className="text-[10px] font-black uppercase text-white bg-[#0A2A4A] inline-block px-3 py-1 rounded mb-3">Dados do Evento e Cliente</h4>
+                <h4 className="text-[11px] font-bold text-white bg-ink inline-block px-3 py-1 rounded mb-3">Dados do Evento e Cliente</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div><label className="block text-[10px] font-bold text-[#64748B] mb-1">CLIENTE</label><input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded uppercase text-sm outline-none focus:border-[#336699]" value={modalEdit.op.os_cliente || ''} onChange={e => updateEditField('os_cliente', e.target.value)} /></div>
-                  <div><label className="block text-[10px] font-bold text-[#64748B] mb-1">EVENTO</label><input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded uppercase text-sm outline-none focus:border-[#336699]" value={modalEdit.op.os_evento || ''} onChange={e => updateEditField('os_evento', e.target.value)} /></div>
-                  <div><label className="block text-[10px] font-bold text-[#64748B] mb-1">PERÍODO</label><input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded uppercase text-sm outline-none focus:border-[#336699]" value={modalEdit.op.os_periodo || ''} onChange={e => updateEditField('os_periodo', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Cliente</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.os_cliente || ''} onChange={e => updateEditField('os_cliente', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Evento</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.os_evento || ''} onChange={e => updateEditField('os_evento', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Período</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.os_periodo || ''} onChange={e => updateEditField('os_periodo', e.target.value)} /></div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] mb-1">NATUREZA</label>
-                    <select className="w-full p-2.5 border border-[#CBD5E1] rounded text-sm outline-none focus:border-[#336699] text-[#0A2A4A]" value={modalEdit.op.natureza_pagamento || ''} onChange={e => updateEditField('natureza_pagamento', e.target.value)}>
+                    <label className="block text-[11px] font-semibold text-muted mb-1">Natureza</label>
+                    <select className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent text-ink" value={modalEdit.op.natureza_pagamento || ''} onChange={e => updateEditField('natureza_pagamento', e.target.value)}>
                       {/* A natureza atual da OP pode ter sido excluída do catálogo depois de
                           criada — inclui ela mesma na lista pra não sumir do select nesse caso. */}
                       {modalEdit.op.natureza_pagamento && !naturezasDisponiveis.includes(modalEdit.op.natureza_pagamento) && <option value={modalEdit.op.natureza_pagamento}>{modalEdit.op.natureza_pagamento}</option>}
@@ -830,94 +801,94 @@ export default function PainelResponsavel() {
               </div>
               <div>
                 <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
-                  <h4 className="text-[10px] font-black uppercase text-white bg-[#0A2A4A] inline-block px-3 py-1 rounded">Financeiro e Pagamento</h4>
+                  <h4 className="text-[11px] font-bold text-white bg-ink inline-block px-3 py-1 rounded">Financeiro e Pagamento</h4>
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={abrirModalFreelance} className="bg-[#0C1D4D] text-white px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-[#284B8C] transition-colors flex items-center gap-2 shadow-sm">
+                    <button type="button" onClick={abrirModalFreelance} className={botaoCls('primario', 'sm')}>
                       👷 Puxar do Banco de Talentos
                     </button>
-                    <button type="button" onClick={abrirModalColaborador} className="bg-white text-[#0C1D4D] border border-[#CBD5E1] px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-[#F0F4F8] transition-colors flex items-center gap-2 shadow-sm">
+                    <button type="button" onClick={abrirModalColaborador} className={botaoCls('secundario', 'sm')}>
                       🪪 Puxar do Banco de Colaboradores
                     </button>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div><label className="block text-[10px] font-bold text-[#64748B] mb-1">FAVORECIDO</label><input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded uppercase text-sm font-bold outline-none focus:border-[#336699]" value={modalEdit.op.empresa_recebedora || ''} onChange={e => updateEditField('empresa_recebedora', e.target.value)} /></div>
-                  <div><label className="block text-[10px] font-bold text-[#64748B] mb-1">CNPJ OU CPF</label><input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded text-sm font-bold outline-none focus:border-[#336699]" value={modalEdit.op.cnpj_cpf_recebedora || ''} onChange={e => updateEditField('cnpj_cpf_recebedora', mascaraCpfCnpj(e.target.value))} /></div>
-                  <div className="md:col-span-2"><label className="block text-[10px] font-bold text-[#64748B] mb-1">ENDEREÇO (OPCIONAL)</label><input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded uppercase text-sm outline-none focus:border-[#336699]" value={modalEdit.op.endereco_recebedora || ''} onChange={e => updateEditField('endereco_recebedora', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Favorecido</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm font-semibold outline-none focus:border-accent" value={modalEdit.op.empresa_recebedora || ''} onChange={e => updateEditField('empresa_recebedora', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">CNPJ ou CPF</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm font-semibold outline-none focus:border-accent" value={modalEdit.op.cnpj_cpf_recebedora || ''} onChange={e => updateEditField('cnpj_cpf_recebedora', mascaraCpfCnpj(e.target.value))} /></div>
+                  <div className="md:col-span-2"><label className="block text-[11px] font-semibold text-muted mb-1">Endereço (opcional)</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.endereco_recebedora || ''} onChange={e => updateEditField('endereco_recebedora', e.target.value)} /></div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] mb-1">FORMA</label>
-                    <select className="w-full p-2.5 border border-[#CBD5E1] rounded text-sm outline-none focus:border-[#336699]" value={modalEdit.op.tipo_pagamento || 'PIX'} onChange={e => updateEditField('tipo_pagamento', e.target.value)}>
-                      <option value="PIX">PIX</option><option value="BOLETO">BOLETO</option><option value="TRANSFERÊNCIA">TRANSFERÊNCIA</option><option value="DINHEIRO">DINHEIRO</option>
+                    <label className="block text-[11px] font-semibold text-muted mb-1">Forma</label>
+                    <select className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.tipo_pagamento || 'PIX'} onChange={e => updateEditField('tipo_pagamento', e.target.value)}>
+                      <option value="PIX">PIX</option><option value="BOLETO">Boleto</option><option value="TRANSFERÊNCIA">Transferência</option><option value="DINHEIRO">Dinheiro</option>
                     </select>
                   </div>
                   {modalEdit.op.tipo_pagamento === 'PIX' && (
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] mb-1">TIPO DE CHAVE</label>
-                      <select className="w-full p-2.5 border border-[#CBD5E1] rounded text-sm outline-none focus:border-[#336699]" value={modalEdit.op.chave_pix || 'CELULAR'} onChange={e => updateEditField('chave_pix', e.target.value)}>
-                        <option value="CELULAR">CELULAR</option>
-                        <option value="EMAIL">E-MAIL</option>
+                      <label className="block text-[11px] font-semibold text-muted mb-1">Tipo de chave</label>
+                      <select className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.chave_pix || 'CELULAR'} onChange={e => updateEditField('chave_pix', e.target.value)}>
+                        <option value="CELULAR">Celular</option>
+                        <option value="EMAIL">E-mail</option>
                         <option value="CPF/CNPJ">CPF / CNPJ</option>
-                        <option value="ALEATÓRIO">CHAVE ALEATÓRIA</option>
+                        <option value="ALEATÓRIO">Chave aleatória</option>
                       </select>
                     </div>
                   )}
                   {modalEdit.op.tipo_pagamento === 'TRANSFERÊNCIA' ? (
                     <div className="md:col-span-2 grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div>
-                        <label className="block text-[10px] font-bold text-[#64748B] mb-1">TIPO DE CONTA</label>
-                        <select className="w-full p-2.5 border border-[#CBD5E1] rounded text-sm outline-none focus:border-[#336699]" value={modalEdit.op.banco_tipo || 'CORRENTE'} onChange={e => updateEditField('banco_tipo', e.target.value)}>
+                        <label className="block text-[11px] font-semibold text-muted mb-1">Tipo de conta</label>
+                        <select className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.banco_tipo || 'CORRENTE'} onChange={e => updateEditField('banco_tipo', e.target.value)}>
                           <option value="CORRENTE">Corrente</option>
                           <option value="POUPANCA">Poupança</option>
                         </select>
                       </div>
-                      <div><label className="block text-[10px] font-bold text-[#64748B] mb-1">BANCO (CÓDIGO)</label><input type="text" placeholder="341" className="w-full p-2.5 border border-[#CBD5E1] rounded text-sm font-bold outline-none focus:border-[#336699]" value={modalEdit.op.banco_codigo || ''} onChange={e => updateEditField('banco_codigo', e.target.value)} /></div>
-                      <div><label className="block text-[10px] font-bold text-[#64748B] mb-1">AGÊNCIA</label><input type="text" placeholder="0000" className="w-full p-2.5 border border-[#CBD5E1] rounded text-sm font-bold outline-none focus:border-[#336699]" value={modalEdit.op.banco_agencia || ''} onChange={e => updateEditField('banco_agencia', e.target.value)} /></div>
-                      <div><label className="block text-[10px] font-bold text-[#64748B] mb-1">CONTA</label><input type="text" placeholder="00000-0" className="w-full p-2.5 border border-[#CBD5E1] rounded text-sm font-bold outline-none focus:border-[#336699]" value={modalEdit.op.banco_conta || ''} onChange={e => updateEditField('banco_conta', e.target.value)} /></div>
+                      <div><label className="block text-[11px] font-semibold text-muted mb-1">Banco (código)</label><input type="text" placeholder="341" className="w-full p-2.5 border border-line-strong rounded text-sm font-semibold outline-none focus:border-accent" value={modalEdit.op.banco_codigo || ''} onChange={e => updateEditField('banco_codigo', e.target.value)} /></div>
+                      <div><label className="block text-[11px] font-semibold text-muted mb-1">Agência</label><input type="text" placeholder="0000" className="w-full p-2.5 border border-line-strong rounded text-sm font-semibold outline-none focus:border-accent" value={modalEdit.op.banco_agencia || ''} onChange={e => updateEditField('banco_agencia', e.target.value)} /></div>
+                      <div><label className="block text-[11px] font-semibold text-muted mb-1">Conta</label><input type="text" placeholder="00000-0" className="w-full p-2.5 border border-line-strong rounded text-sm font-semibold outline-none focus:border-accent" value={modalEdit.op.banco_conta || ''} onChange={e => updateEditField('banco_conta', e.target.value)} /></div>
                     </div>
                   ) : (
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] mb-1">{modalEdit.op.tipo_pagamento === 'PIX' ? 'CHAVE PIX' : 'DADOS BANCÁRIOS'}</label>
-                      <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded uppercase text-sm outline-none focus:border-[#336699]" value={modalEdit.op.dados_pagamento || ''} onChange={e => updateEditField('dados_pagamento', e.target.value)} />
+                      <label className="block text-[11px] font-semibold text-muted mb-1">{modalEdit.op.tipo_pagamento === 'PIX' ? 'Chave PIX' : 'Dados bancários'}</label>
+                      <input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.dados_pagamento || ''} onChange={e => updateEditField('dados_pagamento', e.target.value)} />
                     </div>
                   )}
-                  <div><label className="block text-[10px] font-bold text-red-500 mb-1">VENCIMENTO</label><input type="date" className="w-full p-2.5 border border-red-300 rounded text-sm outline-none focus:border-red-500 font-bold" value={modalEdit.op.data_vencimento || ''} onChange={e => updateEditField('data_vencimento', e.target.value)} /></div>
-                  <div><label className="block text-[10px] font-bold text-[#64748B] mb-1">CPF DO SIGNATÁRIO (ASSINATURA DIGITAL)</label><input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded text-sm outline-none focus:border-[#336699] font-bold" value={modalEdit.op.cpf_signatario || ''} onChange={e => updateEditField('cpf_signatario', e.target.value)} /></div>
-                  <div><label className="block text-[10px] font-bold text-[#64748B] mb-1">CELULAR DO SIGNATÁRIO (ASSINATURA DIGITAL)</label><input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded text-sm outline-none focus:border-[#336699] font-bold" value={modalEdit.op.telefone_recebedora || ''} onChange={e => updateEditField('telefone_recebedora', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-red-500 mb-1">Vencimento</label><input type="date" className="w-full p-2.5 border border-red-300 rounded text-sm outline-none focus:border-red-500 font-semibold" value={modalEdit.op.data_vencimento || ''} onChange={e => updateEditField('data_vencimento', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">CPF do signatário (assinatura digital)</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent font-semibold" value={modalEdit.op.cpf_signatario || ''} onChange={e => updateEditField('cpf_signatario', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Celular do signatário (assinatura digital)</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent font-semibold" value={modalEdit.op.telefone_recebedora || ''} onChange={e => updateEditField('telefone_recebedora', e.target.value)} /></div>
                 </div>
               </div>
               <div>
-                <h4 className="text-[10px] font-black uppercase text-white bg-[#0A2A4A] inline-block px-3 py-1 rounded mb-3">Detalhamento de Itens</h4>
-                <div className="border border-[#E2E8F0] rounded-lg overflow-hidden">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-[#F8FAFC]">
-                      <tr>
-                        <th className="p-3 border-b border-[#E2E8F0] w-1/2">Descrição</th>
-                        <th className="p-3 border-b border-[#E2E8F0] w-20 text-center">Qtd</th>
-                        <th className="p-3 border-b border-[#E2E8F0] w-32">Unitário (R$)</th>
-                        <th className="p-3 border-b border-[#E2E8F0] w-12 text-center">Ação</th>
+                <h4 className="text-[11px] font-bold text-white bg-ink inline-block px-3 py-1 rounded mb-3">Detalhamento de Itens</h4>
+                <div className="border border-line rounded-lg overflow-hidden">
+                  <table className={tab.tabela}>
+                    <thead>
+                      <tr className={tab.cabecalho}>
+                        <th className={`${tab.th} border-b border-line w-1/2`}>Descrição</th>
+                        <th className={`${tab.th} border-b border-line w-20 text-center`}>Qtd</th>
+                        <th className={`${tab.th} border-b border-line w-32`}>Unitário (R$)</th>
+                        <th className={`${tab.th} border-b border-line w-12 text-center`}>Ação</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]">
+                    <tbody className="divide-y divide-line">
                       {modalEdit.op.itens?.map((it, idx) => (
                         <tr key={idx}>
-                          <td className="p-2"><input type="text" className="w-full p-2 border border-[#CBD5E1] rounded outline-none uppercase" value={it.descricao} onChange={e => updateEditItem(idx, 'descricao', e.target.value)} /></td>
-                          <td className="p-2"><input type="number" min="0" className="w-full p-2 border border-[#CBD5E1] rounded outline-none text-center font-bold" value={it.qtd || ''} onChange={e => updateEditItem(idx, 'qtd', parseFloat(e.target.value) || 0)} /></td>
-                          <td className="p-2"><input type="number" min="0" step="0.01" className="w-full p-2 border border-[#CBD5E1] rounded outline-none font-bold" value={it.valor_unitario || ''} onChange={e => updateEditItem(idx, 'valor_unitario', parseFloat(e.target.value) || 0)} /></td>
-                          <td className="p-2 text-center"><button onClick={() => removeEditItem(idx)} className="text-red-500 font-bold bg-red-100 p-2 rounded hover:bg-red-200">&times;</button></td>
+                          <td className="px-3 py-2"><input type="text" className="w-full p-2 border border-line-strong rounded outline-none uppercase" value={it.descricao} onChange={e => updateEditItem(idx, 'descricao', e.target.value)} /></td>
+                          <td className="px-3 py-2"><input type="number" min="0" className="w-full p-2 border border-line-strong rounded outline-none text-center font-semibold" value={it.qtd || ''} onChange={e => updateEditItem(idx, 'qtd', parseFloat(e.target.value) || 0)} /></td>
+                          <td className="px-3 py-2"><input type="number" min="0" step="0.01" className="w-full p-2 border border-line-strong rounded outline-none font-semibold" value={it.valor_unitario || ''} onChange={e => updateEditItem(idx, 'valor_unitario', parseFloat(e.target.value) || 0)} /></td>
+                          <td className="px-3 py-2 text-center"><button onClick={() => removeEditItem(idx)} className="text-red-500 font-semibold bg-red-100 p-2 rounded hover:bg-red-200">&times;</button></td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-                <button onClick={addEditItem} className="mt-2 w-full py-2 bg-[#F0F4F8] border border-dashed border-[#94A3B8] text-[#64748B] font-bold text-[10px] uppercase rounded-lg hover:bg-[#E2E8F0] transition-colors">➕ Adicionar Item</button>
+                <button onClick={addEditItem} className="mt-2 w-full py-2 bg-canvas border border-dashed border-subtle text-muted font-semibold text-[11px] rounded-lg hover:bg-line transition-colors">➕ Adicionar Item</button>
               </div>
-              <div className="flex justify-between items-center bg-[#F8FAFC] p-4 rounded-lg border border-[#E2E8F0]">
-                <span className="text-sm font-black uppercase text-[#64748B]">Total Calculado</span>
-                <span className="text-2xl font-black text-[#336699]">{formatarMoeda(totalEdit)}</span>
+              <div className="flex justify-between items-center bg-surface-alt p-4 rounded-lg border border-line">
+                <span className="text-sm font-semibold text-muted">Total Calculado</span>
+                <span className="text-2xl font-bold text-accent">{formatarMoeda(totalEdit)}</span>
               </div>
-              <div><label className="block text-[10px] font-bold text-[#64748B] mb-1">OBSERVAÇÕES ADICIONAIS</label><input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded uppercase text-sm outline-none focus:border-[#336699]" value={modalEdit.op.observacao || ''} onChange={e => updateEditField('observacao', e.target.value)} /></div>
-              <button onClick={salvarEdicao} className="w-full bg-amber-500 hover:bg-amber-600 text-white font-black text-sm uppercase py-4 rounded-xl shadow-lg transition-colors">
-                💾 SALVAR ALTERAÇÕES DA OP
+              <div><label className="block text-[11px] font-semibold text-muted mb-1">Observações adicionais</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.observacao || ''} onChange={e => updateEditField('observacao', e.target.value)} /></div>
+              <button onClick={salvarEdicao} className={`${botaoCls('alerta', 'md')} w-full`}>
+                💾 Salvar alterações da OP
               </button>
             </div>
           </div>

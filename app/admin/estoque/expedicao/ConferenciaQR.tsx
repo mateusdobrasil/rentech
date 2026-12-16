@@ -9,6 +9,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { lerPecaAction, listarPecasAction, removerPecaAction } from './actions-fichas';
 import FormAvaria from '../manutencao/FormAvaria';
+import { botaoCls } from '../../../components/ui/erp';
 
 interface ItemResumo { id: string; descricao: string; qtd_prevista: string; saida_qtd: number | null; retorno_qtd: number | null }
 interface Peca {
@@ -115,9 +116,9 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 backdrop-blur-sm p-2 md:p-4" onClick={onFechar}>
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[95vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
-        <div className="p-4 flex justify-between items-center text-white bg-[#0C1D4D] flex-shrink-0">
-          <h3 className="font-black uppercase tracking-wider text-sm">📷 Conferir peças por QR</h3>
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[95vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
+        <div className="p-4 flex justify-between items-center text-white bg-navy flex-shrink-0">
+          <h3 className="font-bold text-sm">📷 Conferir peças por QR</h3>
           <button onClick={onFechar} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
         </div>
         <div className="p-4 md:p-6 overflow-y-auto space-y-4">
@@ -127,7 +128,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
           <div className="grid grid-cols-2 gap-2">
             {(['SAIDA', 'RETORNO'] as const).map(t => (
               <button key={t} onClick={() => setTipo(t)}
-                className={`py-3 rounded-xl text-sm font-black uppercase border-2 ${tipo === t ? (t === 'SAIDA' ? 'border-blue-600 bg-blue-50 text-blue-800' : 'border-emerald-600 bg-emerald-50 text-emerald-800') : 'border-[#E2E8F0] text-gray-400'}`}>
+                className={`py-3 rounded-lg text-sm font-bold border-2 ${tipo === t ? (t === 'SAIDA' ? 'border-blue-600 bg-blue-50 text-blue-800' : 'border-emerald-600 bg-emerald-50 text-emerald-800') : 'border-line text-gray-400'}`}>
                 {t === 'SAIDA' ? '⬆ Saída (separação)' : '⬇ Retorno (volta)'}
               </button>
             ))}
@@ -135,22 +136,22 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
           <form onSubmit={e => { e.preventDefault(); ler(codigo); }} className="flex gap-2">
             <input ref={inputRef} value={codigo} onChange={e => setCodigo(e.target.value)} autoFocus disabled={lendo}
               placeholder="Aponte o leitor para a etiqueta (ou digite o nº do patrimônio e Enter)"
-              className="flex-1 border-2 border-[#336699] rounded-xl px-4 py-3 text-base font-bold uppercase focus:outline-none" />
+              className="flex-1 border-2 border-accent rounded-lg px-4 py-3 text-base font-semibold focus:outline-none" />
             {temCamera && (
-              <button type="button" onClick={() => setCamera(c => !c)} className={`px-4 rounded-xl font-black text-xs uppercase border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-white border-[#CBD5E1] text-[#0C1D4D]'}`}>
+              <button type="button" onClick={() => setCamera(c => !c)} className={`px-4 rounded-lg font-bold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-white border-line-strong text-navy'}`}>
                 {camera ? 'Fechar câmera' : '📷 Câmera'}
               </button>
             )}
           </form>
-          {camera && <video ref={videoRef} playsInline muted className="w-full max-h-64 object-cover rounded-xl bg-black" />}
+          {camera && <video ref={videoRef} playsInline muted className="w-full max-h-64 object-cover rounded-lg bg-black" />}
           {msg && (
-            <p className={`text-sm font-bold rounded-lg p-3 border ${msg.tipo === 'ok' ? 'bg-green-50 border-green-200 text-green-700' : msg.tipo === 'aviso' ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-red-50 border-red-200 text-red-700'}`}>{msg.texto}</p>
+            <p className={`text-sm font-semibold rounded-lg p-3 border ${msg.tipo === 'ok' ? 'bg-green-50 border-green-200 text-green-700' : msg.tipo === 'aviso' ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-red-50 border-red-200 text-red-700'}`}>{msg.texto}</p>
           )}
 
           {itensComLeitura.length > 0 && (
             <div>
-              <p className="text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1">Contagem por item ({tipo === 'SAIDA' ? 'saída' : 'retorno'})</p>
-              <ul className="text-xs divide-y divide-[#F1F5F9] border border-[#E2E8F0] rounded-lg">
+              <p className="text-[12px] font-medium text-gray-500 mb-1">Contagem por item ({tipo === 'SAIDA' ? 'saída' : 'retorno'})</p>
+              <ul className="text-xs divide-y divide-surface-muted border border-line rounded-lg">
                 {itensComLeitura.map(i => {
                   const c = contagemItem(i.id);
                   const previsto = parseInt(i.qtd_prevista, 10);
@@ -158,7 +159,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
                   return (
                     <li key={i.id} className="flex justify-between px-3 py-2">
                       <span className="truncate pr-2">{i.descricao}</span>
-                      <span className={`font-black whitespace-nowrap ${alvo !== null && c === alvo ? 'text-emerald-700' : alvo !== null && c > alvo ? 'text-red-600' : 'text-[#0C1D4D]'}`}>{c}{alvo !== null ? ` / ${alvo}` : ''}</span>
+                      <span className={`font-bold whitespace-nowrap ${alvo !== null && c === alvo ? 'text-emerald-700' : alvo !== null && c > alvo ? 'text-red-600' : 'text-navy'}`}>{c}{alvo !== null ? ` / ${alvo}` : ''}</span>
                     </li>
                   );
                 })}
@@ -167,16 +168,16 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
           )}
 
           <div>
-            <p className="text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1">Peças lidas na {tipo === 'SAIDA' ? 'saída' : 'volta'} ({doTipo.length})</p>
+            <p className="text-[12px] font-medium text-gray-500 mb-1">Peças lidas na {tipo === 'SAIDA' ? 'saída' : 'volta'} ({doTipo.length})</p>
             {doTipo.length === 0 ? <p className="text-xs text-gray-400">Nenhuma ainda.</p> : (
-              <ul className="text-xs divide-y divide-[#F1F5F9] border border-[#E2E8F0] rounded-lg max-h-56 overflow-y-auto">
+              <ul className="text-xs divide-y divide-surface-muted border border-line rounded-lg max-h-56 overflow-y-auto">
                 {doTipo.map(p => (
                   <li key={p.id} className="flex justify-between items-center px-3 py-1.5">
-                    <span><strong className="text-[#0C1D4D]">{p.numero}</strong> <span className="text-gray-500">{p.produto}</span></span>
+                    <span><strong className="text-navy">{p.numero}</strong> <span className="text-gray-500">{p.produto}</span></span>
                     <span className="flex items-center gap-3 text-gray-400 whitespace-nowrap">
                       {new Date(p.lido_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · {p.lido_por}
-                      {p.tipo === 'RETORNO' && <button onClick={() => setAvariaDe(p)} className="text-amber-600 hover:text-amber-800 font-black">⚠ avaria</button>}
-                      <button onClick={() => remover(p)} className="text-red-400 hover:text-red-600 font-bold">desfazer</button>
+                      {p.tipo === 'RETORNO' && <button onClick={() => setAvariaDe(p)} className="text-amber-600 hover:text-amber-800 font-bold">⚠ avaria</button>}
+                      <button onClick={() => remover(p)} className="text-red-400 hover:text-red-600 font-semibold">desfazer</button>
                     </span>
                   </li>
                 ))}
@@ -197,11 +198,11 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
             onSalvo={r => { setAvariaDe(null); setMsg({ tipo: 'aviso', texto: `⚠ Avaria #${r.avariaId} registrada para ${avariaDe.numero}${r.manutencaoId ? ` — OS de manutenção #${r.manutencaoId} aberta` : ''}.` }); }}
           />
         )}
-        <div className="p-4 border-t border-[#E2E8F0] flex justify-between items-center gap-2 flex-shrink-0">
-          <p className="text-[10px] text-gray-500">As quantidades lidas já estão no checklist — salve para gravar.</p>
+        <div className="p-4 border-t border-line flex justify-between items-center gap-2 flex-shrink-0">
+          <p className="text-[11px] text-gray-500">As quantidades lidas já estão no checklist — salve para gravar.</p>
           <div className="flex gap-2">
-            <button onClick={onFechar} className="px-4 py-2 rounded-lg text-xs font-bold uppercase text-gray-500 border border-[#E2E8F0]">Fechar</button>
-            <button onClick={() => { onSalvar(); onFechar(); }} className="bg-[#0C1D4D] text-white px-5 py-2 rounded-lg text-xs font-bold uppercase">Salvar checklist</button>
+            <button onClick={onFechar} className={botaoCls('secundario', 'sm')}>Fechar</button>
+            <button onClick={() => { onSalvar(); onFechar(); }} className={botaoCls('primario', 'sm')}>Salvar checklist</button>
           </div>
         </div>
       </div>

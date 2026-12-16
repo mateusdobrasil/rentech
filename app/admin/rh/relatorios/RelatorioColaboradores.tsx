@@ -9,6 +9,7 @@ import { relatorioColaboradoresAction, type LinhaColaborador, type SituacaoColab
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import { useToast } from '../../../components/ui/NotificationProvider';
+import { botaoCls } from '../../../components/ui/erp';
 
 type FiltroSituacao = 'EM_QUADRO' | SituacaoColaborador | 'TODOS';
 
@@ -180,7 +181,7 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
     }
   };
 
-  const sel = 'p-2 border border-[#CBD5E1] rounded-lg text-sm font-bold bg-[#F8FAFC] text-[#0A2A4A] cursor-pointer';
+  const sel = 'p-2 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt text-ink cursor-pointer';
 
   return (
     <div>
@@ -189,24 +190,24 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
         @media print { @page { size: A4 landscape; margin: 8mm; } }
       `}</style>
 
-      <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-4 mb-4 no-print print:hidden">
+      <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-4 no-print print:hidden">
         <div>
-          <h2 className="text-lg font-black text-[#7C3AED] uppercase tracking-wider">👥 Relatório de Colaboradores</h2>
-          <p className="text-sm text-[#64748B]">Ficha cadastral, contato{podeVerValores ? ' e remuneração' : ''} de cada colaborador — situação de hoje, não depende do mês selecionado acima.{!carregando && !podeVerValores && ' Salário e benefícios aparecem só para quem tem acesso ao Financeiro.'}</p>
+          <h2 className="text-base font-semibold text-[#7C3AED]">👥 Relatório de Colaboradores</h2>
+          <p className="text-sm text-muted">Ficha cadastral, contato{podeVerValores ? ' e remuneração' : ''} de cada colaborador — situação de hoje, não depende do mês selecionado acima.{!carregando && !podeVerValores && ' Salário e benefícios aparecem só para quem tem acesso ao Financeiro.'}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <button onClick={onVoltar} className="text-[#64748B] font-bold text-sm hover:text-[#0C1D4D] transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
-          <button onClick={exportarExcel} disabled={carregando || exportando || filtradas.length === 0} className="bg-[#16A34A] text-white font-black uppercase tracking-widest text-xs px-5 py-3 rounded-xl shadow-md hover:bg-[#15803D] transition-all disabled:opacity-50">
+          <button onClick={onVoltar} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
+          <button onClick={exportarExcel} disabled={carregando || exportando || filtradas.length === 0} className={botaoCls('sucesso', 'sm')}>
             {exportando ? 'Gerando...' : '📗 Excel'}
           </button>
-          <button onClick={() => window.print()} disabled={carregando || filtradas.length === 0} className="bg-[#7C3AED] text-white font-black uppercase tracking-widest text-xs px-5 py-3 rounded-xl shadow-md hover:bg-[#6D28D9] transition-all disabled:opacity-50">
+          <button onClick={() => window.print()} disabled={carregando || filtradas.length === 0} className="bg-[#7C3AED] text-white font-bold text-xs px-5 py-3 rounded-lg shadow-md hover:bg-[#6D28D9] transition-all disabled:opacity-50">
             🖨️ Imprimir / PDF
           </button>
         </div>
       </div>
 
       {/* filtros */}
-      <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-wrap items-center gap-3 mb-4 no-print print:hidden">
+      <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3 mb-4 no-print print:hidden">
         <select value={situacao} onChange={e => setSituacao(e.target.value as FiltroSituacao)} className={sel}>
           <option value="EM_QUADRO">Em quadro (sem desligados)</option>
           <option value="ATIVO">Só ativos trabalhando</option>
@@ -226,9 +227,9 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
         <input
           value={busca} onChange={e => setBusca(e.target.value)}
           placeholder="Buscar nome, cargo, CPF ou celular"
-          className="p-2 border border-[#CBD5E1] rounded-lg text-sm font-bold bg-[#F8FAFC] text-[#0A2A4A] placeholder:text-gray-400 flex-grow min-w-[220px]"
+          className="p-2 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt text-ink placeholder:text-gray-400 flex-grow min-w-[220px]"
         />
-        <div className="flex items-center gap-4 text-xs font-black uppercase tracking-wider text-[#334155]">
+        <div className="flex items-center gap-4 text-xs font-bold uppercase tracking-wider text-slate-700">
           <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={verContato} onChange={e => setVerContato(e.target.checked)} /> Contato</label>
           {podeVerValores && (
             <label className="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={marcouRemuneracao} onChange={e => setVerRemuneracao(e.target.checked)} /> Salário e benefícios</label>
@@ -238,12 +239,12 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
 
       {/* cabeçalho de impressão */}
       <div className="hidden print:block mb-3 border-b-2 border-black pb-2">
-        <h1 className="text-xl font-black uppercase">Relatório de Colaboradores</h1>
+        <h1 className="text-xl font-semibold">Relatório de Colaboradores</h1>
         <p className="text-xs">Emitido em {new Date().toLocaleDateString('pt-BR')} • {filtradas.length} colaborador(es) • {descricaoFiltros}</p>
       </div>
 
       {carregando ? (
-        <div className="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+        <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
           Montando a lista de colaboradores...
         </div>
       ) : (
@@ -256,12 +257,12 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
             {verRemuneracao && <Kpi titulo="Benefícios + bônus / mês" valor={formatarMoeda(kpis.beneficios)} cor="#7C3AED" sub="Valores fixos; diárias à parte" />}
           </div>
 
-          <p className="text-xs font-bold text-[#64748B] mb-2 no-print print:hidden">{filtradas.length} colaborador(es) • {descricaoFiltros}</p>
+          <p className="text-xs font-semibold text-muted mb-2 no-print print:hidden">{filtradas.length} colaborador(es) • {descricaoFiltros}</p>
 
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-x-auto print:overflow-visible print:border-none print:shadow-none">
+          <div className="bg-white rounded-xl shadow-sm border border-line overflow-x-auto print:overflow-visible print:border-none print:shadow-none">
             <table className="w-full text-left text-xs print:text-[9px]">
-              <thead className="bg-[#F8FAFC] print:bg-transparent border-b-2 border-[#CBD5E1] print:border-black">
-                <tr className="text-[10px] print:text-[8px] uppercase font-black tracking-wider text-[#0C1D4D]">
+              <thead className="bg-surface-alt print:bg-transparent border-b-2 border-line-strong print:border-black">
+                <tr className="text-[10px] print:text-[8px] uppercase font-bold tracking-wider text-navy">
                   <th className="p-3 print:p-1">Colaborador</th>
                   <th className="p-3 print:p-1">Cargo / Depto.</th>
                   <th className="p-3 print:p-1">Contrato</th>
@@ -272,58 +273,58 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
                   {verRemuneracao && <th className="p-3 print:p-1">Benefícios e bônus fixos</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-surface-muted">
                 {filtradas.length === 0 && (
-                  <tr><td colSpan={8} className="p-10 text-center text-gray-400 font-bold uppercase">Nenhum colaborador com esses filtros.</td></tr>
+                  <tr><td colSpan={8} className="p-10 text-center text-gray-400 font-semibold uppercase">Nenhum colaborador com esses filtros.</td></tr>
                 )}
                 {filtradas.map(l => (
-                  <tr key={l.id} className="align-top hover:bg-[#F8FAFC] print:hover:bg-transparent print-break">
+                  <tr key={l.id} className="align-top hover:bg-surface-alt print:hover:bg-transparent print-break">
                     <td className="p-3 print:p-1">
-                      <span className="font-black text-[#0C1D4D] block">{l.nome}</span>
-                      {l.cpf && <span className="text-[10px] text-gray-500 font-bold block">CPF {formatarCpf(l.cpf)}</span>}
-                      <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>{nomeEmpresa(l.empresaId)}</span>
+                      <span className="font-bold text-navy block">{l.nome}</span>
+                      {l.cpf && <span className="text-[10px] text-gray-500 font-semibold block">CPF {formatarCpf(l.cpf)}</span>}
+                      <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>{nomeEmpresa(l.empresaId)}</span>
                     </td>
                     <td className="p-3 print:p-1">
-                      <span className="font-bold text-[#334155] block">{l.cargo || '—'}</span>
-                      <span className="text-[10px] text-gray-500 font-bold uppercase">{l.departamento || ''}</span>
+                      <span className="font-semibold text-slate-700 block">{l.cargo || '—'}</span>
+                      <span className="text-[10px] text-gray-500 font-semibold uppercase">{l.departamento || ''}</span>
                     </td>
-                    <td className="p-3 print:p-1 font-bold text-[#334155]">{l.tipoContrato || '—'}</td>
+                    <td className="p-3 print:p-1 font-semibold text-slate-700">{l.tipoContrato || '—'}</td>
                     <td className="p-3 print:p-1">
-                      <span className="font-bold text-[#334155] block">{formatarDataBR(l.dataAdmissao)}</span>
-                      <span className="text-[10px] text-gray-500 font-bold">{tempoDeCasa(l.dataAdmissao, l.situacao === 'DESLIGADO' ? l.dataDesligamento : null)}</span>
+                      <span className="font-semibold text-slate-700 block">{formatarDataBR(l.dataAdmissao)}</span>
+                      <span className="text-[10px] text-gray-500 font-semibold">{tempoDeCasa(l.dataAdmissao, l.situacao === 'DESLIGADO' ? l.dataDesligamento : null)}</span>
                     </td>
                     <td className="p-3 print:p-1">
-                      <span className={`text-[9px] font-black px-2 py-0.5 rounded-full border uppercase inline-block ${COR_SITUACAO[l.situacao]}`}>{LABEL_SITUACAO[l.situacao]}</span>
-                      {l.situacaoDetalhe && <span className="text-[10px] text-gray-500 font-bold block mt-0.5">{l.situacaoDetalhe}</span>}
+                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full border uppercase inline-block ${COR_SITUACAO[l.situacao]}`}>{LABEL_SITUACAO[l.situacao]}</span>
+                      {l.situacaoDetalhe && <span className="text-[10px] text-gray-500 font-semibold block mt-0.5">{l.situacaoDetalhe}</span>}
                     </td>
                     {verContato && (
                       <td className="p-3 print:p-1 min-w-[230px] max-w-[300px]">
-                        {l.celular && <span className="font-bold text-[#334155] block whitespace-nowrap">📱 {formatarCelular(l.celular)}</span>}
-                        {l.email && <span className="text-[#334155] block break-words">✉️ {l.email}</span>}
+                        {l.celular && <span className="font-semibold text-slate-700 block whitespace-nowrap">📱 {formatarCelular(l.celular)}</span>}
+                        {l.email && <span className="text-slate-700 block break-words">✉️ {l.email}</span>}
                         {l.endereco && <span className="text-[10px] text-gray-500 block">📍 {l.endereco}</span>}
                         {!l.celular && !l.email && !l.endereco && <span className="text-gray-400">—</span>}
                       </td>
                     )}
                     {verRemuneracao && (
                       <td className="p-3 print:p-1 text-right whitespace-nowrap">
-                        <span className="font-black text-[#0C1D4D] block">{salarioReferencia(l) > 0 ? formatarMoeda(salarioReferencia(l)) : <span className="text-gray-400">—</span>}</span>
+                        <span className="font-bold text-navy block">{salarioReferencia(l) > 0 ? formatarMoeda(salarioReferencia(l)) : <span className="text-gray-400">—</span>}</span>
                         {l.salarioContrato > 0 && l.salarioFolha > 0 && l.salarioContrato !== l.salarioFolha && (
-                          <span className="text-[10px] text-gray-500 font-bold block">Folha {formatarMoeda(l.salarioFolha)}</span>
+                          <span className="text-[10px] text-gray-500 font-semibold block">Folha {formatarMoeda(l.salarioFolha)}</span>
                         )}
-                        {l.valorDiaria > 0 && <span className="text-[10px] text-gray-500 font-bold block">Diária {formatarMoeda(l.valorDiaria)}</span>}
+                        {l.valorDiaria > 0 && <span className="text-[10px] text-gray-500 font-semibold block">Diária {formatarMoeda(l.valorDiaria)}</span>}
                       </td>
                     )}
                     {verRemuneracao && (
                       <td className="p-3 print:p-1 min-w-[220px]">
                         {l.beneficios.length === 0 && l.bonusFixos.length === 0 && <span className="text-gray-400">—</span>}
                         {l.beneficios.map((b, i) => (
-                          <span key={'b' + i} className="block text-[#334155]"><strong className="font-black text-[10px] uppercase">{b.tipo}</strong> {textoBeneficio(b)}</span>
+                          <span key={'b' + i} className="block text-slate-700"><strong className="font-bold text-[10px] uppercase">{b.tipo}</strong> {textoBeneficio(b)}</span>
                         ))}
                         {l.bonusFixos.map((b, i) => (
-                          <span key={'x' + i} className="block text-[#7C3AED]"><strong className="font-black text-[10px] uppercase">Bônus</strong> {b.descricao}: {formatarMoeda(b.valor)}{b.ate ? ` (até ${b.ate.split('-').reverse().join('/')})` : ''}</span>
+                          <span key={'x' + i} className="block text-[#7C3AED]"><strong className="font-bold text-[10px] uppercase">Bônus</strong> {b.descricao}: {formatarMoeda(b.valor)}{b.ate ? ` (até ${b.ate.split('-').reverse().join('/')})` : ''}</span>
                         ))}
                         {(l.totalBeneficiosMes + l.totalBonusMes) > 0 && (
-                          <span className="block mt-1 pt-1 border-t border-[#F1F5F9] font-black text-[#0C1D4D]">
+                          <span className="block mt-1 pt-1 border-t border-surface-muted font-bold text-navy">
                             Total fixo/mês {formatarMoeda(l.totalBeneficiosMes + l.totalBonusMes)}{l.temBeneficioPorDiaria ? ' + diárias' : ''}
                           </span>
                         )}
@@ -341,9 +342,9 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
 }
 
 const Kpi = ({ titulo, valor, cor, sub }: { titulo: string; valor: string; cor: string; sub?: string }) => (
-  <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 print:p-2">
-    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{titulo}</p>
-    <p className="text-xl font-black" style={{ color: cor }}>{valor}</p>
-    {sub && <p className="text-[10px] font-bold text-gray-500 mt-0.5">{sub}</p>}
+  <div className="bg-white rounded-xl shadow-sm border border-line p-4 print:p-2">
+    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{titulo}</p>
+    <p className="text-xl font-bold" style={{ color: cor }}>{valor}</p>
+    {sub && <p className="text-[10px] font-semibold text-gray-500 mt-0.5">{sub}</p>}
   </div>
 );

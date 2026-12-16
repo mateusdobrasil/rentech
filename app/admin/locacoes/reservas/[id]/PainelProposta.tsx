@@ -12,6 +12,7 @@ import Modal from '../../../../components/ui/Modal';
 import { useToast, useConfirm, usePrompt } from '../../../../components/ui/NotificationProvider';
 import { formatarMoeda } from '../../../../lib/formatadores';
 import type { StatusFicha } from '../actions';
+import { botaoCls, cls, tab } from '../../../../components/ui/erp';
 
 interface Proposta {
   id: number; versao: number; status: 'ENVIADO' | 'VISUALIZADO' | 'ASSINADO' | 'REJEITADO' | 'CANCELADO';
@@ -21,8 +22,8 @@ interface Proposta {
 }
 
 const COR: Record<Proposta['status'], string> = {
-  ENVIADO: 'bg-blue-100 text-blue-700', VISUALIZADO: 'bg-cyan-100 text-cyan-700', ASSINADO: 'bg-emerald-100 text-emerald-700',
-  REJEITADO: 'bg-red-100 text-red-600', CANCELADO: 'bg-gray-100 text-gray-500',
+  ENVIADO: 'bg-blue-50 text-blue-700 ring-blue-200', VISUALIZADO: 'bg-cyan-50 text-cyan-700 ring-cyan-200', ASSINADO: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  REJEITADO: 'bg-red-50 text-red-600 ring-red-200', CANCELADO: 'bg-gray-50 text-gray-500 ring-gray-200',
 };
 const ROTULO: Record<Proposta['status'], string> = { ENVIADO: 'Enviada', VISUALIZADO: 'Visualizada', ASSINADO: 'Assinada', REJEITADO: 'Recusada', CANCELADO: 'Cancelada' };
 const dataHora = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '');
@@ -133,24 +134,23 @@ export default function PainelProposta({ fichaId, accessToken, status, alterado,
     catch { await confirmar({ title: 'Link de assinatura', message: p.link_assinatura, confirmLabel: 'OK' }); }
   };
 
-  const btn = 'px-3 py-2 rounded-lg font-bold uppercase text-[10px] tracking-wider disabled:opacity-40';
-  const inputCls = 'w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#336699]';
-  const labelCls = 'block text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1';
-
-  return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 md:p-6">
+  const btn = 'px-3 py-2 rounded-lg font-semibold uppercase text-[11px] tracking-wider disabled:opacity-40';
+  const inputCls = cls.input;
+  const labelCls = cls.rotulo;
+return (
+    <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
         <div>
-          <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">Proposta ao cliente</h2>
-          <p className="text-[10px] text-gray-500 mt-0.5">PDF com os itens, valores e condições. O cliente assina pela Autentique; ao assinar, a ficha é aprovada e os equipamentos são reservados automaticamente.</p>
+          <h2 className="text-sm font-semibold text-navy">Proposta ao cliente</h2>
+          <p className="text-[11px] text-gray-500 mt-0.5">PDF com os itens, valores e condições. O cliente assina pela Autentique; ao assinar, a ficha é aprovada e os equipamentos são reservados automaticamente.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-[10px] font-black uppercase text-gray-500">
+          <label className="flex items-center gap-2 text-[12px] font-medium text-gray-500">
             <input type="checkbox" checked={mostrarValores} onChange={e => setMostrarValores(e.target.checked)} />
             Valor por item
           </label>
-          <button onClick={previa} disabled={gerando} className={`${btn} bg-white border border-[#CBD5E1] text-[#0C1D4D]`}>{gerando ? 'Gerando...' : '📄 Baixar PDF'}</button>
-          {podeEnviar && <button onClick={abrirEnvio} disabled={!!indisponivel} className={`${btn} bg-[#0C1D4D] hover:bg-[#284B8C] text-white`}>✍ Enviar proposta</button>}
+          <button onClick={previa} disabled={gerando} className={`${btn} bg-white border border-line-strong text-navy`}>{gerando ? 'Gerando...' : '📄 Baixar PDF'}</button>
+          {podeEnviar && <button onClick={abrirEnvio} disabled={!!indisponivel} className={`${btn} bg-navy hover:bg-navy-hover text-white`}>✍ Enviar proposta</button>}
         </div>
       </div>
 
@@ -164,33 +164,33 @@ export default function PainelProposta({ fichaId, accessToken, status, alterado,
       {!carregando && !indisponivel && propostas.length === 0 && <p className="text-xs text-gray-400">Nenhuma proposta enviada ainda.</p>}
       {propostas.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className={tab.tabela}>
             <thead>
-              <tr className="text-left text-[10px] font-black text-gray-500 uppercase tracking-wider border-b border-[#E2E8F0]">
-                <th className="p-2">Versão</th><th className="p-2">Situação</th><th className="p-2">Para</th><th className="p-2">Andamento</th><th className="p-2 text-right">Valor</th><th className="p-2"></th>
+              <tr className={tab.cabecalho}>
+                <th className={tab.th}>Versão</th><th className={tab.th}>Situação</th><th className={tab.th}>Para</th><th className={tab.th}>Andamento</th><th className={`${tab.th} text-right`}>Valor</th><th className={tab.th}></th>
               </tr>
             </thead>
             <tbody>
               {propostas.map(p => (
-                <tr key={p.id} className={`border-b border-[#F1F5F9] align-top ${p.status === 'CANCELADO' ? 'opacity-60' : ''}`}>
-                  <td className="p-2 font-black text-[#0C1D4D]">v{p.versao}{p.sandbox && <span className="block text-[9px] text-amber-600 font-bold">TESTE</span>}</td>
-                  <td className="p-2"><span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase ${COR[p.status]}`}>{ROTULO[p.status]}</span>
-                    {p.motivo_cancelamento && <span className="block text-[10px] text-gray-400 mt-0.5">{p.motivo_cancelamento}</span>}</td>
-                  <td className="p-2"><p className="font-bold">{p.signatario_nome}</p><p className="text-[10px] text-gray-400">{p.signatario_celular || p.signatario_email}</p></td>
-                  <td className="p-2 text-[10px] text-gray-500 whitespace-nowrap">
+                <tr key={p.id} className={`border-b border-surface-muted align-top ${p.status === 'CANCELADO' ? 'opacity-60' : ''}`}>
+                  <td className="px-3 py-2 font-bold text-navy">v{p.versao}{p.sandbox && <span className="block text-[11px] text-amber-600 font-semibold">Teste</span>}</td>
+                  <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${COR[p.status]}`}>{ROTULO[p.status]}</span>
+                    {p.motivo_cancelamento && <span className="block text-[11px] text-gray-400 mt-0.5">{p.motivo_cancelamento}</span>}</td>
+                  <td className="px-3 py-2"><p className="font-semibold">{p.signatario_nome}</p><p className="text-[11px] text-gray-400">{p.signatario_celular || p.signatario_email}</p></td>
+                  <td className="px-3 py-2 text-[11px] text-gray-500 whitespace-nowrap">
                     <p>Enviada {dataHora(p.enviado_em)}{p.enviado_por ? ` · ${p.enviado_por}` : ''}</p>
                     {p.visualizado_em && <p>Vista {dataHora(p.visualizado_em)}</p>}
-                    {p.assinado_em && <p className="text-emerald-700 font-bold">Assinada {dataHora(p.assinado_em)}</p>}
-                    {p.rejeitado_em && <p className="text-red-600 font-bold">Recusada {dataHora(p.rejeitado_em)}</p>}
+                    {p.assinado_em && <p className="text-emerald-700 font-semibold">Assinada {dataHora(p.assinado_em)}</p>}
+                    {p.rejeitado_em && <p className="text-red-600 font-semibold">Recusada {dataHora(p.rejeitado_em)}</p>}
                   </td>
-                  <td className="p-2 text-right font-bold whitespace-nowrap">{p.valor_total !== null ? formatarMoeda(Number(p.valor_total)) : '—'}</td>
-                  <td className="p-2 text-right whitespace-nowrap space-x-2">
-                    {['ENVIADO', 'VISUALIZADO'].includes(p.status) && <button onClick={() => atualizar(p)} disabled={ocupado === p.id} className="text-[10px] font-black uppercase text-[#336699] hover:underline">Atualizar</button>}
-                    {p.status === 'ASSINADO' && <button onClick={() => baixar(p, 'ASSINADO')} disabled={ocupado === p.id} className="text-[10px] font-black uppercase text-emerald-700 hover:underline">PDF assinado</button>}
-                    {p.status === 'ASSINADO' && !p.pdf_assinado_path && <button onClick={() => atualizar(p)} disabled={ocupado === p.id} className="text-[10px] font-black uppercase text-[#336699] hover:underline">Buscar assinado</button>}
-                    <button onClick={() => baixar(p, 'ORIGINAL')} disabled={ocupado === p.id} className="text-[10px] font-black uppercase text-gray-500 hover:underline">Original</button>
-                    {['ENVIADO', 'VISUALIZADO'].includes(p.status) && p.link_assinatura && <button onClick={() => copiarLink(p)} className="text-[10px] font-black uppercase text-gray-500 hover:underline">Link</button>}
-                    {['ENVIADO', 'VISUALIZADO'].includes(p.status) && <button onClick={() => cancelar(p)} disabled={ocupado === p.id} className="text-[10px] font-black uppercase text-red-500 hover:underline">Cancelar</button>}
+                  <td className="px-3 py-2 text-right font-semibold whitespace-nowrap">{p.valor_total !== null ? formatarMoeda(Number(p.valor_total)) : '—'}</td>
+                  <td className="px-3 py-2 text-right whitespace-nowrap space-x-2">
+                    {['ENVIADO', 'VISUALIZADO'].includes(p.status) && <button onClick={() => atualizar(p)} disabled={ocupado === p.id} className="text-[12px] font-medium text-accent hover:underline">Atualizar</button>}
+                    {p.status === 'ASSINADO' && <button onClick={() => baixar(p, 'ASSINADO')} disabled={ocupado === p.id} className="text-[12px] font-medium text-emerald-700 hover:underline">PDF assinado</button>}
+                    {p.status === 'ASSINADO' && !p.pdf_assinado_path && <button onClick={() => atualizar(p)} disabled={ocupado === p.id} className="text-[12px] font-medium text-accent hover:underline">Buscar assinado</button>}
+                    <button onClick={() => baixar(p, 'ORIGINAL')} disabled={ocupado === p.id} className="text-[12px] font-medium text-gray-500 hover:underline">Original</button>
+                    {['ENVIADO', 'VISUALIZADO'].includes(p.status) && p.link_assinatura && <button onClick={() => copiarLink(p)} className="text-[12px] font-medium text-gray-500 hover:underline">Link</button>}
+                    {['ENVIADO', 'VISUALIZADO'].includes(p.status) && <button onClick={() => cancelar(p)} disabled={ocupado === p.id} className="text-[12px] font-medium text-red-500 hover:underline">Cancelar</button>}
                   </td>
                 </tr>
               ))}
@@ -202,26 +202,26 @@ export default function PainelProposta({ fichaId, accessToken, status, alterado,
       <Modal open={modal} onClose={() => setModal(false)} title="Enviar proposta para assinatura"
         footer={
           <div className="flex justify-end gap-2">
-            <button onClick={() => setModal(false)} className="px-4 py-2 rounded-lg text-xs font-bold uppercase text-gray-500 border border-[#E2E8F0]">Cancelar</button>
-            <button onClick={enviar} disabled={enviando} className="bg-[#0C1D4D] hover:bg-[#284B8C] disabled:opacity-50 text-white px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider">{enviando ? 'Enviando...' : 'Enviar'}</button>
+            <button onClick={() => setModal(false)} className={botaoCls('secundario', 'sm')}>Cancelar</button>
+            <button onClick={enviar} disabled={enviando} className={botaoCls('primario', 'sm')}>{enviando ? 'Enviando...' : 'Enviar'}</button>
           </div>
         }>
-        <p className="text-xs text-[#64748B]">A Autentique envia o link de assinatura para a pessoa abaixo. {propostas.some(p => ['ENVIADO', 'VISUALIZADO'].includes(p.status)) && <strong>A proposta anterior ainda aberta será cancelada.</strong>}</p>
+        <p className="text-xs text-muted">A Autentique envia o link de assinatura para a pessoa abaixo. {propostas.some(p => ['ENVIADO', 'VISUALIZADO'].includes(p.status)) && <strong>A proposta anterior ainda aberta será cancelada.</strong>}</p>
         <div><label className={labelCls}>Quem vai assinar</label><input value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} className={inputCls} /></div>
         <div>
           <label className={labelCls}>Enviar por</label>
           <div className="grid grid-cols-2 gap-2">
             {(['WHATSAPP', 'EMAIL'] as const).map(c => (
               <button key={c} type="button" onClick={() => setForm({ ...form, canal: c })}
-                className={`py-2 rounded-lg text-xs font-black uppercase border-2 ${form.canal === c ? 'border-[#336699] bg-blue-50 text-[#0C1D4D]' : 'border-[#E2E8F0] text-gray-500'}`}>{c === 'WHATSAPP' ? 'WhatsApp' : 'E-mail'}</button>
+                className={`py-2 rounded-lg text-xs font-bold border-2 ${form.canal === c ? 'border-accent bg-blue-50 text-navy' : 'border-line text-gray-500'}`}>{c === 'WHATSAPP' ? 'WhatsApp' : 'E-mail'}</button>
             ))}
           </div>
         </div>
         {form.canal === 'WHATSAPP'
           ? <div><label className={labelCls}>Celular (WhatsApp)</label><input value={form.celular} onChange={e => setForm({ ...form, celular: e.target.value })} placeholder="(11) 99999-0000" className={inputCls} /></div>
           : <div><label className={labelCls}>E-mail</label><input value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="cliente@empresa.com.br" className={inputCls} /></div>}
-        <p className="text-[10px] text-gray-400 -mt-2">PDF {mostrarValores ? 'com' : 'sem'} valor por item (altere em “Valor por item” no painel). O total sempre aparece.</p>
-        <label className="flex items-center gap-2 text-xs font-bold text-amber-700">
+        <p className="text-[11px] text-gray-400 -mt-2">PDF {mostrarValores ? 'com' : 'sem'} valor por item (altere em “Valor por item” no painel). O total sempre aparece.</p>
+        <label className="flex items-center gap-2 text-xs font-semibold text-amber-700">
           <input type="checkbox" checked={form.sandbox} onChange={e => setForm({ ...form, sandbox: e.target.checked })} />
           Envio de teste (sandbox da Autentique — não gasta crédito, sem validade jurídica)
         </label>

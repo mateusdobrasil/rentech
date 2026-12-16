@@ -70,15 +70,15 @@ export default function LeitorQR({ onLer, desabilitado, placeholder }: {
       <form onSubmit={e => { e.preventDefault(); ler(codigo); }} className="flex gap-2">
         <input ref={inputRef} value={codigo} onChange={e => setCodigo(e.target.value)} autoFocus disabled={desabilitado || ocupado}
           placeholder={placeholder || 'Aponte o leitor para a etiqueta (ou digite o nº e Enter)'}
-          className="flex-1 min-w-0 border-2 border-[#336699] rounded-xl px-4 py-3 text-base font-bold uppercase focus:outline-none disabled:opacity-50" />
+          className="flex-1 min-w-0 border-2 border-accent rounded-lg px-4 py-3 text-base font-semibold focus:outline-none disabled:opacity-50" />
         {temCamera && (
           <button type="button" onClick={() => setCamera(c => !c)} disabled={desabilitado}
-            className={`px-4 rounded-xl font-black text-xs uppercase border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-white border-[#CBD5E1] text-[#0C1D4D]'}`}>
+            className={`px-4 rounded-lg font-bold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-white border-line-strong text-navy'}`}>
             {camera ? 'Fechar' : '📷 Câmera'}
           </button>
         )}
       </form>
-      {camera && <video ref={videoRef} playsInline muted className="w-full max-h-64 object-cover rounded-xl bg-black" />}
+      {camera && <video ref={videoRef} playsInline muted className="w-full max-h-64 object-cover rounded-lg bg-black" />}
       {erroCamera && <p className="text-xs text-red-600">Câmera: {erroCamera}</p>}
     </div>
   );

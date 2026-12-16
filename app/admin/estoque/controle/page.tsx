@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { registrarLogAuditoria, criarVinculoAcessorio, removerVinculoAcessorio } from '../../../actions';
 import ConferenciaCatalogo from './ConferenciaCatalogo';
@@ -10,6 +9,7 @@ import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 // Interfaces do Banco de Dados
 interface Categoria {
@@ -45,7 +45,6 @@ interface Gatilho {
 }
 
 export default function PainelEstoque() {
-  const router = useRouter();
   const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken, permissaoBruta } = usePageAccess({ nomeFallback: 'Usuário' });
   const toast = useToast();
 
@@ -514,57 +513,33 @@ export default function PainelEstoque() {
   // RENDERIZAÇÃO
   // ============================================================================
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar o Controle de Estoque.</p>
-          <button onClick={() => router.push('/admin/estoque')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar o Controle de Estoque." voltarPara="/admin/estoque" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics/>
 
       {/* IDENTIFICAÇÃO E NAVEGAÇÃO ALINHADOS À NAVBAR GLOBAL */}
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex justify-between items-center shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">
-          📦 <strong>Olá, {usuarioAtual}</strong>. Gerencie o catálogo técnico de equipamentos e categorias da locadora.
-        </p>
-        <button onClick={() => router.push('/admin/estoque')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR AO HUB
-        </button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Controle de Estoque" descricao="Gestão de entrada, saída e manutenção de equipamentos cadastrados." /></div>
       </div>
 
       {/* NAVEGAÇÃO POR ABAS */}
       <div className="px-4 md:px-8 pt-6 flex-shrink-0">
-        <div className="flex flex-wrap gap-2 border-b-2 border-[#E2E8F0]">
+        <div className="flex flex-wrap gap-2 border-b-2 border-line">
           <button
             onClick={() => setAbaAtiva('equipamentos')}
-            className={`px-5 py-3 font-black text-xs uppercase tracking-wider transition-colors border-b-2 -mb-0.5 ${abaAtiva === 'equipamentos' ? 'border-[#336699] text-[#336699]' : 'border-transparent text-[#94A3B8] hover:text-[#64748B]'}`}
+            className={`px-5 py-3 font-bold text-xs transition-colors border-b-2 -mb-0.5 ${abaAtiva === 'equipamentos' ? 'border-accent text-accent' : 'border-transparent text-subtle hover:text-muted'}`}
           >
             🔧 Equipamentos/Periféricos
           </button>
           <button
             onClick={() => setAbaAtiva('catalogo')}
-            className={`px-5 py-3 font-black text-xs uppercase tracking-wider transition-colors border-b-2 -mb-0.5 ${abaAtiva === 'catalogo' ? 'border-[#336699] text-[#336699]' : 'border-transparent text-[#94A3B8] hover:text-[#64748B]'}`}
+            className={`px-5 py-3 font-bold text-xs transition-colors border-b-2 -mb-0.5 ${abaAtiva === 'catalogo' ? 'border-accent text-accent' : 'border-transparent text-subtle hover:text-muted'}`}
           >
             🔗 Ligar a Produtos
           </button>
@@ -574,46 +549,46 @@ export default function PainelEstoque() {
       {/* BARRA DE CONTROLE (BUSCA E AÇÕES) — só na aba de equipamentos */}
       {abaAtiva === 'equipamentos' && (
       <div className="px-4 md:px-8 pt-6 flex-shrink-0">
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-[#E2E8F0] flex flex-col md:flex-row gap-4 justify-between items-center">
+        <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col md:flex-row gap-4 justify-between items-center">
           <div className="flex w-full md:w-auto gap-4 flex-grow max-w-2xl">
             <input
               type="text"
               placeholder="🔍 Buscar equipamento..."
-              className="flex-grow p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-semibold text-[#0C1D4D] focus:border-[#336699] outline-none"
+              className="flex-grow p-3 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
             />
             <select
-              className="p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer w-48"
+              className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer w-48"
               value={filtroCategoria}
               onChange={(e) => setFiltroCategoria(e.target.value)}
             >
-              <option value="TODOS">TODAS CATEGORIAS</option>
+              <option value="TODOS">Todas categorias</option>
               {categorias.map(cat => <option key={cat.id} value={cat.id}>{cat.nome}</option>)}
             </select>
             <select
-              className="p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer w-48 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer w-48 disabled:opacity-70 disabled:cursor-not-allowed"
               value={filtroEmpresaId ?? ''}
               onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
               disabled={empresasCatalogoVisivel.length <= 1}
             >
-              {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 TODAS AS EMPRESAS</option>}
+              {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           </div>
 
           {abaAtiva === 'equipamentos' && (
             <div className="flex flex-wrap w-full md:w-auto gap-2">
-              <button onClick={() => setModalCategorias(true)} className="flex-1 md:flex-none bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#0C1D4D] px-4 py-3 rounded-lg font-black text-xs uppercase tracking-wider transition-colors shadow-sm border border-[#CBD5E1]">
+              <button onClick={() => setModalCategorias(true)} className="flex-1 md:flex-none bg-line hover:bg-line-strong text-navy px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong">
                 🏷️ Categorias
               </button>
-              <button onClick={abrirModalAcessoriosCategoria} className="flex-1 md:flex-none bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#0C1D4D] px-4 py-3 rounded-lg font-black text-xs uppercase tracking-wider transition-colors shadow-sm border border-[#CBD5E1]">
+              <button onClick={abrirModalAcessoriosCategoria} className="flex-1 md:flex-none bg-line hover:bg-line-strong text-navy px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong">
                 🔗 Acessórios/Categoria
               </button>
-              <button onClick={abrirModalTrocarCategoria} className="flex-1 md:flex-none bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#0C1D4D] px-4 py-3 rounded-lg font-black text-xs uppercase tracking-wider transition-colors shadow-sm border border-[#CBD5E1]">
+              <button onClick={abrirModalTrocarCategoria} className="flex-1 md:flex-none bg-line hover:bg-line-strong text-navy px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong">
                 🔄 Trocar Categoria
               </button>
-              <button onClick={abrirModalNovo} className="flex-1 md:flex-none bg-[#336699] hover:bg-[#284B8C] text-white px-6 py-3 rounded-lg font-black text-xs uppercase tracking-wider transition-colors shadow-md hover:shadow-lg">
+              <button onClick={abrirModalNovo} className={`${botaoCls('primario', 'sm')} flex-1`}>
                 ➕ Adicionar Item
               </button>
             </div>
@@ -626,32 +601,32 @@ export default function PainelEstoque() {
       {/* TABELA DE DADOS: EQUIPAMENTOS/PERIFÉRICOS (Scrollável) */}
       {abaAtiva === 'equipamentos' && (
       <div className="px-4 md:px-8 py-6 flex-grow overflow-hidden flex flex-col">
-        <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] flex-grow overflow-auto">
-          <table className="w-full text-left border-collapse min-w-[1000px]">
-            <thead className="bg-[#F8FAFC] sticky top-0 shadow-sm z-10">
-              <tr className="text-[#64748B] text-[10px] uppercase tracking-wider font-bold">
-                <th className="p-4 border-b-2 border-[#E2E8F0] w-20 text-center">Status</th>
-                <th className="p-4 border-b-2 border-[#E2E8F0] w-24 text-center">Simulador</th>
-                <th className="p-4 border-b-2 border-[#E2E8F0] w-40">Categoria</th>
-                <th className="p-4 border-b-2 border-[#E2E8F0]">Equipamento / Modelo</th>
-                <th className="p-4 border-b-2 border-[#E2E8F0] w-32 text-center">Dimensões</th>
-                <th className="p-4 border-b-2 border-[#E2E8F0] w-24 text-center">Peso</th>
-                <th className="p-4 border-b-2 border-[#E2E8F0] w-24 text-center">Consumo</th>
-                <th className="p-4 border-b-2 border-[#E2E8F0] w-48 text-center">Ações</th>
+        <div className="bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+          <table className={`${tab.tabela} min-w-[1000px]`}>
+            <thead className="sticky top-0 z-10">
+              <tr className={tab.cabecalho}>
+                <th className={`${tab.th} border-b-2 border-line w-20 text-center`}>Status</th>
+                <th className={`${tab.th} border-b-2 border-line w-24 text-center`}>Simulador</th>
+                <th className={`${tab.th} border-b-2 border-line w-40`}>Categoria</th>
+                <th className={`${tab.th} border-b-2 border-line`}>Equipamento / Modelo</th>
+                <th className={`${tab.th} border-b-2 border-line w-32 text-center`}>Dimensões</th>
+                <th className={`${tab.th} border-b-2 border-line w-24 text-center`}>Peso</th>
+                <th className={`${tab.th} border-b-2 border-line w-24 text-center`}>Consumo</th>
+                <th className={`${tab.th} border-b-2 border-line w-48 text-center`}>Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] text-xs">
+            <tbody className="divide-y divide-line text-xs">
               {loading ? (
-                <tr><td colSpan={8} className="text-center py-12 text-[#94A3B8] font-bold text-sm">Carregando catálogo...</td></tr>
+                <tr><td colSpan={8} className="text-center py-12 text-subtle font-semibold text-sm">Carregando catálogo...</td></tr>
               ) : equipamentosFiltrados.length === 0 ? (
-                <tr><td colSpan={8} className="text-center py-12 text-[#94A3B8] font-bold text-sm">Nenhum equipamento encontrado.</td></tr>
+                <tr><td colSpan={8} className="text-center py-12 text-subtle font-semibold text-sm">Nenhum equipamento encontrado.</td></tr>
               ) : (
                 equipamentosFiltrados.map((eq) => (
-                  <tr key={eq.id} className={`transition-colors ${!eq.ativo ? 'bg-gray-50 opacity-60' : 'hover:bg-[#F8FAFC]'}`}>
+                  <tr key={eq.id} className={`transition-colors ${!eq.ativo ? 'bg-gray-50 opacity-60' : 'hover:bg-surface-alt'}`}>
                     <td className="p-4 text-center">
                       <button
                         onClick={() => toggleAtivo(eq)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${eq.ativo ? 'bg-[#16A34A]' : 'bg-[#CBD5E1]'}`}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${eq.ativo ? 'bg-green-600' : 'bg-line-strong'}`}
                       >
                         <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${eq.ativo ? 'translate-x-6' : 'translate-x-1'}`} />
                       </button>
@@ -660,33 +635,33 @@ export default function PainelEstoque() {
                       <button
                         onClick={() => toggleVisivelSimulador(eq)}
                         title={eq.visivel_simulador ? 'Visível no Simulador (clique para ocultar)' : 'Oculto no Simulador (clique para exibir)'}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${eq.visivel_simulador ? 'bg-[#16A34A]' : 'bg-[#CBD5E1]'}`}
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${eq.visivel_simulador ? 'bg-green-600' : 'bg-line-strong'}`}
                       >
                         <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${eq.visivel_simulador ? 'translate-x-6' : 'translate-x-1'}`} />
                       </button>
                     </td>
                     <td className="p-4">
-                      <span className="bg-[#E2E8F0] text-[#475569] font-black px-2 py-1 rounded text-[9px] uppercase tracking-widest block truncate mb-1" title={getNomeCategoria(eq.categoria_id)}>
+                      <span className="bg-line text-slate-600 font-medium px-2 py-1 rounded text-[11px] block truncate mb-1" title={getNomeCategoria(eq.categoria_id)}>
                         {getNomeCategoria(eq.categoria_id)}
                       </span>
-                      <span className="bg-blue-50 text-blue-700 font-black px-2 py-0.5 rounded text-[9px] uppercase tracking-widest block truncate">
+                      <span className="bg-blue-50 text-blue-700 font-medium px-2 py-0.5 rounded text-[11px] block truncate">
                         🏭 {eq.empresa_id ? (empresasCatalogo.find(e => e.id === eq.empresa_id)?.nome || '?') : 'Sem empresa'}
                       </span>
                     </td>
                     <td className="p-4">
-                      <strong className="text-[#0C1D4D] text-sm block truncate max-w-[300px]">{eq.nome}</strong>
-                      <span className="text-[#64748B] text-[10px] truncate max-w-[300px] block mt-0.5">{eq.detalhes || 'Sem especificações complementares'}</span>
+                      <strong className="text-navy text-sm block truncate max-w-[300px]">{eq.nome}</strong>
+                      <span className="text-muted text-[11px] truncate max-w-[300px] block mt-0.5">{eq.detalhes || 'Sem especificações complementares'}</span>
                     </td>
-                    <td className="p-4 text-center text-[#64748B] font-medium">
+                    <td className="p-4 text-center text-muted font-medium">
                       {(eq.largura && eq.altura) ? `${eq.largura}x${eq.altura}${eq.profundidade ? `x${eq.profundidade}` : ''}m` : 'N/A'}
                     </td>
-                    <td className="p-4 text-center font-bold text-[#0A2A4A]">{eq.peso ? `${eq.peso} kg` : '-'}</td>
-                    <td className="p-4 text-center font-bold text-[#D97706]">{eq.consumo_watts ? `${eq.consumo_watts} W` : '-'}</td>
+                    <td className="p-4 text-center font-semibold text-ink">{eq.peso ? `${eq.peso} kg` : '-'}</td>
+                    <td className="p-4 text-center font-semibold text-[#D97706]">{eq.consumo_watts ? `${eq.consumo_watts} W` : '-'}</td>
                     <td className="p-4 text-center space-x-2">
-                      <button onClick={() => abrirModalEditar(eq)} className="bg-amber-100 text-amber-700 hover:bg-amber-200 font-bold text-[10px] uppercase px-3 py-2 rounded transition-colors">
+                      <button onClick={() => abrirModalEditar(eq)} className="bg-amber-100 text-amber-700 hover:bg-amber-200 font-semibold text-[11px] px-3 py-2 rounded transition-colors">
                         ✏️ Editar
                       </button>
-                      <button onClick={() => abrirModalAcessorios(eq)} className="bg-blue-50 text-[#336699] hover:bg-blue-100 border border-blue-200 font-bold text-[10px] uppercase px-3 py-2 rounded transition-colors">
+                      <button onClick={() => abrirModalAcessorios(eq)} className="bg-blue-50 text-accent hover:bg-blue-100 border border-blue-200 font-semibold text-[11px] px-3 py-2 rounded transition-colors">
                         🔗 Acessórios
                       </button>
                     </td>
@@ -707,22 +682,22 @@ export default function PainelEstoque() {
       {/* ============================================================================ */}
       {modalEdit.open && modalEdit.eq && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-[#336699] p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-black uppercase tracking-wider text-sm">{modalEdit.isNew ? '➕ Novo Equipamento' : '✏️ Editar Equipamento'}</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
+              <h3 className="font-bold text-sm">{modalEdit.isNew ? '➕ Novo Equipamento' : '✏️ Editar Equipamento'}</h3>
               <button onClick={() => setModalEdit({ open: false, isNew: false, eq: null })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
             
             <div className="p-6 overflow-y-auto space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="md:col-span-2">
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Nome Comercial</label>
-                  <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-bold text-[#0C1D4D]" value={modalEdit.eq.nome || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, nome: e.target.value }})} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Nome Comercial</label>
+                  <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold text-navy" value={modalEdit.eq.nome || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, nome: e.target.value }})} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Categoria</label>
+                  <label className="block text-[12px] font-medium text-muted mb-1">Categoria</label>
                   <select 
-                    className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer" 
+                    className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer" 
                     value={modalEdit.eq.categoria_id || ''} 
                     onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, categoria_id: e.target.value }})}
                   >
@@ -731,9 +706,9 @@ export default function PainelEstoque() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Empresa</label>
+                  <label className="block text-[12px] font-medium text-muted mb-1">Empresa</label>
                   <select
-                    className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                     value={modalEdit.eq.empresa_id ?? ''}
                     onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, empresa_id: e.target.value ? Number(e.target.value) : null }})}
                     disabled={empresasCatalogoVisivel.length <= 1}
@@ -744,61 +719,61 @@ export default function PainelEstoque() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-surface-alt p-4 rounded-lg border border-line">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Peso Bruto (kg)</label>
-                  <input type="number" step="0.1" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalEdit.eq.peso || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, peso: parseFloat(e.target.value) || 0 }})} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Peso Bruto (kg)</label>
+                  <input type="number" step="0.1" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalEdit.eq.peso || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, peso: parseFloat(e.target.value) || 0 }})} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Consumo (Watts)</label>
-                  <input type="number" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm text-[#D97706] font-bold" value={modalEdit.eq.consumo_watts || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, consumo_watts: parseFloat(e.target.value) || 0 }})} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Consumo (Watts)</label>
+                  <input type="number" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm text-[#D97706] font-semibold" value={modalEdit.eq.consumo_watts || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, consumo_watts: parseFloat(e.target.value) || 0 }})} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Largura (m)</label>
-                  <input type="number" step="0.01" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalEdit.eq.largura || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, largura: parseFloat(e.target.value) || 0 }})} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Largura (m)</label>
+                  <input type="number" step="0.01" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalEdit.eq.largura || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, largura: parseFloat(e.target.value) || 0 }})} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Altura (m)</label>
-                  <input type="number" step="0.01" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalEdit.eq.altura || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, altura: parseFloat(e.target.value) || 0 }})} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Altura (m)</label>
+                  <input type="number" step="0.01" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalEdit.eq.altura || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, altura: parseFloat(e.target.value) || 0 }})} />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Profundidade (m) Opcional</label>
-                  <input type="number" step="0.01" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalEdit.eq.profundidade || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, profundidade: parseFloat(e.target.value) || 0 }})} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Profundidade (m) Opcional</label>
+                  <input type="number" step="0.01" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalEdit.eq.profundidade || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, profundidade: parseFloat(e.target.value) || 0 }})} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Resolução (Para LED/Telas)</label>
-                  <input type="text" placeholder="Ex: 128 (se for 128x128px)" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalEdit.eq.resolucao || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, resolucao: e.target.value }})} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Resolução (Para LED/Telas)</label>
+                  <input type="text" placeholder="Ex: 128 (se for 128x128px)" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalEdit.eq.resolucao || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, resolucao: e.target.value }})} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">DMX / Canais (Para Luz)</label>
-                  <input type="text" placeholder="Ex: 16CH" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalEdit.eq.dmx || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, dmx: e.target.value }})} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">DMX / Canais (Para Luz)</label>
+                  <input type="text" placeholder="Ex: 16CH" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalEdit.eq.dmx || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, dmx: e.target.value }})} />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Detalhes Técnicos Descritivos</label>
-                <textarea rows={3} className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm resize-none" value={modalEdit.eq.detalhes || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, detalhes: e.target.value }})} />
+                <label className="block text-[12px] font-medium text-muted mb-1">Detalhes Técnicos Descritivos</label>
+                <textarea rows={3} className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm resize-none" value={modalEdit.eq.detalhes || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, detalhes: e.target.value }})} />
               </div>
 
-              <div className="flex justify-between items-center bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
+              <div className="flex justify-between items-center bg-surface-alt p-4 rounded-lg border border-line">
                 <div>
-                  <label className="block text-xs font-bold text-[#0C1D4D] uppercase">Exibir no Simulador</label>
-                  <p className="text-[10px] text-[#64748B] mt-0.5">Se desligado, este item não aparecerá para seleção no Simulador de Videowall.</p>
+                  <label className="block text-xs font-semibold text-navy ">Exibir no Simulador</label>
+                  <p className="text-[11px] text-muted mt-0.5">Se desligado, este item não aparecerá para seleção no Simulador de Videowall.</p>
                 </div>
                 <button
                   onClick={() => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, visivel_simulador: !(modalEdit.eq?.visivel_simulador ?? true) }})}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${(modalEdit.eq?.visivel_simulador ?? true) ? 'bg-[#16A34A]' : 'bg-[#CBD5E1]'}`}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${(modalEdit.eq?.visivel_simulador ?? true) ? 'bg-green-600' : 'bg-line-strong'}`}
                 >
                   <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${(modalEdit.eq?.visivel_simulador ?? true) ? 'translate-x-6' : 'translate-x-1'}`} />
                 </button>
               </div>
             </div>
 
-            <div className="p-5 border-t border-[#E2E8F0] bg-white flex-shrink-0">
-              <button onClick={salvarEquipamento} className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-sm uppercase tracking-widest py-4 rounded-xl shadow-lg transition-colors">
+            <div className="p-5 border-t border-line bg-white flex-shrink-0">
+              <button onClick={salvarEquipamento} className={`${botaoCls('sucesso', 'md')} w-full`}>
                 💾 Confirmar e Salvar
               </button>
             </div>
@@ -811,67 +786,67 @@ export default function PainelEstoque() {
       {/* ============================================================================ */}
       {modalCategorias && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-black uppercase tracking-wider text-sm">🏷️ Gerenciar Categorias</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
+              <h3 className="font-bold text-sm">🏷️ Gerenciar Categorias</h3>
               <button onClick={() => setModalCategorias(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
             
-            <div className="p-6 overflow-y-auto bg-[#F8FAFC]">
+            <div className="p-6 overflow-y-auto bg-surface-alt">
               {/* Add New Category */}
-              <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-sm mb-6">
-                <h4 className="text-[10px] font-black uppercase text-[#64748B] mb-3">Adicionar Nova Categoria</h4>
+              <div className="bg-white p-4 rounded-lg border border-line shadow-sm mb-6">
+                <h4 className="text-[11px] font-bold text-muted mb-3">Adicionar Nova Categoria</h4>
                 <div className="flex flex-col md:flex-row gap-3">
                   <input 
                     type="text" 
                     placeholder="ID Curto (ex: led)" 
-                    className="w-full md:w-1/3 p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-xs font-mono"
+                    className="w-full md:w-1/3 p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs font-mono"
                     value={novaCategoria.id}
                     onChange={(e) => setNovaCategoria({ ...novaCategoria, id: e.target.value })}
                   />
                   <input 
                     type="text" 
                     placeholder="Nome de Exibição (ex: Painéis de LED)" 
-                    className="w-full flex-grow p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-xs font-semibold"
+                    className="w-full flex-grow p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs font-semibold"
                     value={novaCategoria.nome}
                     onChange={(e) => setNovaCategoria({ ...novaCategoria, nome: e.target.value.toUpperCase() })}
                   />
                   <button 
                     onClick={salvarNovaCategoria}
                     disabled={!novaCategoria.id || !novaCategoria.nome}
-                    className="bg-[#16A34A] hover:bg-[#15803D] text-white px-4 py-2.5 rounded-lg font-black text-[10px] uppercase tracking-widest transition-colors disabled:opacity-50"
+                    className={botaoCls('sucesso', 'sm')}
                   >
                     Salvar
                   </button>
                 </div>
               </div>
 
-              <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-3">Categorias Existentes</h4>
+              <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Categorias Existentes</h4>
               <div className="space-y-2">
                 {categorias.map(cat => (
-                  <div key={cat.id} className="flex justify-between items-center bg-white p-3 border border-[#E2E8F0] rounded-lg shadow-sm">
+                  <div key={cat.id} className="flex justify-between items-center bg-white p-3 border border-line rounded-lg shadow-sm">
                     {editandoCategoriaId === cat.id ? (
                       <div className="flex w-full gap-2">
                         <span className="p-2 bg-gray-100 rounded text-xs font-mono text-gray-500 w-16 text-center select-none">{cat.id}</span>
                         <input 
                           type="text" 
-                          className="flex-grow p-2 border border-[#336699] rounded outline-none text-xs font-bold"
+                          className="flex-grow p-2 border border-accent rounded outline-none text-xs font-semibold"
                           value={editandoCategoriaNome}
                           onChange={(e) => setEditandoCategoriaNome(e.target.value.toUpperCase())}
                           autoFocus
                         />
-                        <button onClick={confirmarEdicaoCategoria} className="bg-[#336699] text-white px-3 rounded text-xs font-bold">OK</button>
-                        <button onClick={() => setEditandoCategoriaId(null)} className="bg-gray-200 text-gray-600 px-3 rounded text-xs font-bold">X</button>
+                        <button onClick={confirmarEdicaoCategoria} className={botaoCls('primario', 'sm')}>OK</button>
+                        <button onClick={() => setEditandoCategoriaId(null)} className="bg-gray-200 text-gray-600 px-3 rounded text-xs font-semibold">X</button>
                       </div>
                     ) : (
                       <div className="flex justify-between w-full items-center">
                         <div>
-                          <span className="inline-block w-12 text-[10px] font-mono text-[#94A3B8]">{cat.id}</span>
-                          <span className="text-sm font-bold text-[#0C1D4D]">{cat.nome}</span>
+                          <span className="inline-block w-12 text-[11px] font-mono text-subtle">{cat.id}</span>
+                          <span className="text-sm font-semibold text-navy">{cat.nome}</span>
                         </div>
                         <button 
                           onClick={() => iniciarEdicaoCategoria(cat)}
-                          className="text-amber-600 hover:bg-amber-50 px-2 py-1 rounded text-xs font-black transition-colors"
+                          className="text-amber-600 hover:bg-amber-50 px-2 py-1 rounded text-xs font-bold transition-colors"
                         >
                           Editar Nome
                         </button>
@@ -890,30 +865,30 @@ export default function PainelEstoque() {
       {/* ============================================================================ */}
       {modalAcessorios.open && modalAcessorios.eq && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[80vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white flex-shrink-0">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[80vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-black uppercase tracking-wider text-sm">🔗 Gerenciar Gatilhos / Acessórios</h3>
-                <p className="text-[10px] text-blue-200 mt-0.5">Equipamento: {modalAcessorios.eq.nome}</p>
+                <h3 className="font-bold text-sm">🔗 Gerenciar Gatilhos / Acessórios</h3>
+                <p className="text-[11px] text-blue-200 mt-0.5">Equipamento: {modalAcessorios.eq.nome}</p>
               </div>
               <button onClick={() => setModalAcessorios({ open: false, eq: null, gatilhos: [] })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
             
-            <div className="p-6 overflow-y-auto bg-[#F8FAFC]">
+            <div className="p-6 overflow-y-auto bg-surface-alt">
               
-              <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-sm mb-6">
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-2">Vincular Novo Acessório</label>
+              <div className="bg-white p-4 rounded-lg border border-line shadow-sm mb-6">
+                <label className="block text-[12px] font-medium text-muted mb-2">Vincular Novo Acessório</label>
                 <select
-                  className="w-full mb-2 p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-xs font-bold text-[#64748B] cursor-pointer"
+                  className="w-full mb-2 p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs font-semibold text-muted cursor-pointer"
                   value={filtroCategoriaVinculo}
                   onChange={(e) => { setFiltroCategoriaVinculo(e.target.value); setNovoAcessorioId(''); }}
                 >
-                  <option value="TODOS">TODAS AS CATEGORIAS</option>
+                  <option value="TODOS">Todas as categorias</option>
                   {categorias.map(cat => <option key={cat.id} value={cat.id}>{cat.nome}</option>)}
                 </select>
                 <div className="flex gap-2">
                   <select
-                    className="flex-grow p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm text-[#0C1D4D] font-semibold"
+                    className="flex-grow p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm text-navy font-semibold"
                     value={novoAcessorioId}
                     onChange={(e) => setNovoAcessorioId(e.target.value)}
                   >
@@ -925,25 +900,25 @@ export default function PainelEstoque() {
                   <button
                     onClick={vincularAcessorio}
                     disabled={!novoAcessorioId}
-                    className="bg-[#336699] hover:bg-[#284B8C] text-white px-5 rounded-lg font-black text-[10px] uppercase tracking-widest transition-colors disabled:opacity-50"
+                    className={botaoCls('primario', 'sm')}
                   >
                     Vincular
                   </button>
                 </div>
               </div>
 
-              <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-3">Acessórios Vinculados Atualmente</h4>
+              <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Acessórios Vinculados Atualmente</h4>
               
               <div className="space-y-2">
                 {modalAcessorios.gatilhos.length === 0 ? (
-                  <p className="text-xs text-center text-[#94A3B8] py-4 bg-white border border-dashed border-[#CBD5E1] rounded-lg">Nenhum acessório vinculado a este item.</p>
+                  <p className="text-xs text-center text-subtle py-4 bg-white border border-dashed border-line-strong rounded-lg">Nenhum acessório vinculado a este item.</p>
                 ) : (
                   modalAcessorios.gatilhos.map(g => (
-                    <div key={g.id} className="flex justify-between items-center bg-white p-3 border border-[#E2E8F0] rounded-lg shadow-sm">
-                      <span className="text-sm font-bold text-[#0C1D4D]">{g.acessorio_nome}</span>
+                    <div key={g.id} className="flex justify-between items-center bg-white p-3 border border-line rounded-lg shadow-sm">
+                      <span className="text-sm font-semibold text-navy">{g.acessorio_nome}</span>
                       <button 
                         onClick={() => desvincularAcessorio(g.id)}
-                        className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-black transition-colors"
+                        className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold transition-colors"
                         title="Remover Vínculo"
                       >
                         Remover
@@ -963,21 +938,21 @@ export default function PainelEstoque() {
       {/* ============================================================================ */}
       {modalAcessoriosCategoria.open && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[80vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white flex-shrink-0">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[80vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-black uppercase tracking-wider text-sm">🔗 Acessórios por Categoria</h3>
-                <p className="text-[10px] text-blue-200 mt-0.5">Vincula automaticamente o acessório a todos os itens de uma categoria</p>
+                <h3 className="font-bold text-sm">🔗 Acessórios por Categoria</h3>
+                <p className="text-[11px] text-blue-200 mt-0.5">Vincula automaticamente o acessório a todos os itens de uma categoria</p>
               </div>
               <button onClick={() => setModalAcessoriosCategoria({ open: false, gatilhos: [] })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
-            <div className="p-6 overflow-y-auto bg-[#F8FAFC]">
+            <div className="p-6 overflow-y-auto bg-surface-alt">
 
-              <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-sm mb-6">
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-2">Categoria</label>
+              <div className="bg-white p-4 rounded-lg border border-line shadow-sm mb-6">
+                <label className="block text-[12px] font-medium text-muted mb-2">Categoria</label>
                 <select
-                  className="w-full mb-3 p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm text-[#0C1D4D] font-semibold cursor-pointer"
+                  className="w-full mb-3 p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm text-navy font-semibold cursor-pointer"
                   value={categoriaAlvoSelecionada}
                   onChange={(e) => setCategoriaAlvoSelecionada(e.target.value)}
                 >
@@ -985,17 +960,17 @@ export default function PainelEstoque() {
                   {categorias.map(cat => <option key={cat.id} value={cat.id}>{cat.nome}</option>)}
                 </select>
 
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-2">Acessório a Vincular</label>
-                <div className="flex gap-1 mb-2 bg-[#F0F4F8] p-1 rounded-lg w-fit">
+                <label className="block text-[12px] font-medium text-muted mb-2">Acessório a Vincular</label>
+                <div className="flex gap-1 mb-2 bg-canvas p-1 rounded-lg w-fit">
                   <button
                     onClick={() => setModoAcessorioCategoria('item')}
-                    className={`px-3 py-1.5 rounded-md text-[10px] font-black uppercase tracking-wider transition-colors ${modoAcessorioCategoria === 'item' ? 'bg-white text-[#336699] shadow-sm' : 'text-[#64748B]'}`}
+                    className={`px-3 py-1.5 rounded-md text-[11px] font-bold transition-colors ${modoAcessorioCategoria === 'item' ? 'bg-white text-accent shadow-sm' : 'text-muted'}`}
                   >
                     Item Específico
                   </button>
                   <button
                     onClick={() => setModoAcessorioCategoria('categoria')}
-                    className={`px-3 py-1.5 rounded-md text-[10px] font-black uppercase tracking-wider transition-colors ${modoAcessorioCategoria === 'categoria' ? 'bg-white text-[#336699] shadow-sm' : 'text-[#64748B]'}`}
+                    className={`px-3 py-1.5 rounded-md text-[11px] font-bold transition-colors ${modoAcessorioCategoria === 'categoria' ? 'bg-white text-accent shadow-sm' : 'text-muted'}`}
                   >
                     Categoria Inteira
                   </button>
@@ -1003,7 +978,7 @@ export default function PainelEstoque() {
                 <div className="flex gap-2">
                   {modoAcessorioCategoria === 'item' ? (
                     <select
-                      className="flex-grow p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm text-[#0C1D4D] font-semibold"
+                      className="flex-grow p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm text-navy font-semibold"
                       value={acessorioCategoriaId}
                       onChange={(e) => setAcessorioCategoriaId(e.target.value)}
                     >
@@ -1014,7 +989,7 @@ export default function PainelEstoque() {
                     </select>
                   ) : (
                     <select
-                      className="flex-grow p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm text-[#0C1D4D] font-semibold"
+                      className="flex-grow p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm text-navy font-semibold"
                       value={acessorioCategoriaAlvoId}
                       onChange={(e) => setAcessorioCategoriaAlvoId(e.target.value)}
                     >
@@ -1027,28 +1002,28 @@ export default function PainelEstoque() {
                   <button
                     onClick={vincularAcessorioPorCategoria}
                     disabled={!categoriaAlvoSelecionada || (modoAcessorioCategoria === 'item' ? !acessorioCategoriaId : !acessorioCategoriaAlvoId)}
-                    className="bg-[#336699] hover:bg-[#284B8C] text-white px-5 rounded-lg font-black text-[10px] uppercase tracking-widest transition-colors disabled:opacity-50"
+                    className={botaoCls('primario', 'sm')}
                   >
                     Vincular
                   </button>
                 </div>
                 {modoAcessorioCategoria === 'categoria' && (
-                  <p className="text-[10px] text-[#94A3B8] mt-2">Todos os itens da categoria de acessórios escolhida — atuais e futuros — serão sugeridos automaticamente.</p>
+                  <p className="text-[11px] text-subtle mt-2">Todos os itens da categoria de acessórios escolhida — atuais e futuros — serão sugeridos automaticamente.</p>
                 )}
               </div>
 
-              <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-3">Vínculos por Categoria Ativos</h4>
+              <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Vínculos por Categoria Ativos</h4>
 
               <div className="space-y-2">
                 {modalAcessoriosCategoria.gatilhos.length === 0 ? (
-                  <p className="text-xs text-center text-[#94A3B8] py-4 bg-white border border-dashed border-[#CBD5E1] rounded-lg">Nenhum vínculo por categoria cadastrado.</p>
+                  <p className="text-xs text-center text-subtle py-4 bg-white border border-dashed border-line-strong rounded-lg">Nenhum vínculo por categoria cadastrado.</p>
                 ) : (
                   modalAcessoriosCategoria.gatilhos.map(g => (
-                    <div key={g.id} className="flex justify-between items-center bg-white p-3 border border-[#E2E8F0] rounded-lg shadow-sm">
-                      <span className="text-sm font-bold text-[#0C1D4D]">{g.categoria_nome} <span className="text-[#94A3B8] font-normal">→</span> {g.acessorio_nome}</span>
+                    <div key={g.id} className="flex justify-between items-center bg-white p-3 border border-line rounded-lg shadow-sm">
+                      <span className="text-sm font-semibold text-navy">{g.categoria_nome} <span className="text-subtle font-normal">→</span> {g.acessorio_nome}</span>
                       <button
                         onClick={() => desvincularAcessorioCategoria(g.id)}
-                        className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-black transition-colors"
+                        className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold transition-colors"
                         title="Remover Vínculo"
                       >
                         Remover
@@ -1068,20 +1043,20 @@ export default function PainelEstoque() {
       {/* ============================================================================ */}
       {modalTrocarCategoria && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white flex-shrink-0">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-black uppercase tracking-wider text-sm">🔄 Trocar Categoria</h3>
-                <p className="text-[10px] text-blue-200 mt-0.5">Selecione itens de uma categoria e transfira para outra</p>
+                <h3 className="font-bold text-sm">🔄 Trocar Categoria</h3>
+                <p className="text-[11px] text-blue-200 mt-0.5">Selecione itens de uma categoria e transfira para outra</p>
               </div>
               <button onClick={() => setModalTrocarCategoria(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
-            <div className="p-6 overflow-y-auto bg-[#F8FAFC] flex-grow">
+            <div className="p-6 overflow-y-auto bg-surface-alt flex-grow">
 
-              <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-2">1. Categoria de Origem</label>
+              <label className="block text-[12px] font-medium text-muted mb-2">1. Categoria de Origem</label>
               <select
-                className="w-full mb-4 p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm text-[#0C1D4D] font-semibold cursor-pointer"
+                className="w-full mb-4 p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm text-navy font-semibold cursor-pointer"
                 value={categoriaOrigemTroca}
                 onChange={(e) => { setCategoriaOrigemTroca(e.target.value); setItensSelecionadosTroca([]); }}
               >
@@ -1092,34 +1067,34 @@ export default function PainelEstoque() {
               {categoriaOrigemTroca && (
                 <>
                   <div className="flex justify-between items-center mb-2">
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase">2. Itens ({itensSelecionadosTroca.length}/{itensOrigemTroca.length} selecionados)</label>
+                    <label className="block text-[12px] font-medium text-muted">2. Itens ({itensSelecionadosTroca.length}/{itensOrigemTroca.length} selecionados)</label>
                     {itensOrigemTroca.length > 0 && (
-                      <button onClick={toggleSelecionarTodosTroca} className="text-[10px] font-black text-[#336699] uppercase hover:underline">
+                      <button onClick={toggleSelecionarTodosTroca} className="text-[12px] font-medium text-accent hover:underline">
                         {itensSelecionadosTroca.length === itensOrigemTroca.length ? 'Desmarcar Todos' : 'Selecionar Todos'}
                       </button>
                     )}
                   </div>
-                  <div className="bg-white border border-[#E2E8F0] rounded-lg shadow-sm mb-4 max-h-56 overflow-y-auto divide-y divide-[#E2E8F0]">
+                  <div className="bg-white border border-line rounded-lg shadow-sm mb-4 max-h-56 overflow-y-auto divide-y divide-line">
                     {itensOrigemTroca.length === 0 ? (
-                      <p className="text-xs text-center text-[#94A3B8] py-4">Nenhum item nesta categoria.</p>
+                      <p className="text-xs text-center text-subtle py-4">Nenhum item nesta categoria.</p>
                     ) : (
                       itensOrigemTroca.map(eq => (
-                        <label key={eq.id} className="flex items-center gap-3 p-3 cursor-pointer hover:bg-[#F8FAFC]">
+                        <label key={eq.id} className="flex items-center gap-3 p-3 cursor-pointer hover:bg-surface-alt">
                           <input
                             type="checkbox"
-                            className="w-4 h-4 accent-[#336699] cursor-pointer"
+                            className="w-4 h-4 accent-accent cursor-pointer"
                             checked={itensSelecionadosTroca.includes(eq.id)}
                             onChange={() => toggleItemSelecionadoTroca(eq.id)}
                           />
-                          <span className="text-sm font-bold text-[#0C1D4D]">{eq.nome}</span>
+                          <span className="text-sm font-semibold text-navy">{eq.nome}</span>
                         </label>
                       ))
                     )}
                   </div>
 
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-2">3. Transferir Para</label>
+                  <label className="block text-[12px] font-medium text-muted mb-2">3. Transferir Para</label>
                   <select
-                    className="w-full mb-4 p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm text-[#0C1D4D] font-semibold cursor-pointer"
+                    className="w-full mb-4 p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm text-navy font-semibold cursor-pointer"
                     value={categoriaDestinoTroca}
                     onChange={(e) => setCategoriaDestinoTroca(e.target.value)}
                   >
@@ -1130,7 +1105,7 @@ export default function PainelEstoque() {
                   <button
                     onClick={confirmarTrocarCategoria}
                     disabled={!categoriaDestinoTroca || itensSelecionadosTroca.length === 0}
-                    className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-sm uppercase tracking-widest py-4 rounded-xl shadow-lg transition-colors disabled:opacity-50"
+                    className={`${botaoCls('sucesso', 'md')} w-full`}
                   >
                     💾 Transferir {itensSelecionadosTroca.length > 0 ? `${itensSelecionadosTroca.length} item(ns)` : ''}
                   </button>
@@ -1145,16 +1120,16 @@ export default function PainelEstoque() {
       {/* DIALOG GERAL DE RESPOSTAS */}
       {dialog.open && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full mx-4">
+          <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
             <div className="text-5xl mb-4">
               {dialog.type === 'loading' ? '⏳' : dialog.type === 'success' ? '✅' : '❌'}
             </div>
-            <h3 className={`text-xl font-black uppercase tracking-wider mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-[#0C1D4D]'}`}>
+            <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-navy'}`}>
               {dialog.title}
             </h3>
-            <p className="text-sm text-[#64748B] font-medium mb-6">{dialog.msg}</p>
+            <p className="text-sm text-muted font-medium mb-6">{dialog.msg}</p>
             {dialog.type !== 'loading' && (
-               <button onClick={() => setDialog({ ...dialog, open: false })} className="w-full py-3 bg-[#0C1D4D] text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-lg">OK, Entendido</button>
+               <button onClick={() => setDialog({ ...dialog, open: false })} className={`${botaoCls('primario', 'sm')} w-full`}>OK, Entendido</button>
             )}
           </div>
         </div>

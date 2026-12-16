@@ -29,16 +29,16 @@ function Campo({ rotulo, valor, largo }: { rotulo: string; valor: React.ReactNod
   if (valor === null || valor === undefined || valor === '') return null;
   return (
     <div className={largo ? 'sm:col-span-2' : ''}>
-      <p className="text-[9px] font-black uppercase tracking-wider text-gray-400">{rotulo}</p>
-      <div className="text-sm font-semibold text-[#0A2A4A] break-words">{valor}</div>
+      <p className="text-[9px] font-bold uppercase tracking-wider text-gray-400">{rotulo}</p>
+      <div className="text-sm font-semibold text-ink break-words">{valor}</div>
     </div>
   );
 }
 
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <section className="border border-[#E2E8F0] rounded-xl p-4 print:break-inside-avoid">
-      <h4 className="text-[11px] font-black uppercase tracking-wider text-[#336699] mb-3">{titulo}</h4>
+    <section className="border border-line rounded-lg p-4 print:break-inside-avoid">
+      <h4 className="text-[11px] font-bold text-accent mb-3">{titulo}</h4>
       {children}
     </section>
   );
@@ -80,20 +80,20 @@ export default function VisualizarOP({ op, accessToken, onFechar }: { op: any; a
           .op-sem-impressao { display: none !important; }
         }
       `}</style>
-      <div className="op-completa bg-white rounded-2xl shadow-2xl w-full max-w-4xl my-auto overflow-hidden text-[#0A2A4A]" onClick={e => e.stopPropagation()}>
+      <div className="op-completa bg-white rounded-xl shadow-2xl w-full max-w-4xl my-auto overflow-hidden text-ink" onClick={e => e.stopPropagation()}>
         {/* cabeçalho */}
-        <div className="bg-[#0C1D4D] text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-navy text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-blue-200">Ordem de Pagamento</p>
-            <h3 className="text-2xl font-black">#{op.numero_op}</h3>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-blue-200">Ordem de Pagamento</p>
+            <h3 className="text-2xl font-bold">#{op.numero_op}</h3>
             <p className="text-xs text-blue-100 mt-0.5">Criada {dataHora(op.data_criacao)} por {op.responsavel_nome || '—'}{op.responsavel_email ? ` (${op.responsavel_email})` : ''}</p>
           </div>
           <div className="flex flex-col sm:items-end gap-1.5">
-            <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-wider border w-fit ${corStatus(op.status)}`}>{op.status}</span>
-            <span className="text-2xl font-black">{formatarMoeda(op.total_geral)}</span>
+            <span className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-wider border w-fit ${corStatus(op.status)}`}>{op.status}</span>
+            <span className="text-2xl font-bold">{formatarMoeda(op.total_geral)}</span>
             <div className="flex gap-2 op-sem-impressao">
-              <button onClick={() => window.print()} className="text-[10px] font-black uppercase tracking-wider bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg">🖨 Imprimir</button>
-              <button onClick={onFechar} className="text-[10px] font-black uppercase tracking-wider bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg">✕ Fechar</button>
+              <button onClick={() => window.print()} className="text-[10px] font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg">🖨 Imprimir</button>
+              <button onClick={onFechar} className="text-[10px] font-bold bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg">✕ Fechar</button>
             </div>
           </div>
         </div>
@@ -102,7 +102,7 @@ export default function VisualizarOP({ op, accessToken, onFechar }: { op: any; a
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <Campo rotulo="Vencimento" valor={formatarDataBR(op.data_vencimento, '')} />
             <Campo rotulo="Natureza do pagamento" valor={op.natureza_pagamento} />
-            <Campo rotulo="Empresa" valor={op.empresa_id ? <span className={`text-[10px] font-black px-2 py-0.5 rounded uppercase ${corSeloEmpresa(op.empresa_id)}`}>{extra?.empresaNome || op.empresa_pagadora || `Empresa ${op.empresa_id}`}</span> : op.empresa_pagadora} />
+            <Campo rotulo="Empresa" valor={op.empresa_id ? <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${corSeloEmpresa(op.empresa_id)}`}>{extra?.empresaNome || op.empresa_pagadora || `Empresa ${op.empresa_id}`}</span> : op.empresa_pagadora} />
             <Campo rotulo="Última alteração" valor={dataHora(op.updated_at)} />
           </div>
 
@@ -155,22 +155,22 @@ export default function VisualizarOP({ op, accessToken, onFechar }: { op: any; a
               <div className="overflow-x-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="text-[9px] font-black uppercase tracking-wider text-gray-400 border-b border-[#E2E8F0]">
+                    <tr className="text-[9px] font-bold uppercase tracking-wider text-gray-400 border-b border-line">
                       <th className="text-left py-1.5">Descrição</th><th className="text-right py-1.5">Qtd</th><th className="text-right py-1.5">Valor unit.</th><th className="text-right py-1.5">Total</th>
                     </tr>
                   </thead>
                   <tbody>
                     {itens.map((it, i) => (
-                      <tr key={i} className="border-b border-dashed border-[#F1F5F9]">
-                        <td className="py-1.5 font-semibold uppercase text-[#334155]">{it.descricao}</td>
+                      <tr key={i} className="border-b border-dashed border-surface-muted">
+                        <td className="py-1.5 font-semibold uppercase text-slate-700">{it.descricao}</td>
                         <td className="py-1.5 text-right">{it.qtd}</td>
                         <td className="py-1.5 text-right">{formatarMoeda(it.valor_unitario)}</td>
-                        <td className="py-1.5 text-right font-black text-[#0C1D4D]">{formatarMoeda(it.total)}</td>
+                        <td className="py-1.5 text-right font-bold text-navy">{formatarMoeda(it.total)}</td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr><td colSpan={3} className="pt-2 text-right font-black uppercase text-[10px] text-gray-500">Total</td><td className="pt-2 text-right text-base font-black text-[#336699]">{formatarMoeda(op.total_geral)}</td></tr>
+                    <tr><td colSpan={3} className="pt-2 text-right font-bold uppercase text-[10px] text-gray-500">Total</td><td className="pt-2 text-right text-base font-bold text-accent">{formatarMoeda(op.total_geral)}</td></tr>
                   </tfoot>
                 </table>
               </div>
@@ -188,7 +188,7 @@ export default function VisualizarOP({ op, accessToken, onFechar }: { op: any; a
               {anexos.length === 0 ? <p className="text-xs text-gray-400">Nenhum anexo.</p> : (
                 <ul className="space-y-1">
                   {anexos.map((u, i) => (
-                    <li key={i}><a href={u} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-[#336699] underline break-all">Anexo {i + 1}{anexos.length === 1 ? '' : ` de ${anexos.length}`}</a></li>
+                    <li key={i}><a href={u} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-accent underline break-all">Anexo {i + 1}{anexos.length === 1 ? '' : ` de ${anexos.length}`}</a></li>
                   ))}
                 </ul>
               )}
@@ -198,7 +198,7 @@ export default function VisualizarOP({ op, accessToken, onFechar }: { op: any; a
               {op.recibo_url ? (
                 <div className="space-y-1">
                   <Campo rotulo="Assinado em" valor={dataHora(op.data_assinatura)} />
-                  <a href={op.recibo_url} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-purple-700 underline">Ver recibo assinado</a>
+                  <a href={op.recibo_url} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-purple-700 underline">Ver recibo assinado</a>
                 </div>
               ) : <p className="text-xs text-gray-400">Recibo ainda não assinado.</p>}
             </Secao>
@@ -227,11 +227,11 @@ export default function VisualizarOP({ op, accessToken, onFechar }: { op: any; a
 
           {(op.rescisao_id || multas.length > 0 || op.sublocacao_id || op.pensao_id) && (
             <Secao titulo="🔗 Origem da OP">
-              <div className="flex flex-wrap gap-2 text-xs font-bold">
-                {op.rescisao_id && <a href={`/admin/rh/rescisao/${op.rescisao_id}`} className="px-3 py-1.5 rounded-lg border border-[#CBD5E1] text-[#336699] hover:bg-blue-50">Rescisão #{op.rescisao_id} →</a>}
-                {multas.length > 0 && <a href="/admin/operacional/multas" className="px-3 py-1.5 rounded-lg border border-[#CBD5E1] text-[#336699] hover:bg-blue-50">{multas.length} multa(s)/débito(s) →</a>}
-                {op.sublocacao_id && <span className="px-3 py-1.5 rounded-lg border border-[#CBD5E1] text-[#334155]">Sublocação #{op.sublocacao_id}</span>}
-                {op.pensao_id && <span className="px-3 py-1.5 rounded-lg border border-[#CBD5E1] text-[#334155]">Pensão alimentícia{op.pensao_referencia ? ` — ${op.pensao_referencia}` : ''}</span>}
+              <div className="flex flex-wrap gap-2 text-xs font-semibold">
+                {op.rescisao_id && <a href={`/admin/rh/rescisao/${op.rescisao_id}`} className="px-3 py-1.5 rounded-lg border border-line-strong text-accent hover:bg-blue-50">Rescisão #{op.rescisao_id} →</a>}
+                {multas.length > 0 && <a href="/admin/operacional/multas" className="px-3 py-1.5 rounded-lg border border-line-strong text-accent hover:bg-blue-50">{multas.length} multa(s)/débito(s) →</a>}
+                {op.sublocacao_id && <span className="px-3 py-1.5 rounded-lg border border-line-strong text-slate-700">Sublocação #{op.sublocacao_id}</span>}
+                {op.pensao_id && <span className="px-3 py-1.5 rounded-lg border border-line-strong text-slate-700">Pensão alimentícia{op.pensao_referencia ? ` — ${op.pensao_referencia}` : ''}</span>}
               </div>
             </Secao>
           )}
@@ -241,12 +241,12 @@ export default function VisualizarOP({ op, accessToken, onFechar }: { op: any; a
             {!extra && !erroExtra && <p className="text-xs text-gray-400">Carregando…</p>}
             {extra && extra.historico.length === 0 && <p className="text-xs text-gray-400">Nenhum registro de histórico para esta OP.</p>}
             {extra && extra.historico.length > 0 && (
-              <ol className="relative border-l-2 border-[#E2E8F0] ml-2 space-y-3">
+              <ol className="relative border-l-2 border-line ml-2 space-y-3">
                 {extra.historico.map((h, i) => (
                   <li key={i} className="pl-4 relative">
-                    <span className="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-[#336699] border-2 border-white" />
-                    <p className="text-[10px] font-bold text-gray-400">{dataHora(h.dataHora)} — {h.usuario}</p>
-                    <p className="text-xs font-semibold text-[#334155]">{h.acao}</p>
+                    <span className="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-accent border-2 border-white" />
+                    <p className="text-[10px] font-semibold text-gray-400">{dataHora(h.dataHora)} — {h.usuario}</p>
+                    <p className="text-xs font-semibold text-slate-700">{h.acao}</p>
                   </li>
                 ))}
               </ol>

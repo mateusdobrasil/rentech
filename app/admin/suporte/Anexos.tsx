@@ -40,18 +40,18 @@ export function SeletorAnexos({ anexos, onChange, accessToken, onErro, compacto 
       <input ref={input} type="file" multiple className="hidden" onChange={e => escolher(e.target.files)} />
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => input.current?.click()} disabled={enviando > 0 || anexos.length >= MAX_ANEXOS}
-          className={`border border-dashed border-[#94A3B8] text-[#475569] hover:border-[#336699] hover:text-[#336699] rounded-lg font-bold transition-colors disabled:opacity-50 ${compacto ? 'px-3 py-1.5 text-[11px]' : 'px-4 py-2 text-xs'}`}>
+          className={`border border-dashed border-subtle text-slate-600 hover:border-accent hover:text-accent rounded-lg font-semibold transition-colors disabled:opacity-50 ${compacto ? 'px-3 py-1.5 text-[11px]' : 'px-4 py-2 text-xs'}`}>
           📎 {enviando > 0 ? `Enviando ${enviando}…` : 'Anexar arquivo'}
         </button>
-        {!compacto && <span className="text-[11px] text-[#94A3B8]">Prints, fotos, PDF — até {LIMITE_ANEXO_MB} MB cada.</span>}
+        {!compacto && <span className="text-[11px] text-subtle">Prints, fotos, PDF — até {LIMITE_ANEXO_MB} MB cada.</span>}
       </div>
       {anexos.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {anexos.map(a => (
-            <span key={a.path} className="inline-flex items-center gap-1.5 bg-[#F1F5F9] text-[#334155] text-[11px] font-bold px-2.5 py-1 rounded-full max-w-full">
+            <span key={a.path} className="inline-flex items-center gap-1.5 bg-surface-muted text-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-full max-w-full">
               <span className="truncate max-w-[180px]">{ehImagem(a) ? '🖼️' : '📄'} {a.nome}</span>
-              <span className="text-[#94A3B8] font-medium">{tamanhoLegivel(a.tamanho)}</span>
-              <button type="button" onClick={() => onChange(anexos.filter(x => x.path !== a.path))} className="text-[#94A3B8] hover:text-red-500 ml-0.5" aria-label={`Remover ${a.nome}`}>×</button>
+              <span className="text-subtle font-medium">{tamanhoLegivel(a.tamanho)}</span>
+              <button type="button" onClick={() => onChange(anexos.filter(x => x.path !== a.path))} className="text-subtle hover:text-red-500 ml-0.5" aria-label={`Remover ${a.nome}`}>×</button>
             </span>
           ))}
         </div>
@@ -68,7 +68,7 @@ export function ListaAnexos({ anexos, urls }: { anexos: Anexo[]; urls: Record<st
         const url = urls[a.path];
         if (ehImagem(a) && url) {
           return (
-            <a key={a.path} href={url} target="_blank" rel="noreferrer" className="block w-28 h-20 rounded-lg overflow-hidden border border-[#E2E8F0] hover:ring-2 hover:ring-[#336699] transition" title={a.nome}>
+            <a key={a.path} href={url} target="_blank" rel="noreferrer" className="block w-28 h-20 rounded-lg overflow-hidden border border-line hover:ring-2 hover:ring-accent transition" title={a.nome}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={url} alt={a.nome} className="w-full h-full object-cover" />
             </a>
@@ -76,9 +76,9 @@ export function ListaAnexos({ anexos, urls }: { anexos: Anexo[]; urls: Record<st
         }
         return (
           <a key={a.path} href={url || '#'} target="_blank" rel="noreferrer"
-            className="inline-flex items-center gap-1.5 bg-white border border-[#E2E8F0] hover:border-[#336699] text-[#336699] text-[11px] font-bold px-2.5 py-1.5 rounded-lg max-w-full">
+            className="inline-flex items-center gap-1.5 bg-white border border-line hover:border-accent text-accent text-[11px] font-semibold px-2.5 py-1.5 rounded-lg max-w-full">
             <span className="truncate max-w-[200px]">📄 {a.nome}</span>
-            <span className="text-[#94A3B8] font-medium">{tamanhoLegivel(a.tamanho)}</span>
+            <span className="text-subtle font-medium">{tamanhoLegivel(a.tamanho)}</span>
           </a>
         );
       })}

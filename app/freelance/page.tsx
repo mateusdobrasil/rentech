@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '../lib/supabase';
 import { registrarLogAuditoria } from '../actions';
 import { Analytics } from "@vercel/analytics/next";
+import { botaoCls } from '../components/ui/erp';
 
 export default function CadastroFreelance() {
   const router = useRouter();
@@ -177,14 +178,14 @@ export default function CadastroFreelance() {
 
   if (sucesso) {
     return (
-      <div className="min-h-screen bg-[#F0F4F8] flex flex-col items-center justify-center p-6 text-center">
-        <div className="bg-white p-10 rounded-2xl shadow-xl max-w-md w-full border-t-8 border-[#16A34A]">
+      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-6 text-center">
+        <div className="bg-white p-10 rounded-xl shadow-xl max-w-md w-full border-t-8 border-green-600">
           <div className="text-6xl mb-4">✅</div>
-          <h1 className="text-2xl font-black text-[#0C1D4D] uppercase tracking-wider mb-2">Cadastro Recebido!</h1>
-          <p className="text-[#64748B] font-medium mb-8">
+          <h1 className="text-2xl font-semibold text-navy mb-2">Cadastro Recebido!</h1>
+          <p className="text-muted font-medium mb-8">
             As suas informações foram enviadas para o banco de talentos da Rentech Locadora com sucesso.
           </p>
-          <button onClick={() => window.location.reload()} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-[#284B8C] transition-colors w-full">
+          <button onClick={() => window.location.reload()} className={`${botaoCls('primario', 'lg')} w-full`}>
             Fazer Novo Cadastro
           </button>
         </div>
@@ -193,7 +194,7 @@ export default function CadastroFreelance() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pb-12 relative">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pb-12 relative">
       <Analytics />
 
       {/* ========================================================================= */}
@@ -203,21 +204,21 @@ export default function CadastroFreelance() {
         <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
           <div className="bg-white p-8 md:p-10 rounded-3xl shadow-2xl max-w-sm w-full text-center border-t-8 border-red-500 animate-in fade-in zoom-in duration-300">
             <div className="text-5xl mb-6">🛑</div>
-            <h2 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider mb-4">
+            <h2 className="text-lg font-semibold text-navy mb-4">
               Acesso Restrito
             </h2>
-            <p className="text-[#64748B] text-sm font-medium mb-8 leading-relaxed">
+            <p className="text-muted text-sm font-medium mb-8 leading-relaxed">
               Sem o aceite da política de privacidade, não podemos recolher e armazenar os seus dados técnicos e de pagamento. Por razões de segurança jurídica, o seu cadastro não poderá prosseguir.
             </p>
             <button 
               onClick={() => router.push('/')} 
-              className="w-full py-4 bg-red-500 text-white font-black text-sm uppercase tracking-widest rounded-xl hover:bg-red-600 transition-all shadow-md hover:shadow-lg"
+              className={`${botaoCls('perigo', 'lg')} w-full`}
             >
               OK, Voltar ao Site
             </button>
             <button 
               onClick={() => setMostrarRecusa(false)} 
-              className="w-full py-3 mt-3 bg-transparent text-[#64748B] font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-[#E2E8F0] transition-colors"
+              className="w-full py-3 mt-3 bg-transparent text-muted font-semibold text-xs rounded-lg hover:bg-line transition-colors"
             >
               Mudei de Ideia
             </button>
@@ -230,28 +231,28 @@ export default function CadastroFreelance() {
       {/* ========================================================================= */}
       {!lgpdAceita && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 backdrop-blur-md p-4">
-          <div className="bg-white p-8 md:p-10 rounded-3xl shadow-2xl max-w-lg w-full text-center border-t-8 border-[#336699] animate-in fade-in zoom-in duration-300">
+          <div className="bg-white p-8 md:p-10 rounded-3xl shadow-2xl max-w-lg w-full text-center border-t-8 border-accent animate-in fade-in zoom-in duration-300">
             <div className="text-5xl mb-6">🔐</div>
-            <h2 className="text-2xl font-black text-[#0C1D4D] uppercase tracking-wider mb-4">
+            <h2 className="text-2xl font-semibold text-navy mb-4">
               Privacidade e LGPD
             </h2>
-            <p className="text-[#64748B] text-sm font-medium mb-4 text-justify leading-relaxed">
+            <p className="text-muted text-sm font-medium mb-4 text-justify leading-relaxed">
               Para integrar o nosso Banco de Talentos, a <strong>{nomeEmpresaRegras}</strong> precisa de recolher os seus dados pessoais sensíveis (como Nome, CPF, Contatos e Chave PIX).
             </p>
-            <p className="text-[#64748B] text-sm font-medium mb-8 text-justify leading-relaxed">
+            <p className="text-muted text-sm font-medium mb-8 text-justify leading-relaxed">
               Garantimos que as suas informações serão armazenadas com segurança e utilizadas <strong>exclusivamente</strong> para fins de escalação de equipe, contatos operacionais e pagamentos de diárias, em total conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
             </p>
             
             <div className="flex flex-col gap-3">
               <button 
                 onClick={() => setLgpdAceita(true)}
-                className="w-full py-4 bg-[#336699] text-white font-black text-sm uppercase tracking-widest rounded-xl hover:bg-[#284B8C] transition-all shadow-md hover:shadow-lg"
+                className={`${botaoCls('primario', 'lg')} w-full`}
               >
                 Li e Aceito os Termos
               </button>
               <button 
                 onClick={() => setMostrarRecusa(true)} 
-                className="w-full py-3 bg-[#F0F4F8] text-[#64748B] font-bold text-xs uppercase tracking-wider rounded-xl hover:bg-[#E2E8F0] transition-colors"
+                className="w-full py-3 bg-canvas text-muted font-semibold text-xs rounded-lg hover:bg-line transition-colors"
               >
                 Não Concordo
               </button>
@@ -265,76 +266,76 @@ export default function CadastroFreelance() {
       {/* ========================================================================= */}
       <div className={!lgpdAceita ? 'pointer-events-none opacity-40 blur-sm h-screen overflow-hidden' : ''}>
         
-        <div className="bg-[#0C1D4D] text-center py-10 px-4 rounded-b-[40px] shadow-lg mb-8">
-          <h1 className="text-2xl md:text-3xl font-black text-white uppercase tracking-wider mb-2">
+        <div className="bg-navy text-center py-10 px-4 rounded-b-[40px] shadow-lg mb-8">
+          <h1 className="text-2xl md:text-3xl font-semibold text-white mb-2">
             Banco de Talentos
           </h1>
-          <p className="text-[#94A3B8] text-sm max-w-lg mx-auto font-medium">
+          <p className="text-subtle text-sm max-w-lg mx-auto font-medium">
             Faça parte da nossa equipe de freelancers. Preencha os seus dados técnicos e informações para pagamento de diárias (PIX).
           </p>
         </div>
 
         <div className="container mx-auto px-4 max-w-3xl">
-          <form onSubmit={handleSubmit} className="bg-white p-6 md:p-10 rounded-2xl shadow-sm border border-[#E2E8F0] space-y-8">
+          <form onSubmit={handleSubmit} className="bg-white p-6 md:p-10 rounded-xl shadow-sm border border-line space-y-8">
             
             {/* Dados Pessoais */}
             <div>
-              <h2 className="text-[#0C1D4D] font-black uppercase tracking-widest text-sm mb-4 border-b border-[#E2E8F0] pb-2">👤 Dados Pessoais</h2>
+              <h2 className="text-navy font-semibold text-base mb-4 border-b border-line pb-2">👤 Dados Pessoais</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">Empresa de Cadastro</label>
-                  <div className="w-full p-3 bg-[#F0F4F8] border border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0C1D4D]">
+                  <label className="block text-[12px] font-medium text-muted mb-1">Empresa de Cadastro</label>
+                  <div className="w-full p-3 bg-canvas border border-line-strong rounded-lg text-sm font-semibold text-navy">
                     {empresaTravada ? empresaTravada.nome : erroEmpresas ? '⚠️ Falha ao carregar' : 'Carregando...'}
                   </div>
                   {erroEmpresas ? (
-                    <button type="button" onClick={() => setTentativaEmpresas(t => t + 1)} className="mt-1 text-[10px] text-red-600 font-bold uppercase tracking-wider hover:underline">
+                    <button type="button" onClick={() => setTentativaEmpresas(t => t + 1)} className="mt-1 text-[11px] text-red-600 font-semibold hover:underline">
                       Não foi possível identificar a empresa. Verifique a sua conexão e toque para tentar novamente.
                     </button>
                   ) : (
-                    <p className="mt-1 text-[10px] text-[#94A3B8] font-semibold">Definida automaticamente pelo endereço deste formulário.</p>
+                    <p className="mt-1 text-[11px] text-subtle font-semibold">Definida automaticamente pelo endereço deste formulário.</p>
                   )}
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">Nome Completo</label>
-                  <input required type="text" name="nome" value={formData.nome} onChange={handleChange} className="w-full p-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-sm font-semibold focus:border-[#336699] outline-none" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Nome Completo</label>
+                  <input required type="text" name="nome" value={formData.nome} onChange={handleChange} className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">CPF</label>
-                  <input required type="text" name="cpf" value={formData.cpf} onChange={handleChange} placeholder="Apenas números" className="w-full p-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-sm font-semibold focus:border-[#336699] outline-none" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">CPF</label>
+                  <input required type="text" name="cpf" value={formData.cpf} onChange={handleChange} placeholder="Apenas números" className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">Data de Nascimento</label>
-                  <input required type="date" name="data_nascimento" value={formData.data_nascimento} onChange={handleChange} className="w-full p-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-sm font-semibold focus:border-[#336699] outline-none text-[#64748B]" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Data de Nascimento</label>
+                  <input required type="date" name="data_nascimento" value={formData.data_nascimento} onChange={handleChange} className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none text-muted" />
                 </div>
               </div>
             </div>
 
             {/* Contato e Endereço */}
             <div>
-              <h2 className="text-[#0C1D4D] font-black uppercase tracking-widest text-sm mb-4 border-b border-[#E2E8F0] pb-2">📍 Contato e Endereço</h2>
+              <h2 className="text-navy font-semibold text-base mb-4 border-b border-line pb-2">📍 Contato e Endereço</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">WhatsApp</label>
-                  <input required type="tel" name="telefone" value={formData.telefone} onChange={handleChange} placeholder="(11) 90000-0000" className="w-full p-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-sm font-semibold focus:border-[#336699] outline-none" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">WhatsApp</label>
+                  <input required type="tel" name="telefone" value={formData.telefone} onChange={handleChange} placeholder="(11) 90000-0000" className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">E-mail</label>
-                  <input required type="email" name="email" value={formData.email} onChange={handleChange} className="w-full p-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-sm font-semibold focus:border-[#336699] outline-none" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">E-mail</label>
+                  <input required type="email" name="email" value={formData.email} onChange={handleChange} className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">Endereço Completo</label>
-                  <input required type="text" name="endereco" value={formData.endereco} onChange={handleChange} placeholder="Rua, Número, Bairro, Cidade" className="w-full p-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-sm font-semibold focus:border-[#336699] outline-none" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Endereço Completo</label>
+                  <input required type="text" name="endereco" value={formData.endereco} onChange={handleChange} placeholder="Rua, Número, Bairro, Cidade" className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
                 </div>
               </div>
             </div>
 
             {/* Dados Bancários e Diária */}
             <div>
-              <h2 className="text-[#0C1D4D] font-black uppercase tracking-widest text-sm mb-4 border-b border-[#E2E8F0] pb-2">💳 Dados para Pagamento (PIX)</h2>
+              <h2 className="text-navy font-semibold text-base mb-4 border-b border-line pb-2">💳 Dados para Pagamento (PIX)</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">Tipo de Chave</label>
-                  <select name="pix_tipo" value={formData.pix_tipo} onChange={handleChange} className="w-full p-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0C1D4D] focus:border-[#336699] outline-none cursor-pointer">
+                  <label className="block text-[12px] font-medium text-muted mb-1">Tipo de Chave</label>
+                  <select name="pix_tipo" value={formData.pix_tipo} onChange={handleChange} className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none cursor-pointer">
                     <option value="CPF">CPF</option>
                     <option value="Celular">Celular</option>
                     <option value="E-mail">E-mail</option>
@@ -343,15 +344,15 @@ export default function CadastroFreelance() {
                   </select>
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">A sua Chave PIX</label>
-                  <input required type="text" name="pix_chave" value={formData.pix_chave} onChange={handleChange} className="w-full p-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-sm font-semibold focus:border-[#336699] outline-none" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">A sua Chave PIX</label>
+                  <input required type="text" name="pix_chave" value={formData.pix_chave} onChange={handleChange} className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
                 </div>
                 
                 {/* NOVO CAMPO: Valor da Diária */}
-                <div className="md:col-span-3 bg-[#F0F9FF] p-4 rounded-xl border border-[#BAE6FD]">
-                  <label className="block text-[10px] font-bold text-[#0369A1] uppercase tracking-wider mb-1">Pretensão Média de Diária (R$)</label>
+                <div className="md:col-span-3 bg-sky-50 p-4 rounded-lg border border-sky-200">
+                  <label className="block text-[11px] font-semibold text-sky-700 mb-1">Pretensão Média de Diária (R$)</label>
                   <div className="relative">
-                    <span className="absolute left-3 top-3 text-[#64748B] font-bold text-sm">R$</span>
+                    <span className="absolute left-3 top-3 text-muted font-semibold text-sm">R$</span>
                     <input 
                       required 
                       type="number" 
@@ -361,38 +362,38 @@ export default function CadastroFreelance() {
                       value={formData.valor_diaria} 
                       onChange={handleChange} 
                       placeholder="Ex: 350.00" 
-                      className="w-full p-3 pl-10 bg-white border border-[#BAE6FD] rounded-xl text-sm font-bold text-[#0C1D4D] focus:border-[#0369A1] outline-none" 
+                      className="w-full p-3 pl-10 bg-white border border-sky-200 rounded-lg text-sm font-semibold text-navy focus:border-sky-700 outline-none" 
                     />
                   </div>
-                  <p className="text-[10px] text-[#64748B] font-semibold mt-1">* Valor base orientativo para cotação das Ordens de Pagamento.</p>
+                  <p className="text-[11px] text-muted font-semibold mt-1">* Valor base orientativo para cotação das Ordens de Pagamento.</p>
                 </div>
               </div>
-              <p className="text-[10px] text-red-500 font-bold mt-2">* Não nos responsabilizamos por dados de PIX informados incorretamente.</p>
+              <p className="text-[11px] text-red-500 font-semibold mt-2">* Não nos responsabilizamos por dados de PIX informados incorretamente.</p>
             </div>
 
             {/* Conhecimento Técnico */}
             <div>
-              <h2 className="text-[#0C1D4D] font-black uppercase tracking-widest text-sm mb-4 border-b border-[#E2E8F0] pb-2">⚙️ Nível de Conhecimento Técnico</h2>
+              <h2 className="text-navy font-semibold text-base mb-4 border-b border-line pb-2">⚙️ Nível de Conhecimento Técnico</h2>
 
               {!formData.empresa_id ? (
-                <p className="text-xs text-[#94A3B8] font-semibold bg-[#F8FAFC] border border-dashed border-[#CBD5E1] rounded-xl p-4 text-center">
+                <p className="text-xs text-subtle font-semibold bg-surface-alt border border-dashed border-line-strong rounded-lg p-4 text-center">
                   Selecione a Empresa de Cadastro no início do formulário para ver os setores.
                 </p>
               ) : setores.length === 0 ? (
-                <p className="text-xs text-[#94A3B8] font-semibold bg-[#F8FAFC] border border-dashed border-[#CBD5E1] rounded-xl p-4 text-center">
+                <p className="text-xs text-subtle font-semibold bg-surface-alt border border-dashed border-line-strong rounded-lg p-4 text-center">
                   Nenhum setor cadastrado ainda para esta empresa.
                 </p>
               ) : (
                 <>
-                  <p className="text-xs text-[#64748B] mb-4">Seja sincero na sua avaliação para que o possamos escalar para os eventos corretos.</p>
+                  <p className="text-xs text-muted mb-4">Seja sincero na sua avaliação para que o possamos escalar para os eventos corretos.</p>
                   <div className="space-y-4">
                     {setores.map((setor) => (
-                      <div key={setor.id} className="flex flex-col md:flex-row md:items-center justify-between bg-[#F8FAFC] p-3 rounded-xl border border-[#E2E8F0]">
-                        <label className="text-sm font-bold text-[#0C1D4D] uppercase tracking-wider mb-2 md:mb-0">{setor.nome}</label>
+                      <div key={setor.id} className="flex flex-col md:flex-row md:items-center justify-between bg-surface-alt p-3 rounded-lg border border-line">
+                        <label className="text-sm font-semibold text-navy mb-2 md:mb-0">{setor.nome}</label>
                         <select
                           value={niveisEscolhidos[setor.id] || ''}
                           onChange={e => setNiveisEscolhidos(prev => ({ ...prev, [setor.id]: e.target.value }))}
-                          className="w-full md:w-64 p-2 bg-white border border-[#CBD5E1] rounded-lg text-xs font-semibold text-[#0C1D4D] focus:border-[#336699] outline-none cursor-pointer"
+                          className="w-full md:w-64 p-2 bg-white border border-line-strong rounded-lg text-xs font-semibold text-navy focus:border-accent outline-none cursor-pointer"
                         >
                           <option value="">Não trabalho com o Item</option>
                           {niveis.map(n => <option key={n.id} value={n.id}>{n.nome}</option>)}
@@ -406,16 +407,16 @@ export default function CadastroFreelance() {
 
             {/* Experiência / Comentários */}
             <div>
-              <h2 className="text-[#0C1D4D] font-black uppercase tracking-widest text-sm mb-4 border-b border-[#E2E8F0] pb-2">📝 Resumo Profissional</h2>
-              <label className="block text-[10px] font-bold text-[#64748B] uppercase tracking-wider mb-1">Fale um pouco sobre si (Opcional)</label>
-              <textarea name="comentarios" rows={4} value={formData.comentarios} onChange={handleChange} placeholder="Descreva a sua experiência, empresas que já atendeu, softwares que domina (ex: NovaStar, vMix, MA, etc)..." className="w-full p-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl text-sm font-semibold focus:border-[#336699] outline-none resize-none"></textarea>
+              <h2 className="text-navy font-semibold text-base mb-4 border-b border-line pb-2">📝 Resumo Profissional</h2>
+              <label className="block text-[12px] font-medium text-muted mb-1">Fale um pouco sobre si (Opcional)</label>
+              <textarea name="comentarios" rows={4} value={formData.comentarios} onChange={handleChange} placeholder="Descreva a sua experiência, empresas que já atendeu, softwares que domina (ex: NovaStar, vMix, MA, etc)..." className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none resize-none"></textarea>
             </div>
 
             {/* REGRAS OPERACIONAIS E CHECKBOX DE ACEITE */}
             <div>
-              <h2 className="text-[#0C1D4D] font-black uppercase tracking-widest text-sm mb-4 border-b border-[#E2E8F0] pb-2">📋 Regras e Normas de Trabalho</h2>
-              <div className="bg-[#E0F2FE]/50 border border-[#BAE6FD] p-5 rounded-xl mb-4">
-                <ul className="list-disc pl-5 space-y-3 text-sm text-[#0C1D4D] font-medium">
+              <h2 className="text-navy font-semibold text-base mb-4 border-b border-line pb-2">📋 Regras e Normas de Trabalho</h2>
+              <div className="bg-sky-100/50 border border-sky-200 p-5 rounded-lg mb-4">
+                <ul className="list-disc pl-5 space-y-3 text-sm text-navy font-medium">
                   <li>O Freelancer deverá chegar com <strong>15 minutos de antecedência</strong> no local combinado.</li>
                   <li>Atrasos superiores a 1 hora poderão gerar desconto proporcional na diária ou substituição do profissional.</li>
                   <li>Caso precise sair antes do horário previsto, o profissional deverá solicitar autorização prévia.</li>
@@ -428,9 +429,9 @@ export default function CadastroFreelance() {
                   <li>Zelar pelos equipamentos da empresa (danos por uso inadequado ou negligência serão descontados).</li>
                 </ul>
               </div>
-              <label className="flex items-start gap-3 cursor-pointer p-4 border border-[#E2E8F0] rounded-xl hover:bg-[#F8FAFC] transition-colors">
-                <input type="checkbox" required className="mt-1 w-5 h-5 accent-[#336699] cursor-pointer shrink-0" />
-                <span className="text-sm font-bold text-[#0C1D4D] leading-tight">
+              <label className="flex items-start gap-3 cursor-pointer p-4 border border-line rounded-lg hover:bg-surface-alt transition-colors">
+                <input type="checkbox" required className="mt-1 w-5 h-5 accent-accent cursor-pointer shrink-0" />
+                <span className="text-sm font-semibold text-navy leading-tight">
                   Declaro que li, compreendi e concordo integralmente com todas as regras operacionais e de prestação de serviços estabelecidas pela {nomeEmpresaRegras}.
                 </span>
               </label>
@@ -438,12 +439,12 @@ export default function CadastroFreelance() {
 
             {/* CAIXA DE ERRO SE HOUVER DUPLICIDADE */}
             {erroMsg && (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-center font-bold text-sm shadow-sm mt-4">
+              <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg text-center font-semibold text-sm shadow-sm mt-4">
                 {erroMsg}
               </div>
             )}
 
-            <button type="submit" disabled={loading || !lgpdAceita || !formData.empresa_id} className="w-full bg-[#336699] hover:bg-[#284B8C] text-white p-4 rounded-xl font-black text-sm uppercase tracking-widest transition-all shadow-md disabled:opacity-50 mt-6">
+            <button type="submit" disabled={loading || !lgpdAceita || !formData.empresa_id} className={`${botaoCls('primario', 'lg')} w-full mt-6`}>
               {loading ? 'A Enviar Cadastro...' : 'Enviar Cadastro'}
             </button>
 

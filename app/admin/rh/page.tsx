@@ -10,6 +10,8 @@ import { HubLoading, HubPerfilNaoLocalizado, HubErro } from '../../components/ui
 import HubBackButton from '../../components/ui/HubBackButton';
 import { useToast } from '../../components/ui/NotificationProvider';
 import { modulosRh } from '../hubsCatalogo';
+import Modal from '../../components/ui/Modal';
+import { Botao, CabecalhoPagina, cls, Indicador, Indicadores, PaginaErp, Vazio } from '../../components/ui/erp';
 
 interface PainelRh {
   mesAno: string;
@@ -66,13 +68,9 @@ export default function RhHub() {
   if (!perfil) return <HubPerfilNaoLocalizado />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans pt-12 px-4">
+    <PaginaErp>
       <Analytics />
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-black text-[#0C1D4D] uppercase tracking-tight">Setor de RH</h1>
-          <p className="text-[#64748B] font-medium">Gestão de jornada, folha financeira e regras operacionais.</p>
-        </div>
+        <CabecalhoPagina titulo="RH" descricao="Funcionários, holerites, ponto, benefícios, documentos, férias, rescisões e relatórios de RH." />
 
         {/* PAINEL DE PENDÊNCIAS — cada cartão só aparece se o usuário tem acesso
             ao módulo correspondente, e leva direto pra lá ao clicar. */}
@@ -155,61 +153,50 @@ export default function RhHub() {
           if (cartoes.length === 0) return null;
 
           return (
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-10">
+            <Indicadores colunas={5}>
               {cartoes.map(c => (
-                <button
+                <Indicador
                   key={c.chave}
+                  rotulo={c.titulo}
+                  icone={c.icone}
+                  valor={c.valor}
+                  sub={c.sub}
+                  tom={c.destaque ? 'perigo' : 'padrao'}
                   onClick={c.aoClicar || (() => router.push(c.link))}
-                  className={`text-left bg-white p-4 rounded-2xl border shadow-sm hover:shadow-md transition-all ${c.destaque ? 'border-red-200 hover:border-red-400' : 'border-[#E2E8F0] hover:border-[#336699]'}`}
-                >
-                  <div className="text-lg mb-1">{c.icone}</div>
-                  <p className={`text-2xl font-black leading-tight ${c.destaque ? 'text-red-600' : 'text-[#0C1D4D]'}`}>{c.valor}</p>
-                  <p className="text-[9px] font-black text-gray-500 uppercase tracking-wider leading-tight mt-1">{c.titulo}</p>
-                  {c.sub && <p className="text-[9px] text-gray-400 font-medium mt-1 truncate">{c.sub}</p>}
-                </button>
+                />
               ))}
-            </div>
+            </Indicadores>
           );
         })()}
 
         <ModuleGrid modulos={modulosAutorizados} variant="button-plain" />
 
         <HubBackButton />
-      </div>
 
       {/* POPUP — Aniversariantes do mês, pra copiar e colar */}
-      {mostrarAniversariantes && (
-        <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50" onClick={() => setMostrarAniversariantes(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[80vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
-            <div className="flex justify-between items-center p-5 border-b border-gray-200 bg-[#0C1D4D] text-white flex-shrink-0">
-              <h3 className="font-black uppercase tracking-wider text-sm">🎂 Aniversariantes do Mês</h3>
-              <button onClick={() => setMostrarAniversariantes(false)} className="text-white/70 hover:text-white font-bold text-lg leading-none">✕</button>
-            </div>
-
-            <div className="p-5 flex-grow overflow-y-auto">
+      <Modal
+        open={mostrarAniversariantes}
+        onClose={() => setMostrarAniversariantes(false)}
+        title="🎂 Aniversariantes do mês"
+        maxWidthClassName="max-w-md"
+        footer={(painel?.aniversariantes || []).length > 0 ? (
+          <div className="flex justify-end">
+            <Botao variante={copiado ? 'sucesso' : 'primario'} onClick={copiarAniversariantes}>{copiado ? '✓ Copiado!' : '📋 Copiar lista'}</Botao>
+          </div>
+        ) : undefined}
+      >
               {(painel?.aniversariantes || []).length === 0 ? (
-                <p className="text-center text-sm text-gray-400 font-bold uppercase py-8">Nenhum aniversariante este mês.</p>
+                <Vazio>Nenhum aniversariante este mês.</Vazio>
               ) : (
                 <textarea
                   readOnly
                   value={textoAniversariantes}
                   onFocus={e => e.target.select()}
                   rows={Math.min(12, (painel?.aniversariantes.length || 1) + 1)}
-                  className="w-full p-3 border border-gray-300 rounded-lg text-sm font-bold text-[#0C1D4D] bg-gray-50 resize-none"
+                  className={`${cls.textarea} resize-none bg-surface-alt`}
                 />
               )}
-            </div>
-
-            {(painel?.aniversariantes || []).length > 0 && (
-              <div className="p-4 border-t border-gray-200 flex-shrink-0">
-                <button onClick={copiarAniversariantes} className={`w-full font-black uppercase tracking-widest text-xs py-3 rounded-xl transition-colors ${copiado ? 'bg-emerald-600 text-white' : 'bg-[#336699] hover:bg-[#284B8C] text-white'}`}>
-                  {copiado ? '✓ Copiado!' : '📋 Copiar Lista'}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+      </Modal>
+    </PaginaErp>
   );
 }

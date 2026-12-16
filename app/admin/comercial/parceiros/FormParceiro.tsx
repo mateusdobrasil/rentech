@@ -10,6 +10,7 @@ import {
   carregarParceiroAction, salvarParceiroAction, salvarCarteiraParceiroAction, consultarCnpjAction, consultarCepAction, verificarDocumentoParceiroAction,
   listarRamosParceiroAction, criarRamoParceiroAction, salvarRamosParceiroAction,
 } from './actions-cadastro';
+import { botaoCls } from '../../../components/ui/erp';
 
 interface Contato { nome: string; cargo: string; departamento: string; telefone: string; email: string; principal: boolean }
 interface Endereco { tipo: string; endereco_completo: string; cidade: string; estado: string; cep: string; observacoes: string }
@@ -174,10 +175,10 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
     onSalvo(id);
   };
 
-  const inp = 'w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-sm disabled:bg-[#F8FAFC] disabled:text-gray-600';
-  const lab = 'block text-[10px] font-black uppercase tracking-wider text-gray-500 mb-1';
-  const sec = 'text-xs font-black uppercase tracking-wider text-[#0C1D4D] mb-2';
-  const btnMini = 'text-[10px] font-black uppercase px-3 py-2 rounded-lg border border-[#336699] text-[#336699] hover:bg-blue-50 disabled:opacity-40 whitespace-nowrap';
+  const inp = 'w-full border border-line-strong rounded-lg px-3 py-2 text-sm disabled:bg-surface-alt disabled:text-gray-600';
+  const lab = 'block text-[12px] font-medium text-gray-500 mb-1';
+  const sec = 'text-xs font-medium text-navy mb-2';
+  const btnMini = 'text-[11px] font-medium px-3 py-2 rounded-lg border border-accent text-accent hover:bg-blue-50 disabled:opacity-40 whitespace-nowrap';
   const titulo = parceiroId ? `${f.nome_exibicao || f.nome_completo || 'Parceiro'}${info.codigo ? ` · código ${info.codigo}` : ''}` : 'Novo cliente / fornecedor';
 
   return (
@@ -185,13 +186,13 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
       footer={<div className="flex flex-col md:flex-row justify-between gap-2 md:items-center">
         <span className="text-[11px] text-gray-500">{parceiroId ? `Origem: ${info.origem === 'SISTEMA' ? 'cadastro do sistema' : 'P2S'}` : 'Cadastro feito no sistema (origem SISTEMA).'}</span>
         <div className="flex gap-2 justify-end">
-          <button onClick={onClose} className="px-4 py-2 rounded-lg text-xs font-black uppercase border border-[#E2E8F0]">Cancelar</button>
-          <button onClick={salvar} disabled={salvando || carregando || (editavel && !!duplicado)} className="px-4 py-2 rounded-lg text-xs font-black uppercase bg-[#0C1D4D] text-white disabled:opacity-50">{salvando ? 'Salvando…' : editavel ? 'Salvar' : (f.flag_cliente ? 'Salvar carteira e ramo' : 'Salvar ramo')}</button>
+          <button onClick={onClose} className={botaoCls('secundario', 'sm')}>Cancelar</button>
+          <button onClick={salvar} disabled={salvando || carregando || (editavel && !!duplicado)} className={botaoCls('primario', 'sm')}>{salvando ? 'Salvando…' : editavel ? 'Salvar' : (f.flag_cliente ? 'Salvar carteira e ramo' : 'Salvar ramo')}</button>
         </div>
       </div>}>
       {carregando ? <p className="text-sm text-gray-500">Carregando…</p> : (
         <div className="space-y-6">
-          {motivo && <p className="text-xs rounded-xl border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{motivo}</p>}
+          {motivo && <p className="text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{motivo}</p>}
 
           <section>
             <h3 className={sec}>Identificação</h3>
@@ -208,8 +209,8 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
                   <input value={f.documento} disabled={ro} onChange={e => muda({ documento: mascaraDoc(e.target.value, f.natureza) })} onBlur={checarDuplicado} inputMode="numeric" placeholder={f.natureza === 'J' ? '00.000.000/0000-00' : '000.000.000-00'} className={inp} />
                   {f.natureza === 'J' && !ro && <button type="button" onClick={buscarCnpj} disabled={buscando !== '' || dig(f.documento).length !== 14} className={btnMini}>{buscando === 'cnpj' ? 'Buscando…' : 'Buscar na Receita'}</button>}
                 </div>
-                {duplicado && <p className="text-[11px] text-red-600 font-bold mt-1">{duplicado}</p>}
-                {info.situacao && <p className={`text-[11px] font-bold mt-1 ${/ATIVA/i.test(info.situacao) ? 'text-emerald-700' : 'text-red-600'}`}>Situação na Receita: {info.situacao}</p>}
+                {duplicado && <p className="text-[11px] text-red-600 font-semibold mt-1">{duplicado}</p>}
+                {info.situacao && <p className={`text-[11px] font-semibold mt-1 ${/ATIVA/i.test(info.situacao) ? 'text-emerald-700' : 'text-red-600'}`}>Situação na Receita: {info.situacao}</p>}
               </div>
               <div>
                 <label className={lab}>Situação</label>
@@ -224,7 +225,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
               <div><label className={lab}>Inscrição municipal</label><input value={f.inscricao_municipal} disabled={ro} onChange={e => muda({ inscricao_municipal: e.target.value })} className={inp} /></div>
               <div className="md:col-span-2 flex flex-wrap items-end gap-4 pb-2">
                 {([['flag_cliente', 'Cliente'], ['flag_fornecedor', 'Fornecedor'], ['flag_transportadora', 'Transportadora']] as const).map(([k, r]) => (
-                  <label key={k} className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={f[k]} disabled={ro} onChange={e => muda({ [k]: e.target.checked } as Partial<Form>)} /> {r}</label>
+                  <label key={k} className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={f[k]} disabled={ro} onChange={e => muda({ [k]: e.target.checked } as Partial<Form>)} /> {r}</label>
                 ))}
               </div>
               {f.status_parceiro === 'B' && <div className="md:col-span-4"><label className={lab}>Motivo do bloqueio *</label><input value={f.motivo_bloqueio} disabled={ro} onChange={e => muda({ motivo_bloqueio: e.target.value })} className={inp} /></div>}
@@ -236,7 +237,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
               <h3 className={sec}>Ramo / serviço</h3>
               <p className="text-[11px] text-gray-500 -mt-1 mb-2">O que este parceiro faz para nós — serve para achar, por exemplo, todas as gráficas na lista.{ro ? ' Pode ser marcado mesmo em cadastro do P2S.' : ''}</p>
               {ramosAviso ? (
-                <p className="text-xs rounded-xl border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{ramosAviso}</p>
+                <p className="text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{ramosAviso}</p>
               ) : (
                 <>
                   <div className="flex flex-wrap gap-2">
@@ -244,7 +245,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
                       const marcado = ramos.includes(r.id);
                       return (
                         <button key={r.id} type="button" onClick={() => alternarRamo(r.id)} aria-pressed={marcado}
-                          className={`text-[11px] font-bold px-3 py-1.5 rounded-full border transition-colors ${marcado ? 'bg-[#336699] border-[#336699] text-white' : 'bg-white border-[#CBD5E1] text-gray-600 hover:border-[#336699]'}`}>
+                          className={`text-[11px] font-semibold px-3 py-1.5 rounded-full border transition-colors ${marcado ? 'bg-accent border-accent text-white' : 'bg-white border-line-strong text-gray-600 hover:border-accent'}`}>
                           {marcado ? '✓ ' : ''}{r.nome}
                         </button>
                       );
@@ -284,7 +285,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
             <div className="grid md:grid-cols-2 gap-3">
               <div><label className={lab}>Telefone principal</label><input value={f.telefone1} disabled={ro} onChange={e => muda({ telefone1: e.target.value })} className={inp} /></div>
               <div><label className={lab}>Outro telefone</label><input value={f.telefone2} disabled={ro} onChange={e => muda({ telefone2: e.target.value })} className={inp} /></div>
-              <div><label className={lab}>E-mail principal</label><input value={f.email1} disabled={ro} onChange={e => muda({ email1: e.target.value })} className={inp} /><p className="text-[10px] text-gray-400 mt-1">Com ele (ou o e-mail de um contato) o cliente entra no Portal do Cliente.</p></div>
+              <div><label className={lab}>E-mail principal</label><input value={f.email1} disabled={ro} onChange={e => muda({ email1: e.target.value })} className={inp} /><p className="text-[11px] text-gray-400 mt-1">Com ele (ou o e-mail de um contato) o cliente entra no Portal do Cliente.</p></div>
               <div><label className={lab}>Outro e-mail (financeiro, NF…)</label><input value={f.email2} disabled={ro} onChange={e => muda({ email2: e.target.value })} className={inp} /></div>
               <div className="md:col-span-2"><label className={lab}>Site</label><input value={f.site} disabled={ro} onChange={e => muda({ site: e.target.value })} className={inp} /></div>
             </div>
@@ -300,13 +301,13 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
               {f.contatos.map((c, i) => {
                 const mudaC = (p: Partial<Contato>) => muda({ contatos: f.contatos.map((x, j) => (j === i ? { ...x, ...p } : p.principal ? { ...x, principal: false } : x)) });
                 return (
-                  <div key={i} className="grid md:grid-cols-12 gap-2 items-center border border-[#E2E8F0] rounded-xl p-2">
+                  <div key={i} className="grid md:grid-cols-12 gap-2 items-center border border-line rounded-lg p-2">
                     <input value={c.nome} disabled={ro} onChange={e => mudaC({ nome: e.target.value })} placeholder="Nome" className={`${inp} md:col-span-3`} />
                     <input value={c.cargo} disabled={ro} onChange={e => mudaC({ cargo: e.target.value })} placeholder="Cargo / área" className={`${inp} md:col-span-2`} />
                     <input value={c.telefone} disabled={ro} onChange={e => mudaC({ telefone: e.target.value })} placeholder="Telefone" className={`${inp} md:col-span-2`} />
                     <input value={c.email} disabled={ro} onChange={e => mudaC({ email: e.target.value })} placeholder="E-mail" className={`${inp} md:col-span-3`} />
-                    <label className="md:col-span-1 flex items-center gap-1 text-[10px] font-bold"><input type="checkbox" checked={c.principal} disabled={ro} onChange={e => mudaC({ principal: e.target.checked })} /> principal</label>
-                    {!ro && <button type="button" onClick={() => muda({ contatos: f.contatos.filter((_, j) => j !== i) })} className="md:col-span-1 text-[10px] font-black text-red-500 uppercase">remover</button>}
+                    <label className="md:col-span-1 flex items-center gap-1 text-[11px] font-semibold"><input type="checkbox" checked={c.principal} disabled={ro} onChange={e => mudaC({ principal: e.target.checked })} /> principal</label>
+                    {!ro && <button type="button" onClick={() => muda({ contatos: f.contatos.filter((_, j) => j !== i) })} className="md:col-span-1 text-[11px] font-bold text-red-500">remover</button>}
                   </div>
                 );
               })}
@@ -323,13 +324,13 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
               {f.enderecos.map((e, i) => {
                 const mudaE = (p: Partial<Endereco>) => muda({ enderecos: f.enderecos.map((x, j) => (j === i ? { ...x, ...p } : x)) });
                 return (
-                  <div key={i} className="grid md:grid-cols-12 gap-2 items-center border border-[#E2E8F0] rounded-xl p-2">
+                  <div key={i} className="grid md:grid-cols-12 gap-2 items-center border border-line rounded-lg p-2">
                     <input value={e.tipo} disabled={ro} onChange={ev => mudaE({ tipo: ev.target.value })} placeholder="Tipo" className={`${inp} md:col-span-2`} />
                     <input value={e.endereco_completo} disabled={ro} onChange={ev => mudaE({ endereco_completo: ev.target.value })} placeholder="Endereço completo" className={`${inp} md:col-span-5`} />
                     <input value={e.cidade} disabled={ro} onChange={ev => mudaE({ cidade: ev.target.value })} placeholder="Cidade" className={`${inp} md:col-span-2`} />
                     <input value={e.estado} disabled={ro} maxLength={2} onChange={ev => mudaE({ estado: ev.target.value.toUpperCase() })} placeholder="UF" className={`${inp} md:col-span-1`} />
                     <input value={e.cep} disabled={ro} onChange={ev => mudaE({ cep: ev.target.value })} placeholder="CEP" className={`${inp} md:col-span-1`} />
-                    {!ro && <button type="button" onClick={() => muda({ enderecos: f.enderecos.filter((_, j) => j !== i) })} className="md:col-span-1 text-[10px] font-black text-red-500 uppercase">remover</button>}
+                    {!ro && <button type="button" onClick={() => muda({ enderecos: f.enderecos.filter((_, j) => j !== i) })} className="md:col-span-1 text-[11px] font-bold text-red-500">remover</button>}
                   </div>
                 );
               })}
@@ -344,7 +345,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
                 {f.vendedor_id && !vendedores.some(v => v.id === f.vendedor_id) && <option value={f.vendedor_id}>Vendedor #{f.vendedor_id} (inativo)</option>}
                 {vendedores.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
               </select>
-              <p className="text-[10px] text-gray-400 mt-1">O vendedor padrão só vê e atende os clientes da carteira dele. Sem carteira, o cliente entra na carteira de quem fizer a primeira ficha.</p>
+              <p className="text-[11px] text-gray-400 mt-1">O vendedor padrão só vê e atende os clientes da carteira dele. Sem carteira, o cliente entra na carteira de quem fizer a primeira ficha.</p>
             </section>
           )}
 

@@ -22,6 +22,7 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { formatarDataBR } from '../../../lib/formatadores';
 import { extrairBoletos, validarBoletosItem, gerarArquivoSispagBoletos, type BoletoLote, type PagamentoBoletoCnab } from '../../../lib/sispagBoletos';
 import { formatarLinhaDigitavel } from '../../../lib/boletoMulta';
+import { AcessoNegado, botaoCls, CabecalhoPagina, tab } from '../../../components/ui/erp';
 
 // Contas bancárias no sistema são salvas como "12345-6" (número-DAC). O CNAB
 // exige o dígito verificador em campo separado do número da conta.
@@ -107,19 +108,19 @@ const ROTULO_FONTE: Record<FonteLote, string> = {
   RESCISAO: 'Rescisão', OP: 'Ordem de Pagamento', CONTAS_PAGAR: 'Contas a Pagar (P2S)',
 };
 const COR_FONTE: Record<FonteLote, { chip: string; badge: string; header: string }> = {
-  FOLHA: { chip: 'bg-blue-50 text-blue-700 border-blue-300', badge: 'bg-blue-100 text-blue-700', header: 'bg-blue-50 border-blue-200 text-blue-800' },
-  ADIANTAMENTO: { chip: 'bg-purple-50 text-purple-700 border-purple-300', badge: 'bg-purple-100 text-purple-700', header: 'bg-purple-50 border-purple-200 text-purple-800' },
-  PAGAMENTO: { chip: 'bg-purple-50 text-purple-700 border-purple-300', badge: 'bg-purple-100 text-purple-700', header: 'bg-purple-50 border-purple-200 text-purple-800' },
-  BENEFICIOS: { chip: 'bg-emerald-50 text-emerald-700 border-emerald-300', badge: 'bg-emerald-100 text-emerald-700', header: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
-  DECIMO_TERCEIRO: { chip: 'bg-amber-50 text-amber-700 border-amber-300', badge: 'bg-amber-100 text-amber-700', header: 'bg-amber-50 border-amber-200 text-amber-800' },
-  DECIMO_TERCEIRO_P1: { chip: 'bg-yellow-50 text-yellow-800 border-yellow-300', badge: 'bg-yellow-100 text-yellow-800', header: 'bg-yellow-50 border-yellow-200 text-yellow-900' },
-  DECIMO_TERCEIRO_P2: { chip: 'bg-yellow-50 text-yellow-800 border-yellow-300', badge: 'bg-yellow-100 text-yellow-800', header: 'bg-yellow-50 border-yellow-200 text-yellow-900' },
-  FERIAS: { chip: 'bg-cyan-50 text-cyan-700 border-cyan-300', badge: 'bg-cyan-100 text-cyan-700', header: 'bg-cyan-50 border-cyan-200 text-cyan-800' },
-  FERIAS_EMPRESA: { chip: 'bg-teal-50 text-teal-700 border-teal-300', badge: 'bg-teal-100 text-teal-700', header: 'bg-teal-50 border-teal-200 text-teal-800' },
-  RESCISAO_CONTABILIDADE: { chip: 'bg-rose-50 text-rose-700 border-rose-300', badge: 'bg-rose-100 text-rose-700', header: 'bg-rose-50 border-rose-200 text-rose-800' },
-  RESCISAO: { chip: 'bg-red-50 text-red-700 border-red-300', badge: 'bg-red-100 text-red-700', header: 'bg-red-50 border-red-200 text-red-800' },
-  OP: { chip: 'bg-indigo-50 text-indigo-700 border-indigo-300', badge: 'bg-indigo-100 text-indigo-700', header: 'bg-indigo-50 border-indigo-200 text-indigo-800' },
-  CONTAS_PAGAR: { chip: 'bg-orange-50 text-orange-700 border-orange-300', badge: 'bg-orange-100 text-orange-700', header: 'bg-orange-50 border-orange-200 text-orange-800' },
+  FOLHA: { chip: 'bg-blue-50 text-blue-700 border-blue-300', badge: 'bg-blue-50 text-blue-700 ring-blue-200', header: 'bg-blue-50 border-blue-200 text-blue-800' },
+  ADIANTAMENTO: { chip: 'bg-purple-50 text-purple-700 border-purple-300', badge: 'bg-purple-50 text-purple-700 ring-purple-200', header: 'bg-purple-50 border-purple-200 text-purple-800' },
+  PAGAMENTO: { chip: 'bg-purple-50 text-purple-700 border-purple-300', badge: 'bg-purple-50 text-purple-700 ring-purple-200', header: 'bg-purple-50 border-purple-200 text-purple-800' },
+  BENEFICIOS: { chip: 'bg-emerald-50 text-emerald-700 border-emerald-300', badge: 'bg-emerald-50 text-emerald-700 ring-emerald-200', header: 'bg-emerald-50 border-emerald-200 text-emerald-800' },
+  DECIMO_TERCEIRO: { chip: 'bg-amber-50 text-amber-700 border-amber-300', badge: 'bg-amber-50 text-amber-700 ring-amber-200', header: 'bg-amber-50 border-amber-200 text-amber-800' },
+  DECIMO_TERCEIRO_P1: { chip: 'bg-yellow-50 text-yellow-800 border-yellow-300', badge: 'bg-yellow-50 text-yellow-800 ring-yellow-200', header: 'bg-yellow-50 border-yellow-200 text-yellow-900' },
+  DECIMO_TERCEIRO_P2: { chip: 'bg-yellow-50 text-yellow-800 border-yellow-300', badge: 'bg-yellow-50 text-yellow-800 ring-yellow-200', header: 'bg-yellow-50 border-yellow-200 text-yellow-900' },
+  FERIAS: { chip: 'bg-cyan-50 text-cyan-700 border-cyan-300', badge: 'bg-cyan-50 text-cyan-700 ring-cyan-200', header: 'bg-cyan-50 border-cyan-200 text-cyan-800' },
+  FERIAS_EMPRESA: { chip: 'bg-teal-50 text-teal-700 border-teal-300', badge: 'bg-teal-50 text-teal-700 ring-teal-200', header: 'bg-teal-50 border-teal-200 text-teal-800' },
+  RESCISAO_CONTABILIDADE: { chip: 'bg-rose-50 text-rose-700 border-rose-300', badge: 'bg-rose-50 text-rose-700 ring-rose-200', header: 'bg-rose-50 border-rose-200 text-rose-800' },
+  RESCISAO: { chip: 'bg-red-50 text-red-700 border-red-300', badge: 'bg-red-50 text-red-700 ring-red-200', header: 'bg-red-50 border-red-200 text-red-800' },
+  OP: { chip: 'bg-indigo-50 text-indigo-700 border-indigo-300', badge: 'bg-indigo-50 text-indigo-700 ring-indigo-200', header: 'bg-indigo-50 border-indigo-200 text-indigo-800' },
+  CONTAS_PAGAR: { chip: 'bg-orange-50 text-orange-700 border-orange-300', badge: 'bg-orange-50 text-orange-700 ring-orange-200', header: 'bg-orange-50 border-orange-200 text-orange-800' },
 };
 // Fontes de folha (combinam por funcionário) vs avulsos (favorecido isolado,
 // cada um com sua própria elegibilidade/data) — só agrupamento visual do
@@ -1308,82 +1309,64 @@ export default function FinanceiroPage() {
 
   const badgeApiStatus = (item: ItemLote) => {
     if (!item.api_status) {
-      return <span className="text-[9px] font-black px-2 py-0.5 rounded-full uppercase bg-gray-100 text-gray-500">— Não enviado</span>;
+      return <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-gray-100 text-gray-500">— Não enviado</span>;
     }
     const cores: Record<string, string> = {
-      'Sucesso': 'bg-emerald-100 text-emerald-700',
-      'Sucesso (pre-autorizado)': 'bg-emerald-100 text-emerald-700',
-      'Rejeitado': 'bg-red-100 text-red-600',
-      'Nao incluido': 'bg-amber-100 text-amber-700',
-      'Erro': 'bg-red-100 text-red-600',
+      'Sucesso': 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+      'Sucesso (pre-autorizado)': 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+      'Rejeitado': 'bg-red-50 text-red-600 ring-red-200',
+      'Nao incluido': 'bg-amber-50 text-amber-700 ring-amber-200',
+      'Erro': 'bg-red-50 text-red-600 ring-red-200',
     };
-    const envio = <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase ${cores[item.api_status] || 'bg-gray-100 text-gray-500'}`}>{item.api_status}</span>;
+    const envio = <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${cores[item.api_status] || 'bg-gray-50 text-gray-500 ring-gray-200'}`}>{item.api_status}</span>;
     // Já consultado depois do envio: a situação real no Itaú é o que vale
     // ("Sucesso" no envio só quer dizer aceito — lote #117, 2026-12-05).
     if (!item.itau_status_atual) return envio;
     const real = String(item.itau_status_atual).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-    const corReal = real === 'efetuado' ? 'bg-emerald-100 text-emerald-700'
-      : ['nao efetuado', 'rejeitado', 'cancelado', 'estornado'].includes(real) ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-700';
+    const corReal = real === 'efetuado' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+      : ['nao efetuado', 'rejeitado', 'cancelado', 'estornado'].includes(real) ? 'bg-red-50 text-red-600 ring-red-200' : 'bg-amber-50 text-amber-700 ring-amber-200';
     return (
       <span className="inline-flex flex-col items-center gap-0.5">
-        <span title={item.itau_consultado_em ? `Consultado no Itaú em ${fmtDataHora(item.itau_consultado_em)}` : ''} className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase cursor-help ${corReal}`}>{item.itau_status_atual}</span>
-        <span className="text-[8px] font-bold text-gray-400 uppercase">envio: {item.api_status}</span>
+        <span title={item.itau_consultado_em ? `Consultado no Itaú em ${fmtDataHora(item.itau_consultado_em)}` : ''} className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset cursor-help ${corReal}`}>{item.itau_status_atual}</span>
+        <span className="text-[12px] font-medium text-gray-400">envio: {item.api_status}</span>
       </span>
     );
   };
 
   const badgeStatus = (s: string) => {
     const mapa: Record<string, string> = {
-      RASCUNHO: 'bg-gray-100 text-gray-500',
-      GERADO: 'bg-blue-100 text-blue-700',
+      RASCUNHO: 'bg-gray-50 text-gray-500 ring-gray-200',
+      GERADO: 'bg-blue-50 text-blue-700 ring-blue-200',
       // Estado transitório da trava contra envio simultâneo — ver
       // enviarLoteAoBancoAction. Se ficar preso aqui, algo estourou no meio.
-      ENVIANDO: 'bg-indigo-100 text-indigo-700',
-      ENVIADO: 'bg-amber-100 text-amber-700',
-      PROCESSADO: 'bg-emerald-100 text-emerald-700',
-      ERRO: 'bg-slate-100 text-slate-700'
+      ENVIANDO: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
+      ENVIADO: 'bg-amber-50 text-amber-700 ring-amber-200',
+      PROCESSADO: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+      ERRO: 'bg-slate-50 text-slate-700 ring-slate-200'
     };
-    return <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase ${mapa[s] || 'bg-gray-100 text-gray-500'}`}>{s}</span>;
+    return <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${mapa[s] || 'bg-gray-50 text-gray-500 ring-gray-200'}`}>{s}</span>;
   };
 
   // Enquanto valida a sessão, mostra um estado de carregamento (evita piscar a
   // página antes da checagem de permissão)
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center">
-        <p className="text-[#64748B] font-bold text-sm uppercase tracking-wider">Validando acesso...</p>
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <p className="text-muted font-semibold text-sm">Validando acesso...</p>
       </div>
     );
   }
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar o Financeiro.</p>
-          <button onClick={() => router.push('/admin')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar o Financeiro." voltarPara="/admin" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-4">
       <Analytics />
 
-      <div className="bg-[#DBEAFE] border-b border-[#BFDBFE] px-4 md:px-8 py-4 flex justify-between items-center shadow-sm">
-        <p className="text-[#1E40AF] font-medium text-sm">
-          💸 <strong>Financeiro</strong>. Lotes de pagamento, OCR de comprovantes e arquivos bancários (CNAB).
-        </p>
-        <button onClick={() => router.push('/admin/financeiro')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BFDBFE] text-[#1E40AF] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR AO FINANCEIRO
-        </button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-[1400px]"><CabecalhoPagina titulo="Lotes de Pagamento" descricao="Lotes de pagamento, OCR de comprovantes e arquivos bancários (CNAB)." /></div>
       </div>
 
       {viewMode === 'separar_holerites' && (
@@ -1400,14 +1383,14 @@ export default function FinanceiroPage() {
 
       {viewMode === 'resumo' && (
       <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full">
-        <div className="flex bg-white p-1 rounded-xl border border-[#E2E8F0] w-fit shadow-sm mb-4">
-          <button onClick={() => setAbaAtiva('lotes')} className={`px-5 py-2.5 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'lotes' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0C1D4D]'}`}>
+        <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm mb-4">
+          <button onClick={() => setAbaAtiva('lotes')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'lotes' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
             💰 Lotes de Pagamento
           </button>
-          <button onClick={() => setAbaAtiva('retorno_itau')} className={`px-5 py-2.5 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'retorno_itau' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0C1D4D]'}`}>
+          <button onClick={() => setAbaAtiva('retorno_itau')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'retorno_itau' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
             🔌 Retorno API Itaú
           </button>
-          <button onClick={() => setAbaAtiva('retorno_arquivo')} className={`px-5 py-2.5 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'retorno_arquivo' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0C1D4D]'}`}>
+          <button onClick={() => setAbaAtiva('retorno_arquivo')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'retorno_arquivo' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
             📥 Retorno de Arquivo
           </button>
         </div>
@@ -1415,24 +1398,24 @@ export default function FinanceiroPage() {
         {abaAtiva === 'retorno_arquivo' && <RetornoArquivoSispag accessToken={accessToken} />}
 
         {abaAtiva === 'lotes' && (<>
-        <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider mb-1">📄 Holerites da Contabilidade</h3>
+            <h3 className="text-xs font-bold text-navy mb-1">📄 Holerites da Contabilidade</h3>
             <p className="text-[11px] text-gray-500">Importar e separar por funcionário os PDFs de adiantamento e pagamento mensal, para anexar à assinatura. 13º, rescisão e férias são importados nas páginas deles (RH).</p>
           </div>
-          <button onClick={() => setViewMode('separar_holerites')} className="text-xs font-black bg-[#0C1D4D] hover:bg-[#284B8C] text-white px-5 py-2.5 rounded-lg uppercase tracking-wider flex items-center justify-center gap-2 shrink-0">
-            📄 SEPARAR HOLERITES
-            <span className="bg-white/25 px-2 py-0.5 rounded-full text-[10px]">{elegiveisContabilidade.length}</span>
+          <button onClick={() => setViewMode('separar_holerites')} className={`${botaoCls('primario', 'sm')} justify-center shrink-0`}>
+            📄 Separar holerites
+            <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px]">{elegiveisContabilidade.length}</span>
           </button>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] mb-4">
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4">
           {loteReaberto && (
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-              <p className="text-xs font-black text-emerald-700 uppercase tracking-wider">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4 bg-emerald-50 border border-emerald-200 rounded-lg p-3">
+              <p className="text-xs font-semibold text-emerald-700">
                 📤 Reabrindo lote do histórico: {loteReaberto.nome} · {itens.length} pagamento(s)
               </p>
-              <button onClick={fecharLoteReaberto} className="text-[10px] font-black text-emerald-700 bg-white border border-emerald-600 hover:bg-emerald-600 hover:text-white px-3 py-1.5 rounded-lg uppercase transition-colors">
+              <button onClick={fecharLoteReaberto} className={botaoCls('secundario', 'sm')}>
                 ✕ Fechar
               </button>
             </div>
@@ -1442,12 +1425,12 @@ export default function FinanceiroPage() {
             <div className="flex flex-wrap items-start gap-4 mb-4">
               <div className="space-y-2">
                 <div>
-                  <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Empresa</label>
+                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Empresa</label>
                   <select
                     value={empresaSelecionada ?? ''}
                     onChange={(e) => setEmpresaSelecionada(e.target.value ? Number(e.target.value) : null)}
                     disabled={empresasCatalogoVisivel.length <= 1}
-                    className="w-full p-2 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC] disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt disabled:opacity-70 disabled:cursor-not-allowed"
                   >
                     {empresasCatalogoVisivel.length !== 1 && <option value="">Selecione...</option>}
                     {empresasCatalogoVisivel.map((e) => (
@@ -1456,34 +1439,34 @@ export default function FinanceiroPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Competência</label>
-                  <input type="month" value={mesReferencia} onChange={e => setMesReferencia(e.target.value)} className="w-full p-2 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC]" />
+                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Competência</label>
+                  <input type="month" value={mesReferencia} onChange={e => setMesReferencia(e.target.value)} className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
                 </div>
                 {fontesSel.includes('DECIMO_TERCEIRO') && (
                   <div>
-                    <label className="block text-[10px] font-black text-amber-700 uppercase mb-1">13º (contabilidade) — parcela</label>
+                    <label className="block text-[11px] font-semibold text-amber-700 mb-1">13º (contabilidade) — parcela</label>
                     <select
                       value={parcela13Contab}
                       onChange={e => { setParcela13Contab(Number(e.target.value) as 1 | 2); setValoresDecimoTerceiro({}); setItens([]); }}
-                      className="w-full p-2 border border-amber-300 rounded-lg text-sm font-bold bg-amber-50 text-amber-800"
+                      className="w-full p-2 border border-amber-300 rounded-lg text-sm font-semibold bg-amber-50 text-amber-800"
                     >
                       <option value={1}>1ª parcela {mesReferencia.slice(0, 4)}</option>
                       <option value={2}>2ª parcela {mesReferencia.slice(0, 4)}</option>
                     </select>
                   </div>
                 )}
-                <button onClick={montarLote} disabled={montando || fontesSel.length === 0 || !empresaSelecionada} title={!empresaSelecionada ? 'Selecione a empresa antes de montar o lote' : ''} className="w-full text-xs font-black bg-[#0C1D4D] hover:bg-[#284B8C] text-white px-5 py-2.5 rounded-lg uppercase tracking-wider disabled:opacity-50">
+                <button onClick={montarLote} disabled={montando || fontesSel.length === 0 || !empresaSelecionada} title={!empresaSelecionada ? 'Selecione a empresa antes de montar o lote' : ''} className={`${botaoCls('primario', 'sm')} w-full`}>
                   {sincronizandoContasPagar ? '🔄 Sincronizando com o PrimeStart...' : montando ? '⏳ Montando...' : '📥 Montar lote'}
                 </button>
               </div>
               <div className="flex-1 space-y-2.5">
-                <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Fontes a incluir no lote</label>
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Fontes a incluir no lote</label>
                 {GRUPOS_FONTE.map(grupo => (
                   <div key={grupo.titulo} className="flex items-center gap-2.5 flex-wrap">
-                    <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest w-16 shrink-0">{grupo.titulo}</span>
+                    <span className="text-[12px] font-medium text-gray-400 w-16 shrink-0">{grupo.titulo}</span>
                     <div className="flex flex-wrap gap-2">
                       {grupo.itens.map(([f, lbl, cor]) => (
-                        <label key={f} className={`cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 text-[11px] font-black uppercase tracking-wider transition-all ${fontesSel.includes(f) ? cor : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
+                        <label key={f} className={`cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border-2 text-[11px] font-semibold transition-all ${fontesSel.includes(f) ? cor : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
                           <input type="checkbox" checked={fontesSel.includes(f)} onChange={() => alternarFonte(f)} className="w-4 h-4 shrink-0" />
                           {lbl}
                         </label>
@@ -1501,93 +1484,93 @@ export default function FinanceiroPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   {fontesSel.includes('ADIANTAMENTO') && (
                     <>
-                      <button onClick={() => rodarOcrTipo('ADIANTAMENTO', 'Adiantamento')} disabled={ocrRodando} className="text-[10px] font-black bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('ADIANTAMENTO', 'Adiantamento')} disabled={ocrRodando} className="text-[11px] font-bold bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
                         🔍 OCR Adiantamento
                       </button>
-                      <button onClick={() => rodarOcrTipo('ADIANTAMENTO', 'Adiantamento', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className="text-[10px] font-black bg-white border border-purple-300 text-purple-700 hover:bg-purple-50 px-3 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('ADIANTAMENTO', 'Adiantamento', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
                         🔄 Reler tudo
                       </button>
                     </>
                   )}
                   {fontesSel.includes('PAGAMENTO') && (
                     <>
-                      <button onClick={() => rodarOcrTipo('HOLERITE_MENSAL', 'Pagamento')} disabled={ocrRodando} className="text-[10px] font-black bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('HOLERITE_MENSAL', 'Pagamento')} disabled={ocrRodando} className="text-[11px] font-bold bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
                         🔍 OCR Pagamento
                       </button>
-                      <button onClick={() => rodarOcrTipo('HOLERITE_MENSAL', 'Pagamento', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className="text-[10px] font-black bg-white border border-purple-300 text-purple-700 hover:bg-purple-50 px-3 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('HOLERITE_MENSAL', 'Pagamento', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
                         🔄 Reler tudo
                       </button>
                     </>
                   )}
                   {fontesSel.includes('DECIMO_TERCEIRO') && (
                     <>
-                      <button onClick={() => rodarOcrTipo('DECIMO_TERCEIRO', '13º Salário')} disabled={ocrRodando} className="text-[10px] font-black bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('DECIMO_TERCEIRO', '13º Salário')} disabled={ocrRodando} className={botaoCls('alerta', 'sm')}>
                         🔍 OCR 13º Salário
                       </button>
-                      <button onClick={() => rodarOcrTipo('DECIMO_TERCEIRO', '13º Salário', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className="text-[10px] font-black bg-white border border-amber-300 text-amber-700 hover:bg-amber-50 px-3 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('DECIMO_TERCEIRO', '13º Salário', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
                         🔄 Reler tudo
                       </button>
                     </>
                   )}
                   {fontesSel.includes('FERIAS') && (
                     <>
-                      <button onClick={() => rodarOcrTipo('FERIAS', 'Férias')} disabled={ocrRodando} className="text-[10px] font-black bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('FERIAS', 'Férias')} disabled={ocrRodando} className="text-[11px] font-bold bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
                         🔍 OCR Férias
                       </button>
-                      <button onClick={() => rodarOcrTipo('FERIAS', 'Férias', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className="text-[10px] font-black bg-white border border-cyan-300 text-cyan-700 hover:bg-cyan-50 px-3 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('FERIAS', 'Férias', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
                         🔄 Reler tudo
                       </button>
                     </>
                   )}
                   {fontesSel.includes('RESCISAO_CONTABILIDADE') && (
                     <>
-                      <button onClick={() => rodarOcrTipo('RESCISAO_CONTABILIDADE', 'Rescisão (contabilidade)')} disabled={ocrRodando} className="text-[10px] font-black bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('RESCISAO_CONTABILIDADE', 'Rescisão (contabilidade)')} disabled={ocrRodando} className="text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
                         🔍 OCR Rescisão (contabilidade)
                       </button>
-                      <button onClick={() => rodarOcrTipo('RESCISAO_CONTABILIDADE', 'Rescisão (contabilidade)', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className="text-[10px] font-black bg-white border border-rose-300 text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('RESCISAO_CONTABILIDADE', 'Rescisão (contabilidade)', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
                         🔄 Reler tudo
                       </button>
                     </>
                   )}
-                  <span className="text-[10px] text-gray-400 font-bold">Comprovantes já lidos usam o valor salvo — só os novos vão para a AWS.</span>
+                  <span className="text-[11px] text-gray-400 font-semibold">Comprovantes já lidos usam o valor salvo — só os novos vão para a AWS.</span>
                 </div>
               )}
 
               {fontesSel.includes('CONTAS_PAGAR') && (
                 <div>
-                  <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">🔎 Buscar Contas a Pagar (descrição/fornecedor/centro)</label>
+                  <label className="block text-[12px] font-medium text-gray-500 mb-1">🔎 Buscar Contas a Pagar (descrição/fornecedor/centro)</label>
                   <input
                     type="text" value={filtroTextoContasPagar}
                     onChange={e => setFiltroTextoContasPagar(e.target.value)}
                     placeholder="Ex.: SABESP, ART, aluguel galpão..."
-                    className="w-full max-w-md p-2.5 border border-gray-300 rounded-lg text-xs font-bold bg-[#F8FAFC]"
+                    className="w-full max-w-md p-2.5 border border-gray-300 rounded-lg text-xs font-semibold bg-surface-alt"
                   />
                   {contasPagarOcultasPorBusca > 0 && (
-                    <span className="block mt-1 text-[10px] font-bold text-amber-600">⚠ {contasPagarOcultasPorBusca} conta(s) a pagar oculta(s) por não bater com a busca.</span>
+                    <span className="block mt-1 text-[11px] font-semibold text-amber-600">⚠ {contasPagarOcultasPorBusca} conta(s) a pagar oculta(s) por não bater com a busca.</span>
                   )}
                 </div>
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Data de pagamento</label>
-                  <input type="date" value={dataPagamento} onChange={e => setDataPagamento(e.target.value)} disabled={!!loteReaberto} title={loteReaberto ? 'Data de pagamento salva no lote — é a que vai nos arquivos.' : 'Todos os pagamentos do lote saem nesta data (inclusive OP e Contas a Pagar).'} className="w-full p-2.5 border border-gray-300 rounded-lg text-xs font-bold bg-[#F8FAFC] disabled:opacity-70 disabled:cursor-not-allowed" />
-                  <span className="block mt-1 text-[10px] text-gray-500">{loteReaberto ? 'Data salva no lote.' : 'Vale para todos os pagamentos do lote.'}</span>
+                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Data de pagamento</label>
+                  <input type="date" value={dataPagamento} onChange={e => setDataPagamento(e.target.value)} disabled={!!loteReaberto} title={loteReaberto ? 'Data de pagamento salva no lote — é a que vai nos arquivos.' : 'Todos os pagamentos do lote saem nesta data (inclusive OP e Contas a Pagar).'} className="w-full p-2.5 border border-gray-300 rounded-lg text-xs font-semibold bg-surface-alt disabled:opacity-70 disabled:cursor-not-allowed" />
+                  <span className="block mt-1 text-[11px] text-gray-500">{loteReaberto ? 'Data salva no lote.' : 'Vale para todos os pagamentos do lote.'}</span>
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <button onClick={exportarLoteCSV} className="text-xs font-black bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg uppercase tracking-wider">⬇ Exportar CSV</button>
+                  <button onClick={exportarLoteCSV} className={botaoCls('sucesso', 'sm')}>⬇ Exportar CSV</button>
                   {!loteReaberto && (
-                    <button onClick={gerarLote} disabled={salvandoLote} className="text-xs font-black bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-lg uppercase tracking-wider disabled:opacity-50">
+                    <button onClick={gerarLote} disabled={salvandoLote} className={botaoCls('primario', 'sm')}>
                       {salvandoLote ? '⏳ Gerando...' : '✓ Gerar Lote'}
                     </button>
                   )}
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <button onClick={exportarCnabItauPix} className="text-xs font-black bg-[#ec7000] hover:bg-[#c95f00] text-white px-4 py-2.5 rounded-lg uppercase tracking-wider">📄 SISPAG Itaú (PIX)</button>
-                  <button onClick={exportarCnabContaCorrenteTed} className="text-xs font-black bg-[#0369A1] hover:bg-[#025688] text-white px-4 py-2.5 rounded-lg uppercase tracking-wider">📄 SISPAG Itaú (Conta/TED)</button>
-                  <button onClick={exportarCnabBoletos} className="text-xs font-black bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-lg uppercase tracking-wider">📄 SISPAG Itaú (Boletos)</button>
+                  <button onClick={exportarCnabItauPix} className="text-xs font-bold bg-[#ec7000] hover:bg-[#c95f00] text-white px-4 py-2.5 rounded-lg">📄 SISPAG Itaú (PIX)</button>
+                  <button onClick={exportarCnabContaCorrenteTed} className="text-xs font-bold bg-sky-700 hover:bg-[#025688] text-white px-4 py-2.5 rounded-lg">📄 SISPAG Itaú (Conta/TED)</button>
+                  <button onClick={exportarCnabBoletos} className={botaoCls('alerta', 'sm')}>📄 SISPAG Itaú (Boletos)</button>
                 </div>
               </div>
             </div>
@@ -1595,10 +1578,10 @@ export default function FinanceiroPage() {
         </div>
 
         {ocrRodando && ocrProgresso.total > 0 && (
-          <div className="bg-purple-50 border border-purple-200 rounded-2xl p-4 mb-4">
+          <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 mb-4">
             <div className="flex justify-between items-center mb-2">
-              <span className="text-xs font-black text-purple-800 uppercase">Lendo {ocrProgresso.tipo} na AWS: {ocrProgresso.nome}</span>
-              <span className="text-xs font-black text-purple-800">{ocrProgresso.atual}/{ocrProgresso.total}</span>
+              <span className="text-xs font-semibold text-purple-800 ">Lendo {ocrProgresso.tipo} na AWS: {ocrProgresso.nome}</span>
+              <span className="text-xs font-bold text-purple-800">{ocrProgresso.atual}/{ocrProgresso.total}</span>
             </div>
             <div className="w-full bg-purple-100 rounded-full h-2 overflow-hidden">
               <div className="bg-purple-600 h-2 transition-all" style={{ width: `${(ocrProgresso.atual / ocrProgresso.total) * 100}%` }} />
@@ -1607,62 +1590,62 @@ export default function FinanceiroPage() {
         )}
 
         {ocrFalhas.length > 0 && (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4">
-            <p className="text-xs font-black text-amber-800 uppercase mb-1">⚠ OCR não conseguiu ler {ocrFalhas.length} holerite(s)</p>
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-4">
+            <p className="text-xs font-semibold text-amber-800 mb-1">⚠ OCR não conseguiu ler {ocrFalhas.length} holerite(s)</p>
             <p className="text-[11px] text-amber-700">{ocrFalhas.join(', ')}. Digite os valores manualmente na coluna "Valor" da tabela abaixo.</p>
           </div>
         )}
 
         {ocrDebug && (
-          <div className="bg-gray-50 border border-gray-300 rounded-2xl p-4 mb-4">
-            <p className="text-xs font-black text-gray-700 uppercase mb-2">🔎 Diagnóstico — texto lido da AWS no primeiro documento</p>
-            <pre className="text-[10px] bg-white border border-gray-200 rounded-lg p-3 overflow-auto max-h-48 whitespace-pre-wrap font-mono text-gray-700">{ocrDebug || '(vazio)'}</pre>
+          <div className="bg-gray-50 border border-gray-300 rounded-xl p-4 mb-4">
+            <p className="text-xs font-semibold text-gray-700 mb-2">🔎 Diagnóstico — texto lido da AWS no primeiro documento</p>
+            <pre className="text-[11px] bg-white border border-gray-200 rounded-lg p-3 overflow-auto max-h-48 whitespace-pre-wrap font-mono text-gray-700">{ocrDebug || '(vazio)'}</pre>
           </div>
         )}
 
         {itens.length > 0 && (
           <>
             <div className="grid grid-cols-3 gap-3 mb-4">
-              <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Linhas prontas</p>
-                <p className="text-2xl font-black text-[#0C1D4D]">{prontos.length}<span className="text-sm text-gray-300">/{itensExibidos.length}</span></p>
+              <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+                <p className="text-[12px] font-medium text-gray-400 mb-1">Linhas prontas</p>
+                <p className="text-2xl font-bold text-navy">{prontos.length}<span className="text-sm text-gray-300">/{itensExibidos.length}</span></p>
               </div>
-              <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Sem dados / OCR</p>
-                <p className={`text-2xl font-black ${(resumoLote.semDados + resumoLote.semOcr) > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{resumoLote.semDados + resumoLote.semOcr}</p>
+              <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+                <p className="text-[12px] font-medium text-gray-400 mb-1">Sem dados / OCR</p>
+                <p className={`text-2xl font-bold ${(resumoLote.semDados + resumoLote.semOcr) > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{resumoLote.semDados + resumoLote.semOcr}</p>
               </div>
-              <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 text-center">
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Total do lote</p>
-                <p className="text-2xl font-black text-[#0C1D4D]">{BRL(totalSelecionado)}</p>
+              <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+                <p className="text-[12px] font-medium text-gray-400 mb-1">Total do lote</p>
+                <p className="text-2xl font-bold text-navy">{BRL(totalSelecionado)}</p>
               </div>
             </div>
 
             <div className="flex justify-between items-center gap-2 mb-3">
               {itensOcultosPorData > 0 ? (
-                <span className="text-[10px] font-bold text-amber-600">
+                <span className="text-[11px] font-semibold text-amber-600">
                   ⚠ {itensOcultosPorData} item(ns) oculto(s) — vencem depois de {fmtData(dataPagamento)}. Avance a "Data de pagamento" pra incluí-los no lote.
                 </span>
               ) : <span />}
               <div className="flex gap-2">
-                <button onClick={() => marcarTodos(true)} className="text-[10px] font-black uppercase tracking-wider bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD] px-4 py-2 rounded-lg hover:bg-[#BAE6FD] transition-colors">
+                <button onClick={() => marcarTodos(true)} className="text-[11px] font-bold bg-sky-100 text-sky-700 border border-sky-200 px-4 py-2 rounded-lg hover:bg-sky-200 transition-colors">
                   ✓ Marcar Todos
                 </button>
-                <button onClick={() => marcarTodos(false)} className="text-[10px] font-black uppercase tracking-wider bg-gray-100 text-gray-600 border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors">
+                <button onClick={() => marcarTodos(false)} className="text-[11px] font-bold bg-gray-100 text-gray-600 border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors">
                   ✕ Desmarcar Todos
                 </button>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden mb-6">
+            <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden mb-6">
               <div className="overflow-x-auto">
-                <table className="w-full text-sm border-collapse">
+                <table className={tab.tabela}>
                   <thead>
-                    <tr className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                      <th className="p-3 text-center font-black text-[#0C1D4D] uppercase text-[10px] w-12">✓</th>
-                      <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Funcionário</th>
-                      <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Fonte</th>
-                      <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Método</th>
-                      <th className="p-3 text-right font-black text-[#0C1D4D] uppercase text-[10px]">Valor</th>
+                    <tr className={tab.cabecalho}>
+                      <th className={`${tab.th} text-center w-12`}>✓</th>
+                      <th className={`${tab.th} text-left`}>Funcionário</th>
+                      <th className={`${tab.th} text-left`}>Fonte</th>
+                      <th className={`${tab.th} text-left`}>Método</th>
+                      <th className={`${tab.th} text-right`}>Valor</th>
                     </tr>
                   </thead>
                   {gruposExibidos.map(({ fonte, itensGrupo }) => {
@@ -1670,16 +1653,16 @@ export default function FinanceiroPage() {
                     const subtotalGrupo = itensGrupo.reduce((s, i) => s + Number(i.valor || 0), 0);
                     const prontosGrupo = itensGrupo.filter(i => i.pronto).length;
                     return (
-                    <tbody key={fonte} className="border-b-4 border-[#F0F4F8]">
+                    <tbody key={fonte} className="border-b-4 border-canvas">
                       <tr className={`border-b ${COR_FONTE[fonte].header}`}>
                         <td colSpan={5} className="p-0">
                           <button type="button" onClick={() => alternarGrupoColapsado(fonte)} className="w-full flex items-center justify-between gap-2 text-left px-3 py-2 hover:brightness-95 transition-all">
-                            <span className="text-[11px] font-black uppercase tracking-wider flex items-center gap-2">
+                            <span className="text-[11px] font-semibold flex items-center gap-2">
                               <span className="inline-block w-3">{colapsado ? '▸' : '▾'}</span>
                               {ROTULO_FONTE[fonte]}
-                              <span className="font-bold normal-case text-[10px] opacity-70">({prontosGrupo}/{itensGrupo.length} prontos)</span>
+                              <span className="font-semibold normal-case text-[11px] opacity-70">({prontosGrupo}/{itensGrupo.length} prontos)</span>
                             </span>
-                            <span className="text-[11px] font-black tabular-nums">{BRL(subtotalGrupo)}</span>
+                            <span className="text-[11px] font-bold tabular-nums">{BRL(subtotalGrupo)}</span>
                           </button>
                         </td>
                       </tr>
@@ -1689,21 +1672,21 @@ export default function FinanceiroPage() {
                       const corFonte = COR_FONTE[it.fonte].badge;
                       const chaveEdit = `${it.funcionario_nome}::${it.fonte}`;
                       return (
-                        <tr key={chaveEdit} className={`${idx % 2 === 1 ? 'bg-[#F8FAFC]' : 'bg-white'} border-b border-[#E2E8F0] ${(it.metodo === 'SEM_DADOS' || it.alerta) && editandoPagamentoCP?.chaveEdit !== chaveEdit ? 'opacity-60' : ''}`}>
-                          <td className="p-3 text-center">
+                        <tr key={chaveEdit} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-white'} border-b border-line ${(it.metodo === 'SEM_DADOS' || it.alerta) && editandoPagamentoCP?.chaveEdit !== chaveEdit ? 'opacity-60' : ''}`}>
+                          <td className="px-3 py-2.5 text-center">
                             <input type="checkbox" checked={it.pronto} disabled={it.metodo === 'SEM_DADOS' || semValor || !!it.alerta} onChange={() => alternarItemFonte(it.funcionario_nome, it.fonte)} className="w-4 h-4" />
                           </td>
-                          <td className="p-3">
-                            <span className="font-black text-[#0C1D4D] block">{it.funcionario_nome}</span>
-                            <span className="text-[10px] text-gray-400">
+                          <td className="px-3 py-2.5">
+                            <span className="font-bold text-navy block">{it.funcionario_nome}</span>
+                            <span className="text-[11px] text-gray-400">
                               {it.alerta
-                                ? <span className="text-red-600 font-black" title={it.alerta}>⛔ {it.alerta}</span>
+                                ? <span className="text-red-600 font-bold" title={it.alerta}>⛔ {it.alerta}</span>
                                 : it.metodo === 'SEM_DADOS'
                                 ? (it.fonte === 'CONTAS_PAGAR'
-                                    ? <button type="button" onClick={() => abrirEdicaoPagamentoCP(it)} className="text-amber-600 font-black underline hover:text-amber-700">✏ Adicionar dados de pagamento</button>
+                                    ? <button type="button" onClick={() => abrirEdicaoPagamentoCP(it)} className="text-amber-600 font-bold underline hover:text-amber-700">✏ Adicionar dados de pagamento</button>
                                     : it.fonte === 'OP' && it.nota
-                                    ? <span className="text-amber-600 font-black">⚠ Pagar manualmente: {it.nota}</span>
-                                    : <span className="text-amber-600 font-black">⚠ Sem dados bancários na ficha</span>)
+                                    ? <span className="text-amber-600 font-bold">⚠ Pagar manualmente: {it.nota}</span>
+                                    : <span className="text-amber-600 font-bold">⚠ Sem dados bancários na ficha</span>)
                                 : it.metodo === 'PIX' ? `PIX ${it.pix_tipo}: ${it.pix_chave}`
                                 : it.metodo === 'BOLETO'
                                 ? <span className="font-mono" title={(it.boletos || []).map(b => `${b.rotulo ? b.rotulo + ': ' : ''}${formatarLinhaDigitavel(b.linha)}`).join('\n')}>
@@ -1717,22 +1700,22 @@ export default function FinanceiroPage() {
                               )}
                             </span>
                             {it.avisoLoteExistente && (
-                              <span className="block text-[10px] text-amber-600 font-black mt-0.5" title={it.avisoLoteExistente}>⚠ {it.avisoLoteExistente}</span>
+                              <span className="block text-[11px] text-amber-600 font-bold mt-0.5" title={it.avisoLoteExistente}>⚠ {it.avisoLoteExistente}</span>
                             )}
                             {it.avisoLancamentosInternos && (
-                              <span className="block text-[10px] text-orange-700 bg-orange-50 border border-orange-200 rounded px-1.5 py-0.5 font-black mt-1" title={it.avisoLancamentosInternos}>💡 {it.avisoLancamentosInternos}</span>
+                              <span className="block text-[11px] text-orange-700 bg-orange-50 border border-orange-200 rounded px-1.5 py-0.5 font-bold mt-1" title={it.avisoLancamentosInternos}>💡 {it.avisoLancamentosInternos}</span>
                             )}
 
                             {editandoPagamentoCP?.chaveEdit === chaveEdit && (
                               <div className="mt-2 p-3 bg-orange-50 border border-orange-200 rounded-lg space-y-2 max-w-sm">
                                 <div className="flex gap-3">
-                                  <label className="flex items-center gap-1 text-[10px] font-bold text-gray-600">
+                                  <label className="flex items-center gap-1 text-[11px] font-semibold text-gray-600">
                                     <input type="radio" checked={editandoPagamentoCP.modo === 'PIX'} onChange={() => setEditandoPagamentoCP(v => v && { ...v, modo: 'PIX' })} /> PIX
                                   </label>
-                                  <label className="flex items-center gap-1 text-[10px] font-bold text-gray-600">
+                                  <label className="flex items-center gap-1 text-[11px] font-semibold text-gray-600">
                                     <input type="radio" checked={editandoPagamentoCP.modo === 'CONTA'} onChange={() => setEditandoPagamentoCP(v => v && { ...v, modo: 'CONTA' })} /> Ag/Conta
                                   </label>
-                                  <label className="flex items-center gap-1 text-[10px] font-bold text-gray-600">
+                                  <label className="flex items-center gap-1 text-[11px] font-semibold text-gray-600">
                                     <input type="radio" checked={editandoPagamentoCP.modo === 'BOLETO'} onChange={() => setEditandoPagamentoCP(v => v && { ...v, modo: 'BOLETO' })} /> Boleto
                                   </label>
                                 </div>
@@ -1780,47 +1763,47 @@ export default function FinanceiroPage() {
                                   </div>
                                 )}
                                 <div className="flex gap-2">
-                                  <button type="button" onClick={() => salvarPagamentoCP(it)} disabled={salvandoPagamentoCP} className="text-[10px] font-black bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 rounded uppercase disabled:opacity-50">
+                                  <button type="button" onClick={() => salvarPagamentoCP(it)} disabled={salvandoPagamentoCP} className={botaoCls('alerta', 'sm')}>
                                     {salvandoPagamentoCP ? 'Salvando...' : '✓ Salvar'}
                                   </button>
-                                  <button type="button" onClick={() => setEditandoPagamentoCP(null)} className="text-[10px] font-black bg-white border border-gray-300 text-gray-600 px-3 py-1.5 rounded uppercase">
+                                  <button type="button" onClick={() => setEditandoPagamentoCP(null)} className={botaoCls('secundario', 'sm')}>
                                     Cancelar
                                   </button>
                                 </div>
                               </div>
                             )}
                           </td>
-                          <td className="p-3">
-                            <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase ${corFonte}`}>{it.fonte_rotulo}</span>
-                            {it.origem && <span className="ml-1 text-[9px] font-bold text-gray-400 uppercase">{it.origem === 'FICHA' ? '📋 ficha' : '🔍 ocr'}</span>}
-                            {it.obs && <span className="block mt-0.5 text-[9px] font-bold text-cyan-700">{it.obs}</span>}
+                          <td className="px-3 py-2.5">
+                            <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corFonte}`}>{it.fonte_rotulo}</span>
+                            {it.origem && <span className="ml-1 text-[12px] font-medium text-gray-400">{it.origem === 'FICHA' ? '📋 ficha' : '🔍 ocr'}</span>}
+                            {it.obs && <span className="block mt-0.5 text-[11px] font-semibold text-cyan-700">{it.obs}</span>}
                             {it.fonte === 'RESCISAO' && it.rescisaoId && (
-                              <button type="button" onClick={() => router.push(`/admin/rh/rescisao/${it.rescisaoId}`)} className="ml-1 text-[9px] font-black text-gray-400 hover:text-red-600 uppercase underline">
+                              <button type="button" onClick={() => router.push(`/admin/rh/rescisao/${it.rescisaoId}`)} className="ml-1 text-[11px] font-bold text-gray-400 hover:text-red-600 underline">
                                 ↗ ver
                               </button>
                             )}
                             {it.fonte === 'OP' && it.dataPagamento && (
-                              <span className="block text-[9px] font-bold text-gray-400 mt-0.5" title="Data de pagamento desta OP — usa o vencimento próprio, não a data digitada acima">
+                              <span className="block text-[11px] font-semibold text-gray-400 mt-0.5" title="Data de pagamento desta OP — usa o vencimento próprio, não a data digitada acima">
                                 📅 Venc.: {fmtData(it.dataPagamento)}
                               </span>
                             )}
                             {it.fonte === 'OP' && it.opId && (
-                              <button type="button" onClick={() => abrirDetalhesOP(it.opId!)} className="ml-1 text-[9px] font-black text-gray-400 hover:text-indigo-600 uppercase underline">
+                              <button type="button" onClick={() => abrirDetalhesOP(it.opId!)} className="ml-1 text-[11px] font-bold text-gray-400 hover:text-indigo-600 underline">
                                 ↗ ver
                               </button>
                             )}
                             {it.fonte === 'CONTAS_PAGAR' && it.dataPagamento && (
-                              <span className="block text-[9px] font-bold text-gray-400 mt-0.5" title="Vencimento desta conta — usa o vencimento próprio, não a data digitada acima">
+                              <span className="block text-[11px] font-semibold text-gray-400 mt-0.5" title="Vencimento desta conta — usa o vencimento próprio, não a data digitada acima">
                                 📅 Venc.: {fmtData(it.dataPagamento)}{it.nota ? ` · ${it.nota}` : ''}
                               </span>
                             )}
                           </td>
-                          <td className="p-3">
+                          <td className="px-3 py-2.5">
                             {it.metodo === 'SEM_DADOS'
-                              ? <span className="text-[10px] font-black text-amber-600 uppercase">⚠</span>
-                              : <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase ${it.metodo === 'PIX' ? 'bg-teal-100 text-teal-700' : it.metodo === 'BOLETO' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'}`}>{it.metodo}</span>}
+                              ? <span className="text-[11px] font-semibold text-amber-600 ">⚠</span>
+                              : <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${it.metodo === 'PIX' ? 'bg-teal-50 text-teal-700 ring-teal-200' : it.metodo === 'BOLETO' ? 'bg-amber-50 text-amber-800 ring-amber-200' : 'bg-blue-50 text-blue-700 ring-blue-200'}`}>{it.metodo}</span>}
                           </td>
-                          <td className="p-3 text-right">
+                          <td className="px-3 py-2.5 text-right">
                             {editavel ? (
                               editandoValor === chaveEdit ? (
                                 <input
@@ -1828,18 +1811,18 @@ export default function FinanceiroPage() {
                                   onChange={e => setTextoEdicao(e.target.value)}
                                   onBlur={() => { ajustarValorLinha(it.funcionario_nome, it.fonte, parseBRL(textoEdicao) || 0); setEditandoValor(null); setTextoEdicao(''); }}
                                   onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { setEditandoValor(null); setTextoEdicao(''); } }}
-                                  className="w-32 p-1.5 border border-purple-400 rounded text-right font-black text-purple-700 tabular-nums bg-white"
+                                  className="w-32 p-1.5 border border-purple-400 rounded text-right font-bold text-purple-700 tabular-nums bg-white"
                                 />
                               ) : (
                                 <button
                                   onClick={() => { setEditandoValor(chaveEdit); setTextoEdicao(it.valor.toFixed(2).replace('.', ',')); }}
-                                  className={`w-32 p-1.5 border rounded text-right font-black tabular-nums bg-white hover:bg-purple-50 ${semValor ? 'border-amber-300 text-amber-600 border-dashed' : 'border-purple-200 text-purple-700'}`}
+                                  className={`w-32 p-1.5 border rounded text-right font-bold tabular-nums bg-white hover:bg-purple-50 ${semValor ? 'border-amber-300 text-amber-600 border-dashed' : 'border-purple-200 text-purple-700'}`}
                                 >
                                   {semValor ? 'Digitar' : BRL(it.valor)}
                                 </button>
                               )
                             ) : (
-                              <span className="font-black text-[#0C1D4D] tabular-nums">{BRL(it.valor)}</span>
+                              <span className="font-bold text-navy tabular-nums">{BRL(it.valor)}</span>
                             )}
                           </td>
                         </tr>
@@ -1849,9 +1832,9 @@ export default function FinanceiroPage() {
                     );
                   })}
                   <tfoot>
-                    <tr className="bg-[#F8FAFC] border-t-2 border-[#0C1D4D] font-black">
-                      <td colSpan={4} className="p-3 text-[#0C1D4D] uppercase text-[11px]">Total do lote</td>
-                      <td className="p-3 text-right tabular-nums text-[#0C1D4D] text-base bg-blue-50">{BRL(totalSelecionado)}</td>
+                    <tr className="bg-surface-alt border-t-2 border-navy font-bold">
+                      <td colSpan={4} className="p-3 text-navy text-[11px]">Total do lote</td>
+                      <td className="px-3 py-2.5 text-right tabular-nums text-navy text-base bg-blue-50">{BRL(totalSelecionado)}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -1860,56 +1843,56 @@ export default function FinanceiroPage() {
           </>
         )}
 
-        <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider mb-3">Histórico de lotes</h3>
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+        <h3 className="text-xs font-bold text-navy mb-3">Histórico de lotes</h3>
+        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           {lotesVisiveis.length === 0 ? (
-            <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider">Nenhum lote gerado ainda.</div>
+            <div className="p-12 text-center text-gray-400 font-semibold">Nenhum lote gerado ainda.</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm border-collapse">
+              <table className={tab.tabela}>
                 <thead>
-                  <tr className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                    <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Gerado em</th>
-                    <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Pagamento</th>
-                    <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Nome do lote</th>
-                    <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Competência</th>
-                    <th className="p-3 text-center font-black text-[#0C1D4D] uppercase text-[10px]">Pagtos</th>
-                    <th className="p-3 text-right font-black text-[#0C1D4D] uppercase text-[10px]">Total</th>
-                    <th className="p-3 text-center font-black text-[#0C1D4D] uppercase text-[10px]">Status</th>
-                    <th className="p-3 text-right font-black text-[#0C1D4D] uppercase text-[10px]">Ação</th>
+                  <tr className={tab.cabecalho}>
+                    <th className={`${tab.th} text-left`}>Gerado em</th>
+                    <th className={`${tab.th} text-left`}>Pagamento</th>
+                    <th className={`${tab.th} text-left`}>Nome do lote</th>
+                    <th className={`${tab.th} text-left`}>Competência</th>
+                    <th className={`${tab.th} text-center`}>Pagtos</th>
+                    <th className={`${tab.th} text-right`}>Total</th>
+                    <th className={`${tab.th} text-center`}>Status</th>
+                    <th className={`${tab.th} text-right`}>Ação</th>
                   </tr>
                 </thead>
                 <tbody>
                   {lotesVisiveis.map((l, idx) => (
-                    <tr key={l.id} className={`${l.ativo === false ? 'opacity-50' : ''} ${idx % 2 === 1 ? 'bg-[#F8FAFC]' : 'bg-white'} border-b border-[#E2E8F0]`}>
-                      <td className="p-3 text-[11px] text-gray-500">{fmtDataHora(l.criado_em)}</td>
-                      <td className="p-3 text-[11px] font-bold text-gray-700">{fmtData(l.data_pagamento)}</td>
-                      <td className="p-3">
-                        <span className="font-black text-[#0C1D4D] block">{l.nome_lote || l.tipo_lote}</span>
-                        <span className="text-[10px] font-bold text-gray-400 uppercase">{l.parceiro}</span>
+                    <tr key={l.id} className={`${l.ativo === false ? 'opacity-50' : ''} ${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-white'} border-b border-line`}>
+                      <td className="px-3 py-2.5 text-[11px] text-gray-500">{fmtDataHora(l.criado_em)}</td>
+                      <td className="px-3 py-2.5 text-[11px] font-semibold text-gray-700">{fmtData(l.data_pagamento)}</td>
+                      <td className="px-3 py-2.5">
+                        <span className="font-bold text-navy block">{l.nome_lote || l.tipo_lote}</span>
+                        <span className="text-[12px] font-medium text-gray-400">{l.parceiro}</span>
                       </td>
-                      <td className="p-3 font-bold">{fmtMesBR(l.mes_referencia)}</td>
-                      <td className="p-3 text-center font-black text-[#0C1D4D]">{l.qtd_pagamentos}</td>
-                      <td className="p-3 text-right font-black text-[#0C1D4D] tabular-nums">{BRL(l.valor_total)}</td>
-                      <td className="p-3 text-center">
+                      <td className="px-3 py-2.5 font-semibold">{fmtMesBR(l.mes_referencia)}</td>
+                      <td className="px-3 py-2.5 text-center font-bold text-navy">{l.qtd_pagamentos}</td>
+                      <td className="px-3 py-2.5 text-right font-bold text-navy tabular-nums">{BRL(l.valor_total)}</td>
+                      <td className="px-3 py-2.5 text-center">
                         {badgeStatus(l.status)}
-                        {l.ativo === false && <span className="block mt-1 text-[9px] font-black px-2 py-0.5 rounded-full uppercase bg-red-100 text-red-600">Inativo</span>}
+                        {l.ativo === false && <span className="block mt-1 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-red-100 text-red-600">Inativo</span>}
                       </td>
-                      <td className="p-3 text-right">
+                      <td className="px-3 py-2.5 text-right">
                         {(l.status === 'ENVIADO' || l.status === 'PROCESSADO') ? (
-                          <span className="text-[10px] font-black text-emerald-700 uppercase tracking-wider">✓ Enviado ao banco</span>
+                          <span className="text-[11px] font-semibold text-emerald-700">✓ Enviado ao banco</span>
                         ) : (
                           <div className="flex justify-end gap-2">
-                            <button onClick={() => abrirLoteParaExportar(l)} disabled={abrindoLote === l.id} className="text-[10px] font-black text-emerald-700 bg-white border border-emerald-600 hover:bg-emerald-600 hover:text-white px-3 py-1.5 rounded-lg uppercase transition-colors disabled:opacity-50">
+                            <button onClick={() => abrirLoteParaExportar(l)} disabled={abrindoLote === l.id} className={botaoCls('secundario', 'sm')}>
                               {abrindoLote === l.id ? '⏳ Abrindo...' : '📤 Abrir p/ Exportar'}
                             </button>
-                            <button onClick={() => enviarLote(l.id, l.data_pagamento)} disabled={l.ativo === false || enviandoLoteId === l.id} className="text-[10px] font-black text-[#0C1D4D] bg-white border border-[#0C1D4D] hover:bg-[#0C1D4D] hover:text-white px-3 py-1.5 rounded-lg uppercase transition-colors disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-white disabled:hover:text-[#0C1D4D]">
+                            <button onClick={() => enviarLote(l.id, l.data_pagamento)} disabled={l.ativo === false || enviandoLoteId === l.id} className={botaoCls('secundario', 'sm')}>
                               {enviandoLoteId === l.id ? '⏳ Enviando...' : '↗ Enviar ao banco'}
                             </button>
                             {l.ativo === false ? (
-                              <button onClick={() => alternarAtivoLote(l)} className="text-[10px] font-black text-emerald-700 bg-white border border-emerald-600 hover:bg-emerald-600 hover:text-white px-3 py-1.5 rounded-lg uppercase transition-colors">✓ Reativar</button>
+                              <button onClick={() => alternarAtivoLote(l)} className={botaoCls('secundario', 'sm')}>✓ Reativar</button>
                             ) : (
-                              <button onClick={() => alternarAtivoLote(l)} className="text-[10px] font-black text-red-600 bg-white border border-red-500 hover:bg-red-500 hover:text-white px-3 py-1.5 rounded-lg uppercase transition-colors">🚫 Inativar</button>
+                              <button onClick={() => alternarAtivoLote(l)} className={botaoCls('secundario', 'sm')}>🚫 Inativar</button>
                             )}
                           </div>
                         )}
@@ -1924,13 +1907,13 @@ export default function FinanceiroPage() {
         </>)}
 
         {abaAtiva === 'retorno_itau' && (
-          <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0]">
-            <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider mb-1">🔌 Retorno da API Itaú (SISPAG)</h3>
+          <div className="bg-white p-4 rounded-xl shadow-sm border border-line">
+            <h3 className="text-xs font-bold text-navy mb-1">🔌 Retorno da API Itaú (SISPAG)</h3>
             <p className="text-[11px] text-gray-500 mb-4">Status devolvido pelo Itaú, item a item, para cada pagamento enviado via API — por chave PIX ou, quando não há chave cadastrada, por dados bancários (agência/conta). Itens sem chave PIX nem conta bancária, ou com banco não reconhecido, continuam só no arquivo CNAB.</p>
 
             <div className="mb-4 max-w-md flex items-end gap-3">
               <div className="flex-1">
-                <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Lote</label>
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Lote</label>
                 <select
                   value={loteRetornoId ?? ''}
                   disabled={!!atualizandoItau}
@@ -1942,7 +1925,7 @@ export default function FinanceiroPage() {
                     if (id) carregarRetornoLote(id);
                     else setItensRetorno([]);
                   }}
-                  className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC]"
+                  className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt"
                 >
                   <option value="">Selecione um lote</option>
                   {lotesVisiveis.filter(l => l.parceiro === 'ITAU').map(l => (
@@ -1956,7 +1939,7 @@ export default function FinanceiroPage() {
                 const loteSelecionado = lotesVisiveis.find(l => l.id === loteRetornoId);
                 return loteSelecionado ? (
                   <div className="pb-2.5">
-                    <span className="block text-[10px] font-black text-gray-500 uppercase mb-1">Status do lote</span>
+                    <span className="block text-[12px] font-medium text-gray-500 mb-1">Status do lote</span>
                     {badgeStatus(loteSelecionado.status)}
                   </div>
                 ) : null;
@@ -1973,16 +1956,16 @@ export default function FinanceiroPage() {
                     onClick={atualizarSituacaoItau}
                     disabled={!!atualizandoItau || pendentes === 0 || carregandoRetorno}
                     title="Consulta no Itaú, um a um, todos os pagamentos ainda sem confirmação (o mesmo que clicar 🔄 Status atual em cada linha) — grava o motivo de quem não foi pago e dá baixa na OP / Conta a Pagar de quem foi."
-                    className="text-[11px] font-black bg-[#0C1D4D] hover:bg-[#284B8C] text-white px-4 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50"
+                    className={botaoCls('primario', 'sm')}
                   >
                     {atualizandoItau
                       ? `⏳ Consultando no Itaú... ${atualizandoItau.feitos}/${atualizandoItau.total}`
                       : pendentes > 0 ? `🔄 Situação no Itaú (${pendentes})` : '✓ Situação no Itaú em dia'}
                   </button>
-                  <span className="text-[10px] font-black text-gray-400 uppercase ml-2">Filtrar:</span>
+                  <span className="text-[12px] font-medium text-gray-400 ml-2">Filtrar:</span>
                   <button
                     onClick={() => setFiltroSituacao(null)}
-                    className={`text-[10px] font-black px-2.5 py-1 rounded-full border uppercase ${filtroSituacao === null ? 'bg-[#0C1D4D] text-white border-[#0C1D4D]' : 'bg-white text-gray-600 border-gray-300'}`}
+                    className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border ${filtroSituacao === null ? 'bg-navy text-white border-navy' : 'bg-white text-gray-600 border-gray-300'}`}
                   >
                     Todos ({itensRetorno.length})
                   </button>
@@ -1990,87 +1973,87 @@ export default function FinanceiroPage() {
                     <button
                       key={k}
                       onClick={() => setFiltroSituacao(filtroSituacao === k ? null : k)}
-                      className={`text-[10px] font-black px-2.5 py-1 rounded-full border uppercase ${ROTULO_SITUACAO[k].cor} ${filtroSituacao === k ? 'ring-2 ring-offset-1 ring-[#0C1D4D]' : ''}`}
+                      className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border ${ROTULO_SITUACAO[k].cor} ${filtroSituacao === k ? 'ring-2 ring-offset-1 ring-navy' : ''}`}
                     >
                       {ROTULO_SITUACAO[k].rotulo} ({contagem[k]})
                     </button>
                   ))}
-                  {avisoItau && <span className="basis-full text-[11px] font-bold text-red-600">{avisoItau}</span>}
+                  {avisoItau && <span className="basis-full text-[11px] font-semibold text-red-600">{avisoItau}</span>}
                 </div>
               );
             })()}
 
             {carregandoRetorno && (
-              <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider">Carregando...</div>
+              <div className="p-12 text-center text-gray-400 font-semibold">Carregando...</div>
             )}
 
             {!carregandoRetorno && loteRetornoId && itensRetorno.length === 0 && (
-              <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider">Nenhum pagamento pronto pra envio via API neste lote.</div>
+              <div className="p-12 text-center text-gray-400 font-semibold">Nenhum pagamento pronto pra envio via API neste lote.</div>
             )}
 
             {!carregandoRetorno && !loteRetornoId && (
-              <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider">Selecione um lote acima para ver o retorno da API.</div>
+              <div className="p-12 text-center text-gray-400 font-semibold">Selecione um lote acima para ver o retorno da API.</div>
             )}
 
             {!carregandoRetorno && itensRetorno.length > 0 && (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm border-collapse">
+                <table className={tab.tabela}>
                   <thead>
-                    <tr className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                      <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Funcionário</th>
-                      <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Chave PIX / Conta</th>
-                      <th className="p-3 text-right font-black text-[#0C1D4D] uppercase text-[10px]">Valor</th>
-                      <th className="p-3 text-center font-black text-[#0C1D4D] uppercase text-[10px]">Status Itaú</th>
-                      <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Código / Lote Itaú</th>
-                      <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Motivo / Erro</th>
-                      <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Enviado em</th>
-                      <th className="p-3 text-center font-black text-[#0C1D4D] uppercase text-[10px]"></th>
+                    <tr className={tab.cabecalho}>
+                      <th className={`${tab.th} text-left`}>Funcionário</th>
+                      <th className={`${tab.th} text-left`}>Chave PIX / Conta</th>
+                      <th className={`${tab.th} text-right`}>Valor</th>
+                      <th className={`${tab.th} text-center`}>Status Itaú</th>
+                      <th className={`${tab.th} text-left`}>Código / Lote Itaú</th>
+                      <th className={`${tab.th} text-left`}>Motivo / Erro</th>
+                      <th className={`${tab.th} text-left`}>Enviado em</th>
+                      <th className={`${tab.th} text-center`}></th>
                     </tr>
                   </thead>
                   <tbody>
                     {itensRetorno.filter(i => !filtroSituacao || situacaoRetorno(i) === filtroSituacao).map((item, idx) => (
-                      <tr key={`${item.funcionario_nome}-${idx}`} className={`${idx % 2 === 1 ? 'bg-[#F8FAFC]' : 'bg-white'} border-b border-[#E2E8F0]`}>
-                        <td className="p-3">
-                          <span className="font-black text-[#0C1D4D] block">{item.funcionario_nome}</span>
-                          <span className="text-[10px] font-bold text-gray-400 uppercase">{item.fonte_rotulo}</span>
+                      <tr key={`${item.funcionario_nome}-${idx}`} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-white'} border-b border-line`}>
+                        <td className="px-3 py-2.5">
+                          <span className="font-bold text-navy block">{item.funcionario_nome}</span>
+                          <span className="text-[12px] font-medium text-gray-400">{item.fonte_rotulo}</span>
                         </td>
-                        <td className="p-3 text-[11px] text-gray-600">
+                        <td className="px-3 py-2.5 text-[11px] text-gray-600">
                           {item.pix_chave
                             ? `${item.pix_tipo}: ${item.pix_chave}`
                             : `Ag ${item.banco_agencia || '—'} C/C ${item.banco_conta || '—'} (${item.banco_codigo || '—'})`}
                         </td>
-                        <td className="p-3 text-right font-black text-[#0C1D4D] tabular-nums">{BRL(item.valor)}</td>
-                        <td className="p-3 text-center">{badgeApiStatus(item)}</td>
-                        <td className="p-3 text-[10px] text-gray-500 font-mono">
+                        <td className="px-3 py-2.5 text-right font-bold text-navy tabular-nums">{BRL(item.valor)}</td>
+                        <td className="px-3 py-2.5 text-center">{badgeApiStatus(item)}</td>
+                        <td className="px-3 py-2.5 text-[11px] text-gray-500 font-mono">
                           {item.api_cod_pagamento && <span className="block break-all">{item.api_cod_pagamento}</span>}
                           {item.api_numero_lote && <span className="block text-gray-400">lote {item.api_numero_lote}</span>}
                         </td>
-                        <td className="p-3 text-[11px] text-gray-600">
-                          {item.api_erro && <span className="text-red-600 font-bold">{item.api_erro}</span>}
+                        <td className="px-3 py-2.5 text-[11px] text-gray-600">
+                          {item.api_erro && <span className="text-red-600 font-semibold">{item.api_erro}</span>}
                           {fmtMotivos(item.api_motivo_recusa) && (
                             <span className="text-red-600">{fmtMotivos(item.api_motivo_recusa)}</span>
                           )}
                           {fmtMotivos(item.itau_motivo) && (
-                            <span className="block text-red-600 font-bold">{fmtMotivos(item.itau_motivo)}</span>
+                            <span className="block text-red-600 font-semibold">{fmtMotivos(item.itau_motivo)}</span>
                           )}
                           {!fmtMotivos(item.itau_motivo) && ['nao efetuado', 'rejeitado', 'cancelado', 'estornado'].includes(String(item.itau_status_atual || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()) && (
                             <span className="block text-gray-400">{item.itau_status_atual} no Itaú — clique em 🔄 Status atual para ver o motivo</span>
                           )}
                         </td>
-                        <td className="p-3 text-[11px] text-gray-500">{item.api_enviado_em ? fmtDataHora(item.api_enviado_em) : '—'}</td>
-                        <td className="p-3 text-center whitespace-nowrap">
+                        <td className="px-3 py-2.5 text-[11px] text-gray-500">{item.api_enviado_em ? fmtDataHora(item.api_enviado_em) : '—'}</td>
+                        <td className="px-3 py-2.5 text-center whitespace-nowrap">
                           {item.api_cod_pagamento && (
-                            <button onClick={() => consultarStatusAtual(item)} disabled={consultandoStatusId === item.api_cod_pagamento} className="text-[10px] font-black text-emerald-700 hover:underline uppercase disabled:opacity-50 mr-2">
+                            <button onClick={() => consultarStatusAtual(item)} disabled={consultandoStatusId === item.api_cod_pagamento} className="text-[12px] font-medium text-emerald-700 hover:underline disabled:opacity-50 mr-2">
                               {consultandoStatusId === item.api_cod_pagamento ? '⏳...' : '🔄 Status atual'}
                             </button>
                           )}
                           {item.api_resposta_bruta && (
-                            <button onClick={() => setDetalheBrutoItem(item)} className="text-[10px] font-black text-[#1E40AF] hover:underline uppercase mr-2">
+                            <button onClick={() => setDetalheBrutoItem(item)} className="text-[12px] font-medium text-blue-800 hover:underline mr-2">
                               Ver JSON
                             </button>
                           )}
                           {item.api_cod_pagamento && (
-                            <button onClick={() => reabrirItem(item)} disabled={reabrindoId === item.api_cod_pagamento} className="text-[10px] font-black text-amber-700 hover:underline uppercase disabled:opacity-50">
+                            <button onClick={() => reabrirItem(item)} disabled={reabrindoId === item.api_cod_pagamento} className="text-[12px] font-medium text-amber-700 hover:underline disabled:opacity-50">
                               {reabrindoId === item.api_cod_pagamento ? '⏳...' : '♻ Reabrir'}
                             </button>
                           )}
@@ -2086,14 +2069,14 @@ export default function FinanceiroPage() {
 
         {detalheBrutoItem && (
           <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setDetalheBrutoItem(null)}>
-            <div className="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
+            <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-3">
-                <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-navy">
                   Resposta bruta da API — {detalheBrutoItem.funcionario_nome}
                 </h3>
                 <button onClick={() => setDetalheBrutoItem(null)} className="text-gray-400 hover:text-gray-600 text-lg leading-none">✕</button>
               </div>
-              <pre className="text-[10px] bg-[#F8FAFC] rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all">
+              <pre className="text-[11px] bg-surface-alt rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all">
                 {JSON.stringify(detalheBrutoItem.api_resposta_bruta, null, 2)}
               </pre>
             </div>
@@ -2102,22 +2085,22 @@ export default function FinanceiroPage() {
 
         {statusAtual && (
           <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setStatusAtual(null)}>
-            <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
+            <div className="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-3">
-                <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-navy">
                   Status atual no Itaú — {statusAtual.item.funcionario_nome}
                 </h3>
                 <button onClick={() => setStatusAtual(null)} className="text-gray-400 hover:text-gray-600 text-lg leading-none">✕</button>
               </div>
-              <span className={`inline-block mb-3 text-[9px] font-black px-2.5 py-1 rounded-full uppercase ${statusAtual.ambiente === 'PRODUCAO' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-700'}`}>
+              <span className={`inline-block mb-3 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusAtual.ambiente === 'PRODUCAO' ? 'bg-red-50 text-red-600 ring-red-200' : 'bg-blue-50 text-blue-700 ring-blue-200'}`}>
                 Ambiente: {statusAtual.ambiente === 'PRODUCAO' ? 'Produção' : 'Sandbox'}
               </span>
 
               {statusAtual.pagamento?.dados_pagamento && (() => {
                 const p = statusAtual.pagamento.dados_pagamento;
                 return (
-                  <div className="bg-[#F8FAFC] rounded-lg p-3 text-xs space-y-1.5 mb-3">
-                    <p><span className="text-gray-400">Status:</span> <span className="font-black text-[#0C1D4D]">{p.status || '—'}</span></p>
+                  <div className="bg-surface-alt rounded-lg p-3 text-xs space-y-1.5 mb-3">
+                    <p><span className="text-gray-400">Status:</span> <span className="font-bold text-navy">{p.status || '—'}</span></p>
                     <p><span className="text-gray-400">Nº do lote / lançamento:</span> <strong>{p.numero_lote || '—'} / {p.numero_lancamento || '—'}</strong></p>
                     <p><span className="text-gray-400">Favorecido:</span> <strong>{p.nome_favorecido || '—'}</strong></p>
                     <p><span className="text-gray-400">Banco favorecido:</span> {p.nome_banco_favorecido || '—'} · Ag {p.numero_agencia_favorecido || '—'} · C/C {p.numero_conta_favorecido || '—'}</p>
@@ -2131,11 +2114,11 @@ export default function FinanceiroPage() {
 
               {Array.isArray(statusAtual.pagamento?.historico_pagamento) && statusAtual.pagamento.historico_pagamento.length > 0 && (
                 <div>
-                  <p className="text-[9px] font-black text-gray-400 uppercase mb-2">Histórico</p>
+                  <p className="text-[12px] font-medium text-gray-400 mb-2">Histórico</p>
                   <div className="space-y-2">
                     {statusAtual.pagamento.historico_pagamento.map((h: any, i: number) => (
                       <div key={i} className="flex items-center justify-between text-xs border-b border-gray-100 pb-1.5">
-                        <span className="font-bold">{h.status}</span>
+                        <span className="font-semibold">{h.status}</span>
                         <span className="text-gray-400">{fmtDataItau(h.data)}{h.nome_operador ? ` · ${h.nome_operador}` : ''}</span>
                       </div>
                     ))}
@@ -2144,7 +2127,7 @@ export default function FinanceiroPage() {
               )}
 
               {!statusAtual.pagamento?.dados_pagamento && (
-                <pre className="text-[10px] bg-[#F8FAFC] rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all">
+                <pre className="text-[11px] bg-surface-alt rounded-lg p-3 overflow-x-auto whitespace-pre-wrap break-all">
                   {JSON.stringify(statusAtual.pagamento, null, 2)}
                 </pre>
               )}
@@ -2154,20 +2137,20 @@ export default function FinanceiroPage() {
 
         {modalOP.open && (
           <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setModalOP({ open: false, carregando: false, op: null, erro: null })}>
-            <div className="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
+            <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-3">
-                <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider">
+                <h3 className="text-xs font-bold text-navy">
                   🧾 Ordem de Pagamento {modalOP.op ? `#${modalOP.op.numero_op}` : ''}
                 </h3>
                 <button onClick={() => setModalOP({ open: false, carregando: false, op: null, erro: null })} className="text-gray-400 hover:text-gray-600 text-lg leading-none">✕</button>
               </div>
 
               {modalOP.carregando && (
-                <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider">Carregando...</div>
+                <div className="p-12 text-center text-gray-400 font-semibold">Carregando...</div>
               )}
 
               {!modalOP.carregando && modalOP.erro && (
-                <div className="p-6 text-center text-red-600 font-bold text-sm">{modalOP.erro}</div>
+                <div className="p-6 text-center text-red-600 font-semibold text-sm">{modalOP.erro}</div>
               )}
 
               {!modalOP.carregando && modalOP.op && (() => {
@@ -2176,32 +2159,32 @@ export default function FinanceiroPage() {
                 const anexos: string[] = (op.file_urls && op.file_urls.length > 0) ? op.file_urls : (op.file_url ? [op.file_url] : []);
                 const ehPix = String(op.tipo_pagamento || '').toUpperCase() === 'PIX';
                 const coresStatusOp: Record<string, string> = {
-                  PENDENTE: 'bg-amber-100 text-amber-700',
-                  PAGO: 'bg-emerald-100 text-emerald-700',
+                  PENDENTE: 'bg-amber-50 text-amber-700 ring-amber-200',
+                  PAGO: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
                 };
                 return (
                   <>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4 bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
-                      <div><span className="block text-[10px] uppercase text-gray-400 font-bold">OS</span><strong className="text-xs">{op.os_numero || '—'}</strong></div>
-                      <div><span className="block text-[10px] uppercase text-gray-400 font-bold">Status</span>
-                        <span className={`inline-block text-[9px] font-black px-2 py-0.5 rounded-full uppercase ${coresStatusOp[(op.status || '').toUpperCase()] || 'bg-purple-100 text-purple-700'}`}>{op.status || '—'}</span>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4 bg-surface-alt p-4 rounded-lg border border-line">
+                      <div><span className="block text-[12px] text-gray-400 font-medium">OS</span><strong className="text-xs">{op.os_numero || '—'}</strong></div>
+                      <div><span className="block text-[12px] text-gray-400 font-medium">Status</span>
+                        <span className={`inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${coresStatusOp[(op.status || '').toUpperCase()] || 'bg-purple-50 text-purple-700 ring-purple-200'}`}>{op.status || '—'}</span>
                       </div>
-                      <div><span className="block text-[10px] uppercase text-gray-400 font-bold">Solicitante</span><strong className="text-xs">{op.responsavel_nome || '—'}</strong></div>
-                      <div><span className="block text-[10px] uppercase text-gray-400 font-bold">Cliente</span><strong className="text-xs">{op.os_cliente || '—'}</strong></div>
-                      <div><span className="block text-[10px] uppercase text-gray-400 font-bold">Evento</span><strong className="text-xs">{op.os_evento || '—'}</strong></div>
-                      <div><span className="block text-[10px] uppercase text-gray-400 font-bold">Período</span><strong className="text-xs">{op.os_periodo || '—'}</strong></div>
-                      <div><span className="block text-[10px] uppercase text-gray-400 font-bold">Natureza</span><strong className="text-xs">{op.natureza_pagamento || '—'}</strong></div>
-                      <div><span className="block text-[10px] uppercase text-gray-400 font-bold">Vencimento</span><strong className="text-xs">{fmtData(op.data_vencimento)}</strong></div>
-                      <div><span className="block text-[10px] uppercase text-gray-400 font-bold">Favorecido</span><strong className="text-xs">{op.empresa_recebedora || '—'}</strong></div>
-                      <div><span className="block text-[10px] uppercase text-gray-400 font-bold">CNPJ/CPF</span><strong className="text-xs">{op.cnpj_cpf_recebedora || '—'}</strong></div>
-                      <div className="col-span-2"><span className="block text-[10px] uppercase text-gray-400 font-bold">Pagamento</span>
+                      <div><span className="block text-[12px] text-gray-400 font-medium">Solicitante</span><strong className="text-xs">{op.responsavel_nome || '—'}</strong></div>
+                      <div><span className="block text-[12px] text-gray-400 font-medium">Cliente</span><strong className="text-xs">{op.os_cliente || '—'}</strong></div>
+                      <div><span className="block text-[12px] text-gray-400 font-medium">Evento</span><strong className="text-xs">{op.os_evento || '—'}</strong></div>
+                      <div><span className="block text-[12px] text-gray-400 font-medium">Período</span><strong className="text-xs">{op.os_periodo || '—'}</strong></div>
+                      <div><span className="block text-[12px] text-gray-400 font-medium">Natureza</span><strong className="text-xs">{op.natureza_pagamento || '—'}</strong></div>
+                      <div><span className="block text-[12px] text-gray-400 font-medium">Vencimento</span><strong className="text-xs">{fmtData(op.data_vencimento)}</strong></div>
+                      <div><span className="block text-[12px] text-gray-400 font-medium">Favorecido</span><strong className="text-xs">{op.empresa_recebedora || '—'}</strong></div>
+                      <div><span className="block text-[12px] text-gray-400 font-medium">CNPJ/CPF</span><strong className="text-xs">{op.cnpj_cpf_recebedora || '—'}</strong></div>
+                      <div className="col-span-2"><span className="block text-[12px] text-gray-400 font-medium">Pagamento</span>
                         <strong className="text-xs">{ehPix ? `PIX ${op.chave_pix || ''}: ${op.dados_pagamento || '—'}` : `${op.tipo_pagamento || '—'}: ${op.dados_pagamento || '—'}`}</strong>
                       </div>
                     </div>
 
                     {op.status === 'PENDENTE' && op.pago_em && (
-                      <div className="mb-4 bg-blue-50 border border-blue-200 rounded-xl p-3">
-                        <p className="text-[10px] font-black text-blue-700">
+                      <div className="mb-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
+                        <p className="text-[11px] font-bold text-blue-700">
                           📡 Enviado via Pix pelo lote do Financeiro em {fmtDataHora(op.pago_em)}{op.pago_lote_id ? ` (lote #${op.pago_lote_id})` : ''} — aguardando confirmação bancária. A API só aceitou o pedido; pagamentos SISPAG passam por aprovação manual no Itaú Empresas antes de serem efetivados. Confirme no banco antes de baixar como paga em /admin/financeiro/ops.
                         </p>
                       </div>
@@ -2209,12 +2192,12 @@ export default function FinanceiroPage() {
 
                     {itensOp.length > 0 && (
                       <>
-                        <h4 className="text-xs font-black uppercase text-[#0C1D4D] tracking-widest mb-2 border-b border-[#E2E8F0] pb-2">Itens Solicitados</h4>
+                        <h4 className="text-xs font-bold text-navy mb-2 border-b border-line pb-2">Itens Solicitados</h4>
                         <div className="space-y-2 mb-4">
                           {itensOp.map((it, idx) => (
-                            <div key={idx} className="flex justify-between items-center bg-white border border-[#E2E8F0] p-3 rounded-lg text-xs">
-                              <span className="flex-grow font-semibold text-[#0A2A4A] uppercase">{it.descricao} <span className="text-gray-400 font-normal">(x{it.qtd})</span></span>
-                              <strong className="w-24 text-right text-[#336699]">{BRL(it.total)}</strong>
+                            <div key={idx} className="flex justify-between items-center bg-white border border-line p-3 rounded-lg text-xs">
+                              <span className="flex-grow font-semibold text-ink ">{it.descricao} <span className="text-gray-400 font-normal">(x{it.qtd})</span></span>
+                              <strong className="w-24 text-right text-accent">{BRL(it.total)}</strong>
                             </div>
                           ))}
                         </div>
@@ -2223,7 +2206,7 @@ export default function FinanceiroPage() {
 
                     {op.observacao && (
                       <div className="mb-4">
-                        <span className="block text-[10px] uppercase text-gray-400 font-bold mb-1">Observação</span>
+                        <span className="block text-[12px] text-gray-400 font-medium mb-1">Observação</span>
                         <p className="text-xs text-gray-600">{op.observacao}</p>
                       </div>
                     )}
@@ -2231,16 +2214,16 @@ export default function FinanceiroPage() {
                     {anexos.length > 0 && (
                       <div className="mb-4 flex flex-wrap gap-2">
                         {anexos.map((url, i) => (
-                          <a key={i} href={url} target="_blank" rel="noreferrer" className="text-[10px] font-black text-indigo-600 hover:underline uppercase">
+                          <a key={i} href={url} target="_blank" rel="noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:underline ">
                             📎 Comprovante {anexos.length > 1 ? i + 1 : ''}
                           </a>
                         ))}
                       </div>
                     )}
 
-                    <div className="bg-[#F8FAFC] rounded-lg p-3 flex justify-between items-center border-t border-[#E2E8F0]">
-                      <span className="text-xs font-bold text-gray-500 uppercase">Valor Total</span>
-                      <span className="text-xl font-black text-[#0C1D4D]">{BRL(op.total_geral)}</span>
+                    <div className="bg-surface-alt rounded-lg p-3 flex justify-between items-center border-t border-line">
+                      <span className="text-xs font-semibold text-gray-500 ">Valor Total</span>
+                      <span className="text-xl font-bold text-navy">{BRL(op.total_geral)}</span>
                     </div>
                   </>
                 );

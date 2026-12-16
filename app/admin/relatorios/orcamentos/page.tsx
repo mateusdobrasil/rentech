@@ -66,10 +66,10 @@ export default function RelatorioOrcamentosPage() {
       </Cabecalho>
       <div className="px-4 md:px-8 pb-8 space-y-4">
         <BarraFiltros filtros={r.filtros} mudar={r.setFiltros} empresas={empresas} vendedores={r.info?.vendedores} soDoVendedor={r.info?.soDoVendedor} carregando={r.carregando} />
-        {r.falha && <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 text-sm">{r.falha}</div>}
+        {r.falha && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm">{r.falha}</div>}
         {d && (
           <>
-            {d.kpis.semEmissao > 0 && <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">{inteiro(d.kpis.semEmissao)} ficha(s) do P2S ainda sem data de emissão entraram pela data do evento — a carga do histórico completa isso.</p>}
+            {d.kpis.semEmissao > 0 && <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{inteiro(d.kpis.semEmissao)} ficha(s) do P2S ainda sem data de emissão entraram pela data do evento — a carga do histórico completa isso.</p>}
             <Indicadores itens={kpis} />
             <GraficoBarras titulo="Orçamentos emitidos × aprovados por mês" categorias={d.porMes.map((m: any) => mesRotulo(m.mes))} formatar={inteiro}
               series={[{ nome: 'Emitidos', cor: SERIE_1, valores: d.porMes.map((m: any) => m.emitidos) }, { nome: 'Aprovados', cor: SERIE_2, valores: d.porMes.map((m: any) => m.aprovados) }]} />

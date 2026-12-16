@@ -10,6 +10,7 @@ import {
   type SolicitacaoHistorico
 } from '../../rh/actions/actions-ponto-whatsapp';
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
+import { botaoCls, tab } from '../../../components/ui/erp';
 
 const DIAS_SEMANA_ABREV = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -66,36 +67,36 @@ function CalendarioFolgas({ solicitacoes }: { solicitacoes: SolicitacaoHistorico
   const hojeIso = new Date().toLocaleDateString('en-CA');
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
-      <div className="p-4 border-b border-[#E2E8F0] bg-[#F8FAFC] flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-        <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">📅 Calendário de Folgas Aprovadas</h2>
+    <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+      <div className="p-4 border-b border-line bg-surface-alt flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+        <h2 className="text-sm font-semibold text-navy">📅 Calendário de Folgas Aprovadas</h2>
         <input
           type="month"
           value={mesAno}
           onChange={(e) => setMesAno(e.target.value)}
-          className="p-2 border border-[#CBD5E1] rounded-lg text-sm font-bold bg-white"
+          className="p-2 border border-line-strong rounded-lg text-sm font-semibold bg-white"
         />
       </div>
 
-      <div className="grid grid-cols-7 bg-[#0C1D4D] text-white">
+      <div className="grid grid-cols-7 bg-navy text-white">
         {DIAS_SEMANA_ABREV.map(dia => (
-          <div key={dia} className="p-2 text-center text-[9px] font-black uppercase tracking-wider">{dia}</div>
+          <div key={dia} className="p-2 text-center text-[11px] font-medium">{dia}</div>
         ))}
       </div>
 
       {semanas.map((semana, wi) => (
-        <div key={wi} className="grid grid-cols-7 border-t border-[#E2E8F0]">
+        <div key={wi} className="grid grid-cols-7 border-t border-line">
           {semana.map((iso, di) => {
             const nomes = iso ? (diasComFolga[iso] || []) : [];
             const ehHoje = iso === hojeIso;
             return (
-              <div key={di} className={`min-h-[64px] p-1.5 border-r border-[#E2E8F0] last:border-r-0 ${!iso ? 'bg-[#F8FAFC]' : ehHoje ? 'bg-cyan-50' : ''}`}>
+              <div key={di} className={`min-h-[64px] p-1.5 border-r border-line last:border-r-0 ${!iso ? 'bg-surface-alt' : ehHoje ? 'bg-cyan-50' : ''}`}>
                 {iso && (
                   <>
-                    <span className={`block text-[10px] font-black mb-1 ${ehHoje ? 'text-cyan-700' : 'text-[#94A3B8]'}`}>{iso.split('-')[2]}</span>
+                    <span className={`block text-[11px] font-bold mb-1 ${ehHoje ? 'text-cyan-700' : 'text-subtle'}`}>{iso.split('-')[2]}</span>
                     <div className="space-y-0.5">
                       {nomes.map((nome, ni) => (
-                        <span key={ni} className="block text-[9px] font-bold text-cyan-800 bg-cyan-50 border border-cyan-200 rounded px-1 py-0.5 truncate" title={nome}>
+                        <span key={ni} className="block text-[11px] font-semibold text-cyan-800 bg-cyan-50 border border-cyan-200 rounded px-1 py-0.5 truncate" title={nome}>
                           {nome.split(' ')[0]}
                         </span>
                       ))}
@@ -182,51 +183,51 @@ export default function SolicitacoesFolga({ usuarioAtual, accessToken, onCountCh
     <div className="flex flex-col gap-4">
       {mostrarCalendario && <CalendarioFolgas solicitacoes={solicitacoesFiltradas} />}
 
-      <main className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden flex flex-col">
-        <div className="p-6 border-b border-[#E2E8F0] bg-[#F8FAFC]">
-          <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">Solicitação Folga</h2>
-          <p className="text-sm text-[#64748B]">Pedidos de folga feitos pelo funcionário via WhatsApp. Aprovar abona os dias úteis do período; rejeitar só registra o status, sem mexer no ponto.</p>
+      <main className="bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
+        <div className="p-6 border-b border-line bg-surface-alt">
+          <h2 className="text-base font-semibold text-navy">Solicitação Folga</h2>
+          <p className="text-sm text-muted">Pedidos de folga feitos pelo funcionário via WhatsApp. Aprovar abona os dias úteis do período; rejeitar só registra o status, sem mexer no ponto.</p>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-sm text-left border-collapse">
-            <thead className="bg-white border-b-2 border-[#E2E8F0]">
-              <tr className="text-[9px] xl:text-[10px] uppercase font-black tracking-widest text-[#64748B]">
-                <th className="p-4">Colaborador</th>
-                <th className="p-4">Período</th>
-                <th className="p-4">Motivo</th>
-                <th className="p-4">Status</th>
-                <th className="p-4">Analisado por</th>
-                <th className="p-4 text-right">Ação</th>
+          <table className={tab.tabela}>
+            <thead>
+              <tr className={tab.cabecalho}>
+                <th className={tab.th}>Colaborador</th>
+                <th className={tab.th}>Período</th>
+                <th className={tab.th}>Motivo</th>
+                <th className={tab.th}>Status</th>
+                <th className={tab.th}>Analisado por</th>
+                <th className={`${tab.th} text-right`}>Ação</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody className="divide-y divide-line">
               {carregando ? (
-                <tr><td colSpan={6} className="p-8 text-center text-[#94A3B8] font-bold">Carregando solicitações...</td></tr>
+                <tr><td colSpan={6} className="p-8 text-center text-subtle font-semibold">Carregando solicitações...</td></tr>
               ) : solicitacoesFiltradas.length === 0 ? (
-                <tr><td colSpan={6} className="p-8 text-center text-[#94A3B8] font-bold">Nenhuma solicitação de folga registrada ainda.</td></tr>
+                <tr><td colSpan={6} className="p-8 text-center text-subtle font-semibold">Nenhuma solicitação de folga registrada ainda.</td></tr>
               ) : (
                 solicitacoesFiltradas.map((s) => (
-                  <tr key={s.id} className="hover:bg-[#F8FAFC] transition-colors">
-                    <td className="p-4 font-black text-[#0C1D4D]">{s.funcionario_nome}</td>
-                    <td className="p-4 font-bold">{formatarPeriodo(s)}</td>
+                  <tr key={s.id} className="hover:bg-surface-alt transition-colors">
+                    <td className="p-4 font-bold text-navy">{s.funcionario_nome}</td>
+                    <td className="p-4 font-semibold">{formatarPeriodo(s)}</td>
                     <td className="p-4 text-xs text-gray-600">{s.motivo}</td>
                     <td className="p-4">
-                      {s.status === 'PENDENTE' && <span className="text-[9px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-black uppercase">Pendente</span>}
-                      {s.status === 'APROVADA' && <span className="text-[9px] bg-green-100 text-green-700 px-2 py-0.5 rounded font-black uppercase">Aprovada</span>}
+                      {s.status === 'PENDENTE' && <span className="text-[11px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-medium">Pendente</span>}
+                      {s.status === 'APROVADA' && <span className="text-[11px] bg-green-100 text-green-700 px-2 py-0.5 rounded font-medium">Aprovada</span>}
                       {s.status === 'REJEITADA' && (
-                        <span className="text-[9px] bg-red-100 text-red-600 px-2 py-0.5 rounded font-black uppercase" title={s.motivo_rejeicao || ''}>Rejeitada</span>
+                        <span className="text-[11px] bg-red-100 text-red-600 px-2 py-0.5 rounded font-medium" title={s.motivo_rejeicao || ''}>Rejeitada</span>
                       )}
                     </td>
                     <td className="p-4 text-xs text-gray-500">{s.resolvido_por || '—'}</td>
                     <td className="p-4 text-right">
                       {s.status === 'PENDENTE' ? (
                         <div className="flex gap-2 justify-end">
-                          <button disabled={processandoId !== null} onClick={() => aprovar(s.id)} className="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors">{processandoId === s.id ? '...' : '✓ Aprovar'}</button>
-                          <button disabled={processandoId !== null} onClick={() => rejeitar(s.id)} className="bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-600 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors">{processandoId === s.id ? '...' : '✕ Rejeitar'}</button>
+                          <button disabled={processandoId !== null} onClick={() => aprovar(s.id)} className={botaoCls('sucesso', 'sm')}>{processandoId === s.id ? '...' : '✓ Aprovar'}</button>
+                          <button disabled={processandoId !== null} onClick={() => rejeitar(s.id)} className="bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-600 px-3 py-2 rounded-lg text-[11px] font-bold transition-colors">{processandoId === s.id ? '...' : '✕ Rejeitar'}</button>
                         </div>
                       ) : s.status === 'REJEITADA' ? (
-                        <button onClick={() => setRespostaAberta(s)} className="text-[#336699] hover:underline font-bold text-[10px] uppercase tracking-wider">👁 Ver resposta</button>
+                        <button onClick={() => setRespostaAberta(s)} className="text-accent hover:underline font-semibold text-[11px]">👁 Ver resposta</button>
                       ) : <span className="text-gray-300 text-xs">—</span>}
                     </td>
                   </tr>
@@ -239,14 +240,14 @@ export default function SolicitacoesFolga({ usuarioAtual, accessToken, onCountCh
 
       {respostaAberta && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setRespostaAberta(null)}>
-          <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
-            <h2 className="text-base font-black text-[#0C1D4D] uppercase tracking-wider mb-1">Resposta do RH</h2>
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-navy mb-1">Resposta do RH</h2>
             <p className="text-sm text-gray-500 mb-4">{respostaAberta.funcionario_nome} — {formatarPeriodo(respostaAberta)}</p>
-            <p className="text-sm text-gray-700 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3 whitespace-pre-wrap">
+            <p className="text-sm text-gray-700 bg-surface-alt border border-line rounded-lg p-3 whitespace-pre-wrap">
               {respostaAberta.motivo_rejeicao || 'Nenhum motivo foi registrado.'}
             </p>
             <div className="flex justify-end mt-4">
-              <button onClick={() => setRespostaAberta(null)} className="bg-[#0C1D4D] hover:bg-[#132a66] text-white px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-colors">Fechar</button>
+              <button onClick={() => setRespostaAberta(null)} className={botaoCls('primario', 'sm')}>Fechar</button>
             </div>
           </div>
         </div>

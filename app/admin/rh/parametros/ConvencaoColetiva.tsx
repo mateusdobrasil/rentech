@@ -11,6 +11,7 @@ import { supabase } from '../../../lib/supabase';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { convencaoNaData, type ConvencaoColetiva as Convencao } from '../../../lib/convencaoColetiva';
 import { formatarDataBR } from '../../../lib/formatadores';
+import { botaoCls } from '../../../components/ui/erp';
 
 const BRL = (v: number | null) => v == null ? '—' : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const hojeIso = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
@@ -103,10 +104,10 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
   const campo = (k: string) => (e: any) => setForm(f => ({ ...(f as Form), [k]: e.target.value }));
   const numInput = (k: string, label: string, opts: { step?: string; dica?: string } = {}) => (
     <div>
-      <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">{label}</label>
+      <label className="block text-[12px] font-medium text-gray-500 mb-1">{label}</label>
       <input type="number" min="0" step={opts.step || '1'} value={form?.[k] ?? ''} onChange={campo(k)}
-        className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-black text-[#0C1D4D]" />
-      {opts.dica && <p className="text-[9px] font-bold text-gray-400 uppercase mt-1">{opts.dica}</p>}
+        className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold text-navy" />
+      {opts.dica && <p className="text-[12px] font-medium text-gray-400 mt-1">{opts.dica}</p>}
     </div>
   );
 
@@ -139,64 +140,64 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
     <div className="p-4 md:px-8 pb-8 flex-grow max-w-[1200px] mx-auto w-full flex flex-col lg:flex-row gap-6">
       {/* LISTA */}
       <aside className="w-full lg:w-1/3 flex-shrink-0 space-y-4">
-        <div className="bg-[#0C1D4D] p-5 rounded-2xl shadow-md text-white">
-          <h2 className="font-black uppercase tracking-wider mb-2">Convenções Coletivas</h2>
+        <div className="bg-navy p-5 rounded-xl shadow-md text-white">
+          <h2 className="font-bold mb-2">Convenções Coletivas</h2>
           <p className="text-xs text-blue-200 mb-4">Uma por vigência. O sistema usa a convenção que vale na data de cada fato (agendamento, rescisão…).</p>
-          <button onClick={() => { setLeitura(null); setForm(formVazio(convencoes[0] || null)); }} className="w-full bg-blue-500 hover:bg-blue-400 text-white font-black uppercase tracking-widest text-xs py-3 rounded-xl transition-all shadow-sm">
-            + NOVA CONVENÇÃO
+          <button onClick={() => { setLeitura(null); setForm(formVazio(convencoes[0] || null)); }} className="w-full bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs py-3 rounded-lg transition-all shadow-sm">
+            + Nova convenção
           </button>
         </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
-          {convencoes.length === 0 && <p className="p-6 text-center text-xs font-bold text-gray-400 uppercase">Nenhuma convenção cadastrada.</p>}
+        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+          {convencoes.length === 0 && <p className="p-6 text-center text-xs font-semibold text-gray-400 ">Nenhuma convenção cadastrada.</p>}
           {convencoes.map(c => (
-            <div key={c.id} className={`p-4 border-b border-[#E2E8F0] hover:bg-gray-50 flex justify-between items-center gap-2 ${form?.id === c.id ? 'bg-blue-50' : ''}`}>
+            <div key={c.id} className={`p-4 border-b border-line hover:bg-gray-50 flex justify-between items-center gap-2 ${form?.id === c.id ? 'bg-blue-50' : ''}`}>
               <button onClick={() => { setLeitura(null); setForm({ ...c }); }} className="text-left w-full">
-                <span className="font-black text-[#0C1D4D] uppercase text-sm block">{c.nome}</span>
-                <span className="text-[10px] font-bold text-gray-500 block">{formatarDataBR(c.vigencia_inicio)} a {formatarDataBR(c.vigencia_fim)}</span>
-                {vigente?.id === c.id && <span className="text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block mt-1 bg-emerald-100 text-emerald-700">✔ Vigente</span>}
+                <span className="font-semibold text-navy text-sm block">{c.nome}</span>
+                <span className="text-[11px] font-semibold text-gray-500 block">{formatarDataBR(c.vigencia_inicio)} a {formatarDataBR(c.vigencia_fim)}</span>
+                {vigente?.id === c.id && <span className="text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 bg-emerald-100 text-emerald-700">✔ Vigente</span>}
               </button>
-              <button onClick={() => excluir(c)} className="text-red-500 font-bold text-xs hover:bg-red-50 px-2 py-1 rounded">X</button>
+              <button onClick={() => excluir(c)} className="text-red-500 font-semibold text-xs hover:bg-red-50 px-2 py-1 rounded">X</button>
             </div>
           ))}
         </div>
       </aside>
 
       {/* EDITOR / RESUMO */}
-      <main className="flex-grow bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-[#E2E8F0] h-fit">
+      <main className="flex-grow bg-white p-6 md:p-8 rounded-xl shadow-sm border border-line h-fit">
         {!form ? (
           vigente ? (
             <div className="space-y-4">
-              <h2 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider border-b-2 border-[#E2E8F0] pb-4">Vigente: {vigente.nome}</h2>
+              <h2 className="text-lg font-semibold text-navy border-b-2 border-line pb-4">Vigente: {vigente.nome}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200"><b className="text-[10px] uppercase text-gray-500 block">Horas extras (mínimo)</b>Semana {vigente.extra_semana_pct}% · Sábado {vigente.extra_sabado_pct}% · Dom/feriado {vigente.extra_dom_fer_pct}%</div>
-                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200"><b className="text-[10px] uppercase text-gray-500 block">Início das férias</b>{vigente.ferias_inicio_restrito ? 'Não pode começar sexta, sábado, domingo ou feriado (salvo dia normal de trabalho)' : 'Sem restrição'}</div>
-                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200"><b className="text-[10px] uppercase text-gray-500 block">Piso salarial</b>{BRL(vigente.piso_salarial)}{vigente.piso_horas_mes ? ` (${vigente.piso_horas_mes}h)` : ''}</div>
-                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200"><b className="text-[10px] uppercase text-gray-500 block">VR mínimo por dia</b>{BRL(vigente.vr_minimo_dia)}</div>
-                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200"><b className="text-[10px] uppercase text-gray-500 block">Adiantamento / VT</b>Adiantamento ≥ {vigente.adiantamento_min_pct ?? '—'}% · Desconto VT ≤ {vigente.vt_desconto_max_pct ?? '—'}%</div>
-                <div className="p-3 rounded-xl bg-gray-50 border border-gray-200"><b className="text-[10px] uppercase text-gray-500 block">Aviso prévio</b>{vigente.aviso_dias_base} + {vigente.aviso_dias_por_ano}/ano, até {vigente.aviso_dias_max}{vigente.aviso_especial_dias ? ` · Especial: ${vigente.aviso_especial_dias} dias (≥ ${vigente.aviso_especial_idade} anos e > ${vigente.aviso_especial_anos_casa} anos de casa)` : ''}</div>
+                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200"><b className="text-[12px] text-gray-500 block">Horas extras (mínimo)</b>Semana {vigente.extra_semana_pct}% · Sábado {vigente.extra_sabado_pct}% · Dom/feriado {vigente.extra_dom_fer_pct}%</div>
+                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200"><b className="text-[12px] text-gray-500 block">Início das férias</b>{vigente.ferias_inicio_restrito ? 'Não pode começar sexta, sábado, domingo ou feriado (salvo dia normal de trabalho)' : 'Sem restrição'}</div>
+                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200"><b className="text-[12px] text-gray-500 block">Piso salarial</b>{BRL(vigente.piso_salarial)}{vigente.piso_horas_mes ? ` (${vigente.piso_horas_mes}h)` : ''}</div>
+                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200"><b className="text-[12px] text-gray-500 block">VR mínimo por dia</b>{BRL(vigente.vr_minimo_dia)}</div>
+                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200"><b className="text-[12px] text-gray-500 block">Adiantamento / VT</b>Adiantamento ≥ {vigente.adiantamento_min_pct ?? '—'}% · Desconto VT ≤ {vigente.vt_desconto_max_pct ?? '—'}%</div>
+                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200"><b className="text-[12px] text-gray-500 block">Aviso prévio</b>{vigente.aviso_dias_base} + {vigente.aviso_dias_por_ano}/ano, até {vigente.aviso_dias_max}{vigente.aviso_especial_dias ? ` · Especial: ${vigente.aviso_especial_dias} dias (≥ ${vigente.aviso_especial_idade} anos e > ${vigente.aviso_especial_anos_casa} anos de casa)` : ''}</div>
               </div>
               {vigente.observacoes && <p className="text-xs text-gray-600 whitespace-pre-line">{vigente.observacoes}</p>}
               <div className="flex gap-4">
-                <button onClick={() => { setLeitura(null); setForm({ ...vigente }); }} className="text-xs font-black uppercase text-[#336699] hover:underline">✏️ Editar</button>
-                {vigente.arquivo_path && <button onClick={() => verPdf(vigente.arquivo_path!)} className="text-xs font-black uppercase text-[#336699] hover:underline">📄 Ver PDF</button>}
+                <button onClick={() => { setLeitura(null); setForm({ ...vigente }); }} className="text-xs font-bold text-accent hover:underline">✏️ Editar</button>
+                {vigente.arquivo_path && <button onClick={() => verPdf(vigente.arquivo_path!)} className="text-xs font-bold text-accent hover:underline">📄 Ver PDF</button>}
               </div>
             </div>
           ) : (
-            <p className="text-center text-sm font-bold text-amber-700 uppercase py-10">⚠ Nenhuma convenção vigente hoje — travas e avisos da convenção ficam desligados.</p>
+            <p className="text-center text-sm font-semibold text-amber-700 py-10">⚠ Nenhuma convenção vigente hoje — travas e avisos da convenção ficam desligados.</p>
           )
         ) : (
           <div className="space-y-6">
-            <h2 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider border-b-2 border-[#E2E8F0] pb-4">{form.id ? `Editando: ${form.nome}` : 'Nova Convenção'}</h2>
+            <h2 className="text-lg font-semibold text-navy border-b-2 border-line pb-4">{form.id ? `Editando: ${form.nome}` : 'Nova Convenção'}</h2>
 
-            <div className="border-2 border-dashed border-violet-300 bg-violet-50/60 p-4 rounded-xl space-y-2">
+            <div className="border-2 border-dashed border-violet-300 bg-violet-50/60 p-4 rounded-lg space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="font-black text-violet-800 uppercase tracking-wider text-xs">📄 PDF da convenção</p>
-                  <p className="text-[10px] font-bold text-violet-600 uppercase">O agente de IA lê o PDF e preenche os campos abaixo. Confira antes de salvar.</p>
+                  <p className="font-semibold text-violet-800 text-xs">📄 PDF da convenção</p>
+                  <p className="text-[11px] font-semibold text-violet-600 ">O agente de IA lê o PDF e preenche os campos abaixo. Confira antes de salvar.</p>
                 </div>
                 <div className="flex items-center gap-2">
-                  {form.arquivo_path && <button type="button" onClick={() => verPdf(form.arquivo_path)} className="text-[10px] font-black uppercase text-violet-700 hover:underline">Ver PDF</button>}
-                  <label className={`text-[10px] font-black uppercase px-4 py-2.5 rounded-lg text-white cursor-pointer ${lendoPdf ? 'bg-violet-300 pointer-events-none' : 'bg-violet-600 hover:bg-violet-700'}`}>
+                  {form.arquivo_path && <button type="button" onClick={() => verPdf(form.arquivo_path)} className="text-[12px] font-medium text-violet-700 hover:underline">Ver PDF</button>}
+                  <label className={`text-[11px] font-semibold px-4 py-2.5 rounded-lg text-white cursor-pointer ${lendoPdf ? 'bg-violet-300 pointer-events-none' : 'bg-violet-600 hover:bg-violet-700'}`}>
                     {lendoPdf ? '⏳ Lendo o PDF… (até 2 min)' : form.arquivo_path ? '📤 Carregar outro PDF' : '📤 Carregar PDF e ler com IA'}
                     <input type="file" accept="application/pdf,.pdf" className="hidden" disabled={lendoPdf}
                       onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; carregarPdf(f); }} />
@@ -205,54 +206,54 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
               </div>
               {leitura && (
                 <div className="text-[11px] text-violet-900 space-y-1 pt-1">
-                  <p className="font-bold">✔ {leitura.preenchidos} campo(s) preenchido(s) pela leitura{leitura.custoUsd ? ` · custo ≈ US$ ${leitura.custoUsd.toFixed(2)}` : ''}. As demais regras foram para Observações.</p>
+                  <p className="font-semibold">✔ {leitura.preenchidos} campo(s) preenchido(s) pela leitura{leitura.custoUsd ? ` · custo ≈ US$ ${leitura.custoUsd.toFixed(2)}` : ''}. As demais regras foram para Observações.</p>
                   {leitura.regraFerias && <p><b>Início das férias:</b> {leitura.regraFerias}</p>}
-                  {leitura.avisos.map((a, i) => <p key={i} className="font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded p-2 whitespace-pre-line">⚠ {a}</p>)}
+                  {leitura.avisos.map((a, i) => <p key={i} className="font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded p-2 whitespace-pre-line">⚠ {a}</p>)}
                 </div>
               )}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2">
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Nome</label>
-                <input type="text" value={form.nome || ''} onChange={campo('nome')} className="w-full p-3 border border-gray-300 rounded-lg text-sm font-black bg-gray-50" placeholder="Convenção Coletiva 2027/2028" />
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Nome</label>
+                <input type="text" value={form.nome || ''} onChange={campo('nome')} className="w-full p-3 border border-gray-300 rounded-lg text-sm font-bold bg-gray-50" placeholder="Convenção Coletiva 2027/2028" />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Sindicatos</label>
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Sindicatos</label>
                 <input type="text" value={form.sindicato || ''} onChange={campo('sindicato')} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" placeholder="SINDIEVENTOS × SINDIPROM" />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Vigência — início</label>
-                <input type="date" value={form.vigencia_inicio || ''} onChange={campo('vigencia_inicio')} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold" />
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Vigência — início</label>
+                <input type="date" value={form.vigencia_inicio || ''} onChange={campo('vigencia_inicio')} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold" />
               </div>
               <div>
-                <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Vigência — fim</label>
-                <input type="date" value={form.vigencia_fim || ''} onChange={campo('vigencia_fim')} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold" />
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Vigência — fim</label>
+                <input type="date" value={form.vigencia_fim || ''} onChange={campo('vigencia_fim')} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold" />
               </div>
               {numInput('reajuste_pct', 'Reajuste (%) — informativo', { step: '0.01' })}
             </div>
 
-            <div className="border p-5 rounded-xl space-y-3 border-gray-200 bg-gray-50/50">
-              <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-xs">Horas extras — mínimo da convenção</h3>
+            <div className="border p-5 rounded-lg space-y-3 border-gray-200 bg-gray-50/50">
+              <h3 className="font-bold text-navy text-xs">Horas extras — mínimo da convenção</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {numInput('extra_semana_pct', 'Semana (%)', { step: '0.01' })}
                 {numInput('extra_sabado_pct', 'Sábado (%)', { step: '0.01' })}
                 {numInput('extra_dom_fer_pct', 'Domingo/Feriado (%)', { step: '0.01' })}
               </div>
-              <p className="text-[9px] font-bold text-gray-400 uppercase">Modelo de Contrato novo já nasce com estes valores; o que ficar abaixo aparece com ⚠ no Motor de Regras. Um modelo pode pagar mais.</p>
+              <p className="text-[12px] font-medium text-gray-400">Modelo de Contrato novo já nasce com estes valores; o que ficar abaixo aparece com ⚠ no Motor de Regras. Um modelo pode pagar mais.</p>
             </div>
 
-            <div className="border p-5 rounded-xl space-y-3 border-teal-200 bg-teal-50/40">
-              <h3 className="font-black text-teal-800 uppercase tracking-wider text-xs">Férias</h3>
-              <label className="flex items-center gap-3 font-bold text-sm text-[#0C1D4D] cursor-pointer">
+            <div className="border p-5 rounded-lg space-y-3 border-teal-200 bg-teal-50/40">
+              <h3 className="font-bold text-teal-800 text-xs">Férias</h3>
+              <label className="flex items-center gap-3 font-semibold text-sm text-navy cursor-pointer">
                 <input type="checkbox" checked={form.ferias_inicio_restrito !== false} onChange={e => setForm(f => ({ ...(f as Form), ferias_inicio_restrito: e.target.checked }))} className="w-4 h-4 accent-teal-600" />
                 Início das férias não pode cair em sexta, sábado, domingo ou feriado
               </label>
-              <p className="text-[9px] font-bold text-gray-400 uppercase pl-7">Ao agendar, o sistema bloqueia — a não ser que o RH marque "é dia normal de trabalho dele" (fica registrado quem marcou).</p>
+              <p className="text-[12px] font-medium text-gray-400 pl-7">Ao agendar, o sistema bloqueia — a não ser que o RH marque "é dia normal de trabalho dele" (fica registrado quem marcou).</p>
             </div>
 
-            <div className="border p-5 rounded-xl space-y-3 border-gray-200 bg-gray-50/50">
-              <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-xs">Salário e benefícios</h3>
+            <div className="border p-5 rounded-lg space-y-3 border-gray-200 bg-gray-50/50">
+              <h3 className="font-bold text-navy text-xs">Salário e benefícios</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {numInput('piso_salarial', 'Piso salarial (R$)', { step: '0.01', dica: 'Aviso na Ficha quando o salário registrado for menor' })}
                 {numInput('piso_horas_mes', 'Jornada do piso (h/mês)')}
@@ -262,8 +263,8 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
               </div>
             </div>
 
-            <div className="border p-5 rounded-xl space-y-3 border-gray-200 bg-gray-50/50">
-              <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-xs">Aviso prévio (Rescisão)</h3>
+            <div className="border p-5 rounded-lg space-y-3 border-gray-200 bg-gray-50/50">
+              <h3 className="font-bold text-navy text-xs">Aviso prévio (Rescisão)</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {numInput('aviso_dias_base', 'Dias base')}
                 {numInput('aviso_dias_por_ano', 'Dias por ano completo')}
@@ -272,17 +273,17 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
                 {numInput('aviso_especial_idade', 'Especial — idade mínima')}
                 {numInput('aviso_especial_anos_casa', 'Especial — mais de N anos de casa')}
               </div>
-              <p className="text-[9px] font-bold text-gray-400 uppercase">Especial: quem tem a idade mínima e mais que os anos de casa parte dos dias especiais em vez da base, somando os dias por ano, até o teto.</p>
+              <p className="text-[12px] font-medium text-gray-400">Especial: quem tem a idade mínima e mais que os anos de casa parte dos dias especiais em vez da base, somando os dias por ano, até o teto.</p>
             </div>
 
             <div>
-              <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Observações</label>
+              <label className="block text-[12px] font-medium text-gray-500 mb-1">Observações</label>
               <textarea value={form.observacoes || ''} onChange={campo('observacoes')} rows={form.observacoes && String(form.observacoes).length > 200 ? 10 : 3} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" />
             </div>
 
             <div className="flex gap-2 justify-end">
-              <button onClick={() => setForm(null)} className="text-xs font-black uppercase px-5 py-3 rounded-xl border border-gray-300 text-gray-600 hover:bg-gray-50">Cancelar</button>
-              <button onClick={salvar} disabled={salvando} className="text-xs font-black uppercase px-6 py-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white disabled:opacity-50">{salvando ? '⏳ Salvando' : '💾 Salvar convenção'}</button>
+              <button onClick={() => setForm(null)} className={botaoCls('secundario', 'sm')}>Cancelar</button>
+              <button onClick={salvar} disabled={salvando} className={botaoCls('sucesso', 'sm')}>{salvando ? '⏳ Salvando' : '💾 Salvar convenção'}</button>
             </div>
           </div>
         )}

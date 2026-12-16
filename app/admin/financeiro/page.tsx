@@ -9,6 +9,7 @@ import ModuleGrid from '../../components/ui/ModuleGrid';
 import { HubLoading, HubPerfilNaoLocalizado, HubErro } from '../../components/ui/HubStates';
 import HubBackButton from '../../components/ui/HubBackButton';
 import { formatarMoeda } from '../../lib/formatadores';
+import { CabecalhoPagina, Indicador, Indicadores, PaginaErp } from '../../components/ui/erp';
 import { modulosFinanceiro } from '../hubsCatalogo';
 
 
@@ -43,13 +44,9 @@ export default function FinanceiroHub() {
   if (!perfil) return <HubPerfilNaoLocalizado />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans pt-12 px-4">
+    <PaginaErp>
       <Analytics />
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-black text-[#0C1D4D] uppercase tracking-tight">Financeiro</h1>
-          <p className="text-[#64748B] font-medium">Lotes de pagamento, Ordens de Pagamento, Consignado, contas a pagar e integração bancária.</p>
-        </div>
+        <CabecalhoPagina titulo="Financeiro" descricao="Lotes de pagamento, Ordens de Pagamento, Consignado, contas a pagar e a receber, caixa e integração bancária." />
 
         {/* INDICADORES — mesmo formato do hub de RH: cada cartão só aparece se
             o usuário acessa o módulo de destino e leva direto pra lá. Os totais
@@ -87,27 +84,25 @@ export default function FinanceiroHub() {
           if (cartoes.length === 0) return null;
 
           return (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-10">
+            <Indicadores colunas={4}>
               {cartoes.map(c => (
-                <button
+                <Indicador
                   key={c.chave}
+                  rotulo={c.titulo}
+                  icone={c.icone}
+                  valor={c.valor}
+                  sub={c.sub}
+                  tom={c.destaque ? 'perigo' : 'padrao'}
                   onClick={() => router.push(c.link)}
-                  className={`text-left bg-white p-4 rounded-2xl border shadow-sm hover:shadow-md transition-all min-w-0 ${c.destaque ? 'border-red-200 hover:border-red-400' : 'border-[#E2E8F0] hover:border-[#336699]'}`}
-                >
-                  <div className="text-lg mb-1">{c.icone}</div>
-                  <p className={`text-lg font-black leading-tight truncate ${c.destaque ? 'text-red-600' : 'text-[#0C1D4D]'}`} title={c.valor}>{c.valor}</p>
-                  <p className="text-[9px] font-black text-gray-500 uppercase tracking-wider leading-tight mt-1">{c.titulo}</p>
-                  {c.sub && <p className="text-[9px] text-gray-400 font-medium mt-1 truncate">{c.sub}</p>}
-                </button>
+                />
               ))}
-            </div>
+            </Indicadores>
           );
         })()}
 
         <ModuleGrid modulos={modulosAutorizados} variant="button-plain" />
 
         <HubBackButton />
-      </div>
-    </div>
+    </PaginaErp>
   );
 }

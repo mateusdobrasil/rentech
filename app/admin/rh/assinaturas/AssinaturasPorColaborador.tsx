@@ -195,36 +195,36 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
     }
   };
 
-  const btn = 'text-[10px] font-black uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-colors disabled:opacity-50 whitespace-nowrap';
+  const btn = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-lg border transition-colors disabled:opacity-50 whitespace-nowrap';
 
   return (
     <div className="flex flex-col lg:flex-row gap-6">
       {/* ===== lista de colaboradores ===== */}
       <aside className="w-full lg:w-80 flex-shrink-0 space-y-3">
-        <div className="bg-[#0C1D4D] p-4 rounded-2xl shadow-md text-white space-y-2">
-          <h2 className="font-black uppercase tracking-wider text-sm">Colaboradores</h2>
-          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar nome..." className="w-full p-2.5 rounded-lg text-sm text-white bg-[#1E3A6E] outline-none font-bold placeholder:text-blue-200" />
+        <div className="bg-navy p-4 rounded-xl shadow-md text-white space-y-2">
+          <h2 className="font-bold text-sm">Colaboradores</h2>
+          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar nome..." className="w-full p-2.5 rounded-lg text-sm text-white bg-[#1E3A6E] outline-none font-semibold placeholder:text-blue-200" />
           {empresasVisiveis.length > 1 && (
-            <select value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} className="w-full p-2.5 rounded-lg text-sm text-white bg-[#1E3A6E] outline-none font-bold cursor-pointer">
+            <select value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} className="w-full p-2.5 rounded-lg text-sm text-white bg-[#1E3A6E] outline-none font-semibold cursor-pointer">
               <option value="TODAS">Todas as empresas</option>
               {empresasVisiveis.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           )}
-          <label className="flex items-center gap-2 text-[11px] font-bold text-blue-100 cursor-pointer">
+          <label className="flex items-center gap-2 text-[11px] font-semibold text-blue-100 cursor-pointer">
             <input type="checkbox" checked={mostrarDesligados} onChange={e => setMostrarDesligados(e.target.checked)} /> Mostrar desligados
           </label>
         </div>
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden max-h-[65vh] overflow-y-auto overscroll-contain">
-          {carregandoLista && <p className="p-6 text-center text-xs font-bold text-gray-400 uppercase">Carregando...</p>}
-          {!carregandoLista && lista.length === 0 && <p className="p-6 text-center text-xs font-bold text-gray-400 uppercase">Ninguém com esses filtros.</p>}
+        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden max-h-[65vh] overflow-y-auto overscroll-contain">
+          {carregandoLista && <p className="p-6 text-center text-xs font-semibold text-gray-400 ">Carregando...</p>}
+          {!carregandoLista && lista.length === 0 && <p className="p-6 text-center text-xs font-semibold text-gray-400 ">Ninguém com esses filtros.</p>}
           {lista.map(c => (
             <button key={c.id} onClick={() => setSelecionado(c.id)}
-              className={`w-full text-left p-3 border-b border-[#E2E8F0] transition-colors ${selecionado === c.id ? 'bg-blue-50 border-l-4 border-l-[#336699]' : 'hover:bg-gray-50'}`}>
+              className={`w-full text-left p-3 border-b border-line transition-colors ${selecionado === c.id ? 'bg-blue-50 border-l-4 border-l-accent' : 'hover:bg-gray-50'}`}>
               <div className="flex items-center justify-between gap-2">
-                <strong className={`block text-xs uppercase tracking-wide ${c.ativo ? 'text-[#0C1D4D]' : 'text-gray-400 line-through'}`}>{c.nome}</strong>
-                {c.pendentes > 0 && <span className="text-[9px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full flex-shrink-0" title="Aguardando assinatura">{c.pendentes} pend.</span>}
+                <strong className={`block text-xs ${c.ativo ? 'text-navy' : 'text-gray-400 line-through'}`}>{c.nome}</strong>
+                {c.pendentes > 0 && <span className="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full flex-shrink-0" title="Aguardando assinatura">{c.pendentes} pend.</span>}
               </div>
-              <span className="text-[10px] text-gray-500 font-medium">{c.cargo || 'Sem função'} • {c.assinados} assinado(s){c.rejeitados ? ` • ${c.rejeitados} rejeitado(s)` : ''}</span>
+              <span className="text-[11px] text-gray-500 font-medium">{c.cargo || 'Sem função'} • {c.assinados} assinado(s){c.rejeitados ? ` • ${c.rejeitados} rejeitado(s)` : ''}</span>
             </button>
           ))}
         </div>
@@ -233,27 +233,27 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
       {/* ===== dossiê ===== */}
       <main className="flex-grow min-w-0 space-y-4">
         {!selecionado && (
-          <div className="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+          <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold">
             Escolha um colaborador na lista para ver tudo o que ele assinou.
           </div>
         )}
         {selecionado && carregandoDossie && !dossie && (
-          <div className="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-16 text-center text-gray-400 font-bold uppercase tracking-wider">Carregando...</div>
+          <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold">Carregando...</div>
         )}
         {dossie && (<>
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col md:flex-row justify-between gap-4">
+          <div className="bg-white p-5 rounded-xl shadow-sm border border-line flex flex-col md:flex-row justify-between gap-4">
             <div>
-              <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">{dossie.colaborador.nome}</h2>
-              <p className="text-xs text-gray-500 font-bold">
+              <h2 className="text-base font-semibold text-navy">{dossie.colaborador.nome}</h2>
+              <p className="text-xs text-gray-500 font-semibold">
                 {[dossie.colaborador.cargo, dossie.colaborador.departamento, dossie.colaborador.tipoContrato].filter(Boolean).join(' • ')}
                 {dossie.colaborador.dataAdmissao && ` • Admissão ${formatarDataBR(dossie.colaborador.dataAdmissao)}`}
                 {!dossie.colaborador.ativo && ` • Desligado${dossie.colaborador.dataDesligamento ? ` em ${formatarDataBR(dossie.colaborador.dataDesligamento)}` : ''}`}
               </p>
-              <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase inline-block mt-1 ${corSeloEmpresa(dossie.colaborador.empresaId)}`}>{dossie.colaborador.empresa || 'Sem empresa'}</span>
+              <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(dossie.colaborador.empresaId)}`}>{dossie.colaborador.empresa || 'Sem empresa'}</span>
             </div>
             <div className="flex items-start gap-2">
-              <button onClick={() => carregarDossie(dossie.colaborador.id)} disabled={carregandoDossie} className={`${btn} border-[#CBD5E1] text-gray-600 hover:bg-gray-50`}>{carregandoDossie ? '...' : '↻ Recarregar'}</button>
-              <button onClick={exportarExcel} className={`${btn} border-[#16A34A] bg-[#16A34A] text-white hover:bg-[#15803D]`}>📗 Excel</button>
+              <button onClick={() => carregarDossie(dossie.colaborador.id)} disabled={carregandoDossie} className={`${btn} border-line-strong text-gray-600 hover:bg-gray-50`}>{carregandoDossie ? '...' : '↻ Recarregar'}</button>
+              <button onClick={exportarExcel} className={`${btn} border-green-600 bg-green-600 text-white hover:bg-green-700`}>📗 Excel</button>
             </div>
           </div>
 
@@ -266,17 +266,17 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
               { t: 'Holerites sem envio', v: resumo.semEnvio, c: '#D97706' },
               { t: 'Docs vencidos/vencendo', v: resumo.docsAlerta, c: '#DC2626' },
             ].map(k => (
-              <div key={k.t} className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-3 text-center">
-                <p className="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">{k.t}</p>
-                <p className="text-2xl font-black" style={{ color: k.v > 0 ? k.c : '#CBD5E1' }}>{k.v}</p>
+              <div key={k.t} className="bg-white rounded-xl shadow-sm border border-line p-3 text-center">
+                <p className="text-[12px] font-medium text-gray-400 mb-1">{k.t}</p>
+                <p className="text-2xl font-bold" style={{ color: k.v > 0 ? k.c : '#CBD5E1' }}>{k.v}</p>
               </div>
             ))}
           </div>
 
           {/* holerites fechados sem envio */}
           {dossie.holeritesSemEnvio.length > 0 && (
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
-              <p className="text-[11px] font-black text-amber-800 uppercase tracking-wider mb-1">⚠ Holerite fechado na folha e não enviado para assinatura</p>
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+              <p className="text-[11px] font-semibold text-amber-800 mb-1">⚠ Holerite fechado na folha e não enviado para assinatura</p>
               <p className="text-xs text-amber-800">
                 {dossie.holeritesSemEnvio.map(h => mesBR(h.mesReferencia)).join(', ')} — envie pela aba Holerites (escolha o mês) ou pela página Holerite.
               </p>
@@ -284,21 +284,21 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
           )}
 
           {/* assinaturas */}
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
-            <div className="p-4 border-b border-[#F1F5F9] flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">✍️ Enviados para assinatura ({dossie.assinaturas.length})</h3>
-              <div className="flex bg-gray-100 p-1 rounded-xl">
+          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+            <div className="p-4 border-b border-surface-muted flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-navy">✍️ Enviados para assinatura ({dossie.assinaturas.length})</h3>
+              <div className="flex bg-gray-100 p-1 rounded-lg">
                 {(['TODOS', 'HOLERITE', 'DECIMO_TERCEIRO', 'FERIAS', 'AVULSO', 'RESCISAO'] as const).map(t => (
-                  <button key={t} onClick={() => setFiltroTipo(t)} className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg ${filtroTipo === t ? 'bg-[#0C1D4D] text-white' : 'text-gray-500'}`}>
+                  <button key={t} onClick={() => setFiltroTipo(t)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg ${filtroTipo === t ? 'bg-navy text-white' : 'text-gray-500'}`}>
                     {t === 'TODOS' ? 'Todos' : t === 'HOLERITE' ? 'Holerites' : t === 'DECIMO_TERCEIRO' ? '13º' : t === 'FERIAS' ? 'Férias' : t === 'AVULSO' ? 'Avulsos' : 'Rescisão'}
                   </button>
                 ))}
               </div>
             </div>
             {itens.length === 0 ? (
-              <p className="p-10 text-center text-xs font-bold text-gray-400 uppercase">Nada enviado para assinar{filtroTipo !== 'TODOS' ? ' neste tipo' : ''}.</p>
+              <p className="p-10 text-center text-xs font-semibold text-gray-400 ">Nada enviado para assinar{filtroTipo !== 'TODOS' ? ' neste tipo' : ''}.</p>
             ) : (
-              <div className="divide-y divide-[#F1F5F9]">
+              <div className="divide-y divide-surface-muted">
                 {itens.map(a => {
                   const st = STATUS[a.status] || STATUS.PENDENTE;
                   return (
@@ -306,10 +306,10 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-base" title={TIPO[a.tipo].label}>{TIPO[a.tipo].icone}</span>
-                          <strong className="text-sm text-[#0C1D4D]">{a.titulo}</strong>
-                          <span className="text-[10px] font-black px-2 py-0.5 rounded-full border uppercase" style={{ color: st.cor, background: st.bg, borderColor: st.cor + '55' }}>{st.icone} {st.label}</span>
-                          {a.sandbox && <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 uppercase">Teste</span>}
-                          {a.tipo === 'AVULSO' && a.competencia && <span className="text-[10px] text-gray-400 font-bold">enviado no mês {mesBR(a.competencia)}</span>}
+                          <strong className="text-sm text-navy">{a.titulo}</strong>
+                          <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border " style={{ color: st.cor, background: st.bg, borderColor: st.cor + '55' }}>{st.icone} {st.label}</span>
+                          {a.sandbox && <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 ">Teste</span>}
+                          {a.tipo === 'AVULSO' && a.competencia && <span className="text-[11px] text-gray-400 font-semibold">enviado no mês {mesBR(a.competencia)}</span>}
                         </div>
                         <p className="text-[11px] text-gray-500 mt-1">
                           {a.enviadoEm && <>Enviado {dataHora(a.enviadoEm)}{a.enviadoPor ? ` por ${a.enviadoPor}` : ''}</>}
@@ -323,13 +323,13 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
                           <button onClick={() => baixar(a)} disabled={ocupado !== null} className={`${btn} border-green-300 text-green-700 hover:bg-green-50`}>{ocupado === `b${a.id}` ? '...' : '📄 Assinado'}</button>
                         )}
                         {pendente(a.status) && (
-                          <button onClick={() => consultar(a)} disabled={ocupado !== null} className={`${btn} border-[#CBD5E1] text-gray-600 hover:bg-gray-50`}>{ocupado === `c${a.id}` ? '...' : '↻ Status'}</button>
+                          <button onClick={() => consultar(a)} disabled={ocupado !== null} className={`${btn} border-line-strong text-gray-600 hover:bg-gray-50`}>{ocupado === `c${a.id}` ? '...' : '↻ Status'}</button>
                         )}
                         {pendente(a.status) && (
                           <button onClick={() => cancelar(a)} disabled={ocupado !== null} className={`${btn} border-red-200 text-red-600 hover:bg-red-50`}>{ocupado === `x${a.id}` ? '...' : 'Cancelar'}</button>
                         )}
                         {a.rescisaoId && (
-                          <a href={`/admin/rh/rescisao/${a.rescisaoId}`} className={`${btn} border-[#CBD5E1] text-[#336699] hover:bg-blue-50`}>Ver rescisão →</a>
+                          <a href={`/admin/rh/rescisao/${a.rescisaoId}`} className={`${btn} border-line-strong text-accent hover:bg-blue-50`}>Ver rescisão →</a>
                         )}
                       </div>
                     </div>
@@ -340,33 +340,33 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
           </div>
 
           {/* documentos oficiais */}
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
-            <div className="p-4 border-b border-[#F1F5F9] flex flex-wrap items-center justify-between gap-2">
+          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+            <div className="p-4 border-b border-surface-muted flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">🪪 Documentos oficiais ({documentosVisiveis.length})</h3>
+                <h3 className="text-sm font-semibold text-navy">🪪 Documentos oficiais ({documentosVisiveis.length})</h3>
                 <p className="text-[11px] text-gray-500">Arquivos guardados em RH → Documentos (não passam pela assinatura digital).</p>
               </div>
               {dossie.documentos.some(d => d.historico) && (
-                <label className="flex items-center gap-2 text-[11px] font-bold text-gray-600 cursor-pointer">
+                <label className="flex items-center gap-2 text-[11px] font-semibold text-gray-600 cursor-pointer">
                   <input type="checkbox" checked={verHistoricoDocs} onChange={e => setVerHistoricoDocs(e.target.checked)} /> Mostrar versões antigas
                 </label>
               )}
             </div>
             {documentosVisiveis.length === 0 ? (
-              <p className="p-10 text-center text-xs font-bold text-gray-400 uppercase">Nenhum documento cadastrado.</p>
+              <p className="p-10 text-center text-xs font-semibold text-gray-400 ">Nenhum documento cadastrado.</p>
             ) : (
-              <div className="divide-y divide-[#F1F5F9]">
+              <div className="divide-y divide-surface-muted">
                 {documentosVisiveis.map(d => (
                   <div key={d.id} className={`p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${d.historico ? 'opacity-60' : ''}`}>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <strong className="text-sm text-[#0C1D4D]">{d.categoria}</strong>
+                        <strong className="text-sm text-navy">{d.categoria}</strong>
                         {d.titulo && <span className="text-xs text-gray-600">— {d.titulo}</span>}
                         {d.exigeValidade && !d.validade
-                          ? <span className="text-[9px] font-black px-2 py-0.5 rounded-full border uppercase bg-amber-100 text-amber-800 border-amber-300">Sem data de validade</span>
-                          : <span className={`text-[9px] font-black px-2 py-0.5 rounded-full border uppercase ${SITUACAO_DOC[d.situacao].classe}`}>{SITUACAO_DOC[d.situacao].label}</span>}
-                        {d.historico && <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 uppercase">Versão antiga</span>}
-                        {d.visivelPortal && <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 uppercase">No Portal</span>}
+                          ? <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border bg-amber-100 text-amber-800 border-amber-300">Sem data de validade</span>
+                          : <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border ${SITUACAO_DOC[d.situacao].classe}`}>{SITUACAO_DOC[d.situacao].label}</span>}
+                        {d.historico && <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 ">Versão antiga</span>}
+                        {d.visivelPortal && <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 ">No Portal</span>}
                       </div>
                       <p className="text-[11px] text-gray-500 mt-1">
                         {d.validade && <>Validade {formatarDataBR(d.validade)}{d.dias != null && (d.dias < 0 ? ` (vencido há ${-d.dias} dia(s))` : ` (${d.dias === 0 ? 'vence hoje' : `vence em ${d.dias} dia(s)`})`)} • </>}
@@ -374,8 +374,8 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
                       </p>
                     </div>
                     <div className="flex gap-1.5 flex-shrink-0">
-                      <button onClick={() => abrirDocumento(d)} disabled={ocupado !== null} className={`${btn} border-[#CBD5E1] text-[#336699] hover:bg-blue-50`}>{ocupado === `d${d.id}` ? '...' : '👁 Abrir'}</button>
-                      <button onClick={() => abrirDocumento(d, true)} disabled={ocupado !== null} className={`${btn} border-[#CBD5E1] text-gray-600 hover:bg-gray-50`}>⬇ Baixar</button>
+                      <button onClick={() => abrirDocumento(d)} disabled={ocupado !== null} className={`${btn} border-line-strong text-accent hover:bg-blue-50`}>{ocupado === `d${d.id}` ? '...' : '👁 Abrir'}</button>
+                      <button onClick={() => abrirDocumento(d, true)} disabled={ocupado !== null} className={`${btn} border-line-strong text-gray-600 hover:bg-gray-50`}>⬇ Baixar</button>
                     </div>
                   </div>
                 ))}

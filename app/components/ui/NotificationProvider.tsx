@@ -134,7 +134,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
           return (
             <div
               key={t.id}
-              className={`pointer-events-auto ${s.bg} ${s.text} border ${s.border} rounded-xl shadow-lg px-4 py-3 flex items-start gap-3 text-sm font-medium animate-[fadeIn_0.15s_ease-out]`}
+              className={`pointer-events-auto ${s.bg} ${s.text} border ${s.border} rounded-lg shadow-lg px-4 py-3 flex items-start gap-3 text-sm font-medium animate-[fadeIn_0.15s_ease-out]`}
             >
               <span className="text-base leading-none">{s.icon}</span>
               <p className="flex-1 whitespace-pre-line">{t.message}</p>
@@ -146,23 +146,23 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
       {/* Confirm dialog */}
       {confirmState.open && (
-        <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div role="alertdialog" aria-modal="true" className="bg-white p-6 sm:p-8 rounded-2xl shadow-2xl text-center max-w-md w-full">
-            <h3 className="text-lg sm:text-xl font-black uppercase tracking-wider mb-2 text-[#0C1D4D]">
+        <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-ink/50 backdrop-blur-[2px] p-4">
+          <div role="alertdialog" aria-modal="true" className="bg-white p-6 rounded-xl shadow-2xl text-left max-w-md w-full">
+            <h3 className="text-base font-semibold mb-2 text-navy">
               {confirmState.title || (confirmState.danger ? 'Atenção' : 'Confirmar ação')}
             </h3>
-            <p className="text-sm text-[#64748B] font-medium mb-6 whitespace-pre-line max-h-[55vh] overflow-y-auto">{confirmState.message}</p>
-            <div className="flex gap-3">
+            <p className="text-sm text-muted leading-relaxed mb-6 whitespace-pre-line max-h-[55vh] overflow-y-auto">{confirmState.message}</p>
+            <div className="flex justify-end gap-2">
               <button
                 onClick={() => respondConfirm(false)}
-                className="flex-1 py-3 bg-[#F1F5F9] text-[#334155] font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-[#E2E8F0] transition-colors"
+                className="h-9 px-4 bg-white border border-line-strong text-ink font-medium text-sm rounded-lg hover:bg-surface-alt transition-colors"
               >
                 {confirmState.cancelLabel || 'Cancelar'}
               </button>
               <button
                 autoFocus
                 onClick={() => respondConfirm(true)}
-                className={`flex-1 py-3 text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-lg transition-colors ${confirmState.danger ? 'bg-red-600 hover:bg-red-700' : 'bg-[#0C1D4D] hover:bg-[#284B8C]'}`}
+                className={`h-9 px-4 text-white font-medium text-sm rounded-lg transition-colors ${confirmState.danger ? 'bg-red-700 hover:bg-red-800' : 'bg-navy hover:bg-navy-hover'}`}
               >
                 {confirmState.confirmLabel || 'Confirmar'}
               </button>
@@ -173,12 +173,12 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
       {/* Prompt dialog */}
       {promptState.open && (
-        <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div role="dialog" aria-modal="true" className="bg-white p-6 sm:p-8 rounded-2xl shadow-2xl text-center max-w-md w-full">
-            <h3 className="text-lg sm:text-xl font-black uppercase tracking-wider mb-2 text-[#0C1D4D]">
+        <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-ink/50 backdrop-blur-[2px] p-4">
+          <div role="dialog" aria-modal="true" className="bg-white p-6 rounded-xl shadow-2xl text-left max-w-md w-full">
+            <h3 className="text-base font-semibold mb-2 text-navy">
               {promptState.title || 'Informe um valor'}
             </h3>
-            <p className="text-sm text-[#64748B] font-medium mb-4 whitespace-pre-line max-h-[45vh] overflow-y-auto">{promptState.message}</p>
+            <p className="text-sm text-muted leading-relaxed mb-4 whitespace-pre-line max-h-[45vh] overflow-y-auto">{promptState.message}</p>
             <input
               autoFocus
               type={promptState.inputType || 'text'}
@@ -186,18 +186,18 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
               onChange={e => setPromptState(prev => ({ ...prev, value: e.target.value }))}
               placeholder={promptState.placeholder}
               onKeyDown={e => { if (e.key === 'Enter') respondPrompt(promptState.value); }}
-              className="w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-sm text-[#0C1D4D] mb-6 focus:outline-none focus:border-[#336699] focus:ring-1 focus:ring-[#336699]"
+              className="w-full h-9 border border-line-strong rounded-lg px-3 text-sm text-ink mb-6 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
             />
-            <div className="flex gap-3">
+            <div className="flex justify-end gap-2">
               <button
                 onClick={() => respondPrompt(null)}
-                className="flex-1 py-3 bg-[#F1F5F9] text-[#334155] font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-[#E2E8F0] transition-colors"
+                className="h-9 px-4 bg-white border border-line-strong text-ink font-medium text-sm rounded-lg hover:bg-surface-alt transition-colors"
               >
                 {promptState.cancelLabel || 'Cancelar'}
               </button>
               <button
                 onClick={() => respondPrompt(promptState.value)}
-                className="flex-1 py-3 bg-[#0C1D4D] hover:bg-[#284B8C] text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-lg transition-colors"
+                className="h-9 px-4 bg-navy hover:bg-navy-hover text-white font-medium text-sm rounded-lg transition-colors"
               >
                 {promptState.confirmLabel || 'OK'}
               </button>

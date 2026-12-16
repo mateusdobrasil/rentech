@@ -9,6 +9,7 @@ import {
   pensoesDoHolerite, pensaoAtivaNoMes, ROTULO_BASE_PENSAO,
   type BasePensao, type TipoValorPensao,
 } from '../../../lib/pensaoAlimenticia';
+import { botaoCls } from '../../../components/ui/erp';
 
 export interface PensaoForm {
   id?: number;
@@ -88,7 +89,7 @@ const mascaraCelular = (v: string) => {
 };
 
 const inp = 'w-full p-1.5 border border-gray-200 rounded text-xs disabled:bg-gray-200 disabled:text-gray-500';
-const lbl = 'text-[9px] font-bold uppercase text-gray-500 block mb-0.5';
+const lbl = 'text-[12px] font-medium text-gray-500 block mb-0.5';
 
 export default function QuadroPensaoAlimenticia({
   pensoes, onChange, ops, mesReferencia, bases, soDocumental, semTabela, conferencia,
@@ -108,19 +109,19 @@ export default function QuadroPensaoAlimenticia({
   const remover = (idx: number) => onChange(pensoes.filter((_, i) => i !== idx));
 
   return (
-    <div className="bg-white p-5 rounded-2xl shadow-sm border border-purple-200">
+    <div className="bg-white p-5 rounded-xl shadow-sm border border-purple-200">
       <div className="flex justify-between items-center border-b border-purple-100 pb-2 mb-3">
-        <h3 className="font-black text-purple-700 uppercase tracking-wider">⚖️ Pensão Alimentícia</h3>
+        <h3 className="font-bold text-purple-700">⚖️ Pensão Alimentícia</h3>
         <button onClick={() => onChange([...pensoes, novaPensao(mesReferencia)])} disabled={semTabela}
-          className="text-[10px] bg-purple-100 text-purple-700 font-black px-3 py-1.5 rounded uppercase tracking-wider disabled:opacity-50">+ ADICIONAR</button>
+          className="text-[11px] bg-purple-100 text-purple-700 font-bold px-3 py-1.5 rounded disabled:opacity-50">+ Adicionar</button>
       </div>
-      <p className="text-[10px] font-bold text-purple-800 bg-purple-50 border border-purple-200 rounded-lg px-3 py-2 mb-3 uppercase leading-relaxed">
+      <p className="text-[11px] font-semibold text-purple-800 bg-purple-50 border border-purple-200 rounded-lg px-3 py-2 mb-3 leading-relaxed">
         ℹ️ Desconta no holerite do mês e, ao fechar a folha, gera uma OP para o beneficiário com vencimento no 5º dia útil (mesma data do pagamento).
         Em percentual, pode descontar também no 13º e nas férias (Via Empresa), gerando a OP de cada pagamento.
       </p>
-      {semTabela && <p className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-3">⚠ Rode o SQL .sql/Pendentes/folha_pensao_alimenticia.sql para cadastrar pensão.</p>}
+      {semTabela && <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-3">⚠ Rode o SQL .sql/Pendentes/folha_pensao_alimenticia.sql para cadastrar pensão.</p>}
       {soDocumental && pensoes.length > 0 && (
-        <p className="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-3">⚠ Contrato só documental: quem desconta a pensão é a contabilidade, no holerite dela. Ao fechar a folha, a OP do beneficiário sai com o valor lido nesse holerite (veja a conferência abaixo).</p>
+        <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-3">⚠ Contrato só documental: quem desconta a pensão é a contabilidade, no holerite dela. Ao fechar a folha, a OP do beneficiário sai com o valor lido nesse holerite (veja a conferência abaixo).</p>
       )}
 
       <div className="space-y-3">
@@ -132,12 +133,12 @@ export default function QuadroPensaoAlimenticia({
           return (
             <div key={p.id ?? `nova-${idx}`} className={`p-3 border rounded-lg relative group ${encerrada ? 'bg-gray-100 border-gray-200' : 'bg-purple-50/30 border-purple-100'}`}>
               <button onClick={() => remover(idx)} title={opsDela.length ? 'Já gerou OP: use a competência final para encerrar' : 'Excluir'}
-                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 font-bold opacity-0 group-hover:opacity-100">X</button>
+                className={`${botaoCls('perigo', 'md')} w-5`}>X</button>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 <div className="col-span-2 md:col-span-4 flex items-center gap-2">
                   <input type="text" placeholder="Descrição (ex.: PENSÃO — FILHOS / PROCESSO Nº)" value={p.descricao} onChange={e => alterar(idx, { descricao: e.target.value })} className={`${inp} uppercase`} />
-                  {encerrada && <span className="text-[9px] bg-gray-300 text-gray-600 px-2 py-0.5 rounded font-black uppercase whitespace-nowrap">⏹ Encerrada</span>}
+                  {encerrada && <span className="text-[11px] bg-gray-300 text-gray-600 px-2 py-0.5 rounded font-semibold whitespace-nowrap">⏹ Encerrada</span>}
                 </div>
 
                 <div>
@@ -150,13 +151,13 @@ export default function QuadroPensaoAlimenticia({
                 {p.tipo_valor === 'VALOR' ? (
                   <div>
                     <label className={lbl}>Valor mensal</label>
-                    <InputMoeda value={p.valor} onChange={v => alterar(idx, { valor: v })} className={`${inp} text-purple-700 font-bold`} />
+                    <InputMoeda value={p.valor} onChange={v => alterar(idx, { valor: v })} className={`${inp} text-purple-700 font-semibold`} />
                   </div>
                 ) : (
                   <>
                     <div>
                       <label className={lbl}>Percentual (%)</label>
-                      <input type="number" min={0} max={100} step={0.01} value={p.percentual || ''} onChange={e => alterar(idx, { percentual: Number(e.target.value) })} className={`${inp} text-purple-700 font-bold`} />
+                      <input type="number" min={0} max={100} step={0.01} value={p.percentual || ''} onChange={e => alterar(idx, { percentual: Number(e.target.value) })} className={`${inp} text-purple-700 font-semibold`} />
                     </div>
                     <div className="col-span-2">
                       <label className={lbl}>Sobre</label>
@@ -175,16 +176,16 @@ export default function QuadroPensaoAlimenticia({
                   <label className={lbl}>Competência final (opcional)</label>
                   <div className="flex gap-1">
                     <input type="month" value={p.mes_fim || ''} min={p.mes_inicio || undefined} onChange={e => alterar(idx, { mes_fim: e.target.value || null })} className={inp} />
-                    {p.mes_fim && <button onClick={() => alterar(idx, { mes_fim: null })} title="Sem fim" className="text-[10px] font-black text-gray-500 px-1">✕</button>}
+                    {p.mes_fim && <button onClick={() => alterar(idx, { mes_fim: null })} title="Sem fim" className="text-[11px] font-bold text-gray-500 px-1">✕</button>}
                   </div>
                 </div>
                 <div className="col-span-2 md:col-span-4">
-                  <label className="flex items-start gap-1.5 text-[10px] font-bold uppercase text-gray-600 cursor-pointer">
+                  <label className="flex items-start gap-1.5 text-[12px] font-medium text-gray-600 cursor-pointer">
                     <input type="checkbox" className="mt-0.5" checked={p.usar_valor_contabilidade}
                       onChange={e => alterar(idx, { usar_valor_contabilidade: e.target.checked, ...(e.target.checked ? { incide_13: true, incide_ferias: true } : {}) })} />
                     <span>
                       Usar o valor descontado pela contabilidade
-                      <span className="block text-[9px] font-medium normal-case text-gray-500">
+                      <span className="block text-[11px] font-medium normal-case text-gray-500">
                         Em cada pagamento (holerite, 13º e férias), o desconto e a OP usam a pensão lida no documento da contabilidade. Sem o documento importado, vale o {p.tipo_valor === 'PERCENTUAL' ? 'percentual' : 'valor fixo'} acima.
                       </span>
                     </span>
@@ -192,19 +193,19 @@ export default function QuadroPensaoAlimenticia({
                 </div>
                 {p.tipo_valor === 'PERCENTUAL' || p.usar_valor_contabilidade ? (
                   <div className="col-span-2 flex items-end gap-4 pb-1">
-                    <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-gray-600 cursor-pointer">
+                    <label className="flex items-center gap-1.5 text-[12px] font-medium text-gray-600 cursor-pointer">
                       <input type="checkbox" checked={p.incide_13} onChange={e => alterar(idx, { incide_13: e.target.checked })} /> Desconta no 13º
                     </label>
-                    <label className="flex items-center gap-1.5 text-[10px] font-bold uppercase text-gray-600 cursor-pointer">
+                    <label className="flex items-center gap-1.5 text-[12px] font-medium text-gray-600 cursor-pointer">
                       <input type="checkbox" checked={p.incide_ferias} onChange={e => alterar(idx, { incide_ferias: e.target.checked })} /> Desconta nas férias
                     </label>
                   </div>
                 ) : (
-                  <div className="col-span-2 flex items-end pb-1"><span className="text-[9px] font-bold uppercase text-gray-400">Valor fixo: só no holerite mensal (13º e férias só em percentual)</span></div>
+                  <div className="col-span-2 flex items-end pb-1"><span className="text-[12px] font-medium text-gray-400">Valor fixo: só no holerite mensal (13º e férias só em percentual)</span></div>
                 )}
 
                 <div className="col-span-2 md:col-span-4 border-t border-purple-100 pt-2 mt-1">
-                  <span className="text-[9px] font-black uppercase text-purple-700 tracking-wider">Beneficiário (recebe o repasse)</span>
+                  <span className="text-[11px] font-semibold text-purple-700">Beneficiário (recebe o repasse)</span>
                 </div>
                 <div className="col-span-2">
                   <label className={lbl}>Nome</label>
@@ -271,20 +272,20 @@ export default function QuadroPensaoAlimenticia({
 
                 <div className="col-span-2 md:col-span-4 bg-purple-50 border border-purple-200 rounded-lg px-2 py-1.5">
                   {soDocumental ? (
-                    <p className="text-[9px] font-black text-amber-700 uppercase">Contrato só documental: desconto no holerite da contabilidade</p>
+                    <p className="text-[11px] font-semibold text-amber-700 ">Contrato só documental: desconto no holerite da contabilidade</p>
                   ) : linhaMes ? (
-                    <p className="text-[9px] font-black text-purple-800 uppercase leading-tight">
-                      💸 Desconto em {mesBR(mesReferencia)}: {formatarMoeda(linhaMes.valor)} <span className="font-bold text-purple-600 normal-case">({linhaMes.formula})</span>
+                    <p className="text-[11px] font-semibold text-purple-800 leading-tight">
+                      💸 Desconto em {mesBR(mesReferencia)}: {formatarMoeda(linhaMes.valor)} <span className="font-semibold text-purple-600 normal-case">({linhaMes.formula})</span>
                     </p>
                   ) : (
-                    <p className="text-[9px] font-black text-gray-500 uppercase">{ativa ? 'Sem valor neste mês (base zerada)' : `Fora da vigência em ${mesBR(mesReferencia)}`}</p>
+                    <p className="text-[12px] font-medium text-gray-500">{ativa ? 'Sem valor neste mês (base zerada)' : `Fora da vigência em ${mesBR(mesReferencia)}`}</p>
                   )}
-                  {!p.id && <p className="text-[9px] font-bold text-purple-600 uppercase mt-0.5">Salve para valer no fechamento</p>}
+                  {!p.id && <p className="text-[11px] font-semibold text-purple-600 mt-0.5">Salve para valer no fechamento</p>}
                   {opsDela.length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-1">
                       {opsDela.slice(0, 8).map(o => (
                         <span key={o.numero_op} title={`Vencimento ${dataBR(o.data_vencimento)}`}
-                          className={`text-[9px] font-black px-2 py-0.5 rounded uppercase ${o.status === 'PAGO' || o.pago_em ? 'bg-emerald-100 text-emerald-700' : o.status === 'REPROVADA' ? 'bg-gray-200 text-gray-500 line-through' : 'bg-amber-100 text-amber-700'}`}>
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded ${o.status === 'PAGO' || o.pago_em ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : o.status === 'REPROVADA' ? 'bg-gray-200 text-gray-500 line-through' : 'bg-amber-50 text-amber-700 ring-amber-200'}`}>
                           OP #{o.numero_op} · {rotuloReferencia(o.pensao_referencia)} · {formatarMoeda(Number(o.total_geral))} · {o.status === 'PENDENTE' && o.pago_em ? 'NO BANCO' : o.status}
                         </span>
                       ))}
@@ -295,7 +296,7 @@ export default function QuadroPensaoAlimenticia({
             </div>
           );
         })}
-        {pensoes.length === 0 && <p className="text-[11px] text-gray-400 font-medium text-center py-2 uppercase">Nenhuma pensão alimentícia cadastrada</p>}
+        {pensoes.length === 0 && <p className="text-[12px] text-gray-400 font-medium text-center py-2">Nenhuma pensão alimentícia cadastrada</p>}
       </div>
       {pensoes.some(p => p.id) && conferencia}
     </div>

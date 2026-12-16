@@ -25,6 +25,7 @@ import ImportarArquivosFerias from './ImportarArquivosFerias';
 import { formatarDataBR } from '../../../lib/formatadores';
 import { rotuloBaseFerias, type BaseFerias } from '../../../lib/calculoFerias';
 import { pensoesSobrePagamento, totalPensoes, chaveContabilFerias, type PensaoCalculo } from '../../../lib/pensaoAlimenticia';
+import { botaoCls, tab } from '../../../components/ui/erp';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtData = (d: string | null) => formatarDataBR(d);
@@ -324,29 +325,29 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
     || linhasContab.some(l => l.documento && l.statusAssinatura !== 'ASSINADO');
 
   const carregando = (
-    <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider flex flex-col items-center gap-3">
-      <div className="w-8 h-8 border-4 border-[#0C1D4D] border-t-transparent rounded-full animate-spin"></div>
+    <div className="p-12 text-center text-gray-400 font-semibold flex flex-col items-center gap-3">
+      <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
       Carregando...
     </div>
   );
 
   return (
     <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full space-y-6">
-      <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+      <div className="bg-white p-5 rounded-xl shadow-sm border border-line flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
-          <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">Pagamento de Férias — {ano}</h2>
-          <p className="text-sm text-[#64748B] font-medium mt-1">
+          <h2 className="text-base font-semibold text-navy">Pagamento de Férias — {ano}</h2>
+          <p className="text-sm text-muted font-medium mt-1">
             Empresa: {linhasEmpresa.length} período(s) · Contabilidade: {linhasContab.length} · Sem férias pagas aqui: {linhasSem.length}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <select value={empresaId ?? ''} onChange={e => setEmpresaId(Number(e.target.value))} disabled={empresas.length <= 1}
-            className="p-2.5 border border-[#CBD5E1] rounded-xl text-sm font-bold bg-[#F8FAFC] outline-none disabled:opacity-70">
+            className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none disabled:opacity-70">
             {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
           </select>
-          <input type="number" value={ano} onChange={e => setAno(Number(e.target.value) || ano)} className="w-24 p-2.5 border border-[#CBD5E1] rounded-xl text-sm font-bold bg-[#F8FAFC] outline-none" />
+          <input type="number" value={ano} onChange={e => setAno(Number(e.target.value) || ano)} className="w-24 p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none" />
           {temAssinaturaDisponivel && (
-            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider cursor-pointer bg-gray-50 px-3 h-[42px] rounded-xl border border-gray-200 select-none">
+            <label className="flex items-center gap-2 text-[11px] font-semibold cursor-pointer bg-gray-50 px-3 h-[42px] rounded-lg border border-gray-200 select-none">
               <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} className="accent-amber-600" />
               <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? '🧪 Teste' : '⚠ Real'}</span>
             </label>
@@ -354,34 +355,34 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
           {prontasParaFechar.length > 0 && (
             <button onClick={fecharTodos} disabled={!!fechandoTodos || !!enviandoTodas || processando !== null}
               title="Fecha todas as férias em aberto prontas para fechar (com data de admissão e valor; na base Holerite, com o recibo lido)"
-              className="bg-[#16A34A] hover:bg-[#15803D] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl disabled:opacity-50">
+              className={botaoCls('sucesso', 'sm')}>
               {fechandoTodos ? `⏳ Fechando ${fechandoTodos}` : `🔒 Fechar todos (${prontasParaFechar.length})`}
             </button>
           )}
           {totalParaEnviar > 0 && (
-            <button onClick={enviarTodasAssinaturas} disabled={!!enviandoTodas || !!fechandoTodos || processando !== null} className="bg-indigo-600 hover:bg-indigo-700 text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl disabled:opacity-50">
+            <button onClick={enviarTodasAssinaturas} disabled={!!enviandoTodas || !!fechandoTodos || processando !== null} className={botaoCls('primario', 'sm')}>
               {enviandoTodas ? `⏳ Enviando ${enviandoTodas}` : `📤 Enviar assinaturas (${totalParaEnviar})`}
             </button>
           )}
-          <button onClick={() => setImportando(v => !v)} className={`font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl border-2 ${importando ? 'bg-indigo-50 border-indigo-400 text-indigo-700' : 'bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50'}`}>
+          <button onClick={() => setImportando(v => !v)} className={`font-bold text-xs px-5 py-3.5 rounded-lg border-2 ${importando ? 'bg-indigo-50 border-indigo-400 text-indigo-700' : 'bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50'}`}>
             📥 Importar Aviso + Recibo
           </button>
-          <button onClick={() => router.push('/admin/financeiro/rh')} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl hover:bg-[#284B8C]">
+          <button onClick={() => router.push('/admin/financeiro/rh')} className={botaoCls('primario', 'sm')}>
             Ir para Financeiro RH
           </button>
         </div>
       </div>
 
       {fechamentoFalhas.length > 0 && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-xs text-red-700 font-medium space-y-1">
-          <strong className="block uppercase text-[10px] font-black mb-1">⚠ Não fechadas:</strong>
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-xs text-red-700 font-medium space-y-1">
+          <strong className="block text-[11px] font-semibold mb-1">⚠ Não fechadas:</strong>
           {fechamentoFalhas.map((f, i) => <div key={i}>{f}</div>)}
         </div>
       )}
 
       {envioFalhas.length > 0 && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-xs text-red-700 font-medium space-y-1">
-          <strong className="block uppercase text-[10px] font-black mb-1">⚠ Não enviadas para assinatura:</strong>
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-xs text-red-700 font-medium space-y-1">
+          <strong className="block text-[11px] font-semibold mb-1">⚠ Não enviadas para assinatura:</strong>
           {envioFalhas.map((f, i) => <div key={i}>{f}</div>)}
         </div>
       )}
@@ -392,118 +393,118 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
       )}
 
       {semRegraConfigurada && (
-        <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 text-sm text-amber-800 font-medium">
+        <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-5 text-sm text-amber-800 font-medium">
           ⚠ Nenhum Modelo de Contrato está marcado com "Recebe Férias pela empresa?" ainda. Configure em{' '}
-          <button onClick={() => router.push('/admin/rh/parametros')} className="underline font-bold">/admin/rh/parametros</button>.
+          <button onClick={() => router.push('/admin/rh/parametros')} className="underline font-semibold">/admin/rh/parametros</button>.
         </div>
       )}
 
       {/* ============ VIA EMPRESA ============ */}
-      <h3 className="text-xs font-black text-[#64748B] uppercase tracking-widest pl-1">💰 Via Empresa</h3>
-      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+      <h3 className="text-xs font-bold text-muted pl-1">💰 Via Empresa</h3>
+      <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
         {loading ? carregando : linhasEmpresa.length === 0 ? (
-          <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider">Nenhuma férias agendada neste ano para quem recebe pela empresa.</div>
+          <div className="p-12 text-center text-gray-400 font-semibold">Nenhuma férias agendada neste ano para quem recebe pela empresa.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left border-collapse">
-              <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
-                  <th className="p-4">Colaborador</th>
-                  <th className="p-4">Gozo</th>
-                  <th className="p-4 text-right">Férias</th>
-                  <th className="p-4 text-right">Abono</th>
-                  <th className="p-4 text-right">Holerite contab.</th>
-                  <th className="p-4 text-right">Total</th>
-                  <th className="p-4 text-center">Status</th>
-                  <th className="p-4 w-56">Ações</th>
+            <table className={tab.tabela}>
+              <thead>
+                <tr className={tab.cabecalho}>
+                  <th className={tab.th}>Colaborador</th>
+                  <th className={tab.th}>Gozo</th>
+                  <th className={`${tab.th} text-right`}>Férias</th>
+                  <th className={`${tab.th} text-right`}>Abono</th>
+                  <th className={`${tab.th} text-right`}>Holerite contab.</th>
+                  <th className={`${tab.th} text-right`}>Total</th>
+                  <th className={`${tab.th} text-center`}>Status</th>
+                  <th className={`${tab.th} w-56`}>Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] font-medium">
+              <tbody className="divide-y divide-line font-medium">
                 {linhasEmpresa.map(l => {
                   const v = l.valores;
                   const digitado = !l.fechamento && digitadoDe(l) !== null;
                   const manual = l.fechamento ? v.manual : digitado;
                   const ocupado = processando !== null;
                   return (
-                    <tr key={l.id} className="hover:bg-[#F8FAFC] align-top">
+                    <tr key={l.id} className="hover:bg-surface-alt align-top">
                       <td className="p-4">
-                        <span className="font-black text-[#0C1D4D] text-sm block">{l.func.nome_completo}</span>
-                        <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">{l.func.cargo || '—'}</span>
-                        <span className="text-[10px] text-[#0C1D4D] font-bold block mt-1">📄 Salário contrato: <span className="tabular-nums">{l.func.salario_contrato ? BRL(Number(l.func.salario_contrato)) : '—'}</span></span>
-                        <span className={`text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block mt-1 ${l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'bg-indigo-100 text-indigo-700' : 'bg-teal-100 text-teal-700'}`}>
+                        <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
+                        <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
+                        <span className="text-[11px] text-navy font-semibold block mt-1">📄 Salário contrato: <span className="tabular-nums">{l.func.salario_contrato ? BRL(Number(l.func.salario_contrato)) : '—'}</span></span>
+                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'bg-indigo-50 text-indigo-700 ring-indigo-200' : 'bg-teal-50 text-teal-700 ring-teal-200'}`}>
                           {l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'Holerite + contrato' : 'Só contrato'}
                         </span>
-                        <span className="text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block mt-1 ml-1 bg-gray-100 text-gray-600" title="Base do valor das férias — muda em /admin/rh/parametros, no Modelo de Contrato">
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ml-1 bg-gray-100 text-gray-600" title="Base do valor das férias — muda em /admin/rh/parametros, no Modelo de Contrato">
                           Base: {rotuloBaseFerias(l.fechamento ? v.base : l.baseFerias)}
                         </span>
                       </td>
-                      <td className="p-4 text-[11px] font-bold text-gray-600 whitespace-nowrap">
+                      <td className="p-4 text-[11px] font-semibold text-gray-600 whitespace-nowrap">
                         {fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}
-                        <span className="text-[9px] text-gray-400 font-bold block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span>
+                        <span className="text-[11px] text-gray-400 font-semibold block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span>
                       </td>
                       <td className="p-4 text-right tabular-nums">
                         {manual ? '—' : BRL(v.valorGozo + v.valorTerco)}
-                        {!manual && v.valorTerco > 0 && <span className="text-[9px] text-gray-400 font-bold block">com 1/3</span>}
+                        {!manual && v.valorTerco > 0 && <span className="text-[11px] text-gray-400 font-semibold block">com 1/3</span>}
                       </td>
                       <td className="p-4 text-right tabular-nums">{manual ? '—' : BRL(v.valorAbono + v.valorTercoAbono)}</td>
                       <td className="p-4 text-right tabular-nums">
                         {l.modo !== 'HOLERITE_MAIS_CONTRATO' || manual ? '—'
                           : l.holeriteContab?.valor != null ? <span className="text-gray-500" title="Só informação — não é descontado do valor das férias">{BRL(l.holeriteContab.valor)}</span>
-                          : <span className="text-[9px] font-black text-amber-600 uppercase" title="Importe o aviso e o recibo de férias em 📥 Importar Aviso + Recibo (o líquido do recibo já entra lido)">⚠ {l.holeriteContab?.importado ? 'aguardando leitura' : 'recibo não importado'}</span>}
+                          : <span className="text-[11px] font-semibold text-amber-600 " title="Importe o aviso e o recibo de férias em 📥 Importar Aviso + Recibo (o líquido do recibo já entra lido)">⚠ {l.holeriteContab?.importado ? 'aguardando leitura' : 'recibo não importado'}</span>}
                         {l.modo === 'HOLERITE_MAIS_CONTRATO' && l.holeriteContab?.importado && !l.holeriteContab.aviso && (
-                          <span className="text-[9px] font-black text-amber-600 uppercase block mt-1" title="O aviso de férias da contabilidade vai junto na assinatura — importe em 📥 Importar Aviso + Recibo">⚠ sem aviso</span>
+                          <span className="text-[11px] font-semibold text-amber-600 block mt-1" title="O aviso de férias da contabilidade vai junto na assinatura — importe em 📥 Importar Aviso + Recibo">⚠ sem aviso</span>
                         )}
                       </td>
-                      <td className="p-4 text-right tabular-nums font-bold">
+                      <td className="p-4 text-right tabular-nums font-semibold">
                         {!l.fechamento ? (
                           <input type="text" inputMode="decimal" value={valorDigitado[l.id] ?? ''}
                             onChange={e => setValorDigitado(prev => ({ ...prev, [l.id]: e.target.value }))}
                             placeholder={BRL(v.valorTotal)} title="Digite o total a pagar. Vazio = valor sugerido (sem descontos)."
-                            className="w-32 p-1.5 border border-[#CBD5E1] rounded-lg text-right text-sm font-bold bg-[#F8FAFC] outline-none focus:border-[#336699]" />
+                            className="w-32 p-1.5 border border-line-strong rounded-lg text-right text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
                         ) : BRL(v.valorTotal)}
                         {pensaoDe(l) > 0 && (
-                          <span className="block text-[9px] font-black text-purple-700 mt-1 whitespace-nowrap" title={`Pensão alimentícia: o lote paga ${BRL(totalExibido(l) - pensaoDe(l))} e a OP do beneficiário ${BRL(pensaoDe(l))}`}>⚖️ − {BRL(pensaoDe(l))} pensão</span>
+                          <span className="block text-[11px] font-bold text-purple-700 mt-1 whitespace-nowrap" title={`Pensão alimentícia: o lote paga ${BRL(totalExibido(l) - pensaoDe(l))} e a OP do beneficiário ${BRL(pensaoDe(l))}`}>⚖️ − {BRL(pensaoDe(l))} pensão</span>
                         )}
                       </td>
                       <td className="p-4 text-center">
                         {!l.fechamento ? (
                           !l.func.data_admissao
-                            ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Sem data de admissão</span>
+                            ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700">⛔ Sem data de admissão</span>
                             : faltaHoleriteContab(l)
-                              ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Falta recibo de férias</span>
+                              ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700">⛔ Falta recibo de férias</span>
                             : totalExibido(l) > 0
-                              ? <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-amber-100 text-amber-700">⚠ Em aberto</span>
-                              : <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-red-100 text-red-700">⛔ Valor zerado</span>
+                              ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-700">⚠ Em aberto</span>
+                              : <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700">⛔ Valor zerado</span>
                         ) : (
                           <div className="flex flex-col gap-1 items-center">
-                            <span className="text-[9px] font-black px-2 py-1 rounded-full uppercase bg-emerald-100 text-emerald-700">🔒 Fechado</span>
-                            <span className="text-[9px] font-bold text-gray-500">{l.fechamento.pagoEm ? '✅ Paga' : (SELO_ASSINATURA[l.statusAssinatura || ''] || '— Pendente')}</span>
+                            <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-700">🔒 Fechado</span>
+                            <span className="text-[11px] font-semibold text-gray-500">{l.fechamento.pagoEm ? '✅ Paga' : (SELO_ASSINATURA[l.statusAssinatura || ''] || '— Pendente')}</span>
                           </div>
                         )}
                       </td>
                       <td className="p-4">
                         <div className="flex flex-wrap gap-1.5">
-                          <button onClick={() => previa(l)} disabled={ocupado} className="text-[10px] font-black text-gray-500 uppercase hover:bg-gray-100 px-3 py-1 rounded disabled:opacity-50 border border-gray-200">
+                          <button onClick={() => previa(l)} disabled={ocupado} className={botaoCls('secundario', 'sm')}>
                             {processando === `${l.id}::previa` ? '⏳' : '👁 Prévia'}
                           </button>
                           {!l.fechamento ? (
-                            <button onClick={() => fechar(l)} disabled={ocupado} className="text-[10px] font-black text-white bg-[#16A34A] hover:bg-[#15803D] uppercase px-3 py-1 rounded disabled:opacity-50">
+                            <button onClick={() => fechar(l)} disabled={ocupado} className={botaoCls('sucesso', 'sm')}>
                               {processando === `${l.id}::fechar` ? '⏳' : '🔒 Fechar'}
                             </button>
                           ) : (
                             <>
                               {!l.fechamento.pagoEm && l.statusAssinatura !== 'ASSINADO' && (
-                                <button onClick={() => assinatura(l)} disabled={ocupado} className="text-[10px] font-black text-indigo-600 uppercase hover:bg-indigo-50 px-3 py-1 rounded border border-indigo-200 disabled:opacity-50">
+                                <button onClick={() => assinatura(l)} disabled={ocupado} className={botaoCls('secundario', 'sm')}>
                                   {processando === `${l.id}::assinar` ? '⏳' : '📤 Assinatura'}
                                 </button>
                               )}
                               {!l.fechamento.pagoEm ? (
-                                <button onClick={() => marcarPaga(l, true)} disabled={ocupado} className="text-[10px] font-black text-green-700 uppercase hover:bg-green-50 px-3 py-1 rounded border border-green-200 disabled:opacity-50">✓ Marcar paga</button>
+                                <button onClick={() => marcarPaga(l, true)} disabled={ocupado} className={botaoCls('secundario', 'sm')}>✓ Marcar paga</button>
                               ) : (
-                                <button onClick={() => marcarPaga(l, false)} disabled={ocupado || !!l.fechamento.pagoLoteId} title={l.fechamento.pagoLoteId ? 'Paga pelo lote bancário — não dá para desmarcar por aqui' : ''} className="text-[10px] font-black text-gray-500 uppercase hover:bg-gray-100 px-3 py-1 rounded border border-gray-200 disabled:opacity-50">✓ Paga — desfazer</button>
+                                <button onClick={() => marcarPaga(l, false)} disabled={ocupado || !!l.fechamento.pagoLoteId} title={l.fechamento.pagoLoteId ? 'Paga pelo lote bancário — não dá para desmarcar por aqui' : ''} className={botaoCls('secundario', 'sm')}>✓ Paga — desfazer</button>
                               )}
                               {!l.fechamento.pagoEm && (
-                                <button onClick={() => reabrir(l)} disabled={ocupado} className="text-[10px] font-black text-red-600 uppercase hover:bg-red-50 px-3 py-1 rounded border border-red-200 disabled:opacity-50">↺ Reabrir</button>
+                                <button onClick={() => reabrir(l)} disabled={ocupado} className={botaoCls('secundario', 'sm')}>↺ Reabrir</button>
                               )}
                             </>
                           )}
@@ -517,76 +518,76 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
           </div>
         )}
       </div>
-      <p className="text-[10px] text-gray-400 font-bold tracking-wide text-center uppercase">
+      <p className="text-[12px] text-gray-400 font-medium text-center">
         Sem INSS/IRRF: o total é o que a empresa paga. Base no Modelo de Contrato (/admin/rh/parametros): Contrato = salário do contrato ÷ 30 × dias de gozo (+ dias vendidos); Contrato + 1/3 = o mesmo + 1/3; Holerite = o valor do recibo de férias da contabilidade. O valor é cheio: o holerite da contabilidade aparece só como informação, não é descontado. Total digitado substitui o sugerido. Agende o gozo na aba Férias; sem data de admissão na ficha, não fecha.
       </p>
 
       {/* ============ VIA CONTABILIDADE ============ */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-        <h3 className="text-xs font-black text-[#64748B] uppercase tracking-widest pl-1">🏢 Via Contabilidade</h3>
+        <h3 className="text-xs font-bold text-muted pl-1">🏢 Via Contabilidade</h3>
         <div className="flex items-center gap-2">
-          <button onClick={() => lerValoresContabilidade(false)} disabled={lendoOcr || !temHoleriteParaLer} className="text-[10px] font-black bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+          <button onClick={() => lerValoresContabilidade(false)} disabled={lendoOcr || !temHoleriteParaLer} className={botaoCls('alerta', 'sm')}>
             {lendoOcr ? '⏳ Lendo...' : '🔍 Ler valores (OCR)'}
           </button>
-          <button onClick={() => lerValoresContabilidade(true)} disabled={lendoOcr || !temHoleriteParaLer} title="Ignora o valor já salvo e lê os holerites de novo" className="text-[10px] font-black bg-white border border-amber-300 text-amber-700 hover:bg-amber-50 px-3 py-2 rounded-lg uppercase tracking-wider disabled:opacity-50">
+          <button onClick={() => lerValoresContabilidade(true)} disabled={lendoOcr || !temHoleriteParaLer} title="Ignora o valor já salvo e lê os holerites de novo" className={botaoCls('secundario', 'sm')}>
             🔄 Reler tudo
           </button>
         </div>
       </div>
       {ocrFalhas.length > 0 && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-xs text-red-700 font-medium space-y-1">
-          <strong className="block uppercase text-[10px] font-black mb-1">⚠ Falhas na leitura — confira o PDF e digite o valor no lote do Financeiro RH:</strong>
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-xs text-red-700 font-medium space-y-1">
+          <strong className="block text-[11px] font-semibold mb-1">⚠ Falhas na leitura — confira o PDF e digite o valor no lote do Financeiro RH:</strong>
           {ocrFalhas.map((f, i) => <div key={i}>{f}</div>)}
         </div>
       )}
-      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
         {loading ? carregando : linhasContab.length === 0 ? (
-          <div className="p-12 text-center text-gray-400 font-bold uppercase tracking-wider">Ninguém com férias pela contabilidade neste ano.</div>
+          <div className="p-12 text-center text-gray-400 font-semibold">Ninguém com férias pela contabilidade neste ano.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left border-collapse">
-              <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
-                  <th className="p-4">Colaborador</th>
-                  <th className="p-4">Gozo agendado</th>
-                  <th className="p-4">Aviso + recibo de férias {ano}</th>
+            <table className={tab.tabela}>
+              <thead>
+                <tr className={tab.cabecalho}>
+                  <th className={tab.th}>Colaborador</th>
+                  <th className={tab.th}>Gozo agendado</th>
+                  <th className={tab.th}>Aviso + recibo de férias {ano}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] font-medium">
+              <tbody className="divide-y divide-line font-medium">
                 {linhasContab.map(l => (
-                  <tr key={l.func.nome_completo} className="hover:bg-[#F8FAFC] align-top">
+                  <tr key={l.func.nome_completo} className="hover:bg-surface-alt align-top">
                     <td className="p-4">
-                      <span className="font-black text-[#0C1D4D] text-sm block">{l.func.nome_completo}</span>
-                      <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">{l.func.cargo || '—'}</span>
+                      <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
+                      <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                     </td>
-                    <td className="p-4 text-[11px] font-bold text-gray-600">
-                      {l.periodo ? <>{fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}<span className="text-[9px] text-gray-400 block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span></> : <span className="text-[10px] font-black text-amber-600 uppercase">⚠ Sem agendamento no sistema</span>}
+                    <td className="p-4 text-[11px] font-semibold text-gray-600">
+                      {l.periodo ? <>{fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}<span className="text-[11px] text-gray-400 block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span></> : <span className="text-[11px] font-semibold text-amber-600 ">⚠ Sem agendamento no sistema</span>}
                     </td>
                     <td className="p-4">
                       <div className="flex flex-wrap items-center gap-2 mb-1.5">
                         {l.aviso ? (
-                          <button onClick={() => verDocumento(l.func.nome_completo, 'AVISO_FERIAS')} disabled={processando !== null} className="text-[9px] font-black text-emerald-700 uppercase hover:bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 disabled:opacity-50">
+                          <button onClick={() => verDocumento(l.func.nome_completo, 'AVISO_FERIAS')} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
                             {processando === `${l.func.nome_completo}::verAVISO_FERIAS` ? '...' : '✓ Aviso 👁'}
                           </button>
-                        ) : <span className="text-[9px] font-black text-amber-600 uppercase">⚠ Aviso não importado</span>}
+                        ) : <span className="text-[11px] font-semibold text-amber-600 ">⚠ Aviso não importado</span>}
                       </div>
                       {!l.documento ? (
-                        <span className="text-[10px] font-black text-amber-600 uppercase">⚠ Recibo não importado</span>
+                        <span className="text-[11px] font-semibold text-amber-600 ">⚠ Recibo não importado</span>
                       ) : (
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[9px] font-black text-emerald-700 uppercase">✓ Recibo</span>
+                          <span className="text-[11px] font-semibold text-emerald-700 ">✓ Recibo</span>
                           {l.documento.valorOcr != null
-                            ? <span className="text-xs font-bold text-[#0C1D4D] tabular-nums">{BRL(l.documento.valorOcr)}</span>
-                            : <span className="text-[10px] font-black text-amber-600 uppercase">⏳ aguardando leitura</span>}
-                          <button onClick={() => verDocumento(l.func.nome_completo)} disabled={processando !== null} className="text-[9px] font-black text-gray-500 uppercase hover:bg-gray-100 px-2 py-0.5 rounded border border-gray-200 disabled:opacity-50">
+                            ? <span className="text-xs font-semibold text-navy tabular-nums">{BRL(l.documento.valorOcr)}</span>
+                            : <span className="text-[11px] font-semibold text-amber-600 ">⏳ aguardando leitura</span>}
+                          <button onClick={() => verDocumento(l.func.nome_completo)} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
                             {processando === `${l.func.nome_completo}::verFERIAS` ? '...' : '👁 Recibo'}
                           </button>
                           {l.statusAssinatura !== 'ASSINADO' && (
-                            <button onClick={() => assinaturaContab(l)} disabled={processando !== null} className="text-[9px] font-black text-indigo-600 uppercase hover:bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 disabled:opacity-50">
+                            <button onClick={() => assinaturaContab(l)} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
                               {processando === `${l.func.nome_completo}::assinar` ? '...' : '📤 Assinatura'}
                             </button>
                           )}
-                          {l.statusAssinatura && <span className="text-[9px] font-bold text-gray-500">{SELO_ASSINATURA[l.statusAssinatura] || l.statusAssinatura}</span>}
+                          {l.statusAssinatura && <span className="text-[11px] font-semibold text-gray-500">{SELO_ASSINATURA[l.statusAssinatura] || l.statusAssinatura}</span>}
                         </div>
                       )}
                     </td>
@@ -597,33 +598,33 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
           </div>
         )}
       </div>
-      <p className="text-[10px] text-gray-400 font-bold tracking-wide text-center uppercase">
+      <p className="text-[12px] text-gray-400 font-medium text-center">
         Via Contabilidade: valor = líquido do recibo de férias (📥 Importar Aviso + Recibo), por ano do início do gozo. A assinatura leva o aviso e o recibo num PDF só. O pagamento roda pela fonte "Férias (contabilidade)" do lote de /admin/financeiro/rh.
       </p>
 
       {/* ============ SEM FÉRIAS PAGAS AQUI ============ */}
-      <h3 className="text-xs font-black text-[#64748B] uppercase tracking-widest pl-1 pt-2">🚫 Sem férias pela empresa nem pela contabilidade</h3>
-      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+      <h3 className="text-xs font-bold text-muted pl-1 pt-2">🚫 Sem férias pela empresa nem pela contabilidade</h3>
+      <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
         {loading ? carregando : linhasSem.length === 0 ? (
-          <div className="p-10 text-center text-emerald-600 font-bold uppercase tracking-wider text-sm">✓ Todos os colaboradores ativos desta empresa estão em Via Empresa ou Via Contabilidade.</div>
+          <div className="p-10 text-center text-emerald-600 font-semibold text-sm">✓ Todos os colaboradores ativos desta empresa estão em Via Empresa ou Via Contabilidade.</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left border-collapse">
-              <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
-                  <th className="p-4">Colaborador</th>
-                  <th className="p-4">Modelo de Contrato</th>
-                  <th className="p-4">Por que não aparece</th>
+            <table className={tab.tabela}>
+              <thead>
+                <tr className={tab.cabecalho}>
+                  <th className={tab.th}>Colaborador</th>
+                  <th className={tab.th}>Modelo de Contrato</th>
+                  <th className={tab.th}>Por que não aparece</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] font-medium">
+              <tbody className="divide-y divide-line font-medium">
                 {linhasSem.map(l => (
-                  <tr key={l.func.nome_completo} className="hover:bg-[#F8FAFC] align-top">
+                  <tr key={l.func.nome_completo} className="hover:bg-surface-alt align-top">
                     <td className="p-4">
-                      <span className="font-black text-[#0C1D4D] text-sm block">{l.func.nome_completo}</span>
-                      <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">{l.func.cargo || '—'}</span>
+                      <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
+                      <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                     </td>
-                    <td className="p-4 text-xs font-bold text-[#0C1D4D] uppercase">{l.func.tipo_contrato || '—'}</td>
+                    <td className="p-4 text-xs font-semibold text-navy ">{l.func.tipo_contrato || '—'}</td>
                     <td className="p-4 text-xs text-gray-600">{l.motivo}</td>
                   </tr>
                 ))}

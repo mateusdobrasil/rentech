@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { situacaoWebhookItauAction, cadastrarWebhookItauAction, removerWebhookItauAction } from './actionsWebhookItau';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
+import { botaoCls } from '../../../components/ui/erp';
 
 type Aviso = { id: number; recebido_em: string; nosso_numero: string | null; valor_pago: number | null; data_pagamento: string | null; titulo_id: number | null; resultado: string; mensagem: string | null };
 type Situacao = {
@@ -17,11 +18,11 @@ type Situacao = {
 };
 
 const COR_RESULTADO: Record<string, string> = {
-  BAIXADO: 'bg-emerald-100 text-emerald-700',
-  JA_BAIXADO: 'bg-gray-100 text-gray-600',
-  NAO_ENCONTRADO: 'bg-amber-100 text-amber-800',
-  IGNORADO: 'bg-amber-100 text-amber-800',
-  ERRO: 'bg-red-100 text-red-700',
+  BAIXADO: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  JA_BAIXADO: 'bg-gray-50 text-gray-600 ring-gray-200',
+  NAO_ENCONTRADO: 'bg-amber-50 text-amber-800 ring-amber-200',
+  IGNORADO: 'bg-amber-50 text-amber-800 ring-amber-200',
+  ERRO: 'bg-red-50 text-red-700 ring-red-200',
 };
 const BRL = (v: number | null) => v == null ? '—' : 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
 
@@ -75,30 +76,30 @@ export default function WebhookCobrancaItau({ empresaId, accessToken }: { empres
 
   return (
     <div className="pt-2">
-      <button type="button" onClick={alternar} className="text-[10px] font-black text-[#0C1D4D] uppercase hover:underline">
+      <button type="button" onClick={alternar} className="text-[12px] font-medium text-navy hover:underline">
         {aberto ? '▾' : '▸'} 🔔 Aviso de pagamento (webhook de cobrança)
       </button>
       {aberto && (
-        <div className="mt-2 space-y-2 text-[10px]">
+        <div className="mt-2 space-y-2 text-[11px]">
           {carregando && !sit && <p className="text-gray-400 font-semibold">Consultando o Itaú…</p>}
           {sit && (
             <>
-              {sit.faltaSql && <p className="text-amber-700 font-bold">Falta rodar o SQL .sql/Pendentes/financeiro_webhook_itau_cobranca.sql.</p>}
-              {sit.erroUrls && <p className="text-red-600 font-bold">{sit.erroUrls}</p>}
-              {!sit.itau.ok && <p className="text-red-600 font-bold">Itaú: {sit.itau.erro || `HTTP ${sit.itau.status}`}</p>}
+              {sit.faltaSql && <p className="text-amber-700 font-semibold">Falta rodar o SQL .sql/Pendentes/financeiro_webhook_itau_cobranca.sql.</p>}
+              {sit.erroUrls && <p className="text-red-600 font-semibold">{sit.erroUrls}</p>}
+              {!sit.itau.ok && <p className="text-red-600 font-semibold">Itaú: {sit.itau.erro || `HTTP ${sit.itau.status}`}</p>}
               <div className="flex items-center justify-between">
-                <span className="text-gray-500 font-bold uppercase">Beneficiário</span>
-                <span className="font-mono font-bold text-[#0C1D4D]">{sit.itau.idBeneficiario || '—'}</span>
+                <span className="text-gray-500 font-semibold">Beneficiário</span>
+                <span className="font-mono font-semibold text-navy">{sit.itau.idBeneficiario || '—'}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-gray-500 font-bold uppercase">Credenciais do aviso</span>
-                <span className={`font-black px-2 py-0.5 rounded-full uppercase text-[9px] ${sit.temCredenciais ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                <span className="text-gray-500 font-semibold">Credenciais do aviso</span>
+                <span className={`font-semibold px-2 py-0.5 rounded-full text-[11px] ${sit.temCredenciais ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-gray-50 text-gray-500 ring-gray-200'}`}>
                   {sit.temCredenciais ? '✓ Geradas (cofre)' : 'Geradas ao cadastrar'}
                 </span>
               </div>
 
               <div>
-                <span className="text-gray-500 font-bold uppercase">Cadastros no Itaú</span>
+                <span className="text-gray-500 font-semibold">Cadastros no Itaú</span>
                 {cadastros.length === 0 ? (
                   <p className="text-gray-400 font-semibold mt-0.5">Nenhum — o Itaú ainda não avisa os pagamentos.</p>
                 ) : (
@@ -114,7 +115,7 @@ export default function WebhookCobrancaItau({ empresaId, accessToken }: { empres
                             {c.data_criacao ? <span className="block text-gray-400">desde {String(c.data_criacao)}</span> : null}
                           </span>
                           {idCadastro ? (
-                            <button type="button" onClick={() => remover(idCadastro)} disabled={carregando} className="text-red-600 font-black hover:underline shrink-0">Remover</button>
+                            <button type="button" onClick={() => remover(idCadastro)} disabled={carregando} className="text-red-600 font-bold hover:underline shrink-0">Remover</button>
                           ) : null}
                         </li>
                       );
@@ -125,24 +126,24 @@ export default function WebhookCobrancaItau({ empresaId, accessToken }: { empres
 
               <div className="flex gap-2">
                 <button type="button" onClick={cadastrar} disabled={carregando || !sit.urls}
-                  className="text-[10px] font-black bg-[#0C1D4D] hover:bg-[#13296b] text-white px-3 py-1.5 rounded-lg uppercase disabled:opacity-40">
+                  className={botaoCls('primario', 'sm')}>
                   {cadastros.length ? 'Cadastrar de novo' : 'Cadastrar no Itaú'}
                 </button>
-                <button type="button" onClick={carregar} disabled={carregando} className="text-[10px] font-black text-[#0C1D4D] border border-[#0C1D4D] px-3 py-1.5 rounded-lg uppercase disabled:opacity-40">
+                <button type="button" onClick={carregar} disabled={carregando} className={botaoCls('secundario', 'sm')}>
                   {carregando ? '…' : 'Atualizar'}
                 </button>
               </div>
 
               <div>
-                <span className="text-gray-500 font-bold uppercase">Últimos avisos recebidos</span>
+                <span className="text-gray-500 font-semibold">Últimos avisos recebidos</span>
                 {sit.avisos.length === 0 ? (
                   <p className="text-gray-400 font-semibold mt-0.5">Nenhum aviso ainda.</p>
                 ) : (
                   <ul className="mt-1 space-y-1">
                     {sit.avisos.map(a => (
                       <li key={a.id} className="bg-gray-50 rounded px-2 py-1">
-                        <span className={`font-black px-1.5 py-0.5 rounded-full uppercase text-[9px] ${COR_RESULTADO[a.resultado] || 'bg-gray-100'}`}>{a.resultado.replace('_', ' ')}</span>
-                        <span className="ml-1.5 font-bold">{new Date(a.recebido_em).toLocaleString('pt-BR')}</span>
+                        <span className={`font-semibold px-1.5 py-0.5 rounded-full text-[11px] ${COR_RESULTADO[a.resultado] || 'bg-gray-100'}`}>{a.resultado.replace('_', ' ')}</span>
+                        <span className="ml-1.5 font-semibold">{new Date(a.recebido_em).toLocaleString('pt-BR')}</span>
                         <span className="ml-1.5">nº {a.nosso_numero || '—'} · {BRL(a.valor_pago)}{a.titulo_id ? ` · título #${a.titulo_id}` : ''}</span>
                         {a.mensagem && <span className="block text-gray-500">{a.mensagem}</span>}
                       </li>

@@ -8,10 +8,11 @@ import { solicitarCodigoSenhaAction, redefinirSenhaComCodigoAction } from './act
 
 type Etapa = 'email' | 'codigo' | 'concluido';
 
-const CAMPO = 'w-full p-3.5 bg-black/50 border border-[#284B8C]/50 rounded-xl text-sm text-white focus:border-[#336699] focus:ring-1 focus:ring-[#336699] outline-none font-medium transition-all';
-const ROTULO = 'block text-[10px] font-black text-[#999999] uppercase tracking-widest mb-1.5 pl-1';
-const BOTAO = 'w-full bg-[#284B8C] text-white font-black uppercase tracking-widest text-sm py-4 rounded-xl hover:bg-[#336699] hover:shadow-[0_0_20px_rgba(51,102,153,0.4)] transition-all disabled:opacity-50 disabled:cursor-not-allowed';
-const LINK = 'w-full text-[11px] font-bold text-[#999999] hover:text-white uppercase tracking-widest py-2 transition-colors';
+// Mesmo visual do /login (claro, padrão do ERP desde 2026-12-16).
+export const CAMPO = 'h-11 w-full px-3 bg-white border border-line-strong rounded-lg text-[15px] text-ink placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none transition-colors';
+export const ROTULO = 'block text-[13px] font-medium text-ink mb-1.5';
+export const BOTAO = 'h-11 w-full inline-flex items-center justify-center rounded-lg bg-navy text-white text-[15px] font-medium hover:bg-navy-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
+export const LINK = 'w-full text-[13px] font-medium text-accent hover:text-navy hover:underline underline-offset-2 py-1.5 transition-colors';
 
 export default function RecuperarSenha({ emailInicial, aoVoltar }: { emailInicial: string; aoVoltar: (email: string) => void }) {
   const [etapa, setEtapa] = useState<Etapa>('email');
@@ -48,22 +49,22 @@ export default function RecuperarSenha({ emailInicial, aoVoltar }: { emailInicia
   };
 
   const caixaErro = erro && (
-    <div className="bg-red-500/10 border border-red-500/50 p-3 rounded-lg text-center">
-      <p className="text-xs text-red-400 font-bold">{erro}</p>
+    <div className="bg-danger-soft border border-red-200 px-3 py-2.5 rounded-lg">
+      <p className="text-[13px] text-danger">{erro}</p>
     </div>
   );
 
   return (
     <div className="space-y-5">
-      <div className="text-center">
-        <p className="text-sm font-black text-white uppercase tracking-widest">Esqueci minha senha</p>
+      <div>
+        <h2 className="text-lg font-semibold text-navy">Esqueci minha senha</h2>
       </div>
 
       {etapa === 'email' && (
         <form onSubmit={pedirCodigo} className="space-y-5">
-          <p className="text-xs text-[#999999] text-center">Digite o e-mail do seu login e escolha onde receber o código de 6 números.</p>
+          <p className="text-sm text-muted">Digite o e-mail do seu login e escolha onde receber o código de 6 números.</p>
           <div>
-            <label className={ROTULO}>E-mail Corporativo</label>
+            <label className={ROTULO}>E-mail corporativo</label>
             <input type="email" required autoFocus className={CAMPO} placeholder="seu.nome@rentech.com.br" value={email} onChange={e => setEmail(e.target.value)} />
           </div>
           <div>
@@ -71,16 +72,16 @@ export default function RecuperarSenha({ emailInicial, aoVoltar }: { emailInicia
             <div className="grid grid-cols-2 gap-2">
               {([['EMAIL', '📧 E-mail'], ['WHATSAPP', '💬 WhatsApp']] as const).map(([valor, rotulo]) => (
                 <button key={valor} type="button" onClick={() => setCanal(valor)}
-                  className={`py-3 rounded-xl text-xs font-black uppercase tracking-widest border transition-all ${canal === valor ? 'bg-[#284B8C] border-[#336699] text-white' : 'bg-black/40 border-[#284B8C]/50 text-[#999999] hover:text-white'}`}>
+                  className={`h-11 rounded-lg text-sm font-medium border transition-colors ${canal === valor ? 'bg-navy border-navy text-white' : 'bg-white border-line-strong text-muted hover:text-ink hover:border-subtle'}`}>
                   {rotulo}
                 </button>
               ))}
             </div>
-            {canal === 'WHATSAPP' && <p className="text-[10px] text-[#999999] mt-2 pl-1">Vai para o celular cadastrado na sua ficha de colaborador.</p>}
+            {canal === 'WHATSAPP' && <p className="text-[12px] text-muted mt-2">Vai para o celular cadastrado na sua ficha de colaborador.</p>}
           </div>
           {caixaErro}
           <button type="submit" disabled={carregando || !email.includes('@')} className={BOTAO}>
-            {carregando ? 'ENVIANDO...' : 'ENVIAR CÓDIGO'}
+            {carregando ? 'Enviando…' : 'Enviar código'}
           </button>
           <button type="button" onClick={() => aoVoltar(email)} className={LINK}>← Voltar para o login</button>
         </form>
@@ -89,15 +90,15 @@ export default function RecuperarSenha({ emailInicial, aoVoltar }: { emailInicia
       {etapa === 'codigo' && (
         <form onSubmit={redefinir} className="space-y-5">
           {aviso && (
-            <div className="bg-emerald-500/10 border border-emerald-500/40 p-3 rounded-lg text-center">
-              <p className="text-xs text-emerald-300 font-bold">{aviso}</p>
+            <div className="bg-success-soft border border-emerald-200 px-3 py-2.5 rounded-lg">
+              <p className="text-[13px] text-success">{aviso}</p>
             </div>
           )}
           <div>
             <label className={ROTULO}>Código recebido {canal === 'WHATSAPP' ? 'no WhatsApp' : 'no e-mail'}</label>
             <input
               type="text" inputMode="numeric" autoComplete="one-time-code" required autoFocus maxLength={6}
-              className={`${CAMPO} text-center text-xl font-black tracking-[0.5em]`} placeholder="000000"
+              className={`${CAMPO} text-center text-xl font-semibold tracking-[0.5em]`} placeholder="000000"
               value={codigo} onChange={e => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))}
             />
           </div>
@@ -111,7 +112,7 @@ export default function RecuperarSenha({ emailInicial, aoVoltar }: { emailInicia
           </div>
           {caixaErro}
           <button type="submit" disabled={carregando || codigo.length !== 6 || senha.length < 8 || !confirmar} className={BOTAO}>
-            {carregando ? 'SALVANDO...' : 'SALVAR SENHA NOVA'}
+            {carregando ? 'Salvando…' : 'Salvar senha nova'}
           </button>
           <button type="button" onClick={() => pedirCodigo()} disabled={carregando} className={LINK}>Não chegou? Reenviar código</button>
           <button type="button" onClick={() => aoVoltar(email)} className={LINK}>← Voltar para o login</button>
@@ -121,9 +122,9 @@ export default function RecuperarSenha({ emailInicial, aoVoltar }: { emailInicia
       {etapa === 'concluido' && (
         <div className="space-y-5 text-center">
           <div className="text-4xl">✅</div>
-          <p className="text-sm text-white font-bold">Senha alterada!</p>
-          <p className="text-xs text-[#999999]">Entre com a senha nova. Se a área pedir a verificação em duas etapas, use o aplicativo autenticador do celular.</p>
-          <button type="button" onClick={() => aoVoltar(email)} className={BOTAO}>IR PARA O LOGIN</button>
+          <p className="text-base text-navy font-semibold">Senha alterada!</p>
+          <p className="text-sm text-muted">Entre com a senha nova. Se a área pedir a verificação em duas etapas, use o aplicativo autenticador do celular.</p>
+          <button type="button" onClick={() => aoVoltar(email)} className={BOTAO}>Ir para o login</button>
         </div>
       )}
     </div>

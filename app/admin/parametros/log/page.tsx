@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
+import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 interface LogEntry {
   id: string;
@@ -87,7 +87,6 @@ function formatarDataHora(iso: string) {
 }
 
 export default function PainelAuditoria() {
-  const router = useRouter();
   const { authLoading, acessoNegado, erro, tentarNovamente, permissaoBruta } = usePageAccess();
 
   const [abaAtiva, setAbaAtiva] = useState<'acoes' | 'integracoes'>('acoes');
@@ -263,58 +262,20 @@ export default function PainelAuditoria() {
   // ============================================================================
   // BARREIRAS DE ACESSO VISUAIS
   // ============================================================================
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm" />
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar os Logs de Auditoria.</p>
-          <button onClick={() => router.push('/admin')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar os Logs de Auditoria." voltarPara="/admin" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
 
-      {/* HEADER */}
-      <div className="bg-[#0C1D4D] border-b border-[#1e3a6e] px-4 md:px-8 py-4 flex-shrink-0 flex justify-between items-center shadow-md">
-        <div>
-          <p className="text-white font-black text-sm uppercase tracking-widest">🔍 Log de Auditoria</p>
-          <p className="text-[#94A3B8] text-xs font-medium mt-0.5">Histórico completo de ações no sistema Rentech</p>
-        </div>
-        <button
-          onClick={() => router.push('/admin/parametros')}
-          className="text-[10px] md:text-xs font-black bg-white/10 hover:bg-white/20 border border-white/20 text-white px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase"
-        >
-          ⬅ Voltar ao Hub
-        </button>
-      </div>
-
-      {/* ABAS */}
-      <div className="px-4 md:px-8 pt-4 flex-shrink-0">
-        <div className="flex bg-white p-1 rounded-xl border border-[#E2E8F0] w-fit shadow-sm gap-1">
-          <button onClick={() => setAbaAtiva('acoes')} className={`px-4 md:px-5 py-2.5 text-[11px] md:text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'acoes' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0C1D4D]'}`}>
-            🔍 Ações do Sistema
-          </button>
-          <button onClick={() => setAbaAtiva('integracoes')} className={`px-4 md:px-5 py-2.5 text-[11px] md:text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'integracoes' ? 'bg-[#336699] text-white shadow-sm' : 'text-[#64748B] hover:text-[#336699]'}`}>
-            🔌 Chamadas de API
-          </button>
+      <div className="px-4 md:px-8 pt-2 flex-shrink-0">
+        <CabecalhoPagina titulo="Log de Auditoria" descricao="Histórico completo de ações no sistema e das chamadas às APIs externas." />
+        <div className="mt-4">
+          <Abas abas={[{ id: 'acoes', rotulo: '🔍 Ações do Sistema' }, { id: 'integracoes', rotulo: '🔌 Chamadas de API' }]} ativa={abaAtiva} onChange={setAbaAtiva} />
         </div>
       </div>
 
@@ -323,17 +284,17 @@ export default function PainelAuditoria() {
       {/* MÉTRICAS */}
       <div className="px-4 md:px-8 pt-6 pb-2 flex-shrink-0">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-          <div className="bg-white p-4 rounded-xl shadow-sm border-l-4 border-[#0C1D4D]">
-            <p className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">Total de Registos</p>
-            <p className="text-2xl font-black text-[#0C1D4D] mt-1">{totalCount.toLocaleString('pt-BR')}</p>
+          <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-navy">
+            <p className="text-[12px] font-medium text-muted">Total de Registos</p>
+            <p className="text-2xl font-bold text-navy mt-1">{totalCount.toLocaleString('pt-BR')}</p>
           </div>
-          <div className="bg-white p-4 rounded-xl shadow-sm border-l-4 border-purple-500">
-            <p className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">Carregados</p>
-            <p className="text-2xl font-black text-purple-600 mt-1">{logs.length.toLocaleString('pt-BR')}</p>
+          <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-purple-500">
+            <p className="text-[12px] font-medium text-muted">Carregados</p>
+            <p className="text-2xl font-bold text-purple-600 mt-1">{logs.length.toLocaleString('pt-BR')}</p>
           </div>
-          <div className="bg-white p-4 rounded-xl shadow-sm border-l-4 border-[#336699] md:col-span-2">
-            <p className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">Filtros Activos</p>
-            <p className="text-sm font-black text-[#336699] mt-1 truncate">
+          <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-accent md:col-span-2">
+            <p className="text-[12px] font-medium text-muted">Filtros Activos</p>
+            <p className="text-sm font-bold text-accent mt-1 truncate">
               {temFiltro
                 ? [
                     filtroSetor && `Setor: ${filtroSetor}`,
@@ -347,7 +308,7 @@ export default function PainelAuditoria() {
         </div>
 
         {/* FILTROS */}
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-[#E2E8F0] flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
+        <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
           <div className="flex flex-1 gap-2 min-w-0">
             <input
               type="text"
@@ -355,11 +316,11 @@ export default function PainelAuditoria() {
               value={busca}
               onChange={e => setBusca(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && setBuscaAplicada(busca)}
-              className="flex-1 p-2.5 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699] min-w-0"
+              className="flex-1 p-2.5 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent min-w-0"
             />
             <button
               onClick={() => setBuscaAplicada(busca)}
-              className="px-4 py-2.5 bg-[#0C1D4D] text-white font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-[#284B8C] transition-colors shrink-0"
+              className={`${botaoCls('primario', 'sm')} shrink-0`}
             >
               Buscar
             </button>
@@ -368,7 +329,7 @@ export default function PainelAuditoria() {
           <select
             value={filtroSetor}
             onChange={e => setFiltroSetor(e.target.value)}
-            className="p-2.5 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699] bg-white lg:w-44 shrink-0"
+            className="p-2.5 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent bg-white lg:w-44 shrink-0"
           >
             <option value="">Todos os setores</option>
             {SETORES.map(s => (
@@ -380,14 +341,14 @@ export default function PainelAuditoria() {
             type="date"
             value={filtroData}
             onChange={e => setFiltroData(e.target.value)}
-            className="p-2.5 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699] lg:w-44 shrink-0"
+            className="p-2.5 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent lg:w-44 shrink-0"
           />
 
           <select
             value={filtroEmpresa ?? ''}
             onChange={e => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
             disabled={empresasCatalogoVisivel.length <= 1}
-            className="p-2.5 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699] bg-white lg:w-44 shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="p-2.5 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent bg-white lg:w-44 shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
             title="Aproxima pela empresa do usuário que fez a ação — não reflete necessariamente a empresa do registro afetado"
           >
             {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
@@ -399,7 +360,7 @@ export default function PainelAuditoria() {
           {temFiltro && (
             <button
               onClick={limparFiltros}
-              className="px-4 py-2.5 bg-red-50 border border-red-200 text-red-500 font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-red-100 transition-colors shrink-0"
+              className="px-4 py-2.5 bg-red-50 border border-red-200 text-red-500 font-semibold text-xs rounded-lg hover:bg-red-100 transition-colors shrink-0"
             >
               ✕ Limpar
             </button>
@@ -409,67 +370,67 @@ export default function PainelAuditoria() {
 
       {/* TABELA */}
       <div className="px-4 md:px-8 py-4 flex-grow overflow-hidden flex flex-col">
-        <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] flex-grow overflow-auto">
-          <table className="w-full text-left border-collapse min-w-[900px]">
-            <thead className="bg-[#0C1D4D] sticky top-0 z-10">
-              <tr className="text-white text-[10px] uppercase tracking-wider font-bold">
-                <th className="p-4 w-40">Data / Hora</th>
-                <th className="p-4 w-28 text-center">Setor</th>
-                <th className="p-4 w-44">Usuário</th>
-                <th className="p-4">Ação</th>
-                <th className="p-4">Contexto</th>
+        <div className="bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+          <table className={`${tab.tabela} min-w-[900px]`}>
+            <thead className="sticky top-0 z-10">
+              <tr className={tab.cabecalho}>
+                <th className={`${tab.th} w-40`}>Data / Hora</th>
+                <th className={`${tab.th} w-28 text-center`}>Setor</th>
+                <th className={`${tab.th} w-44`}>Usuário</th>
+                <th className={tab.th}>Ação</th>
+                <th className={tab.th}>Contexto</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] text-xs">
+            <tbody className="divide-y divide-line text-xs">
               {loading && logs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-16 text-[#94A3B8] font-bold text-sm">
+                  <td colSpan={5} className="text-center py-16 text-subtle font-semibold text-sm">
                     Carregando registos...
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-16 text-[#94A3B8] font-bold text-sm">
+                  <td colSpan={5} className="text-center py-16 text-subtle font-semibold text-sm">
                     Nenhum registo encontrado para os filtros selecionados.
                   </td>
                 </tr>
               ) : (
                 logs.map(log => (
-                  <tr key={log.id} className="hover:bg-[#F8FAFC] transition-colors">
+                  <tr key={log.id} className="hover:bg-surface-alt transition-colors">
                     <td className="p-4 whitespace-nowrap">
-                      <span className="text-[#64748B] font-semibold font-mono text-[11px]">
+                      <span className="text-muted font-semibold font-mono text-[11px]">
                         {formatarDataHora(log.data_hora)}
                       </span>
                     </td>
 
                     <td className="p-4 text-center">
                       {log.setor ? (
-                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[9px] font-black tracking-wider border whitespace-nowrap ${SETOR_STYLE[log.setor] ?? 'bg-gray-100 text-gray-600 border-gray-200'}`}>
+                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold tracking-wider border whitespace-nowrap ${SETOR_STYLE[log.setor] ?? 'bg-gray-100 text-gray-600 border-gray-200'}`}>
                           {SETOR_ICON[log.setor] ?? '•'} {log.setor}
                         </span>
                       ) : (
-                        <span className="text-[#CBD5E1]">—</span>
+                        <span className="text-line-strong">—</span>
                       )}
                     </td>
 
                     <td className="p-4">
-                      <span className="font-bold text-[#0C1D4D] block truncate max-w-[160px]" title={log.usuario_nome}>
+                      <span className="font-semibold text-navy block truncate max-w-[160px]" title={log.usuario_nome}>
                         {log.usuario_nome}
                       </span>
                     </td>
 
                     <td className="p-4">
-                      <span className="font-black text-[#336699] uppercase tracking-wide text-[10px]">
+                      <span className="font-medium text-accent text-[11px]">
                         {log.acao}
                       </span>
                     </td>
 
                     <td className="p-4">
-                      <span className="text-[#64748B] font-medium block truncate max-w-[280px]" title={log.equipamento_nome ?? ''}>
-                        {log.equipamento_nome ?? <span className="text-[#CBD5E1]">—</span>}
+                      <span className="text-muted font-medium block truncate max-w-[280px]" title={log.equipamento_nome ?? ''}>
+                        {log.equipamento_nome ?? <span className="text-line-strong">—</span>}
                       </span>
                       {log.equipamento_id && (
-                        <span className="text-[#94A3B8] font-mono text-[9px] block mt-0.5 truncate max-w-[280px]">
+                        <span className="text-subtle font-mono text-[11px] block mt-0.5 truncate max-w-[280px]">
                           ID: {log.equipamento_id}
                         </span>
                       )}
@@ -486,19 +447,19 @@ export default function PainelAuditoria() {
           {hasMore && !loading && (
             <button
               onClick={() => carregarLogs(false, logs)}
-              className="px-8 py-3 bg-[#0C1D4D] hover:bg-[#284B8C] text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-md transition-colors"
+              className={botaoCls('primario', 'sm')}
             >
               Carregar Mais Registos
             </button>
           )}
           {loading && logs.length > 0 && (
-            <div className="flex items-center gap-3 text-[#64748B] font-semibold text-sm">
-              <div className="w-5 h-5 border-2 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin" />
+            <div className="flex items-center gap-3 text-muted font-semibold text-sm">
+              <div className="w-5 h-5 border-2 border-line border-t-accent rounded-full animate-spin" />
               Carregando...
             </div>
           )}
           {!hasMore && logs.length > 0 && !loading && (
-            <p className="text-[11px] text-[#94A3B8] font-bold uppercase tracking-widest">
+            <p className="text-[12px] text-subtle font-medium">
               Todos os {totalCount.toLocaleString('pt-BR')} registos carregados
             </p>
           )}
@@ -512,17 +473,17 @@ export default function PainelAuditoria() {
       {/* MÉTRICAS */}
       <div className="px-4 md:px-8 pt-6 pb-2 flex-shrink-0">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-          <div className="bg-white p-4 rounded-xl shadow-sm border-l-4 border-[#0C1D4D]">
-            <p className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">Total de Chamadas</p>
-            <p className="text-2xl font-black text-[#0C1D4D] mt-1">{totalCountIntegracao.toLocaleString('pt-BR')}</p>
+          <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-navy">
+            <p className="text-[12px] font-medium text-muted">Total de Chamadas</p>
+            <p className="text-2xl font-bold text-navy mt-1">{totalCountIntegracao.toLocaleString('pt-BR')}</p>
           </div>
-          <div className="bg-white p-4 rounded-xl shadow-sm border-l-4 border-purple-500">
-            <p className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">Carregadas</p>
-            <p className="text-2xl font-black text-purple-600 mt-1">{logsIntegracao.length.toLocaleString('pt-BR')}</p>
+          <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-purple-500">
+            <p className="text-[12px] font-medium text-muted">Carregadas</p>
+            <p className="text-2xl font-bold text-purple-600 mt-1">{logsIntegracao.length.toLocaleString('pt-BR')}</p>
           </div>
-          <div className="bg-white p-4 rounded-xl shadow-sm border-l-4 border-[#336699] md:col-span-2">
-            <p className="text-[10px] font-bold text-[#64748B] uppercase tracking-wider">Filtros Activos</p>
-            <p className="text-sm font-black text-[#336699] mt-1 truncate">
+          <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-accent md:col-span-2">
+            <p className="text-[12px] font-medium text-muted">Filtros Activos</p>
+            <p className="text-sm font-bold text-accent mt-1 truncate">
               {temFiltroIntegracao
                 ? [
                     filtroIntegracao && `Integração: ${INTEGRACAO_LABEL[filtroIntegracao] || filtroIntegracao}`,
@@ -536,11 +497,11 @@ export default function PainelAuditoria() {
         </div>
 
         {/* FILTROS */}
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-[#E2E8F0] flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
+        <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
           <select
             value={filtroIntegracao}
             onChange={e => setFiltroIntegracao(e.target.value)}
-            className="p-2.5 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699] bg-white lg:w-52 shrink-0"
+            className="p-2.5 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent bg-white lg:w-52 shrink-0"
           >
             <option value="">Todas as integrações</option>
             {INTEGRACOES.map(i => (
@@ -551,7 +512,7 @@ export default function PainelAuditoria() {
           <select
             value={filtroAmbienteIntegracao}
             onChange={e => setFiltroAmbienteIntegracao(e.target.value)}
-            className="p-2.5 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699] bg-white lg:w-40 shrink-0"
+            className="p-2.5 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent bg-white lg:w-40 shrink-0"
           >
             <option value="">Todos os ambientes</option>
             <option value="SANDBOX">Sandbox</option>
@@ -561,7 +522,7 @@ export default function PainelAuditoria() {
           <select
             value={filtroStatusIntegracao}
             onChange={e => setFiltroStatusIntegracao(e.target.value)}
-            className="p-2.5 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699] bg-white lg:w-36 shrink-0"
+            className="p-2.5 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent bg-white lg:w-36 shrink-0"
           >
             <option value="">Todos os status</option>
             <option value="sucesso">✅ Sucesso</option>
@@ -572,13 +533,13 @@ export default function PainelAuditoria() {
             type="date"
             value={filtroDataIntegracao}
             onChange={e => setFiltroDataIntegracao(e.target.value)}
-            className="p-2.5 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699] lg:w-44 shrink-0"
+            className="p-2.5 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent lg:w-44 shrink-0"
           />
 
           {temFiltroIntegracao && (
             <button
               onClick={limparFiltrosIntegracao}
-              className="px-4 py-2.5 bg-red-50 border border-red-200 text-red-500 font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-red-100 transition-colors shrink-0"
+              className="px-4 py-2.5 bg-red-50 border border-red-200 text-red-500 font-semibold text-xs rounded-lg hover:bg-red-100 transition-colors shrink-0"
             >
               ✕ Limpar
             </button>
@@ -588,66 +549,66 @@ export default function PainelAuditoria() {
 
       {/* TABELA */}
       <div className="px-4 md:px-8 py-4 flex-grow overflow-hidden flex flex-col">
-        <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] flex-grow overflow-auto">
-          <table className="w-full text-left border-collapse min-w-[900px]">
-            <thead className="bg-[#0C1D4D] sticky top-0 z-10">
-              <tr className="text-white text-[10px] uppercase tracking-wider font-bold">
-                <th className="p-4 w-44">Iniciado em</th>
-                <th className="p-4">Integração</th>
-                <th className="p-4 w-28 text-center">Ambiente</th>
-                <th className="p-4 w-28 text-center">Tipo</th>
-                <th className="p-4 w-24 text-center">Status</th>
-                <th className="p-4 w-32 text-right">Encontrados</th>
-                <th className="p-4 w-32 text-right">Processados</th>
-                <th className="p-4">Detalhe</th>
+        <div className="bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+          <table className={`${tab.tabela} min-w-[900px]`}>
+            <thead className="sticky top-0 z-10">
+              <tr className={tab.cabecalho}>
+                <th className={`${tab.th} w-44`}>Iniciado em</th>
+                <th className={tab.th}>Integração</th>
+                <th className={`${tab.th} w-28 text-center`}>Ambiente</th>
+                <th className={`${tab.th} w-28 text-center`}>Tipo</th>
+                <th className={`${tab.th} w-24 text-center`}>Status</th>
+                <th className={`${tab.th} w-32 text-right`}>Encontrados</th>
+                <th className={`${tab.th} w-32 text-right`}>Processados</th>
+                <th className={tab.th}>Detalhe</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] text-xs">
+            <tbody className="divide-y divide-line text-xs">
               {loadingIntegracao && logsIntegracao.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-16 text-[#94A3B8] font-bold text-sm">
+                  <td colSpan={8} className="text-center py-16 text-subtle font-semibold text-sm">
                     Carregando registos...
                   </td>
                 </tr>
               ) : logsIntegracao.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="text-center py-16 text-[#94A3B8] font-bold text-sm">
+                  <td colSpan={8} className="text-center py-16 text-subtle font-semibold text-sm">
                     Nenhuma chamada encontrada para os filtros selecionados.
                   </td>
                 </tr>
               ) : (
                 logsIntegracao.map(log => (
-                  <tr key={log.id} className="hover:bg-[#F8FAFC] transition-colors">
+                  <tr key={log.id} className="hover:bg-surface-alt transition-colors">
                     <td className="p-4 whitespace-nowrap">
-                      <span className="text-[#64748B] font-semibold font-mono text-[11px]">
+                      <span className="text-muted font-semibold font-mono text-[11px]">
                         {formatarDataHoraCompleta(log.iniciado_em)}
                       </span>
                     </td>
 
                     <td className="p-4">
-                      <span className="font-black text-[#0C1D4D] block">
+                      <span className="font-bold text-navy block">
                         {INTEGRACAO_LABEL[log.integracao] || log.integracao}
                       </span>
                     </td>
 
                     <td className="p-4 text-center">
-                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-[9px] font-black tracking-wider border whitespace-nowrap ${log.ambiente === 'PRODUCAO' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-gray-100 text-gray-600 border-gray-200'}`}>
+                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-[11px] font-bold tracking-wider border whitespace-nowrap ${log.ambiente === 'PRODUCAO' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-gray-100 text-gray-600 border-gray-200'}`}>
                         {log.ambiente}
                       </span>
                     </td>
 
                     <td className="p-4 text-center">
-                      <span className="text-[#64748B] font-bold uppercase text-[10px]">{log.tipo}</span>
+                      <span className="text-muted font-medium text-[12px]">{log.tipo}</span>
                     </td>
 
                     <td className="p-4 text-center">
-                      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[9px] font-black tracking-wider border whitespace-nowrap ${log.status === 'sucesso' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200'}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold tracking-wider border whitespace-nowrap ${log.status === 'sucesso' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200'}`}>
                         {log.status === 'sucesso' ? '✅' : '❌'} {log.status}
                       </span>
                     </td>
 
-                    <td className="p-4 text-right font-mono text-[#64748B]">{log.registros_encontrados ?? '—'}</td>
-                    <td className="p-4 text-right font-mono text-[#64748B]">{log.registros_processados ?? '—'}</td>
+                    <td className="p-4 text-right font-mono text-muted">{log.registros_encontrados ?? '—'}</td>
+                    <td className="p-4 text-right font-mono text-muted">{log.registros_processados ?? '—'}</td>
 
                     <td className="p-4">
                       {log.status === 'erro' ? (
@@ -655,7 +616,7 @@ export default function PainelAuditoria() {
                           {log.erro ?? '—'}
                         </span>
                       ) : (
-                        <span className="text-[#94A3B8] font-mono text-[10px] block truncate max-w-[320px]">
+                        <span className="text-subtle font-mono text-[11px] block truncate max-w-[320px]">
                           {log.cursor_desde || log.cursor_ate
                             ? `Cursor: ${log.cursor_desde ?? '—'} → ${log.cursor_ate ?? '—'}`
                             : '—'}
@@ -674,19 +635,19 @@ export default function PainelAuditoria() {
           {hasMoreIntegracao && !loadingIntegracao && (
             <button
               onClick={() => carregarLogsIntegracao(false, logsIntegracao)}
-              className="px-8 py-3 bg-[#0C1D4D] hover:bg-[#284B8C] text-white font-black text-xs uppercase tracking-widest rounded-xl shadow-md transition-colors"
+              className={botaoCls('primario', 'sm')}
             >
               Carregar Mais Registos
             </button>
           )}
           {loadingIntegracao && logsIntegracao.length > 0 && (
-            <div className="flex items-center gap-3 text-[#64748B] font-semibold text-sm">
-              <div className="w-5 h-5 border-2 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin" />
+            <div className="flex items-center gap-3 text-muted font-semibold text-sm">
+              <div className="w-5 h-5 border-2 border-line border-t-accent rounded-full animate-spin" />
               Carregando...
             </div>
           )}
           {!hasMoreIntegracao && logsIntegracao.length > 0 && !loadingIntegracao && (
-            <p className="text-[11px] text-[#94A3B8] font-bold uppercase tracking-widest">
+            <p className="text-[12px] text-subtle font-medium">
               Todas as {totalCountIntegracao.toLocaleString('pt-BR')} chamadas carregadas
             </p>
           )}

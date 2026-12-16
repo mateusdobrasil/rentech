@@ -3,12 +3,13 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { supabase, isSupabaseConfigured } from '../app/lib/supabase';
 import logoPB from '../app/imgs/logo_pb.png';
 
 export default function Navbar() {
   const router = useRouter();
+  const pathname = usePathname();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [simOpen, setSimOpen] = useState(false);
@@ -119,6 +120,9 @@ export default function Navbar() {
     { href: 'https://www.youtube.com/@locadorarentech50', label: 'YouTube', target: '_blank' },
     { href: 'https://x.com/LocadoraRentech', label: 'Twitter', target: '_blank' },
   ];
+
+  // No painel (/admin) quem navega é o menu lateral do ERP (app/admin/ErpShell.tsx).
+  if (pathname === '/admin' || pathname?.startsWith('/admin/')) return null;
 
   return (
     <nav data-site-navbar className="fixed top-0 left-0 w-full border-b border-[#284B8C]/40 bg-[#0C1D4D]/95 backdrop-blur z-50 print:hidden">

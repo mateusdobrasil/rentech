@@ -11,6 +11,7 @@ import { formatarMoeda } from '../../../lib/formatadores';
 import {
   registrarAvariaAction, buscarItemEstoqueAction, buscarFornecedoresAction, buscarFichasAction, urlUploadFotoAction,
 } from './actions';
+import { botaoCls, cls } from '../../../components/ui/erp';
 
 export interface ItemAvaria { patrimonio_id: number | null; produto_id: number; nome: string; controle: string; valor_indenizacao: number | null }
 
@@ -103,28 +104,27 @@ export default function FormAvaria({ empresaId, accessToken, itemInicial, checkl
     }
   };
 
-  const labelCls = 'block text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1';
-  const inputCls = 'w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#336699]';
-
-  return (
+  const labelCls = cls.rotulo;
+const inputCls = cls.input;
+return (
     <Modal open onClose={onFechar} zIndex={140} title="⚠ Registrar avaria" maxWidthClassName="max-w-2xl"
       footer={<div className="flex justify-between items-center gap-2">
-        {erro ? <p className="text-xs text-red-600 font-bold">{erro}</p> : <span />}
+        {erro ? <p className="text-xs text-red-600 font-semibold">{erro}</p> : <span />}
         <div className="flex gap-2">
-          <button onClick={onFechar} className="px-4 py-2 rounded-lg text-xs font-bold uppercase text-gray-500 border border-[#E2E8F0]">Cancelar</button>
-          <button onClick={salvar} disabled={salvando} className="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white px-5 py-2 rounded-lg text-xs font-bold uppercase">{salvando ? 'Salvando...' : 'Registrar'}</button>
+          <button onClick={onFechar} className={botaoCls('secundario', 'sm')}>Cancelar</button>
+          <button onClick={salvar} disabled={salvando} className={botaoCls('perigo', 'sm')}>{salvando ? 'Salvando...' : 'Registrar'}</button>
         </div>
       </div>}>
       <div>
         <label className={labelCls}>Equipamento</label>
         {itemInicial ? (
-          <p className="text-sm font-bold text-[#0C1D4D] border border-[#E2E8F0] rounded-lg px-3 py-2 bg-[#F8FAFC]">{itemInicial.nome}</p>
+          <p className="text-sm font-semibold text-navy border border-line rounded-lg px-3 py-2 bg-surface-alt">{itemInicial.nome}</p>
         ) : (
           <CampoBusca placeholder="Buscar produto, ou nº do patrimônio..." buscar={buscarItem}
             valor={item ? { id: item.produto_id, nome: item.nome } : null} onLimpar={() => setItem(null)}
             onEscolher={o => { const x = o.extra as any; setItem({ patrimonio_id: x.patrimonio_id, produto_id: x.produto_id, nome: o.nome, controle: x.controle, valor_indenizacao: x.valor_indenizacao }); }} />
         )}
-        {item?.valor_indenizacao ? <p className="text-[10px] text-gray-500 mt-1">Valor de indenização (reposição): {formatarMoeda(item.valor_indenizacao)}</p> : null}
+        {item?.valor_indenizacao ? <p className="text-[11px] text-gray-500 mt-1">Valor de indenização (reposição): {formatarMoeda(item.valor_indenizacao)}</p> : null}
       </div>
       {item && !item.patrimonio_id && (
         <div className="w-40"><label className={labelCls}>Quantidade</label><input value={quantidade} onChange={e => setQuantidade(e.target.value)} inputMode="decimal" className={inputCls} /></div>
@@ -134,8 +134,8 @@ export default function FormAvaria({ empresaId, accessToken, itemInicial, checkl
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {GRAVIDADES.map(g => (
             <button key={g.v} type="button" onClick={() => escolherGravidade(g.v)}
-              className={`text-left p-2 rounded-lg border-2 ${gravidade === g.v ? (g.v === 'PERDA_TOTAL' ? 'border-red-500 bg-red-50' : 'border-[#336699] bg-blue-50') : 'border-[#E2E8F0]'}`}>
-              <p className="text-xs font-black text-[#0C1D4D]">{g.r}</p><p className="text-[9px] text-gray-500 leading-tight">{g.d}</p>
+              className={`text-left p-2 rounded-lg border-2 ${gravidade === g.v ? (g.v === 'PERDA_TOTAL' ? 'border-red-500 bg-red-50' : 'border-accent bg-blue-50') : 'border-line'}`}>
+              <p className="text-xs font-bold text-navy">{g.r}</p><p className="text-[11px] text-gray-500 leading-tight">{g.d}</p>
             </button>
           ))}
         </div>
@@ -144,7 +144,7 @@ export default function FormAvaria({ empresaId, accessToken, itemInicial, checkl
       <div>
         <label className={labelCls}>Fotos</label>
         <input type="file" accept="image/*" capture="environment" multiple onChange={e => setFotos(Array.from(e.target.files || []).slice(0, 8))} className="text-xs" />
-        {fotos.length > 0 && <p className="text-[10px] text-gray-500 mt-1">{fotos.length} foto(s) — enviadas ao registrar.</p>}
+        {fotos.length > 0 && <p className="text-[11px] text-gray-500 mt-1">{fotos.length} foto(s) — enviadas ao registrar.</p>}
       </div>
       <div>
         <label className={labelCls}>Ficha / cliente responsável (opcional)</label>
@@ -162,19 +162,19 @@ export default function FormAvaria({ empresaId, accessToken, itemInicial, checkl
         <div><label className={labelCls}>Valor a cobrar</label><input value={valor} onChange={e => setValor(e.target.value)} inputMode="decimal" placeholder="R$" className={inputCls} /></div>
       </div>
       {permitirSemMovimento && (
-        <div className={`rounded-xl p-3 border-2 ${semMovimento ? 'border-amber-400 bg-amber-50' : 'border-[#E2E8F0]'}`}>
-          <label className="flex items-center gap-2 text-sm font-bold text-[#0C1D4D]">
+        <div className={`rounded-lg p-3 border-2 ${semMovimento ? 'border-amber-400 bg-amber-50' : 'border-line'}`}>
+          <label className="flex items-center gap-2 text-sm font-semibold text-navy">
             <input type="checkbox" checked={semMovimento} onChange={e => setSemMovimento(e.target.checked)} />
             Não movimentar estoque
           </label>
           {semMovimento ? (
             <div role="alert" className="mt-2 text-xs text-amber-900 space-y-1">
-              <p className="font-black">⚠ Atenção: este lançamento NÃO vai mexer no estoque.</p>
+              <p className="font-bold">⚠ Atenção: este lançamento NÃO vai mexer no estoque.</p>
               <p>Use só para registrar o que já está em manutenção/avaria sem controle. {item?.patrimonio_id ? 'O patrimônio não muda de situação' : 'O saldo não muda'}{gravidade === 'PERDA_TOTAL' ? ' e não há baixa' : ''}, a disponibilidade continua a mesma e, se abrir OS, concluir ou encerrar essa OS também não devolve nem baixa nada.</p>
               <p>Se a peça ainda conta como disponível no estoque, acerte o saldo/situação pela contagem (inventário) — não por aqui.</p>
             </div>
           ) : (
-            <p className="text-[10px] text-gray-500 mt-1">Para registrar itens que já estão parados em manutenção/avaria sem controle, sem interferir na contagem do estoque.</p>
+            <p className="text-[11px] text-gray-500 mt-1">Para registrar itens que já estão parados em manutenção/avaria sem controle, sem interferir na contagem do estoque.</p>
           )}
         </div>
       )}
@@ -183,8 +183,8 @@ export default function FormAvaria({ empresaId, accessToken, itemInicial, checkl
           ? <p className="text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-3">Perda total só como registro: nada é baixado do estoque.</p>
           : <p className="text-xs bg-red-50 border border-red-200 text-red-700 rounded-lg p-3">Perda total: {item?.patrimonio_id ? 'o patrimônio é BAIXADO' : 'a quantidade sai do saldo'} ao registrar.</p>
       ) : (
-        <div className="border border-[#E2E8F0] rounded-xl p-3 space-y-2">
-          <label className="flex items-center gap-2 text-sm font-bold text-[#0C1D4D]"><input type="checkbox" checked={abrirOS} onChange={e => setAbrirOS(e.target.checked)} />{semMovimento && permitirSemMovimento ? 'Abrir OS de manutenção agora (só registro — não tira da disponibilidade)' : 'Abrir OS de manutenção agora (tira da disponibilidade)'}</label>
+        <div className="border border-line rounded-lg p-3 space-y-2">
+          <label className="flex items-center gap-2 text-sm font-semibold text-navy"><input type="checkbox" checked={abrirOS} onChange={e => setAbrirOS(e.target.checked)} />{semMovimento && permitirSemMovimento ? 'Abrir OS de manutenção agora (só registro — não tira da disponibilidade)' : 'Abrir OS de manutenção agora (tira da disponibilidade)'}</label>
           {abrirOS && (
             <div className="grid md:grid-cols-2 gap-2">
               <select value={tipoOS} onChange={e => setTipoOS(e.target.value as any)} className={inputCls}>

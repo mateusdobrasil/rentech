@@ -2,7 +2,6 @@
 
 import { useState, useEffect, Fragment } from 'react';
 import PlanoContasProprio from './PlanoContasProprio';
-import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import { useAcessoRota } from '../useAcessoRota';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
@@ -11,6 +10,7 @@ import {
   salvarClassificacaoNaturezaAction, listarCentrosFinanceirosP2sAction, listarSubCentrosFinanceirosP2sAction, importarPlanoContasP2sAction,
   type NaturezaPagamento
 } from '../actions-naturezas';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 interface CentroFinanceiro { oid: string; nome: string; }
 
@@ -31,7 +31,6 @@ interface EdicaoClassificacao {
 }
 
 export default function NaturezasPagamentoPage() {
-  const router = useRouter();
   const { authLoading, acessoNegado, perfil } = useAcessoRota('/admin/op/naturezas');
   const toast = useToast();
   const confirmar = useConfirm();
@@ -159,54 +158,27 @@ export default function NaturezasPagamentoPage() {
     setSalvandoEdicao(false);
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
-  if (acessoNegado || !perfil) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar Natureza & Classificação Financeira.</p>
-          <button onClick={() => router.push('/admin')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado || !perfil) return <AcessoNegado mensagem="Você não possui permissão para acessar Natureza & Classificação Financeira." voltarPara="/admin/op" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans pt-12 px-4 pb-12">
+    <div className="min-h-screen bg-canvas font-sans pt-6 px-4 pb-12">
       <Analytics />
       <div className="max-w-4xl mx-auto">
-        <div className="flex justify-between items-start mb-6 gap-3">
-          <div>
-            <h1 className="text-2xl font-black text-[#0C1D4D] uppercase tracking-tight">Natureza & Classificação Financeira</h1>
-            <p className="text-[#64748B] font-medium text-sm">Naturezas de pagamento disponíveis na Nova OP, com a Classificação Financeira (Centro/Sub-Centro) enviada ao PrimeStart ao lançar a Conta a Pagar.</p>
-          </div>
-          <button onClick={() => router.push('/admin/op')} className="text-[10px] md:text-xs font-black bg-white hover:bg-gray-100 border border-[#E2E8F0] text-[#0C1D4D] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase shrink-0">
-            ⬅ VOLTAR
-          </button>
-        </div>
+        <CabecalhoPagina titulo="Natureza & Classificação Financeira" descricao="Naturezas de pagamento disponíveis na Nova OP, com a Classificação Financeira (Centro/Sub-Centro) enviada ao PrimeStart ao lançar a Conta a Pagar." />
 
-        <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] p-4 mb-4 flex gap-2">
+        <div className="bg-white rounded-lg shadow-sm border border-line p-4 mb-4 flex gap-2">
           <input
             type="text" value={novaNatureza} onChange={e => setNovaNatureza(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') criar(); }}
             placeholder="Nova natureza (ex.: MANUTENÇÃO)"
-            className="flex-1 p-2.5 border border-[#CBD5E1] rounded-lg text-sm uppercase outline-none focus:border-[#336699] text-[#0A2A4A]"
+            className="flex-1 p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent text-ink"
           />
-          <button onClick={criar} disabled={criando || !novaNatureza.trim()} className="text-xs font-black text-white bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 rounded-lg uppercase disabled:opacity-50 shrink-0">
+          <button onClick={criar} disabled={criando || !novaNatureza.trim()} className={`${botaoCls('sucesso', 'sm')} shrink-0`}>
             {criando ? 'Criando...' : '+ Nova Natureza'}
           </button>
-          <button onClick={importarDoP2s} disabled={importando} className="text-xs font-black text-[#0C1D4D] bg-white border border-[#CBD5E1] hover:bg-gray-50 px-4 py-2.5 rounded-lg uppercase disabled:opacity-50 shrink-0">
+          <button onClick={importarDoP2s} disabled={importando} className={`${botaoCls('secundario', 'sm')} shrink-0`}>
             {importando ? 'Importando...' : '⬇ Importar do P2S'}
           </button>
         </div>
@@ -214,71 +186,71 @@ export default function NaturezasPagamentoPage() {
         {perfil && <PlanoContasProprio accessToken={perfil.accessToken} onMudou={carregar} />}
 
         <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Filtrar por natureza, centro ou sub-centro…"
-          className="w-full mb-3 p-2.5 border border-[#CBD5E1] rounded-lg text-sm outline-none focus:border-[#336699] text-[#0A2A4A] bg-white" />
+          className="w-full mb-3 p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent text-ink bg-white" />
 
-        <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] overflow-hidden">
-          <table className="w-full text-left border-collapse">
-            <thead className="bg-[#F8FAFC]">
-              <tr className="text-[#64748B] text-[10px] uppercase tracking-wider font-bold">
-                <th className="p-3 border-b-2 border-[#E2E8F0]">Natureza</th>
-                <th className="p-3 border-b-2 border-[#E2E8F0]">Classificar como</th>
-                <th className="p-3 border-b-2 border-[#E2E8F0]">Centro Financeiro</th>
-                <th className="p-3 border-b-2 border-[#E2E8F0]">Sub-Centro Financeiro</th>
-                <th className="p-3 border-b-2 border-[#E2E8F0] text-center">Ações</th>
+        <div className="bg-white rounded-lg shadow-sm border border-line overflow-hidden">
+          <table className={tab.tabela}>
+            <thead>
+              <tr className={tab.cabecalho}>
+                <th className={`${tab.th} border-b-2 border-line`}>Natureza</th>
+                <th className={`${tab.th} border-b-2 border-line`}>Classificar como</th>
+                <th className={`${tab.th} border-b-2 border-line`}>Centro Financeiro</th>
+                <th className={`${tab.th} border-b-2 border-line`}>Sub-Centro Financeiro</th>
+                <th className={`${tab.th} border-b-2 border-line text-center`}>Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0] text-xs">
+            <tbody className="divide-y divide-line text-xs">
               {loading ? (
-                <tr><td colSpan={5} className="text-center py-10 text-[#94A3B8] font-bold text-sm">Carregando...</td></tr>
+                <tr><td colSpan={5} className="text-center py-10 text-subtle font-semibold text-sm">Carregando...</td></tr>
               ) : naturezas.length === 0 ? (
-                <tr><td colSpan={5} className="text-center py-10 text-[#94A3B8] font-bold text-sm">Nenhuma natureza cadastrada.</td></tr>
+                <tr><td colSpan={5} className="text-center py-10 text-subtle font-semibold text-sm">Nenhuma natureza cadastrada.</td></tr>
               ) : (
                 naturezas.filter(n => !busca.trim() || [n.natureza, n.centro_financeiro_nome, n.subcentro_financeiro_nome].some(x => (x || '').toLowerCase().includes(busca.trim().toLowerCase()))).map(n => (
                   <Fragment key={n.id}>
-                    <tr className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="p-3 font-black text-[#0C1D4D]">{n.natureza}</td>
-                      <td className="p-3 font-bold text-[#0A2A4A]">{TIPOS_CLASSIFICACAO.find(t => t.value === n.tipo_classificacao)?.label}</td>
-                      <td className="p-3 font-semibold text-[#0A2A4A]">{n.centro_financeiro_nome || <span className="text-amber-600 font-bold">Não configurado</span>}</td>
-                      <td className="p-3 font-semibold text-[#0A2A4A]">{n.subcentro_financeiro_nome || '—'}</td>
-                      <td className="p-3 text-center whitespace-nowrap">
-                        <button onClick={() => abrirEdicao(n)} className="text-[10px] font-black text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg uppercase mr-2">
+                    <tr className="hover:bg-surface-alt transition-colors">
+                      <td className="px-3 py-2.5 font-bold text-navy">{n.natureza}</td>
+                      <td className="px-3 py-2.5 font-semibold text-ink">{TIPOS_CLASSIFICACAO.find(t => t.value === n.tipo_classificacao)?.label}</td>
+                      <td className="px-3 py-2.5 font-semibold text-ink">{n.centro_financeiro_nome || <span className="text-amber-600 font-semibold">Não configurado</span>}</td>
+                      <td className="px-3 py-2.5 font-semibold text-ink">{n.subcentro_financeiro_nome || '—'}</td>
+                      <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                        <button onClick={() => abrirEdicao(n)} className="text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg mr-2">
                           ✏️ Classificar
                         </button>
-                        <button onClick={() => excluir(n)} disabled={excluindoId === n.id} className="text-[10px] font-black text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg uppercase disabled:opacity-50">
+                        <button onClick={() => excluir(n)} disabled={excluindoId === n.id} className="text-[11px] font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg disabled:opacity-50">
                           {excluindoId === n.id ? '...' : '🗑'}
                         </button>
                       </td>
                     </tr>
                     {edicao?.id === n.id && (
-                      <tr className="bg-[#F8FAFC]">
+                      <tr className="bg-surface-alt">
                         <td colSpan={5} className="p-4">
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <div>
-                              <label className="block text-[10px] font-black text-[#334155] uppercase mb-1">Classificar como</label>
+                              <label className="block text-[11px] font-medium text-slate-700 mb-1">Classificar como</label>
                               <select
                                 value={edicao.tipoClassificacao}
                                 onChange={e => setEdicao(prev => prev ? { ...prev, tipoClassificacao: e.target.value as 'CUSTO' | 'RECEITA' } : prev)}
-                                className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold bg-white text-[#0A2A4A]"
+                                className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white text-ink"
                               >
                                 {TIPOS_CLASSIFICACAO.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                               </select>
                             </div>
                             <div>
-                              <label className="block text-[10px] font-black text-[#334155] uppercase mb-1">Centro Financeiro</label>
+                              <label className="block text-[11px] font-medium text-slate-700 mb-1">Centro Financeiro</label>
                               <select
                                 value={edicao.centroOid} onChange={e => mudarCentro(e.target.value)} disabled={carregandoCentros}
-                                className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold bg-white text-[#0A2A4A] disabled:opacity-50"
+                                className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white text-ink disabled:opacity-50"
                               >
                                 <option value="">{carregandoCentros ? 'Carregando...' : 'Selecione...'}</option>
                                 {centros.map(c => <option key={c.oid} value={c.oid}>{c.nome}</option>)}
                               </select>
                             </div>
                             <div>
-                              <label className="block text-[10px] font-black text-[#334155] uppercase mb-1">Sub-Centro Financeiro</label>
+                              <label className="block text-[11px] font-medium text-slate-700 mb-1">Sub-Centro Financeiro</label>
                               <select
                                 value={edicao.subcentroOid} onChange={e => mudarSubcentro(e.target.value)}
                                 disabled={!edicao.centroOid || edicao.carregandoSubcentros}
-                                className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold bg-white text-[#0A2A4A] disabled:opacity-50"
+                                className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white text-ink disabled:opacity-50"
                               >
                                 <option value="">{edicao.carregandoSubcentros ? 'Carregando...' : '(Nenhum)'}</option>
                                 {edicao.subcentros.map(s => <option key={s.oid} value={s.oid}>{s.nome}</option>)}
@@ -286,10 +258,10 @@ export default function NaturezasPagamentoPage() {
                             </div>
                           </div>
                           <div className="flex justify-end gap-2 mt-3">
-                            <button onClick={() => setEdicao(null)} className="text-[10px] font-black text-gray-500 bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg uppercase">
+                            <button onClick={() => setEdicao(null)} className="text-[11px] font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg">
                               Cancelar
                             </button>
-                            <button onClick={salvarEdicao} disabled={salvandoEdicao || !edicao.centroOid} className="text-[10px] font-black text-white bg-[#336699] hover:bg-[#284B8C] px-4 py-2 rounded-lg uppercase disabled:opacity-50">
+                            <button onClick={salvarEdicao} disabled={salvandoEdicao || !edicao.centroOid} className={botaoCls('primario', 'sm')}>
                               {salvandoEdicao ? 'Salvando...' : 'Salvar Classificação'}
                             </button>
                           </div>

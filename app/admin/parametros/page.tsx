@@ -6,6 +6,7 @@ import ModuleGrid from '../../components/ui/ModuleGrid';
 import { HubLoading, HubPerfilNaoLocalizado, HubErro } from '../../components/ui/HubStates';
 import HubBackButton from '../../components/ui/HubBackButton';
 import { modulosParametros } from '../hubsCatalogo';
+import { CabecalhoPagina, PaginaErp } from '../../components/ui/erp';
 
 
 export default function ParametrosHub() {
@@ -16,18 +17,13 @@ export default function ParametrosHub() {
   if (!perfil) return <HubPerfilNaoLocalizado />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans pt-12 px-4">
+    <PaginaErp>
       <Analytics />
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-black text-[#0C1D4D] uppercase tracking-tight">Parâmetros do Sistema</h1>
-          <p className="text-[#64748B] font-medium">Configurações centrais: acessos, integrações, conteúdo do site, agendamentos, empresas do grupo e auditoria.</p>
-        </div>
+        <CabecalhoPagina titulo="Parâmetros do Sistema" descricao="Configurações centrais: acessos, integrações, conteúdo do site, agendamentos, empresas do grupo, histórico do P2S, virada da chave e auditoria." />
 
         <ModuleGrid modulos={modulosAutorizados} variant="button-icon" />
 
         <HubBackButton />
-      </div>
-    </div>
+    </PaginaErp>
   );
 }

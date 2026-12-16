@@ -6,6 +6,7 @@ import ModuleGrid from '../../components/ui/ModuleGrid';
 import { HubLoading, HubPerfilNaoLocalizado, HubErro } from '../../components/ui/HubStates';
 import HubBackButton from '../../components/ui/HubBackButton';
 import { modulosComercial } from '../hubsCatalogo';
+import { CabecalhoPagina, PaginaErp } from '../../components/ui/erp';
 
 
 export default function ComercialHub() {
@@ -16,18 +17,13 @@ export default function ComercialHub() {
   if (!perfil) return <HubPerfilNaoLocalizado />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans pt-12 px-4">
+    <PaginaErp>
       <Analytics />
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-10">
-          <h1 className="text-3xl font-black text-[#0C1D4D] uppercase tracking-tight">Setor Comercial</h1>
-          <p className="text-[#64748B] font-medium">Documentos da empresa e da frota, fichas de reserva e eventos/feiras.</p>
-        </div>
+        <CabecalhoPagina titulo="Comercial" descricao="Parceiros, carteira de clientes, comissões, documentos da empresa e da frota, e eventos/feiras." />
 
         <ModuleGrid modulos={modulosAutorizados} variant="button-plain" />
 
         <HubBackButton />
-      </div>
-    </div>
+    </PaginaErp>
   );
 }

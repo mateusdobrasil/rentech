@@ -12,6 +12,7 @@ import { formatarDataBR } from '../../../lib/formatadores';
 import { manualPorSlug } from '../catalogo';
 import { abrirManualAction } from '../actions';
 import '../manual.css';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
 
 type Conteudo = { html: string | null; sumario: { id: string; texto: string }[]; pdf: string | null };
 
@@ -50,64 +51,55 @@ export default function LerManual() {
   }, [conteudo]);
   useEffect(() => () => { if (urlPdf) URL.revokeObjectURL(urlPdf); }, [urlPdf]);
 
-  if (authLoading) return <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center"><p className="text-sm font-bold text-gray-500">Carregando…</p></div>;
+  if (authLoading) return <CarregandoPagina />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
   if (acessoNegado || !manual || falha) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">{!manual ? '🔎' : '⛔'}</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">{!manual ? 'Manual não encontrado' : 'Acesso Restrito'}</h2>
-          <p className="text-sm text-gray-500 mb-6">{!manual ? 'Este endereço não corresponde a nenhum manual.' : falha || 'Você não possui permissão para acessar os Manuais.'}</p>
-          <button onClick={() => router.push('/admin/manuais')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider">Voltar aos Manuais</button>
-        </div>
-      </div>
-    );
+    return <AcessoNegado voltarPara="/admin/manuais"
+      mensagem={!manual ? 'Manual não encontrado: este endereço não corresponde a nenhum manual.' : falha || 'Você não possui permissão para acessar os Manuais.'} />;
   }
 
   const nomePdf = `${manual.titulo}.pdf`;
-  const btn = 'text-[10px] md:text-xs font-black px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase';
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
-      <div className="manual-nao-imprimir bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">{manual.icone} <strong>{manual.titulo}</strong> · atualizado em {formatarDataBR(manual.atualizadoEm)}</p>
-        <div className="flex flex-wrap gap-2">
-          {conteudo?.html && <button onClick={() => window.print()} className={`${btn} bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1]`}>🖨 Imprimir / salvar PDF</button>}
-          {urlPdf && <a href={urlPdf} download={nomePdf} className={`${btn} bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1]`}>⬇ Baixar PDF</a>}
-          <button onClick={() => router.push('/admin/manuais')} className={`${btn} bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1]`}>⬅ Manuais</button>
-        </div>
+      <div className="manual-nao-imprimir px-4 md:px-8 pt-2">
+        <div className="max-w-6xl mx-auto"><CabecalhoPagina titulo={<>{manual.icone} {manual.titulo}</>} descricao={`Atualizado em ${formatarDataBR(manual.atualizadoEm)}`}
+          acoes={<>
+            <button onClick={() => router.push('/admin/manuais')} className={botaoCls('secundario')}>← Manuais</button>
+            {urlPdf && <a href={urlPdf} download={nomePdf} className={botaoCls('secundario')}>⬇ Baixar PDF</a>}
+            {conteudo?.html && <button onClick={() => window.print()} className={botaoCls('primario')}>🖨 Imprimir / salvar PDF</button>}
+          </>} /></div>
       </div>
 
       <div className="w-full max-w-6xl mx-auto px-4 md:px-8 py-8">
-        {manual.aviso && <p className="manual-nao-imprimir mb-6 text-sm rounded-xl border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">⚠ {manual.aviso}</p>}
+        {manual.aviso && <p className="manual-nao-imprimir mb-6 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">⚠ {manual.aviso}</p>}
         {!conteudo ? (
-          <p className="text-sm font-bold text-gray-500">Abrindo o manual…</p>
+          <p className="text-sm font-semibold text-gray-500">Abrindo o manual…</p>
         ) : conteudo.html ? (
           <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-8 items-start">
             {conteudo.sumario.length > 1 && (
-              <nav className="manual-nao-imprimir mb-6 lg:mb-0 lg:sticky lg:top-24 bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm">
+              <nav className="manual-nao-imprimir mb-6 lg:mb-0 lg:sticky lg:top-24 bg-white border border-line rounded-xl p-4 shadow-sm">
                 <details open className="lg:[&>summary]:pointer-events-none">
-                  <summary className="text-[10px] font-black uppercase tracking-wider text-gray-500 cursor-pointer">Neste manual</summary>
+                  <summary className="text-[12px] font-medium text-muted cursor-pointer">Neste manual</summary>
                   <ol className="mt-2 space-y-1">
                     {conteudo.sumario.map(s => (
-                      <li key={s.id}><a href={`#${s.id}`} className="block text-xs text-[#336699] hover:underline leading-snug py-0.5">{s.texto}</a></li>
+                      <li key={s.id}><a href={`#${s.id}`} className="block text-xs text-accent hover:underline leading-snug py-0.5">{s.texto}</a></li>
                     ))}
                   </ol>
                 </details>
               </nav>
             )}
-            <article className="manual-imprimir bg-white border border-[#E2E8F0] rounded-2xl shadow-sm p-5 md:p-10 min-w-0">
+            <article className="manual-imprimir bg-white border border-line rounded-xl shadow-sm p-5 md:p-10 min-w-0">
               <h1 className="manual-titulo">{manual.titulo}</h1>
               <p className="manual-data">Atualizado em {formatarDataBR(manual.atualizadoEm)}</p>
               <div className="manual-conteudo" dangerouslySetInnerHTML={{ __html: conteudo.html }} />
             </article>
           </div>
         ) : urlPdf ? (
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl shadow-sm overflow-hidden">
+          <div className="bg-white border border-line rounded-xl shadow-sm overflow-hidden">
             <iframe src={urlPdf} title={manual.titulo} className="w-full h-[80vh]" />
-            <p className="text-xs text-gray-500 px-4 py-3 border-t border-[#E2E8F0]">O PDF não abriu aqui (comum no celular)? Use <a href={urlPdf} download={nomePdf} className="text-[#336699] font-bold underline">Baixar PDF</a>.</p>
+            <p className="text-xs text-gray-500 px-4 py-3 border-t border-line">O PDF não abriu aqui (comum no celular)? Use <a href={urlPdf} download={nomePdf} className="text-accent font-semibold underline">Baixar PDF</a>.</p>
           </div>
         ) : (
           <p className="text-sm text-gray-500">Este manual ainda não tem conteúdo.</p>

@@ -1,6 +1,12 @@
 import './globals.css';
 import Navbar from '../components/Navbar'; // Importando o componente
 import HeaderAlfalight from '../components/Header_alfalight';
+import { Inter } from 'next/font/google';
+import { CabecalhoAlfalight, ConteudoSite } from './components/MolduraSite';
+
+// Fonte do sistema (padrão visual do ERP, 2026-12-15). Exposta como a variável
+// --font-inter, que o app/globals.css usa no body e no font-sans do Tailwind.
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 
 export const metadata = {
   title: 'Rentech - Ecossistema Digital',
@@ -47,6 +53,8 @@ const HIDE_NAVBAR_SCRIPT = `
     }
     if (localStorage.getItem('rentech_app_mobile') === '1') {
       document.documentElement.classList.add('white-label-hide-navbar');
+      // sem o menu lateral do ERP no app (ver html.app-mobile no globals.css)
+      document.documentElement.classList.add('app-mobile');
     }
   } catch (e) {}
   // Tema escuro do painel (escolhido em /admin/conta — ver app/lib/temaTela.ts),
@@ -55,6 +63,14 @@ const HIDE_NAVBAR_SCRIPT = `
     var p = location.pathname;
     if ((p === '/admin' || p.indexOf('/admin/') === 0) && localStorage.getItem('rentech_tema') === 'escuro') {
       document.documentElement.classList.add('tema-escuro');
+    }
+  } catch (e) {}
+  // Layout do ERP no /admin (app/admin/ErpShell.tsx): abre o menu lateral já no
+  // tamanho escolhido (recolhido ou aberto), sem piscar. A Navbar do site sai do
+  // painel pela rota (components/Navbar.tsx e app/components/MolduraSite.tsx).
+  try {
+    if (localStorage.getItem('rentech_menu_recolhido') === '1') {
+      document.documentElement.classList.add('menu-recolhido');
     }
   } catch (e) {}
 `;
@@ -71,7 +87,7 @@ export default function RootLayout({
   // Sem isso, o Next mostra um overlay de erro em dev cobrindo a página
   // inteira, embora não afete build de produção.
   return (
-    <html lang="pt-BR" className="scroll-smooth" suppressHydrationWarning>
+    <html lang="pt-BR" className={`scroll-smooth ${inter.variable}`} suppressHydrationWarning>
 
       {/* O fundo preto padrão do ecossistema já pode ficar no body */}
       <body className="bg-[#000000] text-slate-50 font-sans antialiased">
@@ -88,15 +104,15 @@ export default function RootLayout({
             decidida por CSS via a classe white-label-alfalight-header,
             marcada no <html> antes da pintura pelo script acima quando o
             host é portal.alfalight.com.br numa das ROTAS_COM_HEADER_ALFALIGHT.
-            Ver app/globals.css. */}
-        <div data-alfalight-header>
+            Ver app/globals.css. No painel (/admin) nem entra: lá o ERP tem
+            barra própria (app/components/MolduraSite.tsx). */}
+        <CabecalhoAlfalight>
           <HeaderAlfalight />
-        </div>
+        </CabecalhoAlfalight>
 
-        {/* Aqui é onde o Next.js renderiza o conteúdo específico de cada página */}
-        <div data-site-content className="pt-20"> {/* pt-20 compensa a altura do Navbar fixo */}
-          {children}
-        </div>
+        {/* Aqui é onde o Next.js renderiza o conteúdo específico de cada página
+            (pt-20 compensa a Navbar fixa, fora do painel) */}
+        <ConteudoSite>{children}</ConteudoSite>
 
       </body>
     </html>

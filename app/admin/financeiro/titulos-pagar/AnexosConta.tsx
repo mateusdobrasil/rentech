@@ -65,22 +65,22 @@ export default function AnexosConta({ titulo, accessToken, onClose, onMudou }: P
         <div className="space-y-3">
           {dados.anexos.length === 0 && dados.daOp.length === 0 && <p className="text-sm text-gray-500">Nenhum anexo ainda.</p>}
           {dados.anexos.length > 0 && (
-            <ul className="divide-y divide-[#F1F5F9] border border-[#E2E8F0] rounded-xl">
+            <ul className="divide-y divide-surface-muted border border-line rounded-lg">
               {dados.anexos.map(a => (
                 <li key={a.caminho} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
-                  {a.url ? <a href={a.url} target="_blank" rel="noreferrer" className="text-[#336699] font-bold hover:underline truncate">{a.nome}</a> : <span className="truncate">{a.nome}</span>}
-                  <button onClick={() => remover(a.caminho, a.nome)} className="text-[10px] font-black text-gray-400 hover:text-red-500 shrink-0">remover</button>
+                  {a.url ? <a href={a.url} target="_blank" rel="noreferrer" className="text-accent font-semibold hover:underline truncate">{a.nome}</a> : <span className="truncate">{a.nome}</span>}
+                  <button onClick={() => remover(a.caminho, a.nome)} className="text-[11px] font-bold text-gray-400 hover:text-red-500 shrink-0">remover</button>
                 </li>
               ))}
             </ul>
           )}
           {dados.daOp.length > 0 && (
             <div>
-              <p className="text-[11px] font-black uppercase text-gray-500 mb-1">Anexos da OP</p>
-              <ul className="space-y-1">{dados.daOp.map(a => <li key={a.url}><a href={a.url} target="_blank" rel="noreferrer" className="text-sm text-[#336699] font-bold hover:underline">{a.nome}</a></li>)}</ul>
+              <p className="text-[12px] font-medium text-gray-500 mb-1">Anexos da OP</p>
+              <ul className="space-y-1">{dados.daOp.map(a => <li key={a.url}><a href={a.url} target="_blank" rel="noreferrer" className="text-sm text-accent font-semibold hover:underline">{a.nome}</a></li>)}</ul>
             </div>
           )}
-          <label className={`inline-block text-[10px] md:text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm cursor-pointer ${enviando ? 'bg-gray-200 text-gray-500' : 'bg-[#0C1D4D] text-white'}`}>
+          <label className={`inline-block text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm cursor-pointer ${enviando ? 'bg-gray-200 text-gray-500' : 'bg-navy text-white'}`}>
             {enviando ? 'Enviando…' : '+ Anexar arquivos'}
             <input type="file" multiple disabled={enviando} className="hidden" onChange={e => { enviar(e.target.files); e.target.value = ''; }} />
           </label>

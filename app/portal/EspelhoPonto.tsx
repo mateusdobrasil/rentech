@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { buscarMeuEspelhoPontoAction, baixarMeuEspelhoPontoPdfAction, listarMinhasSolicitacoesPontoAction, type MinhaSolicitacaoPonto } from './actions/actions-ponto';
 import JustificarPonto from './JustificarPonto';
 import SolicitarFolga from './SolicitarFolga';
+import { botaoCls, tab } from '../components/ui/erp';
 
 export interface RegistroDia {
   data: string;
@@ -183,41 +184,41 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-3 md:p-4 space-y-4">
+    <div className="bg-white rounded-xl shadow-sm border border-line p-3 md:p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <label className="text-[10px] font-black text-gray-500 uppercase tracking-wider">Mês</label>
+          <label className="text-[12px] font-medium text-gray-500">Mês</label>
           <input
             type="month"
             value={mesReferencia}
             max={mesAtualSaoPaulo()}
             onChange={e => setMesReferencia(e.target.value)}
-            className="p-2 border border-[#CBD5E1] rounded-lg text-sm font-bold outline-none focus:border-[#336699] bg-[#F8FAFC]"
+            className="p-2 border border-line-strong rounded-lg text-sm font-semibold outline-none focus:border-accent bg-surface-alt"
           />
         </div>
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setFolgaAberta(true)}
-            className="text-[10px] md:text-xs font-black bg-white hover:bg-[#F8FAFC] border border-[#336699] text-[#336699] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase"
+            className={botaoCls('secundario', 'sm')}
           >
             🏖️ Solicitar folga
           </button>
           <button
             onClick={baixarPdf}
             disabled={baixando || carregando}
-            className="text-[10px] md:text-xs font-black bg-[#336699] hover:bg-[#284B8C] disabled:opacity-50 text-white px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase"
+            className={botaoCls('primario', 'sm')}
           >
             {baixando ? 'Gerando...' : '⬇ Baixar PDF'}
           </button>
         </div>
       </div>
 
-      {erro && <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-bold px-4 py-3 rounded-lg">{erro}</div>}
+      {erro && <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-3 rounded-lg">{erro}</div>}
 
       {carregando ? (
-        <p className="text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Carregando...</p>
+        <p className="text-center py-12 text-gray-400 font-semibold">Carregando...</p>
       ) : linhas.length === 0 ? (
-        <p className="text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Nenhum dia neste mês.</p>
+        <p className="text-center py-12 text-gray-400 font-semibold">Nenhum dia neste mês.</p>
       ) : (
         <>
           {/* Mobile: cartões empilhados */}
@@ -229,29 +230,29 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
               <div
                 key={l.dataIso}
                 onClick={() => l.clicavel && setDiaSelecionado({ dataIso: l.dataIso, reg: l.reg, falta: l.alerta })}
-                className={`bg-[#F8FAFC] rounded-xl border p-3 ${l.clicavel ? 'border-amber-300 cursor-pointer active:bg-amber-50' : 'border-[#E2E8F0]'}`}
+                className={`bg-surface-alt rounded-lg border p-3 ${l.clicavel ? 'border-amber-300 cursor-pointer active:bg-amber-50' : 'border-line'}`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="font-black text-[#0C1D4D] text-[13px]">
+                  <span className="font-bold text-navy text-[13px]">
                     {l.dataIso.split('-').reverse().slice(0, 2).join('/')} · {DIAS_SEMANA[l.diaSemana]}
                   </span>
-                  <span className="text-xs font-bold text-[#0C1D4D]">{l.reg?.minutosTrabalhados ? hhmm(l.reg.minutosTrabalhados) : '-'}</span>
+                  <span className="text-xs font-semibold text-navy">{l.reg?.minutosTrabalhados ? hhmm(l.reg.minutosTrabalhados) : '-'}</span>
                 </div>
                 <div className="grid grid-cols-4 gap-1.5 text-center mb-2">
                   {[l.reg?.entrada_1, l.reg?.saida_1, l.reg?.entrada_2, l.reg?.saida_2].map((v, i) => (
-                    <div key={i} className="bg-white rounded-lg py-1.5 text-[11px] font-bold text-[#0C1D4D] border border-[#E2E8F0]">
+                    <div key={i} className="bg-white rounded-lg py-1.5 text-[11px] font-semibold text-navy border border-line">
                       {hhmmBatida(v || null)}
-                      {diasL[i] && <div className="text-[8px] font-black text-amber-600 uppercase leading-tight mt-0.5">dia seguinte</div>}
+                      {diasL[i] && <div className="text-[11px] font-semibold text-amber-600 leading-tight mt-0.5">dia seguinte</div>}
                     </div>
                   ))}
                 </div>
                 {l.observacao && (
-                  <p className={`text-[10px] font-bold uppercase break-words ${l.alerta ? 'text-red-600' : 'text-gray-500'}`}>{l.observacao}</p>
+                  <p className={`text-[11px] font-semibold break-words ${l.alerta ? 'text-red-600' : 'text-gray-500'}`}>{l.observacao}</p>
                 )}
                 {rotuloSol ? (
-                  <p className="text-[10px] font-bold uppercase text-amber-600 mt-0.5">{rotuloSol}</p>
+                  <p className="text-[11px] font-semibold text-amber-600 mt-0.5">{rotuloSol}</p>
                 ) : l.clicavel && (
-                  <p className="text-[10px] font-black uppercase text-[#336699] mt-0.5">{l.alerta ? 'Toque para justificar/abonar ›' : 'Toque para justificar ›'}</p>
+                  <p className="text-[11px] font-semibold text-accent mt-0.5">{l.alerta ? 'Toque para justificar/abonar ›' : 'Toque para justificar ›'}</p>
                 )}
               </div>
               );
@@ -260,19 +261,19 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
 
           {/* Desktop: tabela completa */}
           <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-sm text-center border-collapse">
+            <table className={tab.tabela}>
               <thead>
-                <tr className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0] text-[10px] uppercase font-black tracking-wider text-[#0C1D4D]">
-                  <th className="p-2 text-left">Data</th>
-                  <th className="p-2">Entrada</th>
-                  <th className="p-2">Saída Alm.</th>
-                  <th className="p-2">Ret. Alm.</th>
-                  <th className="p-2">Saída</th>
-                  <th className="p-2">Total</th>
-                  <th className="p-2 text-left">Observação</th>
+                <tr className={tab.cabecalho}>
+                  <th className={`${tab.th} text-left`}>Data</th>
+                  <th className={tab.th}>Entrada</th>
+                  <th className={tab.th}>Saída Alm.</th>
+                  <th className={tab.th}>Ret. Alm.</th>
+                  <th className={tab.th}>Saída</th>
+                  <th className={tab.th}>Total</th>
+                  <th className={`${tab.th} text-left`}>Observação</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-line">
                 {linhas.map(l => {
                   const temIntervalo = !!(l.reg?.entrada_2 && l.reg?.saida_2);
                   const colSaidaAlmoco = temIntervalo ? l.reg?.saida_1 ?? null : null;
@@ -287,22 +288,22 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
                     <tr
                       key={l.dataIso}
                       onClick={() => l.clicavel && setDiaSelecionado({ dataIso: l.dataIso, reg: l.reg, falta: l.alerta })}
-                      className={`transition-colors ${l.clicavel ? 'cursor-pointer hover:bg-amber-50' : 'hover:bg-[#F8FAFC]'}`}
+                      className={`transition-colors ${l.clicavel ? 'cursor-pointer hover:bg-amber-50' : 'hover:bg-surface-alt'}`}
                     >
-                      <td className="p-2 text-left font-bold text-[#0C1D4D]">
+                      <td className="px-3 py-2 text-left font-semibold text-navy">
                         {l.dataIso.split('-').reverse().slice(0, 2).join('/')} <span className="text-gray-400 font-medium">{DIAS_SEMANA[l.diaSemana]}</span>
                       </td>
-                      <td className="p-2 font-medium">{hhmmBatida(l.reg?.entrada_1 || null)}</td>
-                      <td className="p-2 font-medium">{hhmmBatida(colSaidaAlmoco)}{diaSaidaAlmoco && <div className="text-[8px] font-black text-amber-600 uppercase leading-tight">dia seguinte</div>}</td>
-                      <td className="p-2 font-medium">{hhmmBatida(colRetAlmoco)}{diaRetAlmoco && <div className="text-[8px] font-black text-amber-600 uppercase leading-tight">dia seguinte</div>}</td>
-                      <td className="p-2 font-medium">{hhmmBatida(colSaida)}{diaSaida && <div className="text-[8px] font-black text-amber-600 uppercase leading-tight">dia seguinte</div>}</td>
-                      <td className="p-2 font-bold">{l.reg?.minutosTrabalhados ? hhmm(l.reg.minutosTrabalhados) : '-'}</td>
-                      <td className={`p-2 text-left text-[11px] font-bold ${l.alerta ? 'text-red-600' : 'text-gray-500'}`}>
+                      <td className="px-3 py-2 font-medium">{hhmmBatida(l.reg?.entrada_1 || null)}</td>
+                      <td className="px-3 py-2 font-medium">{hhmmBatida(colSaidaAlmoco)}{diaSaidaAlmoco && <div className="text-[11px] font-semibold text-amber-600 leading-tight">dia seguinte</div>}</td>
+                      <td className="px-3 py-2 font-medium">{hhmmBatida(colRetAlmoco)}{diaRetAlmoco && <div className="text-[11px] font-semibold text-amber-600 leading-tight">dia seguinte</div>}</td>
+                      <td className="px-3 py-2 font-medium">{hhmmBatida(colSaida)}{diaSaida && <div className="text-[11px] font-semibold text-amber-600 leading-tight">dia seguinte</div>}</td>
+                      <td className="px-3 py-2 font-semibold">{l.reg?.minutosTrabalhados ? hhmm(l.reg.minutosTrabalhados) : '-'}</td>
+                      <td className={`p-2 text-left text-[11px] font-semibold ${l.alerta ? 'text-red-600' : 'text-gray-500'}`}>
                         {l.observacao}
                         {rotuloSol ? (
                           <span className="block text-amber-600 normal-case">{rotuloSol}</span>
                         ) : l.clicavel && (
-                          <span className="block text-[#336699] normal-case">{l.alerta ? 'Justificar/abonar ›' : 'Justificar ›'}</span>
+                          <span className="block text-accent normal-case">{l.alerta ? 'Justificar/abonar ›' : 'Justificar ›'}</span>
                         )}
                       </td>
                     </tr>
@@ -312,10 +313,10 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
             </table>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-2 border-t border-[#E2E8F0]">
-            <span className="text-xs font-black text-[#0C1D4D]">Total trabalhado: <span className="text-[#336699]">{hhmm(totais.trabalhado)}</span></span>
-            <span className="text-xs font-black text-[#0C1D4D]">Total abonado: <span className="text-[#336699]">{hhmm(totais.abonado)}</span></span>
-            <span className={`text-xs font-black ${totais.faltas > 0 ? 'text-red-600' : 'text-[#0C1D4D]'}`}>Faltas: {totais.faltas}</span>
+          <div className="flex flex-wrap gap-3 pt-2 border-t border-line">
+            <span className="text-xs font-bold text-navy">Total trabalhado: <span className="text-accent">{hhmm(totais.trabalhado)}</span></span>
+            <span className="text-xs font-bold text-navy">Total abonado: <span className="text-accent">{hhmm(totais.abonado)}</span></span>
+            <span className={`text-xs font-bold ${totais.faltas > 0 ? 'text-red-600' : 'text-navy'}`}>Faltas: {totais.faltas}</span>
           </div>
         </>
       )}

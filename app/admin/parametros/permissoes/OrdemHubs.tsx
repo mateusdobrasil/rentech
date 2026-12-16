@@ -76,23 +76,23 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
     await carregar();
   };
 
-  const btn = 'text-[10px] font-black uppercase tracking-wider px-4 py-2.5 rounded-lg transition-colors disabled:opacity-40';
+  const btn = 'text-[11px] font-medium px-4 py-2.5 rounded-lg transition-colors disabled:opacity-40';
 
   return (
     <div className="p-4 md:px-8 pb-8 max-w-[1200px] mx-auto w-full space-y-4">
-      <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0]">
-        <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">↕️ Ordem dos Hubs</h2>
-        <p className="text-xs text-[#64748B] mt-1">
+      <div className="bg-white p-5 rounded-xl shadow-sm border border-line">
+        <h2 className="text-base font-semibold text-navy">↕️ Ordem dos Hubs</h2>
+        <p className="text-xs text-muted mt-1">
           Escolha o hub e arraste os cartões (ou use ↑ ↓) para a ordem que quiser. A ordem vale para <strong>todos os usuários</strong>; cada um continua vendo só os cartões que a aba Páginas libera para o perfil dele. Cartão novo que entrar no sistema depois aparece no fim, até você reordenar.
         </p>
-        {aviso && <p className="mt-3 text-xs rounded-xl border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{aviso}</p>}
+        {aviso && <p className="mt-3 text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{aviso}</p>}
       </div>
 
       {/* hubs */}
       <div className="flex flex-wrap gap-2">
         {HUBS.map(h => (
           <button key={h.rota} onClick={() => setHubSel(h.rota)}
-            className={`px-3 py-2 rounded-lg text-[11px] font-black uppercase tracking-wider border transition-colors ${hubSel === h.rota ? 'bg-[#0C1D4D] border-[#0C1D4D] text-white' : 'bg-white border-[#E2E8F0] text-[#334155] hover:border-[#336699]'}`}>
+            className={`px-3 py-2 rounded-lg text-[11px] font-bold border transition-colors ${hubSel === h.rota ? 'bg-navy border-navy text-white' : 'bg-white border-line text-slate-700 hover:border-accent'}`}>
             {h.nome} <span className="opacity-60">({h.modulos.length})</span>
             {personalizada(h.rota) && <span title="Ordem personalizada" className="ml-1">✎</span>}
             {mudou(h.rota) && <span title="Alteração não salva" className="ml-1 text-amber-400">●</span>}
@@ -102,22 +102,22 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4">
         {/* lista para ordenar */}
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
-          <div className="p-4 border-b border-[#F1F5F9] flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+          <div className="p-4 border-b border-surface-muted flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">{hub.nome}</h3>
+              <h3 className="text-sm font-semibold text-navy">{hub.nome}</h3>
               <p className="text-[11px] text-gray-500">
                 {personalizada(hubSel)
                   ? <>Ordem personalizada{ultimaMudanca[hubSel] ? ` — salva por ${ultimaMudanca[hubSel].por || '—'} em ${new Date(ultimaMudanca[hubSel].em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : ''}</>
                   : 'Ordem padrão do sistema'}
               </p>
             </div>
-            <a href={hubSel} target="_blank" rel="noopener noreferrer" className="text-[10px] font-black uppercase tracking-wider text-[#336699] hover:underline">Abrir o hub ↗</a>
+            <a href={hubSel} target="_blank" rel="noopener noreferrer" className="text-[11px] font-medium text-accent hover:underline">Abrir o hub ↗</a>
           </div>
           {carregando ? (
-            <p className="p-10 text-center text-xs font-bold text-gray-400 uppercase">Carregando…</p>
+            <p className="p-10 text-center text-xs font-semibold text-gray-400">Carregando…</p>
           ) : (
-            <ol className="divide-y divide-[#F1F5F9]">
+            <ol className="divide-y divide-surface-muted">
               {cartoes.map((m, i) => (
                 <li key={m.link}
                   draggable
@@ -126,41 +126,41 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
                   onDragLeave={() => setSobre(s => (s === i ? null : s))}
                   onDrop={e => { e.preventDefault(); if (arrastando !== null) mover(arrastando, i); setArrastando(null); setSobre(null); }}
                   onDragEnd={() => { setArrastando(null); setSobre(null); }}
-                  className={`flex items-center gap-3 px-4 py-3 bg-white cursor-grab active:cursor-grabbing select-none transition-colors ${arrastando === i ? 'opacity-40' : ''} ${sobre === i && arrastando !== i ? 'bg-blue-50 ring-2 ring-inset ring-[#336699]' : 'hover:bg-[#F8FAFC]'}`}>
+                  className={`flex items-center gap-3 px-4 py-3 bg-white cursor-grab active:cursor-grabbing select-none transition-colors ${arrastando === i ? 'opacity-40' : ''} ${sobre === i && arrastando !== i ? 'bg-blue-50 ring-2 ring-inset ring-accent' : 'hover:bg-surface-alt'}`}>
                   <span className="text-gray-300 text-lg leading-none" aria-hidden>⋮⋮</span>
-                  <span className="w-6 text-center text-xs font-black text-gray-400">{i + 1}</span>
+                  <span className="w-6 text-center text-xs font-bold text-gray-400">{i + 1}</span>
                   <span className="text-xl w-7 text-center">{m.icone}</span>
                   <div className="min-w-0 flex-grow">
-                    <strong className="block text-sm text-[#0C1D4D] truncate">{m.titulo}</strong>
-                    <span className="block text-[10px] text-gray-400 truncate">{m.link}</span>
+                    <strong className="block text-sm text-navy truncate">{m.titulo}</strong>
+                    <span className="block text-[11px] text-gray-400 truncate">{m.link}</span>
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <button type="button" onClick={() => mover(i, i - 1)} disabled={i === 0} aria-label={`Subir ${m.titulo}`} className="px-2 text-xs text-gray-500 hover:text-[#0C1D4D] disabled:opacity-20">▲</button>
-                    <button type="button" onClick={() => mover(i, i + 1)} disabled={i === cartoes.length - 1} aria-label={`Descer ${m.titulo}`} className="px-2 text-xs text-gray-500 hover:text-[#0C1D4D] disabled:opacity-20">▼</button>
+                    <button type="button" onClick={() => mover(i, i - 1)} disabled={i === 0} aria-label={`Subir ${m.titulo}`} className="px-2 text-xs text-gray-500 hover:text-navy disabled:opacity-20">▲</button>
+                    <button type="button" onClick={() => mover(i, i + 1)} disabled={i === cartoes.length - 1} aria-label={`Descer ${m.titulo}`} className="px-2 text-xs text-gray-500 hover:text-navy disabled:opacity-20">▼</button>
                   </div>
                 </li>
               ))}
             </ol>
           )}
-          <div className="p-4 border-t border-[#F1F5F9] flex flex-wrap justify-end gap-2">
-            <button onClick={restaurar} disabled={salvando || !personalizada(hubSel)} className={`${btn} border border-[#E2E8F0] text-gray-600 hover:bg-gray-50`}>Restaurar padrão</button>
-            <button onClick={() => setRascunho(r => { const n = { ...r }; delete n[hubSel]; return n; })} disabled={salvando || !mudou(hubSel)} className={`${btn} border border-[#E2E8F0] text-gray-600 hover:bg-gray-50`}>Desfazer</button>
-            <button onClick={salvar} disabled={salvando || !mudou(hubSel) || !!aviso} className={`${btn} bg-[#0C1D4D] text-white hover:bg-[#284B8C]`}>{salvando ? 'Salvando…' : 'Salvar ordem'}</button>
+          <div className="p-4 border-t border-surface-muted flex flex-wrap justify-end gap-2">
+            <button onClick={restaurar} disabled={salvando || !personalizada(hubSel)} className={`${btn} border border-line text-gray-600 hover:bg-gray-50`}>Restaurar padrão</button>
+            <button onClick={() => setRascunho(r => { const n = { ...r }; delete n[hubSel]; return n; })} disabled={salvando || !mudou(hubSel)} className={`${btn} border border-line text-gray-600 hover:bg-gray-50`}>Desfazer</button>
+            <button onClick={salvar} disabled={salvando || !mudou(hubSel) || !!aviso} className={`${btn} bg-navy text-white hover:bg-navy-hover`}>{salvando ? 'Salvando…' : 'Salvar ordem'}</button>
           </div>
-          {!personalizada(hubSel) && igualPadrao && !mudou(hubSel) && <p className="px-4 pb-4 -mt-2 text-[10px] text-gray-400 text-right">Arraste um cartão para começar.</p>}
+          {!personalizada(hubSel) && igualPadrao && !mudou(hubSel) && <p className="px-4 pb-4 -mt-2 text-[11px] text-gray-400 text-right">Arraste um cartão para começar.</p>}
         </div>
 
         {/* prévia */}
-        <div className="bg-[#F8FAFC] rounded-2xl border border-[#E2E8F0] p-4">
-          <p className="text-[10px] font-black uppercase tracking-wider text-gray-500 mb-3">Prévia — como o hub fica para quem vê todos os cartões</p>
+        <div className="bg-surface-alt rounded-xl border border-line p-4">
+          <p className="text-[12px] font-medium text-gray-500 mb-3">Prévia — como o hub fica para quem vê todos os cartões</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {cartoes.map((m, i) => (
-              <div key={m.link} className={`rounded-xl border-2 p-2.5 bg-white ${m.cor || ''}`}>
+              <div key={m.link} className={`rounded-lg border-2 p-2.5 bg-white ${m.cor || ''}`}>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[9px] font-black opacity-50">{i + 1}</span>
+                  <span className="text-[11px] font-bold opacity-50">{i + 1}</span>
                   <span className="text-base">{m.icone}</span>
                 </div>
-                <p className="text-[10px] font-black uppercase leading-tight mt-1 line-clamp-2">{m.titulo}</p>
+                <p className="text-[11px] font-medium leading-tight mt-1 line-clamp-2">{m.titulo}</p>
               </div>
             ))}
           </div>

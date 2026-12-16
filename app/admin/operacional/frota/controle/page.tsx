@@ -9,6 +9,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../../components/ui/HubStates';
 import { ehAdministradorGlobal } from '../../../../lib/permissoes';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../../components/ui/erp';
 
 // Listas fixas de apoio
 const TIPOS_VEICULO = ['CAMINHÃO', 'VAN', 'CARRO', 'UTILITÁRIO', 'CARRETA', 'MOTO', 'ÔNIBUS', 'OUTRO'];
@@ -403,88 +404,65 @@ export default function PainelControleFrota() {
   // RENDERIZAÇÃO
   // ============================================================================
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar o Controle de Frota.</p>
-          <button onClick={() => router.push('/admin/operacional/frota')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar à Frota
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar o Controle de Frota." voltarPara="/admin/operacional/frota" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
 
-      {/* IDENTIFICAÇÃO E NAVEGAÇÃO ALINHADOS À NAVBAR GLOBAL */}
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">
-          🔧 <strong>Olá, {usuarioAtual}</strong>. Cadastro, documentos e seguros da frota.
-        </p>
-        <button onClick={() => router.push('/admin/operacional/frota')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR À FROTA
-        </button>
+
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Gerenciar Frota" descricao="Cadastro, documentos e seguros da frota."
+          acoes={<button onClick={() => router.push('/admin/operacional/frota')} className={botaoCls('secundario')}>← Voltar à frota</button>} /></div>
       </div>
 
       <div className="px-4 md:px-8 pt-6 flex-shrink-0">
         {veiculosComAlerta.length > 0 && (
-          <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold px-4 py-3 rounded-lg">
+          <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold px-4 py-3 rounded-lg">
             ⚠️ {veiculosComAlerta.length} veículo(s) com Seguro, Licenciamento, IPVA ou Contrato de Locação vencido ou vencendo nos próximos 30 dias.
           </div>
         )}
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-[#E2E8F0] flex flex-col md:flex-row gap-4 justify-between items-center">
+        <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col md:flex-row gap-4 justify-between items-center">
           <div className="flex flex-col md:flex-row w-full md:w-auto gap-4 flex-grow max-w-2xl">
             <input
               type="text"
               placeholder="🔍 Buscar por apelido, placa ou modelo..."
-              className="flex-grow p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-semibold text-[#0C1D4D] focus:border-[#336699] outline-none"
+              className="flex-grow p-3 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
             />
             <select
-              className="p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer w-full md:w-48"
+              className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer w-full md:w-48"
               value={filtroStatus}
               onChange={(e) => setFiltroStatus(e.target.value)}
             >
-              <option value="TODOS">TODOS OS STATUS</option>
+              <option value="TODOS">Todos os status</option>
               {STATUS_VEICULO.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
             <select
-              className="p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer w-full md:w-48"
+              className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer w-full md:w-48"
               value={filtroPropriedade}
               onChange={(e) => setFiltroPropriedade(e.target.value)}
             >
-              <option value="TODOS">PRÓPRIO / ALUGADO</option>
+              <option value="TODOS">Próprio / alugado</option>
               {PROPRIEDADE_VEICULO.map(p => <option key={p} value={p}>{p}</option>)}
             </select>
             <select
-              className="p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer w-full md:w-48 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer w-full md:w-48 disabled:opacity-70 disabled:cursor-not-allowed"
               value={filtroEmpresaId ?? ''}
               onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
               disabled={empresasCatalogoVisivel.length <= 1}
             >
-              {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 TODAS AS EMPRESAS</option>}
+              {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           </div>
 
-          <button onClick={abrirModalNovoVeiculo} className="w-full md:w-auto bg-[#336699] hover:bg-[#284B8C] text-white px-6 py-3 rounded-lg font-black text-xs uppercase tracking-wider transition-colors shadow-md hover:shadow-lg">
+          <button onClick={abrirModalNovoVeiculo} className={`${botaoCls('primario', 'sm')} w-full md:w-auto`}>
             ➕ Novo Veículo
           </button>
         </div>
@@ -492,9 +470,9 @@ export default function PainelControleFrota() {
 
       <div className="px-4 md:px-8 py-6 flex-grow">
         {loading ? (
-          <div className="text-center py-12 text-[#94A3B8] font-bold text-sm">Carregando frota...</div>
+          <div className="text-center py-12 text-subtle font-semibold text-sm">Carregando frota...</div>
         ) : veiculosFiltrados.length === 0 ? (
-          <div className="text-center py-12 text-[#94A3B8] font-bold text-sm bg-white rounded-xl border border-dashed border-[#CBD5E1]">Nenhum veículo encontrado.</div>
+          <div className="text-center py-12 text-subtle font-semibold text-sm bg-white rounded-lg border border-dashed border-line-strong">Nenhum veículo encontrado.</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {veiculosFiltrados.map(v => {
@@ -503,62 +481,62 @@ export default function PainelControleFrota() {
               const ipva = getStatusVencimento(v.ipva_vencimento);
               const locacao = getStatusVencimento(v.locacao_vigencia_fim);
               return (
-                <div key={v.id} className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 flex flex-col gap-3">
+                <div key={v.id} className="bg-white rounded-xl shadow-sm border border-line p-5 flex flex-col gap-3">
                   <div className="flex justify-between items-start">
                     <div className="flex items-center gap-2">
                       <span className="text-3xl">{ICONE_TIPO[v.tipo] || '🚙'}</span>
                       <div>
-                        <h3 className="font-black text-[#0C1D4D] text-sm uppercase tracking-wide">{v.apelido}</h3>
-                        <p className="text-[10px] text-[#64748B] font-bold uppercase">{v.placa}</p>
+                        <h3 className="font-bold text-navy text-sm">{v.apelido}</h3>
+                        <p className="text-[12px] text-muted font-medium">{v.placa}</p>
                       </div>
                     </div>
                     <div className="flex flex-col gap-1 items-end">
-                      <span className={`text-[9px] font-black uppercase px-2 py-1 rounded-full border ${COR_STATUS[v.status] || COR_STATUS['INATIVO']}`}>{v.status}</span>
-                      <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${COR_PROPRIEDADE[v.propriedade] || COR_PROPRIEDADE['PRÓPRIO']}`}>{v.propriedade || 'PRÓPRIO'}</span>
-                      <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
+                      <span className={`text-[11px] font-semibold px-2 py-1 rounded-full border ${COR_STATUS[v.status] || COR_STATUS['INATIVO']}`}>{v.status}</span>
+                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${COR_PROPRIEDADE[v.propriedade] || COR_PROPRIEDADE['PRÓPRIO']}`}>{v.propriedade || 'PRÓPRIO'}</span>
+                      <span className="text-[11px] font-medium px-2 py-0.5 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
                         🏭 {v.empresa_id ? (empresasCatalogo.find(e => e.id === v.empresa_id)?.nome || '?') : 'Sem empresa'}
                       </span>
                       {!v.exibir_na_frota && (
-                        <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border bg-gray-100 text-gray-400 border-gray-300" title="Este veículo não aparece na página de visualização da Frota">🙈 Oculto</span>
+                        <span className="text-[11px] font-medium px-2 py-0.5 rounded-full border bg-gray-100 text-gray-400 border-gray-300" title="Este veículo não aparece na página de visualização da Frota">🙈 Oculto</span>
                       )}
                     </div>
                   </div>
 
-                  <p className="text-xs text-[#475569] font-medium truncate" title={`${v.marca || ''} ${v.modelo || ''}`}>
+                  <p className="text-xs text-slate-600 font-medium truncate" title={`${v.marca || ''} ${v.modelo || ''}`}>
                     {v.marca} {v.modelo} {v.ano_modelo ? `• ${v.ano_modelo}` : ''}
                   </p>
 
-                  <div className="space-y-1.5 border-t border-[#F1F5F9] pt-3">
+                  <div className="space-y-1.5 border-t border-surface-muted pt-3">
                     {v.propriedade !== 'ALUGADO' && (
                       <div className="flex justify-between items-center">
-                        <span className="text-[10px] text-[#94A3B8] font-bold uppercase">Seguro</span>
-                        <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded border ${seguro.cor}`}>{seguro.texto}</span>
+                        <span className="text-[12px] text-subtle font-medium">Seguro</span>
+                        <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${seguro.cor}`}>{seguro.texto}</span>
                       </div>
                     )}
                     <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-[#94A3B8] font-bold uppercase">Licenciamento</span>
-                      <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded border ${crlv.cor}`}>{crlv.texto}</span>
+                      <span className="text-[12px] text-subtle font-medium">Licenciamento</span>
+                      <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${crlv.cor}`}>{crlv.texto}</span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-[10px] text-[#94A3B8] font-bold uppercase">IPVA</span>
-                      <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded border ${ipva.cor}`}>{ipva.texto}</span>
+                      <span className="text-[12px] text-subtle font-medium">IPVA</span>
+                      <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${ipva.cor}`}>{ipva.texto}</span>
                     </div>
                     {v.propriedade === 'ALUGADO' && (
                       <div className="flex justify-between items-center">
-                        <span className="text-[10px] text-[#94A3B8] font-bold uppercase">Locação</span>
-                        <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded border ${locacao.cor}`}>{locacao.texto}</span>
+                        <span className="text-[12px] text-subtle font-medium">Locação</span>
+                        <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${locacao.cor}`}>{locacao.texto}</span>
                       </div>
                     )}
                   </div>
 
                   <div className="flex gap-2 pt-2 mt-auto">
-                    <button onClick={() => abrirModalEditarVeiculo(v)} className="flex-1 bg-amber-100 text-amber-700 hover:bg-amber-200 font-bold text-[10px] uppercase px-3 py-2 rounded transition-colors">
+                    <button onClick={() => abrirModalEditarVeiculo(v)} className="flex-1 bg-amber-100 text-amber-700 hover:bg-amber-200 font-semibold text-[11px] px-3 py-2 rounded transition-colors">
                       ✏️ Editar Ficha
                     </button>
-                    <button onClick={() => abrirModalDocumentos(v)} className="bg-gray-100 text-gray-600 hover:bg-gray-200 font-bold text-[10px] uppercase px-3 py-2 rounded transition-colors" title="Documentos anexados">
+                    <button onClick={() => abrirModalDocumentos(v)} className="bg-gray-100 text-gray-600 hover:bg-gray-200 font-semibold text-[11px] px-3 py-2 rounded transition-colors" title="Documentos anexados">
                       📁
                     </button>
-                    <button onClick={() => excluirVeiculo(v)} className="bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 font-bold text-[10px] uppercase px-3 py-2 rounded transition-colors" title="Remover veículo">
+                    <button onClick={() => excluirVeiculo(v)} className="bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 font-semibold text-[11px] px-3 py-2 rounded transition-colors" title="Remover veículo">
                       🗑️
                     </button>
                   </div>
@@ -574,35 +552,35 @@ export default function PainelControleFrota() {
       {/* ============================================================================ */}
       {modalVeiculo.open && modalVeiculo.v && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-[#336699] p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-black uppercase tracking-wider text-sm">{modalVeiculo.isNew ? '➕ Novo Veículo' : '✏️ Editar Veículo'}</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
+              <h3 className="font-bold text-sm">{modalVeiculo.isNew ? '➕ Novo Veículo' : '✏️ Editar Veículo'}</h3>
               <button onClick={() => setModalVeiculo({ open: false, isNew: false, v: null })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-6">
               {/* Dados do Veículo */}
               <div>
-                <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-3">Dados do Veículo</h4>
+                <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Dados do Veículo</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Apelido</label>
-                    <input type="text" placeholder="Ex: CAMINHÃO 01" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-bold text-[#0C1D4D]" value={modalVeiculo.v.apelido || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, apelido: up(e.target.value) } })} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Apelido</label>
+                    <input type="text" placeholder="Ex: CAMINHÃO 01" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold text-navy" value={modalVeiculo.v.apelido || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, apelido: up(e.target.value) } })} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Tipo</label>
-                    <select className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer" value={modalVeiculo.v.tipo || 'OUTRO'} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, tipo: e.target.value } })}>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Tipo</label>
+                    <select className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer" value={modalVeiculo.v.tipo || 'OUTRO'} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, tipo: e.target.value } })}>
                       {TIPOS_VEICULO.map(t => <option key={t} value={t}>{ICONE_TIPO[t]} {t}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Placa</label>
-                    <input type="text" placeholder="Ex: KLY0182" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-bold uppercase text-[#0C1D4D]" value={modalVeiculo.v.placa || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, placa: e.target.value.toUpperCase() } })} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Placa</label>
+                    <input type="text" placeholder="Ex: KLY0182" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold text-navy" value={modalVeiculo.v.placa || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, placa: e.target.value.toUpperCase() } })} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Empresa</label>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Empresa</label>
                     <select
-                      className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                       value={modalVeiculo.v.empresa_id ?? ''}
                       onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, empresa_id: e.target.value ? Number(e.target.value) : null } })}
                       disabled={empresasCatalogoVisivel.length <= 1}
@@ -614,62 +592,62 @@ export default function PainelControleFrota() {
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Marca</label>
-                    <input type="text" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.marca || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, marca: up(e.target.value) } })} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Marca</label>
+                    <input type="text" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.marca || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, marca: up(e.target.value) } })} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Modelo</label>
-                    <input type="text" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.modelo || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, modelo: up(e.target.value) } })} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Modelo</label>
+                    <input type="text" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.modelo || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, modelo: up(e.target.value) } })} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Ano Fabricação</label>
-                    <input type="number" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.ano_fabricacao ?? ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, ano_fabricacao: e.target.value ? parseInt(e.target.value) : undefined } })} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Ano Fabricação</label>
+                    <input type="number" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.ano_fabricacao ?? ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, ano_fabricacao: e.target.value ? parseInt(e.target.value) : undefined } })} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Ano Modelo</label>
-                    <input type="number" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.ano_modelo ?? ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, ano_modelo: e.target.value ? parseInt(e.target.value) : undefined } })} />
-                  </div>
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-                  <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">RENAVAM</label>
-                    <input type="text" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.renavam || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, renavam: up(e.target.value) } })} />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Chassi</label>
-                    <input type="text" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.chassi || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, chassi: up(e.target.value) } })} />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Cor</label>
-                    <input type="text" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.cor || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, cor: up(e.target.value) } })} />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Combustível</label>
-                    <input type="text" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.combustivel || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, combustivel: up(e.target.value) } })} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Ano Modelo</label>
+                    <input type="number" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.ano_modelo ?? ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, ano_modelo: e.target.value ? parseInt(e.target.value) : undefined } })} />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">KM Atual</label>
-                    <input type="number" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.km_atual ?? ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, km_atual: e.target.value ? parseFloat(e.target.value) : undefined } })} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">RENAVAM</label>
+                    <input type="text" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.renavam || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, renavam: up(e.target.value) } })} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Status</label>
-                    <select className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer" value={modalVeiculo.v.status || 'ATIVO'} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, status: e.target.value } })}>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Chassi</label>
+                    <input type="text" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.chassi || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, chassi: up(e.target.value) } })} />
+                  </div>
+                  <div>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Cor</label>
+                    <input type="text" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.cor || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, cor: up(e.target.value) } })} />
+                  </div>
+                  <div>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Combustível</label>
+                    <input type="text" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.combustivel || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, combustivel: up(e.target.value) } })} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                  <div>
+                    <label className="block text-[12px] font-medium text-muted mb-1">KM Atual</label>
+                    <input type="number" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.km_atual ?? ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, km_atual: e.target.value ? parseFloat(e.target.value) : undefined } })} />
+                  </div>
+                  <div>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Status</label>
+                    <select className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer" value={modalVeiculo.v.status || 'ATIVO'} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, status: e.target.value } })}>
                       {STATUS_VEICULO.map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Propriedade</label>
-                    <select className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer" value={modalVeiculo.v.propriedade || 'PRÓPRIO'} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, propriedade: e.target.value } })}>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Propriedade</label>
+                    <select className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer" value={modalVeiculo.v.propriedade || 'PRÓPRIO'} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, propriedade: e.target.value } })}>
                       {PROPRIEDADE_VEICULO.map(p => <option key={p} value={p}>{p}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Exibir na Frota</label>
-                    <label className="flex items-center gap-2 p-2 border border-[#CBD5E1] rounded cursor-pointer h-[38px]">
-                      <input type="checkbox" className="w-4 h-4 accent-[#336699]" checked={!!modalVeiculo.v.exibir_na_frota} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, exibir_na_frota: e.target.checked } })} />
-                      <span className="text-xs font-semibold text-[#0C1D4D]">{modalVeiculo.v.exibir_na_frota ? 'Sim' : 'Não'}</span>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Exibir na Frota</label>
+                    <label className="flex items-center gap-2 p-2 border border-line-strong rounded cursor-pointer h-[38px]">
+                      <input type="checkbox" className="w-4 h-4 accent-accent" checked={!!modalVeiculo.v.exibir_na_frota} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, exibir_na_frota: e.target.checked } })} />
+                      <span className="text-xs font-semibold text-navy">{modalVeiculo.v.exibir_na_frota ? 'Sim' : 'Não'}</span>
                     </label>
                   </div>
                 </div>
@@ -677,24 +655,24 @@ export default function PainelControleFrota() {
 
               {/* Dados do MDF-e (manifesto da viagem com NF-e) — do CRLV */}
               <div>
-                <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-3">Dados para o MDF-e</h4>
-                <p className="text-[11px] text-[#64748B] mb-3">Do CRLV. Usados no manifesto quando o veículo leva NF-e (Fiscal › MDF-e).</p>
+                <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Dados para o MDF-e</h4>
+                <p className="text-[11px] text-muted mb-3">Do CRLV. Usados no manifesto quando o veículo leva NF-e (Fiscal › MDF-e).</p>
                 <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Tara (kg)</label>
-                    <input type="number" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.tara_kg ?? ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, tara_kg: e.target.value ? parseInt(e.target.value) : null } })} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Tara (kg)</label>
+                    <input type="number" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.tara_kg ?? ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, tara_kg: e.target.value ? parseInt(e.target.value) : null } })} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Capacidade (kg)</label>
-                    <input type="number" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.capacidade_kg ?? ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, capacidade_kg: e.target.value ? parseInt(e.target.value) : null } })} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Capacidade (kg)</label>
+                    <input type="number" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.capacidade_kg ?? ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, capacidade_kg: e.target.value ? parseInt(e.target.value) : null } })} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Capacidade (m³)</label>
-                    <input type="number" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.capacidade_m3 ?? ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, capacidade_m3: e.target.value ? parseInt(e.target.value) : null } })} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Capacidade (m³)</label>
+                    <input type="number" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.capacidade_m3 ?? ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, capacidade_m3: e.target.value ? parseInt(e.target.value) : null } })} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Rodado</label>
-                    <select className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer" value={modalVeiculo.v.tipo_rodado || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, tipo_rodado: e.target.value || null } })}>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Rodado</label>
+                    <select className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer" value={modalVeiculo.v.tipo_rodado || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, tipo_rodado: e.target.value || null } })}>
                       <option value="">—</option>
                       <option value="01">Truck</option>
                       <option value="02">Toco</option>
@@ -705,8 +683,8 @@ export default function PainelControleFrota() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Carroceria</label>
-                    <select className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer" value={modalVeiculo.v.tipo_carroceria || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, tipo_carroceria: e.target.value || null } })}>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Carroceria</label>
+                    <select className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer" value={modalVeiculo.v.tipo_carroceria || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, tipo_carroceria: e.target.value || null } })}>
                       <option value="">—</option>
                       <option value="00">Não aplicável</option>
                       <option value="01">Aberta</option>
@@ -717,8 +695,8 @@ export default function PainelControleFrota() {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">UF licenciamento</label>
-                    <select className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer" value={modalVeiculo.v.uf_licenciamento || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, uf_licenciamento: e.target.value || null } })}>
+                    <label className="block text-[12px] font-medium text-muted mb-1">UF licenciamento</label>
+                    <select className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer" value={modalVeiculo.v.uf_licenciamento || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, uf_licenciamento: e.target.value || null } })}>
                       <option value="">—</option>
                       <option value="AC">AC</option>
                       <option value="AL">AL</option>
@@ -755,33 +733,33 @@ export default function PainelControleFrota() {
               {/* Dados da Locação (apenas se o veículo for alugado) */}
               {modalVeiculo.v.propriedade === 'ALUGADO' && (
                 <div>
-                  <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-3">Dados da Locação</h4>
+                  <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Dados da Locação</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Locadora</label>
-                      <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.locacao_locadora || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, locacao_locadora: up(e.target.value) } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Locadora</label>
+                      <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.locacao_locadora || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, locacao_locadora: up(e.target.value) } })} />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Apólice da Locadora</label>
-                      <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.locacao_apolice || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, locacao_apolice: up(e.target.value) } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Apólice da Locadora</label>
+                      <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.locacao_apolice || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, locacao_apolice: up(e.target.value) } })} />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Vigência Início</label>
-                      <input type="date" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.locacao_vigencia_inicio || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, locacao_vigencia_inicio: e.target.value } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Vigência Início</label>
+                      <input type="date" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.locacao_vigencia_inicio || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, locacao_vigencia_inicio: e.target.value } })} />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Vigência Fim</label>
-                      <input type="date" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.locacao_vigencia_fim || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, locacao_vigencia_fim: e.target.value } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Vigência Fim</label>
+                      <input type="date" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.locacao_vigencia_fim || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, locacao_vigencia_fim: e.target.value } })} />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Contato (Nome)</label>
-                      <input type="text" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.locacao_contato_nome || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, locacao_contato_nome: up(e.target.value) } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Contato (Nome)</label>
+                      <input type="text" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.locacao_contato_nome || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, locacao_contato_nome: up(e.target.value) } })} />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Contato (Telefone)</label>
-                      <input type="text" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.locacao_contato_telefone || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, locacao_contato_telefone: up(e.target.value) } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Contato (Telefone)</label>
+                      <input type="text" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.locacao_contato_telefone || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, locacao_contato_telefone: up(e.target.value) } })} />
                     </div>
                   </div>
                 </div>
@@ -790,43 +768,43 @@ export default function PainelControleFrota() {
               {/* Dados do Seguro (não se aplica a veículo alugado — fica sob responsabilidade da locadora) */}
               {modalVeiculo.v.propriedade !== 'ALUGADO' && (
                 <div>
-                  <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-3">Dados do Seguro</h4>
+                  <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Dados do Seguro</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Apólice</label>
-                      <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.apolice_numero || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, apolice_numero: up(e.target.value) } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Apólice</label>
+                      <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.apolice_numero || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, apolice_numero: up(e.target.value) } })} />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Seguradora</label>
-                      <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.seguradora || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, seguradora: up(e.target.value) } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Seguradora</label>
+                      <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.seguradora || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, seguradora: up(e.target.value) } })} />
                     </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Segurado</label>
-                      <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.segurado_nome || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, segurado_nome: up(e.target.value) } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Segurado</label>
+                      <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.segurado_nome || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, segurado_nome: up(e.target.value) } })} />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">CNPJ/CPF do Segurado</label>
-                      <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.segurado_cnpj || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, segurado_cnpj: up(e.target.value) } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">CNPJ/CPF do Segurado</label>
+                      <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.segurado_cnpj || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, segurado_cnpj: up(e.target.value) } })} />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Telefone Seguradora</label>
-                      <input type="text" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.seguradora_telefone || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, seguradora_telefone: up(e.target.value) } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Telefone Seguradora</label>
+                      <input type="text" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.seguradora_telefone || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, seguradora_telefone: up(e.target.value) } })} />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Corretora</label>
-                      <input type="text" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.corretora || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, corretora: up(e.target.value) } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Corretora</label>
+                      <input type="text" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.corretora || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, corretora: up(e.target.value) } })} />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Vigência Início</label>
-                      <input type="date" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.seguro_vigencia_inicio || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, seguro_vigencia_inicio: e.target.value } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Vigência Início</label>
+                      <input type="date" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.seguro_vigencia_inicio || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, seguro_vigencia_inicio: e.target.value } })} />
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Vigência Fim</label>
-                      <input type="date" className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.seguro_vigencia_fim || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, seguro_vigencia_fim: e.target.value } })} />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Vigência Fim</label>
+                      <input type="date" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.seguro_vigencia_fim || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, seguro_vigencia_fim: e.target.value } })} />
                     </div>
                   </div>
                 </div>
@@ -834,34 +812,34 @@ export default function PainelControleFrota() {
 
               {/* Documentação */}
               <div>
-                <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-3">Documentação</h4>
+                <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Documentação</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Vencimento do Licenciamento</label>
-                    <input type="date" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.crlv_vencimento || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, crlv_vencimento: e.target.value } })} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Vencimento do Licenciamento</label>
+                    <input type="date" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.crlv_vencimento || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, crlv_vencimento: e.target.value } })} />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Vencimento do IPVA</label>
-                    <input type="date" className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm" value={modalVeiculo.v.ipva_vencimento || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, ipva_vencimento: e.target.value } })} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Vencimento do IPVA</label>
+                    <input type="date" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalVeiculo.v.ipva_vencimento || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, ipva_vencimento: e.target.value } })} />
                   </div>
                 </div>
                 {!modalVeiculo.isNew && modalVeiculo.v.id && (
-                  <p className="text-[10px] text-[#64748B] mt-3">
+                  <p className="text-[11px] text-muted mt-3">
                     Para anexar apólice, CRLV e outros arquivos, use o botão{' '}
-                    <button type="button" onClick={() => abrirModalDocumentos(modalVeiculo.v as Veiculo)} className="text-[#336699] font-bold underline">📁 Documentos</button>{' '}
+                    <button type="button" onClick={() => abrirModalDocumentos(modalVeiculo.v as Veiculo)} className="text-accent font-semibold underline">📁 Documentos</button>{' '}
                     no card do veículo.
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Observações</label>
-                <textarea rows={2} className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm resize-none" value={modalVeiculo.v.observacoes || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, observacoes: up(e.target.value) } })} />
+                <label className="block text-[12px] font-medium text-muted mb-1">Observações</label>
+                <textarea rows={2} className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm resize-none" value={modalVeiculo.v.observacoes || ''} onChange={e => setModalVeiculo({ ...modalVeiculo, v: { ...modalVeiculo.v, observacoes: up(e.target.value) } })} />
               </div>
             </div>
 
-            <div className="p-5 border-t border-[#E2E8F0] bg-white flex-shrink-0">
-              <button onClick={salvarVeiculo} disabled={enviando} className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-sm uppercase tracking-widest py-4 rounded-xl shadow-lg transition-colors disabled:opacity-50">
+            <div className="p-5 border-t border-line bg-white flex-shrink-0">
+              <button onClick={salvarVeiculo} disabled={enviando} className={`${botaoCls('sucesso', 'md')} w-full`}>
                 {enviando ? '⏳ Enviando...' : '💾 Confirmar e Salvar'}
               </button>
             </div>
@@ -874,46 +852,46 @@ export default function PainelControleFrota() {
       {/* ============================================================================ */}
       {modalDocumentos.open && modalDocumentos.veiculo && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white flex-shrink-0">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-black uppercase tracking-wider text-sm">📁 Documentos do Veículo</h3>
-                <p className="text-[10px] text-blue-200 mt-0.5">{modalDocumentos.veiculo.apelido} ({modalDocumentos.veiculo.placa})</p>
+                <h3 className="font-bold text-sm">📁 Documentos do Veículo</h3>
+                <p className="text-[11px] text-blue-200 mt-0.5">{modalDocumentos.veiculo.apelido} ({modalDocumentos.veiculo.placa})</p>
               </div>
               <button onClick={() => setModalDocumentos({ open: false, veiculo: null })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
-            <div className="p-6 overflow-y-auto bg-[#F8FAFC] space-y-6">
+            <div className="p-6 overflow-y-auto bg-surface-alt space-y-6">
               {/* Formulário de novo documento */}
-              <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-sm">
-                <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest mb-3">Anexar Novo Documento</h4>
+              <div className="bg-white p-4 rounded-lg border border-line shadow-sm">
+                <h4 className="text-[11px] font-bold text-ink mb-3">Anexar Novo Documento</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Tipo</label>
-                    <select className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer" value={novoDocTipo} onChange={e => setNovoDocTipo(e.target.value)}>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Tipo</label>
+                    <select className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm font-semibold cursor-pointer" value={novoDocTipo} onChange={e => setNovoDocTipo(e.target.value)}>
                       {TIPOS_DOCUMENTO.map(t => <option key={t} value={t}>{ICONE_DOCUMENTO[t]} {t}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Descrição (opcional)</label>
-                    <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm" value={novoDocDescricao} onChange={e => setNovoDocDescricao(up(e.target.value))} />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Descrição (opcional)</label>
+                    <input type="text" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm" value={novoDocDescricao} onChange={e => setNovoDocDescricao(up(e.target.value))} />
                   </div>
                 </div>
                 <div className="mt-3">
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Arquivo (PDF ou imagem)</label>
-                  <input type="file" accept=".pdf,image/*" className="w-full p-1.5 border border-[#CBD5E1] rounded-lg outline-none text-xs" onChange={e => setArquivoNovoDocumento(e.target.files?.[0] || null)} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Arquivo (PDF ou imagem)</label>
+                  <input type="file" accept=".pdf,image/*" className="w-full p-1.5 border border-line-strong rounded-lg outline-none text-xs" onChange={e => setArquivoNovoDocumento(e.target.files?.[0] || null)} />
                 </div>
                 <div className="mt-3 bg-amber-50 border border-amber-200 rounded-lg p-3">
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" className="w-4 h-4 accent-[#336699]" checked={novoDocVisivel} onChange={e => setNovoDocVisivel(e.target.checked)} />
-                    <span className="text-xs font-bold text-[#78350F]">Este documento pode ser exibido para a equipe de Operações na tela da Frota</span>
+                    <input type="checkbox" className="w-4 h-4 accent-accent" checked={novoDocVisivel} onChange={e => setNovoDocVisivel(e.target.checked)} />
+                    <span className="text-xs font-semibold text-[#78350F]">Este documento pode ser exibido para a equipe de Operações na tela da Frota</span>
                   </label>
-                  <p className="text-[10px] text-[#92400E] mt-1 ml-6">Deixe desmarcado se o arquivo contiver dados financeiros ou informações sensíveis (ex: boleto, valor pago, dados bancários).</p>
+                  <p className="text-[11px] text-amber-800 mt-1 ml-6">Deixe desmarcado se o arquivo contiver dados financeiros ou informações sensíveis (ex: boleto, valor pago, dados bancários).</p>
                 </div>
                 <button
                   onClick={adicionarDocumento}
                   disabled={enviandoDocumento || !arquivoNovoDocumento}
-                  className="mt-3 w-full bg-[#336699] hover:bg-[#284B8C] text-white font-black text-xs uppercase tracking-widest py-2.5 rounded-lg transition-colors disabled:opacity-50"
+                  className={`${botaoCls('primario', 'sm')} mt-3 w-full`}
                 >
                   {enviandoDocumento ? '⏳ Enviando...' : '➕ Adicionar Documento'}
                 </button>
@@ -921,26 +899,26 @@ export default function PainelControleFrota() {
 
               {/* Lista de documentos existentes */}
               <div>
-                <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-3">Documentos Anexados</h4>
+                <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Documentos Anexados</h4>
                 {carregandoDocumentos ? (
-                  <p className="text-center text-[#94A3B8] text-xs font-bold py-6">Carregando...</p>
+                  <p className="text-center text-subtle text-xs font-semibold py-6">Carregando...</p>
                 ) : documentos.length === 0 ? (
-                  <p className="text-center text-[#94A3B8] text-xs font-bold py-6 bg-white border border-dashed border-[#CBD5E1] rounded-lg">Nenhum documento anexado ainda.</p>
+                  <p className="text-center text-subtle text-xs font-semibold py-6 bg-white border border-dashed border-line-strong rounded-lg">Nenhum documento anexado ainda.</p>
                 ) : (
                   <div className="space-y-2">
                     {documentos.map(doc => (
-                      <div key={doc.id} className="bg-white p-3 rounded-lg border border-[#E2E8F0] flex items-center gap-3">
+                      <div key={doc.id} className="bg-white p-3 rounded-lg border border-line flex items-center gap-3">
                         <span className="text-xl">{ICONE_DOCUMENTO[doc.tipo] || '📎'}</span>
                         <div className="flex-grow min-w-0">
-                          <p className="text-xs font-black text-[#0C1D4D] uppercase truncate">{doc.tipo}</p>
-                          {doc.descricao && <p className="text-[10px] text-[#64748B] truncate">{doc.descricao}</p>}
+                          <p className="text-xs font-medium text-navy truncate">{doc.tipo}</p>
+                          {doc.descricao && <p className="text-[11px] text-muted truncate">{doc.descricao}</p>}
                         </div>
-                        <a href={doc.arquivo_url} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[#336699] font-bold underline flex-shrink-0">Ver</a>
+                        <a href={doc.arquivo_url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-accent font-semibold underline flex-shrink-0">Ver</a>
                         <label className="flex items-center gap-1.5 flex-shrink-0 cursor-pointer" title="Visível na Frota">
-                          <input type="checkbox" className="w-3.5 h-3.5 accent-[#336699]" checked={doc.visivel_frota} onChange={() => alternarVisibilidadeDocumento(doc)} />
-                          <span className="text-[9px] font-bold text-[#64748B] uppercase">{doc.visivel_frota ? 'Visível' : 'Restrito'}</span>
+                          <input type="checkbox" className="w-3.5 h-3.5 accent-accent" checked={doc.visivel_frota} onChange={() => alternarVisibilidadeDocumento(doc)} />
+                          <span className="text-[12px] font-medium text-muted">{doc.visivel_frota ? 'Visível' : 'Restrito'}</span>
                         </label>
-                        <button onClick={() => excluirDocumento(doc)} className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-black flex-shrink-0" title="Remover documento">🗑️</button>
+                        <button onClick={() => excluirDocumento(doc)} className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold flex-shrink-0" title="Remover documento">🗑️</button>
                       </div>
                     ))}
                   </div>
@@ -954,16 +932,16 @@ export default function PainelControleFrota() {
       {/* DIALOG GERAL DE RESPOSTAS */}
       {dialog.open && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full mx-4">
+          <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
             <div className="text-5xl mb-4">
               {dialog.type === 'loading' ? '⏳' : dialog.type === 'success' ? '✅' : '❌'}
             </div>
-            <h3 className={`text-xl font-black uppercase tracking-wider mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-[#0C1D4D]'}`}>
+            <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-navy'}`}>
               {dialog.title}
             </h3>
-            <p className="text-sm text-[#64748B] font-medium mb-6">{dialog.msg}</p>
+            <p className="text-sm text-muted font-medium mb-6">{dialog.msg}</p>
             {dialog.type !== 'loading' && (
-              <button onClick={() => setDialog({ ...dialog, open: false })} className="w-full py-3 bg-[#0C1D4D] text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-lg">OK, Entendido</button>
+              <button onClick={() => setDialog({ ...dialog, open: false })} className={`${botaoCls('primario', 'sm')} w-full`}>OK, Entendido</button>
             )}
           </div>
         </div>

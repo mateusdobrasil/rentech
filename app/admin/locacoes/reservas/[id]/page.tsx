@@ -31,6 +31,7 @@ import FormSublocacao, { type InicialSublocacao } from '../../sublocacoes/FormSu
 import { calcularLed, resumoLed, type EspecLed } from '../../../../lib/locacao/ledTecnico';
 import { FORMAS_PAGAMENTO, ROTULO_FORMA_PAGAMENTO } from '../../../../lib/locacao/textosPadrao';
 import { rotuloStatusP2s } from '../../../../lib/locacao/statusP2s';
+import { AcessoNegado, botaoCls, CarregandoPagina, cls, tab } from '../../../../components/ui/erp';
 
 // Editor da Ficha de Reserva própria (orçamento → reserva), 2026-11-16.
 // /admin/locacoes/reservas/nova cria; /admin/locacoes/reservas/<id> edita.
@@ -139,7 +140,7 @@ export default function EditorFichaPage() {
   const toast = useToast();
   const confirmar = useConfirm();
   const pedir = usePrompt();
-  const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess({ rota: ROTA });
+  const { authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess({ rota: ROTA });
 
   const [carregando, setCarregando] = useState(true);
   const [empresas, setEmpresas] = useState<EmpresaOpcao[]>([]);
@@ -533,41 +534,24 @@ export default function EditorFichaPage() {
   const faltaPorProduto = useMemo(() => new Map((disp?.linhas || []).map(l => [l.produto_id, l])), [disp]);
 
   // ============================================================================
-  if (authLoading || (carregando && !acessoNegado && !erro)) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading || (carregando && !acessoNegado && !erro)) return <CarregandoPagina />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar Orçamentos e Reservas.</p>
-          <button onClick={() => router.push('/admin/locacoes')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider">Voltar ao Hub</button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar Orçamentos e Reservas." voltarPara="/admin/locacoes" />;
   if (!ehNova && !fichaInfo) {
     return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full">
           <p className="text-sm text-gray-500 mb-6">Ficha não encontrada ou sem acesso.</p>
-          <button onClick={() => router.push(ROTA)} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full">Voltar</button>
+          <button onClick={() => router.push(ROTA)} className={`${botaoCls('primario', 'sm')} w-full`}>Voltar</button>
         </div>
       </div>
     );
   }
 
-  const inputCls = 'w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#336699] disabled:bg-[#F8FAFC] disabled:text-gray-500';
-  const labelCls = 'block text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1';
-  const cardCls = 'bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 md:p-6';
-  const btn = 'px-4 py-2 rounded-lg font-bold uppercase text-[10px] tracking-wider disabled:opacity-40';
+  const inputCls = cls.input;
+  const labelCls = cls.rotulo;
+const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
+  const btn = 'px-4 py-2 rounded-lg font-semibold uppercase text-[11px] tracking-wider disabled:opacity-40';
 
   // itens divididos em Equipamentos e Serviços / Extras
   const itensEquip = itens.filter(i => secaoItem(i) === 'EQUIP');
@@ -577,8 +561,8 @@ export default function EditorFichaPage() {
     const linhaDisp = i.produto_id ? faltaPorProduto.get(i.produto_id) : undefined;
     const res = i.id ? alocPorItem.get(i.id) : undefined;
     return (
-        <tr key={i.chave} className="border-b border-[#F1F5F9] align-top">
-          <td className="p-2 whitespace-nowrap">
+        <tr key={i.chave} className={`${tab.linha} align-top`}>
+          <td className="px-3 py-2 whitespace-nowrap">
             {editavel && (
               <span className="flex flex-col text-gray-300">
                 <button onClick={() => moverItem(i.chave, -1)} disabled={idx === 0} className="hover:text-gray-600 disabled:opacity-30 leading-none">▲</button>
@@ -586,86 +570,86 @@ export default function EditorFichaPage() {
               </span>
             )}
           </td>
-          <td className="p-2 min-w-[260px]">
+          <td className="px-3 py-2 min-w-[260px]">
             <div className="flex items-center gap-2 mb-1">
-              <span className={`text-[8px] font-black px-1.5 py-0.5 rounded uppercase ${equip ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'}`}>{ROTULO_TIPO[i.tipo]}</span>
-              {i.controle === 'INDIVIDUAL' && <span className="text-[8px] font-black px-1.5 py-0.5 rounded uppercase bg-slate-100 text-slate-600">patrimônio</span>}
-              {i.produto_codigo && <span className="text-[10px] text-gray-400">{i.produto_codigo}{i.unidade ? ` · ${i.unidade}` : ''}</span>}
+              <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${equip ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'}`}>{ROTULO_TIPO[i.tipo]}</span>
+              {i.controle === 'INDIVIDUAL' && <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">patrimônio</span>}
+              {i.produto_codigo && <span className="text-[11px] text-gray-400">{i.produto_codigo}{i.unidade ? ` · ${i.unidade}` : ''}</span>}
             </div>
             {equip ? (
-              <p className="font-bold text-[#0C1D4D]">{i.descricao}</p>
+              <p className="font-semibold text-navy">{i.descricao}</p>
             ) : (
               <input value={i.descricao} onChange={e => mudarItem(i.chave, { descricao: e.target.value })} disabled={!editavel} placeholder="Descrição"
-                className="w-full border border-[#E2E8F0] rounded px-2 py-1 font-bold text-[#0C1D4D] disabled:bg-transparent disabled:border-transparent" />
+                className="w-full border border-line rounded px-2 py-1 font-semibold text-navy disabled:bg-transparent disabled:border-transparent" />
             )}
-            {equip && i.origem && !i.preco_manual && <p className="text-[10px] text-gray-400 mt-0.5">{descreverOrigem(i.origem)}</p>}
-            {equip && i.preco_manual && <p className="text-[10px] text-amber-600 font-bold mt-0.5">preço manual{i.origem ? ` · tabela: ${descreverOrigem(i.origem)}` : ''}</p>}
-            {equip && i.semPreco && !i.preco_manual && <p className="text-[10px] text-red-500 font-bold mt-0.5">⚠ {i.semPreco} — informe o valor</p>}
+            {equip && i.origem && !i.preco_manual && <p className="text-[11px] text-gray-400 mt-0.5">{descreverOrigem(i.origem)}</p>}
+            {equip && i.preco_manual && <p className="text-[11px] text-amber-600 font-semibold mt-0.5">preço manual{i.origem ? ` · tabela: ${descreverOrigem(i.origem)}` : ''}</p>}
+            {equip && i.semPreco && !i.preco_manual && <p className="text-[11px] text-red-500 font-semibold mt-0.5">⚠ {i.semPreco} — informe o valor</p>}
             {linhaDisp && (
-              <p className={`text-[10px] font-bold mt-0.5 ${linhaDisp.falta > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
+              <p className={`text-[11px] font-semibold mt-0.5 ${linhaDisp.falta > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
                 {linhaDisp.falta > 0 ? `✖ faltam ${mostrarQtd(linhaDisp.falta)} (disponível ${mostrarQtd(linhaDisp.disponivel)} de ${mostrarQtd(linhaDisp.capacidade)})` : `✔ disponível (${mostrarQtd(linhaDisp.disponivel)} livres)`}
               </p>
             )}
-            {res && <p className="text-[10px] text-emerald-700 mt-0.5">Reservado: {res.pecas.length ? res.pecas.join(', ') : mostrarQtd(res.qtd)}</p>}
+            {res && <p className="text-[11px] text-emerald-700 mt-0.5">Reservado: {res.pecas.length ? res.pecas.join(', ') : mostrarQtd(res.qtd)}</p>}
             {i.led && (() => {
               const m = calcularLed(i.led, lerValor(i.led_largura) || 0, lerValor(i.led_altura) || 0);
               return (
                 <div className="mt-1.5 bg-blue-50/60 border border-blue-100 rounded-lg p-2">
-                  <div className="flex items-center gap-1 text-[10px] font-bold text-[#0C1D4D]">
+                  <div className="flex items-center gap-1 text-[11px] font-semibold text-navy">
                     Painel:
-                    <input value={i.led_largura} onChange={e => mudarMedidaLed(i, { led_largura: e.target.value })} disabled={!editavel} placeholder="larg." inputMode="decimal" className="w-14 border border-[#CBD5E1] rounded px-1.5 py-0.5 text-right disabled:bg-transparent" />
+                    <input value={i.led_largura} onChange={e => mudarMedidaLed(i, { led_largura: e.target.value })} disabled={!editavel} placeholder="larg." inputMode="decimal" className="w-14 border border-line-strong rounded px-1.5 py-0.5 text-right disabled:bg-transparent" />
                     m ×
-                    <input value={i.led_altura} onChange={e => mudarMedidaLed(i, { led_altura: e.target.value })} disabled={!editavel} placeholder="alt." inputMode="decimal" className="w-14 border border-[#CBD5E1] rounded px-1.5 py-0.5 text-right disabled:bg-transparent" />
+                    <input value={i.led_altura} onChange={e => mudarMedidaLed(i, { led_altura: e.target.value })} disabled={!editavel} placeholder="alt." inputMode="decimal" className="w-14 border border-line-strong rounded px-1.5 py-0.5 text-right disabled:bg-transparent" />
                     m
                   </div>
                   {m ? (
                     <div className="flex flex-col md:flex-row gap-3 mt-1.5 items-start">
                       <GradeLed colunas={m.colunas} linhas={m.linhas} />
                       <div>
-                        <p className="text-[10px] text-blue-800">{resumoLed(m)}</p>
-                        {i.led.padrao && <p className="text-[10px] text-amber-700 mt-1">Ficha técnica padrão (gabinete 50 × 50 cm{i.led.pitch_mm ? `, P${String(i.led.pitch_mm).replace('.', ',')}` : ''}). Cadastre o painel em Estoque → Equipamentos para peso, consumo e medidas exatas.</p>}
+                        <p className="text-[11px] text-blue-800">{resumoLed(m)}</p>
+                        {i.led.padrao && <p className="text-[11px] text-amber-700 mt-1">Ficha técnica padrão (gabinete 50 × 50 cm{i.led.pitch_mm ? `, P${String(i.led.pitch_mm).replace('.', ',')}` : ''}). Cadastre o painel em Estoque → Equipamentos para peso, consumo e medidas exatas.</p>}
                       </div>
                     </div>
-                  ) : <p className="text-[10px] text-gray-400 mt-1">Informe largura × altura: o sistema monta o grid de gabinetes, a quantidade vira os m² e a proposta traz a ficha técnica.</p>}
+                  ) : <p className="text-[11px] text-gray-400 mt-1">Informe largura × altura: o sistema monta o grid de gabinetes, a quantidade vira os m² e a proposta traz a ficha técnica.</p>}
                 </div>
               );
             })()}
           </td>
-          <td className="p-1"><input value={i.quantidade} onChange={e => mudarItem(i.chave, { quantidade: e.target.value })} disabled={!editavel} inputMode="decimal" className="w-full border border-[#E2E8F0] rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent" /></td>
+          <td className="p-1"><input value={i.quantidade} onChange={e => mudarItem(i.chave, { quantidade: e.target.value })} disabled={!editavel} inputMode="decimal" className="w-full border border-line rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent" /></td>
           <td className="p-1">
             {equip ? (
               <input value={i.dias} onChange={e => mudarItem(i.chave, { dias: e.target.value.replace(/\D/g, '') }, true)} disabled={!editavel} placeholder={String(diasCobrados)}
-                className="w-full border border-[#E2E8F0] rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent" />
+                className="w-full border border-line rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent" />
             ) : <span className="block text-right text-gray-300 px-2 py-1">—</span>}
           </td>
           <td className="p-1">
             <div className="flex items-center gap-1">
               <input value={i.valor_unitario} onChange={e => mudarItem(i.chave, { valor_unitario: e.target.value, preco_manual: true })} disabled={!editavel} inputMode="decimal"
-                className={`w-full border rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent ${i.preco_manual && equip ? 'border-amber-300 bg-amber-50' : 'border-[#E2E8F0]'}`} />
+                className={`w-full border rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent ${i.preco_manual && equip ? 'border-amber-300 bg-amber-50' : 'border-line'}`} />
               {equip && i.preco_manual && editavel && (
-                <button onClick={() => mudarItem(i.chave, { preco_manual: false }, true)} title="Voltar ao preço da tabela" className="text-[#336699] font-bold text-sm">↺</button>
+                <button onClick={() => mudarItem(i.chave, { preco_manual: false }, true)} title="Voltar ao preço da tabela" className="text-accent font-semibold text-sm">↺</button>
               )}
             </div>
           </td>
-          <td className="p-1"><input value={i.desconto} onChange={e => mudarItem(i.chave, { desconto: e.target.value })} disabled={!editavel} inputMode="decimal" placeholder="—" className="w-full border border-[#E2E8F0] rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent" /></td>
-          <td className="p-2 text-right font-black text-[#0C1D4D] whitespace-nowrap">{formatarMoeda(totalItem(i))}</td>
-          <td className="p-2">{editavel && <button onClick={() => removerItem(i.chave)} title="Remover" className="text-gray-300 hover:text-red-500 text-lg leading-none">×</button>}</td>
+          <td className="p-1"><input value={i.desconto} onChange={e => mudarItem(i.chave, { desconto: e.target.value })} disabled={!editavel} inputMode="decimal" placeholder="—" className="w-full border border-line rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent" /></td>
+          <td className="px-3 py-2 text-right font-bold text-navy whitespace-nowrap">{formatarMoeda(totalItem(i))}</td>
+          <td className="px-3 py-2">{editavel && <button onClick={() => removerItem(i.chave)} title="Remover" className="text-gray-300 hover:text-red-500 text-lg leading-none">×</button>}</td>
         </tr>
     );
   };
   const tabelaItens = (lista: ItemUI[], vazio: string) => (
     <div className="overflow-x-auto">
-      <table className="w-full text-xs">
+      <table className={tab.tabela}>
         <thead>
-          <tr className="text-left text-[10px] font-black text-gray-500 uppercase tracking-wider border-b border-[#E2E8F0]">
-            <th className="p-2 w-14"></th>
-            <th className="p-2">Item</th>
-            <th className="p-2 text-right w-20">Qtd</th>
-            <th className="p-2 text-right w-16">Dias</th>
-            <th className="p-2 text-right w-32">Valor unit.<span className="block text-[8px] normal-case text-gray-400">período todo</span></th>
-            <th className="p-2 text-right w-24">Desconto</th>
-            <th className="p-2 text-right w-28">Total</th>
-            <th className="p-2 w-8"></th>
+          <tr className={tab.cabecalho}>
+            <th className={`${tab.th} w-14`}></th>
+            <th className={tab.th}>Item</th>
+            <th className={`${tab.th} text-right w-20`}>Qtd</th>
+            <th className={`${tab.th} text-right w-16`}>Dias</th>
+            <th className={`${tab.th} text-right w-32`}>Valor unit.<span className="block text-[11px] normal-case text-gray-400">período todo</span></th>
+            <th className={`${tab.th} text-right w-24`}>Desconto</th>
+            <th className={`${tab.th} text-right w-28`}>Total</th>
+            <th className={`${tab.th} w-8`}></th>
           </tr>
         </thead>
         <tbody>
@@ -678,13 +662,13 @@ export default function EditorFichaPage() {
 
   const botoesStatus: { acao: AcaoStatus; rotulo: string; cls: string }[] = [];
   if (!ehNova && !doP2s && acesso) {
-    if (status === 'ORCAMENTO') botoesStatus.push({ acao: 'ENVIAR', rotulo: 'Marcar como enviado', cls: 'bg-white border border-[#336699] text-[#336699]' });
+    if (status === 'ORCAMENTO') botoesStatus.push({ acao: 'ENVIAR', rotulo: 'Marcar como enviado', cls: 'bg-white border border-accent text-accent' });
     if (['ORCAMENTO', 'ENVIADO', 'APROVADO'].includes(status)) botoesStatus.push({ acao: 'RESERVAR', rotulo: '✔ Aprovar e reservar', cls: 'bg-emerald-600 hover:bg-emerald-700 text-white' });
-    if (['ENVIADO', 'APROVADO'].includes(status)) botoesStatus.push({ acao: 'VOLTAR_ORCAMENTO', rotulo: 'Voltar a orçamento', cls: 'bg-white border border-[#CBD5E1] text-gray-600' });
+    if (['ENVIADO', 'APROVADO'].includes(status)) botoesStatus.push({ acao: 'VOLTAR_ORCAMENTO', rotulo: 'Voltar a orçamento', cls: 'bg-white border border-line-strong text-gray-600' });
     if (status === 'RESERVADA') botoesStatus.push({ acao: 'DESFAZER_RESERVA', rotulo: 'Desfazer reserva', cls: 'bg-white border border-amber-300 text-amber-700' });
     if (['ORCAMENTO', 'ENVIADO', 'APROVADO'].includes(status)) botoesStatus.push({ acao: 'PERDER', rotulo: 'Perdido', cls: 'bg-white border border-red-200 text-red-600' });
     if (EDITAVEIS.includes(status)) botoesStatus.push({ acao: 'CANCELAR', rotulo: 'Cancelar', cls: 'bg-white border border-red-200 text-red-600' });
-    if (['PERDIDO', 'CANCELADA'].includes(status)) botoesStatus.push({ acao: 'REABRIR', rotulo: 'Reabrir', cls: 'bg-white border border-[#336699] text-[#336699]' });
+    if (['PERDIDO', 'CANCELADA'].includes(status)) botoesStatus.push({ acao: 'REABRIR', rotulo: 'Reabrir', cls: 'bg-white border border-accent text-accent' });
   }
   // permissões do usuário: perder/cancelar = excluir; o resto = editar
   const botoesPermitidos = botoesStatus.filter(b => (b.acao === 'PERDER' || b.acao === 'CANCELAR') ? acesso?.podeExcluir : acesso?.podeEditar);
@@ -706,11 +690,12 @@ export default function EditorFichaPage() {
   const comissaoPrevista = regraVend ? pctLocacaoAplicada(regraVend, descontoEstimadoPct, diasNaoCobrados) : null;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">📝 <strong>Olá, {usuarioAtual}</strong>. {ehNova ? 'Novo orçamento de locação.' : 'Ficha de reserva.'}</p>
-        <button onClick={voltar} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">⬅ VOLTAR À LISTA</button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl">
+          <button onClick={voltar} className={botaoCls('link')}>← Voltar à lista</button>
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
@@ -721,10 +706,10 @@ export default function EditorFichaPage() {
             <div className="flex flex-col lg:flex-row justify-between items-start gap-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-black text-[#0C1D4D] uppercase tracking-tight">{ehNova ? 'Novo orçamento' : doP2s ? `P2S ${fichaInfo.p2s_numero}` : numeroFicha(fichaIdUrl!)}</h1>
-                  {doP2s && <span className="text-[10px] font-black px-2.5 py-1 rounded-full uppercase bg-orange-100 text-orange-700">importada do P2S · {rotuloStatusP2s(fichaInfo.p2s_status)}</span>}
-                  <span className={`text-[10px] font-black px-2.5 py-1 rounded-full uppercase ${STATUS_FICHA[status]?.cls}`}>{STATUS_FICHA[status]?.rotulo}</span>
-                  {alterado && <span className="text-[10px] font-black px-2.5 py-1 rounded-full uppercase bg-amber-100 text-amber-700">não salvo</span>}
+                  <h1 className="text-2xl font-semibold text-navy tracking-tight">{ehNova ? 'Novo orçamento' : doP2s ? `P2S ${fichaInfo.p2s_numero}` : numeroFicha(fichaIdUrl!)}</h1>
+                  {doP2s && <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-orange-100 text-orange-700">importada do P2S · {rotuloStatusP2s(fichaInfo.p2s_status)}</span>}
+                  <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS_FICHA[status]?.cls}`}>{STATUS_FICHA[status]?.rotulo}</span>
+                  {alterado && <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-100 text-amber-700">não salvo</span>}
                 </div>
                 {fichaInfo?.motivo_perda && <p className="text-xs text-red-600 mt-1">Motivo: {fichaInfo.motivo_perda}</p>}
                 {fichaInfo?.aprovado_em && <p className="text-xs text-gray-500 mt-1">Aprovado em {new Date(fichaInfo.aprovado_em).toLocaleString('pt-BR')} por {fichaInfo.aprovado_por}</p>}
@@ -732,12 +717,12 @@ export default function EditorFichaPage() {
                 {!editavel && !doP2s && EDITAVEIS.includes(status) && !podeAlterar && <p className="text-xs text-gray-500 mt-1">Só leitura — seu usuário não pode alterar fichas.</p>}
                 {!editavel && !doP2s && !EDITAVEIS.includes(status) && <p className="text-xs text-gray-500 mt-1">Ficha {STATUS_FICHA[status]?.rotulo.toLowerCase()} — só leitura{['PERDIDO', 'CANCELADA'].includes(status) ? ' (use Reabrir para editar)' : ''}.</p>}
                 {descPendente && (
-                  <p className="text-xs text-amber-700 font-bold mt-1">
+                  <p className="text-xs text-amber-700 font-semibold mt-1">
                     ⏳ Desconto de {Number(fichaInfo?.desconto_pct || 0).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% sobre a tabela aguardando aprovação — não dá para enviar a proposta nem reservar antes.
                   </p>
                 )}
                 {!descPendente && Number(fichaInfo?.desconto_pct) > 0 && fichaInfo?.desconto_aprovado_por && (
-                  <p className="text-[10px] text-gray-500 mt-1">Desconto de {Number(fichaInfo.desconto_aprovado_pct).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aprovado por {fichaInfo.desconto_aprovado_por}.</p>
+                  <p className="text-[11px] text-gray-500 mt-1">Desconto de {Number(fichaInfo.desconto_aprovado_pct).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% aprovado por {fichaInfo.desconto_aprovado_por}.</p>
                 )}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -747,10 +732,10 @@ export default function EditorFichaPage() {
                 {botoesPermitidos.map(b => (
                   <button key={b.acao} onClick={() => executar(b.acao)} disabled={salvando} className={`${btn} ${b.cls}`}>{b.rotulo}</button>
                 ))}
-                {!ehNova && acesso?.podeCriar && <button onClick={duplicar} disabled={salvando} className={`${btn} bg-white border border-[#CBD5E1] text-gray-600`}>Duplicar</button>}
+                {!ehNova && acesso?.podeCriar && <button onClick={duplicar} disabled={salvando} className={`${btn} bg-white border border-line-strong text-gray-600`}>Duplicar</button>}
                 {podeExcluirFicha && <button onClick={excluir} disabled={salvando} className={`${btn} bg-white border border-red-300 text-red-700`}>Excluir</button>}
                 {editavel && (
-                  <button onClick={salvar} disabled={salvando || (!alterado && !ehNova)} className={`${btn} bg-[#0C1D4D] hover:bg-[#284B8C] text-white`}>
+                  <button onClick={salvar} disabled={salvando || (!alterado && !ehNova)} className={`${btn} bg-navy hover:bg-navy-hover text-white`}>
                     {salvando ? 'Salvando...' : ehNova ? 'Criar orçamento' : 'Salvar'}
                   </button>
                 )}
@@ -761,12 +746,12 @@ export default function EditorFichaPage() {
           <div className="grid lg:grid-cols-3 gap-6">
             {/* ---------- cliente / evento ---------- */}
             <div className={`${cardCls} lg:col-span-2 space-y-4`}>
-              <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">Cliente e evento</h2>
+              <h2 className="text-sm font-semibold text-navy">Cliente e evento</h2>
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <div className="flex justify-between items-baseline gap-2">
                     <label className={labelCls}>Cliente *</label>
-                    {editavel && <a href="/admin/comercial/parceiros?novo=1" target="_blank" rel="noopener" className="text-[10px] font-black uppercase text-[#336699] hover:underline">+ cadastrar cliente novo</a>}
+                    {editavel && <a href="/admin/comercial/parceiros?novo=1" target="_blank" rel="noopener" className="text-[11px] font-semibold text-accent hover:underline">+ cadastrar cliente novo</a>}
                   </div>
                   <CampoBusca placeholder="Buscar cliente por nome, CNPJ ou CPF..." buscar={buscarClientes} valor={cliente} desabilitado={!editavel}
                     onEscolher={o => {
@@ -781,8 +766,8 @@ export default function EditorFichaPage() {
                     }}
                     onLimpar={() => { setCliente(null); setCarteira(null); setAlterado(true); }} />
                   {cliente && (
-                    <p className="text-[10px] mt-1 text-gray-500">
-                      {carteira ? <>Carteira: <strong className="text-[#0C1D4D]">{carteira.nome}</strong></> : <span className="text-amber-600 font-bold">Cliente sem carteira — entra na carteira do vendedor da ficha ao salvar.</span>}
+                    <p className="text-[11px] mt-1 text-gray-500">
+                      {carteira ? <>Carteira: <strong className="text-navy">{carteira.nome}</strong></> : <span className="text-amber-600 font-semibold">Cliente sem carteira — entra na carteira do vendedor da ficha ao salvar.</span>}
                     </p>
                   )}
                 </div>
@@ -811,7 +796,7 @@ export default function EditorFichaPage() {
 
             {/* ---------- comercial ---------- */}
             <div className={`${cardCls} space-y-4`}>
-              <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">Comercial</h2>
+              <h2 className="text-sm font-semibold text-navy">Comercial</h2>
               {empresas.length > 1 ? (
                 <div>
                   <label className={labelCls}>Empresa</label>
@@ -820,14 +805,14 @@ export default function EditorFichaPage() {
                   </select>
                 </div>
               ) : (
-                <span className={`inline-block text-[10px] font-black px-2.5 py-1 rounded-full uppercase ${corSeloEmpresa(cab.empresa_id)}`}>{empresas[0]?.nome}</span>
+                <span className={`inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corSeloEmpresa(cab.empresa_id)}`}>{empresas[0]?.nome}</span>
               )}
               <div>
                 <label className={labelCls}>Modalidade</label>
                 <select value={cab.modalidade} onChange={e => mudarCab({ modalidade: e.target.value as Modalidade })} disabled={!editavel} className={inputCls}>
                   {MODALIDADES.map(m => <option key={m.v} value={m.v}>{m.rotulo}</option>)}
                 </select>
-                <p className="text-[10px] text-gray-400 mt-1">{MODALIDADES.find(m => m.v === cab.modalidade)?.desc}</p>
+                <p className="text-[11px] text-gray-400 mt-1">{MODALIDADES.find(m => m.v === cab.modalidade)?.desc}</p>
               </div>
               <div>
                 <label className={labelCls}>Vendedor (comissão)</label>
@@ -841,7 +826,7 @@ export default function EditorFichaPage() {
                 ) : (
                   <input value={cab.vendedor_nome || acesso?.vendedorNome || ''} disabled className={inputCls} />
                 )}
-                {carteira && cab.vendedor_id && carteira.vendedor_id !== cab.vendedor_id && <p className="text-[10px] text-amber-600 font-bold mt-1">⚠ O cliente é da carteira de {carteira.nome}.</p>}
+                {carteira && cab.vendedor_id && carteira.vendedor_id !== cab.vendedor_id && <p className="text-[11px] text-amber-600 font-semibold mt-1">⚠ O cliente é da carteira de {carteira.nome}.</p>}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div><label className={labelCls}>Validade</label><input type="date" value={cab.validade_orcamento} onChange={e => mudarCab({ validade_orcamento: e.target.value })} disabled={!editavel} className={inputCls} /></div>
@@ -859,7 +844,7 @@ export default function EditorFichaPage() {
 
           {/* ---------- datas ---------- */}
           <div className={cardCls}>
-            <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider mb-4">Datas</h2>
+            <h2 className="text-sm font-semibold text-navy mb-4">Datas</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 items-end">
               {([
                 ['data_saida', 'Saída'], ['data_montagem', 'Montagem'], ['data_inicio', 'Início do evento *'], ['data_fim', 'Fim do evento *'],
@@ -875,12 +860,12 @@ export default function EditorFichaPage() {
                 <div className="flex items-center gap-1">
                   <input value={cab.dias_cobrados} onChange={e => { setDiasManual(true); mudarCab({ dias_cobrados: e.target.value.replace(/\D/g, '') }); }} disabled={!editavel} className={inputCls} />
                   {diasManual && diasEvento && editavel && (
-                    <button onClick={() => { setDiasManual(false); mudarCab({ dias_cobrados: String(diasEvento) }); }} title={`Voltar para ${diasEvento} dias do evento`} className="text-xs text-[#336699] font-bold px-1">↺</button>
+                    <button onClick={() => { setDiasManual(false); mudarCab({ dias_cobrados: String(diasEvento) }); }} title={`Voltar para ${diasEvento} dias do evento`} className="text-xs text-accent font-semibold px-1">↺</button>
                   )}
                 </div>
               </div>
             </div>
-            <p className="text-[10px] text-gray-400 mt-3">
+            <p className="text-[11px] text-gray-400 mt-3">
               {diasEvento ? `Evento de ${diasEvento} dia(s).` : 'Informe início e fim do evento.'} O preço conta os dias cobrados; saída/montagem e desmontagem/retorno (mais os dias de preparo/retorno de cada equipamento) só prendem a agenda.
             </p>
           </div>
@@ -889,19 +874,19 @@ export default function EditorFichaPage() {
           <div className={cardCls}>
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
               <div>
-                <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">Itens</h2>
-                {tabelas.length > 0 && <p className="text-[10px] text-gray-500 mt-0.5">Tabelas aplicadas (prioridade): {tabelas.map(t => t.nome).join(' → ')}</p>}
+                <h2 className="text-sm font-semibold text-navy">Itens</h2>
+                {tabelas.length > 0 && <p className="text-[11px] text-gray-500 mt-0.5">Tabelas aplicadas (prioridade): {tabelas.map(t => t.nome).join(' → ')}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
-                <button onClick={() => precificar(itens)} disabled={!editavel || precificando || !itens.some(i => ehEquip(i.tipo))} className={`${btn} bg-white border border-[#CBD5E1] text-[#0C1D4D]`}>{precificando ? 'Calculando...' : '↻ Recalcular preços'}</button>
-                <button onClick={verificar} disabled={verificando || !itens.some(i => ehEquip(i.tipo))} className={`${btn} bg-white border border-[#336699] text-[#336699]`}>{verificando ? 'Verificando...' : '🔎 Verificar disponibilidade'}</button>
+                <button onClick={() => precificar(itens)} disabled={!editavel || precificando || !itens.some(i => ehEquip(i.tipo))} className={`${btn} bg-white border border-line-strong text-navy`}>{precificando ? 'Calculando...' : '↻ Recalcular preços'}</button>
+                <button onClick={verificar} disabled={verificando || !itens.some(i => ehEquip(i.tipo))} className={`${btn} bg-white border border-accent text-accent`}>{verificando ? 'Verificando...' : '🔎 Verificar disponibilidade'}</button>
               </div>
             </div>
 
             {/* EQUIPAMENTOS */}
-            <div className="flex justify-between items-center bg-[#0C1D4D] text-white rounded-lg px-3 py-2 mb-1">
-              <span className="text-[11px] font-black uppercase tracking-wider">Equipamentos{itensEquip.length ? ` · ${itensEquip.length}` : ''}</span>
-              <span className="text-xs font-black">{formatarMoeda(totEquip)}</span>
+            <div className="flex justify-between items-center bg-navy text-white rounded-lg px-3 py-2 mb-1">
+              <span className="text-[11px] font-semibold">Equipamentos{itensEquip.length ? ` · ${itensEquip.length}` : ''}</span>
+              <span className="text-xs font-bold">{formatarMoeda(totEquip)}</span>
             </div>
             {tabelaItens(itensEquip, 'Nenhum equipamento ainda — busque abaixo.')}
             {editavel && (
@@ -912,8 +897,8 @@ export default function EditorFichaPage() {
 
             {/* SERVIÇOS / EXTRAS */}
             <div className="flex justify-between items-center bg-amber-600 text-white rounded-lg px-3 py-2 mb-1 mt-6">
-              <span className="text-[11px] font-black uppercase tracking-wider">Serviços / Extras{itensServ.length ? ` · ${itensServ.length}` : ''}</span>
-              <span className="text-xs font-black">{formatarMoeda(totServ)}</span>
+              <span className="text-[11px] font-semibold">Serviços / Extras{itensServ.length ? ` · ${itensServ.length}` : ''}</span>
+              <span className="text-xs font-bold">{formatarMoeda(totServ)}</span>
             </div>
             {tabelaItens(itensServ, 'Nenhum serviço ou extra (montagem, operação, frete...).')}
             {editavel && (
@@ -926,27 +911,27 @@ export default function EditorFichaPage() {
 
             <div className="mt-6 flex justify-end">
               <div className="w-full md:w-80 space-y-1 text-sm">
-                <div className="flex justify-between"><span className="text-gray-500">Equipamentos</span><span className="font-bold">{formatarMoeda(totEquip)}</span></div>
-                <div className="flex justify-between"><span className="text-gray-500">Serviços / frete</span><span className="font-bold">{formatarMoeda(totServ)}</span></div>
+                <div className="flex justify-between"><span className="text-gray-500">Equipamentos</span><span className="font-semibold">{formatarMoeda(totEquip)}</span></div>
+                <div className="flex justify-between"><span className="text-gray-500">Serviços / frete</span><span className="font-semibold">{formatarMoeda(totServ)}</span></div>
                 <div className="flex justify-between items-center gap-3">
                   <span className="text-gray-500">Desconto geral</span>
                   <input value={cab.desconto} onChange={e => mudarCab({ desconto: e.target.value })} disabled={!editavel} inputMode="decimal" placeholder="0,00"
-                    className="w-28 border border-[#E2E8F0] rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent" />
+                    className="w-28 border border-line rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent" />
                 </div>
-                <div className="flex justify-between border-t border-[#E2E8F0] pt-2 mt-2"><span className="font-black uppercase text-[#0C1D4D]">Total</span><span className="font-black text-xl text-[#0C1D4D]">{formatarMoeda(totalGeral)}</span></div>
+                <div className="flex justify-between border-t border-line pt-2 mt-2"><span className="font-semibold text-navy">Total</span><span className="font-semibold text-xl text-navy">{formatarMoeda(totalGeral)}</span></div>
                 {descontoEstimadoPct > 0.005 && (
-                  <div className={`flex justify-between text-[11px] ${passaLimite ? 'text-amber-700 font-bold' : 'text-gray-500'}`}>
+                  <div className={`flex justify-between text-[11px] ${passaLimite ? 'text-amber-700 font-semibold' : 'text-gray-500'}`}>
                     <span>Desconto sobre a tabela{acesso && !acesso.podeAprovarDesconto ? ` (seu limite: ${acesso.descontoMaxPct.toLocaleString('pt-BR')}%)` : ''}</span>
                     <span>{descontoEstimadoPct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</span>
                   </div>
                 )}
-                {passaLimite && <p className="text-[10px] text-amber-700">Acima do seu limite: ao salvar, a ficha fica aguardando aprovação de desconto.</p>}
+                {passaLimite && <p className="text-[11px] text-amber-700">Acima do seu limite: ao salvar, a ficha fica aguardando aprovação de desconto.</p>}
                 {!doP2s && regraVend && comissaoPrevista && (
                   <div className={`mt-2 rounded-lg px-3 py-2 text-[11px] ${comissaoPrevista.pct < regraVend.pct_locacao - 0.0001 ? 'bg-amber-50 text-amber-800' : 'bg-emerald-50 text-emerald-800'}`}>
-                    <p className="font-black uppercase text-[10px]">Comissão prevista{cab.vendedor_nome ? ` · ${cab.vendedor_nome}` : ''}</p>
+                    <p className="font-semibold text-[11px]">Comissão prevista{cab.vendedor_nome ? ` · ${cab.vendedor_nome}` : ''}</p>
                     <p>Locação <strong>{comissaoPrevista.pct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%</strong>{comissaoPrevista.pct < regraVend.pct_locacao - 0.0001 ? ` (cheia: ${regraVend.pct_locacao.toLocaleString('pt-BR')}%)` : ''} · serviços {regraVend.pct_servicos.toLocaleString('pt-BR')}%</p>
-                    <p className="text-[10px] opacity-80">{comissaoPrevista.motivo}</p>
-                    <p className="text-[10px] opacity-80">Liberada quando o faturamento da OS estiver quitado pelo cliente; com sublocação, sobre o cobrado menos o custo.</p>
+                    <p className="text-[11px] opacity-80">{comissaoPrevista.motivo}</p>
+                    <p className="text-[11px] opacity-80">Liberada quando o faturamento da OS estiver quitado pelo cliente; com sublocação, sobre o cobrado menos o custo.</p>
                   </div>
                 )}
               </div>
@@ -957,43 +942,43 @@ export default function EditorFichaPage() {
           {disp && (
             <div className={`${cardCls} ${disp.temFalta ? 'border-red-200' : 'border-emerald-200'}`}>
               <div className="flex justify-between items-center mb-3">
-                <h2 className={`text-sm font-black uppercase tracking-wider ${disp.temFalta ? 'text-red-600' : 'text-emerald-700'}`}>{disp.temFalta ? '✖ Falta equipamento' : '✔ Tudo disponível'}</h2>
+                <h2 className={`text-sm font-bold ${disp.temFalta ? 'text-red-600' : 'text-emerald-700'}`}>{disp.temFalta ? '✖ Falta equipamento' : '✔ Tudo disponível'}</h2>
                 <div className="flex items-center gap-3">
                   {disp.temFalta && podeSublocarOs && (
                     <button disabled={alterado} title={alterado ? 'Salve a ficha antes' : ''} onClick={abrirSublocarFaltas}
-                      className="text-[10px] font-black uppercase tracking-wider px-3 py-2 rounded-lg bg-[#0C1D4D] text-white disabled:opacity-40">🤝 Sublocar o que falta</button>
+                      className={botaoCls('primario', 'sm')}>🤝 Sublocar o que falta</button>
                   )}
-                  <button onClick={() => setDisp(null)} className="text-xs text-gray-400 font-bold">fechar</button>
+                  <button onClick={() => setDisp(null)} className="text-xs text-gray-400 font-semibold">fechar</button>
                 </div>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-xs">
+                <table className={tab.tabela}>
                   <thead>
-                    <tr className="text-left text-[10px] font-black text-gray-500 uppercase tracking-wider border-b border-[#E2E8F0]">
-                      <th className="p-2">Equipamento</th><th className="p-2">Período na agenda</th><th className="p-2 text-right">Precisa</th>
-                      <th className="p-2 text-right">Estoque</th><th className="p-2 text-right">Já reservado</th><th className="p-2 text-right">Livre</th>{disp.linhas.some(l => (l.sublocado || 0) > 0) && <th className="p-2 text-right">Sublocado</th>}<th className="p-2 text-right">Falta</th>
+                    <tr className={tab.cabecalho}>
+                      <th className={tab.th}>Equipamento</th><th className={tab.th}>Período na agenda</th><th className={`${tab.th} text-right`}>Precisa</th>
+                      <th className={`${tab.th} text-right`}>Estoque</th><th className={`${tab.th} text-right`}>Já reservado</th><th className={`${tab.th} text-right`}>Livre</th>{disp.linhas.some(l => (l.sublocado || 0) > 0) && <th className={`${tab.th} text-right`}>Sublocado</th>}<th className={`${tab.th} text-right`}>Falta</th>
                     </tr>
                   </thead>
                   <tbody>
                     {disp.linhas.map(l => (
-                      <tr key={l.produto_id} className={`border-b border-[#F1F5F9] ${l.falta > 0 ? 'bg-red-50/60' : ''}`}>
-                        <td className="p-2">
-                          <p className="font-bold text-[#0C1D4D]">{l.nome}</p>
-                          <p className="text-[10px] text-gray-400">{[l.codigo, l.controle === 'INDIVIDUAL' ? 'por patrimônio' : 'por quantidade', l.viaKits.length ? `via kit: ${l.viaKits.join(', ')}` : null].filter(Boolean).join(' · ')}</p>
+                      <tr key={l.produto_id} className={`border-b border-surface-muted ${l.falta > 0 ? 'bg-red-50/60' : ''}`}>
+                        <td className="px-3 py-2">
+                          <p className="font-semibold text-navy">{l.nome}</p>
+                          <p className="text-[11px] text-gray-400">{[l.codigo, l.controle === 'INDIVIDUAL' ? 'por patrimônio' : 'por quantidade', l.viaKits.length ? `via kit: ${l.viaKits.join(', ')}` : null].filter(Boolean).join(' · ')}</p>
                         </td>
-                        <td className="p-2 whitespace-nowrap">{formatarDataBR(l.periodo.inicio)} a {formatarDataBR(l.periodo.fim)}</td>
-                        <td className="p-2 text-right font-bold">{mostrarQtd(l.demanda)}</td>
-                        <td className="p-2 text-right">{mostrarQtd(l.capacidade)}</td>
-                        <td className="p-2 text-right">{mostrarQtd(l.ocupado)}</td>
-                        <td className="p-2 text-right font-bold">{mostrarQtd(l.disponivel)}</td>
-                        {disp.linhas.some(x => (x.sublocado || 0) > 0) && <td className="p-2 text-right text-blue-700 font-bold">{l.sublocado ? mostrarQtd(l.sublocado) : '—'}</td>}
-                        <td className={`p-2 text-right font-black ${l.falta > 0 ? 'text-red-600' : 'text-gray-300'}`}>{l.falta > 0 ? mostrarQtd(l.falta) : '—'}</td>
+                        <td className="px-3 py-2 whitespace-nowrap">{formatarDataBR(l.periodo.inicio)} a {formatarDataBR(l.periodo.fim)}</td>
+                        <td className="px-3 py-2 text-right font-semibold">{mostrarQtd(l.demanda)}</td>
+                        <td className="px-3 py-2 text-right">{mostrarQtd(l.capacidade)}</td>
+                        <td className="px-3 py-2 text-right">{mostrarQtd(l.ocupado)}</td>
+                        <td className="px-3 py-2 text-right font-semibold">{mostrarQtd(l.disponivel)}</td>
+                        {disp.linhas.some(x => (x.sublocado || 0) > 0) && <td className="px-3 py-2 text-right text-blue-700 font-semibold">{l.sublocado ? mostrarQtd(l.sublocado) : '—'}</td>}
+                        <td className={`p-2 text-right font-bold ${l.falta > 0 ? 'text-red-600' : 'text-gray-300'}`}>{l.falta > 0 ? mostrarQtd(l.falta) : '—'}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
-              <p className="text-[10px] text-gray-400 mt-3">"Já reservado" é o pico diário de outras fichas reservadas no mesmo período. Estoque: patrimônios ativos (itens por patrimônio) ou saldo menos manutenção (itens por quantidade) — ver Estoque → Equipamentos de Locação.</p>
+              <p className="text-[11px] text-gray-400 mt-3">"Já reservado" é o pico diário de outras fichas reservadas no mesmo período. Estoque: patrimônios ativos (itens por patrimônio) ou saldo menos manutenção (itens por quantidade) — ver Estoque → Equipamentos de Locação.</p>
             </div>
           )}
 
@@ -1055,12 +1040,12 @@ export default function EditorFichaPage() {
           {/* ---------- histórico ---------- */}
           {historico.length > 0 && (
             <div className={cardCls}>
-              <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider mb-3">Histórico</h2>
+              <h2 className="text-sm font-semibold text-navy mb-3">Histórico</h2>
               <ul className="space-y-2">
                 {historico.map(h => (
                   <li key={h.id} className="text-xs flex gap-3">
                     <span className="text-gray-400 whitespace-nowrap">{new Date(h.criado_em).toLocaleString('pt-BR')}</span>
-                    <span><strong className="text-[#0C1D4D]">{h.usuario}</strong> — {h.detalhe || h.acao}</span>
+                    <span><strong className="text-navy">{h.usuario}</strong> — {h.detalhe || h.acao}</span>
                   </li>
                 ))}
               </ul>

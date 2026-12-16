@@ -28,6 +28,7 @@ import {
   consultarPedagiosAction, marcarPedagioPagoAction,
 } from '../actions/actions-multas';
 import { formatarMoeda } from '../../../lib/formatadores';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 // ============================================================================
 // Apoio visual
@@ -477,59 +478,26 @@ export default function MultasDebitosPage() {
   // ==========================================================================
   // Render
   // ==========================================================================
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-[#0C1D4D] border-t-[#336699] rounded-full animate-spin mx-auto mb-4"></div>
-          <h2 className="text-[#0C1D4D] font-black uppercase tracking-widest text-sm">Verificando acesso...</h2>
-        </div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar esta página.</p>
-          <button onClick={() => router.push('/admin/operacional')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar esta página." voltarPara="/admin/operacional" />;
 
   const detalhe = detalheId ? debitoPorId.get(detalheId) || null : null;
   const consultandoAlgum = consultandoIds.size > 0 || !!lote;
   const totalSelecionado = selecionadosLista.reduce((s, d) => s + d.valor, 0);
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] pt-4 pb-24">
+    <div className="min-h-screen bg-canvas font-sans text-ink pt-4 pb-24">
       <Analytics />
 
-      <div className="bg-rose-50 border-b border-rose-200 px-4 md:px-8 py-4 flex justify-between items-center gap-3 shadow-sm">
-        <p className="text-rose-800 font-medium text-sm">
-          🚨 <strong>Multas e Débitos</strong>. Consulta no Detran-SP, condutor, desconto em folha e pagamento.
-        </p>
-        <div className="shrink-0 flex gap-2">
-          {privilegiado && (
-            <button onClick={() => router.push('/admin/operacional/multas/controle')} className="text-[10px] md:text-xs font-black bg-[#336699] hover:bg-[#284B8C] text-white px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-              ⚙️ Gerenciar
-            </button>
-          )}
-          <button onClick={() => router.push('/admin/operacional')} className="text-[10px] md:text-xs font-black bg-white hover:bg-rose-50 border border-rose-200 text-rose-800 px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-            ⬅ VOLTAR
-          </button>
-        </div>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Multas e Débitos" descricao="Consulta no Detran-SP, condutor, desconto em folha e pagamento."
+          acoes={privilegiado ? <button onClick={() => router.push('/admin/operacional/multas/controle')} className={botaoCls('primario')}>⚙️ Gerenciar</button> : undefined} /></div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 mt-6">
         {certificado && certificado.diasRestantes <= 30 && (
-          <div className={`mb-4 rounded-xl p-3 text-xs font-medium border ${certificado.diasRestantes < 0 ? 'bg-red-50 border-red-300 text-red-700' : 'bg-amber-50 border-amber-300 text-amber-800'}`}>
+          <div className={`mb-4 rounded-lg p-3 text-xs font-medium border ${certificado.diasRestantes < 0 ? 'bg-red-50 border-red-300 text-red-700' : 'bg-amber-50 border-amber-300 text-amber-800'}`}>
             🔐 {certificado.diasRestantes < 0
               ? <>O certificado digital A1 de <strong>{certificado.titular}</strong> <strong>venceu em {fmtData(certificado.validoAte)}</strong>. A consulta automática de multas está parada até ele ser renovado no servidor.</>
               : <>O certificado digital A1 de <strong>{certificado.titular}</strong> vence em <strong>{fmtData(certificado.validoAte)}</strong> ({certificado.diasRestantes === 0 ? 'hoje' : `${certificado.diasRestantes} dia(s)`}). Sem ele a consulta automática de multas para — renove e atualize no servidor.</>}
@@ -540,26 +508,26 @@ export default function MultasDebitosPage() {
           if (!urgentes.length) return null;
           const total = urgentes.reduce((s2, p) => s2 + (p.valor || 0), 0);
           return (
-            <button onClick={() => setAba('pedagios')} className="w-full text-left mb-4 rounded-xl p-3 text-xs font-medium border bg-orange-50 border-orange-300 text-orange-800 hover:bg-orange-100">
+            <button onClick={() => setAba('pedagios')} className="w-full text-left mb-4 rounded-lg p-3 text-xs font-medium border bg-orange-50 border-orange-300 text-orange-800 hover:bg-orange-100">
               🛣️ <strong>{urgentes.length} pedágio(s) Free Flow para pagar em até 3 dias</strong> ({fmtBRL(total)}). Não pago no prazo vira multa de evasão + possível multa por não identificação. Clique para ver.
             </button>
           );
         })()}
         {prazosUrgentes.length > 0 && (
           <button onClick={() => { setAba('debitos'); setFiltroTipo('PRAZO'); setFiltroStatus('ABERTOS'); }}
-            className="w-full text-left mb-4 rounded-xl p-3 text-xs font-medium border bg-red-50 border-red-300 text-red-700 hover:bg-red-100">
+            className="w-full text-left mb-4 rounded-lg p-3 text-xs font-medium border bg-red-50 border-red-300 text-red-700 hover:bg-red-100">
             ⏳ <strong>{prazosUrgentes.length} multa(s) com prazo para indicar o condutor vencendo</strong> (até 7 dias ou já vencido). Sem a indicação, o órgão aplica a multa por não identificação do condutor. Clique para ver.
           </button>
         )}
         {!provedorOk && (
-          <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 rounded-xl p-3 text-xs font-medium">
+          <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 rounded-lg p-3 text-xs font-medium">
             ⚠️ Consulta automática ainda não configurada no servidor: precisa do <code className="font-mono">INFOSIMPLES_TOKEN</code> e do login GOV.BR — certificado A1 da empresa + <code className="font-mono">INFOSIMPLES_ENCRYPTION_KEY</code> (ou <code className="font-mono">INFOSIMPLES_DETRAN_SP_CPF</code>/<code className="font-mono">_SENHA</code>). Os lançamentos manuais funcionam normalmente.
           </div>
         )}
         {erroCarga && (
-          <div className="mb-4 bg-red-50 border border-red-300 text-red-700 rounded-xl p-3 text-xs font-medium flex justify-between items-center gap-3">
+          <div className="mb-4 bg-red-50 border border-red-300 text-red-700 rounded-lg p-3 text-xs font-medium flex justify-between items-center gap-3">
             <span>❌ {erroCarga}</span>
-            <button onClick={() => { setCarregando(true); carregar(); }} className="font-black uppercase text-[10px] underline">Tentar de novo</button>
+            <button onClick={() => { setCarregando(true); carregar(); }} className="font-bold text-[11px] underline">Tentar de novo</button>
           </div>
         )}
 
@@ -577,73 +545,73 @@ export default function MultasDebitosPage() {
         <div className="flex flex-wrap items-center gap-2 mb-4">
           {([['debitos', '📋 Débitos'], ['veiculos', '🚚 Veículos'], ['pedagios', '🛣️ Pedágios'], ['relatorios', '📊 Relatórios'], ['consultas', '🔎 Consultas']] as const).map(([k, l]) => (
             <button key={k} onClick={() => setAba(k)}
-              className={`px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider border transition-colors ${aba === k ? 'bg-[#0C1D4D] text-white border-[#0C1D4D]' : 'bg-white text-[#0C1D4D] border-[#E2E8F0] hover:border-[#336699]'}`}>
+              className={`px-4 py-2 rounded-lg text-xs font-bold border transition-colors ${aba === k ? 'bg-navy text-white border-navy' : 'bg-white text-navy border-line hover:border-accent'}`}>
               {l}
             </button>
           ))}
           <div className="flex-1" />
           {empresas.length > 1 && (
-            <select value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} className="p-2 border border-[#E2E8F0] rounded-lg text-xs bg-white">
+            <select value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} className="p-2 border border-line rounded-lg text-xs bg-white">
               <option value="TODAS">Todas as empresas</option>
               {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           )}
-          <button onClick={() => abrirManual()} className="px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-white border border-[#E2E8F0] text-[#0C1D4D] hover:border-[#336699]">
+          <button onClick={() => abrirManual()} className={botaoCls('secundario', 'sm')}>
             ＋ Lançamento manual
           </button>
           <button onClick={consultarTodos} disabled={!provedorOk || consultandoAlgum}
-            className="px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#0C1D4D] text-white hover:bg-[#284B8C] disabled:opacity-50 disabled:cursor-not-allowed">
+            className={botaoCls('primario', 'sm')}>
             {lote ? `Consultando ${lote.atual}/${lote.total}...` : '🔄 Consultar próprios'}
           </button>
         </div>
 
         {carregando ? (
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 text-center text-sm text-gray-400">Carregando...</div>
+          <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-gray-400">Carregando...</div>
         ) : aba === 'debitos' ? (
           <>
             {/* Filtros */}
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-3 mb-3 grid grid-cols-2 md:grid-cols-4 gap-2">
-              <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value as typeof filtroStatus)} className="p-2 border border-[#E2E8F0] rounded-lg text-xs">
+            <div className="bg-white rounded-xl border border-line shadow-sm p-3 mb-3 grid grid-cols-2 md:grid-cols-4 gap-2">
+              <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value as typeof filtroStatus)} className="p-2 border border-line rounded-lg text-xs">
                 <option value="ABERTOS">Em aberto</option>
                 <option value="PAGO">Pagos</option>
                 <option value="CANCELADO">Cancelados</option>
                 <option value="TODOS">Todos</option>
               </select>
-              <select value={filtroTipo} onChange={e => setFiltroTipo(e.target.value as typeof filtroTipo)} className="p-2 border border-[#E2E8F0] rounded-lg text-xs">
+              <select value={filtroTipo} onChange={e => setFiltroTipo(e.target.value as typeof filtroTipo)} className="p-2 border border-line rounded-lg text-xs">
                 <option value="TODOS">Todos os tipos</option>
                 {(Object.keys(LABEL_TIPO) as TipoDebitoMulta[]).map(t => <option key={t} value={t}>{ICONE_TIPO[t]} {LABEL_TIPO[t]}</option>)}
                 <option value="NIC">⚠ Só não identificação do condutor</option>
                 <option value="PRAZO">⏳ Prazo de indicação pendente</option>
               </select>
-              <select value={filtroVeiculo} onChange={e => setFiltroVeiculo(e.target.value)} className="p-2 border border-[#E2E8F0] rounded-lg text-xs">
+              <select value={filtroVeiculo} onChange={e => setFiltroVeiculo(e.target.value)} className="p-2 border border-line rounded-lg text-xs">
                 <option value="TODOS">Todos os veículos</option>
                 {veiculosEscopo.map(v => <option key={v.id} value={v.id}>{v.apelido} · {v.placa}</option>)}
               </select>
-              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar AIT, condutor, local..." className="p-2 border border-[#E2E8F0] rounded-lg text-xs" />
+              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar AIT, condutor, local..." className="p-2 border border-line rounded-lg text-xs" />
             </div>
 
             {debitosFiltrados.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 text-center">
+              <div className="bg-white rounded-xl border border-line p-10 text-center">
                 <div className="text-4xl mb-2">✅</div>
-                <p className="text-sm font-bold text-[#0C1D4D]">Nenhum débito {filtroStatus === 'ABERTOS' ? 'em aberto' : 'encontrado'} com esses filtros.</p>
+                <p className="text-sm font-semibold text-navy">Nenhum débito {filtroStatus === 'ABERTOS' ? 'em aberto' : 'encontrado'} com esses filtros.</p>
                 {debitos.length === 0 && <p className="text-xs text-gray-400 mt-1">Use “Consultar próprios” ou consulte um veículo na aba Veículos.</p>}
               </div>
             ) : (
-              <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-x-auto">
-                <table className="w-full text-xs min-w-[900px]">
+              <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
+                <table className={`${tab.tabela} min-w-[900px]`}>
                   <thead>
-                    <tr className="bg-[#F8FAFC] text-[10px] uppercase tracking-wider text-gray-500 text-left">
-                      <th className="p-3 w-8">
+                    <tr className={tab.cabecalho}>
+                      <th className={`${tab.th} w-8`}>
                         <input type="checkbox" aria-label="Selecionar todos os visíveis" checked={todosVisiveisSelecionados} disabled={selecionaveisVisiveis.length === 0} onChange={alternarTodos} />
                       </th>
-                      <th className="p-3">Tipo</th>
-                      <th className="p-3">Veículo</th>
-                      <th className="p-3">Descrição</th>
-                      <th className="p-3">Infração</th>
-                      <th className="p-3">Condutor</th>
-                      <th className="p-3 text-right">Valor</th>
-                      <th className="p-3">Vencimento</th>
-                      <th className="p-3">Situação</th>
+                      <th className={tab.th}>Tipo</th>
+                      <th className={tab.th}>Veículo</th>
+                      <th className={tab.th}>Descrição</th>
+                      <th className={tab.th}>Infração</th>
+                      <th className={tab.th}>Condutor</th>
+                      <th className={`${tab.th} text-right`}>Valor</th>
+                      <th className={tab.th}>Vencimento</th>
+                      <th className={tab.th}>Situação</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -652,46 +620,46 @@ export default function MultasDebitosPage() {
                       const s = SELO_SITUACAO[situacao(d)];
                       const selecionavel = podeSelecionar(d);
                       return (
-                        <tr key={d.id} onClick={() => setDetalheId(d.id)} className={`border-t border-[#F1F5F9] hover:bg-blue-50/40 cursor-pointer ${selecionados.has(d.id) ? 'bg-indigo-50/60' : ''}`}>
-                          <td className="p-3" onClick={e => e.stopPropagation()}>
+                        <tr key={d.id} onClick={() => setDetalheId(d.id)} className={`border-t border-surface-muted hover:bg-blue-50/40 cursor-pointer ${selecionados.has(d.id) ? 'bg-indigo-50/60' : ''}`}>
+                          <td className="px-3 py-2.5" onClick={e => e.stopPropagation()}>
                             {selecionavel && <input type="checkbox" aria-label="Selecionar para OP" checked={selecionados.has(d.id)} onChange={() => alternarSelecao(d.id)} />}
                           </td>
-                          <td className="p-3 whitespace-nowrap font-bold">{ICONE_TIPO[d.tipo]} {LABEL_TIPO[d.tipo]}</td>
-                          <td className="p-3 whitespace-nowrap">
-                            <div className="font-bold text-[#0C1D4D]">{v?.apelido || '—'}{v?.restrito && <span title="Veículo restrito — só quem acessa o controle vê" className="ml-1 text-[9px] font-black text-amber-700">🔒</span>}</div>
-                            <div className="text-[10px] text-gray-400 font-mono">{v?.placa}</div>
+                          <td className="px-3 py-2.5 whitespace-nowrap font-semibold">{ICONE_TIPO[d.tipo]} {LABEL_TIPO[d.tipo]}</td>
+                          <td className="px-3 py-2.5 whitespace-nowrap">
+                            <div className="font-semibold text-navy">{v?.apelido || '—'}{v?.restrito && <span title="Veículo restrito — só quem acessa o controle vê" className="ml-1 text-[11px] font-bold text-amber-700">🔒</span>}</div>
+                            <div className="text-[11px] text-gray-400 font-mono">{v?.placa}</div>
                           </td>
-                          <td className="p-3 max-w-[260px]">
+                          <td className="px-3 py-2.5 max-w-[260px]">
                             <div className="truncate" title={d.descricao || ''}>{d.descricao || '—'}</div>
-                            <div className="text-[10px] text-gray-400 flex gap-2 flex-wrap">
+                            <div className="text-[11px] text-gray-400 flex gap-2 flex-wrap">
                               {d.auto_infracao && <span className="font-mono">AIT {d.auto_infracao}</span>}
-                              {d.eh_nic && <span className="text-red-600 font-black">NÃO IDENT. CONDUTOR</span>}
+                              {d.eh_nic && <span className="text-red-600 font-bold">Não ident. condutor</span>}
                               {prazoIndicacaoPendente(d) && (() => {
                                 const dias = diasAte(d.prazo_indicacao_condutor!);
-                                return <span className={`font-black ${dias <= 3 ? 'text-red-600' : dias <= 7 ? 'text-amber-600' : 'text-sky-700'}`}>⏳ INDICAR ATÉ {fmtData(d.prazo_indicacao_condutor)}{dias < 0 ? ' (VENCIDO)' : ''}</span>;
+                                return <span className={`font-bold ${dias <= 3 ? 'text-red-600' : dias <= 7 ? 'text-amber-600' : 'text-sky-700'}`}>⏳ Indicar até {fmtData(d.prazo_indicacao_condutor)}{dias < 0 ? ' (Vencido)' : ''}</span>;
                               })()}
-                              {d.condutor_indicado_em && <span className="text-emerald-600 font-bold">✔ CONDUTOR INDICADO</span>}
-                              {d.recurso_status && <span className={`font-black ${d.recurso_status === 'DEFERIDO' ? 'text-emerald-600' : d.recurso_status === 'INDEFERIDO' ? 'text-red-600' : 'text-violet-600'}`}>⚖️ RECURSO {d.recurso_status}</span>}
-                              {d.origem === 'MANUAL' && <span className="text-violet-600 font-bold">MANUAL</span>}
-                              {d.fonte === 'RENAINF' && <span className="text-orange-600 font-bold">RENAINF</span>}
-                              {d.fonte === 'SENATRAN' && <span className="text-sky-700 font-bold" title="Veio da Senatran — ainda não aparece no Detran (autuação em prazo de indicação)">SENATRAN</span>}
+                              {d.condutor_indicado_em && <span className="text-emerald-600 font-semibold">✔ Condutor indicado</span>}
+                              {d.recurso_status && <span className={`font-bold ${d.recurso_status === 'DEFERIDO' ? 'text-emerald-600' : d.recurso_status === 'INDEFERIDO' ? 'text-red-600' : 'text-violet-600'}`}>⚖️ Recurso {d.recurso_status}</span>}
+                              {d.origem === 'MANUAL' && <span className="text-violet-600 font-semibold">Manual</span>}
+                              {d.fonte === 'RENAINF' && <span className="text-orange-600 font-semibold">RENAINF</span>}
+                              {d.fonte === 'SENATRAN' && <span className="text-sky-700 font-semibold" title="Veio da Senatran — ainda não aparece no Detran (autuação em prazo de indicação)">SENATRAN</span>}
                             </div>
                           </td>
-                          <td className="p-3 whitespace-nowrap">{d.tipo === 'MULTA' ? <>{fmtData(d.data_infracao)} <span className="text-gray-400">{fmtHora(d.hora_infracao)}</span></> : '—'}</td>
-                          <td className="p-3 whitespace-nowrap">
+                          <td className="px-3 py-2.5 whitespace-nowrap">{d.tipo === 'MULTA' ? <>{fmtData(d.data_infracao)} <span className="text-gray-400">{fmtHora(d.hora_infracao)}</span></> : '—'}</td>
+                          <td className="px-3 py-2.5 whitespace-nowrap">
                             {d.tipo !== 'MULTA' ? <span className="text-gray-300">—</span>
-                              : d.condutor_nome ? <span className="font-bold">{d.condutor_nome}</span>
-                              : <span className="text-amber-600 font-bold">⚠ definir</span>}
-                            {d.desconto_lancado_em && <div className="text-[10px] text-emerald-600 font-bold">💸 desconto {d.desconto_parcelas}x</div>}
-                            {d.condutor_avisado_em && <div className="text-[10px] text-sky-600 font-bold">📲 avisado</div>}
+                              : d.condutor_nome ? <span className="font-semibold">{d.condutor_nome}</span>
+                              : <span className="text-amber-600 font-semibold">⚠ definir</span>}
+                            {d.desconto_lancado_em && <div className="text-[11px] text-emerald-600 font-semibold">💸 desconto {d.desconto_parcelas}x</div>}
+                            {d.condutor_avisado_em && <div className="text-[11px] text-sky-600 font-semibold">📲 avisado</div>}
                           </td>
-                          <td className="p-3 text-right font-black whitespace-nowrap">{fmtBRL(d.valor)}</td>
-                          <td className="p-3 whitespace-nowrap">{fmtData(d.data_vencimento)}</td>
-                          <td className="p-3 whitespace-nowrap">
-                            <span className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-black uppercase ${s.cls}`}>{s.label}</span>
-                            {d.linha_digitavel && !(d.op && d.op.status !== 'REPROVADA') && d.status === 'ABERTO' && <div className="text-[10px] text-emerald-700 font-bold mt-0.5">🧾 boleto pronto</div>}
-                            {!d.linha_digitavel && d.boleto_solicitado_em && d.status === 'ABERTO' && <div className="text-[10px] text-amber-700 font-bold mt-0.5">⏳ boleto solicitado</div>}
-                            {d.op && d.op.status !== 'REPROVADA' && <div className="text-[10px] text-indigo-600 font-bold mt-0.5">💳 OP #{d.op.numero_op} · {d.op.status}</div>}
+                          <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap">{fmtBRL(d.valor)}</td>
+                          <td className="px-3 py-2.5 whitespace-nowrap">{fmtData(d.data_vencimento)}</td>
+                          <td className="px-3 py-2.5 whitespace-nowrap">
+                            <span className={`inline-block px-2 py-0.5 rounded-full border text-[11px] font-medium ${s.cls}`}>{s.label}</span>
+                            {d.linha_digitavel && !(d.op && d.op.status !== 'REPROVADA') && d.status === 'ABERTO' && <div className="text-[11px] text-emerald-700 font-semibold mt-0.5">🧾 boleto pronto</div>}
+                            {!d.linha_digitavel && d.boleto_solicitado_em && d.status === 'ABERTO' && <div className="text-[11px] text-amber-700 font-semibold mt-0.5">⏳ boleto solicitado</div>}
+                            {d.op && d.op.status !== 'REPROVADA' && <div className="text-[11px] text-indigo-600 font-semibold mt-0.5">💳 OP #{d.op.numero_op} · {d.op.status}</div>}
                           </td>
                         </tr>
                       );
@@ -714,15 +682,15 @@ export default function MultasDebitosPage() {
                 ['Judicial', sit.restricao_judiciaria], ['Tributária', sit.restricao_tributaria], ['Furto', sit.bloqueio_furto],
               ].filter(([, valor]) => restricaoRelevante(valor)) as [string, string][] : [];
               return (
-                <div key={v.id} className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 flex flex-col gap-2">
+                <div key={v.id} className="bg-white rounded-xl border border-line shadow-sm p-4 flex flex-col gap-2">
                   <div className="flex justify-between items-start gap-2">
                     <div>
-                      <p className="font-black text-[#0C1D4D] uppercase">{v.apelido}{v.restrito && <span title="Restrito — não aparece para a equipe" className="ml-1.5 text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 align-middle">🔒 Restrito</span>}</p>
+                      <p className="font-semibold text-navy ">{v.apelido}{v.restrito && <span title="Restrito — não aparece para a equipe" className="ml-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 align-middle">🔒 Restrito</span>}</p>
                       <p className="text-xs font-mono text-gray-500">{v.placa || 'sem placa'} · Renavam {v.renavam || '—'}</p>
                     </div>
-                    <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${corSeloEmpresa(v.empresa_id)}`}>{v.empresa_id === null ? '🌐 Todas' : empresaNome(v.empresa_id)}</span>
+                    <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${corSeloEmpresa(v.empresa_id)}`}>{v.empresa_id === null ? '🌐 Todas' : empresaNome(v.empresa_id)}</span>
                   </div>
-                  <div className="flex gap-1.5 flex-wrap text-[9px] font-black uppercase">
+                  <div className="flex gap-1.5 flex-wrap text-[11px] font-medium">
                     <span className={`px-2 py-0.5 rounded-full border ${alugado ? 'bg-indigo-100 text-indigo-700 border-indigo-300' : 'bg-slate-100 text-slate-600 border-slate-300'}`}>{v.propriedade || '—'}</span>
                     {!v.exibir_na_frota && <span className="px-2 py-0.5 rounded-full border bg-gray-50 text-gray-400 border-gray-200">fora da frota</span>}
                     {sit?.ultimo_licenciamento && (() => {
@@ -739,30 +707,30 @@ export default function MultasDebitosPage() {
                       <span key={tipo} title={valor} className="px-2 py-0.5 rounded-full border bg-orange-50 text-orange-700 border-orange-200">⚠ {tipo}: {valor.length > 22 ? valor.slice(0, 22) + '…' : valor}</span>
                     ))}
                   </div>
-                  {alugado && <p className="text-[10px] text-indigo-600">Alugado: fora da consulta automática — lance as multas que a locadora repassar manualmente.</p>}
-                  <div className="bg-[#F8FAFC] rounded-xl p-3 text-xs">
-                    <p className="font-black text-[#0C1D4D]">{ab ? `${ab.qtd} débito(s) · ${fmtBRL(ab.valor)}` : 'Nada em aberto'}</p>
+                  {alugado && <p className="text-[11px] text-indigo-600">Alugado: fora da consulta automática — lance as multas que a locadora repassar manualmente.</p>}
+                  <div className="bg-surface-alt rounded-lg p-3 text-xs">
+                    <p className="font-bold text-navy">{ab ? `${ab.qtd} débito(s) · ${fmtBRL(ab.valor)}` : 'Nada em aberto'}</p>
                     {!alugado && (
                       <>
-                        <p className="text-[10px] text-gray-500 mt-1">
+                        <p className="text-[11px] text-gray-500 mt-1">
                           {v.ultima_consulta
-                            ? <>Última consulta: {fmtDataHora(v.ultima_consulta.consultado_em)} {v.ultima_consulta.status === 'ERRO' ? <span className="text-red-600 font-bold">· erro</span> : <span className="text-green-600 font-bold">· ok</span>}</>
+                            ? <>Última consulta: {fmtDataHora(v.ultima_consulta.consultado_em)} {v.ultima_consulta.status === 'ERRO' ? <span className="text-red-600 font-semibold">· erro</span> : <span className="text-green-600 font-semibold">· ok</span>}</>
                             : 'Nunca consultado'}
                         </p>
-                        {v.ultima_consulta?.status === 'ERRO' && <p className="text-[10px] text-red-500 mt-0.5 line-clamp-2" title={v.ultima_consulta.mensagem || ''}>{v.ultima_consulta.mensagem}</p>}
+                        {v.ultima_consulta?.status === 'ERRO' && <p className="text-[11px] text-red-500 mt-0.5 line-clamp-2" title={v.ultima_consulta.mensagem || ''}>{v.ultima_consulta.mensagem}</p>}
                       </>
                     )}
                   </div>
                   <div className="flex gap-2 mt-auto">
                     <button onClick={() => { setFiltroVeiculo(v.id); setFiltroStatus('ABERTOS'); setFiltroTipo('TODOS'); setAba('debitos'); }}
-                      className="flex-1 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider border border-[#E2E8F0] text-[#0C1D4D] hover:border-[#336699]">Ver débitos</button>
+                      className={`${botaoCls('secundario', 'sm')} flex-1`}>Ver débitos</button>
                     {alugado ? (
                       <button onClick={() => abrirManual(undefined, v.id)}
-                        className="flex-1 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider bg-indigo-600 text-white hover:bg-indigo-700">＋ Lançar multa</button>
+                        className={`${botaoCls('primario', 'sm')} flex-1`}>＋ Lançar multa</button>
                     ) : (
                       <button onClick={() => consultarUm(v)} disabled={!provedorOk || semDoc || consultando || !!lote}
                         title={semDoc ? 'Cadastre placa e Renavam no Controle de Frota' : ''}
-                        className="flex-1 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider bg-[#0C1D4D] text-white hover:bg-[#284B8C] disabled:opacity-50 disabled:cursor-not-allowed">
+                        className={`${botaoCls('primario', 'sm')} flex-1`}>
                         {consultando ? 'Consultando...' : '🔄 Consultar'}
                       </button>
                     )}
@@ -770,14 +738,14 @@ export default function MultasDebitosPage() {
                   {!alugado && (
                     <button onClick={() => buscarPrazos(v)} disabled={!provedorOk || !v.placa || consultando || prazoIds.has(v.id) || !!lote}
                       title="Busca na Senatran (SNE) as infrações em aberto e o prazo para indicar o condutor de cada uma"
-                      className="w-full px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider border border-sky-300 text-sky-700 bg-sky-50 hover:bg-sky-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                      className="w-full px-3 py-2 rounded-lg text-[11px] font-bold border border-sky-300 text-sky-700 bg-sky-50 hover:bg-sky-100 disabled:opacity-50 disabled:cursor-not-allowed">
                       {prazoIds.has(v.id) ? 'Buscando na Senatran...' : '⏳ Prazos de indicação (Senatran)'}
                     </button>
                   )}
                 </div>
               );
             })}
-            {veiculosEscopo.length === 0 && <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 text-center text-sm text-gray-400 col-span-full">Nenhum veículo cadastrado no Controle de Frota.</div>}
+            {veiculosEscopo.length === 0 && <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-gray-400 col-span-full">Nenhum veículo cadastrado no Controle de Frota.</div>}
           </div>
         ) : aba === 'pedagios' ? (
           <AbaPedagios
@@ -793,33 +761,33 @@ export default function MultasDebitosPage() {
         ) : (
           <>
           <ResumoCustos consultas={consultasEscopo} debitos={debitosEscopo} />
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-x-auto">
-            <table className="w-full text-xs min-w-[860px]">
+          <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
+            <table className={`${tab.tabela} min-w-[860px]`}>
               <thead>
-                <tr className="bg-[#F8FAFC] text-[10px] uppercase tracking-wider text-gray-500 text-left">
-                  <th className="p-3">Quando</th><th className="p-3">Serviço</th><th className="p-3">Veículo</th><th className="p-3">Resultado</th>
-                  <th className="p-3 text-right">Encontrados</th><th className="p-3 text-right">Novos</th><th className="p-3 text-right">Baixados</th>
-                  <th className="p-3 text-right">Custo</th><th className="p-3">Por</th><th className="p-3"></th>
+                <tr className={tab.cabecalho}>
+                  <th className={tab.th}>Quando</th><th className={tab.th}>Serviço</th><th className={tab.th}>Veículo</th><th className={tab.th}>Resultado</th>
+                  <th className={`${tab.th} text-right`}>Encontrados</th><th className={`${tab.th} text-right`}>Novos</th><th className={`${tab.th} text-right`}>Baixados</th>
+                  <th className={`${tab.th} text-right`}>Custo</th><th className={tab.th}>Por</th><th className={tab.th}></th>
                 </tr>
               </thead>
               <tbody>
                 {consultasEscopo.map(c => {
                   const v = c.veiculo_id ? veiculoPorId.get(c.veiculo_id) : undefined;
                   return (
-                    <tr key={c.id} className="border-t border-[#F1F5F9]">
-                      <td className="p-3 whitespace-nowrap">{fmtDataHora(c.consultado_em)}</td>
-                      <td className="p-3 whitespace-nowrap"><span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${c.provedor === 'ANTHROPIC' ? 'bg-violet-100 text-violet-700' : 'bg-slate-100 text-slate-600'}`}>{rotuloServico(c)}</span></td>
-                      <td className="p-3 whitespace-nowrap font-bold">{v?.apelido || '—'} <span className="font-mono text-gray-400 font-normal">{v?.placa}</span></td>
-                      <td className="p-3 max-w-[280px]">
-                        <span className={`font-black ${c.status === 'OK' ? 'text-green-600' : 'text-red-600'}`}>{c.status}</span>
+                    <tr key={c.id} className="border-t border-surface-muted">
+                      <td className="px-3 py-2.5 whitespace-nowrap">{fmtDataHora(c.consultado_em)}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap"><span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${c.provedor === 'ANTHROPIC' ? 'bg-violet-50 text-violet-700 ring-violet-200' : 'bg-slate-50 text-slate-600 ring-slate-200'}`}>{rotuloServico(c)}</span></td>
+                      <td className="px-3 py-2.5 whitespace-nowrap font-semibold">{v?.apelido || '—'} <span className="font-mono text-gray-400 font-normal">{v?.placa}</span></td>
+                      <td className="px-3 py-2.5 max-w-[280px]">
+                        <span className={`font-bold ${c.status === 'OK' ? 'text-green-600' : 'text-red-600'}`}>{c.status}</span>
                         {c.mensagem && <span className="text-gray-500"> · <span title={c.mensagem}>{c.mensagem.length > 90 ? c.mensagem.slice(0, 90) + '…' : c.mensagem}</span></span>}
                       </td>
-                      <td className="p-3 text-right">{c.encontrados}</td>
-                      <td className="p-3 text-right">{c.novos}</td>
-                      <td className="p-3 text-right">{c.baixados}</td>
-                      <td className="p-3 text-right whitespace-nowrap">{c.preco === null ? '—' : c.provedor === 'ANTHROPIC' ? fmtUSD(c.preco) : fmtBRL(c.preco)}</td>
-                      <td className="p-3 whitespace-nowrap text-gray-500">{c.consultado_por || '—'}</td>
-                      <td className="p-3">{c.site_receipt && <a href={c.site_receipt} target="_blank" rel="noreferrer" className="text-[#336699] font-bold underline whitespace-nowrap">comprovante</a>}</td>
+                      <td className="px-3 py-2.5 text-right">{c.encontrados}</td>
+                      <td className="px-3 py-2.5 text-right">{c.novos}</td>
+                      <td className="px-3 py-2.5 text-right">{c.baixados}</td>
+                      <td className="px-3 py-2.5 text-right whitespace-nowrap">{c.preco === null ? '—' : c.provedor === 'ANTHROPIC' ? fmtUSD(c.preco) : fmtBRL(c.preco)}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap text-gray-500">{c.consultado_por || '—'}</td>
+                      <td className="px-3 py-2.5">{c.site_receipt && <a href={c.site_receipt} target="_blank" rel="noreferrer" className="text-accent font-semibold underline whitespace-nowrap">comprovante</a>}</td>
                     </tr>
                   );
                 })}
@@ -835,14 +803,14 @@ export default function MultasDebitosPage() {
       {selecionadosLista.length > 0 && (
         <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-indigo-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-4 py-3">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center gap-3">
-            <p className="text-sm font-black text-[#0C1D4D]">{selecionadosLista.length} selecionado(s) · {fmtBRL(totalSelecionado)}</p>
-            <button onClick={() => setSelecionados(new Set())} className="text-[10px] font-black uppercase text-gray-500 underline">Limpar</button>
+            <p className="text-sm font-bold text-navy">{selecionadosLista.length} selecionado(s) · {fmtBRL(totalSelecionado)}</p>
+            <button onClick={() => setSelecionados(new Set())} className="text-[11px] font-bold text-gray-500 underline">Limpar</button>
             <span className="flex-1" />
             <button onClick={buscarBoletosSelecionados} disabled={!!boletosLote}
-              className="px-4 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider bg-[#0C1D4D] text-white hover:bg-[#284B8C] disabled:opacity-60">
+              className={botaoCls('primario', 'sm')}>
               {boletosLote ? `Buscando ${boletosLote.feitos}/${boletosLote.total}...` : `🧾 Buscar boletos (${selecionadosLista.filter(d => d.tipo === 'MULTA').length})`}
             </button>
-            <button onClick={gerarOpSelecionados}className="px-4 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider bg-indigo-600 text-white hover:bg-indigo-700">
+            <button onClick={gerarOpSelecionados}className={botaoCls('primario', 'sm')}>
               💳 Gerar uma OP com {selecionadosLista.length}
             </button>
           </div>
@@ -870,21 +838,21 @@ export default function MultasDebitosPage() {
       {manual && (
         <Modal titulo={manual.id ? 'Editar lançamento manual' : 'Lançamento manual'} onFechar={() => { setManual(null); setLeitura(null); }}>
           {!manual.id && (
-            <div className="mb-4 rounded-xl border border-dashed border-indigo-300 bg-indigo-50/60 p-3">
-              <p className="text-[10px] font-black uppercase tracking-wider text-indigo-700 mb-2">📷 Escanear notificação — a IA preenche os campos</p>
+            <div className="mb-4 rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 p-3">
+              <p className="text-[11px] font-medium text-indigo-700 mb-2">📷 Escanear notificação — a IA preenche os campos</p>
               {leituraOk ? (
                 <div className="flex flex-wrap gap-2">
-                  <label className={`px-3 py-2 rounded-lg text-[10px] font-black uppercase bg-indigo-600 text-white cursor-pointer hover:bg-indigo-700 ${lendoNotificacao ? 'opacity-50 pointer-events-none' : ''}`}>
+                  <label className={`px-3 py-2 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white cursor-pointer hover:bg-indigo-700 ${lendoNotificacao ? 'opacity-50 pointer-events-none' : ''}`}>
                     📸 Tirar foto
                     <input type="file" accept="image/*" capture="environment" className="hidden" disabled={lendoNotificacao}
                       onChange={e => { escanearNotificacao(e.target.files?.[0]); e.target.value = ''; }} />
                   </label>
-                  <label className={`px-3 py-2 rounded-lg text-[10px] font-black uppercase bg-white border border-indigo-300 text-indigo-700 cursor-pointer hover:bg-indigo-50 ${lendoNotificacao ? 'opacity-50 pointer-events-none' : ''}`}>
+                  <label className={`px-3 py-2 rounded-lg text-[11px] font-semibold bg-white border border-indigo-300 text-indigo-700 cursor-pointer hover:bg-indigo-50 ${lendoNotificacao ? 'opacity-50 pointer-events-none' : ''}`}>
                     📄 Enviar foto ou PDF
                     <input type="file" accept="image/*,application/pdf" className="hidden" disabled={lendoNotificacao}
                       onChange={e => { escanearNotificacao(e.target.files?.[0]); e.target.value = ''; }} />
                   </label>
-                  {lendoNotificacao && <span className="text-xs text-indigo-700 font-bold self-center animate-pulse">Lendo a notificação... (até ~30s)</span>}
+                  {lendoNotificacao && <span className="text-xs text-indigo-700 font-semibold self-center animate-pulse">Lendo a notificação... (até ~30s)</span>}
                 </div>
               ) : (
                 <p className="text-xs text-gray-500">Leitura automática não configurada no servidor (falta <code className="font-mono">ANTHROPIC_API_KEY</code>).</p>
@@ -893,8 +861,8 @@ export default function MultasDebitosPage() {
                 <div className="mt-3 space-y-2 text-xs">
                   <p className="text-indigo-800">
                     {leitura.tipo_documento === 'NOTIFICACAO_AUTUACAO' ? 'Notificação de Autuação' : leitura.tipo_documento === 'NOTIFICACAO_PENALIDADE' ? 'Notificação de Penalidade' : 'Documento não reconhecido como notificação'}
-                    {' · '}{leitura.veiculoDescricao ? <>veículo <strong>{leitura.veiculoDescricao}</strong></> : <span className="text-red-600 font-bold">placa {leitura.placa || 'não lida'} não encontrada na frota — escolha o veículo</span>}
-                    {' · '}<a href={leitura.arquivoUrl} target="_blank" rel="noreferrer" className="underline font-bold">ver arquivo</a>
+                    {' · '}{leitura.veiculoDescricao ? <>veículo <strong>{leitura.veiculoDescricao}</strong></> : <span className="text-red-600 font-semibold">placa {leitura.placa || 'não lida'} não encontrada na frota — escolha o veículo</span>}
+                    {' · '}<a href={leitura.arquivoUrl} target="_blank" rel="noreferrer" className="underline font-semibold">ver arquivo</a>
                   </p>
                   {leitura.observacoes && <p className="text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2">⚠ {leitura.observacoes}</p>}
                   {leitura.boleto && (
@@ -905,77 +873,77 @@ export default function MultasDebitosPage() {
                   {leitura.duplicado && (
                     <div className="bg-amber-50 border border-amber-300 rounded-lg p-2 text-amber-800 flex flex-wrap items-center gap-2">
                       <span>Este AIT já está cadastrado ({LABEL_TIPO[leitura.duplicado.tipo as TipoDebitoMulta] || leitura.duplicado.tipo}, {fmtBRL(leitura.duplicado.valor)}). Em vez de lançar de novo, anexe a notificação{leitura.prazo ? ' e o prazo de indicação' : ''} a ele.</span>
-                      <button onClick={anexarAoExistente} className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-amber-600 text-white hover:bg-amber-700">📎 Anexar à multa existente</button>
+                      <button onClick={anexarAoExistente} className={botaoCls('alerta', 'sm')}>📎 Anexar à multa existente</button>
                     </div>
                   )}
-                  <p className="text-[10px] text-gray-500">Confira todos os campos abaixo antes de salvar — a leitura pode errar.</p>
+                  <p className="text-[11px] text-gray-500">Confira todos os campos abaixo antes de salvar — a leitura pode errar.</p>
                 </div>
               )}
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Campo label="Veículo *" className="sm:col-span-2">
-              <select value={manual.veiculoId} onChange={e => setManual({ ...manual, veiculoId: e.target.value })} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm">
+              <select value={manual.veiculoId} onChange={e => setManual({ ...manual, veiculoId: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm">
                 <option value="">Selecione...</option>
                 {veiculos.map(v => <option key={v.id} value={v.id}>{v.apelido} · {v.placa}{v.propriedade === 'ALUGADO' ? ' (alugado)' : ''}</option>)}
               </select>
             </Campo>
             <Campo label="Tipo *">
-              <select value={manual.tipo} onChange={e => setManual({ ...manual, tipo: e.target.value as TipoDebitoMulta })} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm">
+              <select value={manual.tipo} onChange={e => setManual({ ...manual, tipo: e.target.value as TipoDebitoMulta })} className="w-full p-2 border border-line rounded-lg text-sm">
                 {(Object.keys(LABEL_TIPO) as TipoDebitoMulta[]).map(t => <option key={t} value={t}>{LABEL_TIPO[t]}</option>)}
               </select>
             </Campo>
             <Campo label="Valor (R$) *">
-              <input inputMode="decimal" value={manual.valor} onChange={e => setManual({ ...manual, valor: e.target.value })} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" placeholder="0,00" />
+              <input inputMode="decimal" value={manual.valor} onChange={e => setManual({ ...manual, valor: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" placeholder="0,00" />
             </Campo>
             {manual.tipo === 'MULTA' && (
               <>
                 <Campo label="Nº do auto de infração (AIT)">
-                  <input value={manual.autoInfracao} onChange={e => setManual({ ...manual, autoInfracao: e.target.value.toUpperCase() })} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm font-mono" />
+                  <input value={manual.autoInfracao} onChange={e => setManual({ ...manual, autoInfracao: e.target.value.toUpperCase() })} className="w-full p-2 border border-line rounded-lg text-sm font-mono" />
                 </Campo>
                 <Campo label="Órgão autuador">
-                  <input value={manual.orgaoAutuador} onChange={e => setManual({ ...manual, orgaoAutuador: e.target.value })} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" placeholder="Ex.: DER-SP, CET, PRF" />
+                  <input value={manual.orgaoAutuador} onChange={e => setManual({ ...manual, orgaoAutuador: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" placeholder="Ex.: DER-SP, CET, PRF" />
                 </Campo>
                 <Campo label="Data da infração">
-                  <input type="date" value={manual.dataInfracao} onChange={e => setManual({ ...manual, dataInfracao: e.target.value })} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" />
+                  <input type="date" value={manual.dataInfracao} onChange={e => setManual({ ...manual, dataInfracao: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" />
                 </Campo>
                 <Campo label="Código da infração">
-                  <input value={manual.codigoInfracao} onChange={e => setManual({ ...manual, codigoInfracao: e.target.value })} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm font-mono" placeholder="Ex.: 7455-0" />
+                  <input value={manual.codigoInfracao} onChange={e => setManual({ ...manual, codigoInfracao: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm font-mono" placeholder="Ex.: 7455-0" />
                 </Campo>
                 <Campo label="Prazo p/ indicar condutor">
-                  <input type="date" value={manual.prazoIndicacao} onChange={e => setManual({ ...manual, prazoIndicacao: e.target.value })} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" />
+                  <input type="date" value={manual.prazoIndicacao} onChange={e => setManual({ ...manual, prazoIndicacao: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" />
                 </Campo>
                 <Campo label="Hora da infração">
-                  <input type="time" value={manual.horaInfracao} onChange={e => setManual({ ...manual, horaInfracao: e.target.value })} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" />
+                  <input type="time" value={manual.horaInfracao} onChange={e => setManual({ ...manual, horaInfracao: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" />
                 </Campo>
                 <Campo label="Local" className="sm:col-span-2">
-                  <input value={manual.localInfracao} onChange={e => setManual({ ...manual, localInfracao: e.target.value })} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" />
+                  <input value={manual.localInfracao} onChange={e => setManual({ ...manual, localInfracao: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" />
                 </Campo>
               </>
             )}
             <Campo label="Descrição" className="sm:col-span-2">
-              <input value={manual.descricao} onChange={e => setManual({ ...manual, descricao: e.target.value })} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" placeholder={manual.tipo === 'MULTA' ? 'Ex.: Transitar em velocidade superior à máxima permitida em até 20%' : ''} />
+              <input value={manual.descricao} onChange={e => setManual({ ...manual, descricao: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" placeholder={manual.tipo === 'MULTA' ? 'Ex.: Transitar em velocidade superior à máxima permitida em até 20%' : ''} />
             </Campo>
             <Campo label="Linha digitável / código de barras" className="sm:col-span-2">
               <input inputMode="numeric" value={manual.linhaDigitavel} onChange={e => setManual({ ...manual, linhaDigitavel: e.target.value })}
-                className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm font-mono" placeholder="Cole a linha digitável do boleto (opcional)" />
+                className="w-full p-2 border border-line rounded-lg text-sm font-mono" placeholder="Cole a linha digitável do boleto (opcional)" />
               {manual.linhaDigitavel.trim() && (() => {
                 const b = normalizarBoleto(manual.linhaDigitavel);
-                return !b ? <p className="text-[10px] text-red-600 font-bold mt-1">Precisa ter 47 ou 48 dígitos (linha digitável) ou 44 (código de barras).</p>
-                  : b.valido ? <p className="text-[10px] text-emerald-700 font-bold mt-1">✔ Dígitos verificadores conferem.</p>
-                  : <p className="text-[10px] text-amber-700 font-bold mt-1">⚠ Dígitos verificadores não conferem — confira com o boleto antes de pagar.</p>;
+                return !b ? <p className="text-[11px] text-red-600 font-semibold mt-1">Precisa ter 47 ou 48 dígitos (linha digitável) ou 44 (código de barras).</p>
+                  : b.valido ? <p className="text-[11px] text-emerald-700 font-semibold mt-1">✔ Dígitos verificadores conferem.</p>
+                  : <p className="text-[11px] text-amber-700 font-semibold mt-1">⚠ Dígitos verificadores não conferem — confira com o boleto antes de pagar.</p>;
               })()}
             </Campo>
             <Campo label="Vencimento">
-              <input type="date" value={manual.dataVencimento} onChange={e => setManual({ ...manual, dataVencimento: e.target.value })} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" />
+              <input type="date" value={manual.dataVencimento} onChange={e => setManual({ ...manual, dataVencimento: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" />
             </Campo>
             <Campo label="Observação" className="sm:col-span-2">
-              <textarea value={manual.observacao} onChange={e => setManual({ ...manual, observacao: e.target.value })} rows={2} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" />
+              <textarea value={manual.observacao} onChange={e => setManual({ ...manual, observacao: e.target.value })} rows={2} className="w-full p-2 border border-line rounded-lg text-sm" />
             </Campo>
           </div>
           <div className="flex justify-end gap-2 mt-5">
-            <button onClick={() => setManual(null)} className="px-4 py-2 rounded-lg text-xs font-black uppercase border border-[#E2E8F0]">Cancelar</button>
-            <button onClick={salvarManual} disabled={salvandoManual} className="px-4 py-2 rounded-lg text-xs font-black uppercase bg-[#0C1D4D] text-white hover:bg-[#284B8C] disabled:opacity-50">
+            <button onClick={() => setManual(null)} className={botaoCls('secundario', 'sm')}>Cancelar</button>
+            <button onClick={salvarManual} disabled={salvandoManual} className={botaoCls('primario', 'sm')}>
               {salvandoManual ? 'Salvando...' : 'Salvar'}
             </button>
           </div>
@@ -1009,7 +977,7 @@ function AbaPedagios({ pedagios, disponivel, provedorOk, veiculoPorId, accessTok
   const trava = useRef(false);
 
   if (!disponivel) {
-    return <div className="bg-amber-50 border border-amber-300 text-amber-800 rounded-2xl p-6 text-sm">⚠️ Controle de pedágios ainda não instalado no banco — falta rodar <code className="font-mono">.sql/Pendentes/operacional_pedagios_free_flow.sql</code>.</div>;
+    return <div className="bg-amber-50 border border-amber-300 text-amber-800 rounded-xl p-6 text-sm">⚠️ Controle de pedágios ainda não instalado no banco — falta rodar <code className="font-mono">.sql/Pendentes/operacional_pedagios_free_flow.sql</code>.</div>;
   }
 
   const abertos = pedagios.filter(p => p.status === 'ABERTO');
@@ -1061,57 +1029,57 @@ function AbaPedagios({ pedagios, disponivel, provedorOk, veiculoPorId, accessTok
         <Kpi titulo="Pagos" valor={String(pedagios.filter(p => p.status === 'PAGO').length)} sub="nos registros" />
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-3 flex flex-wrap items-center gap-2">
+      <div className="bg-white rounded-xl border border-line shadow-sm p-3 flex flex-wrap items-center gap-2">
         {(['ABERTO', 'PAGO', 'TODOS'] as const).map(k => (
-          <button key={k} onClick={() => setFiltro(k)} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase border ${filtro === k ? 'bg-[#0C1D4D] text-white border-[#0C1D4D]' : 'bg-white text-[#0C1D4D] border-[#E2E8F0]'}`}>
+          <button key={k} onClick={() => setFiltro(k)} className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border ${filtro === k ? 'bg-navy text-white border-navy' : 'bg-white text-navy border-line'}`}>
             {k === 'ABERTO' ? 'Em aberto' : k === 'PAGO' ? 'Pagos' : 'Todos'}
           </button>
         ))}
         <span className="flex-1" />
-        <p className="text-[10px] text-gray-500">Pague no site/app da concessionária (ou pela CNH do Brasil) e marque “Paguei”.</p>
+        <p className="text-[11px] text-gray-500">Pague no site/app da concessionária (ou pela CNH do Brasil) e marque “Paguei”.</p>
         <button onClick={consultar} disabled={!provedorOk || consultando}
-          className="px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-[#0C1D4D] text-white hover:bg-[#284B8C] disabled:opacity-50">
+          className={botaoCls('primario', 'sm')}>
           {consultando ? 'Consultando...' : '🔄 Consultar pedágios (Senatran)'}
         </button>
       </div>
 
       {lista.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 text-center text-sm text-gray-400">
+        <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-gray-400">
           {filtro === 'ABERTO' ? '✅ Nenhum pedágio Free Flow em aberto.' : 'Nenhum registro.'}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-x-auto">
-          <table className="w-full text-xs min-w-[860px]">
+        <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
+          <table className={`${tab.tabela} min-w-[860px]`}>
             <thead>
-              <tr className="bg-[#F8FAFC] text-[10px] uppercase tracking-wider text-gray-500 text-left">
-                <th className="p-3">Veículo</th><th className="p-3">Passagem</th><th className="p-3">Pórtico / concessionária</th>
-                <th className="p-3 text-right">Valor</th><th className="p-3">Pagar até</th><th className="p-3">Situação</th><th className="p-3"></th>
+              <tr className={tab.cabecalho}>
+                <th className={tab.th}>Veículo</th><th className={tab.th}>Passagem</th><th className={tab.th}>Pórtico / concessionária</th>
+                <th className={`${tab.th} text-right`}>Valor</th><th className={tab.th}>Pagar até</th><th className={tab.th}>Situação</th><th className={tab.th}></th>
               </tr>
             </thead>
             <tbody>
               {lista.map(p => {
                 const v = p.veiculo_id ? veiculoPorId.get(p.veiculo_id) : undefined;
                 const dias = p.data_limite_pagamento ? diasAte(p.data_limite_pagamento) : null;
-                const corPrazo = p.status !== 'ABERTO' || dias === null ? 'text-gray-500' : dias < 0 ? 'text-red-600 font-black' : dias <= 3 ? 'text-orange-600 font-black' : 'text-[#0C1D4D]';
+                const corPrazo = p.status !== 'ABERTO' || dias === null ? 'text-gray-500' : dias < 0 ? 'text-red-600 font-bold' : dias <= 3 ? 'text-orange-600 font-bold' : 'text-navy';
                 return (
-                  <tr key={p.id} className="border-t border-[#F1F5F9]">
-                    <td className="p-3 whitespace-nowrap"><div className="font-bold text-[#0C1D4D]">{v?.apelido || '—'}</div><div className="text-[10px] font-mono text-gray-400">{p.placa}</div></td>
-                    <td className="p-3 whitespace-nowrap">{fmtDataHora(p.datahora)}</td>
-                    <td className="p-3 max-w-[260px]"><div className="truncate" title={p.portico || ''}>{p.portico || '—'}</div><div className="text-[10px] text-gray-400 truncate">{p.concessionaria || ''}</div></td>
-                    <td className="p-3 text-right font-black whitespace-nowrap">{p.valor != null ? fmtBRL(p.valor) : <span className="text-gray-400 font-medium">em processamento</span>}</td>
+                  <tr key={p.id} className="border-t border-surface-muted">
+                    <td className="px-3 py-2.5 whitespace-nowrap"><div className="font-semibold text-navy">{v?.apelido || '—'}</div><div className="text-[11px] font-mono text-gray-400">{p.placa}</div></td>
+                    <td className="px-3 py-2.5 whitespace-nowrap">{fmtDataHora(p.datahora)}</td>
+                    <td className="px-3 py-2.5 max-w-[260px]"><div className="truncate" title={p.portico || ''}>{p.portico || '—'}</div><div className="text-[11px] text-gray-400 truncate">{p.concessionaria || ''}</div></td>
+                    <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap">{p.valor != null ? fmtBRL(p.valor) : <span className="text-gray-400 font-medium">em processamento</span>}</td>
                     <td className={`p-3 whitespace-nowrap ${corPrazo}`}>
                       {p.data_limite_pagamento ? fmtData(p.data_limite_pagamento) : '—'}
-                      {p.status === 'ABERTO' && dias !== null && <div className="text-[10px]">{dias < 0 ? `vencido há ${-dias} dia(s)` : dias === 0 ? 'vence hoje' : `em ${dias} dia(s)`}</div>}
+                      {p.status === 'ABERTO' && dias !== null && <div className="text-[11px]">{dias < 0 ? `vencido há ${-dias} dia(s)` : dias === 0 ? 'vence hoje' : `em ${dias} dia(s)`}</div>}
                     </td>
-                    <td className="p-3 whitespace-nowrap">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       {p.status === 'PAGO'
-                        ? <><span className="inline-block px-2 py-0.5 rounded-full border text-[10px] font-black uppercase bg-green-100 text-green-700 border-green-300">Pago</span><div className="text-[10px] text-gray-400 mt-0.5">{p.pago_por}</div></>
-                        : <span className="text-[10px] font-bold text-gray-500">{p.situacao_origem || 'Pendente'}</span>}
+                        ? <><span className="inline-block px-2 py-0.5 rounded-full border text-[11px] font-medium bg-green-100 text-green-700 border-green-300">Pago</span><div className="text-[11px] text-gray-400 mt-0.5">{p.pago_por}</div></>
+                        : <span className="text-[11px] font-semibold text-gray-500">{p.situacao_origem || 'Pendente'}</span>}
                     </td>
-                    <td className="p-3 whitespace-nowrap text-right">
+                    <td className="px-3 py-2.5 whitespace-nowrap text-right">
                       {p.status === 'ABERTO'
-                        ? <button onClick={() => marcar(p, false)} disabled={salvandoId === p.id} className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-green-600 text-white hover:bg-green-700 disabled:opacity-50">✔ Paguei</button>
-                        : !p.baixa_automatica && <button onClick={() => marcar(p, true)} disabled={salvandoId === p.id} className="text-[10px] font-black uppercase text-gray-500 underline">Reabrir</button>}
+                        ? <button onClick={() => marcar(p, false)} disabled={salvandoId === p.id} className={botaoCls('sucesso', 'sm')}>✔ Paguei</button>
+                        : !p.baixa_automatica && <button onClick={() => marcar(p, true)} disabled={salvandoId === p.id} className="text-[11px] font-bold text-gray-500 underline">Reabrir</button>}
                     </td>
                   </tr>
                 );
@@ -1120,7 +1088,7 @@ function AbaPedagios({ pedagios, disponivel, provedorOk, veiculoPorId, accessTok
           </table>
         </div>
       )}
-      <p className="text-[10px] text-gray-400">Passagens Free Flow consultadas na SENATRAN (segunda e quinta automaticamente). Quando a passagem some da lista de pendentes, o sistema marca como paga.</p>
+      <p className="text-[11px] text-gray-400">Passagens Free Flow consultadas na SENATRAN (segunda e quinta automaticamente). Quando a passagem some da lista de pendentes, o sistema marca como paga.</p>
     </div>
   );
 }
@@ -1144,10 +1112,10 @@ function ResumoCustos({ consultas, debitos }: { consultas: ConsultaMulta[]; debi
   const novasMes = debitos.filter(d => d.tipo === 'MULTA' && (d.primeira_consulta_em || d.created_at).slice(0, 7) === mes);
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 mb-3">
+    <div className="bg-white rounded-xl border border-line shadow-sm p-4 mb-3">
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <p className="text-[10px] font-black uppercase tracking-wider text-gray-500">💰 Custos do mês</p>
-        <input type="month" value={mes} onChange={e => setMes(e.target.value || mesAtualIso())} className="p-1.5 border border-[#E2E8F0] rounded-lg text-xs" />
+        <p className="text-[12px] font-medium text-gray-500">💰 Custos do mês</p>
+        <input type="month" value={mes} onChange={e => setMes(e.target.value || mesAtualIso())} className="p-1.5 border border-line rounded-lg text-xs" />
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi titulo="Consultas Infosimples" valor={fmtBRL(somaInfo)} sub={`${infosimples.length} chamada(s)`} />
@@ -1156,11 +1124,11 @@ function ResumoCustos({ consultas, debitos }: { consultas: ConsultaMulta[]; debi
         <Kpi titulo="Por não indicar condutor" valor={fmtBRL(nicsMes.reduce((s, d) => s + d.valor, 0))} sub={`${nicsMes.length} NIC nova(s) · ${novasMes.length} multa(s) nova(s) no mês`} destaque={nicsMes.length > 0} />
       </div>
       {porServico.size > 0 && (
-        <p className="text-[10px] text-gray-500 mt-2">
+        <p className="text-[11px] text-gray-500 mt-2">
           {Array.from(porServico.entries()).map(([k, v]) => `${k}: ${v.qtd}× = ${fmtBRL(v.valor)}`).join(' · ')}
         </p>
       )}
-      <p className="text-[10px] text-gray-400 mt-1">Considera as últimas 200 consultas carregadas. Leituras por IA em dólar (cobradas pela Anthropic).</p>
+      <p className="text-[11px] text-gray-400 mt-1">Considera as últimas 200 consultas carregadas. Leituras por IA em dólar (cobradas pela Anthropic).</p>
     </div>
   );
 }
@@ -1220,13 +1188,13 @@ function Relatorios({ debitos, veiculoPorId, empresaNome }: {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-3 flex flex-wrap items-center gap-2">
-        <span className="text-[10px] font-black uppercase tracking-wider text-gray-500">Período (data da infração)</span>
+      <div className="bg-white rounded-xl border border-line shadow-sm p-3 flex flex-wrap items-center gap-2">
+        <span className="text-[12px] font-medium text-gray-500">Período (data da infração)</span>
         {([['12M', 'Últimos 12 meses'], ['ANO', 'Este ano'], ['TUDO', 'Tudo']] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setPeriodo(k)} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase border ${periodo === k ? 'bg-[#0C1D4D] text-white border-[#0C1D4D]' : 'bg-white text-[#0C1D4D] border-[#E2E8F0]'}`}>{l}</button>
+          <button key={k} onClick={() => setPeriodo(k)} className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border ${periodo === k ? 'bg-navy text-white border-navy' : 'bg-white text-navy border-line'}`}>{l}</button>
         ))}
         <span className="flex-1" />
-        <button onClick={exportar} disabled={base.length === 0} className="px-4 py-2 rounded-lg text-xs font-black uppercase tracking-wider bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50">📥 Exportar Excel</button>
+        <button onClick={exportar} disabled={base.length === 0} className={botaoCls('sucesso', 'sm')}>📥 Exportar Excel</button>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1248,28 +1216,28 @@ function Relatorios({ debitos, veiculoPorId, empresaNome }: {
 function TabelaRanking({ titulo, colNome, colQtd, linhas }: { titulo: string; colNome: string; colQtd: string; linhas: { nome: string; qtd: number; valor: number; nic: number; aberto: number }[] }) {
   const max = Math.max(1, ...linhas.map(l => l.valor));
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
-      <p className="px-4 pt-4 pb-2 text-[10px] font-black uppercase tracking-wider text-gray-500">{titulo}</p>
+    <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
+      <p className="px-4 pt-4 pb-2 text-[12px] font-medium text-gray-500">{titulo}</p>
       {linhas.length === 0 ? <p className="px-4 pb-4 text-xs text-gray-400">Nada no período.</p> : (
         <div className="overflow-x-auto">
-          <table className="w-full text-xs min-w-[420px]">
+          <table className={`${tab.tabela} min-w-[420px]`}>
             <thead>
-              <tr className="text-[9px] uppercase tracking-wider text-gray-400 text-left">
-                <th className="px-4 py-2">{colNome}</th><th className="px-2 py-2 text-right">{colQtd}</th><th className="px-2 py-2 text-right">NIC</th>
-                <th className="px-2 py-2 text-right">Em aberto</th><th className="px-4 py-2 text-right">Total</th>
+              <tr className={tab.cabecalho}>
+                <th className={tab.th}>{colNome}</th><th className={`${tab.th} text-right`}>{colQtd}</th><th className={`${tab.th} text-right`}>NIC</th>
+                <th className={`${tab.th} text-right`}>Em aberto</th><th className={`${tab.th} text-right`}>Total</th>
               </tr>
             </thead>
             <tbody>
               {linhas.map(l => (
-                <tr key={l.nome} className="border-t border-[#F1F5F9]">
+                <tr key={l.nome} className="border-t border-surface-muted">
                   <td className="px-4 py-2">
-                    <div className="font-bold text-[#0C1D4D]">{l.nome}</div>
-                    <div className="h-1.5 mt-1 rounded-full bg-[#F1F5F9]"><div className="h-1.5 rounded-full bg-rose-400" style={{ width: `${(l.valor / max) * 100}%` }} /></div>
+                    <div className="font-semibold text-navy">{l.nome}</div>
+                    <div className="h-1.5 mt-1 rounded-full bg-surface-muted"><div className="h-1.5 rounded-full bg-rose-400" style={{ width: `${(l.valor / max) * 100}%` }} /></div>
                   </td>
                   <td className="px-2 py-2 text-right">{l.qtd}</td>
-                  <td className={`px-2 py-2 text-right ${l.nic ? 'text-red-600 font-black' : 'text-gray-300'}`}>{l.nic || '—'}</td>
+                  <td className={`px-2 py-2 text-right ${l.nic ? 'text-red-600 font-bold' : 'text-gray-300'}`}>{l.nic || '—'}</td>
                   <td className="px-2 py-2 text-right whitespace-nowrap">{l.aberto ? fmtBRL(l.aberto) : '—'}</td>
-                  <td className="px-4 py-2 text-right font-black whitespace-nowrap">{fmtBRL(l.valor)}</td>
+                  <td className="px-4 py-2 text-right font-bold whitespace-nowrap">{fmtBRL(l.valor)}</td>
                 </tr>
               ))}
             </tbody>
@@ -1463,22 +1431,22 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
     <Modal titulo={`${ICONE_TIPO[d.tipo]} ${LABEL_TIPO[d.tipo]}${d.auto_infracao ? ` · AIT ${d.auto_infracao}` : ''}`} onFechar={onFechar} largo>
       {/* Cabeçalho */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        <span className={`px-2 py-0.5 rounded-full border text-[10px] font-black uppercase ${s.cls}`}>{s.label}</span>
-        {d.baixa_automatica && <span className="text-[10px] text-green-700 font-bold">baixado automaticamente (sumiu da consulta do Detran)</span>}
-        <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${corSeloEmpresa(d.empresa_id)}`}>{d.empresa_id === null ? '🌐 Todas as empresas' : empresaNome}</span>
-        {d.origem === 'MANUAL' && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">Manual</span>}
-        {d.fonte === 'RENAINF' && <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">RENAINF (outro estado)</span>}
+        <span className={`px-2 py-0.5 rounded-full border text-[11px] font-medium ${s.cls}`}>{s.label}</span>
+        {d.baixa_automatica && <span className="text-[11px] text-green-700 font-semibold">baixado automaticamente (sumiu da consulta do Detran)</span>}
+        <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${corSeloEmpresa(d.empresa_id)}`}>{d.empresa_id === null ? '🌐 Todas as empresas' : empresaNome}</span>
+        {d.origem === 'MANUAL' && <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">Manual</span>}
+        {d.fonte === 'RENAINF' && <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">RENAINF (outro estado)</span>}
         <span className="flex-1" />
-        <span className="text-2xl font-black text-[#0C1D4D]">{fmtBRL(d.valor)}</span>
+        <span className="text-2xl font-bold text-navy">{fmtBRL(d.valor)}</span>
       </div>
 
       {/* NIC: ligação com a infração original */}
       {d.eh_nic && (
-        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-xs">
-          <p className="font-black text-red-700 uppercase text-[10px] tracking-wider mb-1">⚠ Multa por não identificação do condutor</p>
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-xs">
+          <p className="font-medium text-red-700 text-[11px] mb-1">⚠ Multa por não identificação do condutor</p>
           <p className="text-red-800">Cobrada da empresa porque o condutor da infração original não foi indicado no prazo.</p>
           {origem ? (
-            <button onClick={() => onAbrir(origem.id)} className="mt-2 text-left underline font-bold text-red-800">
+            <button onClick={() => onAbrir(origem.id)} className="mt-2 text-left underline font-semibold text-red-800">
               Infração original: AIT {origem.auto_infracao || 'S/N'} · {fmtData(origem.data_infracao)} {fmtHora(origem.hora_infracao)} · {fmtBRL(origem.valor)}{origem.condutor_nome ? ` · condutor ${origem.condutor_nome}` : ''} →
             </button>
           ) : (
@@ -1487,9 +1455,9 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
         </div>
       )}
       {nicsDaOrigem.length > 0 && (
-        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
           ⚠ Esta infração gerou {nicsDaOrigem.length} multa(s) por não identificação do condutor ({fmtBRL(nicsDaOrigem.reduce((s2, n) => s2 + n.valor, 0))}):{' '}
-          {nicsDaOrigem.map(n => <button key={n.id} onClick={() => onAbrir(n.id)} className="underline font-bold mr-2">AIT {n.auto_infracao || 'S/N'}</button>)}
+          {nicsDaOrigem.map(n => <button key={n.id} onClick={() => onAbrir(n.id)} className="underline font-semibold mr-2">AIT {n.auto_infracao || 'S/N'}</button>)}
         </div>
       )}
 
@@ -1502,7 +1470,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
           : pendente && dias !== null && dias <= 7 ? 'border-amber-300 bg-amber-50 text-amber-800'
           : 'border-sky-200 bg-sky-50 text-sky-800';
         return (
-          <div className={`mb-4 rounded-xl border p-3 text-xs flex flex-wrap items-center gap-2 ${cor}`}>
+          <div className={`mb-4 rounded-lg border p-3 text-xs flex flex-wrap items-center gap-2 ${cor}`}>
             {d.prazo_indicacao_condutor && (
               <span>
                 ⏳ Prazo para indicar o condutor: <strong>{fmtData(d.prazo_indicacao_condutor)}</strong>
@@ -1514,20 +1482,20 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
               </span>
             )}
             <span className="flex-1" />
-            {d.notificacao_url && <a href={d.notificacao_url} target="_blank" rel="noreferrer" className="underline font-bold">📎 Ver notificação</a>}
+            {d.notificacao_url && <a href={d.notificacao_url} target="_blank" rel="noreferrer" className="underline font-semibold">📎 Ver notificação</a>}
             {d.prazo_indicacao_condutor && d.status === 'ABERTO' && (
               d.condutor_indicado_em
-                ? <button onClick={() => marcarIndicacao(true)} disabled={!!salvando} className="text-[10px] font-black uppercase underline">Desfazer</button>
+                ? <button onClick={() => marcarIndicacao(true)} disabled={!!salvando} className="text-[11px] font-bold underline">Desfazer</button>
                 : <button onClick={() => marcarIndicacao(false)} disabled={!!salvando || !d.condutor_nome}
                     title={!d.condutor_nome ? 'Defina o condutor primeiro' : ''}
-                    className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50">✔ Indicação feita no órgão</button>
+                    className={botaoCls('sucesso', 'sm')}>✔ Indicação feita no órgão</button>
             )}
           </div>
         );
       })()}
 
       {/* Dados */}
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 bg-[#F8FAFC] rounded-xl p-4 text-xs mb-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-3 bg-surface-alt rounded-lg p-4 text-xs mb-4">
         <Info label="Veículo" valor={veiculo ? `${veiculo.apelido} · ${veiculo.placa}` : '—'} />
         <Info label="Vencimento" valor={fmtData(d.data_vencimento)} />
         {ehMulta && <Info label={d.eh_nic ? 'Data da NIC' : 'Infração'} valor={`${fmtData(d.data_infracao)} ${fmtHora(d.hora_infracao)}`} />}
@@ -1547,28 +1515,28 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
           {d.condutor_nome ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="font-black text-[#0C1D4D]">{d.condutor_nome}</p>
-                <p className="text-[10px] text-gray-500">Confirmado por {d.condutor_confirmado_por} em {fmtDataHora(d.condutor_confirmado_em)}{d.condutor_checklist_id ? ' · pelo checklist' : ' · escolha manual'}</p>
-                {d.condutor_avisado_em && <p className="text-[10px] text-sky-700 font-bold">📲 Avisado por WhatsApp em {fmtDataHora(d.condutor_avisado_em)} ({d.condutor_avisado_por})</p>}
-                {d.condutor_indicado_em && <p className="text-[10px] text-emerald-700 font-bold">✔ Indicado ao órgão em {fmtDataHora(d.condutor_indicado_em)} ({d.condutor_indicado_por})</p>}
+                <p className="font-bold text-navy">{d.condutor_nome}</p>
+                <p className="text-[11px] text-gray-500">Confirmado por {d.condutor_confirmado_por} em {fmtDataHora(d.condutor_confirmado_em)}{d.condutor_checklist_id ? ' · pelo checklist' : ' · escolha manual'}</p>
+                {d.condutor_avisado_em && <p className="text-[11px] text-sky-700 font-semibold">📲 Avisado por WhatsApp em {fmtDataHora(d.condutor_avisado_em)} ({d.condutor_avisado_por})</p>}
+                {d.condutor_indicado_em && <p className="text-[11px] text-emerald-700 font-semibold">✔ Indicado ao órgão em {fmtDataHora(d.condutor_indicado_em)} ({d.condutor_indicado_por})</p>}
               </div>
               <div className="flex gap-3 items-center">
-                <button onClick={avisarCondutor} disabled={!!salvando} className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-50">
+                <button onClick={avisarCondutor} disabled={!!salvando} className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-50">
                   {salvando === 'aviso' ? 'Enviando...' : d.condutor_avisado_em ? '📲 Avisar de novo' : '📲 Avisar condutor'}
                 </button>
                 {!d.desconto_lancado_em && (
-                  <button onClick={() => definirCondutor(null, null)} disabled={!!salvando} className="text-[10px] font-black uppercase text-red-600 underline">Trocar</button>
+                  <button onClick={() => definirCondutor(null, null)} disabled={!!salvando} className="text-[11px] font-bold text-red-600 underline">Trocar</button>
                 )}
               </div>
               {!d.eh_nic && !d.condutor_indicado_em && d.status === 'ABERTO' && (
-                <div className="w-full flex flex-wrap items-center gap-2 pt-2 border-t border-[#F1F5F9]">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-gray-400">Indicar ao órgão:</span>
+                <div className="w-full flex flex-wrap items-center gap-2 pt-2 border-t border-surface-muted">
+                  <span className="text-[12px] font-medium text-gray-400">Indicar ao órgão:</span>
                   <button onClick={() => prepararIndicacao('SNE')} disabled={!!salvando}
-                    className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase border border-[#E2E8F0] text-[#0C1D4D] hover:border-[#336699] disabled:opacity-50">
+                    className={botaoCls('secundario', 'sm')}>
                     {salvando === 'indicacao-SNE' ? '...' : '📋 Dados para o SNE'}
                   </button>
                   <button onClick={() => prepararIndicacao('FICI')} disabled={!!salvando}
-                    className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase border border-[#E2E8F0] text-[#0C1D4D] hover:border-[#336699] disabled:opacity-50">
+                    className={botaoCls('secundario', 'sm')}>
                     {salvando === 'indicacao-FICI' ? 'Gerando...' : '📄 Formulário FICI (PDF)'}
                   </button>
                 </div>
@@ -1577,36 +1545,36 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
           ) : (
             <>
               {d.eh_nic && origemInfo && !origemInfo.condutor_nome && (
-                <p className="text-[10px] text-gray-500 mb-2">Buscando quem dirigia na infração original (AIT {origemInfo.auto_infracao || 'S/N'}, {fmtData(origemInfo.data_infracao)} {fmtHora(origemInfo.hora_infracao)}).</p>
+                <p className="text-[11px] text-gray-500 mb-2">Buscando quem dirigia na infração original (AIT {origemInfo.auto_infracao || 'S/N'}, {fmtData(origemInfo.data_infracao)} {fmtHora(origemInfo.hora_infracao)}).</p>
               )}
               {candidatos === null ? <p className="text-xs text-gray-400">Buscando no checklist de veículos...</p>
                 : candidatos.length === 0 ? <p className="text-xs text-gray-500">Nenhum checklist de saída/retorno deste veículo cobre a data {d.eh_nic && origemInfo ? 'da infração original' : 'da infração'}. Escolha o condutor manualmente.</p>
                 : (
                   <div className="space-y-2 mb-3">
                     {candidatos.map((c, i) => (
-                      <div key={`${c.checklist_id || 'origem'}-${i}`} className={`flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border ${c.precisao !== 'DIA' ? 'border-emerald-300 bg-emerald-50' : 'border-[#E2E8F0] bg-white'}`}>
+                      <div key={`${c.checklist_id || 'origem'}-${i}`} className={`flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border ${c.precisao !== 'DIA' ? 'border-emerald-300 bg-emerald-50' : 'border-line bg-white'}`}>
                         <div className="text-xs">
-                          <p className="font-black text-[#0C1D4D]">
+                          <p className="font-bold text-navy">
                             {c.motorista_nome}{' '}
-                            {c.precisao === 'ORIGEM' ? <span className="text-emerald-700 text-[10px]">✔ condutor já confirmado na infração original</span>
-                              : c.precisao === 'HORARIO' ? <span className="text-emerald-700 text-[10px]">✔ estava com o veículo no horário</span>
-                              : <span className="text-amber-600 text-[10px]">usou o veículo no dia</span>}
+                            {c.precisao === 'ORIGEM' ? <span className="text-emerald-700 text-[11px]">✔ condutor já confirmado na infração original</span>
+                              : c.precisao === 'HORARIO' ? <span className="text-emerald-700 text-[11px]">✔ estava com o veículo no horário</span>
+                              : <span className="text-amber-600 text-[11px]">usou o veículo no dia</span>}
                           </p>
-                          {c.numero !== null && <p className="text-[10px] text-gray-500">CKL-VEI-{String(c.numero).padStart(6, '0')} · saída {fmtDataHora(c.saida_em)} · retorno {c.retorno_em ? fmtDataHora(c.retorno_em) : 'sem retorno'}{c.destino ? ` · ${c.destino}` : ''}</p>}
+                          {c.numero !== null && <p className="text-[11px] text-gray-500">CKL-VEI-{String(c.numero).padStart(6, '0')} · saída {fmtDataHora(c.saida_em)} · retorno {c.retorno_em ? fmtDataHora(c.retorno_em) : 'sem retorno'}{c.destino ? ` · ${c.destino}` : ''}</p>}
                         </div>
                         <button onClick={() => definirCondutor(c.motorista_nome, c.checklist_id)} disabled={!!salvando}
-                          className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50">Confirmar</button>
+                          className={botaoCls('sucesso', 'sm')}>Confirmar</button>
                       </div>
                     ))}
                   </div>
                 )}
               <div className="flex gap-2">
-                <select value={escolhaManual} onChange={e => setEscolhaManual(e.target.value)} className="flex-1 p-2 border border-[#E2E8F0] rounded-lg text-xs">
+                <select value={escolhaManual} onChange={e => setEscolhaManual(e.target.value)} className="flex-1 p-2 border border-line rounded-lg text-xs">
                   <option value="">Escolher outro colaborador...</option>
                   {motoristas.map(m => <option key={m.nome} value={m.nome}>{m.nome}{m.pode_dirigir ? ' 🚗' : ''}</option>)}
                 </select>
                 <button onClick={() => escolhaManual && definirCondutor(escolhaManual, null)} disabled={!escolhaManual || !!salvando}
-                  className="px-3 py-2 rounded-lg text-[10px] font-black uppercase bg-[#0C1D4D] text-white disabled:opacity-50">Definir</button>
+                  className={botaoCls('primario', 'sm')}>Definir</button>
               </div>
             </>
           )}
@@ -1618,26 +1586,26 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
         <Secao titulo="💸 Desconto em folha">
           {d.desconto_lancado_em ? (
             <div className="text-xs">
-              <p className="font-black text-emerald-700">{d.desconto_parcelas}x de {fmtBRL(d.desconto_valor_parcela)} a partir de {(d.desconto_mes_inicio || '').split('-').reverse().join('/')}</p>
-              <p className="text-[10px] text-gray-500">“{d.desconto_descricao}” · lançado por {d.desconto_lancado_por} em {fmtDataHora(d.desconto_lancado_em)}. Ajustes ou exclusão: RH › Holerite › Bônus e Descontos.</p>
+              <p className="font-bold text-emerald-700">{d.desconto_parcelas}x de {fmtBRL(d.desconto_valor_parcela)} a partir de {(d.desconto_mes_inicio || '').split('-').reverse().join('/')}</p>
+              <p className="text-[11px] text-gray-500">“{d.desconto_descricao}” · lançado por {d.desconto_lancado_por} em {fmtDataHora(d.desconto_lancado_em)}. Ajustes ou exclusão: RH › Holerite › Bônus e Descontos.</p>
             </div>
           ) : d.status === 'CANCELADO' ? (
             <p className="text-xs text-gray-500">Débito cancelado — sem desconto.</p>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 items-end">
               <Campo label="Valor a descontar">
-                <input inputMode="decimal" value={valorDesconto} onChange={e => setValorDesconto(e.target.value)} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" />
+                <input inputMode="decimal" value={valorDesconto} onChange={e => setValorDesconto(e.target.value)} className="w-full p-2 border border-line rounded-lg text-sm" />
               </Campo>
               <Campo label="Parcelas">
-                <select value={parcelas} onChange={e => setParcelas(Number(e.target.value))} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm">
+                <select value={parcelas} onChange={e => setParcelas(Number(e.target.value))} className="w-full p-2 border border-line rounded-lg text-sm">
                   {Array.from({ length: 12 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}x</option>)}
                 </select>
               </Campo>
               <Campo label="1º desconto em">
-                <input type="month" value={mesInicio} min={mesAtualIso()} onChange={e => setMesInicio(e.target.value)} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" />
+                <input type="month" value={mesInicio} min={mesAtualIso()} onChange={e => setMesInicio(e.target.value)} className="w-full p-2 border border-line rounded-lg text-sm" />
               </Campo>
               <button onClick={lancarDesconto} disabled={!!salvando || !(valorDescontoNum > 0) || !mesInicio}
-                className="px-3 py-2.5 rounded-lg text-[10px] font-black uppercase bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50">
+                className={botaoCls('sucesso', 'sm')}>
                 {salvando === 'desconto' ? 'Lançando...' : `Lançar ${parcelas}x ${fmtBRL(valorParcela)}`}
               </button>
             </div>
@@ -1650,10 +1618,10 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
         <Secao titulo="⚖️ Defesa / recurso">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
             <Campo label="Prazo de defesa">
-              <input type="date" value={prazoDefesa} onChange={e => setPrazoDefesa(e.target.value)} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" />
+              <input type="date" value={prazoDefesa} onChange={e => setPrazoDefesa(e.target.value)} className="w-full p-2 border border-line rounded-lg text-sm" />
             </Campo>
             <Campo label="Situação do recurso">
-              <select value={recursoStatus} onChange={e => setRecursoStatus(e.target.value as typeof recursoStatus)} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm">
+              <select value={recursoStatus} onChange={e => setRecursoStatus(e.target.value as typeof recursoStatus)} className="w-full p-2 border border-line rounded-lg text-sm">
                 <option value="">Sem recurso</option>
                 <option value="PROTOCOLADO">Protocolado (aguardando)</option>
                 <option value="DEFERIDO">Deferido (multa anulada)</option>
@@ -1661,18 +1629,18 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
               </select>
             </Campo>
             <Campo label="Nº do protocolo">
-              <input value={recursoProtocolo} onChange={e => setRecursoProtocolo(e.target.value)} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm font-mono" />
+              <input value={recursoProtocolo} onChange={e => setRecursoProtocolo(e.target.value)} className="w-full p-2 border border-line rounded-lg text-sm font-mono" />
             </Campo>
           </div>
           {d.prazo_defesa && d.status === 'ABERTO' && !d.recurso_status && (() => {
             const dias = diasAte(d.prazo_defesa);
-            return <p className={`text-[10px] font-bold mt-2 ${dias < 0 ? 'text-gray-400' : dias <= 7 ? 'text-amber-700' : 'text-sky-700'}`}>
+            return <p className={`text-[11px] font-semibold mt-2 ${dias < 0 ? 'text-gray-400' : dias <= 7 ? 'text-amber-700' : 'text-sky-700'}`}>
               {dias < 0 ? `Prazo de defesa encerrado em ${fmtData(d.prazo_defesa)}.` : `Defesa prévia até ${fmtData(d.prazo_defesa)} (${dias === 0 ? 'hoje' : `${dias} dia(s)`}).`}
             </p>;
           })()}
-          {d.recurso_atualizado_em && <p className="text-[10px] text-gray-400 mt-1">Atualizado por {d.recurso_atualizado_por} em {fmtDataHora(d.recurso_atualizado_em)}.</p>}
+          {d.recurso_atualizado_em && <p className="text-[11px] text-gray-400 mt-1">Atualizado por {d.recurso_atualizado_por} em {fmtDataHora(d.recurso_atualizado_em)}.</p>}
           {recursoMudou && (
-            <button onClick={salvarRecurso} disabled={!!salvando} className="mt-2 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-[#0C1D4D] text-white disabled:opacity-50">
+            <button onClick={salvarRecurso} disabled={!!salvando} className={`${botaoCls('primario', 'sm')} mt-2`}>
               {salvando === 'recurso' ? 'Salvando...' : 'Salvar recurso'}
             </button>
           )}
@@ -1682,25 +1650,25 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
       {/* Pagamento (OP) */}
       <Secao titulo="💳 Pagamento">
         {ehMulta && (
-          <div className="mb-3 pb-3 border-b border-[#F1F5F9]">
+          <div className="mb-3 pb-3 border-b border-surface-muted">
             {d.linha_digitavel ? (
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[9px] font-black uppercase tracking-wider text-gray-400">Linha digitável</span>
-                  {d.boleto_fonte && <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{d.boleto_fonte === 'SENATRAN' ? 'SENATRAN (SNE)' : d.boleto_fonte === 'PREFEITURA_SP' ? 'Prefeitura SP' : d.boleto_fonte === 'DER_SP' ? 'DER-SP (lido do PDF)' : d.boleto_fonte === 'ESCANEADO' ? 'Escaneado' : 'Digitado'}</span>}
-                  {boletoAtual && !boletoAtual.valido && <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">⚠ DV não confere</span>}
-                  {d.boleto_com_desconto && <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">40% SNE</span>}
+                  <span className="text-[12px] font-medium text-gray-400">Linha digitável</span>
+                  {d.boleto_fonte && <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{d.boleto_fonte === 'SENATRAN' ? 'SENATRAN (SNE)' : d.boleto_fonte === 'PREFEITURA_SP' ? 'Prefeitura SP' : d.boleto_fonte === 'DER_SP' ? 'DER-SP (lido do PDF)' : d.boleto_fonte === 'ESCANEADO' ? 'Escaneado' : 'Digitado'}</span>}
+                  {boletoAtual && !boletoAtual.valido && <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">⚠ DV não confere</span>}
+                  {d.boleto_com_desconto && <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">40% SNE</span>}
                 </div>
                 {(d.boleto_valor != null || d.boleto_vencimento) && (
                   <p className="text-xs text-gray-600">
-                    {d.boleto_valor != null && <>A pagar: <b className="text-[#0C1D4D]">{fmtBRL(d.boleto_valor)}</b>{d.boleto_com_desconto && Number(d.valor) > Number(d.boleto_valor) && <span className="text-gray-400"> (de {fmtBRL(d.valor)})</span>}</>}
-                    {d.boleto_vencimento && <>{d.boleto_valor != null ? ' · ' : ''}Vence <b className={diasAte(d.boleto_vencimento) < 0 ? 'text-red-600' : 'text-[#0C1D4D]'}>{fmtData(d.boleto_vencimento)}</b></>}
+                    {d.boleto_valor != null && <>A pagar: <b className="text-navy">{fmtBRL(d.boleto_valor)}</b>{d.boleto_com_desconto && Number(d.valor) > Number(d.boleto_valor) && <span className="text-gray-400"> (de {fmtBRL(d.valor)})</span>}</>}
+                    {d.boleto_vencimento && <>{d.boleto_valor != null ? ' · ' : ''}Vence <b className={diasAte(d.boleto_vencimento) < 0 ? 'text-red-600' : 'text-navy'}>{fmtData(d.boleto_vencimento)}</b></>}
                   </p>
                 )}
-                <p className="font-mono text-sm font-bold text-[#0C1D4D] break-all">{formatarLinhaDigitavel(d.linha_digitavel)}</p>
-                <div className="flex flex-wrap gap-3 text-[10px] font-black uppercase">
-                  <button onClick={copiarLinha} className="text-[#336699] underline">📋 Copiar</button>
-                  {d.boleto_url && <a href={d.boleto_url} target="_blank" rel="noreferrer" className="text-[#336699] underline">🧾 Abrir boleto (PDF)</a>}
+                <p className="font-mono text-sm font-semibold text-navy break-all">{formatarLinhaDigitavel(d.linha_digitavel)}</p>
+                <div className="flex flex-wrap gap-3 text-[11px] font-medium">
+                  <button onClick={copiarLinha} className="text-accent underline">📋 Copiar</button>
+                  {d.boleto_url && <a href={d.boleto_url} target="_blank" rel="noreferrer" className="text-accent underline">🧾 Abrir boleto (PDF)</a>}
                   {d.boleto_atualizado_em && <span className="text-gray-400 normal-case font-medium">atualizado em {fmtDataHora(d.boleto_atualizado_em)}</span>}
                 </div>
               </div>
@@ -1716,61 +1684,61 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
               )
             )}
             {d.boleto_desconto_indisponivel && !d.boleto_com_desconto && d.status === 'ABERTO' && (
-              <p className="text-[10px] text-gray-400 mb-1">O órgão autuador não ofereceu o boleto com 40% do SNE para esta multa.</p>
+              <p className="text-[11px] text-gray-400 mb-1">O órgão autuador não ofereceu o boleto com 40% do SNE para esta multa.</p>
             )}
             {d.status === 'ABERTO' && (
               <div className="flex flex-wrap items-center gap-2 mt-2">
                 <button onClick={buscarBoleto} disabled={buscandoBoleto}
-                  className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-[#0C1D4D] text-white hover:bg-[#284B8C] disabled:opacity-50">
+                  className={botaoCls('primario', 'sm')}>
                   {buscandoBoleto ? 'Buscando...' : d.linha_digitavel ? '🔄 Atualizar boleto' : d.boleto_solicitado_em ? '🔄 Ver se já liberou' : '🔎 Buscar boleto (SENATRAN)'}
                 </button>
                 <input value={linhaEditada} onChange={e => setLinhaEditada(e.target.value)} inputMode="numeric"
-                  className="flex-1 min-w-[220px] p-1.5 border border-[#E2E8F0] rounded-lg text-xs font-mono" placeholder="ou cole a linha digitável aqui" />
+                  className="flex-1 min-w-[220px] p-1.5 border border-line rounded-lg text-xs font-mono" placeholder="ou cole a linha digitável aqui" />
                 {linhaEditada.replace(/\D/g, '') !== (d.linha_digitavel || '') && (
                   <button onClick={() => executar('boleto', () => salvarBoletoAction({ debitoId: d.id, linhaOuCodigo: linhaEditada }, accessToken), linhaEditada.trim() ? 'Linha digitável salva.' : 'Boleto removido.')}
                     disabled={!!salvando || (!!linhaEditada.trim() && !normalizarBoleto(linhaEditada))}
-                    className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50">Salvar</button>
+                    className={botaoCls('sucesso', 'sm')}>Salvar</button>
                 )}
               </div>
             )}
             {ehPrefeituraSP && !prefeituraOk && d.status === 'ABERTO' && (
-              <p className="text-[10px] text-gray-400 mt-1">A reserva pela Prefeitura de SP ainda não está configurada (login do portal no servidor) — a busca usa só a SENATRAN.</p>
+              <p className="text-[11px] text-gray-400 mt-1">A reserva pela Prefeitura de SP ainda não está configurada (login do portal no servidor) — a busca usa só a SENATRAN.</p>
             )}
           </div>
         )}
         {opAtiva ? (
-          <p className="text-xs"><span className="font-black text-indigo-700">OP #{opAtiva.numero_op}</span> · {opAtiva.status}{opAtiva.pago_em ? ` · paga em ${fmtDataHora(opAtiva.pago_em)}` : ''}. Acompanhe em Financeiro › OPs.</p>
+          <p className="text-xs"><span className="font-bold text-indigo-700">OP #{opAtiva.numero_op}</span> · {opAtiva.status}{opAtiva.pago_em ? ` · paga em ${fmtDataHora(opAtiva.pago_em)}` : ''}. Acompanhe em Financeiro › OPs.</p>
         ) : d.status === 'ABERTO' ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-gray-500">{d.op?.status === 'REPROVADA' ? `A OP #${d.op.numero_op} foi reprovada. ` : ''}Gera a OP pré-preenchida (natureza Multas e Débitos Veiculares). Para pagar várias de uma vez, marque-as na lista e use “Gerar uma OP”.</p>
-            <button onClick={onCriarOp} className="px-3 py-2 rounded-lg text-[10px] font-black uppercase bg-indigo-600 text-white hover:bg-indigo-700">Criar OP de pagamento</button>
+            <button onClick={onCriarOp} className={botaoCls('primario', 'sm')}>Criar OP de pagamento</button>
           </div>
         ) : <p className="text-xs text-gray-500">Sem OP.</p>}
       </Secao>
 
       {/* Observação + status */}
       <Secao titulo="📝 Observação">
-        <textarea value={observacao} onChange={e => setObservacao(e.target.value)} rows={2} className="w-full p-2 border border-[#E2E8F0] rounded-lg text-sm" placeholder="Ex.: recurso protocolado em 10/11, indicação de condutor enviada..." />
+        <textarea value={observacao} onChange={e => setObservacao(e.target.value)} rows={2} className="w-full p-2 border border-line rounded-lg text-sm" placeholder="Ex.: recurso protocolado em 10/11, indicação de condutor enviada..." />
         {observacao !== (d.observacao || '') && (
           <button onClick={() => executar('obs', () => salvarObservacaoDebitoAction({ debitoId: d.id, observacao }, accessToken), 'Observação salva.')}
-            disabled={!!salvando} className="mt-2 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase bg-[#0C1D4D] text-white disabled:opacity-50">Salvar observação</button>
+            disabled={!!salvando} className={`${botaoCls('primario', 'sm')} mt-2`}>Salvar observação</button>
         )}
       </Secao>
 
-      <div className="flex flex-wrap justify-end gap-2 mt-4 pt-4 border-t border-[#F1F5F9]">
+      <div className="flex flex-wrap justify-end gap-2 mt-4 pt-4 border-t border-surface-muted">
         {d.origem === 'MANUAL' && (
           <>
-            <button onClick={excluir} disabled={!!salvando} className="px-4 py-2 rounded-lg text-xs font-black uppercase border border-red-200 text-red-600 hover:bg-red-50">Excluir</button>
-            <button onClick={onEditarManual} disabled={!!salvando} className="px-4 py-2 rounded-lg text-xs font-black uppercase border border-[#E2E8F0] text-[#0C1D4D]">Editar</button>
+            <button onClick={excluir} disabled={!!salvando} className={botaoCls('secundario', 'sm')}>Excluir</button>
+            <button onClick={onEditarManual} disabled={!!salvando} className={botaoCls('secundario', 'sm')}>Editar</button>
           </>
         )}
         {d.status === 'ABERTO' ? (
           <>
-            <button onClick={() => mudarStatus('CANCELADO')} disabled={!!salvando} className="px-4 py-2 rounded-lg text-xs font-black uppercase border border-[#E2E8F0] text-gray-600">Cancelar débito</button>
-            <button onClick={() => mudarStatus('PAGO')} disabled={!!salvando} className="px-4 py-2 rounded-lg text-xs font-black uppercase bg-green-600 text-white hover:bg-green-700">Marcar como pago</button>
+            <button onClick={() => mudarStatus('CANCELADO')} disabled={!!salvando} className={botaoCls('secundario', 'sm')}>Cancelar débito</button>
+            <button onClick={() => mudarStatus('PAGO')} disabled={!!salvando} className={botaoCls('sucesso', 'sm')}>Marcar como pago</button>
           </>
         ) : (
-          <button onClick={() => mudarStatus('ABERTO')} disabled={!!salvando} className="px-4 py-2 rounded-lg text-xs font-black uppercase border border-[#E2E8F0] text-[#0C1D4D]">Reabrir</button>
+          <button onClick={() => mudarStatus('ABERTO')} disabled={!!salvando} className={botaoCls('secundario', 'sm')}>Reabrir</button>
         )}
       </div>
     </Modal>
@@ -1783,10 +1751,10 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
 function Kpi({ titulo, valor, sub, destaque, onClick }: { titulo: string; valor: string; sub?: string; destaque?: boolean; onClick?: () => void }) {
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag onClick={onClick} className={`text-left bg-white p-4 rounded-2xl border shadow-sm ${destaque ? 'border-red-200' : 'border-[#E2E8F0]'} ${onClick ? 'hover:shadow-md hover:border-red-400 transition-all' : ''}`}>
-      <p className={`text-xl md:text-2xl font-black leading-tight ${destaque ? 'text-red-600' : 'text-[#0C1D4D]'}`}>{valor}</p>
-      <p className="text-[9px] font-black text-gray-500 uppercase tracking-wider leading-tight mt-1">{titulo}</p>
-      {sub && <p className="text-[9px] text-gray-400 font-medium mt-1 truncate">{sub}</p>}
+    <Tag onClick={onClick} className={`text-left bg-white p-4 rounded-xl border shadow-sm ${destaque ? 'border-red-200' : 'border-line'} ${onClick ? 'hover:shadow-md hover:border-red-400 transition-all' : ''}`}>
+      <p className={`text-xl md:text-2xl font-bold leading-tight ${destaque ? 'text-red-600' : 'text-navy'}`}>{valor}</p>
+      <p className="text-[12px] font-medium text-gray-500 leading-tight mt-1">{titulo}</p>
+      {sub && <p className="text-[11px] text-gray-400 font-medium mt-1 truncate">{sub}</p>}
     </Tag>
   );
 }
@@ -1803,9 +1771,9 @@ function Modal({ titulo, onFechar, children, largo }: { titulo: string; onFechar
     // items-center o excesso saía pelos dois lados e o topo (título, ×) ficava
     // inalcançável. overscroll-contain: rolar o modal não rola a página de trás.
     <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-3 overflow-y-auto overscroll-contain" onClick={onFechar}>
-      <div className={`bg-white rounded-2xl shadow-2xl w-full ${largo ? 'max-w-3xl' : 'max-w-xl'} my-auto`} onClick={e => e.stopPropagation()}>
-        <div className="flex justify-between items-center px-5 py-4 border-b border-[#F1F5F9]">
-          <h3 className="font-black text-[#0C1D4D] uppercase tracking-wide text-sm">{titulo}</h3>
+      <div className={`bg-white rounded-xl shadow-2xl w-full ${largo ? 'max-w-3xl' : 'max-w-xl'} my-auto`} onClick={e => e.stopPropagation()}>
+        <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
+          <h3 className="font-bold text-navy text-sm">{titulo}</h3>
           <button onClick={onFechar} className="text-gray-400 hover:text-gray-700 text-xl leading-none" aria-label="Fechar">×</button>
         </div>
         <div className="p-5">{children}</div>
@@ -1816,8 +1784,8 @@ function Modal({ titulo, onFechar, children, largo }: { titulo: string; onFechar
 
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <div className="border border-[#E2E8F0] rounded-xl p-4 mb-3">
-      <p className="text-[10px] font-black uppercase tracking-wider text-gray-500 mb-2">{titulo}</p>
+    <div className="border border-line rounded-lg p-4 mb-3">
+      <p className="text-[12px] font-medium text-gray-500 mb-2">{titulo}</p>
       {children}
     </div>
   );
@@ -1826,7 +1794,7 @@ function Secao({ titulo, children }: { titulo: string; children: React.ReactNode
 function Campo({ label, children, className = '' }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <label className="text-[9px] font-black uppercase tracking-wider text-gray-500 block mb-1">{label}</label>
+      <label className="text-[12px] font-medium text-gray-500 block mb-1">{label}</label>
       {children}
     </div>
   );
@@ -1835,8 +1803,8 @@ function Campo({ label, children, className = '' }: { label: string; children: R
 function Info({ label, valor, className = '' }: { label: string; valor: string; className?: string }) {
   return (
     <div className={className}>
-      <p className="text-[9px] font-black uppercase tracking-wider text-gray-400">{label}</p>
-      <p className="font-bold text-[#0C1D4D] break-words">{valor}</p>
+      <p className="text-[12px] font-medium text-gray-400">{label}</p>
+      <p className="font-semibold text-navy break-words">{valor}</p>
     </div>
   );
 }

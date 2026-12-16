@@ -8,6 +8,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { relatorioCustoFolhaAction } from '../actions-custo-folha';
 import { formatarMoeda } from '../../../lib/formatadores';
+import { tab } from '../../../components/ui/erp';
 
 const BRL = formatarMoeda;
 const MESES_CURTOS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -127,27 +128,27 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
     ['Colaborador', 'Cargo', 'Departamento', 'Contrato', 'Salário/mês', 'Meses no ano', 'Salários', 'Benefícios', '13º', 'Férias', 'Encargos', 'Total ano'],
     pessoas.map(p => [p.nome, p.cargo || '', p.departamento || '', p.tipoContrato || '', p.salarioMensal, p.mesesNoAno, p.anual.salarios, p.anual.beneficios, p.anual.decimo, p.anual.ferias, p.encargos, p.total]));
 
-  const campo = 'p-2 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC]';
-  const rotulo = 'text-[10px] font-black text-gray-500 uppercase tracking-wider';
+  const campo = 'p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt';
+  const rotulo = 'text-[12px] font-medium text-gray-500';
 
   return (
     <div className="space-y-6">
       {/* Controles */}
-      <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-wrap items-end gap-4">
+      <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-end gap-4">
         <div><label className={`${rotulo} block mb-1`}>Ano</label>
           <input type="number" value={ano} onChange={e => setAno(Number(e.target.value) || ano)} className={`${campo} w-24`} /></div>
         <div><label className={`${rotulo} block mb-1`}>Visão</label>
-          <div className="flex bg-gray-100 p-1 rounded-xl">
+          <div className="flex bg-gray-100 p-1 rounded-lg">
             {([['competencia', 'Competência'], ['caixa', 'Caixa']] as const).map(([v, r]) => (
-              <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg ${visao === v ? 'bg-[#0C1D4D] text-white' : 'text-gray-500'}`}>{r}</button>
+              <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg ${visao === v ? 'bg-navy text-white' : 'text-gray-500'}`}>{r}</button>
             ))}
           </div></div>
         <div><label className={`${rotulo} block mb-1`}>Encargos</label>
-          <div className="flex items-center gap-2 text-xs font-bold text-gray-600">
+          <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
             FGTS 8% + INSS patronal
             <input type="text" inputMode="decimal" value={patronal} onChange={e => setPatronal(e.target.value)} className={`${campo} w-16 text-right`} />%
           </div></div>
-        <p className="text-[10px] font-bold text-gray-400 ml-auto max-w-md">
+        <p className="text-[11px] font-semibold text-gray-400 ml-auto max-w-md">
           {visao === 'competencia'
             ? 'Competência: custo do mês, com 13º e férias provisionados em 1/12 (custo real de manter a equipe).'
             : 'Caixa: quando o dinheiro sai — 13º em nov/dez, férias no mês do gozo agendado, lotes pela data de pagamento.'}
@@ -156,8 +157,8 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
       </div>
 
       {/* Simulador */}
-      <div className={`p-4 rounded-2xl shadow-sm border flex flex-wrap items-end gap-4 ${simulando ? 'bg-amber-50 border-amber-300' : 'bg-white border-[#E2E8F0]'}`}>
-        <span className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider w-full sm:w-auto">🧪 Simulador {simulando && <span className="text-amber-700">(ativo — só nos meses projetados)</span>}</span>
+      <div className={`p-4 rounded-xl shadow-sm border flex flex-wrap items-end gap-4 ${simulando ? 'bg-amber-50 border-amber-300' : 'bg-white border-line'}`}>
+        <span className="text-xs font-semibold text-navy w-full sm:w-auto">🧪 Simulador {simulando && <span className="text-amber-700">(ativo — só nos meses projetados)</span>}</span>
         <div><label className={`${rotulo} block mb-1`}>Reajuste %</label>
           <input type="text" inputMode="decimal" value={reajuste} onChange={e => setReajuste(e.target.value)} className={`${campo} w-20 text-right`} /></div>
         <div><label className={`${rotulo} block mb-1`}>A partir de</label>
@@ -173,17 +174,17 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
           <select value={mesNovas} onChange={e => setMesNovas(Number(e.target.value))} className={campo}>
             {MESES_CURTOS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
           </select></div>
-        <label className="flex items-center gap-2 text-[11px] font-bold text-gray-600 pb-2">
+        <label className="flex items-center gap-2 text-[11px] font-semibold text-gray-600 pb-2">
           <input type="checkbox" checked={beneficioNovas} onChange={e => setBeneficioNovas(e.target.checked)} />
           Com benefícios (média {BRL(dados?.simulacaoBase.beneficioMedio || 0)}/mês)
         </label>
-        {simulando && <button onClick={() => { setReajuste('0'); setNovas('0'); }} className="text-[10px] font-black text-amber-700 underline uppercase pb-2">Limpar simulação</button>}
+        {simulando && <button onClick={() => { setReajuste('0'); setNovas('0'); }} className="text-[11px] font-bold text-amber-700 underline pb-2">Limpar simulação</button>}
       </div>
 
       {loading ? (
-        <div className="bg-white p-16 rounded-2xl text-center text-gray-400 font-bold uppercase tracking-wider">Calculando o custo da folha...</div>
+        <div className="bg-white p-16 rounded-xl text-center text-gray-400 font-semibold">Calculando o custo da folha...</div>
       ) : erro ? (
-        <div className="bg-red-50 border border-red-200 p-6 rounded-2xl text-sm font-bold text-red-700">{erro}</div>
+        <div className="bg-red-50 border border-red-200 p-6 rounded-xl text-sm font-semibold text-red-700">{erro}</div>
       ) : dados && (<>
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
@@ -194,50 +195,50 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
             ['Média mensal', BRL(totalAno / 12), `${ano}`],
             ['Por colaborador/ano', BRL(headcount ? totalAno / headcount : 0), `${headcount} ativo(s)${numero(novas) > 0 ? ' com as contratações' : ''}`],
           ].map(([l, v, s]) => (
-            <div key={l} className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4">
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{l}</p>
-              <p className="text-xl font-black text-[#0C1D4D] tabular-nums">{v}</p>
-              <p className="text-[10px] font-bold text-gray-400 mt-0.5">{s}</p>
+            <div key={l} className="bg-white rounded-xl shadow-sm border border-line p-4">
+              <p className="text-[12px] font-medium text-gray-400 mb-1">{l}</p>
+              <p className="text-xl font-bold text-navy tabular-nums">{v}</p>
+              <p className="text-[11px] font-semibold text-gray-400 mt-0.5">{s}</p>
             </div>
           ))}
         </div>
 
         {/* Mês a mês */}
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
-          <div className="flex items-center justify-between p-4 border-b border-[#E2E8F0]">
-            <h3 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">Mês a mês — {visao === 'competencia' ? 'Competência' : 'Caixa'}</h3>
-            <button onClick={exportarMeses} className="text-[10px] font-black bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg uppercase">⬇ CSV</button>
+        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+          <div className="flex items-center justify-between p-4 border-b border-line">
+            <h3 className="text-sm font-semibold text-navy">Mês a mês — {visao === 'competencia' ? 'Competência' : 'Caixa'}</h3>
+            <button onClick={exportarMeses} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg">⬇ CSV</button>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
-              <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
-                  <th className="p-3 text-left">Mês</th>
+            <table className={tab.tabela}>
+              <thead>
+                <tr className={tab.cabecalho}>
+                  <th className={`${tab.th} text-left`}>Mês</th>
                   {['Salários', 'Benefícios', '13º', 'Férias', 'Encargos', 'Rescisões', 'Total'].map(h => <th key={h} className="p-3 text-right">{h}</th>)}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-line">
                 {linhas.map((l, i) => (
                   <tr key={l.mes} className={l.realizado ? '' : 'bg-sky-50/40'}>
-                    <td className="p-3 font-black text-[#0C1D4D] whitespace-nowrap">
+                    <td className="px-3 py-2.5 font-bold text-navy whitespace-nowrap">
                       {MESES_CURTOS[i]}
-                      <span className={`ml-2 text-[9px] font-black px-1.5 py-0.5 rounded uppercase ${l.realizado ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-100 text-sky-700'}`}>{l.realizado ? 'Realizado' : 'Projetado'}</span>
+                      <span className={`ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded ${l.realizado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-sky-50 text-sky-700 ring-sky-200'}`}>{l.realizado ? 'Realizado' : 'Projetado'}</span>
                     </td>
                     {[l.salarios, l.beneficios, l.decimo, l.ferias, l.encargos, l.rescisoes].map((v, j) => <td key={j} className="p-3 text-right tabular-nums text-gray-700">{v ? BRL(v) : '—'}</td>)}
-                    <td className="p-3 text-right tabular-nums font-black text-[#0C1D4D]">{BRL(l.total)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums font-bold text-navy">{BRL(l.total)}</td>
                   </tr>
                 ))}
               </tbody>
-              <tfoot className="bg-[#F8FAFC] border-t-2 border-[#E2E8F0] font-black">
+              <tfoot className="bg-surface-alt border-t-2 border-line font-bold">
                 <tr>
-                  <td className="p-3 text-[#0C1D4D] uppercase text-xs">Total {ano}</td>
+                  <td className="px-3 py-2.5 text-navy text-xs">Total {ano}</td>
                   {(['salarios', 'beneficios', 'decimo', 'ferias', 'encargos', 'rescisoes'] as const).map(k => <td key={k} className="p-3 text-right tabular-nums">{BRL(soma(k))}</td>)}
-                  <td className="p-3 text-right tabular-nums text-[#0C1D4D]">{BRL(totalAno)}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums text-navy">{BRL(totalAno)}</td>
                 </tr>
               </tfoot>
             </table>
           </div>
-          <p className="text-[10px] font-bold text-gray-400 p-4 border-t border-[#E2E8F0]">
+          <p className="text-[11px] font-semibold text-gray-400 p-4 border-t border-line">
             Realizado = o que saiu nos lotes de pagamento (sem os com erro e os desativados) e nos pedidos Flash. Projetado = cadastro de hoje: salário do contrato (nossa folha) ou registrado (só holerite), benefícios do mês (com férias e desligamento), 13º e férias dos contratos que têm direito.
             Encargos = (FGTS 8% + patronal) sobre o salário registrado, 13º e férias de quem recebe holerite da contabilidade — estimativa, não são as guias pagas.
             Hora extra, diárias e bônus variáveis não entram na projeção. Rescisões só aparecem no realizado.
@@ -245,46 +246,46 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
         </div>
 
         {/* Por departamento */}
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4">
-          <h3 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider mb-3">Por departamento — custo anual (cadastro de hoje)</h3>
+        <div className="bg-white rounded-xl shadow-sm border border-line p-4">
+          <h3 className="text-sm font-semibold text-navy mb-3">Por departamento — custo anual (cadastro de hoje)</h3>
           <div className="flex flex-wrap gap-2">
             {porDepartamento.map(([dep, g]) => (
-              <div key={dep} className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-3 py-2">
-                <p className="text-[10px] font-black text-gray-500 uppercase">{dep} · {g.qtd}</p>
-                <p className="text-sm font-black text-[#0C1D4D] tabular-nums">{BRL(g.total)}</p>
+              <div key={dep} className="bg-surface-alt border border-line rounded-lg px-3 py-2">
+                <p className="text-[12px] font-medium text-gray-500">{dep} · {g.qtd}</p>
+                <p className="text-sm font-bold text-navy tabular-nums">{BRL(g.total)}</p>
               </div>
             ))}
           </div>
         </div>
 
         {/* Por colaborador */}
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b border-[#E2E8F0]">
-            <h3 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">Por colaborador — custo anual (cadastro de hoje, competência)</h3>
+        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 p-4 border-b border-line">
+            <h3 className="text-sm font-semibold text-navy">Por colaborador — custo anual (cadastro de hoje, competência)</h3>
             <div className="flex gap-2">
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="🔍 Buscar..." className={`${campo} w-48`} />
-              <button onClick={exportarPessoas} className="text-[10px] font-black bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg uppercase">⬇ CSV</button>
+              <button onClick={exportarPessoas} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg">⬇ CSV</button>
             </div>
           </div>
           <div className="overflow-x-auto max-h-[600px]">
-            <table className="w-full text-sm border-collapse">
-              <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0] sticky top-0">
-                <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
-                  <th className="p-3 text-left">Colaborador</th>
-                  <th className="p-3 text-right">Salário/mês</th>
+            <table className={tab.tabela}>
+              <thead className="sticky top-0 z-10">
+                <tr className={tab.cabecalho}>
+                  <th className={`${tab.th} text-left`}>Colaborador</th>
+                  <th className={`${tab.th} text-right`}>Salário/mês</th>
                   {['Salários', 'Benefícios', '13º', 'Férias', 'Encargos', 'Total ano'].map(h => <th key={h} className="p-3 text-right">{h}</th>)}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0]">
+              <tbody className="divide-y divide-line">
                 {pessoasFiltradas.map(p => (
-                  <tr key={p.nome} className="hover:bg-[#F8FAFC]">
-                    <td className="p-3">
-                      <span className="font-black text-[#0C1D4D] block text-xs">{p.nome}{!p.ativo && <span className="ml-1 text-[9px] font-black bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded uppercase">desligado</span>}</span>
-                      <span className="text-[10px] text-gray-400 font-bold uppercase">{p.cargo || '—'} · {p.tipoContrato || '—'} · {p.mesesNoAno} mês(es)</span>
+                  <tr key={p.nome} className="hover:bg-surface-alt">
+                    <td className="px-3 py-2.5">
+                      <span className="font-semibold text-navy block text-xs">{p.nome}{!p.ativo && <span className="ml-1 text-[11px] font-semibold bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded ">desligado</span>}</span>
+                      <span className="text-[12px] text-gray-400 font-medium">{p.cargo || '—'} · {p.tipoContrato || '—'} · {p.mesesNoAno} mês(es)</span>
                     </td>
-                    <td className="p-3 text-right tabular-nums">{BRL(p.salarioMensal)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums">{BRL(p.salarioMensal)}</td>
                     {[p.anual.salarios, p.anual.beneficios, p.anual.decimo, p.anual.ferias, p.encargos].map((v, j) => <td key={j} className="p-3 text-right tabular-nums text-gray-700">{v ? BRL(v) : '—'}</td>)}
-                    <td className="p-3 text-right tabular-nums font-black text-[#0C1D4D]">{BRL(p.total)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums font-bold text-navy">{BRL(p.total)}</td>
                   </tr>
                 ))}
               </tbody>

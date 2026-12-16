@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import Modal from '../../../components/ui/Modal';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { carregarEventoAction, salvarEventoAction } from './actions';
+import { botaoCls } from '../../../components/ui/erp';
 
 interface Form { nome: string; data_inicial: string; data_final: string; local: string; montadora: string; promotor: string; tipo_evento: string; colaborador_responsavel: string; observacoes: string }
 const VAZIO: Form = { nome: '', data_inicial: '', data_final: '', local: '', montadora: '', promotor: '', tipo_evento: '', colaborador_responsavel: '', observacoes: '' };
@@ -49,17 +50,17 @@ export default function FormEvento({ eventoId, accessToken, onClose, onSalvo }: 
     onSalvo();
   };
 
-  const inp = 'w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-sm disabled:bg-[#F8FAFC] disabled:text-gray-600';
-  const lab = 'block text-[10px] font-black uppercase tracking-wider text-gray-500 mb-1';
+  const inp = 'w-full border border-line-strong rounded-lg px-3 py-2 text-sm disabled:bg-surface-alt disabled:text-gray-600';
+  const lab = 'block text-[12px] font-medium text-gray-500 mb-1';
   return (
     <Modal open onClose={onClose} title={eventoId ? (f.nome || 'Evento') : 'Novo evento / feira'} maxWidthClassName="max-w-2xl"
       footer={<div className="flex justify-end gap-2">
-        <button onClick={onClose} className="px-4 py-2 rounded-lg text-xs font-black uppercase border border-[#E2E8F0]">{ro ? 'Fechar' : 'Cancelar'}</button>
-        {!ro && <button onClick={salvar} disabled={salvando || carregando} className="px-4 py-2 rounded-lg text-xs font-black uppercase bg-[#0C1D4D] text-white disabled:opacity-50">{salvando ? 'Salvando…' : 'Salvar'}</button>}
+        <button onClick={onClose} className={botaoCls('secundario', 'sm')}>{ro ? 'Fechar' : 'Cancelar'}</button>
+        {!ro && <button onClick={salvar} disabled={salvando || carregando} className={botaoCls('primario', 'sm')}>{salvando ? 'Salvando…' : 'Salvar'}</button>}
       </div>}>
       {carregando ? <p className="text-sm text-gray-500">Carregando…</p> : (
         <div className="space-y-4">
-          {motivo && <p className="text-xs rounded-xl border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{motivo}</p>}
+          {motivo && <p className="text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{motivo}</p>}
           <div><label className={lab}>Nome do evento *</label><input value={f.nome} disabled={ro} onChange={e => muda({ nome: e.target.value })} placeholder="Ex.: FEICON 2027" className={inp} /></div>
           <div className="grid md:grid-cols-2 gap-3">
             <div><label className={lab}>Data inicial *</label><input type="date" value={f.data_inicial} disabled={ro} onChange={e => muda({ data_inicial: e.target.value })} className={inp} /></div>

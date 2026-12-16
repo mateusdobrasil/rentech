@@ -21,6 +21,7 @@ import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import AssinaturasPorColaborador from './AssinaturasPorColaborador';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 interface Assinatura {
   id: number;
@@ -635,61 +636,37 @@ export default function AssinaturasPage() {
   const totalParaProgresso = contagem.total - contagem.CANCELADO;
   const pctAssinado = totalParaProgresso > 0 ? Math.round((contagem.ASSINADO / totalParaProgresso) * 100) : 0;
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar esta página.</p>
-          <button onClick={() => router.push('/admin')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar esta página." voltarPara="/admin" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-4">
       <Analytics />
 
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-3 shadow-sm print:hidden">
-        <p className="text-[#0369A1] font-medium text-sm">
-          ✍️ <strong>Assinaturas do RH</strong>. Holerites, documentos avulsos, rescisões, 13º e férias via Autentique — e, em <strong>Por Colaborador</strong>, tudo de uma pessoa num lugar só.
-        </p>
-        <button onClick={() => router.push('/admin/rh')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR AO RH
-        </button>
+      <div className="px-4 pt-2 md:px-8 print:hidden">
+        <div className="mx-auto max-w-[1400px]"><CabecalhoPagina titulo="Gestão de Assinaturas" descricao="Gestão de Assinaturas de contratos e documentos." /></div>
       </div>
 
       <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full space-y-6">
 
         {/* ABAS */}
-        <div className="flex bg-white p-1 rounded-xl border border-[#E2E8F0] w-fit shadow-sm gap-1">
-          <button onClick={() => setAba('HOLERITES')} className={`px-5 py-2.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${aba === 'HOLERITES' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:bg-gray-50'}`}>
+        <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1">
+          <button onClick={() => setAba('HOLERITES')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'HOLERITES' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
             💰 Holerites
           </button>
-          <button onClick={() => setAba('RESCISAO')} className={`px-5 py-2.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${aba === 'RESCISAO' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:bg-gray-50'}`}>
-            📤 Rescisão {contagemRescisaoPendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{contagemRescisaoPendentes}</span>}
+          <button onClick={() => setAba('RESCISAO')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'RESCISAO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
+            📤 Rescisão {contagemRescisaoPendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{contagemRescisaoPendentes}</span>}
           </button>
-          <button onClick={() => setAba('DECIMO_TERCEIRO')} className={`px-5 py-2.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${aba === 'DECIMO_TERCEIRO' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:bg-gray-50'}`}>
-            🎄 13º Salário {contagemDecimo13Pendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{contagemDecimo13Pendentes}</span>}
+          <button onClick={() => setAba('DECIMO_TERCEIRO')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'DECIMO_TERCEIRO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
+            🎄 13º Salário {contagemDecimo13Pendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{contagemDecimo13Pendentes}</span>}
           </button>
-          <button onClick={() => setAba('FERIAS')} className={`px-5 py-2.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${aba === 'FERIAS' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:bg-gray-50'}`}>
-            🏖️ Férias {contagemFeriasPendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{contagemFeriasPendentes}</span>}
+          <button onClick={() => setAba('FERIAS')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'FERIAS' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
+            🏖️ Férias {contagemFeriasPendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{contagemFeriasPendentes}</span>}
           </button>
-          <button onClick={() => setAba('COLABORADOR')} className={`px-5 py-2.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${aba === 'COLABORADOR' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:bg-gray-50'}`}>
+          <button onClick={() => setAba('COLABORADOR')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'COLABORADOR' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
             👤 Por Colaborador
           </button>
         </div>
@@ -706,20 +683,20 @@ export default function AssinaturasPage() {
         {aba === 'HOLERITES' && (<>
 
         {/* Painel Superior de Ações */}
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-line flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
           <div>
-            <h1 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider">Assinaturas — {formatarMesAnoBR(mesReferencia)}</h1>
-            <p className="text-sm text-[#64748B] font-medium mt-1">{contagem.total} holerite(s) enviado(s) • {pctAssinado}% assinado(s)</p>
+            <h1 className="text-xl font-semibold text-navy">Assinaturas — {formatarMesAnoBR(mesReferencia)}</h1>
+            <p className="text-sm text-muted font-medium mt-1">{contagem.total} holerite(s) enviado(s) • {pctAssinado}% assinado(s)</p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-            <input type="month" value={mesReferencia} onChange={e => setMesReferencia(e.target.value)} className="p-2.5 border border-[#CBD5E1] rounded-xl text-sm font-bold bg-[#F8FAFC] outline-none focus:border-[#336699]" />
-            <button onClick={atualizarTodas} disabled={atualizandoTodas !== null || contagemPendentes === 0} title="Consulta na Autentique só as que faltam assinar (Enviado/Visualizado), da empresa e do colaborador filtrados" className="flex-grow sm:flex-initial bg-[#336699] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all disabled:opacity-50 text-center">
+            <input type="month" value={mesReferencia} onChange={e => setMesReferencia(e.target.value)} className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
+            <button onClick={atualizarTodas} disabled={atualizandoTodas !== null || contagemPendentes === 0} title="Consulta na Autentique só as que faltam assinar (Enviado/Visualizado), da empresa e do colaborador filtrados" className={botaoCls('primario', 'sm')}>
               {atualizandoTodas ? `⏳ Atualizando ${atualizandoTodas}` : `↻ Atualizar Todas (${contagemPendentes})`}
             </button>
-            <button onClick={abrirUpload} className="flex-grow sm:flex-initial bg-indigo-600 text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-indigo-700 transition-all text-center">
+            <button onClick={abrirUpload} className={botaoCls('primario', 'sm')}>
               📎 Enviar Documento
             </button>
-            <button onClick={() => router.push('/admin/rh/holerite')} className="flex-grow sm:flex-initial bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all text-center">
+            <button onClick={() => router.push('/admin/rh/holerite')} className={botaoCls('primario', 'sm')}>
               Ir para Holerites
             </button>
           </div>
@@ -727,16 +704,16 @@ export default function AssinaturasPage() {
 
         {/* Componente Modular de Upload Avulso */}
         {mostrarUpload && (
-          <div className="bg-white p-6 rounded-2xl shadow-sm border-2 border-indigo-200 transition-all">
+          <div className="bg-white p-6 rounded-xl shadow-sm border-2 border-indigo-200 transition-all">
             <div className="flex justify-between items-center border-b border-gray-100 pb-3 mb-4">
-              <h2 className="text-base font-black text-[#0C1D4D] uppercase tracking-wider flex items-center gap-2">📎 Enviar Documento Avulso para Assinatura</h2>
-              <button onClick={() => setMostrarUpload(false)} className="text-[10px] font-black bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg uppercase tracking-wider">Fechar</button>
+              <h2 className="text-base font-semibold text-navy flex items-center gap-2">📎 Enviar Documento Avulso para Assinatura</h2>
+              <button onClick={() => setMostrarUpload(false)} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg">Fechar</button>
             </div>
             <p className="text-xs text-gray-500 font-medium mb-4">Utilize para advertências, comunicados ou contratos avulsos. A validação por CPF e o envio via canais digitais seguem o mesmo ecossistema integrado dos holerites.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
               <div>
-                <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Funcionário</label>
-                <select value={avulsoFunc} onChange={e => setAvulsoFunc(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-xl text-sm font-bold bg-white outline-none cursor-pointer">
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Funcionário</label>
+                <select value={avulsoFunc} onChange={e => setAvulsoFunc(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white outline-none cursor-pointer">
                   <option value="">— Selecione —</option>
                   {funcionarios.map(f => (
                     <option key={f.nome_completo} value={f.nome_completo}>{f.nome_completo}{!f.cpf ? ' (sem CPF ⚠)' : ''}</option>
@@ -744,19 +721,19 @@ export default function AssinaturasPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Título do documento</label>
-                <input type="text" value={avulsoTitulo} onChange={e => setAvulsoTitulo(e.target.value)} placeholder="Ex: Advertência por atraso" className="w-full p-2.5 border border-gray-300 rounded-xl text-sm font-medium outline-none focus:border-indigo-500 bg-white" />
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Título do documento</label>
+                <input type="text" value={avulsoTitulo} onChange={e => setAvulsoTitulo(e.target.value)} placeholder="Ex: Advertência por atraso" className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-medium outline-none focus:border-indigo-500 bg-white" />
               </div>
               <div>
-                <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Arquivo PDF</label>
-                <input ref={avulsoFileRef} type="file" accept="application/pdf" onChange={e => setAvulsoArquivo(e.target.files?.[0] || null)} className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:bg-[#0C1D4D] file:text-white file:font-bold file:text-[10px] file:uppercase cursor-pointer border border-gray-300 rounded-xl p-1 bg-gray-50" />
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Arquivo PDF</label>
+                <input ref={avulsoFileRef} type="file" accept="application/pdf" onChange={e => setAvulsoArquivo(e.target.files?.[0] || null)} className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-navy file:text-white file:font-semibold file:text-[11px] file:uppercase cursor-pointer border border-gray-300 rounded-lg p-1 bg-gray-50" />
               </div>
               <div className="flex gap-2 w-full">
-                <label className="flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-wider cursor-pointer bg-gray-50 px-3 h-[42px] rounded-xl border border-gray-200 select-none min-w-[90px]">
+                <label className="flex items-center justify-center gap-2 text-[11px] font-semibold cursor-pointer bg-gray-50 px-3 h-[42px] rounded-lg border border-gray-200 select-none min-w-[90px]">
                   <input type="checkbox" checked={avulsoSandbox} onChange={e => setAvulsoSandbox(e.target.checked)} className="accent-amber-600" />
                   <span className={avulsoSandbox ? 'text-amber-600' : 'text-red-600'}>{avulsoSandbox ? '🧪 Teste' : '⚠ Real'}</span>
                 </label>
-                <button onClick={enviarAvulso} disabled={enviandoAvulso} className="flex-grow bg-indigo-600 text-white font-black uppercase tracking-widest text-xs py-3 rounded-xl shadow-md hover:bg-indigo-700 transition-all disabled:opacity-50 h-[42px]">
+                <button onClick={enviarAvulso} disabled={enviandoAvulso} className={botaoCls('primario', 'sm')}>
                   {enviandoAvulso ? '⏳ ...' : '📤 Enviar'}
                 </button>
               </div>
@@ -767,16 +744,16 @@ export default function AssinaturasPage() {
         {/* Grelha de Indicadores Operacionais */}
         <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
           {[
-            { k: 'total', lbl: 'Total Enviados', val: contagem.total, cor: '#0C1D4D', bg: 'border-t-[#0C1D4D]' },
+            { k: 'total', lbl: 'Total Enviados', val: contagem.total, cor: '#0C1D4D', bg: 'border-t-navy' },
             { k: 'ENVIADO', lbl: 'Aguardando', val: contagem.ENVIADO, cor: '#4F46E5', bg: 'border-t-[#4F46E5]' },
             { k: 'VISUALIZADO', lbl: 'Visualizados', val: contagem.VISUALIZADO, cor: '#2563EB', bg: 'border-t-[#2563EB]' },
-            { k: 'ASSINADO', lbl: 'Assinados', val: contagem.ASSINADO, cor: '#16A34A', bg: 'border-t-[#16A34A]' },
-            { k: 'REJEITADO', lbl: 'Rejeitados', val: contagem.REJEITADO, cor: '#DC2626', bg: 'border-t-[#DC2626]' },
-            { k: 'CANCELADO', lbl: 'Cancelados', val: contagem.CANCELADO, cor: '#94A3B8', bg: 'border-t-[#94A3B8]' },
+            { k: 'ASSINADO', lbl: 'Assinados', val: contagem.ASSINADO, cor: '#16A34A', bg: 'border-t-green-600' },
+            { k: 'REJEITADO', lbl: 'Rejeitados', val: contagem.REJEITADO, cor: '#DC2626', bg: 'border-t-red-600' },
+            { k: 'CANCELADO', lbl: 'Cancelados', val: contagem.CANCELADO, cor: '#94A3B8', bg: 'border-t-subtle' },
           ].map(c => (
-            <div key={c.k} className={`bg-white rounded-2xl shadow-sm border border-[#E2E8F0] border-t-4 ${c.bg} p-4 text-center`}>
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{c.lbl}</p>
-              <p className="text-3xl font-black" style={{ color: c.cor }}>{c.val}</p>
+            <div key={c.k} className={`bg-white rounded-xl shadow-sm border border-line border-t-4 ${c.bg} p-4 text-center`}>
+              <p className="text-[12px] font-medium text-gray-400 mb-1">{c.lbl}</p>
+              <p className="text-3xl font-bold" style={{ color: c.cor }}>{c.val}</p>
             </div>
           ))}
         </div>
@@ -784,22 +761,22 @@ export default function AssinaturasPage() {
         {/* Progresso de Assinatura — cancelados saem do denominador: não
             representam trabalho pendente nem concluído, são retratados. */}
         {contagem.total > 0 && (
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5">
+          <div className="bg-white rounded-xl shadow-sm border border-line p-5">
             <div className="flex justify-between items-center mb-2">
-              <span className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider">Progresso de Assinaturas</span>
-              <span className="text-xs font-black text-[#16A34A] bg-[#F0FDF4] px-2 py-0.5 rounded-md">{pctAssinado}% concluído</span>
+              <span className="text-xs font-semibold text-navy">Progresso de Assinaturas</span>
+              <span className="text-xs font-bold text-green-600 bg-[#F0FDF4] px-2 py-0.5 rounded-md">{pctAssinado}% concluído</span>
             </div>
             <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden shadow-inner">
-              <div className="h-full bg-[#16A34A] rounded-full transition-all duration-500 ease-out" style={{ width: `${pctAssinado}%` }} />
+              <div className="h-full bg-green-600 rounded-full transition-all duration-500 ease-out" style={{ width: `${pctAssinado}%` }} />
             </div>
           </div>
         )}
 
         {/* Barra de Seleção de Filtros */}
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex bg-white p-1 rounded-xl border border-[#E2E8F0] w-fit shadow-sm gap-1 flex-wrap">
+          <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1 flex-wrap">
             {(['TODOS', 'ENVIADO', 'VISUALIZADO', 'ASSINADO', 'REJEITADO', 'CANCELADO'] as const).map(f => (
-              <button key={f} onClick={() => setFiltro(f)} className={`px-4 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtro === f ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0C1D4D] hover:bg-gray-50'}`}>
+              <button key={f} onClick={() => setFiltro(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-gray-50'}`}>
                 {f === 'TODOS' ? 'Todos' : STATUS_INFO[f].label}
               </button>
             ))}
@@ -807,7 +784,7 @@ export default function AssinaturasPage() {
           {empresasCatalogoVisivel.length > 1 && (
             <select
               value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
-              className="p-2.5 border border-[#E2E8F0] rounded-xl text-xs font-black uppercase tracking-wider bg-white text-[#0C1D4D] shadow-sm cursor-pointer"
+              className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer"
             >
               <option value="TODAS">🏭 Todas as empresas</option>
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -815,7 +792,7 @@ export default function AssinaturasPage() {
           )}
           <select
             value={filtroFuncionario} onChange={e => setFiltroFuncionario(e.target.value)}
-            className="p-2.5 border border-[#E2E8F0] rounded-xl text-xs font-black uppercase tracking-wider bg-white text-[#0C1D4D] shadow-sm cursor-pointer max-w-full"
+            className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer max-w-full"
           >
             <option value="">👤 Todos os colaboradores</option>
             {/* Mantém o escolhido na lista mesmo se ele não tiver nada no mês atual */}
@@ -823,57 +800,57 @@ export default function AssinaturasPage() {
               .map(n => <option key={n} value={n}>{n}</option>)}
           </select>
           {filtroFuncionario && (
-            <button onClick={() => setFiltroFuncionario('')} className="text-[10px] font-black uppercase tracking-wider text-[#64748B] hover:text-red-600 underline">Limpar</button>
+            <button onClick={() => setFiltroFuncionario('')} className="text-[11px] font-bold text-muted hover:text-red-600 underline">Limpar</button>
           )}
         </div>
 
         {/* Tabela de Dados Concretos */}
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
-            <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider flex flex-col items-center justify-center gap-3">
-              <div className="w-8 h-8 border-4 border-[#0C1D4D] border-t-transparent rounded-full animate-spin"></div>
+            <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+              <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
               Buscando registros técnicos...
             </div>
           ) : filtradas.length === 0 ? (
-            <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+            <div className="p-16 text-center text-gray-400 font-semibold">
               {assinaturas.length === 0
                 ? 'Nenhum holerite enviado para assinatura neste mês. Envie pela tela de Holerites.'
                 : 'Nenhuma assinatura com este status.'}
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left border-collapse">
-                <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                  <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
-                    <th className="p-4">Colaborador / Tipo</th>
-                    <th className="p-4 text-center w-36">Status</th>
-                    <th className="p-4">Enviado em</th>
-                    <th className="p-4">Visualizado em</th>
-                    <th className="p-4">Assinado em</th>
-                    <th className="p-4 text-center w-40">Ações Mecânicas</th>
+              <table className={tab.tabela}>
+                <thead>
+                  <tr className={tab.cabecalho}>
+                    <th className={tab.th}>Colaborador / Tipo</th>
+                    <th className={`${tab.th} text-center w-36`}>Status</th>
+                    <th className={tab.th}>Enviado em</th>
+                    <th className={tab.th}>Visualizado em</th>
+                    <th className={tab.th}>Assinado em</th>
+                    <th className={`${tab.th} text-center w-40`}>Ações Mecânicas</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] font-medium">
+                <tbody className="divide-y divide-line font-medium">
                   {filtradas.map(a => {
                     const info = STATUS_INFO[a.status] || STATUS_INFO.PENDENTE;
                     return (
-                      <tr key={a.id} className="hover:bg-[#F8FAFC] transition-colors">
+                      <tr key={a.id} className="hover:bg-surface-alt transition-colors">
                         <td className="p-4">
-                          <span className="font-black text-[#0C1D4D] text-sm block">{a.funcionario_nome}</span>
+                          <span className="font-bold text-navy text-sm block">{a.funcionario_nome}</span>
                           {a.titulo_avulso
-                            ? <span className="text-[10px] text-indigo-600 font-black block mt-0.5">📎 {a.titulo_avulso}</span>
-                            : <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">Holerite Consolidado</span>}
-                          <span className="text-[10px] text-gray-500 font-medium block mt-0.5">
-                            CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-black bg-amber-50 px-1.5 py-0.5 rounded text-[8px]">AMB. TESTE</span>}
+                            ? <span className="text-[11px] text-indigo-600 font-bold block mt-0.5">📎 {a.titulo_avulso}</span>
+                            : <span className="text-[12px] text-gray-400 font-medium block mt-0.5">Holerite Consolidado</span>}
+                          <span className="text-[11px] text-gray-500 font-medium block mt-0.5">
+                            CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">Amb. teste</span>}
                           </span>
                           {empresasCatalogoVisivel.length > 1 && (
-                            <span className={`text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
+                            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
                               🏭 {nomeEmpresa(a.empresa_id)}
                             </span>
                           )}
                         </td>
                         <td className="p-4 text-center">
-                          <span className="text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
+                          <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
                             {info.icone} {info.label}
                           </span>
                         </td>
@@ -883,22 +860,22 @@ export default function AssinaturasPage() {
                         <td className="p-4 text-center">
                           <div className="flex items-center justify-center gap-1.5 flex-wrap">
                             {a.status !== 'ASSINADO' && a.status !== 'REJEITADO' && a.status !== 'CANCELADO' && (
-                              <button onClick={() => atualizarStatus(a)} disabled={atualizando !== null} className="text-[10px] font-black text-[#336699] uppercase tracking-wider hover:bg-blue-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50 border border-blue-200 bg-white transition-colors">
+                              <button onClick={() => atualizarStatus(a)} disabled={atualizando !== null} className={botaoCls('secundario', 'sm')}>
                                 {atualizando === a.funcionario_nome ? '...' : '↻ Consultar'}
                               </button>
                             )}
                             {a.link_assinatura && a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
-                              <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[10px] font-black text-indigo-600 uppercase tracking-wider hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
+                              <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
                                 🔗 Link
                               </a>
                             )}
                             {a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
-                              <button onClick={() => cancelarEnvio(a)} disabled={cancelando !== null} className="text-[10px] font-black text-red-600 uppercase tracking-wider hover:bg-red-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50 border border-red-200 bg-white transition-colors">
+                              <button onClick={() => cancelarEnvio(a)} disabled={cancelando !== null} className={botaoCls('secundario', 'sm')}>
                                 {cancelando === a.funcionario_nome ? '...' : '🚫 Cancelar'}
                               </button>
                             )}
                             {a.status === 'ASSINADO' && (
-                              <button onClick={() => abrirAssinado(a)} disabled={baixandoAssinado !== null} className="text-[10px] font-black text-green-700 uppercase tracking-wider hover:bg-green-50 px-2.5 py-1.5 rounded-lg border border-green-200 disabled:opacity-50 bg-white transition-colors">
+                              <button onClick={() => abrirAssinado(a)} disabled={baixandoAssinado !== null} className={botaoCls('secundario', 'sm')}>
                                 {baixandoAssinado === a.funcionario_nome ? '...' : '⬇ Obter PDF'}
                               </button>
                             )}
@@ -913,7 +890,7 @@ export default function AssinaturasPage() {
           )}
         </div>
 
-        <p className="text-[10px] text-gray-400 font-bold tracking-wide mt-2 text-center uppercase">
+        <p className="text-[12px] text-gray-400 font-medium mt-2 text-center">
           A atualização sincroniza nativamente através dos webhooks da infraestrutura da Autentique. Use "↻ Consultar" se precisar forçar uma varredura manual.
         </p>
         </>)}
@@ -922,36 +899,36 @@ export default function AssinaturasPage() {
         {/* ABA: RESCISÃO — mesmo mecanismo, sem recorte de mês */}
         {/* ============================================================================ */}
         {aba === 'RESCISAO' && (<>
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-line flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
             <div>
-              <h1 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider">Assinaturas de Rescisão</h1>
-              <p className="text-sm text-[#64748B] font-medium mt-1">{contagemRescisao.total} TRCT(s) enviado(s) para assinatura</p>
+              <h1 className="text-xl font-semibold text-navy">Assinaturas de Rescisão</h1>
+              <p className="text-sm text-muted font-medium mt-1">{contagemRescisao.total} TRCT(s) enviado(s) para assinatura</p>
             </div>
-            <button onClick={() => router.push('/admin/rh/rescisao')} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all text-center">
+            <button onClick={() => router.push('/admin/rh/rescisao')} className={botaoCls('primario', 'sm')}>
               Ir para Rescisões
             </button>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
             {[
-              { k: 'total', lbl: 'Total Enviados', val: contagemRescisao.total, cor: '#0C1D4D', bg: 'border-t-[#0C1D4D]' },
+              { k: 'total', lbl: 'Total Enviados', val: contagemRescisao.total, cor: '#0C1D4D', bg: 'border-t-navy' },
               { k: 'ENVIADO', lbl: 'Aguardando', val: contagemRescisao.ENVIADO, cor: '#4F46E5', bg: 'border-t-[#4F46E5]' },
               { k: 'VISUALIZADO', lbl: 'Visualizados', val: contagemRescisao.VISUALIZADO, cor: '#2563EB', bg: 'border-t-[#2563EB]' },
-              { k: 'ASSINADO', lbl: 'Assinados', val: contagemRescisao.ASSINADO, cor: '#16A34A', bg: 'border-t-[#16A34A]' },
-              { k: 'REJEITADO', lbl: 'Rejeitados', val: contagemRescisao.REJEITADO, cor: '#DC2626', bg: 'border-t-[#DC2626]' },
-              { k: 'CANCELADO', lbl: 'Cancelados', val: contagemRescisao.CANCELADO, cor: '#94A3B8', bg: 'border-t-[#94A3B8]' },
+              { k: 'ASSINADO', lbl: 'Assinados', val: contagemRescisao.ASSINADO, cor: '#16A34A', bg: 'border-t-green-600' },
+              { k: 'REJEITADO', lbl: 'Rejeitados', val: contagemRescisao.REJEITADO, cor: '#DC2626', bg: 'border-t-red-600' },
+              { k: 'CANCELADO', lbl: 'Cancelados', val: contagemRescisao.CANCELADO, cor: '#94A3B8', bg: 'border-t-subtle' },
             ].map(c => (
-              <div key={c.k} className={`bg-white rounded-2xl shadow-sm border border-[#E2E8F0] border-t-4 ${c.bg} p-4 text-center`}>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{c.lbl}</p>
-                <p className="text-3xl font-black" style={{ color: c.cor }}>{c.val}</p>
+              <div key={c.k} className={`bg-white rounded-xl shadow-sm border border-line border-t-4 ${c.bg} p-4 text-center`}>
+                <p className="text-[12px] font-medium text-gray-400 mb-1">{c.lbl}</p>
+                <p className="text-3xl font-bold" style={{ color: c.cor }}>{c.val}</p>
               </div>
             ))}
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex bg-white p-1 rounded-xl border border-[#E2E8F0] w-fit shadow-sm gap-1 flex-wrap">
+            <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1 flex-wrap">
               {(['TODOS', 'ENVIADO', 'VISUALIZADO', 'ASSINADO', 'REJEITADO', 'CANCELADO'] as const).map(f => (
-                <button key={f} onClick={() => setFiltroRescisao(f)} className={`px-4 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtroRescisao === f ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0C1D4D] hover:bg-gray-50'}`}>
+                <button key={f} onClick={() => setFiltroRescisao(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtroRescisao === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-gray-50'}`}>
                   {f === 'TODOS' ? 'Todos' : STATUS_INFO[f].label}
                 </button>
               ))}
@@ -959,7 +936,7 @@ export default function AssinaturasPage() {
             {empresasCatalogoVisivel.length > 1 && (
               <select
                 value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
-                className="p-2.5 border border-[#E2E8F0] rounded-xl text-xs font-black uppercase tracking-wider bg-white text-[#0C1D4D] shadow-sm cursor-pointer"
+                className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer"
               >
                 <option value="TODAS">🏭 Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -967,61 +944,61 @@ export default function AssinaturasPage() {
             )}
             <select
               value={filtroFuncionarioRescisao} onChange={e => setFiltroFuncionarioRescisao(e.target.value)}
-              className="p-2.5 border border-[#E2E8F0] rounded-xl text-xs font-black uppercase tracking-wider bg-white text-[#0C1D4D] shadow-sm cursor-pointer max-w-full"
+              className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer max-w-full"
             >
               <option value="">👤 Todos os colaboradores</option>
               {(filtroFuncionarioRescisao && !nomesRescisao.includes(filtroFuncionarioRescisao) ? [filtroFuncionarioRescisao, ...nomesRescisao] : nomesRescisao)
                 .map(n => <option key={n} value={n}>{n}</option>)}
             </select>
             {filtroFuncionarioRescisao && (
-              <button onClick={() => setFiltroFuncionarioRescisao('')} className="text-[10px] font-black uppercase tracking-wider text-[#64748B] hover:text-red-600 underline">Limpar</button>
+              <button onClick={() => setFiltroFuncionarioRescisao('')} className="text-[11px] font-bold text-muted hover:text-red-600 underline">Limpar</button>
             )}
           </div>
 
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             {loadingRescisao ? (
-              <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider flex flex-col items-center justify-center gap-3">
-                <div className="w-8 h-8 border-4 border-[#0C1D4D] border-t-transparent rounded-full animate-spin"></div>
+              <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+                <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
                 Buscando registros técnicos...
               </div>
             ) : filtradasRescisao.length === 0 ? (
-              <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+              <div className="p-16 text-center text-gray-400 font-semibold">
                 {assinaturasRescisao.length === 0
                   ? 'Nenhum TRCT enviado para assinatura ainda. Envie pela tela de Rescisão (depois de homologada).'
                   : 'Nenhuma assinatura com este status.'}
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left border-collapse">
-                  <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                    <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
-                      <th className="p-4">Colaborador</th>
-                      <th className="p-4 text-center w-36">Status</th>
-                      <th className="p-4">Enviado em</th>
-                      <th className="p-4">Visualizado em</th>
-                      <th className="p-4">Assinado em</th>
-                      <th className="p-4 text-center w-56">Ações</th>
+                <table className={tab.tabela}>
+                  <thead>
+                    <tr className={tab.cabecalho}>
+                      <th className={tab.th}>Colaborador</th>
+                      <th className={`${tab.th} text-center w-36`}>Status</th>
+                      <th className={tab.th}>Enviado em</th>
+                      <th className={tab.th}>Visualizado em</th>
+                      <th className={tab.th}>Assinado em</th>
+                      <th className={`${tab.th} text-center w-56`}>Ações</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0] font-medium">
+                  <tbody className="divide-y divide-line font-medium">
                     {filtradasRescisao.map(a => {
                       const info = STATUS_INFO[a.status] || STATUS_INFO.PENDENTE;
                       return (
-                        <tr key={a.id} className="hover:bg-[#F8FAFC] transition-colors">
+                        <tr key={a.id} className="hover:bg-surface-alt transition-colors">
                           <td className="p-4">
-                            <span className="font-black text-[#0C1D4D] text-sm block">{a.funcionario_nome}</span>
-                            <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">TRCT — Rescisão</span>
-                            <span className="text-[10px] text-gray-500 font-medium block mt-0.5">
-                              CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-black bg-amber-50 px-1.5 py-0.5 rounded text-[8px]">AMB. TESTE</span>}
+                            <span className="font-bold text-navy text-sm block">{a.funcionario_nome}</span>
+                            <span className="text-[12px] text-gray-400 font-medium block mt-0.5">TRCT — Rescisão</span>
+                            <span className="text-[11px] text-gray-500 font-medium block mt-0.5">
+                              CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">Amb. teste</span>}
                             </span>
                             {empresasCatalogoVisivel.length > 1 && (
-                              <span className={`text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
+                              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
                                 🏭 {nomeEmpresa(a.empresa_id)}
                               </span>
                             )}
                           </td>
                           <td className="p-4 text-center">
-                            <span className="text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
+                            <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
                               {info.icone} {info.label}
                             </span>
                           </td>
@@ -1031,27 +1008,27 @@ export default function AssinaturasPage() {
                           <td className="p-4 text-center">
                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
                               {a.rescisaoId && (
-                                <button onClick={() => router.push(`/admin/rh/rescisao/${a.rescisaoId}`)} className="text-[10px] font-black text-gray-600 uppercase tracking-wider hover:bg-gray-100 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white transition-colors">
+                                <button onClick={() => router.push(`/admin/rh/rescisao/${a.rescisaoId}`)} className={botaoCls('secundario', 'sm')}>
                                   ↗ Rescisão
                                 </button>
                               )}
                               {a.status !== 'ASSINADO' && a.status !== 'REJEITADO' && a.status !== 'CANCELADO' && (
-                                <button onClick={() => atualizarStatusRescisao(a)} disabled={atualizandoRescisao !== null} className="text-[10px] font-black text-[#336699] uppercase tracking-wider hover:bg-blue-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50 border border-blue-200 bg-white transition-colors">
+                                <button onClick={() => atualizarStatusRescisao(a)} disabled={atualizandoRescisao !== null} className={botaoCls('secundario', 'sm')}>
                                   {atualizandoRescisao === a.funcionario_nome ? '...' : '↻ Consultar'}
                                 </button>
                               )}
                               {a.link_assinatura && a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
-                                <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[10px] font-black text-indigo-600 uppercase tracking-wider hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
+                                <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
                                   🔗 Link
                                 </a>
                               )}
                               {a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
-                                <button onClick={() => cancelarEnvioRescisao(a)} disabled={cancelandoRescisao !== null} className="text-[10px] font-black text-red-600 uppercase tracking-wider hover:bg-red-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50 border border-red-200 bg-white transition-colors">
+                                <button onClick={() => cancelarEnvioRescisao(a)} disabled={cancelandoRescisao !== null} className={botaoCls('secundario', 'sm')}>
                                   {cancelandoRescisao === a.funcionario_nome ? '...' : '🚫 Cancelar'}
                                 </button>
                               )}
                               {a.status === 'ASSINADO' && (
-                                <button onClick={() => abrirAssinadoRescisao(a)} disabled={baixandoRescisao !== null} className="text-[10px] font-black text-green-700 uppercase tracking-wider hover:bg-green-50 px-2.5 py-1.5 rounded-lg border border-green-200 disabled:opacity-50 bg-white transition-colors">
+                                <button onClick={() => abrirAssinadoRescisao(a)} disabled={baixandoRescisao !== null} className={botaoCls('secundario', 'sm')}>
                                   {baixandoRescisao === a.funcionario_nome ? '...' : '⬇ Obter PDF'}
                                 </button>
                               )}
@@ -1071,21 +1048,21 @@ export default function AssinaturasPage() {
         {/* ABA: 13º SALÁRIO — mesmo mecanismo, cada linha é uma parcela */}
         {/* ============================================================================ */}
         {aba === 'DECIMO_TERCEIRO' && (<>
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-line flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
             <div>
-              <h1 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider">Assinaturas de 13º Salário</h1>
-              <p className="text-sm text-[#64748B] font-medium mt-1">{contagemDecimo13.total} parcela(s) enviada(s) para assinatura</p>
+              <h1 className="text-xl font-semibold text-navy">Assinaturas de 13º Salário</h1>
+              <p className="text-sm text-muted font-medium mt-1">{contagemDecimo13.total} parcela(s) enviada(s) para assinatura</p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 onClick={atualizarTodasDecimo13}
                 disabled={atualizandoTodasDecimo13 !== null || atualizandoDecimo13 !== null || contagemDecimo13Pendentes === 0}
                 title="Consulta na Autentique todas as parcelas Enviadas/Visualizadas (respeita os filtros de empresa e colaborador)"
-                className="bg-[#336699] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all disabled:opacity-50 text-center"
+                className={botaoCls('primario', 'sm')}
               >
                 {atualizandoTodasDecimo13 ? `⏳ Atualizando ${atualizandoTodasDecimo13}` : `↻ Atualizar Todas (${contagemDecimo13Pendentes})`}
               </button>
-              <button onClick={() => router.push('/admin/rh/decimo-terceiro')} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all text-center">
+              <button onClick={() => router.push('/admin/rh/decimo-terceiro')} className={botaoCls('primario', 'sm')}>
                 Ir para 13º Salário
               </button>
             </div>
@@ -1093,24 +1070,24 @@ export default function AssinaturasPage() {
 
           <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
             {[
-              { k: 'total', lbl: 'Total Enviados', val: contagemDecimo13.total, cor: '#0C1D4D', bg: 'border-t-[#0C1D4D]' },
+              { k: 'total', lbl: 'Total Enviados', val: contagemDecimo13.total, cor: '#0C1D4D', bg: 'border-t-navy' },
               { k: 'ENVIADO', lbl: 'Aguardando', val: contagemDecimo13.ENVIADO, cor: '#4F46E5', bg: 'border-t-[#4F46E5]' },
               { k: 'VISUALIZADO', lbl: 'Visualizados', val: contagemDecimo13.VISUALIZADO, cor: '#2563EB', bg: 'border-t-[#2563EB]' },
-              { k: 'ASSINADO', lbl: 'Assinados', val: contagemDecimo13.ASSINADO, cor: '#16A34A', bg: 'border-t-[#16A34A]' },
-              { k: 'REJEITADO', lbl: 'Rejeitados', val: contagemDecimo13.REJEITADO, cor: '#DC2626', bg: 'border-t-[#DC2626]' },
-              { k: 'CANCELADO', lbl: 'Cancelados', val: contagemDecimo13.CANCELADO, cor: '#94A3B8', bg: 'border-t-[#94A3B8]' },
+              { k: 'ASSINADO', lbl: 'Assinados', val: contagemDecimo13.ASSINADO, cor: '#16A34A', bg: 'border-t-green-600' },
+              { k: 'REJEITADO', lbl: 'Rejeitados', val: contagemDecimo13.REJEITADO, cor: '#DC2626', bg: 'border-t-red-600' },
+              { k: 'CANCELADO', lbl: 'Cancelados', val: contagemDecimo13.CANCELADO, cor: '#94A3B8', bg: 'border-t-subtle' },
             ].map(c => (
-              <div key={c.k} className={`bg-white rounded-2xl shadow-sm border border-[#E2E8F0] border-t-4 ${c.bg} p-4 text-center`}>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{c.lbl}</p>
-                <p className="text-3xl font-black" style={{ color: c.cor }}>{c.val}</p>
+              <div key={c.k} className={`bg-white rounded-xl shadow-sm border border-line border-t-4 ${c.bg} p-4 text-center`}>
+                <p className="text-[12px] font-medium text-gray-400 mb-1">{c.lbl}</p>
+                <p className="text-3xl font-bold" style={{ color: c.cor }}>{c.val}</p>
               </div>
             ))}
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex bg-white p-1 rounded-xl border border-[#E2E8F0] w-fit shadow-sm gap-1 flex-wrap">
+            <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1 flex-wrap">
               {(['TODOS', 'ENVIADO', 'VISUALIZADO', 'ASSINADO', 'REJEITADO', 'CANCELADO'] as const).map(f => (
-                <button key={f} onClick={() => setFiltroDecimo13(f)} className={`px-4 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtroDecimo13 === f ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0C1D4D] hover:bg-gray-50'}`}>
+                <button key={f} onClick={() => setFiltroDecimo13(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtroDecimo13 === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-gray-50'}`}>
                   {f === 'TODOS' ? 'Todos' : STATUS_INFO[f].label}
                 </button>
               ))}
@@ -1118,7 +1095,7 @@ export default function AssinaturasPage() {
             {empresasCatalogoVisivel.length > 1 && (
               <select
                 value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
-                className="p-2.5 border border-[#E2E8F0] rounded-xl text-xs font-black uppercase tracking-wider bg-white text-[#0C1D4D] shadow-sm cursor-pointer"
+                className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer"
               >
                 <option value="TODAS">🏭 Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -1126,61 +1103,61 @@ export default function AssinaturasPage() {
             )}
             <select
               value={filtroFuncionarioDecimo13} onChange={e => setFiltroFuncionarioDecimo13(e.target.value)}
-              className="p-2.5 border border-[#E2E8F0] rounded-xl text-xs font-black uppercase tracking-wider bg-white text-[#0C1D4D] shadow-sm cursor-pointer max-w-full"
+              className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer max-w-full"
             >
               <option value="">👤 Todos os colaboradores</option>
               {(filtroFuncionarioDecimo13 && !nomesDecimo13.includes(filtroFuncionarioDecimo13) ? [filtroFuncionarioDecimo13, ...nomesDecimo13] : nomesDecimo13)
                 .map(n => <option key={n} value={n}>{n}</option>)}
             </select>
             {filtroFuncionarioDecimo13 && (
-              <button onClick={() => setFiltroFuncionarioDecimo13('')} className="text-[10px] font-black uppercase tracking-wider text-[#64748B] hover:text-red-600 underline">Limpar</button>
+              <button onClick={() => setFiltroFuncionarioDecimo13('')} className="text-[11px] font-bold text-muted hover:text-red-600 underline">Limpar</button>
             )}
           </div>
 
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             {loadingDecimo13 ? (
-              <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider flex flex-col items-center justify-center gap-3">
-                <div className="w-8 h-8 border-4 border-[#0C1D4D] border-t-transparent rounded-full animate-spin"></div>
+              <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+                <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
                 Buscando registros técnicos...
               </div>
             ) : filtradasDecimo13.length === 0 ? (
-              <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+              <div className="p-16 text-center text-gray-400 font-semibold">
                 {assinaturasDecimo13.length === 0
                   ? 'Nenhuma parcela de 13º enviada para assinatura ainda. Envie pela tela de 13º Salário (depois de fechado).'
                   : 'Nenhuma assinatura com este status.'}
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left border-collapse">
-                  <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                    <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
-                      <th className="p-4">Colaborador</th>
-                      <th className="p-4 text-center w-36">Status</th>
-                      <th className="p-4">Enviado em</th>
-                      <th className="p-4">Visualizado em</th>
-                      <th className="p-4">Assinado em</th>
-                      <th className="p-4 text-center w-56">Ações</th>
+                <table className={tab.tabela}>
+                  <thead>
+                    <tr className={tab.cabecalho}>
+                      <th className={tab.th}>Colaborador</th>
+                      <th className={`${tab.th} text-center w-36`}>Status</th>
+                      <th className={tab.th}>Enviado em</th>
+                      <th className={tab.th}>Visualizado em</th>
+                      <th className={tab.th}>Assinado em</th>
+                      <th className={`${tab.th} text-center w-56`}>Ações</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0] font-medium">
+                  <tbody className="divide-y divide-line font-medium">
                     {filtradasDecimo13.map(a => {
                       const info = STATUS_INFO[a.status] || STATUS_INFO.PENDENTE;
                       return (
-                        <tr key={chaveLinha(a)} className="hover:bg-[#F8FAFC] transition-colors">
+                        <tr key={chaveLinha(a)} className="hover:bg-surface-alt transition-colors">
                           <td className="p-4">
-                            <span className="font-black text-[#0C1D4D] text-sm block">{a.funcionario_nome}</span>
-                            <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">13º Salário — {a.parcela13}ª Parcela / {a.ano13}</span>
-                            <span className="text-[10px] text-gray-500 font-medium block mt-0.5">
-                              CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-black bg-amber-50 px-1.5 py-0.5 rounded text-[8px]">AMB. TESTE</span>}
+                            <span className="font-bold text-navy text-sm block">{a.funcionario_nome}</span>
+                            <span className="text-[12px] text-gray-400 font-medium block mt-0.5">13º Salário — {a.parcela13}ª Parcela / {a.ano13}</span>
+                            <span className="text-[11px] text-gray-500 font-medium block mt-0.5">
+                              CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">Amb. teste</span>}
                             </span>
                             {empresasCatalogoVisivel.length > 1 && (
-                              <span className={`text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
+                              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
                                 🏭 {nomeEmpresa(a.empresa_id)}
                               </span>
                             )}
                           </td>
                           <td className="p-4 text-center">
-                            <span className="text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
+                            <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
                               {info.icone} {info.label}
                             </span>
                           </td>
@@ -1190,27 +1167,27 @@ export default function AssinaturasPage() {
                           <td className="p-4 text-center">
                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
                               {a.decimoTerceiroId && (
-                                <button onClick={() => router.push('/admin/rh/decimo-terceiro')} className="text-[10px] font-black text-gray-600 uppercase tracking-wider hover:bg-gray-100 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white transition-colors">
+                                <button onClick={() => router.push('/admin/rh/decimo-terceiro')} className={botaoCls('secundario', 'sm')}>
                                   ↗ 13º Salário
                                 </button>
                               )}
                               {a.status !== 'ASSINADO' && a.status !== 'REJEITADO' && a.status !== 'CANCELADO' && (
-                                <button onClick={() => atualizarStatusDecimo13(a)} disabled={atualizandoDecimo13 !== null} className="text-[10px] font-black text-[#336699] uppercase tracking-wider hover:bg-blue-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50 border border-blue-200 bg-white transition-colors">
+                                <button onClick={() => atualizarStatusDecimo13(a)} disabled={atualizandoDecimo13 !== null} className={botaoCls('secundario', 'sm')}>
                                   {atualizandoDecimo13 === chaveLinha(a) ? '...' : '↻ Consultar'}
                                 </button>
                               )}
                               {a.link_assinatura && a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
-                                <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[10px] font-black text-indigo-600 uppercase tracking-wider hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
+                                <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
                                   🔗 Link
                                 </a>
                               )}
                               {a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
-                                <button onClick={() => cancelarEnvioDecimo13(a)} disabled={cancelandoDecimo13 !== null} className="text-[10px] font-black text-red-600 uppercase tracking-wider hover:bg-red-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50 border border-red-200 bg-white transition-colors">
+                                <button onClick={() => cancelarEnvioDecimo13(a)} disabled={cancelandoDecimo13 !== null} className={botaoCls('secundario', 'sm')}>
                                   {cancelandoDecimo13 === chaveLinha(a) ? '...' : '🚫 Cancelar'}
                                 </button>
                               )}
                               {a.status === 'ASSINADO' && (
-                                <button onClick={() => abrirAssinadoDecimo13(a)} disabled={baixandoDecimo13 !== null} className="text-[10px] font-black text-green-700 uppercase tracking-wider hover:bg-green-50 px-2.5 py-1.5 rounded-lg border border-green-200 disabled:opacity-50 bg-white transition-colors">
+                                <button onClick={() => abrirAssinadoDecimo13(a)} disabled={baixandoDecimo13 !== null} className={botaoCls('secundario', 'sm')}>
                                   {baixandoDecimo13 === chaveLinha(a) ? '...' : '⬇ Obter PDF'}
                                 </button>
                               )}
@@ -1226,21 +1203,21 @@ export default function AssinaturasPage() {
           </div>
         </>)}
         {aba === 'FERIAS' && (<>
-          <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-line flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
             <div>
-              <h1 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider">Assinaturas de Férias</h1>
-              <p className="text-sm text-[#64748B] font-medium mt-1">{contagemFerias.total} férias enviada(s) para assinatura</p>
+              <h1 className="text-xl font-semibold text-navy">Assinaturas de Férias</h1>
+              <p className="text-sm text-muted font-medium mt-1">{contagemFerias.total} férias enviada(s) para assinatura</p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 onClick={atualizarTodasFerias}
                 disabled={atualizandoTodasFerias !== null || atualizandoFerias !== null || contagemFeriasPendentes === 0}
                 title="Consulta na Autentique todas as férias Enviadas/Visualizadas (respeita os filtros de empresa e colaborador)"
-                className="bg-[#336699] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all disabled:opacity-50 text-center"
+                className={botaoCls('primario', 'sm')}
               >
                 {atualizandoTodasFerias ? `⏳ Atualizando ${atualizandoTodasFerias}` : `↻ Atualizar Todas (${contagemFeriasPendentes})`}
               </button>
-              <button onClick={() => router.push('/admin/rh/ferias-afastamentos')} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all text-center">
+              <button onClick={() => router.push('/admin/rh/ferias-afastamentos')} className={botaoCls('primario', 'sm')}>
                 Ir para Férias
               </button>
             </div>
@@ -1248,24 +1225,24 @@ export default function AssinaturasPage() {
 
           <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
             {[
-              { k: 'total', lbl: 'Total Enviados', val: contagemFerias.total, cor: '#0C1D4D', bg: 'border-t-[#0C1D4D]' },
+              { k: 'total', lbl: 'Total Enviados', val: contagemFerias.total, cor: '#0C1D4D', bg: 'border-t-navy' },
               { k: 'ENVIADO', lbl: 'Aguardando', val: contagemFerias.ENVIADO, cor: '#4F46E5', bg: 'border-t-[#4F46E5]' },
               { k: 'VISUALIZADO', lbl: 'Visualizados', val: contagemFerias.VISUALIZADO, cor: '#2563EB', bg: 'border-t-[#2563EB]' },
-              { k: 'ASSINADO', lbl: 'Assinados', val: contagemFerias.ASSINADO, cor: '#16A34A', bg: 'border-t-[#16A34A]' },
-              { k: 'REJEITADO', lbl: 'Rejeitados', val: contagemFerias.REJEITADO, cor: '#DC2626', bg: 'border-t-[#DC2626]' },
-              { k: 'CANCELADO', lbl: 'Cancelados', val: contagemFerias.CANCELADO, cor: '#94A3B8', bg: 'border-t-[#94A3B8]' },
+              { k: 'ASSINADO', lbl: 'Assinados', val: contagemFerias.ASSINADO, cor: '#16A34A', bg: 'border-t-green-600' },
+              { k: 'REJEITADO', lbl: 'Rejeitados', val: contagemFerias.REJEITADO, cor: '#DC2626', bg: 'border-t-red-600' },
+              { k: 'CANCELADO', lbl: 'Cancelados', val: contagemFerias.CANCELADO, cor: '#94A3B8', bg: 'border-t-subtle' },
             ].map(c => (
-              <div key={c.k} className={`bg-white rounded-2xl shadow-sm border border-[#E2E8F0] border-t-4 ${c.bg} p-4 text-center`}>
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{c.lbl}</p>
-                <p className="text-3xl font-black" style={{ color: c.cor }}>{c.val}</p>
+              <div key={c.k} className={`bg-white rounded-xl shadow-sm border border-line border-t-4 ${c.bg} p-4 text-center`}>
+                <p className="text-[12px] font-medium text-gray-400 mb-1">{c.lbl}</p>
+                <p className="text-3xl font-bold" style={{ color: c.cor }}>{c.val}</p>
               </div>
             ))}
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex bg-white p-1 rounded-xl border border-[#E2E8F0] w-fit shadow-sm gap-1 flex-wrap">
+            <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1 flex-wrap">
               {(['TODOS', 'ENVIADO', 'VISUALIZADO', 'ASSINADO', 'REJEITADO', 'CANCELADO'] as const).map(f => (
-                <button key={f} onClick={() => setFiltroFerias(f)} className={`px-4 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtroFerias === f ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0C1D4D] hover:bg-gray-50'}`}>
+                <button key={f} onClick={() => setFiltroFerias(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtroFerias === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-gray-50'}`}>
                   {f === 'TODOS' ? 'Todos' : STATUS_INFO[f].label}
                 </button>
               ))}
@@ -1273,7 +1250,7 @@ export default function AssinaturasPage() {
             {empresasCatalogoVisivel.length > 1 && (
               <select
                 value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
-                className="p-2.5 border border-[#E2E8F0] rounded-xl text-xs font-black uppercase tracking-wider bg-white text-[#0C1D4D] shadow-sm cursor-pointer"
+                className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer"
               >
                 <option value="TODAS">🏭 Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -1281,61 +1258,61 @@ export default function AssinaturasPage() {
             )}
             <select
               value={filtroFuncionarioFerias} onChange={e => setFiltroFuncionarioFerias(e.target.value)}
-              className="p-2.5 border border-[#E2E8F0] rounded-xl text-xs font-black uppercase tracking-wider bg-white text-[#0C1D4D] shadow-sm cursor-pointer max-w-full"
+              className="p-2.5 border border-line rounded-lg text-xs font-semibold bg-white text-navy shadow-sm cursor-pointer max-w-full"
             >
               <option value="">👤 Todos os colaboradores</option>
               {(filtroFuncionarioFerias && !nomesFerias.includes(filtroFuncionarioFerias) ? [filtroFuncionarioFerias, ...nomesFerias] : nomesFerias)
                 .map(n => <option key={n} value={n}>{n}</option>)}
             </select>
             {filtroFuncionarioFerias && (
-              <button onClick={() => setFiltroFuncionarioFerias('')} className="text-[10px] font-black uppercase tracking-wider text-[#64748B] hover:text-red-600 underline">Limpar</button>
+              <button onClick={() => setFiltroFuncionarioFerias('')} className="text-[11px] font-bold text-muted hover:text-red-600 underline">Limpar</button>
             )}
           </div>
 
-          <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             {loadingFerias ? (
-              <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider flex flex-col items-center justify-center gap-3">
-                <div className="w-8 h-8 border-4 border-[#0C1D4D] border-t-transparent rounded-full animate-spin"></div>
+              <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+                <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
                 Buscando registros técnicos...
               </div>
             ) : filtradasFerias.length === 0 ? (
-              <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+              <div className="p-16 text-center text-gray-400 font-semibold">
                 {assinaturasFerias.length === 0
                   ? 'Nenhuma férias enviada para assinatura ainda. Envie pela aba Pagamento de Férias e Afastamentos (depois de fechada).'
                   : 'Nenhuma assinatura com este status.'}
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left border-collapse">
-                  <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                    <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
-                      <th className="p-4">Colaborador</th>
-                      <th className="p-4 text-center w-36">Status</th>
-                      <th className="p-4">Enviado em</th>
-                      <th className="p-4">Visualizado em</th>
-                      <th className="p-4">Assinado em</th>
-                      <th className="p-4 text-center w-56">Ações</th>
+                <table className={tab.tabela}>
+                  <thead>
+                    <tr className={tab.cabecalho}>
+                      <th className={tab.th}>Colaborador</th>
+                      <th className={`${tab.th} text-center w-36`}>Status</th>
+                      <th className={tab.th}>Enviado em</th>
+                      <th className={tab.th}>Visualizado em</th>
+                      <th className={tab.th}>Assinado em</th>
+                      <th className={`${tab.th} text-center w-56`}>Ações</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0] font-medium">
+                  <tbody className="divide-y divide-line font-medium">
                     {filtradasFerias.map(a => {
                       const info = STATUS_INFO[a.status] || STATUS_INFO.PENDENTE;
                       return (
-                        <tr key={chaveLinhaFerias(a)} className="hover:bg-[#F8FAFC] transition-colors">
+                        <tr key={chaveLinhaFerias(a)} className="hover:bg-surface-alt transition-colors">
                           <td className="p-4">
-                            <span className="font-black text-[#0C1D4D] text-sm block">{a.funcionario_nome}</span>
-                            <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">{rotuloFerias(a)}</span>
-                            <span className="text-[10px] text-gray-500 font-medium block mt-0.5">
-                              CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-black bg-amber-50 px-1.5 py-0.5 rounded text-[8px]">AMB. TESTE</span>}
+                            <span className="font-bold text-navy text-sm block">{a.funcionario_nome}</span>
+                            <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{rotuloFerias(a)}</span>
+                            <span className="text-[11px] text-gray-500 font-medium block mt-0.5">
+                              CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">Amb. teste</span>}
                             </span>
                             {empresasCatalogoVisivel.length > 1 && (
-                              <span className={`text-[9px] font-black px-2 py-0.5 rounded uppercase inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
+                              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(a.empresa_id)}`}>
                                 🏭 {nomeEmpresa(a.empresa_id)}
                               </span>
                             )}
                           </td>
                           <td className="p-4 text-center">
-                            <span className="text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
+                            <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
                               {info.icone} {info.label}
                             </span>
                           </td>
@@ -1345,27 +1322,27 @@ export default function AssinaturasPage() {
                           <td className="p-4 text-center">
                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
                               {(a.feriasId || a.viaFerias === 'CONTABILIDADE') && (
-                                <button onClick={() => router.push('/admin/rh/ferias-afastamentos')} className="text-[10px] font-black text-gray-600 uppercase tracking-wider hover:bg-gray-100 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white transition-colors">
+                                <button onClick={() => router.push('/admin/rh/ferias-afastamentos')} className={botaoCls('secundario', 'sm')}>
                                   ↗ Férias
                                 </button>
                               )}
                               {a.status !== 'ASSINADO' && a.status !== 'REJEITADO' && a.status !== 'CANCELADO' && (
-                                <button onClick={() => atualizarStatusFerias(a)} disabled={atualizandoFerias !== null} className="text-[10px] font-black text-[#336699] uppercase tracking-wider hover:bg-blue-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50 border border-blue-200 bg-white transition-colors">
+                                <button onClick={() => atualizarStatusFerias(a)} disabled={atualizandoFerias !== null} className={botaoCls('secundario', 'sm')}>
                                   {atualizandoFerias === chaveLinhaFerias(a) ? '...' : '↻ Consultar'}
                                 </button>
                               )}
                               {a.link_assinatura && a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
-                                <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[10px] font-black text-indigo-600 uppercase tracking-wider hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
+                                <a href={a.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
                                   🔗 Link
                                 </a>
                               )}
                               {a.status !== 'ASSINADO' && a.status !== 'CANCELADO' && (
-                                <button onClick={() => cancelarEnvioFerias(a)} disabled={cancelandoFerias !== null} className="text-[10px] font-black text-red-600 uppercase tracking-wider hover:bg-red-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50 border border-red-200 bg-white transition-colors">
+                                <button onClick={() => cancelarEnvioFerias(a)} disabled={cancelandoFerias !== null} className={botaoCls('secundario', 'sm')}>
                                   {cancelandoFerias === chaveLinhaFerias(a) ? '...' : '🚫 Cancelar'}
                                 </button>
                               )}
                               {a.status === 'ASSINADO' && (
-                                <button onClick={() => abrirAssinadoFerias(a)} disabled={baixandoFerias !== null} className="text-[10px] font-black text-green-700 uppercase tracking-wider hover:bg-green-50 px-2.5 py-1.5 rounded-lg border border-green-200 disabled:opacity-50 bg-white transition-colors">
+                                <button onClick={() => abrirAssinadoFerias(a)} disabled={baixandoFerias !== null} className={botaoCls('secundario', 'sm')}>
                                   {baixandoFerias === chaveLinhaFerias(a) ? '...' : '⬇ Obter PDF'}
                                 </button>
                               )}

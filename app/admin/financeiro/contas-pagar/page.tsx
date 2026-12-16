@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { registrarLogAuditoria } from '../../../actions';
 import { sincronizarContasPagarP2sAction, buscarUltimaSincronizacaoContasPagarAction } from './actions';
@@ -10,6 +9,7 @@ import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import UltimaSincronizacaoInfo from '../../../components/ui/UltimaSincronizacaoInfo';
 import type { UltimaSincronizacao } from '../../../lib/syncLog';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 interface ContaPagarGrid {
   id: number;
@@ -36,7 +36,6 @@ const formatarMoeda = (v: number | null): string =>
 const hojeISO = (): string => new Date().toISOString().slice(0, 10);
 
 export default function ContasPagarPage() {
-  const router = useRouter();
   const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
 
   const [sincronizando, setSincronizando] = useState(false);
@@ -131,56 +130,32 @@ export default function ContasPagarPage() {
     }
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar Contas a Pagar.</p>
-          <button onClick={() => router.push('/admin/financeiro')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar Contas a Pagar." voltarPara="/admin/financeiro" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
 
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">
-          💳 <strong>Olá, {usuarioAtual}</strong>. Contas a pagar sincronizadas direto do PrimeStart.
-        </p>
-        <button onClick={() => router.push('/admin/financeiro')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR AO HUB
-        </button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-6xl"><CabecalhoPagina titulo="Contas a Pagar" descricao="Contas a pagar da locadora sincronizadas direto do PrimeStart (P2S) — em aberto, vencidas e quitadas." /></div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-6xl mx-auto space-y-6">
 
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6">
-            <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider mb-1">Sincronizar via API</h2>
-            <p className="text-xs text-[#64748B] mb-4">
+          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
+            <h2 className="text-base font-semibold text-navy mb-1">Sincronizar via API</h2>
+            <p className="text-xs text-muted mb-4">
               Puxa direto do PrimeStart (produção) as contas a pagar já quitadas com vencimento nos últimos ~13 meses (sem limite pra frente) e as em aberto com vencimento a partir de hoje. Contas em aberto já vencidas (antes de hoje) não são trazidas. Sem tela de upload manual — essa integração é só via API.
             </p>
             <button
               onClick={sincronizarViaApi}
               disabled={sincronizando}
-              className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-6 py-3 rounded-lg font-bold uppercase text-xs tracking-wider transition-colors"
+              className={botaoCls('sucesso', 'sm')}
             >
               {sincronizando ? 'Sincronizando...' : '🔄 Sincronizar agora'}
             </button>
@@ -188,15 +163,15 @@ export default function ContasPagarPage() {
           </div>
 
           {feedback.show && (
-            <div className={`p-4 rounded-xl border font-bold text-sm ${feedback.tipo === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+            <div className={`p-4 rounded-lg border font-semibold text-sm ${feedback.tipo === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
               {feedback.tipo === 'success' ? '✅' : '⚠'} {feedback.msg}
             </div>
           )}
 
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6">
+          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-              <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">Contas a Pagar</h2>
-              <span className="text-xs font-black uppercase tracking-wider text-[#64748B]">
+              <h2 className="text-base font-semibold text-navy">Contas a Pagar</h2>
+              <span className="text-xs font-semibold text-muted">
                 {totalRegistros} registro(s)
               </span>
             </div>
@@ -207,12 +182,12 @@ export default function ContasPagarPage() {
                 value={filtroTexto}
                 onChange={(e) => { setFiltroTexto(e.target.value); setPagina(0); }}
                 placeholder="Buscar por descrição, fornecedor ou centro..."
-                className="flex-1 border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                className="flex-1 border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
               />
               <select
                 value={filtroSituacao}
                 onChange={(e) => { setFiltroSituacao(e.target.value as typeof filtroSituacao); setPagina(0); }}
-                className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
               >
                 <option value="abertas">Em aberto</option>
                 <option value="vencidas">Vencidas</option>
@@ -223,27 +198,27 @@ export default function ContasPagarPage() {
 
             <div className="flex flex-wrap items-end gap-3 mb-4">
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-wider text-[#64748B] mb-1">Vencimento de</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Vencimento de</label>
                 <input
                   type="date"
                   value={filtroDataDe}
                   onChange={(e) => { setFiltroDataDe(e.target.value); setPagina(0); }}
-                  className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                  className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-wider text-[#64748B] mb-1">Vencimento até</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Vencimento até</label>
                 <input
                   type="date"
                   value={filtroDataAte}
                   onChange={(e) => { setFiltroDataAte(e.target.value); setPagina(0); }}
-                  className="border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                  className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
               {(filtroDataDe || filtroDataAte) && (
                 <button
                   onClick={() => { setFiltroDataDe(''); setFiltroDataAte(''); setPagina(0); }}
-                  className="text-xs font-black uppercase tracking-wider bg-red-50 text-red-500 border border-red-200 px-4 py-2 rounded-lg hover:bg-red-100 transition-colors"
+                  className="text-xs font-bold bg-red-50 text-red-500 border border-red-200 px-4 py-2 rounded-lg hover:bg-red-100 transition-colors"
                 >
                   ✕ Limpar datas
                 </button>
@@ -251,31 +226,31 @@ export default function ContasPagarPage() {
             </div>
 
             {gridErro && (
-              <p className="mb-3 text-sm font-bold text-red-600">⚠ {gridErro}</p>
+              <p className="mb-3 text-sm font-semibold text-red-600">⚠ {gridErro}</p>
             )}
 
-            <div className="overflow-x-auto max-h-96 border border-[#E2E8F0] rounded-xl relative min-h-[120px]">
+            <div className="overflow-x-auto max-h-96 border border-line rounded-lg relative min-h-[120px]">
               {gridLoading && (
                 <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
-                  <div className="w-8 h-8 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div>
+                  <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                 </div>
               )}
-              <table className="w-full text-xs">
-                <thead className="bg-[#F0F4F8] sticky top-0">
-                  <tr className="text-left text-[#64748B] uppercase tracking-wider font-black">
-                    <th className="p-2">Vencimento</th>
-                    <th className="p-2">Descrição</th>
-                    <th className="p-2">Fornecedor</th>
-                    <th className="p-2">Centro</th>
-                    <th className="p-2">Forma Pagto</th>
-                    <th className="p-2">Valor</th>
-                    <th className="p-2">Situação</th>
+              <table className={tab.tabela}>
+                <thead className="sticky top-0 z-10">
+                  <tr className={tab.cabecalho}>
+                    <th className={tab.th}>Vencimento</th>
+                    <th className={tab.th}>Descrição</th>
+                    <th className={tab.th}>Fornecedor</th>
+                    <th className={tab.th}>Centro</th>
+                    <th className={tab.th}>Forma Pagto</th>
+                    <th className={tab.th}>Valor</th>
+                    <th className={tab.th}>Situação</th>
                   </tr>
                 </thead>
                 <tbody>
                   {contasGrid.length === 0 && !gridLoading ? (
                     <tr>
-                      <td colSpan={7} className="p-6 text-center text-[#94A3B8] font-bold uppercase text-xs">
+                      <td colSpan={7} className="p-6 text-center text-subtle font-semibold text-xs">
                         Nenhuma conta encontrada.
                       </td>
                     </tr>
@@ -283,19 +258,19 @@ export default function ContasPagarPage() {
                     contasGrid.map((c) => {
                       const vencida = !c.quitado && c.data_vencimento && c.data_vencimento < hojeISO();
                       return (
-                        <tr key={c.id} className="border-t border-[#E2E8F0] hover:bg-[#F8FAFC]">
-                          <td className="p-2">{formatarDataBR(c.data_vencimento)}</td>
-                          <td className="p-2 font-bold">{c.descricao || '—'}</td>
-                          <td className="p-2">{c.fornecedor || '—'}</td>
-                          <td className="p-2">{c.centro || '—'}</td>
-                          <td className="p-2">{c.forma_pagamento || '—'}</td>
-                          <td className="p-2">{formatarMoeda(c.valor)}</td>
-                          <td className="p-2">
+                        <tr key={c.id} className="border-t border-line hover:bg-surface-alt">
+                          <td className="px-3 py-2">{formatarDataBR(c.data_vencimento)}</td>
+                          <td className="px-3 py-2 font-semibold">{c.descricao || '—'}</td>
+                          <td className="px-3 py-2">{c.fornecedor || '—'}</td>
+                          <td className="px-3 py-2">{c.centro || '—'}</td>
+                          <td className="px-3 py-2">{c.forma_pagamento || '—'}</td>
+                          <td className="px-3 py-2">{formatarMoeda(c.valor)}</td>
+                          <td className="px-3 py-2">
                             {c.quitado
-                              ? <span className="text-green-600 font-bold">Quitada</span>
+                              ? <span className="text-green-600 font-semibold">Quitada</span>
                               : vencida
-                                ? <span className="text-red-600 font-bold">Vencida</span>
-                                : <span className="text-amber-600 font-bold">Em aberto</span>}
+                                ? <span className="text-red-600 font-semibold">Vencida</span>
+                                : <span className="text-amber-600 font-semibold">Em aberto</span>}
                           </td>
                         </tr>
                       );
@@ -309,17 +284,17 @@ export default function ContasPagarPage() {
               <button
                 onClick={() => setPagina(p => Math.max(0, p - 1))}
                 disabled={pagina === 0 || gridLoading}
-                className="text-xs font-black uppercase tracking-wider bg-[#F0F4F8] text-[#0C1D4D] px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E2E8F0] transition-colors"
+                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
                 ⬅ Anterior
               </button>
-              <span className="text-xs font-bold text-[#64748B]">
+              <span className="text-xs font-semibold text-muted">
                 Página {totalRegistros === 0 ? 0 : pagina + 1} de {Math.max(1, Math.ceil(totalRegistros / TAMANHO_PAGINA))}
               </span>
               <button
                 onClick={() => setPagina(p => p + 1)}
                 disabled={(pagina + 1) * TAMANHO_PAGINA >= totalRegistros || gridLoading}
-                className="text-xs font-black uppercase tracking-wider bg-[#F0F4F8] text-[#0C1D4D] px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E2E8F0] transition-colors"
+                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
                 Próxima ➡
               </button>

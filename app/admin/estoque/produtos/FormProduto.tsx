@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import Modal from '../../../components/ui/Modal';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { carregarProdutoAction, salvarProdutoAction, sugerirCodigoProdutoAction } from './actions-cadastro';
+import { botaoCls } from '../../../components/ui/erp';
 
 export interface CatalogoCategorias { categorias: { categoria: string; subcategorias: string[] }[]; marcas: string[] }
 
@@ -107,9 +108,9 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
     onSalvo(r.info.id);
   };
 
-  const inp = 'w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-sm disabled:bg-[#F8FAFC] disabled:text-gray-600';
-  const lab = 'block text-[10px] font-black uppercase tracking-wider text-gray-500 mb-1';
-  const sec = 'text-xs font-black uppercase tracking-wider text-[#0C1D4D] mb-2';
+  const inp = 'w-full border border-line-strong rounded-lg px-3 py-2 text-sm disabled:bg-surface-alt disabled:text-gray-600';
+  const lab = 'block text-[12px] font-medium text-gray-500 mb-1';
+  const sec = 'text-sm font-semibold text-navy mb-2';
   const titulo = produtoId ? `${f.nome_item || 'Produto'}${f.codigo_formatado ? ` · ${f.codigo_formatado}` : ''}` : 'Novo produto / equipamento';
 
   return (
@@ -117,13 +118,13 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
       footer={<div className="flex flex-col md:flex-row justify-between gap-2 md:items-center">
         <span className="text-[11px] text-gray-500">{produtoId ? `Origem: ${origem === 'SISTEMA' ? 'cadastro do sistema' : 'P2S'}` : 'Cadastro feito no sistema (origem SISTEMA).'}</span>
         <div className="flex gap-2 justify-end">
-          <button onClick={onClose} className="px-4 py-2 rounded-lg text-xs font-black uppercase border border-[#E2E8F0]">{ro ? 'Fechar' : 'Cancelar'}</button>
-          {!ro && <button onClick={salvar} disabled={salvando || carregando} className="px-4 py-2 rounded-lg text-xs font-black uppercase bg-[#0C1D4D] text-white disabled:opacity-50">{salvando ? 'Salvando…' : 'Salvar'}</button>}
+          <button onClick={onClose} className={botaoCls('secundario', 'sm')}>{ro ? 'Fechar' : 'Cancelar'}</button>
+          {!ro && <button onClick={salvar} disabled={salvando || carregando} className={botaoCls('primario', 'sm')}>{salvando ? 'Salvando…' : 'Salvar'}</button>}
         </div>
       </div>}>
       {carregando ? <p className="text-sm text-gray-500">Carregando…</p> : (
         <div className="space-y-6">
-          {motivo && <p className="text-xs rounded-xl border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{motivo}</p>}
+          {motivo && <p className="text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{motivo}</p>}
 
           <section>
             <h3 className={sec}>Identificação</h3>
@@ -132,7 +133,7 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
               <div className="md:col-span-3">
                 <label className={lab}>Categoria *</label>
                 {novaCat ? (
-                  <div className="flex gap-2"><input value={f.categoria_nome} onChange={e => muda({ categoria_nome: e.target.value })} placeholder="NN - NOME (ex.: 60 - DRONE)" className={inp} /><button type="button" onClick={() => { setNovaCat(false); muda({ categoria_nome: '', sub_categoria_nome: '' }); }} className="text-[10px] font-black uppercase text-gray-500">lista</button></div>
+                  <div className="flex gap-2"><input value={f.categoria_nome} onChange={e => muda({ categoria_nome: e.target.value })} placeholder="NN - NOME (ex.: 60 - DRONE)" className={inp} /><button type="button" onClick={() => { setNovaCat(false); muda({ categoria_nome: '', sub_categoria_nome: '' }); }} className="text-[11px] font-bold text-gray-500">lista</button></div>
                 ) : (
                   <select value={f.categoria_nome} disabled={ro} onChange={e => {
                     if (e.target.value === NOVA) { setNovaCat(true); setNovaSub(true); muda({ categoria_nome: '', sub_categoria_nome: '' }); return; }
@@ -148,7 +149,7 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
               <div className="md:col-span-3">
                 <label className={lab}>Subcategoria *</label>
                 {novaSub || novaCat ? (
-                  <div className="flex gap-2"><input value={f.sub_categoria_nome} onChange={e => muda({ sub_categoria_nome: e.target.value })} onBlur={() => sugerir(f.categoria_nome, f.sub_categoria_nome)} placeholder="NN - NOME (ex.: 01 - DRONE DE FILMAGEM)" className={inp} />{!novaCat && <button type="button" onClick={() => { setNovaSub(false); muda({ sub_categoria_nome: '' }); }} className="text-[10px] font-black uppercase text-gray-500">lista</button>}</div>
+                  <div className="flex gap-2"><input value={f.sub_categoria_nome} onChange={e => muda({ sub_categoria_nome: e.target.value })} onBlur={() => sugerir(f.categoria_nome, f.sub_categoria_nome)} placeholder="NN - NOME (ex.: 01 - DRONE DE FILMAGEM)" className={inp} />{!novaCat && <button type="button" onClick={() => { setNovaSub(false); muda({ sub_categoria_nome: '' }); }} className="text-[11px] font-bold text-gray-500">lista</button>}</div>
                 ) : (
                   <select value={f.sub_categoria_nome} disabled={ro || !f.categoria_nome} onChange={e => {
                     if (e.target.value === NOVA) { setNovaSub(true); muda({ sub_categoria_nome: '' }); return; }
@@ -164,7 +165,7 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
               <div className="md:col-span-2">
                 <label className={lab}>Código</label>
                 <input value={f.codigo_formatado} disabled={ro} onChange={e => { setCodigoAuto(false); muda({ codigo_formatado: e.target.value }); }} placeholder="gerado pela subcategoria" className={`${inp} font-mono`} />
-                {!ro && <p className="text-[10px] text-gray-400 mt-1">Padrão categoria.subcategoria.sequência; vazio = gera o próximo.</p>}
+                {!ro && <p className="text-[11px] text-gray-400 mt-1">Padrão categoria.subcategoria.sequência; vazio = gera o próximo.</p>}
               </div>
               <div>
                 <label className={lab}>Unidade *</label>
@@ -181,7 +182,7 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
               <div><label className={lab}>Modelo</label><input value={f.modelo} disabled={ro} onChange={e => muda({ modelo: e.target.value })} className={inp} /></div>
               <div className="md:col-span-6 flex flex-wrap gap-5">
                 {([['habilitado_para_locacao', 'Para locação'], ['habilitado_para_venda', 'Para venda'], ['flag_em_desuso', 'Em desuso (some das listas)']] as const).map(([k, r]) => (
-                  <label key={k} className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" checked={f[k]} disabled={ro} onChange={e => muda({ [k]: e.target.checked } as Partial<Form>)} /> {r}</label>
+                  <label key={k} className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={f[k]} disabled={ro} onChange={e => muda({ [k]: e.target.checked } as Partial<Form>)} /> {r}</label>
                 ))}
               </div>
             </div>

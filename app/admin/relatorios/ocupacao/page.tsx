@@ -56,8 +56,8 @@ export default function RelatorioOcupacaoPage() {
       </Cabecalho>
       <div className="px-4 md:px-8 pb-8 space-y-4">
         <BarraFiltros filtros={r.filtros} mudar={r.setFiltros} empresas={empresas} carregando={r.carregando} />
-        {r.falha && <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 text-sm">{r.falha}</div>}
-        <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl px-4 py-3 text-xs">
+        {r.falha && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm">{r.falha}</div>}
+        <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-4 py-3 text-xs">
           O <strong>estoque</strong> vem do saldo do P2S, que só fica confiável depois do inventário da virada — ocupação acima de 100% (&quot;passou do estoque&quot;) ou equipamentos alugados sem estoque costumam ser saldo errado ou sublocação.
           O <strong>retorno</strong> usa o valor de indenização (ou o custo de reposição) do cadastro do produto.
           {d?.kpis.cortado && <> O período foi limitado a 1 ano (até {dataBR(d.kpis.ateUsado)}).</>}

@@ -37,16 +37,16 @@ export default function PlanoContasProprio({ accessToken, onMudou }: { accessTok
     setS(x => ({ ...x, codigo: '', nome: '' })); onMudou();
   };
 
-  const inp = 'p-2.5 border border-[#CBD5E1] rounded-lg text-sm outline-none focus:border-[#336699] text-[#0A2A4A]';
-  const btn = 'text-xs font-black text-white bg-[#0C1D4D] hover:bg-[#284B8C] px-4 py-2.5 rounded-lg uppercase disabled:opacity-50 shrink-0';
+  const inp = 'p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent text-ink';
+  const btn = 'text-xs font-medium text-white bg-navy hover:bg-navy-hover px-4 py-2.5 rounded-lg disabled:opacity-50 shrink-0';
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] p-4 mb-4">
-      <button onClick={abrir} className="text-xs font-black uppercase tracking-wider text-[#0C1D4D]">{aberto ? '▾' : '▸'} Centros e sub-centros (plano de contas)</button>
+    <div className="bg-white rounded-lg shadow-sm border border-line p-4 mb-4">
+      <button onClick={abrir} className="text-xs font-bold text-navy">{aberto ? '▾' : '▸'} Centros e sub-centros (plano de contas)</button>
       {aberto && (
         <div className="mt-3 space-y-4">
           <p className="text-[11px] text-gray-500">Depois da virada o plano de contas não vem mais do P2S: crie aqui o centro ou sub-centro que faltar. Cada sub-centro novo vira uma natureza da OP já classificada.</p>
           <div>
-            <p className="text-[10px] font-black uppercase text-gray-500 mb-1">Novo centro</p>
+            <p className="text-[12px] font-medium text-gray-500 mb-1">Novo centro</p>
             <div className="flex flex-wrap gap-2">
               <input value={c.codigo} onChange={e => setC({ ...c, codigo: e.target.value.replace(/\D/g, '') })} placeholder="Nº (ex.: 12)" className={`${inp} w-28`} />
               <input value={c.nome} onChange={e => setC({ ...c, nome: e.target.value })} placeholder="Nome (ex.: MARKETING)" className={`${inp} flex-1 min-w-[180px] uppercase`} />
@@ -55,7 +55,7 @@ export default function PlanoContasProprio({ accessToken, onMudou }: { accessTok
             </div>
           </div>
           <div>
-            <p className="text-[10px] font-black uppercase text-gray-500 mb-1">Novo sub-centro</p>
+            <p className="text-[12px] font-medium text-gray-500 mb-1">Novo sub-centro</p>
             <div className="flex flex-wrap gap-2">
               <select value={s.centroOid} onChange={e => setS({ ...s, centroOid: e.target.value })} className={`${inp} min-w-[200px]`}>
                 <option value="">Centro…</option>

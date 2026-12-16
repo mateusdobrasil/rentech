@@ -6,8 +6,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '../lib/supabase';
 import { registrarLogAuditoria } from '../actions';
 import logoPB from '../imgs/logo_pb.png';
+import logoColorido from '../imgs/logo.png';
 import { Analytics } from "@vercel/analytics/next"
-import RecuperarSenha from './RecuperarSenha';
+import RecuperarSenha, { BOTAO, CAMPO, ROTULO } from './RecuperarSenha';
 
 export default function Login() {
   return (
@@ -94,106 +95,83 @@ function LoginForm() {
   };
 
   return (
-    // Fundo escuro premium com leve gradiente radial
-    <div className="min-h-screen bg-[#000000] bg-[radial-gradient(circle_at_center,_rgba(12,29,77,0.4)_0%,_transparent_100%)] flex flex-col items-center justify-center p-4 font-sans">
-      
-      <div className="w-full max-w-md bg-[#0C1D4D]/20 p-8 md:p-10 rounded-2xl shadow-[0_0_40px_rgba(0,0,0,0.5)] border border-[#284B8C]/30 backdrop-blur-md transform transition-all">
-        <Analytics/>
-        
-        {/* Cabeçalho */}
-        <div className="flex flex-col items-center mb-8">
-          <Image
-            src={isAlfaLight ? '/logo-alfalight.png' : logoPB}
-            alt={isAlfaLight ? 'AlfaLight' : 'Rentech Locadora'}
-            width={180}
-            height={60}
-            priority
-            className="mb-6 hover:scale-105 transition-transform duration-500"
-          />
-          <h1 className="text-xl font-black text-white uppercase tracking-widest">
-            Acesso Restrito
-          </h1>
-          <p className="text-xs text-[#999999] font-bold tracking-wide mt-2">
-            Identifique-se para entrar no ecossistema
+    // Padrão do ERP (2026-12-16): painel navy com a marca à esquerda (desktop) e
+    // o formulário em fundo claro. No celular, só o formulário com o logo colorido.
+    <div className="min-h-[calc(100dvh-5rem)] bg-canvas flex items-stretch">
+      <Analytics />
+
+      <aside className="hidden lg:flex lg:w-[44%] xl:w-1/2 bg-navy text-white flex-col justify-between p-12">
+        <div>
+          {isAlfaLight ? (
+            <div className="inline-block rounded-xl bg-white px-5 py-4">
+              <Image src="/logo-alfalight.png" alt="AlfaLight" width={170} height={62} priority />
+            </div>
+          ) : (
+            <Image src={logoPB} alt="Rentech Locadora" width={180} height={98} priority />
+          )}
+        </div>
+        <div className="max-w-md">
+          <h2 className="text-3xl font-semibold tracking-tight leading-tight">Sistema de gestão</h2>
+          <p className="mt-3 text-[15px] text-white/70 leading-relaxed">
+            Locação, estoque, financeiro, RH e operação em um só lugar.
           </p>
         </div>
+        <p className="text-[12px] text-white/50">© {new Date().getFullYear()} {isAlfaLight ? 'AlfaLight' : 'Rentech Locadora'}</p>
+      </aside>
 
-        {motivoInatividade && (
-          <div className="bg-amber-500/10 border border-amber-500/50 p-3 rounded-lg text-center mb-5">
-            <p className="text-xs text-amber-400 font-bold uppercase tracking-wider">
-              Sessão encerrada por inatividade. Faça login novamente.
-            </p>
-          </div>
-        )}
-
-        {recuperando ? (
-          <RecuperarSenha emailInicial={email} aoVoltar={(e) => { setEmail(e); setSenha(''); setErro(''); setRecuperando(false); }} />
-        ) : (
-        /* Formulário */
-        <form onSubmit={handleLogin} className="space-y-5">
-
-          <div>
-            <label className="block text-[10px] font-black text-[#999999] uppercase tracking-widest mb-1.5 pl-1">
-              E-mail Corporativo
-            </label>
-            <input 
-              type="email" 
-              className="w-full p-3.5 bg-black/50 border border-[#284B8C]/50 rounded-xl text-sm text-white focus:border-[#336699] focus:ring-1 focus:ring-[#336699] outline-none font-medium transition-all"
-              placeholder="seu.nome@rentech.com.br"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+      <main className="flex-1 flex items-center justify-center p-6">
+        <div className="w-full max-w-sm">
+          <div className="lg:hidden mb-8 flex justify-center">
+            <Image src={isAlfaLight ? '/logo-alfalight.png' : logoColorido} alt={isAlfaLight ? 'AlfaLight' : 'Rentech Locadora'} width={160} height={isAlfaLight ? 58 : 95} priority />
           </div>
 
-          <div>
-            <label className="block text-[10px] font-black text-[#999999] uppercase tracking-widest mb-1.5 pl-1">
-              Senha de Acesso
-            </label>
-            <input 
-              type="password" 
-              className="w-full p-3.5 bg-black/50 border border-[#284B8C]/50 rounded-xl text-sm text-white focus:border-[#336699] focus:ring-1 focus:ring-[#336699] outline-none font-medium transition-all"
-              placeholder="••••••••"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              required
-            />
-          </div>
-
-          {/* Mensagem de Erro */}
-          {erro && (
-            <div className="bg-red-500/10 border border-red-500/50 p-3 rounded-lg text-center animate-pulse">
-              <p className="text-xs text-red-400 font-bold uppercase tracking-wider">{erro}</p>
+          {motivoInatividade && (
+            <div className="bg-warning-soft border border-amber-200 px-3 py-2.5 rounded-lg mb-5">
+              <p className="text-[13px] text-amber-800">Sessão encerrada por inatividade. Faça login novamente.</p>
             </div>
           )}
 
-          {/* Botão Submit */}
-          <button 
-            type="submit"
-            disabled={loading}
-            className="w-full mt-4 bg-[#284B8C] text-white font-black uppercase tracking-widest text-sm py-4 rounded-xl hover:bg-[#336699] hover:shadow-[0_0_20px_rgba(51,102,153,0.4)] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? 'AUTENTICANDO...' : 'ENTRAR NO SISTEMA'}
-          </button>
+          {recuperando ? (
+            <RecuperarSenha emailInicial={email} aoVoltar={(e) => { setEmail(e); setSenha(''); setErro(''); setRecuperando(false); }} />
+          ) : (
+            <form onSubmit={handleLogin} className="space-y-5">
+              <div>
+                <h1 className="text-2xl font-semibold text-navy tracking-tight">Entrar</h1>
+                <p className="mt-1 text-sm text-muted">Acesso restrito aos colaboradores.</p>
+              </div>
 
-          <button
-            type="button"
-            onClick={() => { setErro(''); setRecuperando(true); }}
-            className="w-full text-[11px] font-bold text-[#999999] hover:text-white uppercase tracking-widest py-1 transition-colors"
-          >
-            Esqueci minha senha
-          </button>
+              <div>
+                <label htmlFor="login-email" className={ROTULO}>E-mail corporativo</label>
+                <input id="login-email" type="email" autoComplete="email" className={CAMPO} placeholder="seu.nome@rentech.com.br"
+                  value={email} onChange={(e) => setEmail(e.target.value)} required />
+              </div>
 
-        </form>
-        )}
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label htmlFor="login-senha" className="text-[13px] font-medium text-ink">Senha</label>
+                  <button type="button" onClick={() => { setErro(''); setRecuperando(true); }} className="text-[13px] font-medium text-accent hover:text-navy hover:underline underline-offset-2">
+                    Esqueci minha senha
+                  </button>
+                </div>
+                <input id="login-senha" type="password" autoComplete="current-password" className={CAMPO} placeholder="••••••••"
+                  value={senha} onChange={(e) => setSenha(e.target.value)} required />
+              </div>
 
-        <div className="mt-8 text-center border-t border-[#284B8C]/30 pt-6">
-          <p className="text-[10px] text-[#666666] font-bold uppercase tracking-widest">
-            Ecossistema Digital Rentech &copy; {new Date().getFullYear()}
-          </p>
+              {erro && (
+                <div className="bg-danger-soft border border-red-200 px-3 py-2.5 rounded-lg">
+                  <p className="text-[13px] text-danger">{erro}</p>
+                </div>
+              )}
+
+              <button type="submit" disabled={loading} className={BOTAO}>
+                {loading ? 'Entrando…' : 'Entrar'}
+              </button>
+            </form>
+          )}
+
+          <p className="lg:hidden mt-10 text-center text-[12px] text-subtle">© {new Date().getFullYear()} {isAlfaLight ? 'AlfaLight' : 'Rentech Locadora'}</p>
         </div>
-
-      </div>
+      </main>
     </div>
   );
 }

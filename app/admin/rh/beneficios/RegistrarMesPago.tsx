@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useConfirm } from '../../../components/ui/NotificationProvider';
 import { gridBeneficiosAction, gerarBeneficioAction } from '../actions/actions-beneficios';
 import { formatarMoeda } from '../../../lib/formatadores';
+import { botaoCls, tab } from '../../../components/ui/erp';
 
 const BRL = formatarMoeda;
 const mesAtualIso = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}`; };
@@ -77,53 +78,53 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={onFechar}>
-      <div className="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
+      <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="p-5 border-b border-gray-200">
           <div className="flex justify-between items-start gap-3">
             <div>
-              <h2 className="text-base font-black text-[#0C1D4D] uppercase tracking-wider">📝 Registrar mês pago por fora</h2>
+              <h2 className="text-base font-semibold text-navy">📝 Registrar mês pago por fora</h2>
               <p className="text-xs text-gray-500 mt-1">Para uma competência que já foi paga fora do sistema. Grava só o histórico, já como pago — <strong>não baixa arquivo Flash e não vai para o lote</strong>.</p>
             </div>
-            <button onClick={onFechar} className="text-[10px] font-black bg-gray-100 px-3 py-1.5 rounded-lg uppercase shrink-0">Fechar</button>
+            <button onClick={onFechar} className="text-[11px] font-bold bg-gray-100 px-3 py-1.5 rounded-lg shrink-0">Fechar</button>
           </div>
           <div className="flex flex-wrap items-end gap-3 mt-4">
             <div>
-              <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Competência</label>
-              <input type="month" value={mes} onChange={e => trocarMes(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC]" />
+              <label className="block text-[12px] font-medium text-gray-500 mb-1">Competência</label>
+              <input type="month" value={mes} onChange={e => trocarMes(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
             </div>
             <div>
-              <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Valores</label>
-              <select value={base} onChange={e => setBase(e.target.value as Base)} className="p-2 border border-gray-300 rounded-lg text-[11px] font-black uppercase text-gray-600 bg-[#F8FAFC]">
+              <label className="block text-[12px] font-medium text-gray-500 mb-1">Valores</label>
+              <select value={base} onChange={e => setBase(e.target.value as Base)} className="p-2 border border-gray-300 rounded-lg text-[11px] font-semibold text-gray-600 bg-surface-alt">
                 <option value="INICIO_MES">Cadastro em 01/{mes.slice(5)}</option>
                 <option value="ATUAL">Cadastro atual</option>
               </select>
             </div>
             <div>
-              <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Pago em</label>
-              <input type="date" value={dataPago} onChange={e => setDataPago(e.target.value)} className="p-2 border border-amber-300 rounded-lg text-sm font-bold bg-amber-50" />
+              <label className="block text-[12px] font-medium text-gray-500 mb-1">Pago em</label>
+              <input type="date" value={dataPago} onChange={e => setDataPago(e.target.value)} className="p-2 border border-amber-300 rounded-lg text-sm font-semibold bg-amber-50" />
             </div>
           </div>
         </div>
 
         <div className="overflow-auto p-5 flex-1">
           {carregando ? (
-            <p className="text-center py-10 text-gray-400 font-bold uppercase">Calculando...</p>
+            <p className="text-center py-10 text-gray-400 font-semibold ">Calculando...</p>
           ) : erro && funcionarios.length === 0 ? (
-            <p className="text-center py-10 text-red-600 font-bold">{erro}</p>
+            <p className="text-center py-10 text-red-600 font-semibold">{erro}</p>
           ) : funcionarios.length === 0 ? (
-            <p className="text-center py-10 text-gray-400 font-bold uppercase">Nenhum benefício cadastrado para este mês.</p>
+            <p className="text-center py-10 text-gray-400 font-semibold ">Nenhum benefício cadastrado para este mês.</p>
           ) : (
-            <table className="w-full text-sm border-collapse">
+            <table className={tab.tabela}>
               <thead>
-                <tr className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                  <th className="p-2 text-left w-8">
+                <tr className={tab.cabecalho}>
+                  <th className={`${tab.th} text-left w-8`}>
                     <input type="checkbox" checked={marcados.size === funcionarios.length}
                       onChange={e => setMarcados(e.target.checked ? new Set(funcionarios.map(f => f.funcionario_nome)) : new Set())} className="w-4 h-4" />
                   </th>
-                  <th className="p-2 text-left font-black text-[#0C1D4D] uppercase text-[10px]">Funcionário</th>
-                  <th className="p-2 text-right font-black text-[#E85A28] uppercase text-[10px]">⚡ Flash</th>
-                  <th className="p-2 text-right font-black text-emerald-700 uppercase text-[10px]">🏦 Lote</th>
-                  <th className="p-2 text-right font-black text-indigo-700 uppercase text-[10px]">Total</th>
+                  <th className={`${tab.th} text-left`}>Funcionário</th>
+                  <th className={`${tab.th} text-right text-[#E85A28]`}>⚡ Flash</th>
+                  <th className={`${tab.th} text-right text-emerald-700`}>🏦 Lote</th>
+                  <th className={`${tab.th} text-right text-indigo-700`}>Total</th>
                 </tr>
               </thead>
               <tbody>
@@ -132,21 +133,21 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
                   const jg = jaGerados[f.funcionario_nome];
                   return (
                     <tr key={f.funcionario_nome} onClick={() => alternar(f.funcionario_nome)}
-                      className={`cursor-pointer border-b border-[#E2E8F0] ${idx % 2 ? 'bg-[#F8FAFC]' : 'bg-white'} ${marcado ? '' : 'opacity-40'}`}>
-                      <td className="p-2" onClick={e => e.stopPropagation()}>
+                      className={`cursor-pointer border-b border-line ${idx % 2 ? 'bg-surface-alt' : 'bg-white'} ${marcado ? '' : 'opacity-40'}`}>
+                      <td className="px-3 py-2" onClick={e => e.stopPropagation()}>
                         <input type="checkbox" checked={marcado} onChange={() => alternar(f.funcionario_nome)} className="w-4 h-4" />
                       </td>
-                      <td className="p-2 font-black text-[#0C1D4D]">
+                      <td className="px-3 py-2 font-bold text-navy">
                         {f.funcionario_nome}
                         {jg && (
-                          <span className="ml-2 text-[9px] font-black bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded uppercase">
+                          <span className="ml-2 text-[11px] font-semibold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded ">
                             {jg.pagoEm ? `já registrado pago ${jg.pagoEm.split('-').reverse().join('/')}` : `já gerado ${new Date(jg.em).toLocaleDateString('pt-BR')}`}
                           </span>
                         )}
                       </td>
-                      <td className="p-2 text-right tabular-nums text-[#E85A28] font-bold">{f.totalFlash ? BRL(f.totalFlash) : '—'}</td>
-                      <td className="p-2 text-right tabular-nums text-emerald-700 font-bold">{f.totalLote ? BRL(f.totalLote) : '—'}</td>
-                      <td className="p-2 text-right tabular-nums text-indigo-700 font-black">{BRL(f.total)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums text-[#E85A28] font-semibold">{f.totalFlash ? BRL(f.totalFlash) : '—'}</td>
+                      <td className="px-3 py-2 text-right tabular-nums text-emerald-700 font-semibold">{f.totalLote ? BRL(f.totalLote) : '—'}</td>
+                      <td className="px-3 py-2 text-right tabular-nums text-indigo-700 font-bold">{BRL(f.total)}</td>
                     </tr>
                   );
                 })}
@@ -156,12 +157,12 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
         </div>
 
         <div className="flex flex-wrap justify-between items-center gap-3 p-5 border-t border-gray-200">
-          <p className="text-[11px] font-bold text-gray-500">
-            {marcados.size} selecionado(s) · ⚡ {BRL(totais.flash)} · 🏦 {BRL(totais.lote)} · <span className="text-indigo-700 font-black">{BRL(totais.flash + totais.lote)}</span>
+          <p className="text-[11px] font-semibold text-gray-500">
+            {marcados.size} selecionado(s) · ⚡ {BRL(totais.flash)} · 🏦 {BRL(totais.lote)} · <span className="text-indigo-700 font-bold">{BRL(totais.flash + totais.lote)}</span>
           </p>
-          {erro && funcionarios.length > 0 && <p className="text-xs text-red-600 font-bold w-full">{erro}</p>}
+          {erro && funcionarios.length > 0 && <p className="text-xs text-red-600 font-semibold w-full">{erro}</p>}
           <button onClick={registrar} disabled={gravando || carregando || marcados.size === 0 || !dataPago}
-            className="bg-amber-600 hover:bg-amber-700 text-white font-black uppercase tracking-wider text-xs py-3 px-6 rounded-xl disabled:opacity-50">
+            className={botaoCls('alerta', 'sm')}>
             {gravando ? '⏳ Registrando...' : `📝 Registrar como pago (${marcados.size})`}
           </button>
         </div>

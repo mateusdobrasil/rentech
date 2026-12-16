@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import RegistroPontoConsulta from './RegistroPontoConsulta';
 import SolicitacoesFolga from './SolicitacoesFolga';
@@ -10,9 +9,9 @@ import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
+import { AcessoNegado, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
 
 export default function RegistroDePontoOperacional() {
-  const router = useRouter();
   const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken, permissaoBruta } = usePageAccess({ nomeFallback: 'Gestor' });
   const [aba, setAba] = useState<'consulta' | 'folga'>('consulta');
   const [folgasPendentes, setFolgasPendentes] = useState(0);
@@ -60,52 +59,28 @@ export default function RegistroDePontoOperacional() {
     });
   }, [authLoading, acessoNegado]);
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar o Registro de Ponto.</p>
-          <button onClick={() => router.push('/admin/operacional')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Setor Operacional
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar o Registro de Ponto." voltarPara="/admin/operacional" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] pt-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink pt-4">
       <Analytics />
 
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex flex-col sm:flex-row gap-3 justify-between sm:items-center shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">
-          🕒 <strong>Registro de Ponto</strong>. Consulta de batidas somente leitura (para corrigir, fale com o RH) e aprovação de solicitações de folga.
-        </p>
-        <button onClick={() => router.push('/admin/operacional')} className="self-start sm:self-auto text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR
-        </button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Registro de Ponto" descricao="Consulta (somente leitura) se cada colaborador já registrou o ponto do dia." /></div>
       </div>
 
       <div className="px-4 md:px-8 pt-6 flex-shrink-0 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex bg-white p-1 rounded-xl border border-[#E2E8F0] w-fit shadow-sm gap-1">
-          <button onClick={() => setAba('consulta')} className={`px-5 py-2.5 text-xs font-black uppercase tracking-wider rounded-lg transition-all ${aba === 'consulta' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0C1D4D]'}`}>
+        <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1">
+          <button onClick={() => setAba('consulta')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${aba === 'consulta' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
             🕒 Consulta
           </button>
-          <button onClick={() => setAba('folga')} className={`px-5 py-2.5 text-xs font-black uppercase tracking-wider rounded-lg transition-all flex items-center gap-1.5 ${aba === 'folga' ? 'bg-cyan-600 text-white shadow-sm' : 'text-[#64748B] hover:text-cyan-700'}`}>
+          <button onClick={() => setAba('folga')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${aba === 'folga' ? 'bg-cyan-600 text-white shadow-sm' : 'text-muted hover:text-cyan-700'}`}>
             🏖️ Solicitação Folga
-            {folgasPendentes > 0 && <span className="bg-white/25 px-1.5 py-0.5 rounded-full text-[9px]">{folgasPendentes}</span>}
+            {folgasPendentes > 0 && <span className="bg-white/25 px-1.5 py-0.5 rounded-full text-[11px]">{folgasPendentes}</span>}
           </button>
         </div>
 
@@ -113,9 +88,9 @@ export default function RegistroDePontoOperacional() {
           value={filtroEmpresaId ?? ''}
           onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
           disabled={empresasCatalogoVisivel.length <= 1}
-          className="p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+          className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
         >
-          {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 TODAS AS EMPRESAS</option>}
+          {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
           {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
         </select>
       </div>

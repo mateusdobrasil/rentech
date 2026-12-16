@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation'; // <-- CORRIGIDO: Import adicionado
 import { supabase } from '../../../lib/supabase';
 import { criarUsuarioAcesso, listarAcessosPortalAction, vincularEmpresasUsuarioAction } from '../../../actions';
 import { formatarCpf } from '../../../portal/lib/cpf';
@@ -11,6 +9,7 @@ import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
+import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 // (11) 9••••-1234 — mostra só o fim do celular da ficha
 const mascararCelular = (cel: string | null | undefined) => {
@@ -74,7 +73,6 @@ interface AcessoPortal {
 }
 
 export default function GestaoPermissoes() {
-  const router = useRouter();
   const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken, permissaoBruta } = usePageAccess({ nomeFallback: 'Usuário' });
   const [resetandoMfa, setResetandoMfa] = useState(false);
 
@@ -510,73 +508,37 @@ export default function GestaoPermissoes() {
     return ids.map(id => empresasPerm.find(e => e.id === id)?.nome || '?').join(', ');
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar a Gestão de Acessos e Diretórios.</p>
-          <button onClick={() => router.push('/admin')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar a Gestão de Acessos e Diretórios." voltarPara="/admin" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-4">
       <Analytics/>
 
-      {/* CABEÇALHO GLOBAL */}
-      <div className="px-4 md:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4 flex-shrink-0">
-        <div>
-          <h1 className="text-2xl font-black text-[#0C1D4D] uppercase tracking-wider">Gestão de Acessos e Diretórios</h1>
-          <p className="text-sm font-medium text-gray-500">Controle contas de usuários e regras de segurança de páginas dinamicamente.</p>
-        </div>
-        <Link href="/admin/parametros" className="text-xs font-bold bg-white hover:bg-gray-100 border border-gray-300 text-gray-600 px-6 py-3 rounded-lg transition-colors uppercase tracking-wider shadow-sm">
-          ⬅ Voltar ao Hub
-        </Link>
-      </div>
-
-      {/* ABA DE SELEÇÃO DE GERENCIAMENTO */}
-      <div className="px-4 md:px-8 pb-4 flex-shrink-0">
-        <div className="flex bg-white p-1 rounded-xl border border-[#E2E8F0] w-fit shadow-sm gap-1 flex-wrap">
-          <button onClick={() => setAbaAtiva('usuarios')} className={`px-4 md:px-5 py-2.5 text-[11px] md:text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'usuarios' ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0C1D4D]'}`}>
-            👤 Colaboradores
-          </button>
-          <button onClick={() => setAbaAtiva('paginas')} className={`px-4 md:px-5 py-2.5 text-[11px] md:text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'paginas' ? 'bg-[#336699] text-white shadow-sm' : 'text-[#64748B] hover:text-[#336699]'}`}>
-            🖥️ Páginas
-          </button>
-          <button onClick={() => setAbaAtiva('hubs')} className={`px-4 md:px-5 py-2.5 text-[11px] md:text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'hubs' ? 'bg-indigo-600 text-white shadow-sm' : 'text-[#64748B] hover:text-indigo-600'}`}>
-            ↕️ Ordem dos Hubs
-          </button>
-          <button onClick={() => setAbaAtiva('setores')} className={`px-4 md:px-5 py-2.5 text-[11px] md:text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'setores' ? 'bg-amber-600 text-white shadow-sm' : 'text-[#64748B] hover:text-amber-600'}`}>
-            🏷️ Setores
-          </button>
-          <button onClick={() => setAbaAtiva('portal')} className={`px-4 md:px-5 py-2.5 text-[11px] md:text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'portal' ? 'bg-emerald-600 text-white shadow-sm' : 'text-[#64748B] hover:text-emerald-600'}`}>
-            📱 Portal
-          </button>
-          <button onClick={() => setAbaAtiva('seguranca')} className={`px-4 md:px-5 py-2.5 text-[11px] md:text-xs font-black uppercase tracking-wider rounded-lg transition-all ${abaAtiva === 'seguranca' ? 'bg-red-600 text-white shadow-sm' : 'text-[#64748B] hover:text-red-600'}`}>
-            🔐 Permissão 2FA
-          </button>
+      <div className="px-4 md:px-8 pt-2 pb-4 flex-shrink-0">
+        <CabecalhoPagina titulo="Gestão de Acessos e Diretórios" descricao="Controle contas de usuários e regras de segurança de páginas dinamicamente." />
+        <div className="mt-4">
+          <Abas
+            abas={[
+              { id: 'usuarios', rotulo: '👤 Colaboradores' },
+              { id: 'paginas', rotulo: '🖥️ Páginas' },
+              { id: 'hubs', rotulo: '↕️ Ordem dos Hubs' },
+              { id: 'setores', rotulo: '🏷️ Setores' },
+              { id: 'portal', rotulo: '📱 Portal' },
+              { id: 'seguranca', rotulo: '🔐 Permissão 2FA' },
+            ]}
+            ativa={abaAtiva}
+            onChange={setAbaAtiva}
+          />
         </div>
       </div>
 
       {/* FEEDBACK POPUP */}
       {feedback.show && (
-        <div className={`fixed top-6 right-8 px-6 py-3 rounded-lg shadow-xl z-50 font-black text-xs uppercase tracking-wider ${feedback.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>
+        <div className={`fixed top-6 right-8 px-6 py-3 rounded-lg shadow-xl z-50 font-semibold text-xs ${feedback.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>
           {feedback.type === 'success' ? '✅ ' : '❌ '}{feedback.msg}
         </div>
       )}
@@ -593,14 +555,14 @@ export default function GestaoPermissoes() {
               <input 
                 type="text" 
                 placeholder="🔍 Buscar colaborador por nome, e-mail ou setor..." 
-                className="w-full p-3.5 border border-gray-300 rounded-xl text-sm font-semibold text-[#0C1D4D] bg-white outline-none focus:border-[#336699] shadow-sm"
+                className="w-full p-3.5 border border-gray-300 rounded-lg text-sm font-semibold text-navy bg-white outline-none focus:border-accent shadow-sm"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
               />
             </div>
             <button
               onClick={abrirModalNovoUsuario}
-              className="w-full md:w-auto bg-[#336699] text-white px-6 py-3.5 rounded-xl font-black uppercase tracking-widest text-xs hover:bg-[#284B8C] transition-colors shadow-sm text-center"
+              className={`${botaoCls('primario', 'sm')} w-full md:w-auto`}
             >
               ➕ Registrar Novo Usuário
             </button>
@@ -608,35 +570,35 @@ export default function GestaoPermissoes() {
 
           <div className="px-4 md:px-8 pb-8 flex-grow overflow-hidden flex flex-col">
             {loading ? (
-              <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Carregando lista de segurança...</div>
+              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-gray-400 font-semibold">Carregando lista de segurança...</div>
             ) : usuariosFiltrados.length === 0 ? (
-              <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Nenhum registro localizado.</div>
+              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-gray-400 font-semibold">Nenhum registro localizado.</div>
             ) : (
               <>
                 {/* Mobile: cartões empilhados — a tabela de 4 colunas fica
                     apertada demais numa tela de celular. */}
                 <div className="md:hidden space-y-3 overflow-auto">
                   {usuariosFiltrados.map(user => (
-                    <div key={user.id} className={`bg-white rounded-xl shadow-sm border border-[#E2E8F0] p-4 ${!user.ativo ? 'opacity-40 bg-gray-50' : ''}`}>
+                    <div key={user.id} className={`bg-white rounded-lg shadow-sm border border-line p-4 ${!user.ativo ? 'opacity-40 bg-gray-50' : ''}`}>
                       <div className="flex items-start justify-between gap-2 mb-3">
                         <div className="flex items-start gap-2 min-w-0">
                           <div className={`w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${user.ativo ? 'bg-green-500 shadow-sm' : 'bg-red-500 shadow-sm'}`}></div>
                           <div className="min-w-0">
-                            <strong className="block text-[#0C1D4D] font-black uppercase tracking-tight leading-tight">{user.nome}</strong>
-                            <span className="text-xs text-[#64748B] font-bold break-all">{user.email}</span>
+                            <strong className="block text-navy font-semibold leading-tight">{user.nome}</strong>
+                            <span className="text-xs text-muted font-semibold break-all">{user.email}</span>
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className={`px-3 py-1 border rounded-full text-[10px] font-black tracking-widest ${getBadgeColor(user.permissao)}`}>
+                        <span className={`px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest ${getBadgeColor(user.permissao)}`}>
                           {user.permissao}
                         </span>
-                        <button onClick={() => abrirModalEdicao(user)} className="bg-white hover:bg-gray-50 border border-gray-300 font-black text-[10px] uppercase tracking-wider px-3 py-2 rounded-lg transition-colors shadow-sm text-[#0C1D4D] shrink-0">
+                        <button onClick={() => abrirModalEdicao(user)} className={`${botaoCls('secundario', 'sm')} shrink-0`}>
                           ⚙️ Gerenciar
                         </button>
                       </div>
-                      <p className="text-[10px] text-[#64748B] font-bold uppercase mb-1">🏢 {descricaoEmpresasDe(user)}</p>
-                      <p className="text-[10px] text-[#94A3B8] font-bold uppercase">
+                      <p className="text-[12px] text-muted font-medium mb-1">🏢 {descricaoEmpresasDe(user)}</p>
+                      <p className="text-[12px] text-subtle font-medium">
                         {user.ultimo_acesso
                           ? `Último acesso: ${new Date(user.ultimo_acesso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`
                           : 'Nunca acessou'}
@@ -646,47 +608,47 @@ export default function GestaoPermissoes() {
                 </div>
 
                 {/* Desktop: tabela completa */}
-                <div className="hidden md:block bg-white rounded-xl shadow-sm border border-[#E2E8F0] flex-grow overflow-auto">
-                  <table className="w-full text-left border-collapse min-w-[900px]">
-                    <thead className="bg-[#F8FAFC] sticky top-0 shadow-sm z-10 border-b border-[#E2E8F0]">
-                      <tr className="text-[#64748B] text-[10px] uppercase tracking-widest font-black">
-                        <th className="p-4 w-20 text-center">Status</th>
-                        <th className="p-4">Colaborador / E-mail</th>
-                        <th className="p-4">Nível de Permissão Atribuído</th>
-                        <th className="p-4 w-44">Último Acesso</th>
-                        <th className="p-4 text-center w-40">Configuração</th>
+                <div className="hidden md:block bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+                  <table className={`${tab.tabela} min-w-[900px]`}>
+                    <thead className="sticky top-0 z-10">
+                      <tr className={tab.cabecalho}>
+                        <th className={`${tab.th} w-20 text-center`}>Status</th>
+                        <th className={tab.th}>Colaborador / E-mail</th>
+                        <th className={tab.th}>Nível de Permissão Atribuído</th>
+                        <th className={`${tab.th} w-44`}>Último Acesso</th>
+                        <th className={`${tab.th} text-center w-40`}>Configuração</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0] text-sm">
+                    <tbody className="divide-y divide-line text-sm">
                       {usuariosFiltrados.map((user) => (
-                        <tr key={user.id} className={`hover:bg-[#F8FAFC] transition-colors ${!user.ativo ? 'opacity-40 bg-gray-50' : ''}`}>
+                        <tr key={user.id} className={`hover:bg-surface-alt transition-colors ${!user.ativo ? 'opacity-40 bg-gray-50' : ''}`}>
                           <td className="p-4 text-center">
                             <div className={`w-3 h-3 rounded-full mx-auto ${user.ativo ? 'bg-green-500 shadow-sm' : 'bg-red-500 shadow-sm'}`}></div>
                           </td>
                           <td className="p-4">
-                            <strong className="block text-[#0C1D4D] font-black uppercase tracking-tight">{user.nome}</strong>
-                            <span className="text-xs text-[#64748B] font-bold">{user.email}</span>
+                            <strong className="block text-navy font-semibold">{user.nome}</strong>
+                            <span className="text-xs text-muted font-semibold">{user.email}</span>
                             {user.funcionario_id && fichaPorId[user.funcionario_id] ? (
-                              <span className="block text-[10px] font-bold text-emerald-700 uppercase mt-1">
+                              <span className="block text-[11px] font-semibold text-emerald-700 mt-1">
                                 🔗 {fichaPorId[user.funcionario_id].nome_completo}{fichaPorId[user.funcionario_id].celular ? ` · 💬 ${mascararCelular(fichaPorId[user.funcionario_id].celular)}` : ' · sem celular na ficha'}
                               </span>
                             ) : (
-                              <span className="block text-[10px] font-bold text-[#94A3B8] uppercase mt-1">Sem colaborador vinculado</span>
+                              <span className="block text-[12px] font-medium text-subtle mt-1">Sem colaborador vinculado</span>
                             )}
                           </td>
                           <td className="p-4">
-                            <span className={`px-3 py-1 border rounded-full text-[10px] font-black tracking-widest ${getBadgeColor(user.permissao)}`}>
+                            <span className={`px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest ${getBadgeColor(user.permissao)}`}>
                               {user.permissao}
                             </span>
-                            <span className="block text-[10px] text-[#64748B] font-bold uppercase mt-1">🏢 {descricaoEmpresasDe(user)}</span>
+                            <span className="block text-[12px] text-muted font-medium mt-1">🏢 {descricaoEmpresasDe(user)}</span>
                           </td>
-                          <td className="p-4 text-xs text-[#64748B] font-bold">
+                          <td className="p-4 text-xs text-muted font-semibold">
                             {user.ultimo_acesso
                               ? new Date(user.ultimo_acesso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
                               : <span className="text-gray-400">Nunca acessou</span>}
                           </td>
                           <td className="p-4 text-center">
-                            <button onClick={() => abrirModalEdicao(user)} className="bg-white hover:bg-gray-50 border border-gray-300 font-black text-[10px] uppercase tracking-wider px-4 py-2 rounded-lg transition-colors shadow-sm text-[#0C1D4D]">
+                            <button onClick={() => abrirModalEdicao(user)} className={botaoCls('secundario', 'sm')}>
                               ⚙️ Gerenciar
                             </button>
                           </td>
@@ -708,40 +670,40 @@ export default function GestaoPermissoes() {
         <div className="px-4 md:px-8 pb-8 flex-grow flex flex-col lg:flex-row gap-6 overflow-hidden">
           
           {/* Form lateral de inserção/edição */}
-          <div className="w-full lg:w-[400px] bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] h-fit space-y-4">
+          <div className="w-full lg:w-[400px] bg-white p-5 rounded-xl shadow-sm border border-line h-fit space-y-4">
             <div className="border-b border-gray-100 pb-2">
-              <h2 className="text-base font-black text-[#0C1D4D] uppercase tracking-wider">
+              <h2 className="text-base font-semibold text-navy">
                 {editandoPaginaId ? 'Editar Página Protegida' : 'Mapear Nova Rota'}
               </h2>
-              <p className="text-[11px] text-gray-400 font-bold uppercase mt-0.5">Defina as diretrizes do motor de proteção</p>
+              <p className="text-[12px] text-gray-400 font-medium mt-0.5">Defina as diretrizes do motor de proteção</p>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Nome Identificador da Página</label>
-                <input type="text" placeholder="Ex: CONTROLE DE ESTOQUE" value={formPagina.nome_pagina} onChange={e => setFormPagina({...formPagina, nome_pagina: e.target.value})} className="w-full p-2 border border-gray-300 rounded-lg text-xs font-bold uppercase bg-gray-50 text-[#0C1D4D]" />
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Nome Identificador da Página</label>
+                <input type="text" placeholder="Ex: CONTROLE DE ESTOQUE" value={formPagina.nome_pagina} onChange={e => setFormPagina({...formPagina, nome_pagina: e.target.value})} className="w-full p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 text-navy" />
               </div>
               
               <div>
-                <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Caminho da Rota / Endereço (URL)</label>
-                <input type="text" placeholder="Ex: /admin/estoque" value={formPagina.endereco_route} onChange={e => setFormPagina({...formPagina, endereco_route: e.target.value})} className="w-full p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 text-gray-700 outline-none focus:border-[#336699]" />
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Caminho da Rota / Endereço (URL)</label>
+                <input type="text" placeholder="Ex: /admin/estoque" value={formPagina.endereco_route} onChange={e => setFormPagina({...formPagina, endereco_route: e.target.value})} className="w-full p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 text-gray-700 outline-none focus:border-accent" />
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-gray-500 uppercase mb-2">Setores com Acesso Permitido</label>
-                <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2 max-h-[220px] overflow-y-auto shadow-inner">
+                <label className="block text-[12px] font-medium text-gray-500 mb-2">Setores com Acesso Permitido</label>
+                <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-2 max-h-[220px] overflow-y-auto shadow-inner">
                   {setores.length === 0 && (
-                    <p className="text-[10px] text-gray-400 font-bold uppercase">Nenhum setor cadastrado. Crie um na aba "Setores de Permissão".</p>
+                    <p className="text-[12px] text-gray-400 font-medium">Nenhum setor cadastrado. Crie um na aba "Setores de Permissão".</p>
                   )}
                   {setores.map(s => {
                     const incluso = formPagina.permissoes_permitidas.includes(s.nome);
                     return (
-                      <label key={s.id} className="flex items-center gap-3 font-bold text-xs text-[#0C1D4D] cursor-pointer hover:bg-gray-200/50 p-1 rounded transition-colors select-none">
+                      <label key={s.id} className="flex items-center gap-3 font-semibold text-xs text-navy cursor-pointer hover:bg-gray-200/50 p-1 rounded transition-colors select-none">
                         <input
                           type="checkbox"
                           checked={incluso}
                           onChange={e => handleCheckboxPage(s.nome, e.target.checked)}
-                          className="w-4 h-4 accent-[#336699]"
+                          className="w-4 h-4 accent-accent"
                         />
                         {s.nome}
                       </label>
@@ -752,12 +714,12 @@ export default function GestaoPermissoes() {
 
               <div className="pt-2 flex gap-2">
                 {editandoPaginaId && (
-                  <button onClick={() => { setFormPagina(formPaginaPadrao); setEditandoPaginaId(null); }} className="bg-gray-100 text-gray-500 font-black text-[10px] uppercase tracking-wider px-4 py-3 rounded-xl hover:bg-gray-200 transition-colors">
+                  <button onClick={() => { setFormPagina(formPaginaPadrao); setEditandoPaginaId(null); }} className="bg-gray-100 text-gray-500 font-bold text-[11px] px-4 py-3 rounded-lg hover:bg-gray-200 transition-colors">
                     Limpar
                   </button>
                 )}
                 {/* <-- CORRIGIDO AQUI --> */}
-                <button onClick={salvarConfigPagina} disabled={loading} className="w-full bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs py-3 rounded-xl hover:bg-[#284B8C] transition-all shadow-md">
+                <button onClick={salvarConfigPagina} disabled={loading} className={`${botaoCls('primario', 'sm')} w-full`}>
                   {loading ? '...' : editandoPaginaId ? '💾 Gravar Alterações' : '➕ Ativar Proteção de Rota'}
                 </button>
               </div>
@@ -765,18 +727,18 @@ export default function GestaoPermissoes() {
           </div>
 
           {/* Grid/Tabela de visualização das rotas protegidas */}
-          <div className="flex-grow bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden flex flex-col h-full">
-            <div className="p-4 border-b border-[#E2E8F0] bg-[#F8FAFC] flex flex-col sm:flex-row gap-2">
+          <div className="flex-grow bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col h-full">
+            <div className="p-4 border-b border-line bg-surface-alt flex flex-col sm:flex-row gap-2">
               <input
                 type="text"
                 placeholder="🔍 Filtrar rotas por endereço ou nome da página..."
                 value={buscaPagina} onChange={e => setBuscaPagina(e.target.value)}
-                className="w-full max-w-md p-2 border border-gray-300 rounded-lg text-xs font-semibold outline-none focus:border-[#336699]"
+                className="w-full max-w-md p-2 border border-gray-300 rounded-lg text-xs font-semibold outline-none focus:border-accent"
               />
               <select
                 value={filtroSetorPagina}
                 onChange={e => setFiltroSetorPagina(e.target.value)}
-                className="w-full sm:w-56 p-2 border border-gray-300 rounded-lg text-xs font-bold uppercase tracking-wider text-[#0C1D4D] bg-white outline-none focus:border-[#336699]"
+                className="w-full sm:w-56 p-2 border border-gray-300 rounded-lg text-xs font-semibold text-navy bg-white outline-none focus:border-accent"
               >
                 <option value="">🏷️ Todos os setores</option>
                 {setores.map(s => (
@@ -788,30 +750,30 @@ export default function GestaoPermissoes() {
             
             <div className="overflow-auto flex-grow">
               {paginasFiltradas.length === 0 ? (
-                <p className="text-center py-12 text-gray-400 font-bold uppercase tracking-wider text-xs">Nenhuma rota configurada nesta visualização.</p>
+                <p className="text-center py-12 text-gray-400 font-semibold text-xs">Nenhuma rota configurada nesta visualização.</p>
               ) : (
                 <>
                   {/* Mobile: cartões empilhados */}
                   <div className="md:hidden space-y-3 p-4">
                     {paginasFiltradas.map(p => (
-                      <div key={p.id} className="bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] p-3">
-                        <strong className="block text-[#0C1D4D] font-black uppercase tracking-tight">{p.nome_pagina}</strong>
-                        <code className="text-xs text-[#336699] font-mono bg-blue-50/70 border border-blue-100 rounded px-1.5 py-0.5 mt-1 inline-block">{p.endereco_route}</code>
+                      <div key={p.id} className="bg-surface-alt rounded-lg border border-line p-3">
+                        <strong className="block text-navy font-semibold">{p.nome_pagina}</strong>
+                        <code className="text-xs text-accent font-mono bg-blue-50/70 border border-blue-100 rounded px-1.5 py-0.5 mt-1 inline-block">{p.endereco_route}</code>
                         <div className="flex flex-wrap gap-1 mt-2">
                           {p.permissoes_permitidas.map(perm => (
-                            <span key={perm} className={`px-2 py-0.5 border rounded-full text-[9px] font-black tracking-wider ${getBadgeColor(perm)}`}>
+                            <span key={perm} className={`px-2 py-0.5 border rounded-full text-[11px] font-bold tracking-wider ${getBadgeColor(perm)}`}>
                               {perm}
                             </span>
                           ))}
                           {p.permissoes_permitidas.length === 0 && (
-                            <span className="text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider">⛔ BLOQUEIO TOTAL (Sem acessos)</span>
+                            <span className="text-red-600 bg-red-50 border border-red-200 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider">⛔ BLOQUEIO TOTAL (Sem acessos)</span>
                           )}
                         </div>
                         <div className="flex items-center gap-2 mt-3">
-                          <button onClick={() => prepararEdicaoPagina(p)} className="flex-1 bg-blue-50 border border-blue-200 text-[#0369A1] font-bold text-[10px] uppercase px-3 py-2 rounded-md hover:bg-blue-100 transition-colors">
+                          <button onClick={() => prepararEdicaoPagina(p)} className="flex-1 bg-blue-50 border border-blue-200 text-sky-700 font-semibold text-[11px] px-3 py-2 rounded-md hover:bg-blue-100 transition-colors">
                             Editar
                           </button>
-                          <button onClick={() => deletarMapeamentoPagina(p.id!, p.nome_pagina)} className="flex-1 bg-red-50 border border-red-200 text-red-600 font-bold text-[10px] uppercase px-3 py-2 rounded-md hover:bg-red-100 transition-colors">
+                          <button onClick={() => deletarMapeamentoPagina(p.id!, p.nome_pagina)} className="flex-1 bg-red-50 border border-red-200 text-red-600 font-semibold text-[11px] px-3 py-2 rounded-md hover:bg-red-100 transition-colors">
                             Excluir
                           </button>
                         </div>
@@ -821,38 +783,38 @@ export default function GestaoPermissoes() {
 
                   {/* Desktop: tabela completa */}
                   <table className="hidden md:table w-full text-left border-collapse">
-                    <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] sticky top-0 text-[10px] font-black uppercase text-gray-400 tracking-wider">
-                      <tr>
-                        <th className="p-4">Página Mapeada / Rota de Endereço</th>
-                        <th className="p-4">Setores com Permissão Concedida</th>
-                        <th className="p-4 text-center w-48">Ações</th>
+                    <thead className="sticky top-0 z-10">
+                      <tr className={tab.cabecalho}>
+                        <th className={tab.th}>Página Mapeada / Rota de Endereço</th>
+                        <th className={tab.th}>Setores com Permissão Concedida</th>
+                        <th className={`${tab.th} text-center w-48`}>Ações</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0] text-sm font-medium">
+                    <tbody className="divide-y divide-line text-sm font-medium">
                       {paginasFiltradas.map(p => (
                         <tr key={p.id} className="hover:bg-gray-50 transition-colors">
                           <td className="p-4">
-                            <strong className="block text-[#0C1D4D] font-black uppercase tracking-tight">{p.nome_pagina}</strong>
-                            <code className="text-xs text-[#336699] font-mono bg-blue-50/70 border border-blue-100 rounded px-1.5 py-0.5 mt-1 inline-block">{p.endereco_route}</code>
+                            <strong className="block text-navy font-semibold">{p.nome_pagina}</strong>
+                            <code className="text-xs text-accent font-mono bg-blue-50/70 border border-blue-100 rounded px-1.5 py-0.5 mt-1 inline-block">{p.endereco_route}</code>
                           </td>
                           <td className="p-4">
                             <div className="flex flex-wrap gap-1 max-w-[400px]">
                               {p.permissoes_permitidas.map(perm => (
-                                <span key={perm} className={`px-2 py-0.5 border rounded-full text-[9px] font-black tracking-wider ${getBadgeColor(perm)}`}>
+                                <span key={perm} className={`px-2 py-0.5 border rounded-full text-[11px] font-bold tracking-wider ${getBadgeColor(perm)}`}>
                                   {perm}
                                 </span>
                               ))}
                               {p.permissoes_permitidas.length === 0 && (
-                                <span className="text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider">⛔ BLOQUEIO TOTAL (Sem acessos)</span>
+                                <span className="text-red-600 bg-red-50 border border-red-200 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset tracking-wider">⛔ BLOQUEIO TOTAL (Sem acessos)</span>
                               )}
                             </div>
                           </td>
                           <td className="p-4 text-center">
                             <div className="flex justify-center items-center gap-2">
-                              <button onClick={() => prepararEdicaoPagina(p)} className="bg-blue-50 border border-blue-200 text-[#0369A1] font-bold text-[10px] uppercase px-3 py-1.5 rounded-md hover:bg-blue-100 transition-colors">
+                              <button onClick={() => prepararEdicaoPagina(p)} className="bg-blue-50 border border-blue-200 text-sky-700 font-semibold text-[11px] px-3 py-1.5 rounded-md hover:bg-blue-100 transition-colors">
                                 Editar
                               </button>
-                              <button onClick={() => deletarMapeamentoPagina(p.id!, p.nome_pagina)} className="bg-red-50 border border-red-200 text-red-600 font-bold text-[10px] uppercase px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors">
+                              <button onClick={() => deletarMapeamentoPagina(p.id!, p.nome_pagina)} className="bg-red-50 border border-red-200 text-red-600 font-semibold text-[11px] px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors">
                                 Excluir
                               </button>
                             </div>
@@ -876,28 +838,28 @@ export default function GestaoPermissoes() {
         <div className="px-4 md:px-8 pb-8 flex-grow flex flex-col lg:flex-row gap-6 overflow-hidden">
 
           {/* Form de cadastro de novo setor */}
-          <div className="w-full lg:w-[400px] bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] h-fit space-y-4">
+          <div className="w-full lg:w-[400px] bg-white p-5 rounded-xl shadow-sm border border-line h-fit space-y-4">
             <div className="border-b border-gray-100 pb-2">
-              <h2 className="text-base font-black text-[#0C1D4D] uppercase tracking-wider">Novo Setor de Permissão</h2>
-              <p className="text-[11px] text-gray-400 font-bold uppercase mt-0.5">Setores aparecem como opção ao configurar colaboradores e páginas</p>
+              <h2 className="text-base font-semibold text-navy">Novo Setor de Permissão</h2>
+              <p className="text-[12px] text-gray-400 font-medium mt-0.5">Setores aparecem como opção ao configurar colaboradores e páginas</p>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-[10px] font-black text-gray-500 uppercase mb-1">Nome do Setor</label>
+                <label className="block text-[12px] font-medium text-gray-500 mb-1">Nome do Setor</label>
                 <input
                   type="text"
                   placeholder="Ex: LOGÍSTICA"
                   value={novoSetor}
                   onChange={e => setNovoSetor(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && adicionarSetor()}
-                  className="w-full p-2 border border-gray-300 rounded-lg text-xs font-bold uppercase bg-gray-50 text-[#0C1D4D] outline-none focus:border-amber-500"
+                  className="w-full p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 text-navy outline-none focus:border-amber-500"
                 />
               </div>
               <button
                 onClick={adicionarSetor}
                 disabled={salvandoSetor || !novoSetor.trim()}
-                className="w-full bg-amber-600 text-white font-black uppercase tracking-widest text-xs py-3 rounded-xl hover:bg-amber-700 transition-all shadow-md disabled:opacity-50"
+                className={`${botaoCls('alerta', 'sm')} w-full`}
               >
                 {salvandoSetor ? '...' : '➕ Cadastrar Setor'}
               </button>
@@ -905,10 +867,10 @@ export default function GestaoPermissoes() {
           </div>
 
           {/* Lista de setores cadastrados */}
-          <div className="flex-grow bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden flex flex-col h-full">
+          <div className="flex-grow bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col h-full">
             <div className="overflow-auto flex-grow">
               {setores.length === 0 ? (
-                <p className="text-center py-12 text-gray-400 font-bold uppercase tracking-wider text-xs">Nenhum setor cadastrado.</p>
+                <p className="text-center py-12 text-gray-400 font-semibold text-xs">Nenhum setor cadastrado.</p>
               ) : (
                 <>
                   {/* Mobile: cartões empilhados */}
@@ -917,16 +879,16 @@ export default function GestaoPermissoes() {
                       const paginasComUso = paginas.filter(p => p.permissoes_permitidas.includes(s.nome)).length;
                       const usuariosComUso = usuarios.filter(u => u.permissao === s.nome).length;
                       return (
-                        <div key={s.id} className="bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] p-3 flex items-center justify-between gap-2">
+                        <div key={s.id} className="bg-surface-alt rounded-lg border border-line p-3 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <span className={`inline-block px-3 py-1 border rounded-full text-[10px] font-black tracking-widest ${getBadgeColor(s.nome)}`}>
+                            <span className={`inline-block px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest ${getBadgeColor(s.nome)}`}>
                               {s.nome}
                             </span>
-                            <p className="text-[10px] text-gray-500 font-semibold mt-1.5">
+                            <p className="text-[11px] text-gray-500 font-semibold mt-1.5">
                               {paginasComUso} página(s) · {usuariosComUso} colaborador(es)
                             </p>
                           </div>
-                          <button onClick={() => removerSetor(s)} className="shrink-0 bg-red-50 border border-red-200 text-red-600 font-bold text-[10px] uppercase px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors">
+                          <button onClick={() => removerSetor(s)} className="shrink-0 bg-red-50 border border-red-200 text-red-600 font-semibold text-[11px] px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors">
                             Excluir
                           </button>
                         </div>
@@ -936,21 +898,21 @@ export default function GestaoPermissoes() {
 
                   {/* Desktop: tabela completa */}
                   <table className="hidden md:table w-full text-left border-collapse">
-                    <thead className="bg-[#F8FAFC] border-b border-[#E2E8F0] sticky top-0 text-[10px] font-black uppercase text-gray-400 tracking-wider">
-                      <tr>
-                        <th className="p-4">Setor</th>
-                        <th className="p-4">Em uso</th>
-                        <th className="p-4 text-center w-32">Ações</th>
+                    <thead className="sticky top-0 z-10">
+                      <tr className={tab.cabecalho}>
+                        <th className={tab.th}>Setor</th>
+                        <th className={tab.th}>Em uso</th>
+                        <th className={`${tab.th} text-center w-32`}>Ações</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0] text-sm font-medium">
+                    <tbody className="divide-y divide-line text-sm font-medium">
                       {setores.map(s => {
                         const paginasComUso = paginas.filter(p => p.permissoes_permitidas.includes(s.nome)).length;
                         const usuariosComUso = usuarios.filter(u => u.permissao === s.nome).length;
                         return (
                           <tr key={s.id} className="hover:bg-gray-50 transition-colors">
                             <td className="p-4">
-                              <span className={`px-3 py-1 border rounded-full text-[10px] font-black tracking-widest ${getBadgeColor(s.nome)}`}>
+                              <span className={`px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest ${getBadgeColor(s.nome)}`}>
                                 {s.nome}
                               </span>
                             </td>
@@ -958,7 +920,7 @@ export default function GestaoPermissoes() {
                               {paginasComUso} página(s) · {usuariosComUso} colaborador(es)
                             </td>
                             <td className="p-4 text-center">
-                              <button onClick={() => removerSetor(s)} className="bg-red-50 border border-red-200 text-red-600 font-bold text-[10px] uppercase px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors">
+                              <button onClick={() => removerSetor(s)} className="bg-red-50 border border-red-200 text-red-600 font-semibold text-[11px] px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors">
                                 Excluir
                               </button>
                             </td>
@@ -985,46 +947,46 @@ export default function GestaoPermissoes() {
               <input
                 type="text"
                 placeholder="🔍 Buscar colaborador por nome, cargo ou CPF..."
-                className="w-full p-3.5 border border-gray-300 rounded-xl text-sm font-semibold text-[#0C1D4D] bg-white outline-none focus:border-emerald-600 shadow-sm"
+                className="w-full p-3.5 border border-gray-300 rounded-lg text-sm font-semibold text-navy bg-white outline-none focus:border-emerald-600 shadow-sm"
                 value={buscaPortal}
                 onChange={(e) => setBuscaPortal(e.target.value)}
               />
             </div>
-            <span className="text-xs font-black text-[#64748B] uppercase tracking-wider bg-white border border-[#E2E8F0] px-4 py-3 rounded-xl shadow-sm">
+            <span className="text-xs font-medium text-muted bg-white border border-line px-4 py-3 rounded-lg shadow-sm">
               {acessosPortal.length} colaborador(es) com acesso criado
             </span>
           </div>
 
           <div className="px-4 md:px-8 pb-8 flex-grow overflow-hidden flex flex-col">
             {loadingPortal ? (
-              <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Carregando colaboradores...</div>
+              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-gray-400 font-semibold">Carregando colaboradores...</div>
             ) : acessosPortalFiltrados.length === 0 ? (
-              <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Nenhum colaborador com cadastro de acesso encontrado.</div>
+              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-gray-400 font-semibold">Nenhum colaborador com cadastro de acesso encontrado.</div>
             ) : (
               <>
                 {/* Mobile: cartões empilhados — 6 colunas não cabem numa
                     tela de celular sem espremer ou cortar texto. */}
                 <div className="md:hidden space-y-3 overflow-auto">
                   {acessosPortalFiltrados.map(a => (
-                    <div key={a.id} className={`bg-white rounded-xl shadow-sm border border-[#E2E8F0] p-4 ${a.funcionario_ativo === false ? 'opacity-40 bg-gray-50' : ''}`}>
+                    <div key={a.id} className={`bg-white rounded-lg shadow-sm border border-line p-4 ${a.funcionario_ativo === false ? 'opacity-40 bg-gray-50' : ''}`}>
                       <div className="mb-2">
-                        <strong className="block text-[#0C1D4D] font-black uppercase tracking-tight leading-tight">{a.funcionario_nome}</strong>
+                        <strong className="block text-navy font-semibold leading-tight">{a.funcionario_nome}</strong>
                         <span className="text-[11px] text-gray-400 font-medium">{a.cargo || 'Sem cargo'}</span>
                         {a.funcionario_ativo === false && (
-                          <span className="block text-[10px] text-red-600 font-black uppercase">Funcionário inativo</span>
+                          <span className="block text-[11px] text-red-600 font-medium">Funcionário inativo</span>
                         )}
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-[11px] mb-2">
-                        <div className="bg-[#F8FAFC] rounded-lg px-2.5 py-1.5">
-                          <span className="block text-gray-400 font-black uppercase text-[9px] tracking-wide">CPF</span>
-                          <span className="font-mono font-semibold text-[#0C1D4D]">{formatarCpf(a.cpf)}</span>
+                        <div className="bg-surface-alt rounded-lg px-2.5 py-1.5">
+                          <span className="block text-gray-400 font-medium text-[12px]">CPF</span>
+                          <span className="font-mono font-semibold text-navy">{formatarCpf(a.cpf)}</span>
                         </div>
-                        <div className="bg-[#F8FAFC] rounded-lg px-2.5 py-1.5">
-                          <span className="block text-gray-400 font-black uppercase text-[9px] tracking-wide">Celular</span>
-                          <span className="font-semibold text-[#0C1D4D]">{a.celular || '—'}</span>
+                        <div className="bg-surface-alt rounded-lg px-2.5 py-1.5">
+                          <span className="block text-gray-400 font-medium text-[12px]">Celular</span>
+                          <span className="font-semibold text-navy">{a.celular || '—'}</span>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-[10px] text-gray-500 font-bold">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-gray-500 font-semibold">
                         <span>Cadastro: {a.criado_em ? new Date(a.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'}</span>
                         <span>{a.ultimo_acesso
                           ? `Acesso: ${new Date(a.ultimo_acesso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}`
@@ -1035,34 +997,34 @@ export default function GestaoPermissoes() {
                 </div>
 
                 {/* Desktop: tabela completa */}
-                <div className="hidden md:block bg-white rounded-xl shadow-sm border border-[#E2E8F0] flex-grow overflow-auto">
-                  <table className="w-full text-left border-collapse min-w-[800px]">
-                    <thead className="bg-[#F8FAFC] sticky top-0 shadow-sm z-10 border-b border-[#E2E8F0]">
-                      <tr className="text-[#64748B] text-[10px] uppercase tracking-widest font-black">
-                        <th className="p-4">Colaborador</th>
-                        <th className="p-4">Cargo</th>
-                        <th className="p-4">CPF</th>
-                        <th className="p-4">Celular</th>
-                        <th className="p-4">Cadastro do Acesso</th>
-                        <th className="p-4">Último Acesso</th>
+                <div className="hidden md:block bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+                  <table className={`${tab.tabela} min-w-[800px]`}>
+                    <thead className="sticky top-0 z-10">
+                      <tr className={tab.cabecalho}>
+                        <th className={tab.th}>Colaborador</th>
+                        <th className={tab.th}>Cargo</th>
+                        <th className={tab.th}>CPF</th>
+                        <th className={tab.th}>Celular</th>
+                        <th className={tab.th}>Cadastro do Acesso</th>
+                        <th className={tab.th}>Último Acesso</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0] text-sm">
+                    <tbody className="divide-y divide-line text-sm">
                       {acessosPortalFiltrados.map((a) => (
-                        <tr key={a.id} className={`hover:bg-[#F8FAFC] transition-colors ${a.funcionario_ativo === false ? 'opacity-40 bg-gray-50' : ''}`}>
+                        <tr key={a.id} className={`hover:bg-surface-alt transition-colors ${a.funcionario_ativo === false ? 'opacity-40 bg-gray-50' : ''}`}>
                           <td className="p-4">
-                            <strong className="block text-[#0C1D4D] font-black uppercase tracking-tight">{a.funcionario_nome}</strong>
+                            <strong className="block text-navy font-semibold">{a.funcionario_nome}</strong>
                             {a.funcionario_ativo === false && (
-                              <span className="text-[10px] text-red-600 font-black uppercase">Funcionário inativo</span>
+                              <span className="text-[11px] text-red-600 font-medium">Funcionário inativo</span>
                             )}
                           </td>
-                          <td className="p-4 text-xs text-[#64748B] font-bold">{a.cargo || '—'}</td>
-                          <td className="p-4 text-xs text-[#64748B] font-mono font-semibold">{formatarCpf(a.cpf)}</td>
-                          <td className="p-4 text-xs text-[#64748B] font-bold">{a.celular || '—'}</td>
-                          <td className="p-4 text-xs text-[#64748B] font-bold">
+                          <td className="p-4 text-xs text-muted font-semibold">{a.cargo || '—'}</td>
+                          <td className="p-4 text-xs text-muted font-mono font-semibold">{formatarCpf(a.cpf)}</td>
+                          <td className="p-4 text-xs text-muted font-semibold">{a.celular || '—'}</td>
+                          <td className="p-4 text-xs text-muted font-semibold">
                             {a.criado_em ? new Date(a.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'}
                           </td>
-                          <td className="p-4 text-xs text-[#64748B] font-bold">
+                          <td className="p-4 text-xs text-muted font-semibold">
                             {a.ultimo_acesso
                               ? new Date(a.ultimo_acesso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
                               : <span className="text-gray-400">Nunca acessou</span>}
@@ -1088,7 +1050,7 @@ export default function GestaoPermissoes() {
               <input
                 type="text"
                 placeholder="🔍 Buscar página por nome ou endereço da rota..."
-                className="w-full p-3.5 border border-gray-300 rounded-xl text-sm font-semibold text-[#0C1D4D] bg-white outline-none focus:border-red-500 shadow-sm"
+                className="w-full p-3.5 border border-gray-300 rounded-lg text-sm font-semibold text-navy bg-white outline-none focus:border-red-500 shadow-sm"
                 value={buscaSeguranca}
                 onChange={(e) => setBuscaSeguranca(e.target.value)}
               />
@@ -1100,16 +1062,16 @@ export default function GestaoPermissoes() {
 
           <div className="px-4 md:px-8 pb-8 flex-grow overflow-hidden flex flex-col">
             {paginasFiltradasSeguranca.length === 0 ? (
-              <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] text-center py-12 text-gray-400 font-bold uppercase tracking-wider">Nenhuma página mapeada. Cadastre rotas na aba "Páginas".</div>
+              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-gray-400 font-semibold">Nenhuma página mapeada. Cadastre rotas na aba "Páginas".</div>
             ) : (
               <>
                 {/* Mobile: cartões empilhados */}
                 <div className="md:hidden space-y-3 overflow-auto">
                   {paginasFiltradasSeguranca.map(p => (
-                    <div key={p.id} className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] p-4 flex items-center justify-between gap-3">
+                    <div key={p.id} className="bg-white rounded-lg shadow-sm border border-line p-4 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <strong className="block text-[#0C1D4D] font-black uppercase tracking-tight leading-tight">{p.nome_pagina}</strong>
-                        <code className="text-xs text-[#336699] font-mono bg-blue-50/70 border border-blue-100 rounded px-1.5 py-0.5 mt-1 inline-block">{p.endereco_route}</code>
+                        <strong className="block text-navy font-semibold leading-tight">{p.nome_pagina}</strong>
+                        <code className="text-xs text-accent font-mono bg-blue-50/70 border border-blue-100 rounded px-1.5 py-0.5 mt-1 inline-block">{p.endereco_route}</code>
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer select-none shrink-0">
                         <input type="checkbox" className="sr-only peer" checked={!!p.requer_2fa} onChange={() => alternar2FA(p)} />
@@ -1120,20 +1082,20 @@ export default function GestaoPermissoes() {
                 </div>
 
                 {/* Desktop: tabela completa */}
-                <div className="hidden md:block bg-white rounded-xl shadow-sm border border-[#E2E8F0] flex-grow overflow-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead className="bg-[#F8FAFC] sticky top-0 shadow-sm z-10 border-b border-[#E2E8F0]">
-                      <tr className="text-[#64748B] text-[10px] uppercase tracking-widest font-black">
-                        <th className="p-4">Página Mapeada / Rota de Endereço</th>
-                        <th className="p-4 text-center w-56">Exigir 2FA</th>
+                <div className="hidden md:block bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+                  <table className={tab.tabela}>
+                    <thead className="sticky top-0 z-10">
+                      <tr className={tab.cabecalho}>
+                        <th className={tab.th}>Página Mapeada / Rota de Endereço</th>
+                        <th className={`${tab.th} text-center w-56`}>Exigir 2FA</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0] text-sm">
+                    <tbody className="divide-y divide-line text-sm">
                       {paginasFiltradasSeguranca.map(p => (
-                        <tr key={p.id} className="hover:bg-[#F8FAFC] transition-colors">
+                        <tr key={p.id} className="hover:bg-surface-alt transition-colors">
                           <td className="p-4">
-                            <strong className="block text-[#0C1D4D] font-black uppercase tracking-tight">{p.nome_pagina}</strong>
-                            <code className="text-xs text-[#336699] font-mono bg-blue-50/70 border border-blue-100 rounded px-1.5 py-0.5 mt-1 inline-block">{p.endereco_route}</code>
+                            <strong className="block text-navy font-semibold">{p.nome_pagina}</strong>
+                            <code className="text-xs text-accent font-mono bg-blue-50/70 border border-blue-100 rounded px-1.5 py-0.5 mt-1 inline-block">{p.endereco_route}</code>
                           </td>
                           <td className="p-4 text-center">
                             <label className="relative inline-flex items-center cursor-pointer select-none">
@@ -1155,59 +1117,59 @@ export default function GestaoPermissoes() {
       {/* MODAL DE REGISTRO DE NOVO USUÁRIO */}
       {modalNovoUsuario && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[calc(100dvh-2rem)]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white shrink-0">
-              <h3 className="font-black uppercase tracking-wider text-sm">Registrar Novo Usuário</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[calc(100dvh-2rem)]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white shrink-0">
+              <h3 className="font-bold text-sm">Registrar Novo Usuário</h3>
               <button onClick={() => setModalNovoUsuario(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
             </div>
 
             <div className="p-6 space-y-4 overflow-y-auto">
               <div>
-                <label className="block text-[10px] font-black text-[#64748B] uppercase tracking-widest mb-1">Nome Completo</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Nome Completo</label>
                 <input
                   type="text"
                   placeholder="Ex: João da Silva"
                   value={novoUsuario.nome}
                   onChange={e => setNovoUsuario({ ...novoUsuario, nome: e.target.value })}
-                  className="w-full p-3 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0A2A4A] outline-none focus:border-[#336699] shadow-sm transition-all"
+                  className="w-full p-3 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent shadow-sm transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-[#64748B] uppercase tracking-widest mb-1">E-mail de Acesso</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">E-mail de Acesso</label>
                 <input
                   type="email"
                   placeholder="Ex: joao@rentech.com.br"
                   value={novoUsuario.email}
                   onChange={e => setNovoUsuario({ ...novoUsuario, email: e.target.value })}
-                  className="w-full p-3 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0A2A4A] outline-none focus:border-[#336699] shadow-sm transition-all"
+                  className="w-full p-3 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent shadow-sm transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-[#64748B] uppercase tracking-widest mb-1">Senha Provisória</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Senha Provisória</label>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={novoUsuario.senha}
                     onChange={e => setNovoUsuario({ ...novoUsuario, senha: e.target.value })}
-                    className="w-full p-3 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0A2A4A] outline-none focus:border-[#336699] shadow-sm transition-all font-mono"
+                    className="w-full p-3 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent shadow-sm transition-all font-mono"
                   />
                   <button
                     type="button"
                     onClick={() => setNovoUsuario({ ...novoUsuario, senha: gerarSenhaAleatoria() })}
-                    className="shrink-0 bg-gray-100 hover:bg-gray-200 text-gray-600 font-black text-[10px] uppercase tracking-wider px-3 rounded-xl transition-colors"
+                    className="shrink-0 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-[11px] px-3 rounded-lg transition-colors"
                   >
                     🎲 Gerar
                   </button>
                 </div>
-                <p className="text-[10px] text-[#94A3B8] font-bold uppercase mt-1 leading-tight">Compartilhe esta senha com o colaborador — ele poderá alterá-la depois do primeiro acesso.</p>
+                <p className="text-[12px] text-subtle font-medium mt-1 leading-tight">Compartilhe esta senha com o colaborador — ele poderá alterá-la depois do primeiro acesso.</p>
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-[#64748B] uppercase tracking-widest mb-1">Setor de Permissão</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Setor de Permissão</label>
                 <select
-                  className="w-full p-3 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0A2A4A] outline-none focus:border-[#336699] shadow-sm transition-all cursor-pointer"
+                  className="w-full p-3 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent shadow-sm transition-all cursor-pointer"
                   value={novoUsuario.permissao}
                   onChange={e => setNovoUsuario({ ...novoUsuario, permissao: e.target.value })}
                 >
@@ -1218,32 +1180,32 @@ export default function GestaoPermissoes() {
 
               {!ehAdministradorGlobal(novoUsuario.permissao) && (
                 <div>
-                  <label className="block text-[10px] font-black text-[#64748B] uppercase tracking-widest mb-2">Empresas com Acesso Permitido</label>
-                  <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2 max-h-[160px] overflow-y-auto shadow-inner">
+                  <label className="block text-[12px] font-medium text-muted mb-2">Empresas com Acesso Permitido</label>
+                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-2 max-h-[160px] overflow-y-auto shadow-inner">
                     {empresasPerm.length === 0 && (
-                      <p className="text-[10px] text-gray-400 font-bold uppercase">Nenhuma empresa cadastrada. Crie uma em Parâmetros → Cadastro de Empresas.</p>
+                      <p className="text-[12px] text-gray-400 font-medium">Nenhuma empresa cadastrada. Crie uma em Parâmetros → Cadastro de Empresas.</p>
                     )}
                     {empresasPerm.map(e => (
-                      <label key={e.id} className="flex items-center gap-3 font-bold text-xs text-[#0C1D4D] cursor-pointer hover:bg-gray-200/50 p-1 rounded transition-colors select-none">
+                      <label key={e.id} className="flex items-center gap-3 font-semibold text-xs text-navy cursor-pointer hover:bg-gray-200/50 p-1 rounded transition-colors select-none">
                         <input
                           type="checkbox"
                           checked={empresasSelecionadasNovo.includes(e.id)}
                           onChange={() => setEmpresasSelecionadasNovo(alternarEmpresaSelecionada(empresasSelecionadasNovo, e.id))}
-                          className="w-4 h-4 accent-[#336699]"
+                          className="w-4 h-4 accent-accent"
                         />
                         {e.nome}
                       </label>
                     ))}
                   </div>
-                  <p className="text-[10px] text-[#94A3B8] font-bold uppercase mt-1 leading-tight">Sem nenhuma marcada, o usuário não verá funcionários de nenhuma empresa nas telas restritas.</p>
+                  <p className="text-[12px] text-subtle font-medium mt-1 leading-tight">Sem nenhuma marcada, o usuário não verá funcionários de nenhuma empresa nas telas restritas.</p>
                 </div>
               )}
 
             </div>
             {/* Botões fora da área que rola: sempre visíveis, mesmo em tela baixa */}
-            <div className="shrink-0 px-6 pb-6 pt-4 border-t border-[#E2E8F0] bg-white flex gap-3">
-              <button onClick={() => setModalNovoUsuario(false)} className="flex-1 py-3.5 bg-gray-100 text-gray-500 font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-gray-200 transition-colors">Cancelar</button>
-              <button onClick={criarNovoUsuario} disabled={criandoUsuario} className="flex-1 py-3.5 bg-[#0C1D4D] text-white font-black text-[10px] uppercase tracking-widest rounded-xl shadow-md hover:bg-[#284B8C] transition-colors disabled:opacity-50">{criandoUsuario ? '...' : 'Registrar Usuário'}</button>
+            <div className="shrink-0 px-6 pb-6 pt-4 border-t border-line bg-white flex gap-3">
+              <button onClick={() => setModalNovoUsuario(false)} className="flex-1 py-3.5 bg-gray-100 text-gray-500 font-bold text-[11px] rounded-lg hover:bg-gray-200 transition-colors">Cancelar</button>
+              <button onClick={criarNovoUsuario} disabled={criandoUsuario} className={`${botaoCls('primario', 'sm')} flex-1`}>{criandoUsuario ? '...' : 'Registrar Usuário'}</button>
             </div>
           </div>
         </div>
@@ -1252,60 +1214,60 @@ export default function GestaoPermissoes() {
       {/* MODAL EXISTENTE DE EDIÇÃO DE ACESSO DO COLABORADOR */}
       {modalEdicao.open && modalEdicao.user && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[calc(100dvh-2rem)]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white shrink-0">
-              <h3 className="font-black uppercase tracking-wider text-sm">Privilégios de Acesso</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[calc(100dvh-2rem)]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white shrink-0">
+              <h3 className="font-bold text-sm">Privilégios de Acesso</h3>
               <button onClick={() => setModalEdicao({ open: false, user: null })} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
             </div>
             
             <div className="p-6 space-y-6 overflow-y-auto">
-              <div className="bg-[#F8FAFC] border border-[#E2E8F0] p-4 rounded-xl text-center shadow-inner">
-                <div className="w-14 h-16 bg-[#336699] text-white rounded-full flex items-center justify-center text-xl font-black mx-auto mb-2">
+              <div className="bg-surface-alt border border-line p-4 rounded-lg text-center shadow-inner">
+                <div className="w-14 h-16 bg-accent text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-2">
                   {modalEdicao.user.nome.charAt(0)}
                 </div>
-                <strong className="block text-base text-[#0C1D4D] font-black uppercase tracking-tight">{modalEdicao.user.nome}</strong>
-                <span className="text-xs text-[#64748B] font-bold">{modalEdicao.user.email}</span>
+                <strong className="block text-base text-navy font-semibold">{modalEdicao.user.nome}</strong>
+                <span className="text-xs text-muted font-semibold">{modalEdicao.user.email}</span>
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-[#64748B] uppercase tracking-widest mb-2">Papel no Ecossistema (Setor)</label>
+                <label className="block text-[12px] font-medium text-muted mb-2">Papel no Ecossistema (Setor)</label>
                 <select 
-                  className="w-full p-3 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0A2A4A] outline-none focus:border-[#336699] shadow-sm transition-all cursor-pointer"
+                  className="w-full p-3 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent shadow-sm transition-all cursor-pointer"
                   value={modalEdicao.user.permissao}
                   onChange={(e) => setModalEdicao({ ...modalEdicao, user: { ...modalEdicao.user!, permissao: e.target.value as NivelPermissao } })}
                 >
                   {setores.map(s => <option key={s.id} value={s.nome}>{s.nome}</option>)}
                 </select>
-                <p className="text-[10px] text-[#94A3B8] font-bold uppercase mt-2 leading-tight">Este papel definirá quais painéis, simuladores e botões o usuário poderá visualizar.</p>
+                <p className="text-[12px] text-subtle font-medium mt-2 leading-tight">Este papel definirá quais painéis, simuladores e botões o usuário poderá visualizar.</p>
               </div>
 
               {!ehAdministradorGlobal(modalEdicao.user.permissao) && (
                 <div>
-                  <label className="block text-[10px] font-black text-[#64748B] uppercase tracking-widest mb-2">Empresas com Acesso Permitido</label>
-                  <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-2 max-h-[160px] overflow-y-auto shadow-inner">
+                  <label className="block text-[12px] font-medium text-muted mb-2">Empresas com Acesso Permitido</label>
+                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-2 max-h-[160px] overflow-y-auto shadow-inner">
                     {empresasPerm.length === 0 && (
-                      <p className="text-[10px] text-gray-400 font-bold uppercase">Nenhuma empresa cadastrada. Crie uma em Parâmetros → Cadastro de Empresas.</p>
+                      <p className="text-[12px] text-gray-400 font-medium">Nenhuma empresa cadastrada. Crie uma em Parâmetros → Cadastro de Empresas.</p>
                     )}
                     {empresasPerm.map(e => (
-                      <label key={e.id} className="flex items-center gap-3 font-bold text-xs text-[#0C1D4D] cursor-pointer hover:bg-gray-200/50 p-1 rounded transition-colors select-none">
+                      <label key={e.id} className="flex items-center gap-3 font-semibold text-xs text-navy cursor-pointer hover:bg-gray-200/50 p-1 rounded transition-colors select-none">
                         <input
                           type="checkbox"
                           checked={empresasSelecionadasEdicao.includes(e.id)}
                           onChange={() => setEmpresasSelecionadasEdicao(alternarEmpresaSelecionada(empresasSelecionadasEdicao, e.id))}
-                          className="w-4 h-4 accent-[#336699]"
+                          className="w-4 h-4 accent-accent"
                         />
                         {e.nome}
                       </label>
                     ))}
                   </div>
-                  <p className="text-[10px] text-[#94A3B8] font-bold uppercase mt-1 leading-tight">Sem nenhuma marcada, o usuário não verá funcionários de nenhuma empresa nas telas restritas.</p>
+                  <p className="text-[12px] text-subtle font-medium mt-1 leading-tight">Sem nenhuma marcada, o usuário não verá funcionários de nenhuma empresa nas telas restritas.</p>
                 </div>
               )}
 
               <div>
-                <label className="block text-[10px] font-black text-[#64748B] uppercase tracking-widest mb-2">Colaborador vinculado (ficha do RH)</label>
+                <label className="block text-[12px] font-medium text-muted mb-2">Colaborador vinculado (ficha do RH)</label>
                 <select
-                  className="w-full p-3 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0A2A4A] outline-none focus:border-[#336699] shadow-sm transition-all cursor-pointer"
+                  className="w-full p-3 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent shadow-sm transition-all cursor-pointer"
                   value={modalEdicao.user.funcionario_id || ''}
                   onChange={(e) => setModalEdicao({ ...modalEdicao, user: { ...modalEdicao.user!, funcionario_id: e.target.value || null } })}
                 >
@@ -1317,74 +1279,74 @@ export default function GestaoPermissoes() {
                 </select>
                 {(() => {
                   const fc = modalEdicao.user.funcionario_id ? fichaPorId[modalEdicao.user.funcionario_id] : null;
-                  if (!fc) return <p className="text-[10px] text-[#94A3B8] font-bold uppercase mt-2 leading-tight">Sem vínculo, o "Esqueci minha senha" deste usuário só funciona por e-mail.</p>;
+                  if (!fc) return <p className="text-[12px] text-subtle font-medium mt-2 leading-tight">Sem vínculo, o "Esqueci minha senha" deste usuário só funciona por e-mail.</p>;
                   return fc.celular
-                    ? <p className="text-[10px] text-emerald-700 font-bold uppercase mt-2 leading-tight">💬 O código do "Esqueci minha senha" por WhatsApp vai para {mascararCelular(fc.celular)} (celular da ficha).</p>
-                    : <p className="text-[10px] text-amber-600 font-bold uppercase mt-2 leading-tight">⚠ A ficha deste colaborador não tem celular — cadastre na Ficha do Funcionário pra liberar o WhatsApp.</p>;
+                    ? <p className="text-[11px] text-emerald-700 font-semibold mt-2 leading-tight">💬 O código do "Esqueci minha senha" por WhatsApp vai para {mascararCelular(fc.celular)} (celular da ficha).</p>
+                    : <p className="text-[11px] text-amber-600 font-semibold mt-2 leading-tight">⚠ A ficha deste colaborador não tem celular — cadastre na Ficha do Funcionário pra liberar o WhatsApp.</p>;
                 })()}
               </div>
 
 
               {/* LOCAÇÃO: acesso às fichas de reserva/locação */}
-              <div className="border-2 border-violet-200 rounded-xl p-4 space-y-3 bg-violet-50/40">
-                <label className="block text-[10px] font-black text-violet-800 uppercase tracking-widest">Locação — fichas dos clientes</label>
+              <div className="border-2 border-violet-200 rounded-lg p-4 space-y-3 bg-violet-50/40">
+                <label className="block text-[11px] font-medium text-violet-800">Locação — fichas dos clientes</label>
                 {ehAdministradorGlobal(modalEdicao.user.permissao) ? (
-                  <p className="text-[10px] text-[#64748B] font-bold uppercase leading-tight">Administrador: vê todas as fichas e pode tudo (criar, editar, excluir e aprovar qualquer desconto).</p>
+                  <p className="text-[12px] text-muted font-medium leading-tight">Administrador: vê todas as fichas e pode tudo (criar, editar, excluir e aprovar qualquer desconto).</p>
                 ) : acessoLocErro ? (
-                  <p className="text-[10px] text-red-600 font-bold">{acessoLocErro}</p>
+                  <p className="text-[11px] text-red-600 font-semibold">{acessoLocErro}</p>
                 ) : !acessoLoc ? (
-                  <p className="text-[10px] text-gray-400 font-bold uppercase">Carregando...</p>
+                  <p className="text-[12px] text-gray-400 font-medium">Carregando...</p>
                 ) : (
                   <>
-                    {!acessoLocConfigurado && <p className="text-[10px] text-amber-700 font-bold uppercase leading-tight">Ainda não configurado — valendo o padrão de vendedor (só a carteira; sem vendedor ligado não vê fichas).</p>}
+                    {!acessoLocConfigurado && <p className="text-[11px] text-amber-700 font-semibold leading-tight">Ainda não configurado — valendo o padrão de vendedor (só a carteira; sem vendedor ligado não vê fichas).</p>}
                     <div>
-                      <span className="block text-[10px] font-black text-[#64748B] uppercase mb-1">Vendedor deste usuário (marcado na Ficha do RH)</span>
-                      <select className="w-full p-2.5 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0A2A4A]"
+                      <span className="block text-[12px] font-medium text-muted mb-1">Vendedor deste usuário (marcado na Ficha do RH)</span>
+                      <select className="w-full p-2.5 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink"
                         value={acessoLoc.vendedor_id ?? ''} onChange={e => setAcessoLoc({ ...acessoLoc, vendedor_id: e.target.value ? Number(e.target.value) : null })}>
                         <option value="">— Nenhum —</option>
                         {vendedoresLoc.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
                       </select>
-                      <p className="text-[10px] text-[#94A3B8] font-bold uppercase mt-1 leading-tight">Define a carteira e a comissão. Fichas novas saem com este vendedor.</p>
+                      <p className="text-[12px] text-subtle font-medium mt-1 leading-tight">Define a carteira e a comissão. Fichas novas saem com este vendedor.</p>
                     </div>
                     <div>
-                      <span className="block text-[10px] font-black text-[#64748B] uppercase mb-1">Quais fichas vê</span>
+                      <span className="block text-[12px] font-medium text-muted mb-1">Quais fichas vê</span>
                       <div className="grid grid-cols-2 gap-2">
                         {([['CARTEIRA', 'Só a carteira', 'Vendedor padrão: só os clientes dele'], ['TODAS', 'Todas', 'Gestão: todos os clientes e vendedores']] as const).map(([v, rot, desc]) => (
                           <button key={v} type="button" onClick={() => setAcessoLoc({ ...acessoLoc, escopo_fichas: v })}
-                            className={`text-left p-2.5 rounded-xl border-2 ${acessoLoc.escopo_fichas === v ? 'border-violet-600 bg-white' : 'border-[#E2E8F0] bg-white/60'}`}>
-                            <span className="block text-xs font-black text-[#0C1D4D] uppercase">{rot}</span>
-                            <span className="block text-[9px] text-[#64748B] font-bold leading-tight">{desc}</span>
+                            className={`text-left p-2.5 rounded-lg border-2 ${acessoLoc.escopo_fichas === v ? 'border-violet-600 bg-white' : 'border-line bg-white/60'}`}>
+                            <span className="block text-xs font-medium text-navy">{rot}</span>
+                            <span className="block text-[11px] text-muted font-semibold leading-tight">{desc}</span>
                           </button>
                         ))}
                       </div>
                     </div>
                     <div className="grid grid-cols-3 gap-2">
                       {([['pode_criar', 'Inserir'], ['pode_editar', 'Editar'], ['pode_excluir', 'Excluir']] as const).map(([k, rot]) => (
-                        <label key={k} className="flex items-center gap-2 bg-white border border-[#E2E8F0] rounded-lg p-2 text-xs font-black text-[#0C1D4D] uppercase cursor-pointer select-none">
+                        <label key={k} className="flex items-center gap-2 bg-white border border-line rounded-lg p-2 text-xs font-medium text-navy cursor-pointer select-none">
                           <input type="checkbox" className="w-4 h-4 accent-violet-600" checked={acessoLoc[k]} onChange={e => setAcessoLoc({ ...acessoLoc, [k]: e.target.checked })} />{rot}
                         </label>
                       ))}
                     </div>
-                    <p className="text-[9px] text-[#94A3B8] font-bold uppercase leading-tight -mt-1">Inserir: novo orçamento e duplicar · Editar: alterar, enviar proposta, reservar · Excluir: cancelar, marcar perdido e apagar orçamento.</p>
+                    <p className="text-[12px] text-subtle font-medium leading-tight -mt-1">Inserir: novo orçamento e duplicar · Editar: alterar, enviar proposta, reservar · Excluir: cancelar, marcar perdido e apagar orçamento.</p>
                     <div className="grid grid-cols-2 gap-2 items-end">
                       <div>
-                        <span className="block text-[10px] font-black text-[#64748B] uppercase mb-1">Desconto máximo (%)</span>
-                        <input type="number" min={0} max={100} step={0.5} className="w-full p-2.5 bg-white border-2 border-[#CBD5E1] rounded-xl text-sm font-bold text-[#0A2A4A]"
+                        <span className="block text-[12px] font-medium text-muted mb-1">Desconto máximo (%)</span>
+                        <input type="number" min={0} max={100} step={0.5} className="w-full p-2.5 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink"
                           value={acessoLoc.desconto_max_pct} onChange={e => setAcessoLoc({ ...acessoLoc, desconto_max_pct: Number(e.target.value) })} />
                       </div>
-                      <label className="flex items-center gap-2 bg-white border border-[#E2E8F0] rounded-lg p-2.5 text-[10px] font-black text-[#0C1D4D] uppercase cursor-pointer select-none">
+                      <label className="flex items-center gap-2 bg-white border border-line rounded-lg p-2.5 text-[11px] font-medium text-navy cursor-pointer select-none">
                         <input type="checkbox" className="w-4 h-4 accent-violet-600" checked={acessoLoc.pode_aprovar_desconto} onChange={e => setAcessoLoc({ ...acessoLoc, pode_aprovar_desconto: e.target.checked })} />Aprova desconto acima do limite
                       </label>
                     </div>
-                    <p className="text-[9px] text-[#94A3B8] font-bold uppercase leading-tight -mt-1">Desconto contado sobre o preço da tabela. Acima do limite, a ficha fica aguardando aprovação (não envia proposta nem reserva).</p>
+                    <p className="text-[12px] text-subtle font-medium leading-tight -mt-1">Desconto contado sobre o preço da tabela. Acima do limite, a ficha fica aguardando aprovação (não envia proposta nem reserva).</p>
                   </>
                 )}
               </div>
 
-              <div className="flex items-center justify-between bg-gray-50 p-4 border border-gray-200 rounded-xl">
+              <div className="flex items-center justify-between bg-gray-50 p-4 border border-gray-200 rounded-lg">
                 <div>
-                  <strong className="block text-sm text-[#0A2A4A] font-black uppercase tracking-tight">Status da Conta</strong>
-                  <span className="text-[10px] text-[#64748B] font-bold uppercase">Bloquear ou liberar acesso</span>
+                  <strong className="block text-sm text-ink font-semibold tracking-tight">Status da Conta</strong>
+                  <span className="text-[12px] text-muted font-medium">Bloquear ou liberar acesso</span>
                 </div>
                 <label className="relative inline-flex items-center cursor-pointer select-none">
                   <input 
@@ -1398,13 +1360,13 @@ export default function GestaoPermissoes() {
               </div>
 
               {ehAdministradorGlobal(permissaoBruta) && (
-                <div className="flex items-center justify-between gap-3 bg-gray-50 p-4 border border-gray-200 rounded-xl">
+                <div className="flex items-center justify-between gap-3 bg-gray-50 p-4 border border-gray-200 rounded-lg">
                   <div>
-                    <strong className="block text-sm text-[#0A2A4A] font-black uppercase tracking-tight">Autenticação em duas etapas</strong>
-                    <span className="text-[10px] text-[#64748B] font-bold uppercase">Perdeu ou trocou de celular? Reseta e cadastra de novo</span>
+                    <strong className="block text-sm text-ink font-semibold tracking-tight">Autenticação em duas etapas</strong>
+                    <span className="text-[12px] text-muted font-medium">Perdeu ou trocou de celular? Reseta e cadastra de novo</span>
                   </div>
                   <button onClick={() => resetarMfa(modalEdicao.user!)} disabled={resetandoMfa}
-                    className="shrink-0 py-2 px-3 bg-white border border-red-200 text-red-600 hover:bg-red-50 font-black text-[10px] uppercase tracking-wider rounded-lg transition-colors disabled:opacity-50">
+                    className={`${botaoCls('secundario', 'sm')} shrink-0`}>
                     {resetandoMfa ? '...' : '🔄 Resetar 2FA'}
                   </button>
                 </div>
@@ -1412,9 +1374,9 @@ export default function GestaoPermissoes() {
 
             </div>
             {/* Botões fora da área que rola: sempre visíveis, mesmo em tela baixa */}
-            <div className="shrink-0 px-6 pb-6 pt-4 border-t border-[#E2E8F0] bg-white flex gap-3">
-              <button onClick={() => setModalEdicao({ open: false, user: null })} className="flex-1 py-3.5 bg-gray-100 text-gray-500 font-black text-[10px] uppercase tracking-widest rounded-xl hover:bg-gray-200 transition-colors">Cancelar</button>
-              <button onClick={salvarPermissao} disabled={loading} className="flex-1 py-3.5 bg-[#0C1D4D] text-white font-black text-[10px] uppercase tracking-widest rounded-xl shadow-md hover:bg-[#284B8C] transition-colors disabled:opacity-50">{loading ? '...' : 'Salvar Regras'}</button>
+            <div className="shrink-0 px-6 pb-6 pt-4 border-t border-line bg-white flex gap-3">
+              <button onClick={() => setModalEdicao({ open: false, user: null })} className="flex-1 py-3.5 bg-gray-100 text-gray-500 font-bold text-[11px] rounded-lg hover:bg-gray-200 transition-colors">Cancelar</button>
+              <button onClick={salvarPermissao} disabled={loading} className={`${botaoCls('primario', 'sm')} flex-1`}>{loading ? '...' : 'Salvar Regras'}</button>
             </div>
           </div>
         </div>

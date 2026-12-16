@@ -15,6 +15,7 @@ import {
   carregarFichaLocacaoAction, registrarMovimentoAction, registrarTrocaAction, encerrarFichaLocacaoAction, encerrarRetornoAction,
   pecasDoItemAction, lerPatrimonioAction, assinarComprovanteAction, pdfOsAction,
 } from '../actions';
+import { AcessoNegado, botaoCls, CarregandoPagina, tab } from '../../../../components/ui/erp';
 
 // Ficha de Locação (2026-11-20): saídas, devoluções, trocas e a OS assinada
 // na tela. Extravio é automático (devolução final / retorno encerrado sem
@@ -97,22 +98,10 @@ export default function FichaLocacaoPage() {
 
   const recarregarTela = useCallback(() => setRecarregar(x => x + 1), []);
 
-  if (authLoading || (carregando && !info)) {
-    return <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16"><div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin" /></div>;
-  }
+  if (authLoading || (carregando && !info)) return <CarregandoPagina />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <button onClick={() => router.push('/admin/locacoes')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider">Voltar ao Hub</button>
-        </div>
-      </div>
-    );
-  }
-  if (!info) return <div className="min-h-screen bg-[#F0F4F8] pt-24 text-center text-sm text-gray-500">Ficha não encontrada. <button className="underline" onClick={() => router.push(ROTA)}>Voltar</button></div>;
+  if (acessoNegado) return <AcessoNegado voltarPara="/admin/locacoes" />;
+  if (!info) return <div className="min-h-screen bg-canvas pt-6 text-center text-sm text-gray-500">Ficha não encontrada. <button className="underline" onClick={() => router.push(ROTA)}>Voltar</button></div>;
 
   const f = info.ficha, r = info.reserva;
   const saldos: Saldo[] = info.saldos || [];
@@ -271,57 +260,59 @@ export default function FichaLocacaoPage() {
     await pdf({ comprovanteId: cid });
   };
 
-  const btn = 'text-[10px] md:text-xs font-black uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
+  const btn = 'text-[11px] md:text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
   const selo = f.status === 'C'
-    ? <span className="text-[10px] font-black px-2.5 py-1 rounded-full uppercase bg-gray-100 text-gray-400 line-through">Cancelada (ensaio)</span>
+    ? <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-gray-100 text-gray-400 line-through">Cancelada (ensaio)</span>
     : f.status === 'F'
-    ? <span className="text-[10px] font-black px-2.5 py-1 rounded-full uppercase bg-gray-200 text-gray-600">Finalizada</span>
-    : r?.atrasada ? <span className="text-[10px] font-black px-2.5 py-1 rounded-full uppercase bg-red-100 text-red-700">Atrasada</span>
-      : !f.data_saida && propria ? <span className="text-[10px] font-black px-2.5 py-1 rounded-full uppercase bg-cyan-100 text-cyan-700">Aguardando saída</span>
-        : <span className="text-[10px] font-black px-2.5 py-1 rounded-full uppercase bg-violet-100 text-violet-700">Em locação</span>;
+    ? <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-gray-200 text-gray-600">Finalizada</span>
+    : r?.atrasada ? <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-red-100 text-red-700">Atrasada</span>
+      : !f.data_saida && propria ? <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-cyan-100 text-cyan-700">Aguardando saída</span>
+        : <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-violet-100 text-violet-700">Em locação</span>;
   const saldoTrocaItem = saldos.find(s => s.id === trocaItem);
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
+      <div className="px-4 pt-2 md:px-8"><div className="mx-auto max-w-7xl">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-3 border-b border-line pb-4">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl font-black text-[#0C1D4D] uppercase tracking-tight">{f.numero}</h1>
+          <h1 className="text-2xl font-semibold text-navy tracking-tight">{f.numero}</h1>
           {selo}
-          {!propria && <span className="text-[10px] font-black px-2.5 py-1 rounded-full uppercase bg-orange-100 text-orange-700">histórico do P2S · só leitura</span>}
-          {f.empresa && <span className="text-[10px] font-bold text-gray-500">{f.empresa}</span>}
+          {!propria && <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-orange-100 text-orange-700">histórico do P2S · só leitura</span>}
+          {f.empresa && <span className="text-[11px] font-semibold text-gray-500">{f.empresa}</span>}
         </div>
         <div className="flex flex-wrap gap-2">
-          {propria && <button onClick={() => router.push(`/admin/fiscal/notas?remessa=${f.id}`)} className="text-[10px] md:text-xs font-black bg-white border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg tracking-wider uppercase">🏛️ NF-e de remessa</button>}
-          {r && <button onClick={() => router.push(`/admin/locacoes/reservas/${r.id}`)} className="text-[10px] md:text-xs font-black bg-white border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg tracking-wider uppercase">📝 OS {r.os}</button>}
-          <button onClick={() => router.push(ROTA)} className="text-[10px] md:text-xs font-black bg-white border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg tracking-wider uppercase">⬅ Fichas de locação</button>
+          {propria && <button onClick={() => router.push(`/admin/fiscal/notas?remessa=${f.id}`)} className={botaoCls('secundario', 'sm')}>🏛️ NF-e de remessa</button>}
+          {r && <button onClick={() => router.push(`/admin/locacoes/reservas/${r.id}`)} className={botaoCls('secundario', 'sm')}>📝 OS {r.os}</button>}
+          <button onClick={() => router.push(ROTA)} className={botaoCls('secundario', 'sm')}>← Fichas de locação</button>
         </div>
       </div>
+      </div></div>
 
       <div className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
           {r?.atrasada && f.status === 'A' && (
-            <div className="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 text-sm font-bold">
+            <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm font-semibold">
               ⚠ Período terminou em {formatarDataBR(r.data_fim)} e ainda há equipamento com o cliente. A agenda segue ocupando até a devolução — registre a devolução, prorrogue ou lance o extravio.
             </div>
           )}
 
           {/* dados */}
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-5 grid md:grid-cols-3 gap-4 text-sm">
-            <div><p className="text-[10px] font-black text-gray-400 uppercase tracking-wider">Cliente</p><p className="font-bold">{info.cliente?.nome || '—'}</p>{info.cliente?.documento && <p className="text-xs text-gray-500">{info.cliente.documento}</p>}</div>
-            <div><p className="text-[10px] font-black text-gray-400 uppercase tracking-wider">Evento / local</p><p className="font-bold">{info.evento?.nome || '—'}</p><p className="text-xs text-gray-500">{[r?.local || info.evento?.local, r?.estande].filter(Boolean).join(' · ') || '—'}</p></div>
+          <div className="bg-white rounded-xl border border-line shadow-sm p-5 grid md:grid-cols-3 gap-4 text-sm">
+            <div><p className="text-[12px] font-medium text-gray-400">Cliente</p><p className="font-semibold">{info.cliente?.nome || '—'}</p>{info.cliente?.documento && <p className="text-xs text-gray-500">{info.cliente.documento}</p>}</div>
+            <div><p className="text-[12px] font-medium text-gray-400">Evento / local</p><p className="font-semibold">{info.evento?.nome || '—'}</p><p className="text-xs text-gray-500">{[r?.local || info.evento?.local, r?.estande].filter(Boolean).join(' · ') || '—'}</p></div>
             <div>
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider">Período</p>
-              <p className="font-bold">{r ? `${formatarDataBR(r.data_inicio)} a ${formatarDataBR(r.data_fim)}` : '—'}</p>
+              <p className="text-[12px] font-medium text-gray-400">Período</p>
+              <p className="font-semibold">{r ? `${formatarDataBR(r.data_inicio)} a ${formatarDataBR(r.data_fim)}` : '—'}</p>
               <p className="text-xs text-gray-500">{[r?.data_montagem && `montagem ${formatarDataBR(r.data_montagem)}`, r?.data_desmontagem && `desmontagem ${formatarDataBR(r.data_desmontagem)}`].filter(Boolean).join(' · ')}</p>
             </div>
-            <div><p className="text-[10px] font-black text-gray-400 uppercase tracking-wider">Saída / devolução</p><p className="font-bold">{formatarDataBR(f.data_saida)} → {formatarDataBR(f.data_devolucao)}</p></div>
-            <div><p className="text-[10px] font-black text-gray-400 uppercase tracking-wider">Contato / vendedor(a)</p><p className="font-bold">{r?.contato || '—'}</p><p className="text-xs text-gray-500">{r?.vendedor || ''}</p></div>
+            <div><p className="text-[12px] font-medium text-gray-400">Saída / devolução</p><p className="font-semibold">{formatarDataBR(f.data_saida)} → {formatarDataBR(f.data_devolucao)}</p></div>
+            <div><p className="text-[12px] font-medium text-gray-400">Contato / vendedor(a)</p><p className="font-semibold">{r?.contato || '—'}</p><p className="text-xs text-gray-500">{r?.vendedor || ''}</p></div>
             <div>
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider">Fichas desta OS</p>
+              <p className="text-[12px] font-medium text-gray-400">Fichas desta OS</p>
               <div className="flex flex-wrap gap-1.5 mt-1">
                 {(info.irmas || []).map((i: any) => (
-                  <button key={i.id} onClick={() => router.push(`${ROTA}/${i.id}`)} className={`text-[10px] font-black px-2 py-1 rounded-lg border ${i.id === f.id ? 'bg-[#0C1D4D] text-white border-[#0C1D4D]' : 'bg-white border-[#E2E8F0] text-[#0C1D4D]'}`}>
+                  <button key={i.id} onClick={() => router.push(`${ROTA}/${i.id}`)} className={`text-[11px] font-bold px-2 py-1 rounded-lg border ${i.id === f.id ? 'bg-navy text-white border-navy' : 'bg-white border-line text-navy'}`}>
                     {i.numero}{i.status === 'F' ? ' ✓' : ''}
                   </button>
                 ))}
@@ -334,50 +325,50 @@ export default function FichaLocacaoPage() {
           {/* ações */}
           {aberta && (
             <div className="flex flex-wrap gap-2">
-              <button disabled={ocupado || !temPendente} onClick={() => abrirMov('SAIDA')} className={`${btn} bg-[#0C1D4D] text-white hover:bg-[#284B8C]`}>📤 Registrar saída</button>
+              <button disabled={ocupado || !temPendente} onClick={() => abrirMov('SAIDA')} className={`${btn} bg-navy text-white hover:bg-navy-hover`}>📤 Registrar saída</button>
               <button disabled={ocupado || !temFora} onClick={() => abrirMov('DEVOLUCAO')} className={`${btn} bg-orange-600 text-white hover:bg-orange-700`}>📥 Registrar devolução</button>
-              <button disabled={ocupado || !temFora} onClick={abrirTroca} className={`${btn} bg-white border border-[#E2E8F0] text-[#0C1D4D] hover:bg-gray-50`}>🔁 Troca</button>
-              <button disabled={ocupado || !temPendente} onClick={() => pdf({ flId: id })} className={`${btn} bg-white border border-[#E2E8F0] text-[#0C1D4D] hover:bg-gray-50`}>🖨 OS para separação</button>
-              {podeEditar && <button disabled={ocupado || temFora} onClick={encerrar} title={temFora ? 'Há equipamento com o cliente' : ''} className={`${btn} bg-white border border-[#E2E8F0] text-gray-500 hover:bg-gray-50`}>Encerrar ficha</button>}
+              <button disabled={ocupado || !temFora} onClick={abrirTroca} className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}>🔁 Troca</button>
+              <button disabled={ocupado || !temPendente} onClick={() => pdf({ flId: id })} className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}>🖨 OS para separação</button>
+              {podeEditar && <button disabled={ocupado || temFora} onClick={encerrar} title={temFora ? 'Há equipamento com o cliente' : ''} className={`${btn} bg-white border border-line text-gray-500 hover:bg-gray-50`}>Encerrar ficha</button>}
             </div>
           )}
           {aberta && r && (
             <p className="text-[11px] text-gray-500">
-              Prorrogação e complemento ficam com o <strong>Comercial</strong>, na OS <button onClick={() => router.push(`/admin/locacoes/reservas/${r.id}`)} className="text-[#336699] font-bold hover:underline">{r.os}</button> (envolvem custo).
+              Prorrogação e complemento ficam com o <strong>Comercial</strong>, na OS <button onClick={() => router.push(`/admin/locacoes/reservas/${r.id}`)} className="text-accent font-semibold hover:underline">{r.os}</button> (envolvem custo).
               O que não voltar quando o retorno for encerrado vira <strong>extravio</strong> sozinho, com cobrança de reposição no Financeiro.
             </p>
           )}
 
           {/* itens */}
           {propria && (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
-              <div className="px-5 py-3 border-b border-[#E2E8F0] flex justify-between items-center">
-                <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">Equipamentos</h2>
-                <span className="text-[10px] text-gray-500">{q3(saldos.reduce((a, s) => a + s.fora, 0))} com o cliente · {q3(saldos.reduce((a, s) => a + s.pendenteSaida, 0))} pendente(s) de saída</span>
+            <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
+              <div className="px-5 py-3 border-b border-line flex justify-between items-center">
+                <h2 className="text-sm font-semibold text-navy">Equipamentos</h2>
+                <span className="text-[11px] text-gray-500">{q3(saldos.reduce((a, s) => a + s.fora, 0))} com o cliente · {q3(saldos.reduce((a, s) => a + s.pendenteSaida, 0))} pendente(s) de saída</span>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead className="bg-[#F0F4F8]">
-                    <tr className="text-left text-[#64748B] uppercase tracking-wider font-black text-[10px]">
-                      <th className="p-3">Equipamento</th><th className="p-3 text-right">Previsto</th><th className="p-3 text-right">Saiu</th><th className="p-3 text-right">Voltou</th>
-                      <th className="p-3 text-right">Extraviado</th><th className="p-3 text-right">Com o cliente</th><th className="p-3 text-right">A sair</th>
+                <table className={tab.tabela}>
+                  <thead>
+                    <tr className={tab.cabecalho}>
+                      <th className={tab.th}>Equipamento</th><th className={`${tab.th} text-right`}>Previsto</th><th className={`${tab.th} text-right`}>Saiu</th><th className={`${tab.th} text-right`}>Voltou</th>
+                      <th className={`${tab.th} text-right`}>Extraviado</th><th className={`${tab.th} text-right`}>Com o cliente</th><th className={`${tab.th} text-right`}>A sair</th>
                     </tr>
                   </thead>
                   <tbody>
                     {!saldos.length && <tr><td colSpan={7} className="p-6 text-center text-gray-400">Sem equipamentos.</td></tr>}
                     {saldos.map(s => (
-                      <tr key={s.id} className="border-t border-[#E2E8F0]">
-                        <td className="p-3">
-                          <p className="font-bold">{s.descricao}{s.extra && <span className="ml-2 text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">EXTRA</span>}</p>
-                          <p className="text-[10px] text-gray-500">{[s.codigo, s.controle === 'INDIVIDUAL' ? 'por patrimônio' : null].filter(Boolean).join(' · ')}</p>
-                          {s.pecasFora.length > 0 && <p className="text-[10px] text-violet-700 mt-0.5">Com o cliente: {s.pecasFora.map(p => p.numero).join(', ')}</p>}
+                      <tr key={s.id} className="border-t border-line">
+                        <td className="px-3 py-2.5">
+                          <p className="font-semibold">{s.descricao}{s.extra && <span className="ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Extra</span>}</p>
+                          <p className="text-[11px] text-gray-500">{[s.codigo, s.controle === 'INDIVIDUAL' ? 'por patrimônio' : null].filter(Boolean).join(' · ')}</p>
+                          {s.pecasFora.length > 0 && <p className="text-[11px] text-violet-700 mt-0.5">Com o cliente: {s.pecasFora.map(p => p.numero).join(', ')}</p>}
                         </td>
-                        <td className="p-3 text-right">{q3(s.prevista)}</td>
-                        <td className="p-3 text-right">{q3(s.saiu)}</td>
-                        <td className="p-3 text-right">{q3(s.devolvido)}</td>
-                        <td className={`p-3 text-right ${s.extraviado > 0 ? 'text-red-600 font-black' : ''}`}>{q3(s.extraviado)}</td>
-                        <td className={`p-3 text-right font-black ${s.fora > 0 ? 'text-violet-700' : ''}`}>{q3(s.fora)}</td>
-                        <td className={`p-3 text-right ${s.pendenteSaida > 0 ? 'text-cyan-700 font-black' : 'text-gray-400'}`}>{q3(s.pendenteSaida)}</td>
+                        <td className="px-3 py-2.5 text-right">{q3(s.prevista)}</td>
+                        <td className="px-3 py-2.5 text-right">{q3(s.saiu)}</td>
+                        <td className="px-3 py-2.5 text-right">{q3(s.devolvido)}</td>
+                        <td className={`p-3 text-right ${s.extraviado > 0 ? 'text-red-600 font-bold' : ''}`}>{q3(s.extraviado)}</td>
+                        <td className={`p-3 text-right font-bold ${s.fora > 0 ? 'text-violet-700' : ''}`}>{q3(s.fora)}</td>
+                        <td className={`p-3 text-right ${s.pendenteSaida > 0 ? 'text-cyan-700 font-bold' : 'text-gray-400'}`}>{q3(s.pendenteSaida)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -388,24 +379,24 @@ export default function FichaLocacaoPage() {
 
           {/* comprovantes */}
           {propria && (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
-              <div className="px-5 py-3 border-b border-[#E2E8F0]"><h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">OS e comprovantes</h2></div>
-              <div className="divide-y divide-[#E2E8F0]">
+            <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
+              <div className="px-5 py-3 border-b border-line"><h2 className="text-sm font-semibold text-navy">OS e comprovantes</h2></div>
+              <div className="divide-y divide-line">
                 {!(info.comprovantes || []).length && <p className="p-5 text-xs text-gray-400">Cada saída e devolução gera uma OS para o cliente assinar na tela.</p>}
                 {(info.comprovantes || []).map((c: any) => (
                   <div key={c.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-2 text-xs">
                     <div>
-                      <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase ${c.tipo === 'SAIDA' ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700'}`}>{c.tipo === 'SAIDA' ? 'OS de saída' : 'Devolução'}</span>
-                      <span className="ml-2 font-bold">{formatarDataBR(c.data)}</span>
+                      <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${c.tipo === 'SAIDA' ? 'bg-blue-50 text-blue-700 ring-blue-200' : 'bg-orange-50 text-orange-700 ring-orange-200'}`}>{c.tipo === 'SAIDA' ? 'OS de saída' : 'Devolução'}</span>
+                      <span className="ml-2 font-semibold">{formatarDataBR(c.data)}</span>
                       <span className="ml-2 text-gray-500">por {c.registrado_por || '—'}</span>
                       {c.observacoes && <span className="ml-2 text-gray-500">· {c.observacoes}</span>}
                       <p className="mt-1">{c.assinado_em
-                        ? <span className="text-emerald-700 font-bold">✔ Assinado por {c.recebedor_nome}{c.recebedor_documento ? ` (${c.recebedor_documento})` : ''} em {new Date(c.assinado_em).toLocaleString('pt-BR')}</span>
-                        : <span className="text-amber-700 font-bold">⏳ Falta a assinatura do cliente</span>}</p>
+                        ? <span className="text-emerald-700 font-semibold">✔ Assinado por {c.recebedor_nome}{c.recebedor_documento ? ` (${c.recebedor_documento})` : ''} em {new Date(c.assinado_em).toLocaleString('pt-BR')}</span>
+                        : <span className="text-amber-700 font-semibold">⏳ Falta a assinatura do cliente</span>}</p>
                     </div>
                     <div className="flex gap-2">
                       {!c.assinado_em && <button disabled={ocupado} onClick={() => { setAssinar({ id: c.id, tipo: c.tipo }); setAssNome(''); setAssDoc(''); setAssPng(null); }} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}>✍ Assinar</button>}
-                      <button disabled={ocupado} onClick={() => pdf({ comprovanteId: c.id })} className={`${btn} bg-white border border-[#E2E8F0] text-[#0C1D4D] hover:bg-gray-50`}>📄 PDF</button>
+                      <button disabled={ocupado} onClick={() => pdf({ comprovanteId: c.id })} className={`${btn} bg-white border border-line text-navy hover:bg-gray-50`}>📄 PDF</button>
                     </div>
                   </div>
                 ))}
@@ -415,40 +406,40 @@ export default function FichaLocacaoPage() {
 
           {/* prorrogações */}
           {(info.prorrogacoes || []).length > 0 && (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-5">
-              <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider mb-3">Prorrogações</h2>
+            <div className="bg-white rounded-xl border border-line shadow-sm p-5">
+              <h2 className="text-sm font-semibold text-navy mb-3">Prorrogações</h2>
               <ul className="space-y-1.5 text-xs">
                 {info.prorrogacoes.map((p: any) => (
                   <li key={p.id}>📅 {formatarDataBR(p.fim_anterior)} → <strong>{formatarDataBR(p.fim_novo)}</strong> (+{p.dias_adicionais} dia(s)){p.valor_estimado != null && <> · estimado <strong>{formatarMoeda(Number(p.valor_estimado))}</strong></>} · {p.motivo} <span className="text-gray-400">— {p.registrado_por}, {new Date(p.criado_em).toLocaleString('pt-BR')}</span></li>
                 ))}
               </ul>
-              <p className="text-[10px] text-gray-400 mt-2">O valor estimado das diárias a mais é cobrado pelo Faturamento (próximo módulo).</p>
+              <p className="text-[11px] text-gray-400 mt-2">O valor estimado das diárias a mais é cobrado pelo Faturamento (próximo módulo).</p>
             </div>
           )}
 
           {/* movimentos */}
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden">
-            <div className="px-5 py-3 border-b border-[#E2E8F0]"><h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">Movimentações</h2></div>
+          <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
+            <div className="px-5 py-3 border-b border-line"><h2 className="text-sm font-semibold text-navy">Movimentações</h2></div>
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
-                <thead className="bg-[#F0F4F8]">
-                  <tr className="text-left text-[#64748B] uppercase tracking-wider font-black text-[10px]">
-                    <th className="p-3">Data</th><th className="p-3">Tipo</th><th className="p-3">Equipamento</th><th className="p-3 text-right">Qtd</th><th className="p-3">Patrimônio</th><th className="p-3">Por</th><th className="p-3">Obs.</th>
+              <table className={tab.tabela}>
+                <thead>
+                  <tr className={tab.cabecalho}>
+                    <th className={tab.th}>Data</th><th className={tab.th}>Tipo</th><th className={tab.th}>Equipamento</th><th className={`${tab.th} text-right`}>Qtd</th><th className={tab.th}>Patrimônio</th><th className={tab.th}>Por</th><th className={tab.th}>Obs.</th>
                   </tr>
                 </thead>
                 <tbody>
                   {!(info.movimentos || []).length && <tr><td colSpan={7} className="p-6 text-center text-gray-400">Nenhuma movimentação.</td></tr>}
                   {(info.movimentos || []).map((m: any) => (
-                    <tr key={m.id} className="border-t border-[#E2E8F0]">
-                      <td className="p-3 whitespace-nowrap">{formatarDataBR(m.data)}</td>
-                      <td className="p-3 whitespace-nowrap">
-                        <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase ${m.tipo === 'SAIDA' ? 'bg-blue-100 text-blue-700' : m.tipo === 'EXTRAVIO' ? 'bg-red-100 text-red-700' : 'bg-orange-100 text-orange-700'}`}>{ROTULO_TIPO[m.tipo] || m.tipo}{m.troca ? ' · troca' : ''}</span>
+                    <tr key={m.id} className="border-t border-line">
+                      <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(m.data)}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap">
+                        <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${m.tipo === 'SAIDA' ? 'bg-blue-50 text-blue-700 ring-blue-200' : m.tipo === 'EXTRAVIO' ? 'bg-red-50 text-red-700 ring-red-200' : 'bg-orange-50 text-orange-700 ring-orange-200'}`}>{ROTULO_TIPO[m.tipo] || m.tipo}{m.troca ? ' · troca' : ''}</span>
                       </td>
-                      <td className="p-3">{m.produto}{m.codigo && <span className="text-gray-400"> · {m.codigo}</span>}</td>
-                      <td className="p-3 text-right font-bold">{q3(m.quantidade)}</td>
-                      <td className="p-3">{m.patrimonio || '—'}</td>
-                      <td className="p-3 whitespace-nowrap">{m.usuario || '—'}</td>
-                      <td className="p-3 text-gray-500">{[m.observacoes, m.avaria_id ? `avaria #${m.avaria_id}` : null, m.valor_indenizacao != null ? `indenização ${formatarMoeda(Number(m.valor_indenizacao))}` : null].filter(Boolean).join(' · ') || '—'}</td>
+                      <td className="px-3 py-2.5">{m.produto}{m.codigo && <span className="text-gray-400"> · {m.codigo}</span>}</td>
+                      <td className="px-3 py-2.5 text-right font-semibold">{q3(m.quantidade)}</td>
+                      <td className="px-3 py-2.5">{m.patrimonio || '—'}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap">{m.usuario || '—'}</td>
+                      <td className="px-3 py-2.5 text-gray-500">{[m.observacoes, m.avaria_id ? `avaria #${m.avaria_id}` : null, m.valor_indenizacao != null ? `indenização ${formatarMoeda(Number(m.valor_indenizacao))}` : null].filter(Boolean).join(' · ') || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -457,8 +448,8 @@ export default function FichaLocacaoPage() {
           </div>
 
           {!propria && (info.extrasP2s || []).length > 0 && (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-5 text-xs">
-              <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider mb-2">Extras (P2S)</h2>
+            <div className="bg-white rounded-xl border border-line shadow-sm p-5 text-xs">
+              <h2 className="text-sm font-semibold text-navy mb-2">Extras (P2S)</h2>
               {info.extrasP2s.map((e: any, i: number) => <p key={i}>{q3(Number(e.quantidade) || 0)}× {e.descricao} — {formatarMoeda(Number(e.valor_final) || 0)}</p>)}
             </div>
           )}
@@ -467,21 +458,21 @@ export default function FichaLocacaoPage() {
 
       {/* ============ MODAIS ============ */}
       <Modal open={!!mov} onClose={() => setMov(null)} title={mov === 'SAIDA' ? '📤 Registrar saída' : '📥 Registrar devolução'} headerColor={mov === 'SAIDA' ? '#0C1D4D' : '#EA580C'} maxWidthClassName="max-w-4xl"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setMov(null)} className={`${btn} bg-white border border-[#E2E8F0]`}>Cancelar</button><button disabled={ocupado} onClick={enviarMov} className={`${btn} ${mov === 'SAIDA' ? 'bg-[#0C1D4D]' : 'bg-orange-600'} text-white`}>{ocupado ? 'Gravando…' : 'Registrar e colher assinatura'}</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setMov(null)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={enviarMov} className={`${btn} ${mov === 'SAIDA' ? 'bg-navy' : 'bg-orange-600'} text-white`}>{ocupado ? 'Gravando…' : 'Registrar e colher assinatura'}</button></div>}>
         <div className="grid md:grid-cols-[180px_1fr] gap-4">
-          <label className="text-xs font-bold">Data
-            <input type="date" value={movData} max={hojeISO()} onChange={e => setMovData(e.target.value)} className="mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm" />
+          <label className="text-xs font-semibold">Data
+            <input type="date" value={movData} max={hojeISO()} onChange={e => setMovData(e.target.value)} className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm" />
           </label>
-          <div className="text-xs font-bold">Ler QR do patrimônio (opcional)
+          <div className="text-xs font-semibold">Ler QR do patrimônio (opcional)
             <div className="mt-1"><LeitorQR onLer={lerNoMov} placeholder="Leia a etiqueta ou digite o nº" /></div>
           </div>
         </div>
         <div className="flex justify-end">
-          <button onClick={() => setMovQtd(Object.fromEntries(saldos.map(s => [s.id, limiteMov(s) > 0 ? String(limiteMov(s)) : ''])))} className="text-[10px] font-black uppercase tracking-wider text-[#336699] hover:underline">
+          <button onClick={() => setMovQtd(Object.fromEntries(saldos.map(s => [s.id, limiteMov(s) > 0 ? String(limiteMov(s)) : ''])))} className="text-[12px] font-medium text-accent hover:underline">
             {mov === 'SAIDA' ? 'Preencher tudo que está pendente' : 'Preencher tudo que está com o cliente'}
           </button>
         </div>
-        <div className="border border-[#E2E8F0] rounded-xl divide-y divide-[#E2E8F0]">
+        <div className="border border-line rounded-lg divide-y divide-line">
           {saldos.filter(s => limiteMov(s) > 0).map(s => {
             const av = movAvaria[s.id] || AVARIA_VAZIA;
             const pecas = movPecas[s.id] || [];
@@ -489,14 +480,14 @@ export default function FichaLocacaoPage() {
               <div key={s.id} className="p-3 space-y-2">
                 <div className="flex flex-col md:flex-row md:items-center gap-2">
                   <div className="flex-1">
-                    <p className="text-sm font-bold">{s.descricao}</p>
-                    <p className="text-[10px] text-gray-500">{mov === 'SAIDA' ? `${q3(s.pendenteSaida)} pendente(s)` : `${q3(s.fora)} com o cliente`}{s.codigo ? ` · ${s.codigo}` : ''}</p>
-                    {pecas.length > 0 && <p className="text-[10px] text-emerald-700 font-bold">Lidas: {pecas.map(p => p.numero).join(', ')} <button className="ml-1 text-red-500" onClick={() => setMovPecas(prev => ({ ...prev, [s.id]: [] }))}>limpar</button></p>}
+                    <p className="text-sm font-semibold">{s.descricao}</p>
+                    <p className="text-[11px] text-gray-500">{mov === 'SAIDA' ? `${q3(s.pendenteSaida)} pendente(s)` : `${q3(s.fora)} com o cliente`}{s.codigo ? ` · ${s.codigo}` : ''}</p>
+                    {pecas.length > 0 && <p className="text-[11px] text-emerald-700 font-semibold">Lidas: {pecas.map(p => p.numero).join(', ')} <button className="ml-1 text-red-500" onClick={() => setMovPecas(prev => ({ ...prev, [s.id]: [] }))}>limpar</button></p>}
                   </div>
                   <input inputMode="decimal" value={movQtd[s.id] || ''} onChange={e => setMovQtd(prev => ({ ...prev, [s.id]: e.target.value }))} placeholder="0"
-                    className="w-24 border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-right font-bold" />
+                    className="w-24 border border-line rounded-lg px-3 py-2 text-sm text-right font-semibold" />
                   {mov === 'DEVOLUCAO' && (
-                    <button onClick={() => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, ativo: !av.ativo } }))} className={`text-[10px] font-black uppercase px-3 py-2 rounded-lg border ${av.ativo ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-600 border-red-200'}`}>⚠ avaria</button>
+                    <button onClick={() => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, ativo: !av.ativo } }))} className={`text-[11px] font-bold px-3 py-2 rounded-lg border ${av.ativo ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-600 border-red-200'}`}>⚠ avaria</button>
                   )}
                 </div>
                 {mov === 'DEVOLUCAO' && av.ativo && (
@@ -515,18 +506,18 @@ export default function FichaLocacaoPage() {
                     <select value={av.cobranca} onChange={e => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, cobranca: e.target.value as AvariaForm['cobranca'] } }))} className="border rounded-lg px-2 py-1.5 text-xs">
                       <option value="A_DEFINIR">Cobrança a definir</option><option value="COBRAR">Cobrar do cliente</option><option value="NAO_COBRAR">Não cobrar</option>
                     </select>
-                    <label className="flex items-center gap-1 text-[10px] font-bold"><input type="checkbox" checked={av.abrir_os} onChange={e => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, abrir_os: e.target.checked } }))} /> abrir OS de manutenção</label>
+                    <label className="flex items-center gap-1 text-[11px] font-semibold"><input type="checkbox" checked={av.abrir_os} onChange={e => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, abrir_os: e.target.checked } }))} /> abrir OS de manutenção</label>
                   </div>
                 )}
               </div>
             );
           })}
         </div>
-        <label className="block text-xs font-bold">Observações
-          <input value={movObs} onChange={e => setMovObs(e.target.value)} className="mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm" />
+        <label className="block text-xs font-semibold">Observações
+          <input value={movObs} onChange={e => setMovObs(e.target.value)} className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm" />
         </label>
         {mov === 'DEVOLUCAO' && (
-          <label className={`flex items-start gap-2 text-xs rounded-xl border p-3 ${movFinal ? 'bg-red-50 border-red-300 text-red-800' : 'border-[#E2E8F0] text-gray-600'}`}>
+          <label className={`flex items-start gap-2 text-xs rounded-lg border p-3 ${movFinal ? 'bg-red-50 border-red-300 text-red-800' : 'border-line text-gray-600'}`}>
             <input type="checkbox" checked={movFinal} onChange={e => setMovFinal(e.target.checked)} className="mt-0.5" />
             <span><strong>Devolução final — encerrar o retorno.</strong> O que não voltar agora vira extravio (sai do estoque) e gera cobrança de reposição no Financeiro, que decide cobrar ou cancelar.</span>
           </label>
@@ -534,48 +525,48 @@ export default function FichaLocacaoPage() {
       </Modal>
 
       <Modal open={troca} onClose={() => setTroca(false)} title="🔁 Troca de equipamento"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setTroca(false)} className={`${btn} bg-white border border-[#E2E8F0]`}>Cancelar</button><button disabled={ocupado} onClick={enviarTroca} className={`${btn} bg-[#0C1D4D] text-white`}>Registrar troca</button></div>}>
-        <label className="block text-xs font-bold">Equipamento
-          <select value={trocaItem} onChange={e => escolherItemTroca(Number(e.target.value))} className="mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm">
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setTroca(false)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={enviarTroca} className={`${btn} bg-navy text-white`}>Registrar troca</button></div>}>
+        <label className="block text-xs font-semibold">Equipamento
+          <select value={trocaItem} onChange={e => escolherItemTroca(Number(e.target.value))} className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm">
             {saldos.filter(s => s.fora > 0).map(s => <option key={s.id} value={s.id}>{s.descricao} — {q3(s.fora)} com o cliente</option>)}
           </select>
         </label>
         {saldoTrocaItem?.controle === 'INDIVIDUAL' ? (
           <div className="grid md:grid-cols-2 gap-3">
-            <label className="block text-xs font-bold">Peça que VOLTA (com defeito)
-              <select value={trocaVolta ?? ''} onChange={e => setTrocaVolta(e.target.value ? Number(e.target.value) : null)} className="mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm">
+            <label className="block text-xs font-semibold">Peça que VOLTA (com defeito)
+              <select value={trocaVolta ?? ''} onChange={e => setTrocaVolta(e.target.value ? Number(e.target.value) : null)} className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm">
                 <option value="">Escolha…</option>
                 {(saldoTrocaItem.pecasFora.length ? saldoTrocaItem.pecasFora : trocaPecas.filter(p => p.estado === 'COM_CLIENTE')).map(p => <option key={p.id} value={p.id}>{p.numero}</option>)}
               </select>
             </label>
-            <label className="block text-xs font-bold">Peça que SAI (substituta)
-              <select value={trocaSai ?? ''} onChange={e => setTrocaSai(e.target.value ? Number(e.target.value) : null)} className="mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm">
+            <label className="block text-xs font-semibold">Peça que SAI (substituta)
+              <select value={trocaSai ?? ''} onChange={e => setTrocaSai(e.target.value ? Number(e.target.value) : null)} className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm">
                 <option value="">Escolha…</option>
                 {trocaPecas.filter(p => p.estado === 'LIVRE' || p.estado === 'RESERVADA_AQUI').map(p => <option key={p.id} value={p.id}>{p.numero}{p.estado === 'RESERVADA_AQUI' ? ' (reservada nesta OS)' : ''}</option>)}
               </select>
             </label>
           </div>
         ) : (
-          <label className="block text-xs font-bold">Quantidade trocada<input value={trocaQtd} onChange={e => setTrocaQtd(e.target.value)} className="mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm" /></label>
+          <label className="block text-xs font-semibold">Quantidade trocada<input value={trocaQtd} onChange={e => setTrocaQtd(e.target.value)} className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm" /></label>
         )}
-        <label className="block text-xs font-bold">Motivo / defeito<input value={trocaMotivo} onChange={e => setTrocaMotivo(e.target.value)} placeholder="ex.: tela com listras" className="mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm" /></label>
-        <label className="block text-xs font-bold">Gravidade da avaria
-          <select value={trocaGravidade} onChange={e => setTrocaGravidade(e.target.value as Gravidade)} className="mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm">
+        <label className="block text-xs font-semibold">Motivo / defeito<input value={trocaMotivo} onChange={e => setTrocaMotivo(e.target.value)} placeholder="ex.: tela com listras" className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm" /></label>
+        <label className="block text-xs font-semibold">Gravidade da avaria
+          <select value={trocaGravidade} onChange={e => setTrocaGravidade(e.target.value as Gravidade)} className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm">
             <option value="LEVE">Leve</option><option value="MEDIA">Média</option><option value="GRAVE">Grave</option><option value="PERDA_TOTAL">Perda total</option>
           </select>
         </label>
-        <p className="text-[10px] text-gray-500">A peça que volta entra em Avarias e (salvo perda total) abre OS de manutenção. A que sai passa a constar com o cliente.</p>
+        <p className="text-[11px] text-gray-500">A peça que volta entra em Avarias e (salvo perda total) abre OS de manutenção. A que sai passa a constar com o cliente.</p>
       </Modal>
 
       <Modal open={!!assinar} onClose={() => setAssinar(null)} title={assinar?.tipo === 'DEVOLUCAO' ? '✍ Assinatura de quem entregou' : '✍ Assinatura de quem recebeu'} headerColor="#047857"
-        footer={<div className="flex justify-between gap-2"><button onClick={() => setAssinar(null)} className={`${btn} bg-white border border-[#E2E8F0]`}>Assinar depois</button><button disabled={ocupado} onClick={enviarAssinatura} className={`${btn} bg-emerald-600 text-white`}>Salvar e baixar OS</button></div>}>
+        footer={<div className="flex justify-between gap-2"><button onClick={() => setAssinar(null)} className={`${btn} bg-white border border-line`}>Assinar depois</button><button disabled={ocupado} onClick={enviarAssinatura} className={`${btn} bg-emerald-600 text-white`}>Salvar e baixar OS</button></div>}>
         <p className="text-xs text-gray-600">Entregue o celular/tablet para o responsável do cliente conferir a OS e assinar.</p>
         <div className="grid md:grid-cols-2 gap-3">
-          <label className="block text-xs font-bold">Nome<input value={assNome} onChange={e => setAssNome(e.target.value)} className="mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm" /></label>
-          <label className="block text-xs font-bold">Documento (RG/CPF, opcional)<input value={assDoc} onChange={e => setAssDoc(e.target.value)} className="mt-1 w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm" /></label>
+          <label className="block text-xs font-semibold">Nome<input value={assNome} onChange={e => setAssNome(e.target.value)} className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm" /></label>
+          <label className="block text-xs font-semibold">Documento (RG/CPF, opcional)<input value={assDoc} onChange={e => setAssDoc(e.target.value)} className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm" /></label>
         </div>
         {assinar && <AssinaturaTela key={assinar.id} onChange={setAssPng} />}
-        <button onClick={() => assinar && pdf({ comprovanteId: assinar.id })} className="text-[10px] font-black uppercase tracking-wider text-[#336699] hover:underline">Ver a OS antes de assinar (PDF)</button>
+        <button onClick={() => assinar && pdf({ comprovanteId: assinar.id })} className="text-[12px] font-medium text-accent hover:underline">Ver a OS antes de assinar (PDF)</button>
       </Modal>
     </div>
   );

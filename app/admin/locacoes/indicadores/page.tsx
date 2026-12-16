@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import * as XLSX from 'xlsx';
 import { indicadoresAction, importarHistoricoAction } from './actions';
@@ -11,6 +10,7 @@ import { useToast, useConfirm } from '../../../components/ui/NotificationProvide
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import { somarDias, hojeISO } from '../../../lib/locacao/datas';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 // Indicadores de utilização dos equipamentos (2026-11-17). Cálculo em
 // app/lib/locacao/indicadores.ts — utilização = dias-unidade locados ÷
@@ -30,10 +30,9 @@ const PRESETS = [
 ];
 
 export default function IndicadoresPage() {
-  const router = useRouter();
   const toast = useToast();
   const confirmar = useConfirm();
-  const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
+  const { authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
 
   const hoje = hojeISO();
   const [empresas, setEmpresas] = useState<{ id: number; nome: string }[]>([]);
@@ -141,71 +140,53 @@ export default function IndicadoresPage() {
     XLSX.writeFile(wb, `utilizacao-equipamentos-${inicio}-a-${fim}.xlsx`);
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar os Indicadores de Utilização.</p>
-          <button onClick={() => router.push('/admin/locacoes')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider">Voltar ao Hub</button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar os Indicadores de Utilização." voltarPara="/admin/locacoes" />;
 
   const cartao = (titulo: string, valor: string, sub: string, destaque?: 'vermelho' | 'verde' | 'ambar', onClick?: () => void) => (
-    <button onClick={onClick} disabled={!onClick} className={`text-left bg-white p-4 rounded-2xl border shadow-sm min-w-0 ${onClick ? 'hover:shadow-md' : 'cursor-default'} ${destaque === 'vermelho' ? 'border-red-200' : destaque === 'ambar' ? 'border-amber-200' : destaque === 'verde' ? 'border-emerald-200' : 'border-[#E2E8F0]'}`}>
-      <p className={`text-xl font-black truncate ${destaque === 'vermelho' ? 'text-red-600' : destaque === 'ambar' ? 'text-amber-600' : destaque === 'verde' ? 'text-emerald-700' : 'text-[#0C1D4D]'}`}>{carregando ? '—' : valor}</p>
-      <p className="text-[9px] font-black text-gray-500 uppercase tracking-wider mt-1">{titulo}</p>
-      <p className="text-[10px] text-gray-400 mt-1 truncate">{carregando ? '' : sub}</p>
+    <button onClick={onClick} disabled={!onClick} className={`text-left bg-white p-4 rounded-xl border shadow-sm min-w-0 ${onClick ? 'hover:shadow-md' : 'cursor-default'} ${destaque === 'vermelho' ? 'border-red-200' : destaque === 'ambar' ? 'border-amber-200' : destaque === 'verde' ? 'border-emerald-200' : 'border-line'}`}>
+      <p className={`text-xl font-bold truncate ${destaque === 'vermelho' ? 'text-red-600' : destaque === 'ambar' ? 'text-amber-600' : destaque === 'verde' ? 'text-emerald-700' : 'text-navy'}`}>{carregando ? '—' : valor}</p>
+      <p className="text-[12px] font-medium text-gray-500 mt-1">{titulo}</p>
+      <p className="text-[11px] text-gray-400 mt-1 truncate">{carregando ? '' : sub}</p>
     </button>
   );
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">📊 <strong>Olá, {usuarioAtual}</strong>. Utilização, ociosidade e retorno dos equipamentos.</p>
-        <button onClick={() => router.push('/admin/locacoes')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">⬅ VOLTAR AO HUB</button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Indicadores de Utilização" descricao="Taxa de utilização, ociosidade, receita e retorno sobre o valor do estoque por equipamento — o que comprar e o que está parado." /></div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
 
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 flex flex-wrap items-center gap-2">
+          <div className="bg-white rounded-xl border border-line shadow-sm p-4 flex flex-wrap items-center gap-2">
             {empresas.length > 1 && empresas.map(e => (
               <button key={e.id} onClick={() => setEmpresaId(e.id)}
-                className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-[#E2E8F0]'}`}>{e.nome}</button>
+                className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-line'}`}>{e.nome}</button>
             ))}
-            <div className="flex rounded-lg border border-[#CBD5E1] overflow-hidden ml-1">
+            <div className="flex rounded-lg border border-line-strong overflow-hidden ml-1">
               {PRESETS.map(p => {
                 const ini = somarDias(hoje, -(p.dias - 1));
-                return <button key={p.dias} onClick={() => { setInicio(ini); setFim(hoje); }} className={`px-2.5 py-1.5 text-[10px] font-black ${inicio === ini && fim === hoje ? 'bg-[#0C1D4D] text-white' : 'bg-white text-gray-500'}`}>{p.rotulo}</button>;
+                return <button key={p.dias} onClick={() => { setInicio(ini); setFim(hoje); }} className={`px-2.5 py-1.5 text-[11px] font-bold ${inicio === ini && fim === hoje ? 'bg-navy text-white' : 'bg-white text-gray-500'}`}>{p.rotulo}</button>;
               })}
             </div>
-            <input type="date" value={inicio} onChange={e => e.target.value && setInicio(e.target.value)} className="border border-[#CBD5E1] rounded-lg px-2 py-1.5 text-xs" />
+            <input type="date" value={inicio} onChange={e => e.target.value && setInicio(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
             <span className="text-xs text-gray-400">a</span>
-            <input type="date" value={fim} onChange={e => e.target.value && setFim(e.target.value)} className="border border-[#CBD5E1] rounded-lg px-2 py-1.5 text-xs" />
-            <span className="text-[10px] text-gray-400 ml-1">{dados ? `${dados.diasPeriodo} dias · ${dados.fichasNoPeriodo} fichas confirmadas` : ''}</span>
+            <input type="date" value={fim} onChange={e => e.target.value && setFim(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
+            <span className="text-[11px] text-gray-400 ml-1">{dados ? `${dados.diasPeriodo} dias · ${dados.fichasNoPeriodo} fichas confirmadas` : ''}</span>
           </div>
 
           {(historicoIncompleto || importando) && (
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
               <p className="text-xs text-amber-900">
                 {importando
                   ? <>Importando histórico do P2S: <strong>{importando.atual}</strong> ({importando.feitos + 1} de {importando.total})…</>
                   : <>O histórico importado começa em <strong>{formatarDataBR(dados?.historicoDesde)}</strong> — antes disso a utilização aparece menor do que foi. Importe os 12 meses anteriores do P2S.</>}
               </p>
-              {!importando && <button onClick={importarHistorico} className="flex-shrink-0 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg font-bold uppercase text-[10px] tracking-wider">⬇ Importar histórico (12 meses)</button>}
+              {!importando && <button onClick={importarHistorico} className={botaoCls('alerta', 'sm')}>⬇ Importar histórico (12 meses)</button>}
             </div>
           )}
 
@@ -217,38 +198,38 @@ export default function IndicadoresPage() {
             {cartao('Locados sem estoque', String(semEstoque.length), 'sublocação ou saldo errado no P2S', 'vermelho', () => setVisao('semEstoque'))}
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 md:p-6">
+          <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
             <div className="flex flex-wrap items-center gap-2 mb-4">
-              <div className="flex rounded-lg border border-[#CBD5E1] overflow-hidden">
+              <div className="flex rounded-lg border border-line-strong overflow-hidden">
                 {([['todos', 'Todos'], ['alta', 'Alta demanda'], ['ociosos', 'Ociosos'], ['semEstoque', 'Sem estoque']] as [Visao, string][]).map(([v, r]) => (
-                  <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[10px] font-black uppercase ${visao === v ? 'bg-[#0C1D4D] text-white' : 'bg-white text-gray-500'}`}>{r}</button>
+                  <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[11px] font-bold ${visao === v ? 'bg-navy text-white' : 'bg-white text-gray-500'}`}>{r}</button>
                 ))}
               </div>
-              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar equipamento..." className="border border-[#CBD5E1] rounded-lg px-3 py-1.5 text-xs w-52" />
-              <select value={categoria} onChange={e => setCategoria(e.target.value)} className="border border-[#CBD5E1] rounded-lg px-2 py-1.5 text-xs font-bold text-[#0C1D4D] max-w-[180px]">
+              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar equipamento..." className="border border-line-strong rounded-lg px-3 py-1.5 text-xs w-52" />
+              <select value={categoria} onChange={e => setCategoria(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs font-semibold text-navy max-w-[180px]">
                 <option value="">Todas as categorias</option>
                 {categorias.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
-              <select value={ordem} onChange={e => setOrdem(e.target.value as Ordem)} className="border border-[#CBD5E1] rounded-lg px-2 py-1.5 text-xs font-bold text-[#0C1D4D]">
+              <select value={ordem} onChange={e => setOrdem(e.target.value as Ordem)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs font-semibold text-navy">
                 <option value="utilizacao">Ordenar: utilização</option>
                 <option value="receita">Ordenar: receita</option>
                 <option value="retorno">Ordenar: retorno s/ estoque</option>
                 <option value="locacoes">Ordenar: nº de locações</option>
                 <option value="nome">Ordenar: código</option>
               </select>
-              <button onClick={exportar} disabled={!visiveis.length} className="ml-auto bg-white border border-[#CBD5E1] text-[#0C1D4D] px-3 py-1.5 rounded-lg text-[10px] font-black uppercase disabled:opacity-40">⬇ Excel</button>
+              <button onClick={exportar} disabled={!visiveis.length} className={`${botaoCls('secundario', 'sm')} ml-auto`}>⬇ Excel</button>
             </div>
 
             {carregando ? <p className="text-sm text-gray-400 py-8 text-center">Calculando...</p> : visiveis.length === 0 ? (
               <p className="text-sm text-gray-400 py-8 text-center">Nada nesta visão.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-xs">
+                <table className={tab.tabela}>
                   <thead>
-                    <tr className="text-left text-[10px] font-black text-gray-500 uppercase tracking-wider border-b border-[#E2E8F0]">
-                      <th className="p-2">Equipamento</th><th className="p-2 text-right">Estoque</th><th className="p-2 text-right">Locações</th>
-                      <th className="p-2 w-44">Utilização</th><th className="p-2 text-right">Receita</th><th className="p-2 text-right">Por unidade</th>
-                      <th className="p-2 text-right" title="Receita no período ÷ (estoque × custo de reposição)">Retorno s/ estoque</th>
+                    <tr className={tab.cabecalho}>
+                      <th className={tab.th}>Equipamento</th><th className={`${tab.th} text-right`}>Estoque</th><th className={`${tab.th} text-right`}>Locações</th>
+                      <th className={`${tab.th} w-44`}>Utilização</th><th className={`${tab.th} text-right`}>Receita</th><th className={`${tab.th} text-right`}>Por unidade</th>
+                      <th  title="Receita no período ÷ (estoque × custo de reposição)" className={`${tab.th} text-right`}>Retorno s/ estoque</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -256,25 +237,25 @@ export default function IndicadoresPage() {
                       const u = l.utilizacao;
                       const cor = u === null ? 'bg-gray-300' : u >= 0.8 ? 'bg-emerald-500' : u >= 0.4 ? 'bg-amber-400' : u > 0 ? 'bg-amber-200' : 'bg-gray-200';
                       return (
-                        <tr key={l.produto_id} className="border-b border-[#F1F5F9] hover:bg-[#F8FAFC]">
-                          <td className="p-2 min-w-[240px]"><p className="font-bold text-[#0C1D4D]">{l.nome}</p><p className="text-[10px] text-gray-400">{[l.codigo, l.categoria].filter(Boolean).join(' · ')}</p></td>
-                          <td className={`p-2 text-right font-bold ${l.estoque === 0 ? 'text-red-500' : ''}`}>{l.estoque.toLocaleString('pt-BR')}</td>
-                          <td className="p-2 text-right">{l.locacoes}</td>
-                          <td className="p-2">
+                        <tr key={l.produto_id} className={tab.linha}>
+                          <td className="px-3 py-2 min-w-[240px]"><p className="font-semibold text-navy">{l.nome}</p><p className="text-[11px] text-gray-400">{[l.codigo, l.categoria].filter(Boolean).join(' · ')}</p></td>
+                          <td className={`p-2 text-right font-semibold ${l.estoque === 0 ? 'text-red-500' : ''}`}>{l.estoque.toLocaleString('pt-BR')}</td>
+                          <td className="px-3 py-2 text-right">{l.locacoes}</td>
+                          <td className="px-3 py-2">
                             <div className="flex items-center gap-2">
                               <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden"><div className={`h-full ${cor}`} style={{ width: `${Math.min(100, (u || 0) * 100)}%` }} /></div>
-                              <span className={`w-14 text-right font-black ${u !== null && u > 1 ? 'text-red-600' : 'text-[#0C1D4D]'}`}>{pct(u)}</span>
+                              <span className={`w-14 text-right font-bold ${u !== null && u > 1 ? 'text-red-600' : 'text-navy'}`}>{pct(u)}</span>
                             </div>
                           </td>
-                          <td className="p-2 text-right font-bold whitespace-nowrap">{formatarMoeda(l.receita)}</td>
-                          <td className="p-2 text-right whitespace-nowrap text-gray-500">{l.receitaPorUnidade === null ? '—' : formatarMoeda(l.receitaPorUnidade)}</td>
-                          <td className="p-2 text-right whitespace-nowrap">{pct(l.retornoSobreEstoque)}</td>
+                          <td className="px-3 py-2 text-right font-semibold whitespace-nowrap">{formatarMoeda(l.receita)}</td>
+                          <td className="px-3 py-2 text-right whitespace-nowrap text-gray-500">{l.receitaPorUnidade === null ? '—' : formatarMoeda(l.receitaPorUnidade)}</td>
+                          <td className="px-3 py-2 text-right whitespace-nowrap">{pct(l.retornoSobreEstoque)}</td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
-                <p className="text-[10px] text-gray-400 mt-3">
+                <p className="text-[11px] text-gray-400 mt-3">
                   {visiveis.length} equipamento(s). Utilização acima de 100% = alugou mais do que o estoque (sublocação ou saldo desatualizado). Estoque e custo de reposição são os atuais; o período das fichas do P2S é o da ficha (não o de cada item).
                 </p>
               </div>

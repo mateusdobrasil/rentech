@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { listarConversasDiretoriaAction, obterConversaDiretoriaAction, perguntarDiretorAction, excluirConversaDiretoriaAction } from './actions';
 import { useToast, useConfirm } from '../../components/ui/NotificationProvider';
+import { botaoCls } from '../../components/ui/erp';
 
 // Aba "Perguntar" de /admin/diretoria — chat com o Diretor (IA), que consulta
 // os dados por ferramentas só de leitura (app/lib/diretoria/chat.ts). Cada
@@ -85,18 +86,18 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-6">
-      <aside className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-hidden lg:max-h-[75vh] flex flex-col">
-        <div className="p-3 border-b border-[#E2E8F0]">
-          <button onClick={novaConversa} disabled={enviando} className="w-full bg-[#0C1D4D] text-white py-2 rounded-lg font-black uppercase text-[11px] tracking-wider hover:bg-[#284B8C] disabled:opacity-50">+ Nova conversa</button>
+      <aside className="bg-white rounded-xl border border-line shadow-sm overflow-hidden lg:max-h-[75vh] flex flex-col">
+        <div className="p-3 border-b border-line">
+          <button onClick={novaConversa} disabled={enviando} className={`${botaoCls('primario', 'sm')} w-full`}>+ Nova conversa</button>
         </div>
         <ul className="overflow-y-auto max-h-48 lg:max-h-none">
           {conversas === null && <li className="px-4 py-3 text-xs text-gray-400">Carregando…</li>}
           {conversas?.length === 0 && <li className="px-4 py-3 text-xs text-gray-500">Nenhuma conversa ainda.</li>}
           {conversas?.map(c => (
-            <li key={c.id} className={`group flex items-start border-l-4 ${c.id === conversaId ? 'bg-[#F0F4F8] border-[#336699]' : 'border-transparent hover:bg-slate-50'}`}>
+            <li key={c.id} className={`group flex items-start border-l-4 ${c.id === conversaId ? 'bg-canvas border-accent' : 'border-transparent hover:bg-slate-50'}`}>
               <button onClick={() => abrirConversa(c.id)} className="flex-1 min-w-0 text-left px-3 py-2.5">
-                <p className="text-xs font-bold text-[#0C1D4D] line-clamp-2">{c.titulo}</p>
-                <p className="text-[10px] text-gray-400 mt-0.5">{horaCurta(c.atualizado_em)}</p>
+                <p className="text-xs font-semibold text-navy line-clamp-2">{c.titulo}</p>
+                <p className="text-[11px] text-gray-400 mt-0.5">{horaCurta(c.atualizado_em)}</p>
               </button>
               <button onClick={() => excluir(c)} title="Excluir conversa" className="px-2 py-2.5 text-gray-300 hover:text-red-500 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">✕</button>
             </li>
@@ -104,31 +105,31 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
         </ul>
       </aside>
 
-      <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm flex flex-col min-h-[60vh] lg:h-[75vh] min-w-0">
+      <section className="bg-white rounded-xl border border-line shadow-sm flex flex-col min-h-[60vh] lg:h-[75vh] min-w-0">
         <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
           {itens.length === 0 && !enviando && (
             <div className="h-full flex flex-col items-center justify-center text-center py-10">
               <div className="text-4xl mb-3">🧭</div>
-              <p className="text-sm font-black text-[#0C1D4D]">Pergunte ao Diretor</p>
+              <p className="text-sm font-bold text-navy">Pergunte ao Diretor</p>
               <p className="text-xs text-gray-500 max-w-md mt-1">Ele consulta recebimentos, pagamentos, OPs, locações, expedição, frota, RH e os próprios relatórios antes de responder. Só lê — não altera nada.</p>
               <div className="flex flex-wrap justify-center gap-2 mt-5 max-w-xl">
                 {SUGESTOES.map(s => (
-                  <button key={s} onClick={() => enviar(s)} className="text-[11px] font-bold text-[#284B8C] bg-[#F0F4F8] border border-[#E2E8F0] rounded-full px-3 py-1.5 hover:border-[#336699] text-left">{s}</button>
+                  <button key={s} onClick={() => enviar(s)} className="text-[11px] font-semibold text-navy-hover bg-canvas border border-line rounded-full px-3 py-1.5 hover:border-accent text-left">{s}</button>
                 ))}
               </div>
             </div>
           )}
           {itens.map((it, i) => it.papel === 'user' ? (
             <div key={i} className="flex justify-end">
-              <div className="max-w-[85%] bg-[#0C1D4D] text-white rounded-2xl rounded-br-md px-4 py-2.5 text-sm whitespace-pre-wrap break-words">{it.texto}</div>
+              <div className="max-w-[85%] bg-navy text-white rounded-xl rounded-br-md px-4 py-2.5 text-sm whitespace-pre-wrap break-words">{it.texto}</div>
             </div>
           ) : (
             <div key={i} className="flex justify-start">
-              <div className={`max-w-[92%] rounded-2xl rounded-bl-md px-4 py-3 text-sm whitespace-pre-wrap break-words ${it.erro ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-[#F0F4F8] text-gray-800'}`}>
+              <div className={`max-w-[92%] rounded-xl rounded-bl-md px-4 py-3 text-sm whitespace-pre-wrap break-words ${it.erro ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-canvas text-gray-800'}`}>
                 {it.texto}
                 {(it.consultas?.length || 0) > 0 && (
-                  <div className="flex flex-wrap gap-1 mt-3 pt-2 border-t border-[#E2E8F0]">
-                    {[...new Set(it.consultas)].map(c => <span key={c} className="text-[9px] font-bold text-gray-500 bg-white border border-[#E2E8F0] rounded-full px-2 py-0.5">🔎 {c}</span>)}
+                  <div className="flex flex-wrap gap-1 mt-3 pt-2 border-t border-line">
+                    {[...new Set(it.consultas)].map(c => <span key={c} className="text-[11px] font-semibold text-gray-500 bg-white border border-line rounded-full px-2 py-0.5">🔎 {c}</span>)}
                   </div>
                 )}
               </div>
@@ -136,15 +137,15 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
           ))}
           {enviando && (
             <div className="flex justify-start">
-              <div className="bg-[#F0F4F8] rounded-2xl rounded-bl-md px-4 py-3 text-sm text-gray-500 flex items-center gap-2">
-                <span className="w-3 h-3 border-2 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin" />
+              <div className="bg-canvas rounded-xl rounded-bl-md px-4 py-3 text-sm text-gray-500 flex items-center gap-2">
+                <span className="w-3 h-3 border-2 border-line border-t-accent rounded-full animate-spin" />
                 O diretor está consultando os dados…
               </div>
             </div>
           )}
           <div ref={fimRef} />
         </div>
-        <div className="border-t border-[#E2E8F0] p-3 flex gap-2 items-end">
+        <div className="border-t border-line p-3 flex gap-2 items-end">
           <textarea
             value={texto}
             onChange={e => setTexto(e.target.value)}
@@ -153,9 +154,9 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
             rows={2}
             maxLength={2000}
             disabled={enviando}
-            className="flex-1 resize-none p-2.5 border border-gray-300 rounded-xl text-sm bg-gray-50 text-gray-800 outline-none focus:border-[#336699] disabled:opacity-60"
+            className="flex-1 resize-none p-2.5 border border-gray-300 rounded-lg text-sm bg-gray-50 text-gray-800 outline-none focus:border-accent disabled:opacity-60"
           />
-          <button onClick={() => enviar()} disabled={enviando || !texto.trim()} className="bg-[#0C1D4D] text-white px-4 py-3 rounded-xl font-black text-sm hover:bg-[#284B8C] disabled:opacity-40" aria-label="Enviar">→</button>
+          <button onClick={() => enviar()} disabled={enviando || !texto.trim()} className={botaoCls('primario', 'md')} aria-label="Enviar">→</button>
         </div>
       </section>
     </div>

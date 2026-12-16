@@ -9,6 +9,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import Modal from '../../../components/ui/Modal';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { PRIORIDADES, SLA_PADRAO, ROTA_SUPORTE, type Prioridade } from '../../../lib/suporte/constantes';
 import { gestaoAreasAction, salvarAreaAction, type AreaForm } from '../actions';
@@ -83,22 +84,9 @@ export default function AreasSuportePage() {
     setForm({ ...form, membros: tem ? form.membros.filter(m => m.perfil_id !== id) : [...form.membros, { perfil_id: id, receber_avisos: true }] });
   };
 
-  if (authLoading || (carregando && !acessoNegado && !erro)) {
-    return <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center"><div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin" /></div>;
-  }
+  if (authLoading || (carregando && !acessoNegado && !erro)) return <CarregandoPagina />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para gerenciar as áreas de suporte.</p>
-          <button onClick={() => router.push(ROTA_SUPORTE)} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">Voltar aos chamados</button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para gerenciar as áreas de suporte." voltarPara={ROTA_SUPORTE} />;
 
   const termo = buscaUsuario.trim().toLowerCase();
   const usuariosFiltrados = usuarios
@@ -106,15 +94,15 @@ export default function AreasSuportePage() {
     .sort((a, b) => Number(form?.membros.some(m => m.perfil_id === b.id)) - Number(form?.membros.some(m => m.perfil_id === a.id)) || a.nome.localeCompare(b.nome));
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] text-[#0C1D4D] font-sans pt-12 pb-12 px-4">
+    <div className="min-h-screen bg-canvas text-ink pt-6 pb-12 px-4">
       <Analytics />
       <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <div>
-            <h1 className="text-3xl font-black text-[#0C1D4D] uppercase tracking-tight">⚙️ Áreas e atendentes</h1>
-            <p className="text-[#64748B] font-medium">Quem recebe os chamados de cada área, as categorias e o prazo de solução por prioridade. Indicadores dos últimos 90 dias.</p>
-          </div>
-          <button onClick={() => editar(null)} className="bg-[#0C1D4D] hover:bg-[#284B8C] text-white px-5 py-3 rounded-lg font-black uppercase text-xs tracking-wider shadow-sm">+ Nova área</button>
+        <div className="mb-6">
+          <CabecalhoPagina titulo="Áreas e atendentes" descricao="Quem recebe os chamados de cada área, as categorias e o prazo de solução por prioridade. Indicadores dos últimos 90 dias."
+            acoes={<>
+              <button onClick={() => router.push(ROTA_SUPORTE)} className={botaoCls('secundario')}>← Voltar aos chamados</button>
+              <button onClick={() => editar(null)} className={botaoCls('primario')}>+ Nova área</button>
+            </>} />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -122,23 +110,23 @@ export default function AreasSuportePage() {
             const ind = a.indicadores;
             const semAtendente = a.membros.length === 0;
             return (
-              <button key={a.id} onClick={() => editar(a)} className={`text-left bg-white rounded-2xl border-2 p-5 shadow-sm hover:shadow-lg transition-all ${a.ativo ? 'border-transparent' : 'border-dashed border-[#CBD5E1] opacity-60'}`}
+              <button key={a.id} onClick={() => editar(a)} className={`text-left bg-white rounded-xl border-2 p-5 shadow-sm hover:shadow-lg transition-all ${a.ativo ? 'border-transparent' : 'border-dashed border-line-strong opacity-60'}`}
                 style={{ borderLeft: `6px solid ${a.cor}` }}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="text-3xl">{a.icone}</span>
                     <div className="min-w-0">
-                      <div className="font-black text-[#0C1D4D] uppercase tracking-wide">{a.nome}{!a.ativo && <span className="ml-2 text-[10px] text-[#94A3B8]">(inativa)</span>}</div>
-                      {a.descricao && <div className="text-xs text-[#64748B] truncate">{a.descricao}</div>}
+                      <div className="font-semibold text-navy">{a.nome}{!a.ativo && <span className="ml-2 text-[11px] text-subtle">(inativa)</span>}</div>
+                      {a.descricao && <div className="text-xs text-muted truncate">{a.descricao}</div>}
                     </div>
                   </div>
-                  <span className="text-[10px] font-black uppercase text-[#336699] shrink-0">Editar ✎</span>
+                  <span className="text-[11px] font-semibold text-accent shrink-0">Editar ✎</span>
                 </div>
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {semAtendente
-                    ? <span className="text-[11px] font-black text-red-600 bg-red-50 px-2 py-1 rounded-lg">⚠ Sem atendentes — chamados ficam sem aviso</span>
-                    : a.membros.map(m => <span key={m.perfil_id} className="text-[11px] font-bold bg-[#F1F5F9] text-[#475569] px-2 py-0.5 rounded-full">{usuarioPor.get(m.perfil_id)?.nome?.split(' ').slice(0, 2).join(' ') || '—'}{!m.receber_avisos && ' 🔕'}</span>)}
+                    ? <span className="text-[11px] font-bold text-red-600 bg-red-50 px-2 py-1 rounded-lg">⚠ Sem atendentes — chamados ficam sem aviso</span>
+                    : a.membros.map(m => <span key={m.perfil_id} className="text-[11px] font-semibold bg-surface-muted text-slate-600 px-2 py-0.5 rounded-full">{usuarioPor.get(m.perfil_id)?.nome?.split(' ').slice(0, 2).join(' ') || '—'}{!m.receber_avisos && ' 🔕'}</span>)}
                 </div>
 
                 <div className="mt-4 grid grid-cols-3 sm:grid-cols-5 gap-2 text-center">
@@ -153,19 +141,16 @@ export default function AreasSuportePage() {
           })}
         </div>
 
-        <div className="mt-12 text-center">
-          <button onClick={() => router.push(ROTA_SUPORTE)} className="text-[#64748B] font-bold text-sm hover:text-[#0C1D4D] transition-colors">⬅ Voltar aos chamados</button>
-        </div>
       </div>
 
       <Modal open={!!form} onClose={() => setForm(null)} title={form?.id ? `Editar área · ${form.nome}` : 'Nova área'} maxWidthClassName="max-w-3xl"
         footer={
           <div className="flex flex-col-reverse sm:flex-row justify-between gap-3 items-center">
-            <label className="inline-flex items-center gap-2 text-xs font-bold text-[#475569]">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
               <input type="checkbox" checked={form?.ativo ?? true} onChange={e => form && setForm({ ...form, ativo: e.target.checked })} />
               Área ativa (recebe chamados novos)
             </label>
-            <button onClick={salvar} disabled={salvando || !form?.nome.trim()} className="bg-[#0C1D4D] hover:bg-[#284B8C] disabled:opacity-40 text-white px-6 py-3 rounded-lg font-black uppercase text-xs tracking-wider">
+            <button onClick={salvar} disabled={salvando || !form?.nome.trim()} className={botaoCls('primario', 'sm')}>
               {salvando ? 'Salvando…' : 'Salvar área'}
             </button>
           </div>
@@ -174,54 +159,54 @@ export default function AreasSuportePage() {
           <div className="space-y-5">
             <div className="grid grid-cols-[64px_1fr_64px] gap-3 items-end">
               <label className="block">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#64748B]">Ícone</span>
-                <input value={form.icone} onChange={e => setForm({ ...form, icone: e.target.value })} maxLength={8} className="w-full mt-1 border border-[#CBD5E1] rounded-lg px-2 py-2 text-2xl text-center" />
+                <span className="text-[12px] font-medium text-muted">Ícone</span>
+                <input value={form.icone} onChange={e => setForm({ ...form, icone: e.target.value })} maxLength={8} className="w-full mt-1 border border-line-strong rounded-lg px-2 py-2 text-2xl text-center" />
               </label>
               <label className="block">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#64748B]">Nome *</span>
-                <input value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} maxLength={60} placeholder="Ex.: TI" className="w-full mt-1 border border-[#CBD5E1] rounded-lg px-3 py-2.5 text-sm" />
+                <span className="text-[12px] font-medium text-muted">Nome *</span>
+                <input value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} maxLength={60} placeholder="Ex.: TI" className="w-full mt-1 border border-line-strong rounded-lg px-3 py-2.5 text-sm" />
               </label>
               <label className="block">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#64748B]">Cor</span>
-                <input type="color" value={form.cor} onChange={e => setForm({ ...form, cor: e.target.value })} className="w-full mt-1 h-[42px] border border-[#CBD5E1] rounded-lg cursor-pointer bg-white" />
+                <span className="text-[12px] font-medium text-muted">Cor</span>
+                <input type="color" value={form.cor} onChange={e => setForm({ ...form, cor: e.target.value })} className="w-full mt-1 h-[42px] border border-line-strong rounded-lg cursor-pointer bg-white" />
               </label>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_100px] gap-3">
               <label className="block">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#64748B]">Descrição (aparece ao abrir chamado)</span>
-                <input value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} maxLength={400} className="w-full mt-1 border border-[#CBD5E1] rounded-lg px-3 py-2.5 text-sm" />
+                <span className="text-[12px] font-medium text-muted">Descrição (aparece ao abrir chamado)</span>
+                <input value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} maxLength={400} className="w-full mt-1 border border-line-strong rounded-lg px-3 py-2.5 text-sm" />
               </label>
               <label className="block">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#64748B]">Ordem</span>
-                <input type="number" value={form.ordem} onChange={e => setForm({ ...form, ordem: Number(e.target.value) })} className="w-full mt-1 border border-[#CBD5E1] rounded-lg px-3 py-2.5 text-sm" />
+                <span className="text-[12px] font-medium text-muted">Ordem</span>
+                <input type="number" value={form.ordem} onChange={e => setForm({ ...form, ordem: Number(e.target.value) })} className="w-full mt-1 border border-line-strong rounded-lg px-3 py-2.5 text-sm" />
               </label>
             </div>
 
             <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-[#64748B]">Categorias</span>
+              <span className="text-[12px] font-medium text-muted">Categorias</span>
               <div className="flex flex-wrap gap-2 mt-1.5">
                 {form.categorias.map(c => (
-                  <span key={c} className="inline-flex items-center gap-1 bg-[#F1F5F9] text-[#334155] text-xs font-bold pl-3 pr-1.5 py-1 rounded-full">
-                    {c}<button onClick={() => setForm({ ...form, categorias: form.categorias.filter(x => x !== c) })} className="text-[#94A3B8] hover:text-red-500 px-1" aria-label={`Remover ${c}`}>×</button>
+                  <span key={c} className="inline-flex items-center gap-1 bg-surface-muted text-slate-700 text-xs font-semibold pl-3 pr-1.5 py-1 rounded-full">
+                    {c}<button onClick={() => setForm({ ...form, categorias: form.categorias.filter(x => x !== c) })} className="text-subtle hover:text-red-500 px-1" aria-label={`Remover ${c}`}>×</button>
                   </span>
                 ))}
                 <span className="inline-flex">
                   <input value={novaCategoria} onChange={e => setNovaCategoria(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); addCategoria(); } }}
-                    placeholder="Nova categoria" className="border border-[#CBD5E1] rounded-l-full px-3 py-1 text-xs w-36" />
-                  <button onClick={addCategoria} className="border border-l-0 border-[#CBD5E1] rounded-r-full px-2.5 text-xs font-black text-[#336699]">+</button>
+                    placeholder="Nova categoria" className="border border-line-strong rounded-l-full px-3 py-1 text-xs w-36" />
+                  <button onClick={addCategoria} className={botaoCls('secundario', 'sm')}>+</button>
                 </span>
               </div>
             </div>
 
             <div>
-              <span className="text-[10px] font-black uppercase tracking-widest text-[#64748B]">Prazo de solução (horas corridas)</span>
+              <span className="text-[12px] font-medium text-muted">Prazo de solução (horas corridas)</span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-1.5">
                 {PRIORIDADES.map(p => (
                   <label key={p.valor} className={`rounded-lg border-2 px-3 py-2 ${p.solido}`}>
-                    <span className="text-[11px] font-black uppercase">{p.rotulo}</span>
+                    <span className="text-[11px] font-semibold">{p.rotulo}</span>
                     <input type="number" min={0.5} step={0.5} value={form.sla_horas[p.valor]}
                       onChange={e => setForm({ ...form, sla_horas: { ...form.sla_horas, [p.valor]: Number(e.target.value) } })}
-                      className="w-full mt-1 bg-white border border-white rounded px-2 py-1 text-sm font-bold text-[#0C1D4D]" />
+                      className="w-full mt-1 bg-white border border-white rounded px-2 py-1 text-sm font-semibold text-navy" />
                   </label>
                 ))}
               </div>
@@ -229,27 +214,27 @@ export default function AreasSuportePage() {
 
             <div>
               <div className="flex items-end justify-between gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-[#64748B]">Atendentes ({form.membros.length})</span>
-                <input value={buscaUsuario} onChange={e => setBuscaUsuario(e.target.value)} placeholder="Buscar usuário…" className="border border-[#CBD5E1] rounded-lg px-3 py-1.5 text-xs w-48" />
+                <span className="text-[12px] font-medium text-muted">Atendentes ({form.membros.length})</span>
+                <input value={buscaUsuario} onChange={e => setBuscaUsuario(e.target.value)} placeholder="Buscar usuário…" className="border border-line-strong rounded-lg px-3 py-1.5 text-xs w-48" />
               </div>
-              <p className="text-[11px] text-[#94A3B8] mt-1">WhatsApp usa o celular da Ficha do Funcionário ligada ao usuário (Parâmetros → Permissões → Colaboradores). 🔕 = atende, mas não recebe aviso de chamado novo.</p>
-              <div className="mt-2 max-h-72 overflow-y-auto border border-[#E2E8F0] rounded-xl divide-y divide-[#F1F5F9]">
+              <p className="text-[11px] text-subtle mt-1">WhatsApp usa o celular da Ficha do Funcionário ligada ao usuário (Parâmetros → Permissões → Colaboradores). 🔕 = atende, mas não recebe aviso de chamado novo.</p>
+              <div className="mt-2 max-h-72 overflow-y-auto border border-line rounded-lg divide-y divide-surface-muted">
                 {usuariosFiltrados.map(u => {
                   const m = form.membros.find(x => x.perfil_id === u.id);
                   return (
-                    <div key={u.id} className={`flex items-center gap-3 px-3 py-2 ${m ? 'bg-[#F8FAFC]' : ''}`}>
+                    <div key={u.id} className={`flex items-center gap-3 px-3 py-2 ${m ? 'bg-surface-alt' : ''}`}>
                       <input type="checkbox" checked={!!m} onChange={() => alternarMembro(u.id)} className="shrink-0" aria-label={`Atendente: ${u.nome}`} />
                       <div className="min-w-0 flex-1 cursor-pointer" onClick={() => alternarMembro(u.id)}>
-                        <div className="text-sm font-bold text-[#0C1D4D] truncate">{u.nome}</div>
-                        <div className="text-[11px] text-[#94A3B8] truncate">{u.permissao || '—'} · {u.email}</div>
+                        <div className="text-sm font-semibold text-navy truncate">{u.nome}</div>
+                        <div className="text-[11px] text-subtle truncate">{u.permissao || '—'} · {u.email}</div>
                       </div>
-                      <div className="flex gap-1 text-[10px] shrink-0" title="Canais de aviso disponíveis">
-                        <span className={u.tem_celular ? 'text-emerald-600' : 'text-[#CBD5E1]'} title={u.tem_celular ? 'Tem celular na ficha' : 'Sem ficha/celular — não recebe WhatsApp'}>📱</span>
-                        <span className={u.tem_email ? 'text-emerald-600' : 'text-[#CBD5E1]'}>✉️</span>
+                      <div className="flex gap-1 text-[11px] shrink-0" title="Canais de aviso disponíveis">
+                        <span className={u.tem_celular ? 'text-emerald-600' : 'text-line-strong'} title={u.tem_celular ? 'Tem celular na ficha' : 'Sem ficha/celular — não recebe WhatsApp'}>📱</span>
+                        <span className={u.tem_email ? 'text-emerald-600' : 'text-line-strong'}>✉️</span>
                       </div>
                       {m && (
                         <button onClick={() => setForm({ ...form, membros: form.membros.map(x => x.perfil_id === u.id ? { ...x, receber_avisos: !x.receber_avisos } : x) })}
-                          className={`text-[10px] font-black uppercase px-2 py-1 rounded-lg shrink-0 ${m.receber_avisos ? 'bg-[#336699] text-white' : 'bg-[#F1F5F9] text-[#94A3B8]'}`}>
+                          className={`text-[11px] font-bold px-2 py-1 rounded-lg shrink-0 ${m.receber_avisos ? 'bg-accent text-white' : 'bg-surface-muted text-subtle'}`}>
                           {m.receber_avisos ? '🔔 Avisos' : '🔕 Sem aviso'}
                         </button>
                       )}
@@ -267,9 +252,9 @@ export default function AreasSuportePage() {
 
 function Mini({ rotulo, valor, alerta }: { rotulo: string; valor: React.ReactNode; alerta?: boolean }) {
   return (
-    <div className={`rounded-lg py-2 ${alerta ? 'bg-red-50 text-red-600' : 'bg-[#F8FAFC] text-[#0C1D4D]'}`}>
-      <div className="text-sm font-black">{valor}</div>
-      <div className="text-[9px] font-black uppercase tracking-wider text-[#94A3B8] mt-0.5">{rotulo}</div>
+    <div className={`rounded-lg py-2 ${alerta ? 'bg-red-50 text-red-600' : 'bg-surface-alt text-navy'}`}>
+      <div className="text-sm font-bold">{valor}</div>
+      <div className="text-[12px] font-medium text-subtle mt-0.5">{rotulo}</div>
     </div>
   );
 }

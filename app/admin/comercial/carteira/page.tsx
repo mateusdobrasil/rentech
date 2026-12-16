@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { resumoCarteiraAction, listarCarteiraAction, definirVendedorClientesAction, transferirCarteiraAction } from './actions';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 // Carteira de Clientes (2026-11-17): vendedor responsável por cliente.
 // O vendedor padrão só vê as fichas dos clientes da carteira dele.
@@ -18,10 +18,9 @@ const ROTA = '/admin/comercial/carteira';
 const ROTULO_ORIGEM: Record<string, string> = { INICIAL: 'histórico de fichas', PRIMEIRA_FICHA: '1ª ficha', MANUAL: 'manual' };
 
 export default function CarteiraClientesPage() {
-  const router = useRouter();
   const toast = useToast();
   const confirmar = useConfirm();
-  const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess({ rota: ROTA });
+  const { authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess({ rota: ROTA });
 
   const [vendedores, setVendedores] = useState<Vendedor[]>([]);
   const [porVendedor, setPorVendedor] = useState<Record<number, number>>({});
@@ -91,41 +90,26 @@ export default function CarteiraClientesPage() {
     setRecarregar(x => x + 1);
   };
 
-  if (authLoading) {
-    return <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16"><div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div></div>;
-  }
+  if (authLoading) return <CarregandoPagina />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar a Carteira de Clientes.</p>
-          <button onClick={() => router.push('/admin/comercial')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider">Voltar ao Hub</button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar a Carteira de Clientes." voltarPara="/admin/comercial" />;
 
   const paginas = Math.max(1, Math.ceil(total / porPagina));
   const todosMarcados = clientes.length > 0 && clientes.every(c => selecionados.has(c.id));
-  const chip = (ativo: boolean) => `px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border-2 whitespace-nowrap ${ativo ? 'bg-[#0C1D4D] text-white border-[#0C1D4D]' : 'bg-white text-gray-600 border-[#E2E8F0] hover:border-[#336699]'}`;
+  const chip = (ativo: boolean) => `h-8 px-3 rounded-full text-[12px] font-medium border whitespace-nowrap transition-colors ${ativo ? 'bg-navy text-white border-navy' : 'bg-white text-muted border-line hover:border-line-strong hover:text-ink'}`;
   const semCarteira = Math.max(0, totais.totalClientes - totais.naCarteira);
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">👥 <strong>Olá, {usuarioAtual}</strong>. Carteira de clientes por vendedor.</p>
-        <button onClick={() => router.push('/admin/comercial')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg shadow-sm tracking-wider uppercase">⬅ VOLTAR AO HUB</button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Carteira de Clientes" descricao="Vendedor responsável por cliente. O vendedor padrão só vê as fichas dos clientes da carteira dele." /></div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-6">
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 md:p-6">
-            <h1 className="text-2xl font-black text-[#0C1D4D] uppercase tracking-tight">Carteira de Clientes</h1>
-            <p className="text-xs text-gray-500 mt-1">
+          <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+            <p className="text-xs text-muted">
               O vendedor que vê "só a carteira" (Parâmetros → Permissões → usuário → Locação) enxerga apenas as fichas dos clientes dele.
               Cliente sem carteira entra na carteira de quem fizer a primeira ficha (aqui ou importada do P2S).
             </p>
@@ -140,46 +124,46 @@ export default function CarteiraClientesPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 md:p-6">
+          <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
             <div className="flex flex-col lg:flex-row gap-3 justify-between mb-4">
-              <input value={busca} onChange={e => { setBusca(e.target.value); setPagina(0); }} placeholder="Buscar cliente..." className="border border-[#CBD5E1] rounded-lg px-3 py-2 text-sm w-full lg:w-80 focus:outline-none focus:border-[#336699]" />
+              <input value={busca} onChange={e => { setBusca(e.target.value); setPagina(0); }} placeholder="Buscar cliente..." className="border border-line-strong rounded-lg px-3 py-2 text-sm w-full lg:w-80 focus:outline-none focus:border-accent" />
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-black text-gray-500 uppercase">{selecionados.size} selecionado(s) →</span>
-                <select value={destino} onChange={e => setDestino(e.target.value)} className="border border-[#CBD5E1] rounded-lg px-2 py-2 text-xs font-bold text-[#0C1D4D]">
+                <span className="text-[12px] font-medium text-gray-500">{selecionados.size} selecionado(s) →</span>
+                <select value={destino} onChange={e => setDestino(e.target.value)} className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold text-navy">
                   <option value="">Mover para...</option>
                   {ativos.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
                   <option value="SEM">— tirar da carteira —</option>
                 </select>
                 <button disabled={salvando || !selecionados.size || !destino} onClick={() => mover([...selecionados], destino === 'SEM' ? null : Number(destino))}
-                  className="bg-[#0C1D4D] hover:bg-[#284B8C] disabled:opacity-40 text-white px-4 py-2 rounded-lg font-bold uppercase text-[10px] tracking-wider">Aplicar</button>
+                  className={botaoCls('primario', 'sm')}>Aplicar</button>
               </div>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+              <table className={tab.tabela}>
                 <thead>
-                  <tr className="text-left text-[10px] font-black text-gray-500 uppercase tracking-wider border-b border-[#E2E8F0]">
-                    <th className="p-2 w-8"><input type="checkbox" checked={todosMarcados} onChange={e => setSelecionados(prev => { const s = new Set(prev); clientes.forEach(c => e.target.checked ? s.add(c.id) : s.delete(c.id)); return s; })} /></th>
-                    <th className="p-2">Cliente</th><th className="p-2">Cidade</th><th className="p-2">Vendedor</th><th className="p-2">Definido</th>
+                  <tr className={tab.cabecalho}>
+                    <th className={`${tab.th} w-8`}><input type="checkbox" checked={todosMarcados} onChange={e => setSelecionados(prev => { const s = new Set(prev); clientes.forEach(c => e.target.checked ? s.add(c.id) : s.delete(c.id)); return s; })} /></th>
+                    <th className={tab.th}>Cliente</th><th className={tab.th}>Cidade</th><th className={tab.th}>Vendedor</th><th className={tab.th}>Definido</th>
                   </tr>
                 </thead>
                 <tbody>
                   {carregando && <tr><td colSpan={5} className="p-6 text-center text-gray-400">Carregando...</td></tr>}
                   {!carregando && clientes.length === 0 && <tr><td colSpan={5} className="p-6 text-center text-gray-400">Nenhum cliente.</td></tr>}
                   {!carregando && clientes.map(c => (
-                    <tr key={c.id} className="border-b border-[#F1F5F9] hover:bg-[#F8FAFC]">
-                      <td className="p-2"><input type="checkbox" checked={selecionados.has(c.id)} onChange={e => setSelecionados(prev => { const s = new Set(prev); if (e.target.checked) s.add(c.id); else s.delete(c.id); return s; })} /></td>
-                      <td className="p-2 min-w-[220px]"><p className="font-bold text-[#0C1D4D]">{c.nome}</p>{c.razao && <p className="text-[10px] text-gray-400">{c.razao}</p>}</td>
-                      <td className="p-2 text-gray-500 whitespace-nowrap">{c.cidade || '—'}</td>
-                      <td className="p-2">
+                    <tr key={c.id} className={tab.linha}>
+                      <td className="px-3 py-2"><input type="checkbox" checked={selecionados.has(c.id)} onChange={e => setSelecionados(prev => { const s = new Set(prev); if (e.target.checked) s.add(c.id); else s.delete(c.id); return s; })} /></td>
+                      <td className="px-3 py-2 min-w-[220px]"><p className="font-semibold text-navy">{c.nome}</p>{c.razao && <p className="text-[11px] text-gray-400">{c.razao}</p>}</td>
+                      <td className="px-3 py-2 text-gray-500 whitespace-nowrap">{c.cidade || '—'}</td>
+                      <td className="px-3 py-2">
                         <select value={c.vendedor_id ?? ''} disabled={salvando} onChange={e => mover([c.id], e.target.value ? Number(e.target.value) : null)}
-                          className={`border rounded-lg px-2 py-1 text-xs font-bold ${c.vendedor_id ? 'border-[#CBD5E1] text-[#0C1D4D]' : 'border-amber-300 bg-amber-50 text-amber-700'}`}>
+                          className={`border rounded-lg px-2 py-1 text-xs font-semibold ${c.vendedor_id ? 'border-line-strong text-navy' : 'border-amber-300 bg-amber-50 text-amber-700'}`}>
                           <option value="">— sem carteira —</option>
                           {c.vendedor_id && !ativos.some(v => v.id === c.vendedor_id) && <option value={c.vendedor_id}>{nomeVend(c.vendedor_id)} (inativo)</option>}
                           {ativos.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
                         </select>
                       </td>
-                      <td className="p-2 text-[10px] text-gray-400 whitespace-nowrap">
+                      <td className="px-3 py-2 text-[11px] text-gray-400 whitespace-nowrap">
                         {c.origem ? <>{ROTULO_ORIGEM[c.origem] || c.origem}{c.definido_em ? ` · ${new Date(c.definido_em).toLocaleDateString('pt-BR')}` : ''}{c.origem === 'MANUAL' && c.definido_por ? ` · ${c.definido_por}` : ''}</> : '—'}
                       </td>
                     </tr>
@@ -190,27 +174,27 @@ export default function CarteiraClientesPage() {
             <div className="flex justify-between items-center mt-4 text-xs text-gray-500">
               <span>{total} cliente(s)</span>
               <div className="flex items-center gap-2">
-                <button disabled={pagina === 0} onClick={() => setPagina(p => p - 1)} className="px-3 py-1 border rounded-lg disabled:opacity-30">‹</button>
+                <button disabled={pagina === 0} onClick={() => setPagina(p => p - 1)} className={botaoCls('secundario', 'sm')}>‹</button>
                 <span>{pagina + 1} / {paginas}</span>
-                <button disabled={pagina + 1 >= paginas} onClick={() => setPagina(p => p + 1)} className="px-3 py-1 border rounded-lg disabled:opacity-30">›</button>
+                <button disabled={pagina + 1 >= paginas} onClick={() => setPagina(p => p + 1)} className={botaoCls('secundario', 'sm')}>›</button>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 md:p-6">
-            <h2 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider mb-1">Transferir carteira inteira</h2>
+          <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+            <h2 className="text-sm font-semibold text-navy mb-1">Transferir carteira inteira</h2>
             <p className="text-xs text-gray-500 mb-3">Para quando um vendedor sai ou muda de região. As fichas já feitas continuam com o vendedor delas (a comissão não muda).</p>
             <div className="flex flex-wrap items-center gap-2">
-              <select value={transfDe} onChange={e => setTransfDe(e.target.value)} className="border border-[#CBD5E1] rounded-lg px-2 py-2 text-xs font-bold text-[#0C1D4D]">
+              <select value={transfDe} onChange={e => setTransfDe(e.target.value)} className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold text-navy">
                 <option value="">De...</option>
                 {vendedores.filter(v => porVendedor[v.id]).map(v => <option key={v.id} value={v.id}>{v.nome} ({porVendedor[v.id]})</option>)}
               </select>
               <span className="text-gray-400">→</span>
-              <select value={transfPara} onChange={e => setTransfPara(e.target.value)} className="border border-[#CBD5E1] rounded-lg px-2 py-2 text-xs font-bold text-[#0C1D4D]">
+              <select value={transfPara} onChange={e => setTransfPara(e.target.value)} className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold text-navy">
                 <option value="">Para...</option>
                 {ativos.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
               </select>
-              <button disabled={salvando || !transfDe || !transfPara} onClick={transferir} className="bg-amber-600 hover:bg-amber-700 disabled:opacity-40 text-white px-4 py-2 rounded-lg font-bold uppercase text-[10px] tracking-wider">Transferir</button>
+              <button disabled={salvando || !transfDe || !transfPara} onClick={transferir} className={botaoCls('alerta', 'sm')}>Transferir</button>
             </div>
           </div>
         </div>

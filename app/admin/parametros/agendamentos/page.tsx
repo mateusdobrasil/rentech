@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import {
   listarAutomacoesAction, alternarStatusAutomacaoAction,
@@ -15,6 +14,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
 
 // Tipos de Automação (RotinaAutomacaoDB vem de ./actions, refletindo a tabela parametros_automacoes)
 
@@ -76,7 +76,6 @@ function proximoDisparoDe(rotinas: RotinaAutomacaoDB[]): { nome: string; horario
 }
 
 export default function GestaoAgendamentos() {
-  const router = useRouter();
   const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken, permissaoBruta } = usePageAccess({ nomeFallback: 'Gestor' });
   const toast = useToast();
   const confirmar = useConfirm();
@@ -317,67 +316,37 @@ export default function GestaoAgendamentos() {
     carregarRotinas();
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar os Agendamentos e Disparos.</p>
-          <button onClick={() => router.push('/admin')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar os Agendamentos e Disparos." voltarPara="/admin" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-4">
       <Analytics />
 
       {/* HEADER TÉCNICO */}
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex justify-between items-center shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">
-          ⚙️ <strong>Central de Automações</strong>. Agendamentos de tempo e gatilhos de sistema.
-        </p>
-        <button onClick={() => router.push('/admin/parametros')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR AO HUB
-        </button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Agendamentos e Disparos" descricao="Automações de lembretes e rotinas diárias via WhatsApp e e-mail." /></div>
       </div>
 
       <div className="flex-grow p-4 md:p-8 max-w-7xl mx-auto w-full space-y-6">
         
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-2">
-          <div>
-            <h1 className="text-2xl font-black text-[#0C1D4D] uppercase tracking-wider">Agendamentos e Disparos</h1>
-            <p className="text-[#64748B] text-sm font-medium mt-1">
-              Gerencie lembretes via WhatsApp e e-mails disparados automaticamente.
-            </p>
-          </div>
+        <div className="flex justify-end">
           <div className="flex items-center gap-2 w-full md:w-auto">
             <select
               value={filtroEmpresa ?? ''}
               onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
               disabled={empresasCatalogoVisivel.length <= 1}
-              className="p-2.5 border border-[#CBD5E1] rounded-lg text-sm font-semibold text-[#0A2A4A] bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+              className="h-9 px-2.5 border border-line-strong rounded-lg text-sm text-ink bg-white disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
               {empresasCatalogoVisivel.map((e) => (
                 <option key={e.id} value={e.id}>{e.nome}</option>
               ))}
             </select>
-            <button onClick={abrirModalCriar} className="flex-1 md:flex-initial bg-[#336699] hover:bg-[#284B8C] text-white px-6 py-3.5 rounded-xl font-black text-xs uppercase tracking-widest transition-colors shadow-md">
+            <button onClick={abrirModalCriar} className={`${botaoCls('primario')} flex-1`}>
               ➕ Criar Nova Automação
             </button>
           </div>
@@ -385,28 +354,28 @@ export default function GestaoAgendamentos() {
 
         {/* MÉTRICAS RÁPIDAS */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] border-l-4 border-l-[#0C1D4D]">
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Rotinas Ativas</p>
-            <p className="text-2xl font-black text-[#0C1D4D]">{rotinasVisiveis.filter(r => r.ativo).length}</p>
+          <div className="bg-white p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-navy">
+            <p className="text-[12px] font-medium text-gray-400 mb-1">Rotinas Ativas</p>
+            <p className="text-2xl font-bold text-navy">{rotinasVisiveis.filter(r => r.ativo).length}</p>
           </div>
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] border-l-4 border-l-[#16A34A]">
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">WhatsApp Enviados</p>
-            <p className="text-2xl font-black text-[#16A34A]">{enviosMes === null ? '…' : enviosMes.whatsapp} <span className="text-[10px] text-gray-400 font-medium">este mês</span></p>
+          <div className="bg-white p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-green-600">
+            <p className="text-[12px] font-medium text-gray-400 mb-1">WhatsApp Enviados</p>
+            <p className="text-2xl font-bold text-green-600">{enviosMes === null ? '…' : enviosMes.whatsapp} <span className="text-[11px] text-gray-400 font-medium">este mês</span></p>
           </div>
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] border-l-4 border-l-[#336699]">
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">E-mails Enviados</p>
-            <p className="text-2xl font-black text-[#336699]">{enviosMes === null ? '…' : enviosMes.email} <span className="text-[10px] text-gray-400 font-medium">este mês</span></p>
+          <div className="bg-white p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-accent">
+            <p className="text-[12px] font-medium text-gray-400 mb-1">E-mails Enviados</p>
+            <p className="text-2xl font-bold text-accent">{enviosMes === null ? '…' : enviosMes.email} <span className="text-[11px] text-gray-400 font-medium">este mês</span></p>
           </div>
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-[#E2E8F0] border-l-4 border-l-[#7C3AED]">
-            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Próximo Disparo</p>
+          <div className="bg-white p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-[#7C3AED]">
+            <p className="text-[12px] font-medium text-gray-400 mb-1">Próximo Disparo</p>
             {proximoDisparo === null ? (
-              <p className="text-sm font-black text-gray-400 mt-2">Nenhum agendado</p>
+              <p className="text-sm font-bold text-gray-400 mt-2">Nenhum agendado</p>
             ) : (
               <>
-                <p className="text-2xl font-black text-[#7C3AED]">
-                  {proximoDisparo.horario} <span className="text-[10px] text-gray-400 font-medium">{proximoDisparo.quando}</span>
+                <p className="text-2xl font-bold text-[#7C3AED]">
+                  {proximoDisparo.horario} <span className="text-[11px] text-gray-400 font-medium">{proximoDisparo.quando}</span>
                 </p>
-                <p className="text-[10px] text-gray-500 font-bold truncate" title={proximoDisparo.nome}>{proximoDisparo.nome}</p>
+                <p className="text-[11px] text-gray-500 font-semibold truncate" title={proximoDisparo.nome}>{proximoDisparo.nome}</p>
               </>
             )}
           </div>
@@ -415,7 +384,7 @@ export default function GestaoAgendamentos() {
         {/* GRID DE CARDS DE AUTOMAÇÃO */}
         {rotinasLoading ? (
           <div className="flex justify-center py-16">
-            <div className="w-8 h-8 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div>
+            <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
           </div>
         ) : rotinasVisiveis.length === 0 ? (
           <div className="text-center py-16 text-sm text-gray-400 font-medium">
@@ -426,59 +395,59 @@ export default function GestaoAgendamentos() {
         ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pt-4">
           {rotinasVisiveis.map((rotina) => (
-            <div key={rotina.id} className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden flex flex-col transition-all hover:shadow-md">
+            <div key={rotina.id} className="bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col transition-all hover:shadow-md">
               <div className="p-5 flex-grow">
                 <div className="flex justify-between items-start mb-4">
-                  <span className={`text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-full ${rotina.tipo === 'CRON' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200'}`}>
+                  <span className={`text-[11px] font-semibold px-3 py-1 rounded-full ${rotina.tipo === 'CRON' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200'}`}>
                     {rotina.tipo === 'CRON' ? '⏱️ Agendamento (Cron)' : '⚡ Evento (Webhook)'}
                   </span>
                   
                   {/* Toggle Switch */}
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" className="sr-only peer" checked={rotina.ativo} onChange={() => toggleStatus(rotina.id, rotina.ativo)} />
-                    <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#16A34A]"></div>
+                    <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
                   </label>
                 </div>
 
-                <h3 className={`text-lg font-black uppercase tracking-tight mb-2 ${rotina.ativo ? 'text-[#0C1D4D]' : 'text-gray-400'}`}>
+                <h3 className={`text-lg font-bold tracking-tight mb-2 ${rotina.ativo ? 'text-navy' : 'text-gray-400'}`}>
                   {rotina.nome}
                 </h3>
-                <p className="text-sm text-[#64748B] font-medium leading-relaxed mb-6">
+                <p className="text-sm text-muted font-medium leading-relaxed mb-6">
                   {rotina.descricao}
                 </p>
 
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
                     <span className="text-gray-400 text-sm">🎯</span>
-                    <span className="text-xs font-bold text-[#0A2A4A] uppercase tracking-wider">{rotina.publico_alvo}</span>
+                    <span className="text-xs font-semibold text-ink">{rotina.publico_alvo}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-gray-400 text-sm">🔄</span>
-                    <span className="text-xs font-bold text-[#336699] bg-blue-50 px-2 py-0.5 rounded border border-blue-100">{rotina.gatilho}</span>
+                    <span className="text-xs font-semibold text-accent bg-blue-50 px-2 py-0.5 rounded border border-blue-100">{rotina.gatilho}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-gray-400 text-sm">🏭</span>
-                    <span className="text-xs font-bold text-[#0A2A4A] uppercase tracking-wider">
+                    <span className="text-xs font-semibold text-ink">
                       {rotina.empresa_id ? (empresasCatalogo.find(e => e.id === rotina.empresa_id)?.nome || 'Empresa removida') : 'Todas as empresas'}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-[#F8FAFC] border-t border-[#E2E8F0] p-4 flex justify-between items-center">
+              <div className="bg-surface-alt border-t border-line p-4 flex justify-between items-center">
                 <div className="flex gap-2 flex-wrap">
                   {rotina.canais.length === 0 && (
-                    <span className="bg-sky-100 text-sky-700 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-md border border-sky-200" title="Card só de controle — não envia mensagem">
+                    <span className="bg-sky-100 text-sky-700 text-[11px] font-medium px-2 py-1 rounded-md border border-sky-200" title="Card só de controle — não envia mensagem">
                       ⏱️ Apenas agendamento
                     </span>
                   )}
                   {rotina.canais.includes('WhatsApp') && (
                     <>
-                      <span className="bg-emerald-100 text-emerald-700 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-md border border-emerald-200">
+                      <span className="bg-emerald-100 text-emerald-700 text-[11px] font-medium px-2 py-1 rounded-md border border-emerald-200">
                         WhatsApp
                       </span>
                       <span
-                        className="bg-sky-100 text-sky-700 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-md border border-sky-200"
+                        className="bg-sky-100 text-sky-700 text-[11px] font-medium px-2 py-1 rounded-md border border-sky-200"
                         title="Provedor usado para o disparo por WhatsApp desta automação"
                       >
                         {rotina.provedor_whatsapp === 'ZAPI' ? 'Z-API' : rotina.provedor_whatsapp === 'META' ? 'Meta' : 'Padrão'}
@@ -486,16 +455,16 @@ export default function GestaoAgendamentos() {
                     </>
                   )}
                   {rotina.canais.includes('E-mail') && (
-                    <span className="bg-gray-200 text-gray-700 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-md border border-gray-300">
+                    <span className="bg-gray-200 text-gray-700 text-[11px] font-medium px-2 py-1 rounded-md border border-gray-300">
                       E-mail
                     </span>
                   )}
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
-                  <button onClick={() => duplicar(rotina)} disabled={duplicandoId === rotina.id} title="Cria uma cópia deste card (desligada), com o nome + (1)" className="text-[10px] font-black text-[#64748B] uppercase tracking-wider hover:underline disabled:opacity-50">
+                  <button onClick={() => duplicar(rotina)} disabled={duplicandoId === rotina.id} title="Cria uma cópia deste card (desligada), com o nome + (1)" className="text-[12px] font-medium text-muted hover:underline disabled:opacity-50">
                     {duplicandoId === rotina.id ? 'Duplicando...' : 'Duplicar ⧉'}
                   </button>
-                  <button onClick={() => abrirModalEditar(rotina)} className="text-[10px] font-black text-[#336699] uppercase tracking-wider hover:underline">
+                  <button onClick={() => abrirModalEditar(rotina)} className="text-[12px] font-medium text-accent hover:underline">
                     Configurar ⚙️
                   </button>
                 </div>
@@ -510,9 +479,9 @@ export default function GestaoAgendamentos() {
       {/* MODAL DE CRIAR/EDITAR AUTOMAÇÃO */}
       {modalAutomacao?.open && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-black uppercase tracking-wider text-sm">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
+              <h3 className="font-bold text-sm">
                 {modalAutomacao.isNew ? '➕ Nova Automação' : '⚙️ Configurar Automação'}
               </h3>
               <button onClick={() => setModalAutomacao(null)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
@@ -520,10 +489,10 @@ export default function GestaoAgendamentos() {
 
             <div className="p-6 overflow-y-auto space-y-4">
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Nome da Automação</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Nome da Automação</label>
                 <input
                   type="text"
-                  className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-bold text-[#0C1D4D]"
+                  className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold text-navy"
                   value={modalAutomacao.form.nome}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, nome: e.target.value } })}
                   placeholder="Ex: Cobrança Preventiva (Locação)"
@@ -531,9 +500,9 @@ export default function GestaoAgendamentos() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Empresa</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Empresa</label>
                 <select
-                  className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                   value={modalAutomacao.form.empresaId ?? ''}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, empresaId: e.target.value ? Number(e.target.value) : null } })}
                   disabled={empresasCatalogoVisivel.length <= 1}
@@ -541,15 +510,15 @@ export default function GestaoAgendamentos() {
                   {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
                   {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                 </select>
-                <p className="text-[10px] text-[#94A3B8] mt-1">
+                <p className="text-[11px] text-subtle mt-1">
                   Restringe quem recebe (funcionários dessa empresa) e quem pode configurar esta automação. "Todas as empresas" mantém o comportamento de sempre.
                 </p>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Descrição</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Descrição</label>
                 <textarea
-                  className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm"
+                  className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm"
                   rows={2}
                   value={modalAutomacao.form.descricao}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, descricao: e.target.value } })}
@@ -558,9 +527,9 @@ export default function GestaoAgendamentos() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Tipo</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Tipo</label>
                 <select
-                  className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer"
+                  className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer"
                   value={modalAutomacao.form.tipo}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, tipo: e.target.value as 'CRON' | 'WEBHOOK' } })}
                 >
@@ -571,39 +540,39 @@ export default function GestaoAgendamentos() {
 
               {modalAutomacao.form.tipo === 'CRON' ? (
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Horário do Disparo</label>
+                  <label className="block text-[12px] font-medium text-muted mb-1">Horário do Disparo</label>
                   <input
                     type="time"
                     step={300}
-                    className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm mb-3"
+                    className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm mb-3"
                     value={modalAutomacao.form.horario}
                     onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, horario: e.target.value } })}
                   />
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-2">Dias da Semana</label>
+                  <label className="block text-[12px] font-medium text-muted mb-2">Dias da Semana</label>
                   <div className="flex gap-1.5 flex-wrap">
                     {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((label, dia) => (
                       <button
                         type="button"
                         key={dia}
                         onClick={() => alternarDiaSemana(dia)}
-                        className={`w-11 h-9 rounded-lg text-[10px] font-black uppercase transition-colors ${modalAutomacao.form.dias_semana.includes(dia) ? 'bg-[#336699] text-white' : 'bg-[#F1F5F9] text-[#64748B] border border-[#CBD5E1]'}`}
+                        className={`w-11 h-9 rounded-lg text-[11px] font-bold transition-colors ${modalAutomacao.form.dias_semana.includes(dia) ? 'bg-accent text-white' : 'bg-surface-muted text-muted border border-line-strong'}`}
                       >
                         {label}
                       </button>
                     ))}
                   </div>
-                  <p className="text-[10px] text-[#94A3B8] mt-1">O motor de Cron verifica os horários a cada 5 minutos.</p>
+                  <p className="text-[11px] text-subtle mt-1">O motor de Cron verifica os horários a cada 5 minutos.</p>
 
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1 mt-3">Fonte de Dados (lista dinâmica)</label>
+                  <label className="block text-[12px] font-medium text-muted mb-1 mt-3">Fonte de Dados (lista dinâmica)</label>
                   <select
-                    className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer"
+                    className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer"
                     value={modalAutomacao.form.fonte_dados ?? ''}
                     onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, fonte_dados: e.target.value || null } })}
                   >
                     <option value="">Nenhuma (mensagem simples)</option>
                     {FONTES_DADOS_DISPONIVEIS.map(f => <option key={f.valor} value={f.valor}>{f.label}</option>)}
                   </select>
-                  <p className="text-[10px] text-[#94A3B8] mt-1">
+                  <p className="text-[11px] text-subtle mt-1">
                     {modalAutomacao.form.fonte_dados
                       ? <>Preenche <code>{'{{lista}}'}</code> e <code>{'{{quantidade}}'}</code> na mensagem automaticamente a cada execução. Se não houver nada a reportar no dia, esta automação não dispara.</>
                       : 'Sem fonte de dados, a mensagem usa só as variáveis do funcionário destinatário (nome) — nenhuma lista é calculada.'}
@@ -611,10 +580,10 @@ export default function GestaoAgendamentos() {
                 </div>
               ) : (
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Evento do Sistema</label>
+                  <label className="block text-[12px] font-medium text-muted mb-1">Evento do Sistema</label>
                   <select
                     disabled={modalAutomacao.form.apenas_agendamento}
-                    className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer disabled:bg-gray-100 disabled:cursor-not-allowed"
+                    className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer disabled:bg-gray-100 disabled:cursor-not-allowed"
                     value={modalAutomacao.form.evento_sistema ?? ''}
                     onChange={e => {
                       const evento = EVENTOS_SISTEMA_DISPONIVEIS.find(ev => ev.valor === e.target.value);
@@ -628,14 +597,14 @@ export default function GestaoAgendamentos() {
                     {EVENTOS_SISTEMA_DISPONIVEIS.map(ev => <option key={ev.valor} value={ev.valor}>{ev.label}</option>)}
                   </select>
                   {modalAutomacao.form.apenas_agendamento ? (
-                    <p className="text-[10px] text-[#94A3B8] mt-1">Card de controle — não reage a evento (a rotina é chamada pelo agendamento do sistema).</p>
+                    <p className="text-[11px] text-subtle mt-1">Card de controle — não reage a evento (a rotina é chamada pelo agendamento do sistema).</p>
                   ) : modalAutomacao.form.evento_sistema ? (
-                    <p className="text-[10px] text-[#94A3B8] mt-1">
+                    <p className="text-[11px] text-subtle mt-1">
                       Variáveis disponíveis: {EVENTOS_SISTEMA_DISPONIVEIS.find(ev => ev.valor === modalAutomacao.form.evento_sistema)?.variaveis.map(v => <code key={v} className="mr-1">{`{{${v}}}`}</code>)}
                       {' '}(além de <code>{'{{primeiro_nome}}'}</code>/<code>{'{{nome_completo}}'}</code>/<code>{'{{empresa}}'}</code> do destinatário). Pode haver mais de uma automação para o mesmo evento.
                     </p>
                   ) : (
-                    <p className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5 mt-1">
+                    <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5 mt-1">
                       ⚠️ Sem evento de sistema vinculado — esta automação nunca vai disparar sozinha. Um evento novo, que o sistema ainda não sabe detectar, precisa ser adicionado ao código uma vez.
                     </p>
                   )}
@@ -643,24 +612,24 @@ export default function GestaoAgendamentos() {
               )}
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Mensagem</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Mensagem</label>
                 <textarea
-                  className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-mono"
+                  className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-mono"
                   rows={4}
                   value={modalAutomacao.form.mensagem}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, mensagem: e.target.value } })}
                   placeholder={'Olá, *{{primeiro_nome}}*! Não esqueça de bater o ponto.'}
                 />
-                <p className="text-[10px] text-[#94A3B8] mt-1">
+                <p className="text-[11px] text-subtle mt-1">
                   Placeholders disponíveis: <code>{'{{primeiro_nome}}'}</code>, <code>{'{{nome_completo}}'}</code> e <code>{'{{empresa}}'}</code> sempre; mais as variáveis da Fonte de Dados ou do Evento do Sistema escolhidos acima, se houver. <code>{'{{empresa}}'}</code> resolve o nome curto da empresa do próprio destinatário.
                 </p>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Público-Alvo</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Público-Alvo</label>
                 <input
                   type="text"
-                  className="w-full p-2.5 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm"
+                  className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm"
                   value={modalAutomacao.form.publico_alvo}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, publico_alvo: e.target.value } })}
                   placeholder="Ex: Técnicos de Campo"
@@ -668,17 +637,17 @@ export default function GestaoAgendamentos() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-2">Canais de Disparo</label>
+                <label className="block text-[12px] font-medium text-muted mb-2">Canais de Disparo</label>
                 <div className="flex flex-wrap gap-4">
-                  <label className={`flex items-center gap-2 text-xs font-bold text-[#0A2A4A] ${modalAutomacao.form.apenas_agendamento ? 'opacity-40' : 'cursor-pointer'}`}>
+                  <label className={`flex items-center gap-2 text-xs font-semibold text-ink ${modalAutomacao.form.apenas_agendamento ? 'opacity-40' : 'cursor-pointer'}`}>
                     <input type="checkbox" disabled={modalAutomacao.form.apenas_agendamento} checked={modalAutomacao.form.canais.includes('WhatsApp')} onChange={() => alternarCanalModal('WhatsApp')} />
                     WhatsApp
                   </label>
-                  <label className={`flex items-center gap-2 text-xs font-bold text-[#0A2A4A] ${modalAutomacao.form.apenas_agendamento ? 'opacity-40' : 'cursor-pointer'}`}>
+                  <label className={`flex items-center gap-2 text-xs font-semibold text-ink ${modalAutomacao.form.apenas_agendamento ? 'opacity-40' : 'cursor-pointer'}`}>
                     <input type="checkbox" disabled={modalAutomacao.form.apenas_agendamento} checked={modalAutomacao.form.canais.includes('E-mail')} onChange={() => alternarCanalModal('E-mail')} />
                     E-mail
                   </label>
-                  <label className="flex items-center gap-2 text-xs font-bold text-[#0A2A4A] cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
                     <input
                       type="checkbox"
                       checked={!!modalAutomacao.form.apenas_agendamento}
@@ -694,46 +663,46 @@ export default function GestaoAgendamentos() {
                   </label>
                 </div>
                 {modalAutomacao.form.apenas_agendamento && (
-                  <p className="text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-200 rounded-lg px-2 py-1.5 mt-2">
+                  <p className="text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-200 rounded-lg px-2 py-1.5 mt-2">
                     Card só de controle: liga/desliga uma rotina automática do sistema (ex.: consulta semanal de multas). Não envia mensagem a ninguém — sem evento, destinatários ou template.
                   </p>
                 )}
               </div>
 
               {modalAutomacao.form.canais.includes('WhatsApp') && (
-                <div className="p-3 bg-[#F8FAFC] rounded-xl space-y-3">
+                <div className="p-3 bg-surface-alt rounded-lg space-y-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-2">Provedor WhatsApp</label>
+                    <label className="block text-[12px] font-medium text-muted mb-2">Provedor WhatsApp</label>
                     <div className="grid grid-cols-3 gap-2">
                       {(['PADRAO', 'ZAPI', 'META'] as const).map(p => (
                         <button
                           key={p}
                           type="button"
                           onClick={() => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, provedor_whatsapp: p } })}
-                          className={`p-2 rounded-lg text-[10px] font-black uppercase border-2 ${modalAutomacao.form.provedor_whatsapp === p ? 'border-[#336699] bg-blue-50 text-[#336699]' : 'border-gray-200 text-gray-400'}`}
+                          className={`p-2 rounded-lg text-[11px] font-bold border-2 ${modalAutomacao.form.provedor_whatsapp === p ? 'border-accent bg-blue-50 text-accent' : 'border-gray-200 text-gray-400'}`}
                         >
                           {p === 'PADRAO' ? 'Padrão do sistema' : p === 'ZAPI' ? 'Z-API' : 'Meta'}
                         </button>
                       ))}
                     </div>
-                    <p className="text-[10px] text-[#94A3B8] mt-1">
+                    <p className="text-[11px] text-subtle mt-1">
                       "Padrão" segue o interruptor global de Envio em /admin/integração. Z-API ou Meta forçam esse provedor só para esta automação.
                     </p>
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Template da Meta (opcional)</label>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Template da Meta (opcional)</label>
                     <div className="grid grid-cols-2 gap-2 mb-2">
                       <input
                         type="text"
-                        className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm"
+                        className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm"
                         value={modalAutomacao.form.meta_template_nome}
                         onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, meta_template_nome: e.target.value } })}
                         placeholder="Nome do template (ex: lembrete_ponto_entrada)"
                       />
                       <input
                         type="text"
-                        className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm"
+                        className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm"
                         value={modalAutomacao.form.meta_template_idioma}
                         onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, meta_template_idioma: e.target.value } })}
                         placeholder="Idioma (ex: pt_BR)"
@@ -741,12 +710,12 @@ export default function GestaoAgendamentos() {
                     </div>
                     <input
                       type="text"
-                      className="w-full p-2 border border-[#CBD5E1] rounded outline-none focus:border-[#336699] text-sm font-mono"
+                      className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm font-mono"
                       value={modalAutomacao.form.meta_template_variaveis}
                       onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, meta_template_variaveis: e.target.value } })}
                       placeholder="Variáveis, na ordem do template (ex: primeiro_nome)"
                     />
-                    <p className="text-[10px] text-[#94A3B8] mt-1">
+                    <p className="text-[11px] text-subtle mt-1">
                       Só é usado quando o provedor efetivo do disparo (Padrão ou explícito) for a Meta. Sem template configurado, tenta texto livre — só funciona se o destinatário tiver falado com o número nas últimas 24h.
                     </p>
                   </div>
@@ -754,9 +723,9 @@ export default function GestaoAgendamentos() {
               )}
 
               <div className={modalAutomacao.form.apenas_agendamento ? 'hidden' : ''}>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-2">Destinatários do Disparo</label>
+                <label className="block text-[12px] font-medium text-muted mb-2">Destinatários do Disparo</label>
                 <div className="flex flex-wrap gap-4 mb-3">
-                  <label className="flex items-center gap-2 text-xs font-bold text-[#0A2A4A] cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
                     <input
                       type="radio"
                       name="modoDestinatarios"
@@ -765,7 +734,7 @@ export default function GestaoAgendamentos() {
                     />
                     Todos os funcionários ativos
                   </label>
-                  <label className="flex items-center gap-2 text-xs font-bold text-[#0A2A4A] cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
                     <input
                       type="radio"
                       name="modoDestinatarios"
@@ -774,7 +743,7 @@ export default function GestaoAgendamentos() {
                     />
                     Selecionar funcionários específicos
                   </label>
-                  <label className="flex items-center gap-2 text-xs font-bold text-[#0A2A4A] cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
                     <input
                       type="radio"
                       name="modoDestinatarios"
@@ -793,7 +762,7 @@ export default function GestaoAgendamentos() {
                     🎂 Aniversariantes do dia (funcionários)
                   </label>
                   {modalAutomacao.form.tipo === 'CRON' && (
-                    <label className="flex items-center gap-2 text-xs font-bold text-[#0A2A4A] cursor-pointer">
+                    <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
                       <input
                         type="radio"
                         name="modoDestinatarios"
@@ -814,7 +783,7 @@ export default function GestaoAgendamentos() {
                     </label>
                   )}
                   {modalAutomacao.form.tipo === 'CRON' && (
-                    <label className="flex items-center gap-2 text-xs font-bold text-[#0A2A4A] cursor-pointer">
+                    <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
                       <input
                         type="radio"
                         name="modoDestinatarios"
@@ -837,43 +806,43 @@ export default function GestaoAgendamentos() {
                 </div>
 
                 {modalAutomacao.form.publico_dinamico === 'ANIVERSARIANTES_FUNCIONARIOS' && (
-                  <p className="text-[10px] text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-2 mb-1">
+                  <p className="text-[11px] text-muted bg-surface-alt border border-line rounded-lg p-2 mb-1">
                     Recalculado a cada execução: dispara só para quem faz aniversário no dia, com base na Data de Nascimento cadastrada em RH → Funcionários. Configure o horário/dias abaixo cobrindo todos os 7 dias da semana, já que aniversário não respeita dia útil.
                   </p>
                 )}
                 {modalAutomacao.form.publico_dinamico === 'SEM_PONTO_ONTEM' && (
-                  <p className="text-[10px] text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-2 mb-1">
+                  <p className="text-[11px] text-muted bg-surface-alt border border-line rounded-lg p-2 mb-1">
                     Recalculado a cada execução: dispara pra quem usa o ponto via WhatsApp, tem <strong>contrato que desconta falta</strong> e não registrou nenhuma batida ontem num dia em que deveria trabalhar — dia útil (fora feriado da empresa dele) ou, pra quem aparece na Escala de Trabalho nos últimos 30 dias, só se estava escalado ontem. Ficam de fora férias, afastamento, abono e quem já tem pedido pendente. Variável: <strong>{'{{data}}'}</strong>. Respondendo ABONAR, o bot pede o motivo e o atestado e cria um abono <strong>pendente pro RH aprovar</strong>. Só WhatsApp.
                   </p>
                 )}
                 {modalAutomacao.form.publico_dinamico === 'PONTO_INCOMPLETO_ONTEM' && (
-                  <p className="text-[10px] text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-2 mb-1">
+                  <p className="text-[11px] text-muted bg-surface-alt border border-line rounded-lg p-2 mb-1">
                     Recalculado a cada execução: dispara só para quem usa o ponto via WhatsApp e ontem bateu só a entrada ou só a saída (sem justificativa pendente nem abono). Variáveis: <strong>{'{{batida}}'}</strong> (entrada/saída) e <strong>{'{{data}}'}</strong> (dd/mm/aaaa). A resposta cai direto no bot: o funcionário manda só o horário e vira uma justificativa <strong>pendente pro RH aprovar</strong>, já com a data de ontem. Quem estiver no meio de outra conversa com o bot na hora do disparo fica de fora daquele dia. Só WhatsApp.
                   </p>
                 )}
 
                 {!modalAutomacao.modoTodos && modalAutomacao.form.publico_dinamico === 'PADRAO' && (
-                  <div className="border border-[#CBD5E1] rounded-lg max-h-56 overflow-y-auto">
+                  <div className="border border-line-strong rounded-lg max-h-56 overflow-y-auto">
                     {Object.keys(gruposCargo).length === 0 ? (
-                      <p className="text-xs text-center text-[#94A3B8] py-4">Nenhum funcionário ativo cadastrado.</p>
+                      <p className="text-xs text-center text-subtle py-4">Nenhum funcionário ativo cadastrado.</p>
                     ) : (
                       Object.entries(gruposCargo).map(([cargo, lista]) => {
                         const nomesDoGrupo = lista.map(f => f.nome_completo);
                         const todosMarcados = nomesDoGrupo.every(n => modalAutomacao.form.destinatarios.includes(n));
                         return (
-                          <div key={cargo} className="border-b border-[#E2E8F0] last:border-b-0">
-                            <label className="flex items-center gap-2 px-3 py-2 bg-[#F8FAFC] cursor-pointer">
+                          <div key={cargo} className="border-b border-line last:border-b-0">
+                            <label className="flex items-center gap-2 px-3 py-2 bg-surface-alt cursor-pointer">
                               <input type="checkbox" checked={todosMarcados} onChange={() => alternarGrupoCargo(nomesDoGrupo)} />
-                              <span className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-wider">{cargo} ({lista.length})</span>
+                              <span className="text-[11px] font-medium text-ink">{cargo} ({lista.length})</span>
                             </label>
                             {lista.map(f => (
-                              <label key={f.nome_completo} className="flex items-center gap-2 px-6 py-1.5 cursor-pointer hover:bg-[#F8FAFC]">
+                              <label key={f.nome_completo} className="flex items-center gap-2 px-6 py-1.5 cursor-pointer hover:bg-surface-alt">
                                 <input
                                   type="checkbox"
                                   checked={modalAutomacao.form.destinatarios.includes(f.nome_completo)}
                                   onChange={() => alternarDestinatario(f.nome_completo)}
                                 />
-                                <span className="text-xs font-medium text-[#0A2A4A]">{f.nome_completo}</span>
+                                <span className="text-xs font-medium text-ink">{f.nome_completo}</span>
                               </label>
                             ))}
                           </div>
@@ -883,7 +852,7 @@ export default function GestaoAgendamentos() {
                   </div>
                 )}
                 {modalAutomacao.form.publico_dinamico === 'PADRAO' && (
-                <p className="text-[10px] text-[#94A3B8] mt-1">
+                <p className="text-[11px] text-subtle mt-1">
                   {modalAutomacao.modoTodos
                     ? 'Válido apenas para automações que disparam para a equipe interna cadastrada em Funcionários.'
                     : `${modalAutomacao.form.destinatarios.length} funcionário(s) selecionado(s).`}
@@ -892,20 +861,20 @@ export default function GestaoAgendamentos() {
               </div>
 
               {!modalAutomacao.isNew && modalAutomacao.chave && (
-                <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3">
-                  <p className="text-[10px] font-bold text-[#64748B] uppercase mb-1">Identificador Técnico (chave)</p>
-                  <p className="text-xs font-mono text-[#336699]">{modalAutomacao.chave}</p>
-                  <p className="text-[10px] text-[#94A3B8] mt-1">Identificador interno estável, usado nos registros de envio e na última execução. Não muda ao editar o nome. Quem liga esta automação ao Cron ou a um evento do sistema são os campos "Fonte de Dados"/"Evento do Sistema" acima, não esta chave.</p>
+                <div className="bg-surface-alt border border-line rounded-lg p-3">
+                  <p className="text-[12px] font-medium text-muted mb-1">Identificador Técnico (chave)</p>
+                  <p className="text-xs font-mono text-accent">{modalAutomacao.chave}</p>
+                  <p className="text-[11px] text-subtle mt-1">Identificador interno estável, usado nos registros de envio e na última execução. Não muda ao editar o nome. Quem liga esta automação ao Cron ou a um evento do sistema são os campos "Fonte de Dados"/"Evento do Sistema" acima, não esta chave.</p>
                 </div>
               )}
             </div>
 
-            <div className="border-t border-[#E2E8F0] p-4 flex justify-between items-center flex-shrink-0 bg-[#F8FAFC]">
+            <div className="border-t border-line p-4 flex justify-between items-center flex-shrink-0 bg-surface-alt">
               {!modalAutomacao.isNew ? (
                 <button
                   onClick={excluirAutomacao}
                   disabled={salvandoAutomacao}
-                  className="text-[10px] font-black text-red-600 uppercase tracking-wider hover:underline disabled:opacity-50"
+                  className="text-[12px] font-medium text-red-600 hover:underline disabled:opacity-50"
                 >
                   🗑️ Excluir
                 </button>
@@ -914,14 +883,14 @@ export default function GestaoAgendamentos() {
                 <button
                   onClick={() => setModalAutomacao(null)}
                   disabled={salvandoAutomacao}
-                  className="px-5 py-2.5 rounded-lg font-black text-xs uppercase tracking-wider text-[#64748B] hover:bg-gray-100 transition-colors disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-lg font-bold text-xs text-muted hover:bg-gray-100 transition-colors disabled:opacity-50"
                 >
                   Cancelar
                 </button>
                 <button
                   onClick={salvarAutomacao}
                   disabled={salvandoAutomacao}
-                  className="bg-[#336699] hover:bg-[#284B8C] text-white px-6 py-2.5 rounded-lg font-black text-xs uppercase tracking-wider transition-colors shadow-md disabled:opacity-50"
+                  className={botaoCls('primario', 'sm')}
                 >
                   {salvandoAutomacao ? 'Salvando...' : 'Salvar'}
                 </button>

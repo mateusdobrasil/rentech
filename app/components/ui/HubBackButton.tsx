@@ -1,14 +1,15 @@
 "use client";
 
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
+// Rodapé dos hubs. Com o menu lateral e a trilha no topo (app/admin/ErpShell.tsx)
+// ele virou um atalho discreto de volta ao início do painel.
 export default function HubBackButton() {
-  const router = useRouter();
   return (
-    <div className="mt-12 text-center pb-12">
-      <button onClick={() => router.push('/admin')} className="text-[#64748B] font-bold text-sm hover:text-[#0C1D4D] transition-colors">
-        ⬅ Voltar ao Painel Administrativo Geral
-      </button>
+    <div className="mt-10 pb-10 text-center">
+      <Link href="/admin" className="text-[13px] font-medium text-muted transition-colors hover:text-navy">
+        ← Voltar ao início
+      </Link>
     </div>
   );
 }

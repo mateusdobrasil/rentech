@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import { supabase } from '../../lib/supabase';
 import { formatarCpf, somenteDigitos, emailSinteticoPortal } from '../lib/cpf';
+import { botaoCls } from '../../components/ui/erp';
 
 export default function PortalLoginPage() {
   return (
@@ -37,32 +38,32 @@ function PortalLoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex items-center justify-center p-4">
       <Analytics />
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-8 border border-[#E2E8F0]">
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-8 border border-line">
         <div className="text-center mb-8">
           <div className="text-4xl mb-2">👤</div>
-          <h1 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider">Portal do Funcionário</h1>
-          <p className="text-xs text-[#64748B] font-medium mt-1">Entrar</p>
+          <h1 className="text-xl font-bold text-navy">Portal do Funcionário</h1>
+          <p className="text-xs text-muted font-medium mt-1">Entrar</p>
         </div>
 
         {motivoInatividade && (
-          <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold px-4 py-3 rounded-lg">
+          <div className="mb-4 bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold px-4 py-3 rounded-lg">
             Sessão encerrada por inatividade. Faça login novamente.
           </div>
         )}
 
         {erro && (
-          <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-xs font-bold px-4 py-3 rounded-lg">{erro}</div>
+          <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-3 rounded-lg">{erro}</div>
         )}
 
         <div className="space-y-4">
           <div>
-            <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">CPF</label>
+            <label className="block text-[12px] font-medium text-muted mb-1">CPF</label>
             <input
               type="text"
               placeholder="000.000.000-00"
-              className="w-full p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-semibold focus:border-[#336699] outline-none"
+              className="h-11 w-full px-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none"
               value={formatarCpf(cpf)}
               onChange={(e) => setCpf(somenteDigitos(e.target.value).slice(0, 11))}
               maxLength={14}
@@ -70,10 +71,10 @@ function PortalLoginForm() {
             />
           </div>
           <div>
-            <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Senha</label>
+            <label className="block text-[12px] font-medium text-muted mb-1">Senha</label>
             <input
               type="password"
-              className="w-full p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-semibold focus:border-[#336699] outline-none"
+              className="h-11 w-full px-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') entrar(); }}
@@ -82,14 +83,14 @@ function PortalLoginForm() {
           <button
             onClick={entrar}
             disabled={carregando || somenteDigitos(cpf).length !== 11 || !senha}
-            className="w-full bg-[#0C1D4D] hover:bg-[#284B8C] text-white font-black text-xs uppercase tracking-widest py-3.5 rounded-xl shadow-lg transition-colors disabled:opacity-40"
+            className={`${botaoCls('primario', 'lg')} w-full`}
           >
             {carregando ? 'Entrando...' : 'Entrar'}
           </button>
-          <button onClick={() => router.push('/portal/acesso?modo=senha')} className="w-full text-[#64748B] hover:text-[#336699] font-bold text-xs py-1">
+          <button onClick={() => router.push('/portal/acesso?modo=senha')} className="w-full text-muted hover:text-accent font-semibold text-xs py-1">
             Esqueci minha senha
           </button>
-          <button onClick={() => router.push('/portal/acesso')} className="w-full text-[#336699] font-bold text-xs py-2">
+          <button onClick={() => router.push('/portal/acesso')} className="w-full text-accent font-semibold text-xs py-2">
             Ainda não tenho acesso — solicitar
           </button>
         </div>

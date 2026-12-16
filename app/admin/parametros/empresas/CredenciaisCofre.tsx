@@ -10,6 +10,7 @@ import ExigirMFA from '../../ExigirMFA';
 import { useConfirm, useToast } from '../../../components/ui/NotificationProvider';
 import { SERVICOS_COFRE, type ServicoCofre, type CampoCofre } from '../../../lib/cofre/catalogo';
 import { situacaoCredenciaisAction, salvarCredencialAction, salvarCertificadoA1Action, removerCredencialAction, type SituacaoCampo } from './actions';
+import { botaoCls } from '../../../components/ui/erp';
 
 const dataBR = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : '');
 
@@ -21,9 +22,9 @@ async function arquivoBase64(f: File): Promise<string> {
 }
 
 function Selo({ s }: { s: SituacaoCampo | undefined }) {
-  if (s?.origem === 'COFRE') return <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">🔒 No cofre</span>;
-  if (s?.origem === 'VERCEL') return <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">☁ Na Vercel</span>;
-  return <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Não configurado</span>;
+  if (s?.origem === 'COFRE') return <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">🔒 No cofre</span>;
+  if (s?.origem === 'VERCEL') return <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">☁ Na Vercel</span>;
+  return <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Não configurado</span>;
 }
 
 interface Props { accessToken: string; empresaId: number | null; empresaNome: string }
@@ -56,17 +57,17 @@ function Cofre({ accessToken, empresaId, empresaNome }: Props) {
   const servicos = SERVICOS_COFRE.filter(s => s.escopo === (empresaId === null ? 'SISTEMA' : 'EMPRESA'));
   const situacao = (nome: string) => campos?.find(c => c.nome === nome);
 
-  if (erro) return <p className="text-sm font-bold text-red-600 p-4">{erro}</p>;
-  if (!campos) return <p className="text-xs font-bold text-gray-400 uppercase p-4">Carregando...</p>;
+  if (erro) return <p className="text-sm font-semibold text-red-600 p-4">{erro}</p>;
+  if (!campos) return <p className="text-xs font-semibold text-gray-400 p-4">Carregando...</p>;
 
   return (
     <div className="space-y-4">
-      <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 text-xs text-[#334155] space-y-1">
+      <div className="bg-surface-alt border border-line rounded-lg p-4 text-xs text-slate-700 space-y-1">
         <p><b>🔐 {empresaId === null ? 'Serviços usados por todas as empresas.' : `Credenciais de ${empresaNome}.`}</b> Os valores ficam cifrados no banco e nunca aparecem na tela: só o final, quem trocou e quando.</p>
         <p>Enquanto um campo não estiver no cofre, o sistema usa o que está na Vercel (☁). Uma troca vale em até 1 minuto. Toda mudança fica na auditoria.</p>
       </div>
       {!cofreAtivo && (
-        <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold px-4 py-3 rounded-lg">
+        <div className="bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-4 py-3 rounded-lg">
           O cofre ainda não foi ativado no servidor (falta a variável COFRE_CHAVE_MESTRA na Vercel). Dá para ver a situação, mas não gravar.
         </div>
       )}
@@ -83,18 +84,18 @@ function CartaoServico({ servico, situacao, empresaId, accessToken, podeGravar, 
   const configurados = servico.campos.filter(c => situacao(c.nome)?.origem).length;
   const [aberto, setAberto] = useState(false);
   return (
-    <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
-      <button onClick={() => setAberto(a => !a)} className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-[#F8FAFC]">
+    <div className="bg-white border border-line rounded-lg overflow-hidden">
+      <button onClick={() => setAberto(a => !a)} className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-surface-alt">
         <div>
-          <p className="text-sm font-black text-[#0C1D4D]">{servico.icone} {servico.titulo}</p>
-          <p className="text-[11px] text-[#64748B]">{servico.usadoEm}</p>
+          <p className="text-sm font-bold text-navy">{servico.icone} {servico.titulo}</p>
+          <p className="text-[11px] text-muted">{servico.usadoEm}</p>
         </div>
-        <span className={`text-[10px] font-black uppercase whitespace-nowrap ${configurados === servico.campos.length ? 'text-emerald-600' : configurados ? 'text-amber-600' : 'text-gray-400'}`}>
+        <span className={`text-[11px] font-semibold whitespace-nowrap ${configurados === servico.campos.length ? 'text-emerald-600' : configurados ? 'text-amber-600' : 'text-gray-400'}`}>
           {configurados}/{servico.campos.length} {aberto ? '▴' : '▾'}
         </span>
       </button>
       {aberto && (
-        <div className="border-t border-[#E2E8F0] divide-y divide-[#F1F5F9]">
+        <div className="border-t border-line divide-y divide-surface-muted">
           {servico.campos.map(c => <LinhaCampo key={c.nome} campo={c} s={situacao(c.nome)} empresaId={empresaId} accessToken={accessToken} podeGravar={podeGravar} onMudou={onMudou} />)}
         </div>
       )}
@@ -133,18 +134,18 @@ function LinhaCampo({ campo, s, empresaId, accessToken, podeGravar, onMudou }: {
     <div className="p-4 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-black text-[#0C1D4D]">{campo.rotulo} <Selo s={s} /></p>
+          <p className="text-xs font-bold text-navy">{campo.rotulo} <Selo s={s} /></p>
           {s?.origem === 'COFRE' && (
-            <p className="text-[11px] text-[#64748B] break-all"><span className="font-mono">{s.dica}</span> · {s.atualizadoPor || '—'} em {dataBR(s.atualizadoEm)}</p>
+            <p className="text-[11px] text-muted break-all"><span className="font-mono">{s.dica}</span> · {s.atualizadoPor || '—'} em {dataBR(s.atualizadoEm)}</p>
           )}
           {campo.ajuda && <p className="text-[11px] text-gray-400">{campo.ajuda}</p>}
         </div>
         {!editando && (
           <div className="flex gap-2">
-            <button onClick={() => setEditando(true)} disabled={!podeGravar} className="text-[10px] font-black uppercase px-3 py-1.5 rounded-md border border-[#336699] text-[#336699] hover:bg-[#F0F4F8] disabled:opacity-40">
+            <button onClick={() => setEditando(true)} disabled={!podeGravar} className={botaoCls('secundario', 'sm')}>
               {s?.origem === 'COFRE' ? 'Trocar' : s?.origem === 'VERCEL' ? 'Trazer p/ o cofre' : 'Preencher'}
             </button>
-            {s?.origem === 'COFRE' && <button onClick={remover} className="text-[10px] font-black uppercase px-3 py-1.5 rounded-md border border-red-200 text-red-600 hover:bg-red-50">Remover</button>}
+            {s?.origem === 'COFRE' && <button onClick={remover} className={botaoCls('secundario', 'sm')}>Remover</button>}
           </div>
         )}
       </div>
@@ -156,12 +157,12 @@ function LinhaCampo({ campo, s, empresaId, accessToken, podeGravar, onMudou }: {
             <input
               type={campo.tipo === 'segredo' ? 'password' : 'text'} value={valor} onChange={e => setValor(e.target.value)}
               autoComplete="new-password" spellCheck={false} placeholder={campo.tipo === 'segredo' ? 'Cole o novo valor' : 'Valor'}
-              className="flex-1 p-2 border border-gray-300 rounded-lg text-xs font-mono bg-gray-50 outline-none focus:border-[#336699]"
+              className="flex-1 p-2 border border-gray-300 rounded-lg text-xs font-mono bg-gray-50 outline-none focus:border-accent"
             />
           )}
           <div className="flex gap-2">
-            <button onClick={() => { setEditando(false); setValor(''); setArquivo(null); }} className="text-[10px] font-black uppercase px-3 py-2 rounded-md border border-gray-200 text-gray-500">Cancelar</button>
-            <button onClick={salvar} disabled={salvando || (campo.tipo === 'arquivo' ? !arquivo : !valor.trim())} className="text-[10px] font-black uppercase px-3 py-2 rounded-md bg-[#0C1D4D] text-white disabled:opacity-40">{salvando ? '...' : 'Gravar'}</button>
+            <button onClick={() => { setEditando(false); setValor(''); setArquivo(null); }} className={botaoCls('secundario', 'sm')}>Cancelar</button>
+            <button onClick={salvar} disabled={salvando || (campo.tipo === 'arquivo' ? !arquivo : !valor.trim())} className={botaoCls('primario', 'sm')}>{salvando ? '...' : 'Gravar'}</button>
           </div>
         </div>
       )}
@@ -201,13 +202,13 @@ function CartaoCertificado({ servico, situacao, empresaId, accessToken, podeGrav
   };
 
   return (
-    <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 space-y-3">
+    <div className="bg-white border border-line rounded-lg p-4 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-black text-[#0C1D4D]">{servico.icone} {servico.titulo} <Selo s={pfx} /></p>
-          <p className="text-[11px] text-[#64748B]">{servico.usadoEm}</p>
+          <p className="text-sm font-bold text-navy">{servico.icone} {servico.titulo} <Selo s={pfx} /></p>
+          <p className="text-[11px] text-muted">{servico.usadoEm}</p>
           {pfx?.origem === 'COFRE' && meta.titular && (
-            <p className={`text-xs font-bold mt-1 ${dias !== null && dias < 30 ? 'text-red-600' : 'text-[#334155]'}`}>
+            <p className={`text-xs font-semibold mt-1 ${dias !== null && dias < 30 ? 'text-red-600' : 'text-slate-700'}`}>
               {meta.titular} · vence {dataBR(meta.validoAte)}{dias !== null && ` (${dias < 0 ? 'vencido' : `${dias} dias`})`}
             </p>
           )}
@@ -215,19 +216,19 @@ function CartaoCertificado({ servico, situacao, empresaId, accessToken, podeGrav
         </div>
         {!editando && (
           <div className="flex gap-2">
-            <button onClick={() => setEditando(true)} disabled={!podeGravar} className="text-[10px] font-black uppercase px-3 py-1.5 rounded-md border border-[#336699] text-[#336699] hover:bg-[#F0F4F8] disabled:opacity-40">{pfx?.origem === 'COFRE' ? 'Trocar' : 'Enviar .pfx'}</button>
-            {pfx?.origem === 'COFRE' && <button onClick={remover} className="text-[10px] font-black uppercase px-3 py-1.5 rounded-md border border-red-200 text-red-600 hover:bg-red-50">Remover</button>}
+            <button onClick={() => setEditando(true)} disabled={!podeGravar} className={botaoCls('secundario', 'sm')}>{pfx?.origem === 'COFRE' ? 'Trocar' : 'Enviar .pfx'}</button>
+            {pfx?.origem === 'COFRE' && <button onClick={remover} className={botaoCls('secundario', 'sm')}>Remover</button>}
           </div>
         )}
       </div>
       {editando && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input type="file" accept=".pfx,.p12" onChange={e => setArquivo(e.target.files?.[0] || null)} className="text-xs" />
-          <input type="password" value={senha} onChange={e => setSenha(e.target.value)} autoComplete="new-password" placeholder="Senha do certificado" className="p-2 border border-gray-300 rounded-lg text-xs bg-gray-50 outline-none focus:border-[#336699]" />
+          <input type="password" value={senha} onChange={e => setSenha(e.target.value)} autoComplete="new-password" placeholder="Senha do certificado" className="p-2 border border-gray-300 rounded-lg text-xs bg-gray-50 outline-none focus:border-accent" />
           <p className="sm:col-span-2 text-[11px] text-gray-400">O sistema abre o certificado com a senha e confere se o CNPJ é desta empresa e se não venceu antes de gravar.</p>
           <div className="sm:col-span-2 flex gap-2 justify-end">
-            <button onClick={() => { setEditando(false); setArquivo(null); setSenha(''); }} className="text-[10px] font-black uppercase px-3 py-2 rounded-md border border-gray-200 text-gray-500">Cancelar</button>
-            <button onClick={salvar} disabled={salvando || !arquivo || !senha} className="text-[10px] font-black uppercase px-3 py-2 rounded-md bg-[#0C1D4D] text-white disabled:opacity-40">{salvando ? 'Conferindo...' : 'Conferir e gravar'}</button>
+            <button onClick={() => { setEditando(false); setArquivo(null); setSenha(''); }} className={botaoCls('secundario', 'sm')}>Cancelar</button>
+            <button onClick={salvar} disabled={salvando || !arquivo || !senha} className={botaoCls('primario', 'sm')}>{salvando ? 'Conferindo...' : 'Conferir e gravar'}</button>
           </div>
         </div>
       )}

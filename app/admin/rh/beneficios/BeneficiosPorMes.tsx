@@ -12,6 +12,7 @@ import { beneficiosPorMesAction } from '../actions/actions-beneficios';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import RegistrarMesPago from './RegistrarMesPago';
 import { formatarMoeda } from '../../../lib/formatadores';
+import { botaoCls, tab } from '../../../components/ui/erp';
 
 const BRL = formatarMoeda;
 const mesAtualIso = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}`; };
@@ -27,12 +28,12 @@ interface LinhaMes {
 }
 
 const COR_SITUACAO: Record<string, string> = {
-  PAGO: 'bg-emerald-100 text-emerald-700', PENDENTE: 'bg-amber-100 text-amber-700',
-  CANCELADO: 'bg-gray-100 text-gray-500', ERRO: 'bg-red-100 text-red-700',
+  PAGO: 'bg-emerald-50 text-emerald-700 ring-emerald-200', PENDENTE: 'bg-amber-50 text-amber-700 ring-amber-200',
+  CANCELADO: 'bg-gray-50 text-gray-500 ring-gray-200', ERRO: 'bg-red-50 text-red-700 ring-red-200',
 };
 function ChipSituacao({ s }: { s: Situacao }) {
   if (!s) return null;
-  return <span className={`inline-block px-2 py-0.5 rounded-full text-[9px] font-black uppercase whitespace-nowrap ${COR_SITUACAO[s.status]}`}>{s.texto}</span>;
+  return <span className={`inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap ${COR_SITUACAO[s.status]}`}>{s.texto}</span>;
 }
 // Recebeu = toda parte que existe está paga
 const recebeuTudo = (l: LinhaMes) => (!l.flash || l.flash.status === 'PAGO') && (!l.lote || l.lote.status === 'PAGO');
@@ -112,7 +113,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
 
   const celulaParte = (valor: number, s: Situacao, cor: string) => valor > 0 ? (
     <div className="flex flex-col items-start gap-1">
-      <span className={`font-black tabular-nums ${cor}`}>{BRL(valor)}</span>
+      <span className={`font-bold tabular-nums ${cor}`}>{BRL(valor)}</span>
       <ChipSituacao s={s} />
     </div>
   ) : <span className="text-gray-300">—</span>;
@@ -120,27 +121,27 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
   return (
     <div className="space-y-4">
       {/* Barra: competência + filtros + ações */}
-      <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-wrap items-center gap-3">
-        <label className="text-[10px] font-black text-gray-500 uppercase tracking-wider">Competência</label>
-        <button onClick={() => mudarMes(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50 font-black">‹</button>
-        <input type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC]" />
-        <button onClick={() => mudarMes(1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50 font-black">›</button>
-        <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="🔍 Buscar funcionário..." className="p-2 border border-gray-300 rounded-lg text-sm font-bold bg-[#F8FAFC] w-full sm:w-56" />
-        <div className="flex bg-gray-100 p-1 rounded-xl">
+      <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3">
+        <label className="text-[12px] font-medium text-gray-500">Competência</label>
+        <button onClick={() => mudarMes(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50 font-bold">‹</button>
+        <input type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
+        <button onClick={() => mudarMes(1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50 font-bold">›</button>
+        <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="🔍 Buscar funcionário..." className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt w-full sm:w-56" />
+        <div className="flex bg-gray-100 p-1 rounded-lg">
           {([['TODOS', 'Todos'], ['RECEBIDO', '✓ Recebeu'], ['PENDENTE', '⏳ Pendente']] as const).map(([v, r]) => (
-            <button key={v} onClick={() => setFiltroSituacao(v)} className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtroSituacao === v ? 'bg-[#0C1D4D] text-white' : 'text-gray-500'}`}>{r}</button>
+            <button key={v} onClick={() => setFiltroSituacao(v)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroSituacao === v ? 'bg-navy text-white' : 'text-gray-500'}`}>{r}</button>
           ))}
         </div>
         <select value={empresaId ?? ''} onChange={e => onEmpresa(Number(e.target.value))} disabled={empresas.length <= 1}
-          className="p-2 border border-gray-300 rounded-lg text-[11px] font-black uppercase text-gray-600 bg-[#F8FAFC] disabled:opacity-70">
+          className="p-2 border border-gray-300 rounded-lg text-[11px] font-semibold text-gray-600 bg-surface-alt disabled:opacity-70">
           {empresas.map(e => <option key={e.id} value={e.id}>🏭 {e.nome}</option>)}
         </select>
         <div className="ml-auto flex gap-2">
           <button onClick={() => setRegistrando(true)} title="Competência paga fora do sistema (ex.: pago adiantado no mês anterior): grava o histórico já como pago — sem arquivo Flash e sem lote"
-            className="text-[10px] font-black bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-300 px-4 py-2.5 rounded-lg uppercase tracking-wider">
+            className="text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-300 px-4 py-2.5 rounded-lg">
             📝 Registrar mês pago por fora
           </button>
-          <button onClick={exportarCSV} disabled={filtradas.length === 0} className="text-[10px] font-black bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-lg uppercase tracking-wider disabled:opacity-50">
+          <button onClick={exportarCSV} disabled={filtradas.length === 0} className={botaoCls('sucesso', 'sm')}>
             ⬇ CSV
           </button>
         </div>
@@ -155,55 +156,55 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
             ['Já pago', BRL(totais.pagoValor), totais.total > 0 ? `${Math.round((totais.pagoValor / totais.total) * 100)}% do gerado` : ''],
             ['Falta pagar', BRL(totais.total - totais.pagoValor), `${filtradas.length - qtdRecebeu} funcionário(s) com pendência`],
           ].map(([titulo, valor, sub]) => (
-            <div key={titulo} className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 min-w-0">
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{titulo}</p>
-              <p className="text-xl font-black text-[#0C1D4D] truncate">{valor}</p>
-              <p className="text-[10px] font-bold text-gray-400 truncate">{sub}</p>
+            <div key={titulo} className="bg-white rounded-xl shadow-sm border border-line p-4 min-w-0">
+              <p className="text-[12px] font-medium text-gray-400 mb-1">{titulo}</p>
+              <p className="text-xl font-bold text-navy truncate">{valor}</p>
+              <p className="text-[11px] font-semibold text-gray-400 truncate">{sub}</p>
             </div>
           ))}
         </div>
       )}
 
       {/* Grid enxuto: total + Flash + Lote, detalhe na 🔍 */}
-      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
         {carregando ? (
-          <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider">Carregando...</div>
+          <div className="p-16 text-center text-gray-400 font-semibold">Carregando...</div>
         ) : erro ? (
-          <div className="p-10 text-center text-red-600 font-bold">{erro}</div>
+          <div className="p-10 text-center text-red-600 font-semibold">{erro}</div>
         ) : linhas.length === 0 ? (
           <div className="p-12 text-center">
-            <p className="text-gray-400 font-bold uppercase tracking-wider">Nenhum benefício gerado em {mes.split('-').reverse().join('/')}.</p>
+            <p className="text-gray-400 font-semibold">Nenhum benefício gerado em {mes.split('-').reverse().join('/')}.</p>
             <p className="text-[11px] text-gray-400 mt-2">
               Gere pelo 📊 Gerar Grid na aba Cadastro, ou, se este mês já foi pago fora do sistema, use <strong>📝 Registrar mês pago por fora</strong>.
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
+            <table className={tab.tabela}>
               <thead>
-                <tr className="bg-[#0C1D4D] text-white">
-                  <th className="p-2.5 text-left font-black uppercase text-[10px] tracking-wider">Funcionário</th>
-                  <th className="p-2.5 text-left font-black uppercase text-[10px] tracking-wider whitespace-nowrap">⚡ Flash</th>
-                  <th className="p-2.5 text-left font-black uppercase text-[10px] tracking-wider whitespace-nowrap">🏦 Lote (transferência)</th>
-                  <th className="p-2.5 text-right font-black uppercase text-[10px] tracking-wider">Total</th>
-                  <th className="p-2.5 w-12" />
+                <tr className={tab.cabecalho}>
+                  <th className={`${tab.th} text-left`}>Funcionário</th>
+                  <th className={`${tab.th} text-left whitespace-nowrap`}>⚡ Flash</th>
+                  <th className={`${tab.th} text-left whitespace-nowrap`}>🏦 Lote (transferência)</th>
+                  <th className={`${tab.th} text-right`}>Total</th>
+                  <th className={`${tab.th} w-12`} />
                 </tr>
               </thead>
               <tbody>
                 {filtradas.length === 0 ? (
-                  <tr><td colSpan={5} className="p-10 text-center text-gray-400 font-bold text-xs uppercase">Ninguém neste filtro.</td></tr>
+                  <tr><td colSpan={5} className="p-10 text-center text-gray-400 font-semibold text-xs ">Ninguém neste filtro.</td></tr>
                 ) : filtradas.map((l, idx) => (
-                  <tr key={l.funcionario_nome} className={`${idx % 2 === 0 ? 'bg-white' : 'bg-[#F8FAFC]'} border-b border-[#E2E8F0]`}>
-                    <td className="p-2.5 font-black text-[#0C1D4D]">
+                  <tr key={l.funcionario_nome} className={`${idx % 2 === 0 ? 'bg-white' : 'bg-surface-alt'} border-b border-line`}>
+                    <td className="px-3 py-2.5 font-bold text-navy">
                       <span className="mr-1.5">{recebeuTudo(l) ? '✅' : '⏳'}</span>{l.funcionario_nome}
                       {empresas.length > 1 && (
-                        <span className={`ml-2 text-[9px] font-black px-1.5 py-0.5 rounded uppercase ${corSeloEmpresa(l.empresaId)}`}>{nomeEmpresa(l.empresaId)}</span>
+                        <span className={`ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded ${corSeloEmpresa(l.empresaId)}`}>{nomeEmpresa(l.empresaId)}</span>
                       )}
                     </td>
-                    <td className="p-2.5">{celulaParte(l.totalFlash, l.flash, 'text-[#E85A28]')}</td>
-                    <td className="p-2.5">{celulaParte(l.totalLote, l.lote, 'text-emerald-700')}</td>
-                    <td className="p-2.5 text-right font-black text-indigo-700 tabular-nums whitespace-nowrap">{BRL(l.total)}</td>
-                    <td className="p-2.5 text-center">
+                    <td className="px-3 py-2.5">{celulaParte(l.totalFlash, l.flash, 'text-[#E85A28]')}</td>
+                    <td className="px-3 py-2.5">{celulaParte(l.totalLote, l.lote, 'text-emerald-700')}</td>
+                    <td className="px-3 py-2.5 text-right font-bold text-indigo-700 tabular-nums whitespace-nowrap">{BRL(l.total)}</td>
+                    <td className="px-3 py-2.5 text-center">
                       <button onClick={() => setDetalhe(l)} title="Ver os benefícios desta pessoa" className="w-8 h-8 rounded-lg hover:bg-indigo-50 text-base">🔍</button>
                     </td>
                   </tr>
@@ -211,11 +212,11 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
               </tbody>
               {filtradas.length > 0 && (
                 <tfoot>
-                  <tr className="bg-[#F8FAFC] border-t-2 border-[#0C1D4D]">
-                    <td className="p-2.5 font-black text-[#0C1D4D] uppercase text-[11px]">Total ({filtradas.length})</td>
-                    <td className="p-2.5 font-black text-[#E85A28] tabular-nums whitespace-nowrap">{BRL(totais.flash)}</td>
-                    <td className="p-2.5 font-black text-emerald-700 tabular-nums whitespace-nowrap">{BRL(totais.lote)}</td>
-                    <td className="p-2.5 text-right font-black text-indigo-700 tabular-nums whitespace-nowrap">{BRL(totais.total)}</td>
+                  <tr className="bg-surface-alt border-t-2 border-navy">
+                    <td className="px-3 py-2.5 font-semibold text-navy text-[11px]">Total ({filtradas.length})</td>
+                    <td className="px-3 py-2.5 font-bold text-[#E85A28] tabular-nums whitespace-nowrap">{BRL(totais.flash)}</td>
+                    <td className="px-3 py-2.5 font-bold text-emerald-700 tabular-nums whitespace-nowrap">{BRL(totais.lote)}</td>
+                    <td className="px-3 py-2.5 text-right font-bold text-indigo-700 tabular-nums whitespace-nowrap">{BRL(totais.total)}</td>
                     <td />
                   </tr>
                 </tfoot>
@@ -224,23 +225,23 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
           </div>
         )}
       </div>
-      <p className="text-[10px] text-gray-400 font-medium text-center">
+      <p className="text-[11px] text-gray-400 font-medium text-center">
         Valores do que foi gerado no mês (se o funcionário foi gerado mais de uma vez, vale a última). Flash pago = pedido confirmado em 🧾 Pedidos Flash; Lote pago = "Efetuado" no Itaú (consultado em Lotes de Pagamento ou no Relatório de Lote).
       </p>
 
       {/* 🔍 Detalhe do funcionário */}
       {detalhe && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setDetalhe(null)}>
-          <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
+          <div className="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-start gap-3 p-5 border-b border-gray-200">
               <div className="min-w-0">
-                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Benefícios de {mes.split('-').reverse().join('/')}</p>
-                <h2 className="text-base font-black text-[#0C1D4D] uppercase tracking-wide">{detalhe.funcionario_nome}</h2>
-                <p className="text-[10px] text-gray-400 font-bold mt-0.5">
+                <p className="text-[12px] font-medium text-gray-400">Benefícios de {mes.split('-').reverse().join('/')}</p>
+                <h2 className="text-base font-semibold text-navy">{detalhe.funcionario_nome}</h2>
+                <p className="text-[11px] text-gray-400 font-semibold mt-0.5">
                   Gerado em {new Date(detalhe.geradoEm).toLocaleDateString('pt-BR')}{detalhe.geradoPor ? ` por ${detalhe.geradoPor}` : ''}
                 </p>
               </div>
-              <button onClick={() => setDetalhe(null)} className="text-[10px] font-black bg-gray-100 px-3 py-1.5 rounded-lg uppercase shrink-0">Fechar</button>
+              <button onClick={() => setDetalhe(null)} className="text-[11px] font-bold bg-gray-100 px-3 py-1.5 rounded-lg shrink-0">Fechar</button>
             </div>
             <div className="overflow-auto p-5 space-y-4">
               {([['⚡ Cartão Flash', true, detalhe.flash, 'text-[#E85A28]'], ['🏦 Lote (transferência)', false, detalhe.lote, 'text-emerald-700']] as const).map(([titulo, flash, sit, cor]) => {
@@ -249,17 +250,17 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                 return (
                   <div key={titulo}>
                     <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-[11px] font-black text-[#0C1D4D] uppercase tracking-wider">{titulo}</h3>
+                      <h3 className="text-[11px] font-bold text-navy">{titulo}</h3>
                       <ChipSituacao s={sit} />
                     </div>
-                    <div className="border border-[#E2E8F0] rounded-xl divide-y divide-[#E2E8F0]">
+                    <div className="border border-line rounded-lg divide-y divide-line">
                       {itens.map((i, k) => (
                         <div key={k} className="flex justify-between items-center gap-3 px-3 py-2">
                           <div className="min-w-0">
-                            <p className="text-[11px] font-black text-[#0C1D4D] uppercase">{i.tipo}</p>
-                            {i.detalhe && <p className="text-[10px] text-gray-400 font-bold">{i.detalhe}</p>}
+                            <p className="text-[11px] font-semibold text-navy ">{i.tipo}</p>
+                            {i.detalhe && <p className="text-[11px] text-gray-400 font-semibold">{i.detalhe}</p>}
                           </div>
-                          <span className={`font-black tabular-nums whitespace-nowrap ${cor}`}>{BRL(i.valor)}</span>
+                          <span className={`font-bold tabular-nums whitespace-nowrap ${cor}`}>{BRL(i.valor)}</span>
                         </div>
                       ))}
                     </div>
@@ -267,9 +268,9 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                 );
               })}
             </div>
-            <div className="flex justify-between items-center p-5 border-t border-gray-200 bg-[#F8FAFC] rounded-b-2xl">
-              <span className="text-[11px] font-black text-[#0C1D4D] uppercase">Total</span>
-              <span className="text-lg font-black text-indigo-700 tabular-nums">{BRL(detalhe.total)}</span>
+            <div className="flex justify-between items-center p-5 border-t border-gray-200 bg-surface-alt rounded-b-2xl">
+              <span className="text-[11px] font-semibold text-navy ">Total</span>
+              <span className="text-lg font-bold text-indigo-700 tabular-nums">{BRL(detalhe.total)}</span>
             </div>
           </div>
         </div>

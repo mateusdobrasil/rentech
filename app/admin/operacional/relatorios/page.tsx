@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { formatarMoeda } from '../../../lib/formatadores';
+import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
 
 // ============================================================================
 // PALETA (ordem fixa — identidade nunca depende de rank/valor)
@@ -176,10 +176,10 @@ function getUrgenciaVeiculo(v: Veiculo): { texto: string; cor: string; urgencia:
 // CARTÃO DE INDICADOR
 // ============================================================================
 const CardKPI = ({ titulo, valor, cor, sub }: { titulo: string; valor: string; cor: string; sub?: string }) => (
-  <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5">
-    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{titulo}</p>
-    <p className="text-2xl font-black" style={{ color: cor }}>{valor}</p>
-    {sub && <p className="text-[11px] font-bold text-gray-500 mt-1">{sub}</p>}
+  <div className="bg-white rounded-xl shadow-sm border border-line p-5">
+    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{titulo}</p>
+    <p className="text-2xl font-bold" style={{ color: cor }}>{valor}</p>
+    {sub && <p className="text-[11px] font-semibold text-gray-500 mt-1">{sub}</p>}
   </div>
 );
 
@@ -198,7 +198,7 @@ const BarrasHorizontais = ({ dados, formato }: {
   const larguraBarra = 420;
 
   if (dados.length === 0) {
-    return <p className="text-xs text-center text-[#94A3B8] font-bold py-8">Sem dados suficientes para este gráfico.</p>;
+    return <p className="text-xs text-center text-subtle font-semibold py-8">Sem dados suficientes para este gráfico.</p>;
   }
 
   return (
@@ -227,7 +227,6 @@ const BarrasHorizontais = ({ dados, formato }: {
 // AUTENTICAÇÃO
 // ============================================================================
 export default function RelatoriosOperacional() {
-  const router = useRouter();
   const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, permissaoBruta } = usePageAccess({ nomeFallback: 'Usuário' });
 
   const [aba, setAba] = useState<'frota' | 'estoque' | 'calendario'>('frota');
@@ -614,33 +613,14 @@ export default function RelatoriosOperacional() {
   // ==========================================================================
   // RENDERIZAÇÃO
   // ==========================================================================
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar os Relatórios Operacionais.</p>
-          <button onClick={() => router.push('/admin/operacional')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar os Relatórios Operacionais." voltarPara="/admin/operacional" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
 
       <style jsx global>{`
@@ -658,32 +638,27 @@ export default function RelatoriosOperacional() {
       `}</style>
 
       {/* IDENTIFICAÇÃO E NAVEGAÇÃO */}
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm no-print">
-        <p className="text-[#0369A1] font-medium text-sm">
-          📊 <strong>Olá, {usuarioAtual}</strong>. Relatórios consolidados de Frota e Controle de Estoque.
-        </p>
-        <button onClick={() => router.push('/admin/operacional')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR AO HUB
-        </button>
+      <div className="px-4 pt-2 md:px-8 no-print">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Relatórios Operacionais" descricao="Relatório completo da frota e controle de estoque, com indicadores e gráficos." /></div>
       </div>
 
       {/* ABAS */}
-      <div className="px-4 md:px-8 pt-4 flex-shrink-0 flex flex-wrap gap-2 border-b border-[#E2E8F0] bg-white no-print">
-        <button onClick={() => setAba('frota')} className={`px-5 py-3 text-xs font-black uppercase tracking-wider rounded-t-lg transition-colors ${aba === 'frota' ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}>
-          🚚 Relatório de Frota
-        </button>
-        <button onClick={() => setAba('estoque')} className={`px-5 py-3 text-xs font-black uppercase tracking-wider rounded-t-lg transition-colors ${aba === 'estoque' ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}>
-          📦 Controle de Estoque
-        </button>
-        <button onClick={() => setAba('calendario')} className={`px-5 py-3 text-xs font-black uppercase tracking-wider rounded-t-lg transition-colors ${aba === 'calendario' ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}>
-          📅 Calendário Operacional
-        </button>
+      <div className="px-4 md:px-8 pt-4 flex-shrink-0 no-print">
+        <Abas
+          abas={[
+            { id: 'frota', rotulo: '🚚 Relatório de Frota' },
+            { id: 'estoque', rotulo: '📦 Controle de Estoque' },
+            { id: 'calendario', rotulo: '📅 Calendário Operacional' },
+          ]}
+          ativa={aba}
+          onChange={setAba}
+        />
       </div>
 
       <div className="p-4 md:px-8 pt-6 flex-grow max-w-[1500px] mx-auto w-full">
 
         {loading ? (
-          <div className="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+          <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
             Montando o relatório...
           </div>
         ) : (
@@ -691,40 +666,40 @@ export default function RelatoriosOperacional() {
             {/* ==================== RELATÓRIO DE FROTA ==================== */}
             {aba === 'frota' && (
               <>
-                <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
+                <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
                   <div>
-                    <h1 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">Relatório de Frota</h1>
-                    <p className="text-sm text-[#64748B]">{kpisFrota.total} veículo(s) liberado(s) para exibição • {veiculosComAlerta.length} com alerta de vencimento</p>
+                    <h1 className="text-lg font-semibold text-navy">Relatório de Frota</h1>
+                    <p className="text-sm text-muted">{kpisFrota.total} veículo(s) liberado(s) para exibição • {veiculosComAlerta.length} com alerta de vencimento</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <select
                       value={filtroEmpresaId ?? ''}
                       onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                       disabled={empresasCatalogoVisivel.length <= 1}
-                      className="p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
                     >
-                      {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 TODAS AS EMPRESAS</option>}
+                      {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
                       {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                     </select>
-                    <button onClick={() => window.print()} disabled={veiculosEscopo.length === 0} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-[#284B8C] transition-all disabled:opacity-50">
+                    <button onClick={() => window.print()} disabled={veiculosEscopo.length === 0} className={botaoCls('primario', 'sm')}>
                       🖨️ Imprimir / PDF
                     </button>
                   </div>
                 </div>
 
                 <div className="hidden print:block mb-4 border-b-2 border-black pb-2">
-                  <h1 className="text-xl font-black uppercase">Relatório de Frota</h1>
+                  <h1 className="text-xl font-semibold">Relatório de Frota</h1>
                   <p className="text-sm">Emitido em {new Date().toLocaleDateString('pt-BR')} • {kpisFrota.total} veículo(s)</p>
                 </div>
 
                 {veiculosEscopo.length === 0 ? (
-                  <div className="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+                  <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
                     Nenhum veículo liberado para exibição no momento.
                   </div>
                 ) : (
                   <>
                     {veiculosComAlerta.length > 0 && (
-                      <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold px-4 py-3 rounded-lg no-print">
+                      <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold px-4 py-3 rounded-lg no-print">
                         ⚠️ {veiculosComAlerta.length} veículo(s) com Seguro, Licenciamento, IPVA ou Contrato de Locação vencido ou vencendo nos próximos 30 dias.
                       </div>
                     )}
@@ -745,33 +720,33 @@ export default function RelatoriosOperacional() {
 
                     {/* GRÁFICOS */}
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
-                      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 print-break">
-                        <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm mb-4 border-b border-[#E2E8F0] pb-2">Veículos por Tipo</h3>
+                      <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
+                        <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Veículos por Tipo</h3>
                         <BarrasHorizontais dados={veiculosPorTipo} formato={formatNumero} />
                       </div>
-                      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 print-break">
-                        <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm mb-4 border-b border-[#E2E8F0] pb-2">Veículos por Status</h3>
+                      <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
+                        <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Veículos por Status</h3>
                         <BarrasHorizontais dados={veiculosPorStatus} formato={formatNumero} />
                       </div>
-                      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 print-break">
-                        <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm mb-4 border-b border-[#E2E8F0] pb-2">Custo de Manutenção por Veículo (Top 8)</h3>
+                      <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
+                        <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Custo de Manutenção por Veículo (Top 8)</h3>
                         <BarrasHorizontais dados={custoPorVeiculo} formato={formatCurrency} />
                       </div>
-                      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 print-break">
-                        <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm mb-4 border-b border-[#E2E8F0] pb-2">Custo de Manutenção — Últimos 6 Meses</h3>
+                      <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
+                        <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Custo de Manutenção — Últimos 6 Meses</h3>
                         <BarrasHorizontais dados={custoPorMes} formato={formatCurrency} />
                       </div>
                     </div>
 
                     {/* TABELA DETALHADA */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden print-break">
-                      <div className="p-5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
-                        <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm">Detalhamento por Veículo</h3>
+                    <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden print-break">
+                      <div className="p-5 border-b border-line bg-surface-alt">
+                        <h3 className="font-bold text-navy text-sm">Detalhamento por Veículo</h3>
                       </div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left border-collapse">
-                          <thead className="bg-white border-b-2 border-[#E2E8F0]">
-                            <tr className="text-[9px] uppercase font-black tracking-widest text-[#64748B]">
+                          <thead className="bg-white border-b-2 border-line">
+                            <tr className="text-[9px] uppercase font-bold tracking-widest text-muted">
                               <th className="p-3">Veículo</th>
                               <th className="p-3">Tipo</th>
                               <th className="p-3 text-center">Status</th>
@@ -782,29 +757,29 @@ export default function RelatoriosOperacional() {
                               <th className="p-3 text-center">Situação Documental</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#E2E8F0]">
+                          <tbody className="divide-y divide-line">
                             {veiculosDetalhados.map(v => (
-                              <tr key={v.id} className="hover:bg-[#F8FAFC] transition-colors">
+                              <tr key={v.id} className="hover:bg-surface-alt transition-colors">
                                 <td className="p-3">
-                                  <span className="font-black text-[#0C1D4D] block">{ICONE_TIPO[v.tipo] || '🚙'} {v.apelido}</span>
+                                  <span className="font-bold text-navy block">{ICONE_TIPO[v.tipo] || '🚙'} {v.apelido}</span>
                                   <span className="text-[10px] text-gray-500 font-medium">{v.placa}</span>
                                 </td>
-                                <td className="p-3 text-[#475569] font-bold text-xs uppercase">{v.tipo}</td>
+                                <td className="p-3 text-slate-600 font-semibold text-xs uppercase">{v.tipo}</td>
                                 <td className="p-3 text-center">
-                                  <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border" style={{ color: COR_STATUS_VEICULO[v.status], borderColor: COR_STATUS_VEICULO[v.status] }}>{v.status}</span>
+                                  <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border" style={{ color: COR_STATUS_VEICULO[v.status], borderColor: COR_STATUS_VEICULO[v.status] }}>{v.status}</span>
                                 </td>
-                                <td className="p-3 text-center text-[#475569] font-bold text-xs uppercase">{v.propriedade}</td>
+                                <td className="p-3 text-center text-slate-600 font-semibold text-xs uppercase">{v.propriedade}</td>
                                 <td className="p-3 text-center font-medium">{v.km_atual ? `${formatNumero(v.km_atual)} km` : '-'}</td>
-                                <td className="p-3 text-center font-bold">{v.numManutencoes || '-'}</td>
-                                <td className="p-3 text-right font-bold text-[#0A2A4A]">{v.custoManutencao > 0 ? formatCurrency(v.custoManutencao) : '-'}</td>
+                                <td className="p-3 text-center font-semibold">{v.numManutencoes || '-'}</td>
+                                <td className="p-3 text-right font-semibold text-ink">{v.custoManutencao > 0 ? formatCurrency(v.custoManutencao) : '-'}</td>
                                 <td className="p-3 text-center">
-                                  <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded border ${v.situacao.cor}`}>{v.situacao.texto}</span>
+                                  <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded border ${v.situacao.cor}`}>{v.situacao.texto}</span>
                                 </td>
                               </tr>
                             ))}
                           </tbody>
                           <tfoot>
-                            <tr className="border-t-2 border-[#0C1D4D] bg-[#F8FAFC] font-black text-[#0C1D4D]">
+                            <tr className="border-t-2 border-navy bg-surface-alt font-bold text-navy">
                               <td className="p-3 uppercase text-xs tracking-wider" colSpan={5}>Total Geral ({kpisFrota.total} veículos)</td>
                               <td className="p-3 text-center">{manutencoesEscopo.length}</td>
                               <td className="p-3 text-right">{formatCurrency(kpisFrota.custoTotal)}</td>
@@ -822,34 +797,34 @@ export default function RelatoriosOperacional() {
             {/* ==================== CONTROLE DE ESTOQUE ==================== */}
             {aba === 'estoque' && (
               <>
-                <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
+                <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
                   <div>
-                    <h1 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">Controle de Estoque</h1>
-                    <p className="text-sm text-[#64748B]">{kpisEstoque.total} equipamento(s) cadastrado(s) em {kpisEstoque.categorias} categoria(s)</p>
+                    <h1 className="text-lg font-semibold text-navy">Controle de Estoque</h1>
+                    <p className="text-sm text-muted">{kpisEstoque.total} equipamento(s) cadastrado(s) em {kpisEstoque.categorias} categoria(s)</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <select
                       value={filtroEmpresaId ?? ''}
                       onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                       disabled={empresasCatalogoVisivel.length <= 1}
-                      className="p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
                     >
-                      {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 TODAS AS EMPRESAS</option>}
+                      {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
                       {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                     </select>
-                    <button onClick={() => window.print()} disabled={equipamentosEscopo.length === 0} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-[#284B8C] transition-all disabled:opacity-50">
+                    <button onClick={() => window.print()} disabled={equipamentosEscopo.length === 0} className={botaoCls('primario', 'sm')}>
                       🖨️ Imprimir / PDF
                     </button>
                   </div>
                 </div>
 
                 <div className="hidden print:block mb-4 border-b-2 border-black pb-2">
-                  <h1 className="text-xl font-black uppercase">Controle de Estoque</h1>
+                  <h1 className="text-xl font-semibold">Controle de Estoque</h1>
                   <p className="text-sm">Emitido em {new Date().toLocaleDateString('pt-BR')} • {kpisEstoque.total} equipamento(s)</p>
                 </div>
 
                 {equipamentosEscopo.length === 0 ? (
-                  <div className="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+                  <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
                     Nenhum equipamento cadastrado no estoque.
                   </div>
                 ) : (
@@ -868,25 +843,25 @@ export default function RelatoriosOperacional() {
 
                     {/* GRÁFICOS */}
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
-                      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 print-break">
-                        <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm mb-4 border-b border-[#E2E8F0] pb-2">Equipamentos por Categoria</h3>
+                      <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
+                        <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Equipamentos por Categoria</h3>
                         <BarrasHorizontais dados={equipamentosPorCategoria} formato={formatNumero} />
                       </div>
-                      <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 print-break">
-                        <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm mb-4 border-b border-[#E2E8F0] pb-2">Consumo (W) por Categoria</h3>
+                      <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
+                        <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Consumo (W) por Categoria</h3>
                         <BarrasHorizontais dados={consumoPorCategoria} formato={(n) => `${formatNumero(n)} W`} />
                       </div>
                     </div>
 
                     {/* TABELA DETALHADA */}
-                    <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden print-break">
-                      <div className="p-5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
-                        <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm">Detalhamento por Categoria</h3>
+                    <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden print-break">
+                      <div className="p-5 border-b border-line bg-surface-alt">
+                        <h3 className="font-bold text-navy text-sm">Detalhamento por Categoria</h3>
                       </div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left border-collapse">
-                          <thead className="bg-white border-b-2 border-[#E2E8F0]">
-                            <tr className="text-[9px] uppercase font-black tracking-widest text-[#64748B]">
+                          <thead className="bg-white border-b-2 border-line">
+                            <tr className="text-[9px] uppercase font-bold tracking-widest text-muted">
                               <th className="p-3">Categoria</th>
                               <th className="p-3 text-center">Itens Cadastrados</th>
                               <th className="p-3 text-center">Ativos</th>
@@ -895,23 +870,23 @@ export default function RelatoriosOperacional() {
                               <th className="p-3 text-right">Consumo Total</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-[#E2E8F0]">
+                          <tbody className="divide-y divide-line">
                             {estoqueDetalhado.map(c => (
-                              <tr key={c.catId} className="hover:bg-[#F8FAFC] transition-colors">
+                              <tr key={c.catId} className="hover:bg-surface-alt transition-colors">
                                 <td className="p-3">
                                   <span className="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style={{ background: corPorCategoria(c.catId, categoriasOrdenadas) }}></span>
-                                  <span className="font-black text-[#0C1D4D]">{c.nome}</span>
+                                  <span className="font-bold text-navy">{c.nome}</span>
                                 </td>
-                                <td className="p-3 text-center font-bold">{c.itens}</td>
-                                <td className="p-3 text-center font-bold text-green-700">{c.ativos}</td>
-                                <td className="p-3 text-center font-bold text-gray-400">{c.itens - c.ativos}</td>
+                                <td className="p-3 text-center font-semibold">{c.itens}</td>
+                                <td className="p-3 text-center font-semibold text-green-700">{c.ativos}</td>
+                                <td className="p-3 text-center font-semibold text-gray-400">{c.itens - c.ativos}</td>
                                 <td className="p-3 text-right font-medium">{formatNumero(c.peso)} kg</td>
                                 <td className="p-3 text-right font-medium text-[#D97706]">{formatNumero(c.consumo)} W</td>
                               </tr>
                             ))}
                           </tbody>
                           <tfoot>
-                            <tr className="border-t-2 border-[#0C1D4D] bg-[#F8FAFC] font-black text-[#0C1D4D]">
+                            <tr className="border-t-2 border-navy bg-surface-alt font-bold text-navy">
                               <td className="p-3 uppercase text-xs tracking-wider">Total Geral</td>
                               <td className="p-3 text-center">{kpisEstoque.total}</td>
                               <td className="p-3 text-center text-green-700">{kpisEstoque.ativos}</td>
@@ -931,10 +906,10 @@ export default function RelatoriosOperacional() {
             {/* ==================== CALENDÁRIO OPERACIONAL DE LOGÍSTICA ==================== */}
             {aba === 'calendario' && (
               <>
-                <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
+                <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
                   <div>
-                    <h1 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">Calendário Operacional de Logística</h1>
-                    <p className="text-sm text-[#64748B]">
+                    <h1 className="text-lg font-semibold text-navy">Calendário Operacional de Logística</h1>
+                    <p className="text-sm text-muted">
                       {calVisualizacao === 'dia'
                         ? <>Dia: {toISO(calSemanaInicio).split('-').reverse().join('/')}</>
                         : <>Período: {toISO(calSemanaInicio).split('-').reverse().join('/')} a {toISO(calDataFim).split('-').reverse().join('/')}</>}
@@ -945,9 +920,9 @@ export default function RelatoriosOperacional() {
                       value={filtroEmpresaId ?? ''}
                       onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                       disabled={empresasCatalogoVisivel.length <= 1}
-                      className="border border-[#E2E8F0] rounded-lg px-3 py-2.5 text-xs font-bold text-[#0C1D4D] focus:outline-none focus:ring-2 focus:ring-[#336699] bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="border border-line rounded-lg px-3 py-2.5 text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-accent bg-white disabled:opacity-70 disabled:cursor-not-allowed"
                     >
-                      {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 TODAS AS EMPRESAS</option>}
+                      {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
                       {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                     </select>
                     <select
@@ -961,7 +936,7 @@ export default function RelatoriosOperacional() {
                           setCalNumSemanas(Number(v));
                         }
                       }}
-                      className="border border-[#E2E8F0] rounded-lg px-3 py-2.5 text-xs font-bold text-[#0C1D4D] focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                      className="border border-line rounded-lg px-3 py-2.5 text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-accent"
                     >
                       <option value="dia">1 dia</option>
                       <option value="2">2 semanas</option>
@@ -969,13 +944,13 @@ export default function RelatoriosOperacional() {
                       <option value="4">4 semanas</option>
                       <option value="6">6 semanas</option>
                     </select>
-                    <button onClick={() => setCalSemanaInicio(d => { const x = new Date(d); x.setDate(x.getDate() - (calVisualizacao === 'dia' ? 1 : 7)); return x; })} className="bg-[#F0F4F8] hover:bg-[#E2E8F0] text-[#0C1D4D] font-black text-xs uppercase px-4 py-2.5 rounded-lg transition-colors">
+                    <button onClick={() => setCalSemanaInicio(d => { const x = new Date(d); x.setDate(x.getDate() - (calVisualizacao === 'dia' ? 1 : 7)); return x; })} className="bg-canvas hover:bg-line text-navy font-bold text-xs px-4 py-2.5 rounded-lg transition-colors">
                       ⬅
                     </button>
-                    <button onClick={() => setCalSemanaInicio(calVisualizacao === 'dia' ? new Date() : domingoDaSemana(new Date()))} className="bg-[#F0F4F8] hover:bg-[#E2E8F0] text-[#0C1D4D] font-black text-xs uppercase px-4 py-2.5 rounded-lg transition-colors">
+                    <button onClick={() => setCalSemanaInicio(calVisualizacao === 'dia' ? new Date() : domingoDaSemana(new Date()))} className="bg-canvas hover:bg-line text-navy font-bold text-xs px-4 py-2.5 rounded-lg transition-colors">
                       Hoje
                     </button>
-                    <button onClick={() => setCalSemanaInicio(d => { const x = new Date(d); x.setDate(x.getDate() + (calVisualizacao === 'dia' ? 1 : 7)); return x; })} className="bg-[#F0F4F8] hover:bg-[#E2E8F0] text-[#0C1D4D] font-black text-xs uppercase px-4 py-2.5 rounded-lg transition-colors">
+                    <button onClick={() => setCalSemanaInicio(d => { const x = new Date(d); x.setDate(x.getDate() + (calVisualizacao === 'dia' ? 1 : 7)); return x; })} className="bg-canvas hover:bg-line text-navy font-bold text-xs px-4 py-2.5 rounded-lg transition-colors">
                       ➡
                     </button>
                     {calVisualizacao === 'dia' && (
@@ -983,20 +958,20 @@ export default function RelatoriosOperacional() {
                         type="date"
                         value={toISO(calSemanaInicio)}
                         onChange={(e) => { if (e.target.value) setCalSemanaInicio(new Date(`${e.target.value}T00:00:00`)); }}
-                        className="border border-[#E2E8F0] rounded-lg px-3 py-2.5 text-xs font-bold text-[#0C1D4D] focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                        className="border border-line rounded-lg px-3 py-2.5 text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-accent"
                       />
                     )}
-                    <button onClick={() => abrirModalAgenda()} className="bg-[#336699] text-white font-black uppercase tracking-widest text-xs px-4 py-2.5 rounded-lg shadow-md hover:bg-[#284B8C] transition-all">
+                    <button onClick={() => abrirModalAgenda()} className={botaoCls('primario', 'sm')}>
                       ➕ Nova Agenda
                     </button>
-                    <button onClick={() => window.print()} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-[#284B8C] transition-all">
+                    <button onClick={() => window.print()} className={botaoCls('primario', 'sm')}>
                       🖨️ Imprimir / PDF
                     </button>
                   </div>
                 </div>
 
                 <div className="hidden print:block mb-1 border-b-2 border-black pb-1">
-                  <h1 className="text-base font-black uppercase">Calendário Operacional de Logística</h1>
+                  <h1 className="text-base font-semibold">Calendário Operacional de Logística</h1>
                   <p className="text-xs">
                     {calVisualizacao === 'dia'
                       ? <>Dia: {toISO(calSemanaInicio).split('-').reverse().join('/')}</>
@@ -1004,13 +979,13 @@ export default function RelatoriosOperacional() {
                   </p>
                 </div>
 
-                <div className="mb-4 print:mb-1 bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-4 print:p-1.5 print-break flex flex-wrap items-center gap-4 print:gap-2">
-                  <span className="text-[10px] print:text-[8px] font-black text-[#64748B] uppercase tracking-wider">Filtrar por legenda:</span>
+                <div className="mb-4 print:mb-1 bg-white rounded-xl shadow-sm border border-line p-4 print:p-1.5 print-break flex flex-wrap items-center gap-4 print:gap-2">
+                  <span className="text-[10px] print:text-[8px] font-bold text-muted uppercase tracking-wider">Filtrar por legenda:</span>
                   {(Object.keys(COR_OPERACAO) as TipoOperacao[]).map(tipo => (
                     <button
                       key={tipo}
                       onClick={() => setFiltroOperacoes(prev => ({ ...prev, [tipo]: !prev[tipo] }))}
-                      className={`text-[10px] print:text-[8px] font-black uppercase px-2.5 py-1 print:px-1.5 print:py-0.5 rounded border transition-opacity ${COR_OPERACAO[tipo].bg} ${COR_OPERACAO[tipo].text} ${COR_OPERACAO[tipo].border} ${filtroOperacoes[tipo] ? 'opacity-100' : 'opacity-30'}`}
+                      className={`text-[10px] print:text-[8px] font-bold px-2.5 py-1 print:px-1.5 print:py-0.5 rounded border transition-opacity ${COR_OPERACAO[tipo].bg} ${COR_OPERACAO[tipo].text} ${COR_OPERACAO[tipo].border} ${filtroOperacoes[tipo] ? 'opacity-100' : 'opacity-30'}`}
                     >
                       {filtroOperacoes[tipo] ? '✓ ' : ''}{COR_OPERACAO[tipo].label}
                     </button>
@@ -1021,7 +996,7 @@ export default function RelatoriosOperacional() {
                       <button
                         key={cat.id}
                         onClick={() => setFiltroCategoriasManual(prev => ({ ...prev, [cat.id]: !ativo }))}
-                        className="text-[10px] print:text-[8px] font-black uppercase px-2.5 py-1 print:px-1.5 print:py-0.5 rounded border transition-opacity"
+                        className={`${botaoCls('secundario', 'sm')} print:text-[8px] print:px-1.5 print:py-0.5`}
                         style={{ backgroundColor: `${cat.cor}1A`, color: cat.cor, borderColor: `${cat.cor}4D`, opacity: ativo ? 1 : 0.3 }}
                       >
                         {ativo ? '✓ ' : ''}📌 {cat.nome}
@@ -1036,25 +1011,25 @@ export default function RelatoriosOperacional() {
                   const eventosManuais = agendaManual.filter(e => e.data === iso && (filtroCategoriasManual[e.categoria_id] ?? true));
                   const ehHoje = iso === hojeISO;
                   return (
-                    <div className="calendario-grid-print bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden relative">
+                    <div className="calendario-grid-print bg-white rounded-xl shadow-sm border border-line overflow-hidden relative">
                       {calLoading && (
                         <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10 no-print">
-                          <div className="w-8 h-8 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div>
+                          <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                         </div>
                       )}
                       <div className={`p-5 print:p-1.5 ${ehHoje ? 'bg-blue-50/50' : ''}`}>
-                        <div className={`text-sm print:text-xs font-black mb-4 print:mb-1 uppercase tracking-wide ${ehHoje ? 'text-[#336699]' : 'text-[#0C1D4D]'}`}>
+                        <div className={`text-sm print:text-xs font-bold mb-4 print:mb-1 uppercase tracking-wide ${ehHoje ? 'text-accent' : 'text-navy'}`}>
                           {DIAS_SEMANA[calSemanaInicio.getDay()]}, {String(calSemanaInicio.getDate()).padStart(2, '0')}/{String(calSemanaInicio.getMonth() + 1).padStart(2, '0')}/{calSemanaInicio.getFullYear()}
-                          {ehHoje && <span className="ml-2 text-xs print:text-[8px] font-black text-[#336699]">(HOJE)</span>}
+                          {ehHoje && <span className="ml-2 text-xs print:text-[8px] font-bold text-accent">(Hoje)</span>}
                         </div>
                         <div className="space-y-2 print:space-y-1 max-w-xl">
                           {ops.length === 0 && eventosManuais.length === 0 && (
-                            <p className="text-xs text-[#94A3B8] font-bold uppercase py-8 text-center">Nenhuma operação ou evento agendado para este dia.</p>
+                            <p className="text-xs text-subtle font-semibold uppercase py-8 text-center">Nenhuma operação ou evento agendado para este dia.</p>
                           )}
                           {ops.map((op, oi) => {
                             const cor = COR_OPERACAO[op.tipo];
                             return (
-                              <div key={oi} className={`text-xs print:text-[8px] leading-snug font-bold px-3 py-2.5 print:px-1.5 print:py-1 rounded-lg border ${cor.bg} ${cor.text} ${cor.border}`}>
+                              <div key={oi} className={`text-xs print:text-[8px] leading-snug font-semibold px-3 py-2.5 print:px-1.5 print:py-1 rounded-lg border ${cor.bg} ${cor.text} ${cor.border}`}>
                                 {op.texto}
                                 {op.local && <div className="font-normal opacity-75 mt-0.5">📍 {op.local}</div>}
                               </div>
@@ -1065,7 +1040,7 @@ export default function RelatoriosOperacional() {
                             return (
                               <div
                                 key={e.id}
-                                className="group relative text-xs print:text-[8px] leading-snug font-bold px-3 py-2.5 print:px-1.5 print:py-1 rounded-lg border"
+                                className="group relative text-xs print:text-[8px] leading-snug font-semibold px-3 py-2.5 print:px-1.5 print:py-1 rounded-lg border"
                                 style={{ backgroundColor: `${catCor}1A`, borderColor: `${catCor}4D`, color: catCor }}
                               >
                                 <button
@@ -1085,39 +1060,39 @@ export default function RelatoriosOperacional() {
                     </div>
                   );
                 })() : (
-                <div className="calendario-grid-print bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden relative">
+                <div className="calendario-grid-print bg-white rounded-xl shadow-sm border border-line overflow-hidden relative">
                   {calLoading && (
                     <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10 no-print">
-                      <div className="w-8 h-8 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div>
+                      <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                     </div>
                   )}
 
-                  <div className="calendario-cabecalho-print grid grid-cols-7 bg-[#0C1D4D] text-white">
+                  <div className="calendario-cabecalho-print grid grid-cols-7 bg-navy text-white">
                     {DIAS_SEMANA.map(dia => (
-                      <div key={dia} className="p-2 print:p-1 text-center text-[10px] print:text-[8px] font-black uppercase tracking-wider">
+                      <div key={dia} className="p-2 print:p-1 text-center text-[10px] print:text-[8px] font-bold uppercase tracking-wider">
                         {dia}
                       </div>
                     ))}
                   </div>
 
                   {semanasCalendario.map((semana, wi) => (
-                    <div key={wi} className="calendario-semana-print grid grid-cols-7 border-t border-[#E2E8F0]">
+                    <div key={wi} className="calendario-semana-print grid grid-cols-7 border-t border-line">
                       {semana.map((dia) => {
                         const iso = toISO(dia);
                         const ops = operacoesDoDia(fichasCalendarioEscopo, iso, mapaLocaisEventos).filter(op => filtroOperacoes[op.tipo]);
                         const eventosManuais = agendaManual.filter(e => e.data === iso && (filtroCategoriasManual[e.categoria_id] ?? true));
                         const ehHoje = iso === hojeISO;
                         return (
-                          <div key={iso} className={`min-h-[110px] print:min-h-0 p-2 print:p-1 border-r border-[#E2E8F0] last:border-r-0 ${ehHoje ? 'bg-blue-50/50' : ''}`}>
-                            <div className={`text-[11px] print:text-[8px] font-black mb-1 print:mb-0.5 ${ehHoje ? 'text-[#336699]' : 'text-[#94A3B8]'}`}>
+                          <div key={iso} className={`min-h-[110px] print:min-h-0 p-2 print:p-1 border-r border-line last:border-r-0 ${ehHoje ? 'bg-blue-50/50' : ''}`}>
+                            <div className={`text-[11px] print:text-[8px] font-bold mb-1 print:mb-0.5 ${ehHoje ? 'text-accent' : 'text-subtle'}`}>
                               {String(dia.getDate()).padStart(2, '0')}/{String(dia.getMonth() + 1).padStart(2, '0')}
-                              {ehHoje && <span className="ml-1 text-[9px] print:text-[7px] font-black text-[#336699]">(HOJE)</span>}
+                              {ehHoje && <span className="ml-1 text-[9px] print:text-[7px] font-bold text-accent">(Hoje)</span>}
                             </div>
                             <div className="space-y-1 print:space-y-0.5">
                               {ops.map((op, oi) => {
                                 const cor = COR_OPERACAO[op.tipo];
                                 return (
-                                  <div key={oi} className={`text-[9px] print:text-[6.5px] leading-tight font-bold px-1.5 py-1 print:px-1 print:py-0.5 rounded border ${cor.bg} ${cor.text} ${cor.border}`}>
+                                  <div key={oi} className={`text-[9px] print:text-[6.5px] leading-tight font-semibold px-1.5 py-1 print:px-1 print:py-0.5 rounded border ${cor.bg} ${cor.text} ${cor.border}`}>
                                     {op.texto}
                                     {op.local && (
                                       <div className="font-normal opacity-75 truncate">📍 {op.local}</div>
@@ -1130,7 +1105,7 @@ export default function RelatoriosOperacional() {
                                 return (
                                   <div
                                     key={e.id}
-                                    className="group relative text-[9px] print:text-[6.5px] leading-tight font-bold px-1.5 py-1 print:px-1 print:py-0.5 rounded border"
+                                    className="group relative text-[9px] print:text-[6.5px] leading-tight font-semibold px-1.5 py-1 print:px-1 print:py-0.5 rounded border"
                                     style={{ backgroundColor: `${catCor}1A`, borderColor: `${catCor}4D`, color: catCor }}
                                   >
                                     <button
@@ -1164,9 +1139,9 @@ export default function RelatoriosOperacional() {
 
       {modalAgenda.open && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="bg-[#336699] p-5 flex justify-between items-center text-white">
-              <h3 className="font-black uppercase tracking-wider text-sm">📌 Nova Agenda Manual</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div className="bg-accent p-5 flex justify-between items-center text-white">
+              <h3 className="font-bold text-sm">📌 Nova Agenda Manual</h3>
               <button
                 onClick={() => setModalAgenda({ open: false, data: '', categoriaId: '', texto: '', local: '', salvando: false, erro: null })}
                 disabled={modalAgenda.salvando}
@@ -1178,51 +1153,51 @@ export default function RelatoriosOperacional() {
 
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-[10px] font-black text-[#64748B] uppercase tracking-wider mb-1">Data</label>
+                <label className="block text-[10px] font-bold text-muted uppercase tracking-wider mb-1">Data</label>
                 <input
                   type="date"
                   value={modalAgenda.data}
                   onChange={(e) => setModalAgenda(prev => ({ ...prev, data: e.target.value }))}
-                  className="w-full border border-[#E2E8F0] rounded-lg px-3 py-2.5 text-sm font-bold text-[#0C1D4D] focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[10px] font-black text-[#64748B] uppercase tracking-wider">Categoria</label>
+                  <label className="block text-[10px] font-bold text-muted uppercase tracking-wider">Categoria</label>
                   <button
                     type="button"
                     onClick={() => setNovaCategoria(prev => ({ ...prev, open: !prev.open }))}
-                    className="text-[10px] font-black text-[#336699] uppercase tracking-wider hover:text-[#284B8C]"
+                    className="text-[10px] font-bold text-accent hover:text-navy-hover"
                   >
                     {novaCategoria.open ? '✕ Cancelar' : '➕ Nova categoria'}
                   </button>
                 </div>
 
                 {novaCategoria.open ? (
-                  <div className="border border-[#E2E8F0] rounded-lg p-3 space-y-2 bg-[#F8FAFC]">
+                  <div className="border border-line rounded-lg p-3 space-y-2 bg-surface-alt">
                     <div className="flex gap-2">
                       <input
                         type="text"
                         value={novaCategoria.nome}
                         onChange={(e) => setNovaCategoria(prev => ({ ...prev, nome: e.target.value }))}
                         placeholder="Nome da categoria"
-                        className="flex-1 border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm font-medium text-[#0C1D4D] focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                        className="flex-1 border border-line rounded-lg px-3 py-2 text-sm font-medium text-navy focus:outline-none focus:ring-2 focus:ring-accent"
                       />
                       <input
                         type="color"
                         value={novaCategoria.cor}
                         onChange={(e) => setNovaCategoria(prev => ({ ...prev, cor: e.target.value }))}
-                        className="w-11 h-10 border border-[#E2E8F0] rounded-lg cursor-pointer"
+                        className="w-11 h-10 border border-line rounded-lg cursor-pointer"
                         title="Cor da categoria"
                       />
                     </div>
-                    {novaCategoria.erro && <p className="text-xs font-bold text-red-600">{novaCategoria.erro}</p>}
+                    {novaCategoria.erro && <p className="text-xs font-semibold text-red-600">{novaCategoria.erro}</p>}
                     <button
                       type="button"
                       onClick={salvarNovaCategoria}
                       disabled={novaCategoria.salvando}
-                      className="w-full px-3 py-2 rounded-lg font-bold text-xs uppercase tracking-wider bg-[#336699] text-white hover:bg-[#284B8C] transition-colors disabled:opacity-50"
+                      className={`${botaoCls('primario', 'sm')} w-full`}
                     >
                       {novaCategoria.salvando ? 'Salvando...' : 'Salvar categoria'}
                     </button>
@@ -1231,7 +1206,7 @@ export default function RelatoriosOperacional() {
                   <select
                     value={modalAgenda.categoriaId}
                     onChange={(e) => setModalAgenda(prev => ({ ...prev, categoriaId: e.target.value }))}
-                    className="w-full border border-[#E2E8F0] rounded-lg px-3 py-2.5 text-sm font-bold text-[#0C1D4D] focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                    className="w-full border border-line rounded-lg px-3 py-2.5 text-sm font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-accent"
                   >
                     {agendaCategorias.length === 0 && <option value="">Nenhuma categoria cadastrada</option>}
                     {agendaCategorias.map(cat => (
@@ -1242,44 +1217,44 @@ export default function RelatoriosOperacional() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-[#64748B] uppercase tracking-wider mb-1">Descrição</label>
+                <label className="block text-[10px] font-bold text-muted uppercase tracking-wider mb-1">Descrição</label>
                 <input
                   type="text"
                   value={modalAgenda.texto}
                   onChange={(e) => setModalAgenda(prev => ({ ...prev, texto: e.target.value }))}
                   placeholder="Ex: Manutenção preventiva - Galpão"
-                  className="w-full border border-[#E2E8F0] rounded-lg px-3 py-2.5 text-sm font-medium text-[#0C1D4D] focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm font-medium text-navy focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
               <div>
-                <label className="block text-[10px] font-black text-[#64748B] uppercase tracking-wider mb-1">Local (opcional)</label>
+                <label className="block text-[10px] font-bold text-muted uppercase tracking-wider mb-1">Local (opcional)</label>
                 <input
                   type="text"
                   value={modalAgenda.local}
                   onChange={(e) => setModalAgenda(prev => ({ ...prev, local: e.target.value }))}
                   placeholder="Ex: Galpão Central"
-                  className="w-full border border-[#E2E8F0] rounded-lg px-3 py-2.5 text-sm font-medium text-[#0C1D4D] focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm font-medium text-navy focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
               {modalAgenda.erro && (
-                <p className="text-xs font-bold text-red-600">{modalAgenda.erro}</p>
+                <p className="text-xs font-semibold text-red-600">{modalAgenda.erro}</p>
               )}
             </div>
 
-            <div className="p-5 border-t border-[#E2E8F0] flex justify-end gap-3">
+            <div className="p-5 border-t border-line flex justify-end gap-3">
               <button
                 onClick={() => setModalAgenda({ open: false, data: '', categoriaId: '', texto: '', local: '', salvando: false, erro: null })}
                 disabled={modalAgenda.salvando}
-                className="px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider bg-[#F0F4F8] text-[#0C1D4D] hover:bg-[#E2E8F0] transition-colors disabled:opacity-50"
+                className="px-4 py-2 rounded-lg font-semibold text-xs bg-canvas text-navy hover:bg-line transition-colors disabled:opacity-50"
               >
                 Cancelar
               </button>
               <button
                 onClick={salvarAgendaManual}
                 disabled={modalAgenda.salvando}
-                className="px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider bg-[#336699] text-white hover:bg-[#284B8C] transition-colors disabled:opacity-50"
+                className={botaoCls('primario', 'sm')}
               >
                 {modalAgenda.salvando ? 'Salvando...' : 'Salvar'}
               </button>

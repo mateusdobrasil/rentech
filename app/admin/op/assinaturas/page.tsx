@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import { useAcessoRota } from '../useAcessoRota';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
@@ -12,6 +11,7 @@ import {
 import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { formatarMoeda } from '../../../lib/formatadores';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 interface ControleAssinatura {
   status: string;
@@ -55,7 +55,6 @@ const dadosCompletos = (op: OPComAssinatura) =>
   (op.cpf_signatario || '').replace(/\D/g, '').length === 11 && (op.telefone_recebedora || '').replace(/\D/g, '').length >= 10;
 
 export default function AssinaturasOPPage() {
-  const router = useRouter();
   const { authLoading, acessoNegado, perfil } = useAcessoRota('/admin/op/assinaturas');
   const toast = useToast();
   const confirmar = useConfirm();
@@ -220,53 +219,31 @@ export default function AssinaturasOPPage() {
 
   const pctAssinado = contagem.total > 0 ? Math.round((contagem.ASSINADO / contagem.total) * 100) : 0;
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500">Você não tem permissão para acessar esta página.</p>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não tem permissão para acessar esta página." />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-4">
       <Analytics />
 
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex flex-col sm:flex-row justify-between items-center gap-3 shadow-sm print:hidden">
-        <p className="text-[#0369A1] font-medium text-sm">
-          ✍️ <strong>Assinaturas de Ordens de Pagamento</strong>. Acompanhe o status de envio e assinatura via Autentique.
-        </p>
-        <button onClick={() => router.push('/admin/op')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR PARA OP
-        </button>
+      <div className="px-4 pt-2 md:px-8 print:hidden">
+        <div className="mx-auto max-w-[1400px]"><CabecalhoPagina titulo="Assinaturas de OP" descricao="Envio das OPs para assinatura e acompanhamento de quem já assinou." /></div>
       </div>
 
       <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full space-y-6">
 
         {/* Painel Superior de Ações */}
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-line flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
           <div>
-            <h1 className="text-xl font-black text-[#0C1D4D] uppercase tracking-wider">Assinaturas de OP</h1>
-            <p className="text-sm text-[#64748B] font-medium mt-1">{contagem.total} OP(s) • {pctAssinado}% assinada(s)</p>
+            <p className="text-sm text-ink font-medium">{contagem.total} OP(s) • {pctAssinado}% assinada(s)</p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-            <label className="flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-wider cursor-pointer bg-gray-50 px-3 h-[42px] rounded-xl border border-gray-200 select-none min-w-[100px]">
+            <label className="flex items-center justify-center gap-2 text-[11px] font-medium cursor-pointer bg-gray-50 px-3 h-[42px] rounded-lg border border-gray-200 select-none min-w-[100px]">
               <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} className="accent-amber-600" />
               <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? '🧪 Teste' : '⚠ Real'}</span>
             </label>
-            <button onClick={atualizarTodas} disabled={atualizandoTodas} className="flex-grow sm:flex-initial bg-[#336699] text-white font-black uppercase tracking-widest text-xs px-5 py-3.5 rounded-xl shadow-sm hover:bg-[#284B8C] transition-all disabled:opacity-50 text-center">
+            <button onClick={atualizarTodas} disabled={atualizandoTodas} className={botaoCls('primario', 'sm')}>
               {atualizandoTodas ? '⏳ Atualizando...' : '↻ Atualizar Todas'}
             </button>
           </div>
@@ -275,15 +252,15 @@ export default function AssinaturasOPPage() {
         {/* Grelha de Indicadores Operacionais */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
           {[
-            { k: 'total', lbl: 'Total de OPs', val: contagem.total, bg: 'border-t-[#0C1D4D]' },
-            { k: 'NAO_ENVIADO', lbl: 'Não Enviadas', val: contagem.NAO_ENVIADO, bg: 'border-t-[#64748B]' },
+            { k: 'total', lbl: 'Total de OPs', val: contagem.total, bg: 'border-t-navy' },
+            { k: 'NAO_ENVIADO', lbl: 'Não Enviadas', val: contagem.NAO_ENVIADO, bg: 'border-t-muted' },
             { k: 'ENVIADO', lbl: 'Aguardando', val: contagem.ENVIADO + contagem.VISUALIZADO, bg: 'border-t-[#4F46E5]' },
-            { k: 'ASSINADO', lbl: 'Assinadas', val: contagem.ASSINADO, bg: 'border-t-[#16A34A]' },
-            { k: 'REJEITADO', lbl: 'Rejeitadas', val: contagem.REJEITADO, bg: 'border-t-[#DC2626]' },
+            { k: 'ASSINADO', lbl: 'Assinadas', val: contagem.ASSINADO, bg: 'border-t-green-600' },
+            { k: 'REJEITADO', lbl: 'Rejeitadas', val: contagem.REJEITADO, bg: 'border-t-red-600' },
           ].map(c => (
-            <div key={c.k} className={`bg-white rounded-2xl shadow-sm border border-[#E2E8F0] border-t-4 ${c.bg} p-4 text-center`}>
-              <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{c.lbl}</p>
-              <p className="text-3xl font-black text-[#0C1D4D]">{c.val}</p>
+            <div key={c.k} className={`bg-white rounded-xl shadow-sm border border-line border-t-4 ${c.bg} p-4 text-center`}>
+              <p className="text-[12px] font-medium text-gray-400 mb-1">{c.lbl}</p>
+              <p className="text-3xl font-bold text-navy">{c.val}</p>
             </div>
           ))}
         </div>
@@ -295,22 +272,22 @@ export default function AssinaturasOPPage() {
             placeholder="🔍 Busca livre (Nº OP, OS, Cliente, Favorecido)..."
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            className="w-full md:w-80 p-2.5 border border-[#CBD5E1] rounded-xl text-sm font-semibold text-[#0A2A4A] bg-white focus:border-[#336699] outline-none transition-all shadow-sm"
+            className="w-full md:w-80 p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink bg-white focus:border-accent outline-none transition-all shadow-sm"
           />
           <select
             value={filtroEmpresa ?? ''}
             onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
             disabled={empresasCatalogoVisivel.length <= 1}
-            className="p-2.5 border border-[#CBD5E1] rounded-xl text-sm font-semibold text-[#0A2A4A] bg-white focus:border-[#336699] outline-none transition-all shadow-sm md:w-52 shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink bg-white focus:border-accent outline-none transition-all shadow-sm md:w-52 shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
             {empresasCatalogoVisivel.map((e) => (
               <option key={e.id} value={e.id}>{e.nome}</option>
             ))}
           </select>
-          <div className="flex bg-white p-1 rounded-xl border border-[#E2E8F0] w-fit shadow-sm gap-1 flex-wrap">
+          <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1 flex-wrap">
             {(['TODOS', 'NAO_ENVIADO', 'ENVIADO', 'VISUALIZADO', 'ASSINADO', 'REJEITADO'] as const).map(f => (
-              <button key={f} onClick={() => setFiltro(f)} className={`px-4 py-2 text-[10px] font-black uppercase tracking-wider rounded-lg transition-all ${filtro === f ? 'bg-[#0C1D4D] text-white shadow-sm' : 'text-[#64748B] hover:text-[#0C1D4D] hover:bg-gray-50'}`}>
+              <button key={f} onClick={() => setFiltro(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-gray-50'}`}>
                 {f === 'TODOS' ? 'Todos' : STATUS_INFO[f].label}
               </button>
             ))}
@@ -318,73 +295,73 @@ export default function AssinaturasOPPage() {
         </div>
 
         {/* Tabela de Dados */}
-        <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
-            <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider flex flex-col items-center justify-center gap-3">
-              <div className="w-8 h-8 border-4 border-[#0C1D4D] border-t-transparent rounded-full animate-spin"></div>
+            <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+              <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
               Buscando registros...
             </div>
           ) : filtradas.length === 0 ? (
-            <div className="p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+            <div className="p-16 text-center text-gray-400 font-semibold">
               {ops.length === 0 ? 'Nenhuma OP encontrada.' : busca ? 'Nenhuma OP encontrada para esta busca.' : 'Nenhuma OP com este status.'}
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left border-collapse">
-                <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                  <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
-                    <th className="p-4">OP / Favorecido</th>
-                    <th className="p-4 text-center w-36">Status</th>
-                    <th className="p-4">Enviado em</th>
-                    <th className="p-4">Assinado em</th>
-                    <th className="p-4 text-right">Valor</th>
-                    <th className="p-4 text-center w-48">Ações</th>
+              <table className={tab.tabela}>
+                <thead>
+                  <tr className={tab.cabecalho}>
+                    <th className={tab.th}>OP / Favorecido</th>
+                    <th className={`${tab.th} text-center w-36`}>Status</th>
+                    <th className={tab.th}>Enviado em</th>
+                    <th className={tab.th}>Assinado em</th>
+                    <th className={`${tab.th} text-right`}>Valor</th>
+                    <th className={`${tab.th} text-center w-48`}>Ações</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] font-medium">
+                <tbody className="divide-y divide-line font-medium">
                   {filtradas.map(op => {
                     const status = statusDe(op);
                     const info = STATUS_INFO[status];
                     const completos = dadosCompletos(op);
                     return (
-                      <tr key={op.id} className="hover:bg-[#F8FAFC] transition-colors">
+                      <tr key={op.id} className="hover:bg-surface-alt transition-colors">
                         <td className="p-4">
-                          <span className="font-black text-[#0C1D4D] text-sm block">OP #{op.numero_op} — {op.empresa_recebedora}</span>
-                          <span className="text-[10px] text-gray-400 font-bold block uppercase mt-0.5">OS {op.os_numero || 'S/N'} — {op.os_cliente}</span>
+                          <span className="font-bold text-navy text-sm block">OP #{op.numero_op} — {op.empresa_recebedora}</span>
+                          <span className="text-[12px] text-gray-400 font-medium block mt-0.5">OS {op.os_numero || 'S/N'} — {op.os_cliente}</span>
                           {!completos && (
-                            <span className="text-[10px] text-amber-600 font-black block mt-0.5">⚠ CPF/celular do signatário incompletos — edite a OP</span>
+                            <span className="text-[11px] text-amber-600 font-bold block mt-0.5">⚠ CPF/celular do signatário incompletos — edite a OP</span>
                           )}
                           {op.assinatura?.sandbox && status !== 'NAO_ENVIADO' && (
-                            <span className="mt-0.5 inline-block text-amber-600 font-black bg-amber-50 px-1.5 py-0.5 rounded text-[8px]">AMB. TESTE</span>
+                            <span className="mt-0.5 inline-block text-amber-600 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">Amb. teste</span>
                           )}
                         </td>
                         <td className="p-4 text-center">
-                          <span className="text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-wider inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
+                          <span className="text-[11px] font-medium px-3 py-1 rounded-full inline-flex items-center gap-1" style={{ color: info.cor, background: info.bg }}>
                             {info.icone} {info.label}
                           </span>
                         </td>
                         <td className="p-4 text-[11px] text-gray-600">{dataHora(op.assinatura?.enviado_em || null)}</td>
                         <td className="p-4 text-[11px] text-gray-600">{dataHora(op.assinatura?.assinado_em || null)}</td>
-                        <td className="p-4 text-right text-[12px] font-black text-[#0C1D4D]">{formatarMoeda(op.total_geral)}</td>
+                        <td className="p-4 text-right text-[12px] font-bold text-navy">{formatarMoeda(op.total_geral)}</td>
                         <td className="p-4 text-center">
                           <div className="flex items-center justify-center gap-1.5 flex-wrap">
                             {(status === 'NAO_ENVIADO' || status === 'REJEITADO') && (
-                              <button onClick={() => enviar(op)} disabled={enviando !== null} title={!completos ? 'CPF/celular do signatário incompletos' : ''} className="text-[10px] font-black text-indigo-600 uppercase tracking-wider hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50 border border-indigo-200 bg-white transition-colors">
+                              <button onClick={() => enviar(op)} disabled={enviando !== null} title={!completos ? 'CPF/celular do signatário incompletos' : ''} className={botaoCls('secundario', 'sm')}>
                                 {enviando === op.id ? '...' : '📤 Enviar'}
                               </button>
                             )}
                             {status !== 'NAO_ENVIADO' && status !== 'ASSINADO' && status !== 'REJEITADO' && (
-                              <button onClick={() => consultar(op)} disabled={consultando !== null} className="text-[10px] font-black text-[#336699] uppercase tracking-wider hover:bg-blue-50 px-2.5 py-1.5 rounded-lg disabled:opacity-50 border border-blue-200 bg-white transition-colors">
+                              <button onClick={() => consultar(op)} disabled={consultando !== null} className={botaoCls('secundario', 'sm')}>
                                 {consultando === op.id ? '...' : '↻ Consultar'}
                               </button>
                             )}
                             {op.assinatura?.link_assinatura && status !== 'ASSINADO' && (
-                              <a href={op.assinatura.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[10px] font-black text-indigo-600 uppercase tracking-wider hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
+                              <a href={op.assinatura.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[11px] font-medium text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
                                 🔗 Link
                               </a>
                             )}
                             {status === 'ASSINADO' && (
-                              <button onClick={() => abrirAssinado(op)} disabled={baixando !== null} className="text-[10px] font-black text-green-700 uppercase tracking-wider hover:bg-green-50 px-2.5 py-1.5 rounded-lg border border-green-200 disabled:opacity-50 bg-white transition-colors">
+                              <button onClick={() => abrirAssinado(op)} disabled={baixando !== null} className={botaoCls('secundario', 'sm')}>
                                 {baixando === op.id ? '...' : '⬇ Obter PDF'}
                               </button>
                             )}
@@ -399,7 +376,7 @@ export default function AssinaturasOPPage() {
           )}
         </div>
 
-        <p className="text-[10px] text-gray-400 font-bold tracking-wide mt-2 text-center uppercase">
+        <p className="text-[12px] text-gray-400 font-medium mt-2 text-center">
           A atualização sincroniza nativamente através dos webhooks da infraestrutura da Autentique. Use "↻ Consultar" ou "↻ Atualizar Todas" se precisar forçar uma varredura manual.
         </p>
       </div>

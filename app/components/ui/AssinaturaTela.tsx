@@ -65,7 +65,7 @@ export default function AssinaturaTela({ onChange, altura = 180 }: { onChange: (
 
   return (
     <div>
-      <div className="relative rounded-xl border-2 border-dashed border-[#CBD5E1] bg-white">
+      <div className="relative rounded-lg border-2 border-dashed border-line-strong bg-white">
         <canvas
           ref={canvasRef}
           style={{ width: '100%', height: altura, touchAction: 'none', display: 'block' }}
@@ -81,10 +81,10 @@ export default function AssinaturaTela({ onChange, altura = 180 }: { onChange: (
           onPointerUp={() => { if (desenhando.current) { desenhando.current = false; ultimo.current = null; exportar(); } }}
           onPointerCancel={() => { desenhando.current = false; ultimo.current = null; }}
         />
-        {vazio && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-bold text-gray-300 uppercase tracking-wider">Assine aqui com o dedo</span>}
-        <div className="pointer-events-none absolute left-6 right-6 bottom-8 border-b border-[#CBD5E1]" />
+        {vazio && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-semibold text-gray-300">Assine aqui com o dedo</span>}
+        <div className="pointer-events-none absolute left-6 right-6 bottom-8 border-b border-line-strong" />
       </div>
-      <button type="button" onClick={limpar} className="mt-2 text-[10px] font-black uppercase tracking-wider text-gray-500 hover:text-red-600">↺ Limpar assinatura</button>
+      <button type="button" onClick={limpar} className="mt-2 text-[11px] font-bold text-gray-500 hover:text-red-600">↺ Limpar assinatura</button>
     </div>
   );
 }

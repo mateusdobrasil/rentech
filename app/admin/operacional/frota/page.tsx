@@ -9,6 +9,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
+import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 const ROTA_CONTROLE = '/admin/operacional/frota/controle';
 
@@ -543,72 +544,33 @@ export default function VisualizacaoFrota() {
   // RENDERIZAÇÃO
   // ============================================================================
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar a Frota.</p>
-          <button onClick={() => router.push('/admin/operacional')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar a Frota." voltarPara="/admin/operacional" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
 
-      {/* IDENTIFICAÇÃO E NAVEGAÇÃO ALINHADOS À NAVBAR GLOBAL */}
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">
-          🚚 <strong>Olá, {usuarioAtual}</strong>. Consulte os veículos da frota e registre manutenções.
-        </p>
-        <div className="flex gap-2 w-full md:w-auto">
-          {podeGerenciar && (
-            <button onClick={() => router.push(ROTA_CONTROLE)} className="flex-1 md:flex-none text-[10px] md:text-xs font-black bg-[#336699] hover:bg-[#284B8C] text-white px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-              ⚙️ Gerenciar Frota
-            </button>
-          )}
-          <button onClick={() => router.push('/admin/operacional')} className="flex-1 md:flex-none text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-            ⬅ VOLTAR AO HUB
-          </button>
-        </div>
+
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Controle de Frota" descricao="Consulte os veículos da frota e registre manutenções."
+          acoes={podeGerenciar ? <button onClick={() => router.push(ROTA_CONTROLE)} className={botaoCls('primario')}>⚙️ Gerenciar frota</button> : undefined} /></div>
       </div>
 
       {/* ABAS */}
-      <div className="px-4 md:px-8 pt-4 flex-shrink-0 flex flex-wrap gap-2 border-b border-[#E2E8F0] bg-white">
-        <button
-          onClick={() => setAbaAtiva('veiculos')}
-          className={`px-5 py-3 text-xs font-black uppercase tracking-wider rounded-t-lg transition-colors ${abaAtiva === 'veiculos' ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}
-        >
-          🚚 Veículos {veiculosComAlerta.length > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{veiculosComAlerta.length}</span>}
-        </button>
-        <button
-          onClick={() => setAbaAtiva('manutencao')}
-          className={`px-5 py-3 text-xs font-black uppercase tracking-wider rounded-t-lg transition-colors ${abaAtiva === 'manutencao' ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}
-        >
-          🔧 Manutenção
-        </button>
-        <button
-          onClick={() => setAbaAtiva('checklists')}
-          className={`px-5 py-3 text-xs font-black uppercase tracking-wider rounded-t-lg transition-colors ${abaAtiva === 'checklists' ? 'bg-[#336699] text-white' : 'text-[#64748B] hover:bg-[#F0F4F8]'}`}
-        >
-          ✅ Checklist Veículos {checklistEmAndamentoCount > 0 && <span className="ml-1 bg-blue-500 text-white rounded-full px-1.5 py-0.5 text-[9px]">{checklistEmAndamentoCount}</span>}
-        </button>
+      <div className="px-4 md:px-8 pt-4 flex-shrink-0">
+        <Abas
+          abas={[
+            { id: 'veiculos', rotulo: '🚚 Veículos', contador: veiculosComAlerta.length },
+            { id: 'manutencao', rotulo: '🔧 Manutenção' },
+            { id: 'checklists', rotulo: '✅ Checklist Veículos', contador: checklistEmAndamentoCount },
+          ]}
+          ativa={abaAtiva}
+          onChange={setAbaAtiva}
+        />
       </div>
 
       {/* ============================================================================ */}
@@ -617,15 +579,15 @@ export default function VisualizacaoFrota() {
       {abaAtiva === 'veiculos' && (
         <div className="px-4 md:px-8 py-6 flex-grow flex flex-col">
           {veiculosComAlerta.length > 0 && (
-            <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold px-4 py-3 rounded-lg">
+            <div className="mb-4 bg-amber-50 border border-amber-300 text-amber-800 text-xs font-semibold px-4 py-3 rounded-lg">
               ⚠️ {veiculosComAlerta.length} veículo(s) com Seguro, Licenciamento, IPVA ou Contrato de Locação vencido ou vencendo nos próximos 30 dias.
             </div>
           )}
 
           {loading ? (
-            <div className="text-center py-12 text-[#94A3B8] font-bold text-sm">Carregando frota...</div>
+            <div className="text-center py-12 text-subtle font-semibold text-sm">Carregando frota...</div>
           ) : veiculos.length === 0 ? (
-            <div className="text-center py-12 text-[#94A3B8] font-bold text-sm bg-white rounded-xl border border-dashed border-[#CBD5E1]">Nenhum veículo disponível para visualização no momento.</div>
+            <div className="text-center py-12 text-subtle font-semibold text-sm bg-white rounded-lg border border-dashed border-line-strong">Nenhum veículo disponível para visualização no momento.</div>
           ) : (
             <div className="flex flex-col md:flex-row gap-5 flex-grow min-h-0">
               {/* SIDEBAR: busca, filtros e lista de veículos */}
@@ -633,47 +595,47 @@ export default function VisualizacaoFrota() {
                 <input
                   type="text"
                   placeholder="🔍 Buscar..."
-                  className="p-2.5 border-2 border-[#E2E8F0] rounded-lg text-sm font-semibold text-[#0C1D4D] focus:border-[#336699] outline-none bg-white"
+                  className="p-2.5 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none bg-white"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                 />
                 <div className="flex gap-2">
                   <select
-                    className="flex-1 p-2 border-2 border-[#E2E8F0] rounded-lg text-[11px] font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer bg-white"
+                    className="flex-1 p-2 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white"
                     value={filtroStatus}
                     onChange={(e) => setFiltroStatus(e.target.value)}
                   >
-                    <option value="TODOS">TODOS OS STATUS</option>
+                    <option value="TODOS">Todos os status</option>
                     {STATUS_VEICULO.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                   <select
-                    className="flex-1 p-2 border-2 border-[#E2E8F0] rounded-lg text-[11px] font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer bg-white"
+                    className="flex-1 p-2 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white"
                     value={filtroPropriedade}
                     onChange={(e) => setFiltroPropriedade(e.target.value)}
                   >
-                    <option value="TODOS">PRÓPRIO / ALUGADO</option>
+                    <option value="TODOS">Próprio / alugado</option>
                     {PROPRIEDADE_VEICULO.map(p => <option key={p} value={p}>{p}</option>)}
                   </select>
                 </div>
                 <select
-                  className="p-2 border-2 border-[#E2E8F0] rounded-lg text-[11px] font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="p-2 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
                   value={filtroEmpresaId ?? ''}
                   onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                   disabled={empresasCatalogoVisivel.length <= 1}
                 >
-                  {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 TODAS AS EMPRESAS</option>}
+                  {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
                   {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                 </select>
 
-                <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-sm overflow-y-auto flex-grow max-h-[70vh] md:max-h-none divide-y divide-[#F1F5F9]">
+                <div className="bg-white rounded-lg border border-line shadow-sm overflow-y-auto flex-grow max-h-[70vh] md:max-h-none divide-y divide-surface-muted">
                   {veiculosFiltrados.length === 0 ? (
-                    <p className="text-center text-[#94A3B8] text-xs font-bold p-6">Nenhum veículo encontrado.</p>
+                    <p className="text-center text-subtle text-xs font-semibold p-6">Nenhum veículo encontrado.</p>
                   ) : (
                     veiculosFiltrados.map(v => (
                       <button
                         key={v.id}
                         onClick={() => setVeiculoSelecionadoId(v.id)}
-                        className={`w-full text-left p-3 flex items-center gap-3 transition-colors ${v.id === veiculoSelecionadoId ? 'bg-blue-50 border-l-4 border-[#336699]' : 'hover:bg-[#F8FAFC] border-l-4 border-transparent'}`}
+                        className={`w-full text-left p-3 flex items-center gap-3 transition-colors ${v.id === veiculoSelecionadoId ? 'bg-blue-50 border-l-4 border-accent' : 'hover:bg-surface-alt border-l-4 border-transparent'}`}
                       >
                         <span className="relative text-2xl flex-shrink-0">
                           {ICONE_TIPO[v.tipo] || '🚙'}
@@ -689,10 +651,10 @@ export default function VisualizacaoFrota() {
                           })()}
                         </span>
                         <div className="min-w-0 flex-grow">
-                          <p className="font-black text-[#0C1D4D] text-xs uppercase truncate">{v.apelido}</p>
-                          <p className="text-[10px] text-[#64748B] font-bold uppercase">{v.placa}</p>
+                          <p className="font-medium text-navy text-xs truncate">{v.apelido}</p>
+                          <p className="text-[12px] text-muted font-medium">{v.placa}</p>
                         </div>
-                        <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full border flex-shrink-0 ${COR_STATUS[v.status] || COR_STATUS['INATIVO']}`}>{v.status}</span>
+                        <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full border flex-shrink-0 ${COR_STATUS[v.status] || COR_STATUS['INATIVO']}`}>{v.status}</span>
                       </button>
                     ))
                   )}
@@ -700,9 +662,9 @@ export default function VisualizacaoFrota() {
               </div>
 
               {/* FICHA COMPLETA DO VEÍCULO SELECIONADO */}
-              <div className="flex-grow bg-white rounded-2xl border border-[#E2E8F0] shadow-sm overflow-y-auto">
+              <div className="flex-grow bg-white rounded-xl border border-line shadow-sm overflow-y-auto">
                 {!veiculoDetalhe ? (
-                  <div className="h-full flex items-center justify-center text-[#94A3B8] text-sm font-bold p-12 text-center">Selecione um veículo na lista ao lado para ver a ficha completa.</div>
+                  <div className="h-full flex items-center justify-center text-subtle text-sm font-semibold p-12 text-center">Selecione um veículo na lista ao lado para ver a ficha completa.</div>
                 ) : (
                   <FichaVeiculo veiculo={veiculoDetalhe} documentos={documentos.filter(d => d.veiculo_id === veiculoDetalhe.id)} empresasCatalogo={empresasCatalogo} onVerManutencoes={() => { setFiltroManutencaoVeiculoId(veiculoDetalhe.id); setAbaAtiva('manutencao'); }} />
                 )}
@@ -717,23 +679,23 @@ export default function VisualizacaoFrota() {
       {/* ============================================================================ */}
       {abaAtiva === 'manutencao' && (
         <div className="px-4 md:px-8 py-6 flex-grow flex flex-col">
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-[#E2E8F0] flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
+          <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
             <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
               <select
-                className="w-full md:w-96 p-3 border-2 border-[#E2E8F0] rounded-lg text-sm font-bold text-[#0C1D4D] focus:border-[#336699] outline-none cursor-pointer"
+                className="w-full md:w-96 p-3 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none cursor-pointer"
                 value={filtroManutencaoVeiculoId}
                 onChange={(e) => setFiltroManutencaoVeiculoId(e.target.value)}
               >
-                <option value="">TODOS OS VEÍCULOS</option>
+                <option value="">Todos os veículos</option>
                 {veiculosFiltrados.map(v => <option key={v.id} value={v.id}>{v.apelido} ({v.placa})</option>)}
               </select>
               <select
-                className="p-3 border-2 border-[#E2E8F0] rounded-lg text-[11px] font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+                className="p-3 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
                 value={filtroEmpresaId ?? ''}
                 onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                 disabled={empresasCatalogoVisivel.length <= 1}
               >
-                {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 TODAS AS EMPRESAS</option>}
+                {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
             </div>
@@ -741,7 +703,7 @@ export default function VisualizacaoFrota() {
             <div className="flex gap-2 w-full md:w-auto">
               <button
                 onClick={() => setModalTipos(true)}
-                className="flex-1 md:flex-none bg-[#E2E8F0] hover:bg-[#CBD5E1] text-[#0C1D4D] px-4 py-3 rounded-lg font-black text-xs uppercase tracking-wider transition-colors shadow-sm border border-[#CBD5E1]"
+                className="flex-1 md:flex-none bg-line hover:bg-line-strong text-navy px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong"
               >
                 🏷️ Tipos
               </button>
@@ -749,7 +711,7 @@ export default function VisualizacaoFrota() {
                 onClick={abrirModalNovaManutencao}
                 disabled={!filtroManutencaoVeiculoId}
                 title={!filtroManutencaoVeiculoId ? 'Selecione ou clique em um veículo para registrar uma manutenção' : undefined}
-                className="flex-1 md:flex-none bg-[#336699] hover:bg-[#284B8C] text-white px-6 py-3 rounded-lg font-black text-xs uppercase tracking-wider transition-colors shadow-md hover:shadow-lg disabled:opacity-40 disabled:cursor-not-allowed"
+                className={`${botaoCls('primario', 'sm')} flex-1`}
               >
                 ➕ Nova Manutenção
               </button>
@@ -757,27 +719,27 @@ export default function VisualizacaoFrota() {
           </div>
 
           {loading ? (
-            <div className="text-center py-12 text-[#94A3B8] font-bold text-sm">Carregando manutenções...</div>
+            <div className="text-center py-12 text-subtle font-semibold text-sm">Carregando manutenções...</div>
           ) : (
-            <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] flex-grow overflow-auto">
-              <table className="w-full text-left border-collapse min-w-[1000px]">
-                <thead className="bg-[#F8FAFC] sticky top-0 shadow-sm z-10">
-                  <tr className="text-[#64748B] text-[10px] uppercase tracking-wider font-bold">
-                    <th className="p-4 border-b-2 border-[#E2E8F0] w-44">Veículo</th>
-                    <th className="p-4 border-b-2 border-[#E2E8F0] w-36">Tipo</th>
-                    <th className="p-4 border-b-2 border-[#E2E8F0] w-28">Data</th>
-                    <th className="p-4 border-b-2 border-[#E2E8F0] w-24 text-center">KM</th>
-                    <th className="p-4 border-b-2 border-[#E2E8F0] w-28 text-center">Custo</th>
-                    <th className="p-4 border-b-2 border-[#E2E8F0] w-40">Oficina / Fornecedor</th>
-                    <th className="p-4 border-b-2 border-[#E2E8F0]">Descrição</th>
-                    <th className="p-4 border-b-2 border-[#E2E8F0] w-40">Próxima</th>
-                    <th className="p-4 border-b-2 border-[#E2E8F0] w-16 text-center">Anexo</th>
-                    <th className="p-4 border-b-2 border-[#E2E8F0] w-16 text-center">Ações</th>
+            <div className="bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+              <table className={`${tab.tabela} min-w-[1000px]`}>
+                <thead className="sticky top-0 z-10">
+                  <tr className={tab.cabecalho}>
+                    <th className={`${tab.th} border-b-2 border-line w-44`}>Veículo</th>
+                    <th className={`${tab.th} border-b-2 border-line w-36`}>Tipo</th>
+                    <th className={`${tab.th} border-b-2 border-line w-28`}>Data</th>
+                    <th className={`${tab.th} border-b-2 border-line w-24 text-center`}>KM</th>
+                    <th className={`${tab.th} border-b-2 border-line w-28 text-center`}>Custo</th>
+                    <th className={`${tab.th} border-b-2 border-line w-40`}>Oficina / Fornecedor</th>
+                    <th className={`${tab.th} border-b-2 border-line`}>Descrição</th>
+                    <th className={`${tab.th} border-b-2 border-line w-40`}>Próxima</th>
+                    <th className={`${tab.th} border-b-2 border-line w-16 text-center`}>Anexo</th>
+                    <th className={`${tab.th} border-b-2 border-line w-16 text-center`}>Ações</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] text-xs">
+                <tbody className="divide-y divide-line text-xs">
                   {manutencoesExibidas.length === 0 ? (
-                    <tr><td colSpan={10} className="text-center py-12 text-[#94A3B8] font-bold text-sm">{filtroManutencaoVeiculoId ? 'Nenhuma manutenção registrada para este veículo.' : 'Nenhuma manutenção registrada.'}</td></tr>
+                    <tr><td colSpan={10} className="text-center py-12 text-subtle font-semibold text-sm">{filtroManutencaoVeiculoId ? 'Nenhuma manutenção registrada para este veículo.' : 'Nenhuma manutenção registrada.'}</td></tr>
                   ) : (
                     manutencoesExibidas.map(m => {
                       const proxima = getStatusVencimento(m.proxima_data);
@@ -785,25 +747,25 @@ export default function VisualizacaoFrota() {
                         <tr
                           key={m.id}
                           onClick={() => setPreviewManutencao(m)}
-                          className="cursor-pointer transition-colors hover:bg-[#F8FAFC]"
+                          className="cursor-pointer transition-colors hover:bg-surface-alt"
                           title="Clique para ver os detalhes"
                         >
-                          <td className="p-4 font-black text-[#0C1D4D] text-[11px] uppercase truncate max-w-[170px]" title={getVeiculoNome(m.veiculo_id)}>{getVeiculoNome(m.veiculo_id)}</td>
-                          <td className="p-4"><span className="bg-[#E2E8F0] text-[#475569] font-black px-2 py-1 rounded text-[9px] uppercase tracking-widest">{m.tipo}</span></td>
-                          <td className="p-4 font-bold text-[#0C1D4D]">{new Date(`${m.data}T00:00:00`).toLocaleDateString('pt-BR')}</td>
-                          <td className="p-4 text-center text-[#64748B] font-medium">{m.km_atual ? `${m.km_atual.toLocaleString('pt-BR')} km` : '-'}</td>
-                          <td className="p-4 text-center font-bold text-[#0A2A4A]">{m.custo ? m.custo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
-                          <td className="p-4 text-[#475569]">{m.fornecedor || '-'}</td>
-                          <td className="p-4 text-[#475569] max-w-[260px] truncate" title={m.descricao}>{m.descricao || '-'}</td>
+                          <td className="p-4 font-medium text-navy text-[11px] truncate max-w-[170px]" title={getVeiculoNome(m.veiculo_id)}>{getVeiculoNome(m.veiculo_id)}</td>
+                          <td className="p-4"><span className="bg-line text-slate-600 font-medium px-2 py-1 rounded text-[11px]">{m.tipo}</span></td>
+                          <td className="p-4 font-semibold text-navy">{new Date(`${m.data}T00:00:00`).toLocaleDateString('pt-BR')}</td>
+                          <td className="p-4 text-center text-muted font-medium">{m.km_atual ? `${m.km_atual.toLocaleString('pt-BR')} km` : '-'}</td>
+                          <td className="p-4 text-center font-semibold text-ink">{m.custo ? m.custo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
+                          <td className="p-4 text-slate-600">{m.fornecedor || '-'}</td>
+                          <td className="p-4 text-slate-600 max-w-[260px] truncate" title={m.descricao}>{m.descricao || '-'}</td>
                           <td className="p-4">
-                            {m.proxima_data ? <span className={`text-[9px] font-black uppercase px-2 py-1 rounded border ${proxima.cor}`}>{proxima.texto}</span> : <span className="text-[#CBD5E1]">-</span>}
+                            {m.proxima_data ? <span className={`text-[11px] font-medium px-2 py-1 rounded border ${proxima.cor}`}>{proxima.texto}</span> : <span className="text-line-strong">-</span>}
                           </td>
                           <td className="p-4 text-center">
                             {m.anexo_url ? <a href={m.anexo_url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()} title="Ver anexo">📎</a> : '-'}
                           </td>
                           <td className="p-4 text-center">
                             {podeGerenciar ? (
-                              <button onClick={e => { e.stopPropagation(); abrirModalEditarManutencao(m); }} className="text-amber-600 hover:bg-amber-50 px-2 py-1 rounded text-xs font-black transition-colors" title="Editar manutenção">✏️</button>
+                              <button onClick={e => { e.stopPropagation(); abrirModalEditarManutencao(m); }} className="text-amber-600 hover:bg-amber-50 px-2 py-1 rounded text-xs font-bold transition-colors" title="Editar manutenção">✏️</button>
                             ) : '-'}
                           </td>
                         </tr>
@@ -822,20 +784,20 @@ export default function VisualizacaoFrota() {
       {/* ============================================================================ */}
       {abaAtiva === 'checklists' && (
         <div className="px-4 md:px-8 py-6 flex-grow flex flex-col">
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-[#E2E8F0] flex flex-col md:flex-row gap-3 justify-between items-center mb-6">
+          <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col md:flex-row gap-3 justify-between items-center mb-6">
             <input
               type="text"
               value={checklistBusca}
               onChange={(e) => { setChecklistBusca(e.target.value); setChecklistPagina(0); }}
               placeholder="🔍 Buscar por motorista ou destino..."
-              className="w-full md:flex-1 p-2.5 border-2 border-[#E2E8F0] rounded-lg text-sm font-semibold text-[#0C1D4D] focus:border-[#336699] outline-none bg-white"
+              className="w-full md:flex-1 p-2.5 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none bg-white"
             />
             <select
               value={checklistFiltroStatus}
               onChange={(e) => { setChecklistFiltroStatus(e.target.value); setChecklistPagina(0); }}
-              className="w-full md:w-56 p-2.5 border-2 border-[#E2E8F0] rounded-lg text-[11px] font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer bg-white"
+              className="w-full md:w-56 p-2.5 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white"
             >
-              <option value="">TODOS OS STATUS</option>
+              <option value="">Todos os status</option>
               <option value="EM_ANDAMENTO">Em Andamento</option>
               <option value="FINALIZADO">Finalizado</option>
             </select>
@@ -843,45 +805,45 @@ export default function VisualizacaoFrota() {
               value={filtroEmpresaId ?? ''}
               onChange={(e) => { setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null); setChecklistPagina(0); }}
               disabled={empresasCatalogoVisivel.length <= 1}
-              className="w-full md:w-56 p-2.5 border-2 border-[#E2E8F0] rounded-lg text-[11px] font-bold text-[#64748B] focus:border-[#336699] outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full md:w-56 p-2.5 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
             >
-              {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 TODAS AS EMPRESAS</option>}
+              {empresasCatalogoVisivel.length !== 1 && <option value="">🏭 Todas as empresas</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-[#E2E8F0] flex-grow overflow-auto relative min-h-[160px]">
+          <div className="bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto relative min-h-[160px]">
             {checklistLoading && (
               <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
-                <div className="w-8 h-8 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div>
+                <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
               </div>
             )}
-            <table className="w-full text-left border-collapse min-w-[900px]">
-              <thead className="bg-[#F8FAFC] sticky top-0 shadow-sm z-[5]">
-                <tr className="text-[#64748B] text-[10px] uppercase tracking-wider font-bold">
-                  <th className="p-4 border-b-2 border-[#E2E8F0] w-32">Número</th>
-                  <th className="p-4 border-b-2 border-[#E2E8F0] w-44">Veículo</th>
-                  <th className="p-4 border-b-2 border-[#E2E8F0] w-40">Motorista</th>
-                  <th className="p-4 border-b-2 border-[#E2E8F0] w-36">Saída</th>
-                  <th className="p-4 border-b-2 border-[#E2E8F0] w-36">Retorno</th>
-                  <th className="p-4 border-b-2 border-[#E2E8F0] text-center w-32">KM</th>
-                  <th className="p-4 border-b-2 border-[#E2E8F0] w-32">Status</th>
+            <table className={`${tab.tabela} min-w-[900px]`}>
+              <thead className="sticky top-0 z-10">
+                <tr className={tab.cabecalho}>
+                  <th className={`${tab.th} border-b-2 border-line w-32`}>Número</th>
+                  <th className={`${tab.th} border-b-2 border-line w-44`}>Veículo</th>
+                  <th className={`${tab.th} border-b-2 border-line w-40`}>Motorista</th>
+                  <th className={`${tab.th} border-b-2 border-line w-36`}>Saída</th>
+                  <th className={`${tab.th} border-b-2 border-line w-36`}>Retorno</th>
+                  <th className={`${tab.th} border-b-2 border-line text-center w-32`}>KM</th>
+                  <th className={`${tab.th} border-b-2 border-line w-32`}>Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-xs">
+              <tbody className="divide-y divide-line text-xs">
                 {checklistsVeiculo.length === 0 && !checklistLoading ? (
-                  <tr><td colSpan={7} className="text-center py-12 text-[#94A3B8] font-bold text-sm">Nenhum checklist registrado.</td></tr>
+                  <tr><td colSpan={7} className="text-center py-12 text-subtle font-semibold text-sm">Nenhum checklist registrado.</td></tr>
                 ) : (
                   checklistsVeiculo.map(c => (
-                    <tr key={c.id} onClick={() => abrirPreviewChecklist(c)} className="cursor-pointer transition-colors hover:bg-[#F8FAFC]" title="Clique para ver os detalhes">
-                      <td className="p-4 font-black text-[#0C1D4D]">{gerarNumeroChecklist(c.numero)}</td>
-                      <td className="p-4 font-bold text-[#0C1D4D] text-[11px] uppercase truncate max-w-[170px]" title={getVeiculoNome(c.veiculo_id)}>{getVeiculoNome(c.veiculo_id)}</td>
-                      <td className="p-4 text-[#475569] font-semibold">{c.motorista_nome}</td>
-                      <td className="p-4 text-[#475569]">{formatarDataHoraBR(c.saida_em)}</td>
-                      <td className="p-4 text-[#475569]">{formatarDataHoraBR(c.retorno_em)}</td>
-                      <td className="p-4 text-center text-[#64748B] font-medium">{c.km_inicial ?? '-'}{c.km_final ? ` → ${c.km_final}` : ''}</td>
+                    <tr key={c.id} onClick={() => abrirPreviewChecklist(c)} className="cursor-pointer transition-colors hover:bg-surface-alt" title="Clique para ver os detalhes">
+                      <td className="p-4 font-bold text-navy">{gerarNumeroChecklist(c.numero)}</td>
+                      <td className="p-4 font-semibold text-navy text-[11px] truncate max-w-[170px]" title={getVeiculoNome(c.veiculo_id)}>{getVeiculoNome(c.veiculo_id)}</td>
+                      <td className="p-4 text-slate-600 font-semibold">{c.motorista_nome}</td>
+                      <td className="p-4 text-slate-600">{formatarDataHoraBR(c.saida_em)}</td>
+                      <td className="p-4 text-slate-600">{formatarDataHoraBR(c.retorno_em)}</td>
+                      <td className="p-4 text-center text-muted font-medium">{c.km_inicial ?? '-'}{c.km_final ? ` → ${c.km_final}` : ''}</td>
                       <td className="p-4">
-                        <span className={`text-[9px] font-black uppercase px-2 py-1 rounded-full border ${COR_STATUS_CHECKLIST[c.status]}`}>{LABEL_STATUS_CHECKLIST[c.status]}</span>
+                        <span className={`text-[11px] font-medium px-2 py-1 rounded-full border ${COR_STATUS_CHECKLIST[c.status]}`}>{LABEL_STATUS_CHECKLIST[c.status]}</span>
                       </td>
                     </tr>
                   ))
@@ -891,13 +853,13 @@ export default function VisualizacaoFrota() {
           </div>
 
           <div className="flex justify-between items-center mt-4">
-            <button onClick={() => setChecklistPagina(p => Math.max(0, p - 1))} disabled={checklistPagina === 0 || checklistLoading} className="text-xs font-black uppercase tracking-wider bg-[#F0F4F8] text-[#0C1D4D] px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E2E8F0] transition-colors">
+            <button onClick={() => setChecklistPagina(p => Math.max(0, p - 1))} disabled={checklistPagina === 0 || checklistLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
               ⬅ Anterior
             </button>
-            <span className="text-xs font-bold text-[#64748B]">
+            <span className="text-xs font-semibold text-muted">
               Página {checklistTotal === 0 ? 0 : checklistPagina + 1} de {Math.max(1, Math.ceil(checklistTotal / TAMANHO_PAGINA_CHECKLIST))}
             </span>
-            <button onClick={() => setChecklistPagina(p => p + 1)} disabled={(checklistPagina + 1) * TAMANHO_PAGINA_CHECKLIST >= checklistTotal || checklistLoading} className="text-xs font-black uppercase tracking-wider bg-[#F0F4F8] text-[#0C1D4D] px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E2E8F0] transition-colors">
+            <button onClick={() => setChecklistPagina(p => p + 1)} disabled={(checklistPagina + 1) * TAMANHO_PAGINA_CHECKLIST >= checklistTotal || checklistLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
               Próxima ➡
             </button>
           </div>
@@ -909,26 +871,26 @@ export default function VisualizacaoFrota() {
       {/* ============================================================================ */}
       {previewChecklist && (
         <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white flex-shrink-0">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-black uppercase tracking-wider text-sm">✅ {gerarNumeroChecklist(previewChecklist.numero)}</h3>
-                <p className="text-[10px] text-blue-200 mt-0.5">{getVeiculoNome(previewChecklist.veiculo_id)} · {previewChecklist.motorista_nome}</p>
+                <h3 className="font-bold text-sm">✅ {gerarNumeroChecklist(previewChecklist.numero)}</h3>
+                <p className="text-[11px] text-blue-200 mt-0.5">{getVeiculoNome(previewChecklist.veiculo_id)} · {previewChecklist.motorista_nome}</p>
               </div>
               <button onClick={() => setPreviewChecklist(null)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-6">
               <div className="flex items-center gap-2">
-                <span className={`text-[10px] font-black uppercase px-3 py-1.5 rounded-full border ${COR_STATUS_CHECKLIST[previewChecklist.status]}`}>{LABEL_STATUS_CHECKLIST[previewChecklist.status]}</span>
+                <span className={`text-[11px] font-medium px-3 py-1.5 rounded-full border ${COR_STATUS_CHECKLIST[previewChecklist.status]}`}>{LABEL_STATUS_CHECKLIST[previewChecklist.status]}</span>
               </div>
 
               {previewChecklistLoading ? (
-                <div className="text-center py-8 text-[#94A3B8] font-bold text-sm">Carregando detalhes...</div>
+                <div className="text-center py-8 text-subtle font-semibold text-sm">Carregando detalhes...</div>
               ) : (
                 <>
                   <div>
-                    <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">🚚 Saída</h4>
+                    <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">🚚 Saída</h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
                       <Campo label="Data/Hora" valor={formatarDataHoraBR(previewChecklist.saida_em)} />
                       <Campo label="KM Inicial" valor={previewChecklist.km_inicial} />
@@ -937,18 +899,18 @@ export default function VisualizacaoFrota() {
                     </div>
                     <ul className="space-y-1">
                       {previewChecklistItens.filter(i => i.etapa === 'SAIDA').map(i => (
-                        <li key={i.id} className="flex items-center gap-2 text-sm text-[#0C1D4D] font-medium">
+                        <li key={i.id} className="flex items-center gap-2 text-sm text-navy font-medium">
                           <span>{i.marcado ? '✅' : '⬜'}</span> {i.descricao}
                         </li>
                       ))}
                     </ul>
-                    {previewChecklist.observacoes_saida && <p className="text-sm text-[#475569] font-medium whitespace-pre-wrap mt-2">{previewChecklist.observacoes_saida}</p>}
+                    {previewChecklist.observacoes_saida && <p className="text-sm text-slate-600 font-medium whitespace-pre-wrap mt-2">{previewChecklist.observacoes_saida}</p>}
                   </div>
 
                   <div>
-                    <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">🔁 Retorno</h4>
+                    <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">🔁 Retorno</h4>
                     {previewChecklist.status === 'EM_ANDAMENTO' ? (
-                      <p className="text-xs text-[#94A3B8] font-bold">Ainda não finalizado.</p>
+                      <p className="text-xs text-subtle font-semibold">Ainda não finalizado.</p>
                     ) : (
                       <>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
@@ -958,27 +920,27 @@ export default function VisualizacaoFrota() {
                         </div>
                         <ul className="space-y-1">
                           {previewChecklistItens.filter(i => i.etapa === 'RETORNO').map(i => (
-                            <li key={i.id} className="flex items-center gap-2 text-sm text-[#0C1D4D] font-medium">
+                            <li key={i.id} className="flex items-center gap-2 text-sm text-navy font-medium">
                               <span>{i.marcado ? '✅' : '⬜'}</span> {i.descricao}
                             </li>
                           ))}
                         </ul>
-                        {previewChecklist.observacoes_retorno && <p className="text-sm text-[#475569] font-medium whitespace-pre-wrap mt-2">{previewChecklist.observacoes_retorno}</p>}
+                        {previewChecklist.observacoes_retorno && <p className="text-sm text-slate-600 font-medium whitespace-pre-wrap mt-2">{previewChecklist.observacoes_retorno}</p>}
                       </>
                     )}
                   </div>
 
                   {previewChecklistAvarias.length > 0 && (
                     <div>
-                      <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">⚠️ Avarias Reportadas</h4>
+                      <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">⚠️ Avarias Reportadas</h4>
                       <div className="space-y-3">
                         {previewChecklistAvarias.map(a => (
-                          <div key={a.id} className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg p-3">
-                            <p className="text-[9px] font-black uppercase text-[#94A3B8] mb-1">{a.etapa === 'SAIDA' ? 'Saída' : 'Retorno'} · {formatarDataHoraBR(a.created_at)}</p>
-                            <p className="text-sm text-[#0C1D4D] font-medium">{a.descricao}</p>
+                          <div key={a.id} className="bg-surface-alt border border-line rounded-lg p-3">
+                            <p className="text-[12px] font-medium text-subtle mb-1">{a.etapa === 'SAIDA' ? 'Saída' : 'Retorno'} · {formatarDataHoraBR(a.created_at)}</p>
+                            <p className="text-sm text-navy font-medium">{a.descricao}</p>
                             {a.foto_url && (
                               <a href={a.foto_url} target="_blank" rel="noopener noreferrer" className="inline-block mt-2">
-                                <img src={a.foto_url} alt="Foto da avaria" className="max-h-40 rounded-lg border border-[#E2E8F0]" />
+                                <img src={a.foto_url} alt="Foto da avaria" className="max-h-40 rounded-lg border border-line" />
                               </a>
                             )}
                           </div>
@@ -990,8 +952,8 @@ export default function VisualizacaoFrota() {
               )}
             </div>
 
-            <div className="p-5 border-t border-[#E2E8F0] bg-white flex-shrink-0">
-              <button onClick={() => setPreviewChecklist(null)} className="w-full py-3 bg-[#E2E8F0] text-[#0C1D4D] font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-[#CBD5E1] transition-colors">
+            <div className="p-5 border-t border-line bg-white flex-shrink-0">
+              <button onClick={() => setPreviewChecklist(null)} className="w-full py-3 bg-line text-navy font-semibold text-xs rounded-lg hover:bg-line-strong transition-colors">
                 Fechar
               </button>
             </div>
@@ -1004,73 +966,73 @@ export default function VisualizacaoFrota() {
       {/* ============================================================================ */}
       {modalManutencao.open && modalManutencao.m && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white flex-shrink-0">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-black uppercase tracking-wider text-sm">{modalManutencao.isNew ? '🔧 Nova Manutenção' : '✏️ Editar Manutenção'}</h3>
-                <p className="text-[10px] text-blue-200 mt-0.5">Veículo: {getVeiculoNome(modalManutencao.m.veiculo_id || '')}</p>
+                <h3 className="font-bold text-sm">{modalManutencao.isNew ? '🔧 Nova Manutenção' : '✏️ Editar Manutenção'}</h3>
+                <p className="text-[11px] text-blue-200 mt-0.5">Veículo: {getVeiculoNome(modalManutencao.m.veiculo_id || '')}</p>
               </div>
               <button onClick={() => setModalManutencao({ open: false, isNew: true, m: null })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-4 bg-[#F8FAFC]">
+            <div className="p-6 overflow-y-auto space-y-4 bg-surface-alt">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Tipo</label>
-                  <select className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm font-semibold cursor-pointer bg-white" value={modalManutencao.m.tipo || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, tipo: e.target.value } })}>
+                  <label className="block text-[12px] font-medium text-muted mb-1">Tipo</label>
+                  <select className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm font-semibold cursor-pointer bg-white" value={modalManutencao.m.tipo || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, tipo: e.target.value } })}>
                     {tiposManutencao.length === 0 && <option value="">-- Cadastre um tipo em "🏷️ Tipos" --</option>}
                     {tiposManutencao.map(t => <option key={t.id} value={t.nome}>{t.nome}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Data</label>
-                  <input type="date" className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm bg-white" value={modalManutencao.m.data || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, data: e.target.value } })} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Data</label>
+                  <input type="date" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={modalManutencao.m.data || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, data: e.target.value } })} />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">KM Atual</label>
-                  <input type="number" className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm bg-white" value={modalManutencao.m.km_atual ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, km_atual: e.target.value ? parseFloat(e.target.value) : undefined } })} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">KM Atual</label>
+                  <input type="number" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={modalManutencao.m.km_atual ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, km_atual: e.target.value ? parseFloat(e.target.value) : undefined } })} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Custo (R$)</label>
-                  <input type="number" step="0.01" className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm bg-white" value={modalManutencao.m.custo ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, custo: e.target.value ? parseFloat(e.target.value) : undefined } })} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Custo (R$)</label>
+                  <input type="number" step="0.01" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={modalManutencao.m.custo ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, custo: e.target.value ? parseFloat(e.target.value) : undefined } })} />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Oficina / Fornecedor</label>
-                <input type="text" className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm bg-white" value={modalManutencao.m.fornecedor || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, fornecedor: up(e.target.value) } })} />
+                <label className="block text-[12px] font-medium text-muted mb-1">Oficina / Fornecedor</label>
+                <input type="text" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={modalManutencao.m.fornecedor || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, fornecedor: up(e.target.value) } })} />
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Descrição</label>
-                <textarea rows={3} className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm resize-none bg-white" value={modalManutencao.m.descricao || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, descricao: up(e.target.value) } })} />
+                <label className="block text-[12px] font-medium text-muted mb-1">Descrição</label>
+                <textarea rows={3} className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm resize-none bg-white" value={modalManutencao.m.descricao || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, descricao: up(e.target.value) } })} />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Próxima Manutenção (Data)</label>
-                  <input type="date" className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm bg-white" value={modalManutencao.m.proxima_data || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, proxima_data: e.target.value } })} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Próxima Manutenção (Data)</label>
+                  <input type="date" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={modalManutencao.m.proxima_data || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, proxima_data: e.target.value } })} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Próxima Manutenção (KM)</label>
-                  <input type="number" className="w-full p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-sm bg-white" value={modalManutencao.m.proxima_km ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, proxima_km: e.target.value ? parseFloat(e.target.value) : undefined } })} />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Próxima Manutenção (KM)</label>
+                  <input type="number" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={modalManutencao.m.proxima_km ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, proxima_km: e.target.value ? parseFloat(e.target.value) : undefined } })} />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Anexar Nota Fiscal / Comprovante</label>
-                <input type="file" accept=".pdf,image/*" className="w-full p-1.5 border border-[#CBD5E1] rounded-lg outline-none text-xs bg-white" onChange={e => setArquivoAnexo(e.target.files?.[0] || null)} />
+                <label className="block text-[12px] font-medium text-muted mb-1">Anexar Nota Fiscal / Comprovante</label>
+                <input type="file" accept=".pdf,image/*" className="w-full p-1.5 border border-line-strong rounded-lg outline-none text-xs bg-white" onChange={e => setArquivoAnexo(e.target.files?.[0] || null)} />
                 {modalManutencao.m.anexo_url && !arquivoAnexo && (
-                  <a href={modalManutencao.m.anexo_url} target="_blank" rel="noopener noreferrer" className="text-[10px] text-[#336699] font-bold underline mt-1 inline-block">📎 Ver anexo atual</a>
+                  <a href={modalManutencao.m.anexo_url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-accent font-semibold underline mt-1 inline-block">📎 Ver anexo atual</a>
                 )}
               </div>
             </div>
 
-            <div className="p-5 border-t border-[#E2E8F0] bg-white flex-shrink-0">
-              <button onClick={salvarManutencao} disabled={enviando} className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-black text-sm uppercase tracking-widest py-4 rounded-xl shadow-lg transition-colors disabled:opacity-50">
+            <div className="p-5 border-t border-line bg-white flex-shrink-0">
+              <button onClick={salvarManutencao} disabled={enviando} className={`${botaoCls('sucesso', 'md')} w-full`}>
                 {enviando ? '⏳ Enviando...' : modalManutencao.isNew ? '💾 Registrar Manutenção' : '💾 Salvar Alterações'}
               </button>
             </div>
@@ -1083,11 +1045,11 @@ export default function VisualizacaoFrota() {
       {/* ============================================================================ */}
       {previewManutencao && (
         <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white flex-shrink-0">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
-                <h3 className="font-black uppercase tracking-wider text-sm">🔧 {previewManutencao.tipo}</h3>
-                <p className="text-[10px] text-blue-200 mt-0.5">{getVeiculoNome(previewManutencao.veiculo_id)}</p>
+                <h3 className="font-bold text-sm">🔧 {previewManutencao.tipo}</h3>
+                <p className="text-[11px] text-blue-200 mt-0.5">{getVeiculoNome(previewManutencao.veiculo_id)}</p>
               </div>
               <button onClick={() => setPreviewManutencao(null)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
@@ -1101,8 +1063,8 @@ export default function VisualizacaoFrota() {
               </div>
 
               <div>
-                <span className="block text-[10px] font-bold text-[#94A3B8] uppercase tracking-wide mb-0.5">Descrição</span>
-                <p className="text-sm font-medium text-[#0C1D4D] whitespace-pre-wrap">{previewManutencao.descricao || '—'}</p>
+                <span className="block text-[12px] font-medium text-subtle mb-0.5">Descrição</span>
+                <p className="text-sm font-medium text-navy whitespace-pre-wrap">{previewManutencao.descricao || '—'}</p>
               </div>
 
               {(previewManutencao.proxima_data || previewManutencao.proxima_km) && (
@@ -1113,20 +1075,20 @@ export default function VisualizacaoFrota() {
               )}
 
               {previewManutencao.anexo_url && (
-                <a href={previewManutencao.anexo_url} target="_blank" rel="noopener noreferrer" className="inline-block bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs px-3 py-2 rounded-lg transition-colors">
+                <a href={previewManutencao.anexo_url} target="_blank" rel="noopener noreferrer" className="inline-block bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs px-3 py-2 rounded-lg transition-colors">
                   📎 Ver Anexo
                 </a>
               )}
             </div>
 
-            <div className="p-5 border-t border-[#E2E8F0] bg-white flex-shrink-0 flex gap-3">
-              <button onClick={() => setPreviewManutencao(null)} className="flex-1 py-3 bg-[#E2E8F0] text-[#0C1D4D] font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-[#CBD5E1] transition-colors">
+            <div className="p-5 border-t border-line bg-white flex-shrink-0 flex gap-3">
+              <button onClick={() => setPreviewManutencao(null)} className="flex-1 py-3 bg-line text-navy font-semibold text-xs rounded-lg hover:bg-line-strong transition-colors">
                 Fechar
               </button>
               {podeGerenciar && (
                 <button
                   onClick={() => { const m = previewManutencao; setPreviewManutencao(null); abrirModalEditarManutencao(m); }}
-                  className="flex-1 py-3 bg-[#336699] hover:bg-[#284B8C] text-white font-black text-xs uppercase tracking-wider rounded-lg shadow-lg transition-colors"
+                  className={`${botaoCls('primario', 'sm')} flex-1`}
                 >
                   ✏️ Editar
                 </button>
@@ -1141,20 +1103,20 @@ export default function VisualizacaoFrota() {
       {/* ============================================================================ */}
       {modalTipos && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-black uppercase tracking-wider text-sm">🏷️ Tipos de Manutenção</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
+              <h3 className="font-bold text-sm">🏷️ Tipos de Manutenção</h3>
               <button onClick={() => setModalTipos(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
-            <div className="p-6 overflow-y-auto bg-[#F8FAFC]">
-              <div className="bg-white p-4 rounded-xl border border-[#E2E8F0] shadow-sm mb-6">
-                <h4 className="text-[10px] font-black uppercase text-[#64748B] mb-3">Adicionar Novo Tipo</h4>
+            <div className="p-6 overflow-y-auto bg-surface-alt">
+              <div className="bg-white p-4 rounded-lg border border-line shadow-sm mb-6">
+                <h4 className="text-[11px] font-bold text-muted mb-3">Adicionar Novo Tipo</h4>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     placeholder="Ex: TROCA DE FILTRO"
-                    className="flex-grow p-2.5 border border-[#CBD5E1] rounded-lg outline-none focus:border-[#336699] text-xs font-semibold"
+                    className="flex-grow p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs font-semibold"
                     value={novoTipoNome}
                     onChange={(e) => setNovoTipoNome(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') adicionarTipoManutencao(); }}
@@ -1162,24 +1124,24 @@ export default function VisualizacaoFrota() {
                   <button
                     onClick={adicionarTipoManutencao}
                     disabled={!novoTipoNome.trim()}
-                    className="bg-[#16A34A] hover:bg-[#15803D] text-white px-4 py-2.5 rounded-lg font-black text-[10px] uppercase tracking-widest transition-colors disabled:opacity-50"
+                    className={botaoCls('sucesso', 'sm')}
                   >
                     Salvar
                   </button>
                 </div>
               </div>
 
-              <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#CBD5E1] pb-2 mb-3">Tipos Cadastrados</h4>
+              <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Tipos Cadastrados</h4>
               <div className="space-y-2">
                 {tiposManutencao.length === 0 ? (
-                  <p className="text-xs text-center text-[#94A3B8] py-4 bg-white border border-dashed border-[#CBD5E1] rounded-lg">Nenhum tipo cadastrado ainda.</p>
+                  <p className="text-xs text-center text-subtle py-4 bg-white border border-dashed border-line-strong rounded-lg">Nenhum tipo cadastrado ainda.</p>
                 ) : (
                   tiposManutencao.map(tipo => (
-                    <div key={tipo.id} className="flex justify-between items-center bg-white p-3 border border-[#E2E8F0] rounded-lg shadow-sm">
-                      <span className="text-sm font-bold text-[#0C1D4D]">{tipo.nome}</span>
+                    <div key={tipo.id} className="flex justify-between items-center bg-white p-3 border border-line rounded-lg shadow-sm">
+                      <span className="text-sm font-semibold text-navy">{tipo.nome}</span>
                       <button
                         onClick={() => excluirTipoManutencao(tipo)}
-                        className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-black transition-colors"
+                        className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold transition-colors"
                         title="Remover tipo"
                       >
                         Remover
@@ -1196,16 +1158,16 @@ export default function VisualizacaoFrota() {
       {/* DIALOG GERAL DE RESPOSTAS */}
       {dialog.open && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full mx-4">
+          <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
             <div className="text-5xl mb-4">
               {dialog.type === 'loading' ? '⏳' : dialog.type === 'success' ? '✅' : '❌'}
             </div>
-            <h3 className={`text-xl font-black uppercase tracking-wider mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-[#0C1D4D]'}`}>
+            <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-navy'}`}>
               {dialog.title}
             </h3>
-            <p className="text-sm text-[#64748B] font-medium mb-6">{dialog.msg}</p>
+            <p className="text-sm text-muted font-medium mb-6">{dialog.msg}</p>
             {dialog.type !== 'loading' && (
-              <button onClick={() => setDialog({ ...dialog, open: false })} className="w-full py-3 bg-[#0C1D4D] text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-lg">OK, Entendido</button>
+              <button onClick={() => setDialog({ ...dialog, open: false })} className={`${botaoCls('primario', 'sm')} w-full`}>OK, Entendido</button>
             )}
           </div>
         </div>
@@ -1221,8 +1183,8 @@ export default function VisualizacaoFrota() {
 function Campo({ label, valor }: { label: string; valor?: string | number | null }) {
   return (
     <div>
-      <span className="block text-[10px] font-bold text-[#94A3B8] uppercase tracking-wide mb-0.5">{label}</span>
-      <span className="block text-sm font-bold text-[#0C1D4D]">{valor || valor === 0 ? valor : '—'}</span>
+      <span className="block text-[12px] font-medium text-subtle mb-0.5">{label}</span>
+      <span className="block text-sm font-semibold text-navy">{valor || valor === 0 ? valor : '—'}</span>
     </div>
   );
 }
@@ -1239,21 +1201,21 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
         <div className="flex items-center gap-3">
           <span className="text-4xl">{ICONE_TIPO[veiculo.tipo] || '🚙'}</span>
           <div>
-            <h2 className="font-black text-[#0C1D4D] text-lg uppercase tracking-wide">{veiculo.apelido}</h2>
-            <p className="text-xs text-[#64748B] font-bold uppercase">{veiculo.placa} · {veiculo.tipo}</p>
+            <h2 className="font-bold text-navy text-lg">{veiculo.apelido}</h2>
+            <p className="text-xs text-muted font-semibold">{veiculo.placa} · {veiculo.tipo}</p>
           </div>
         </div>
         <div className="flex gap-2">
-          <span className={`text-[10px] font-black uppercase px-3 py-1.5 rounded-full border ${COR_STATUS[veiculo.status] || COR_STATUS['INATIVO']}`}>{veiculo.status}</span>
-          <span className={`text-[10px] font-black uppercase px-3 py-1.5 rounded-full border ${COR_PROPRIEDADE[veiculo.propriedade] || COR_PROPRIEDADE['PRÓPRIO']}`}>{veiculo.propriedade || 'PRÓPRIO'}</span>
-          <span className="text-[10px] font-black uppercase px-3 py-1.5 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
+          <span className={`text-[11px] font-semibold px-3 py-1.5 rounded-full border ${COR_STATUS[veiculo.status] || COR_STATUS['INATIVO']}`}>{veiculo.status}</span>
+          <span className={`text-[11px] font-semibold px-3 py-1.5 rounded-full border ${COR_PROPRIEDADE[veiculo.propriedade] || COR_PROPRIEDADE['PRÓPRIO']}`}>{veiculo.propriedade || 'PRÓPRIO'}</span>
+          <span className="text-[11px] font-medium px-3 py-1.5 rounded-full border bg-blue-50 text-blue-700 border-blue-200">
             🏭 {veiculo.empresa_id ? (empresasCatalogo.find(e => e.id === veiculo.empresa_id)?.nome || '?') : 'Sem empresa'}
           </span>
         </div>
       </div>
 
       <div>
-        <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">Dados do Veículo</h4>
+        <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Dados do Veículo</h4>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Campo label="Marca" valor={veiculo.marca} />
           <Campo label="Modelo" valor={veiculo.modelo} />
@@ -1269,7 +1231,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
 
       {veiculo.propriedade === 'ALUGADO' ? (
         <div>
-          <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">Dados da Locação</h4>
+          <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Dados da Locação</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Campo label="Locadora" valor={veiculo.locacao_locadora} />
             <Campo label="Apólice da Locadora" valor={veiculo.locacao_apolice} />
@@ -1277,13 +1239,13 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
             <Campo label="Telefone" valor={veiculo.locacao_contato_telefone} />
           </div>
           <div className="flex items-center gap-2 mt-4">
-            <span className="text-[10px] text-[#94A3B8] font-bold uppercase">Vigência do Contrato</span>
-            <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${locacao.cor}`}>{locacao.texto}</span>
+            <span className="text-[12px] text-subtle font-medium">Vigência do Contrato</span>
+            <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${locacao.cor}`}>{locacao.texto}</span>
           </div>
         </div>
       ) : (
         <div>
-          <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">Dados do Seguro</h4>
+          <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Dados do Seguro</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Campo label="Apólice" valor={veiculo.apolice_numero} />
             <Campo label="Seguradora" valor={veiculo.seguradora} />
@@ -1293,29 +1255,29 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
             <Campo label="Corretora" valor={veiculo.corretora} />
           </div>
           <div className="flex items-center gap-2 mt-4">
-            <span className="text-[10px] text-[#94A3B8] font-bold uppercase">Vigência do Seguro</span>
-            <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${seguro.cor}`}>{seguro.texto}</span>
+            <span className="text-[12px] text-subtle font-medium">Vigência do Seguro</span>
+            <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${seguro.cor}`}>{seguro.texto}</span>
           </div>
         </div>
       )}
 
       <div>
-        <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">Documentação</h4>
+        <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Documentação</h4>
         <div className="flex items-center gap-3 flex-wrap mb-3">
-          <span className="text-[10px] text-[#94A3B8] font-bold uppercase">Licenciamento</span>
-          <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${crlv.cor}`}>{crlv.texto}</span>
-          <span className="text-[10px] text-[#94A3B8] font-bold uppercase">IPVA</span>
-          <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded border ${ipva.cor}`}>{ipva.texto}</span>
+          <span className="text-[12px] text-subtle font-medium">Licenciamento</span>
+          <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${crlv.cor}`}>{crlv.texto}</span>
+          <span className="text-[12px] text-subtle font-medium">IPVA</span>
+          <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${ipva.cor}`}>{ipva.texto}</span>
         </div>
         {documentos.length === 0 ? (
-          <p className="text-xs text-[#94A3B8] font-medium">Nenhum documento disponível para visualização.</p>
+          <p className="text-xs text-subtle font-medium">Nenhum documento disponível para visualização.</p>
         ) : (
           <div className="flex flex-col gap-2">
             {documentos.map(doc => (
-              <a key={doc.id} href={doc.arquivo_url} target="_blank" rel="noopener noreferrer" className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-2 w-fit">
+              <a key={doc.id} href={doc.arquivo_url} target="_blank" rel="noopener noreferrer" className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-2 w-fit">
                 <span>{ICONE_DOCUMENTO[doc.tipo] || '📎'}</span>
                 <span className="uppercase">{doc.tipo}</span>
-                {doc.descricao && <span className="text-[#94A3B8] font-medium normal-case">— {doc.descricao}</span>}
+                {doc.descricao && <span className="text-subtle font-medium normal-case">— {doc.descricao}</span>}
               </a>
             ))}
           </div>
@@ -1324,13 +1286,13 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
 
       {veiculo.observacoes && (
         <div>
-          <h4 className="text-[10px] font-black text-[#0A2A4A] uppercase tracking-widest border-b border-[#E2E8F0] pb-2 mb-3">Observações</h4>
-          <p className="text-sm text-[#475569] font-medium whitespace-pre-wrap">{veiculo.observacoes}</p>
+          <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Observações</h4>
+          <p className="text-sm text-slate-600 font-medium whitespace-pre-wrap">{veiculo.observacoes}</p>
         </div>
       )}
 
       <div className="pt-2">
-        <button onClick={onVerManutencoes} className="bg-blue-50 text-[#336699] hover:bg-blue-100 border border-blue-200 font-bold text-[10px] uppercase px-4 py-2.5 rounded transition-colors">
+        <button onClick={onVerManutencoes} className="bg-blue-50 text-accent hover:bg-blue-100 border border-blue-200 font-semibold text-[11px] px-4 py-2.5 rounded transition-colors">
           🔧 Ver Manutenções deste Veículo
         </button>
       </div>

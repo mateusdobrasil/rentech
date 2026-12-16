@@ -5,10 +5,10 @@
 // (Excel no navegador, PDF pelo servidor). Cores dos gráficos validadas
 // (paleta de referência do dataviz: azul #2a78d6 / laranja #eb6834).
 import { useState, useMemo, useEffect, type ReactNode } from 'react';
-import Link from 'next/link';
 import * as XLSX from 'xlsx';
 import { usePageAccess } from '../../components/hooks/usePageAccess';
 import { HubErro } from '../../components/ui/HubStates';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, ChipFiltro, tab } from '../../components/ui/erp';
 import { useToast } from '../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../lib/coresEmpresa';
 import { relatorioPdfAction } from './actions';
@@ -53,15 +53,8 @@ export interface Filtros { de: string; ate: string; empresaId: number | null; ve
 
 export function Cabecalho({ titulo, descricao, children }: { titulo: string; descricao: string; children?: ReactNode }) {
   return (
-    <div className="px-4 md:px-8 py-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-      <div>
-        <h1 className="text-2xl font-black text-[#0C1D4D] uppercase tracking-wider">{titulo}</h1>
-        <p className="text-sm text-gray-500">{descricao}</p>
-      </div>
-      <div className="flex flex-wrap gap-2 items-center">
-        {children}
-        <Link href="/admin/relatorios" className="text-xs font-bold bg-white hover:bg-gray-100 border border-gray-300 text-gray-600 px-5 py-2.5 rounded-lg uppercase tracking-wider shadow-sm">⬅ Relatórios</Link>
-      </div>
+    <div className="px-4 md:px-8 pt-2 pb-4">
+      <CabecalhoPagina titulo={titulo} descricao={descricao} acoes={children} />
     </div>
   );
 }
@@ -70,31 +63,30 @@ export function BarraFiltros({ filtros, mudar, empresas, vendedores, soDoVendedo
   filtros: Filtros; mudar: (f: Filtros) => void; empresas: { id: number; nome: string }[];
   vendedores?: { id: number; nome: string }[]; soDoVendedor?: string | null; carregando?: boolean;
 }) {
-  const chip = (ativo: boolean) => `px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border-2 whitespace-nowrap ${ativo ? 'bg-[#0C1D4D] text-white border-[#0C1D4D]' : 'bg-white text-gray-600 border-[#E2E8F0] hover:border-[#336699]'}`;
   const presetAtivo = PRESETS.find(([k]) => { const p = periodoPreset(k); return p.de === filtros.de && p.ate === filtros.ate; })?.[0];
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 flex flex-col gap-3">
+    <div className="bg-white rounded-xl border border-line shadow-sm p-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        {PRESETS.map(([k, r]) => <button key={k} onClick={() => mudar({ ...filtros, ...periodoPreset(k) })} className={chip(presetAtivo === k)}>{r}</button>)}
-        <span className="flex items-center gap-1 text-xs text-gray-500 ml-1">
-          <input type="date" value={filtros.de} onChange={e => e.target.value && mudar({ ...filtros, de: e.target.value })} className="border border-[#CBD5E1] rounded-lg px-2 py-1 text-xs" />
+        {PRESETS.map(([k, r]) => <ChipFiltro key={k} ativo={presetAtivo === k} onClick={() => mudar({ ...filtros, ...periodoPreset(k) })}>{r}</ChipFiltro>)}
+        <span className="flex items-center gap-1.5 text-[13px] text-muted ml-1">
+          <input type="date" value={filtros.de} onChange={e => e.target.value && mudar({ ...filtros, de: e.target.value })} className="h-8 border border-line-strong rounded-lg px-2 text-[13px] text-ink bg-white" />
           a
-          <input type="date" value={filtros.ate} onChange={e => e.target.value && mudar({ ...filtros, ate: e.target.value })} className="border border-[#CBD5E1] rounded-lg px-2 py-1 text-xs" />
+          <input type="date" value={filtros.ate} onChange={e => e.target.value && mudar({ ...filtros, ate: e.target.value })} className="h-8 border border-line-strong rounded-lg px-2 text-[13px] text-ink bg-white" />
         </span>
-        {carregando && <span className="text-[10px] text-gray-400 font-bold uppercase">carregando…</span>}
+        {carregando && <span className="text-[12px] text-subtle">carregando…</span>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {empresas.length > 1 && (
           <>
-            <button onClick={() => mudar({ ...filtros, empresaId: null })} className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border-2 ${filtros.empresaId === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-gray-500 border-[#E2E8F0]'}`}>Todas as empresas</button>
+            <ChipFiltro ativo={filtros.empresaId === null} corAtivo={corSeloEmpresa(null)} onClick={() => mudar({ ...filtros, empresaId: null })}>Todas as empresas</ChipFiltro>
             {empresas.map(e => (
-              <button key={e.id} onClick={() => mudar({ ...filtros, empresaId: e.id })} className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border-2 ${filtros.empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-[#E2E8F0]'}`}>{e.nome}</button>
+              <ChipFiltro key={e.id} ativo={filtros.empresaId === e.id} corAtivo={corSeloEmpresa(e.id)} onClick={() => mudar({ ...filtros, empresaId: e.id })}>{e.nome}</ChipFiltro>
             ))}
           </>
         )}
-        {soDoVendedor && <span className="text-[10px] font-black uppercase px-3 py-1.5 rounded-full bg-violet-100 text-violet-700">Só as suas vendas · {soDoVendedor}</span>}
+        {soDoVendedor && <span className="text-[12px] font-medium px-3 py-1.5 rounded-full bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-200">Só as suas vendas · {soDoVendedor}</span>}
         {!soDoVendedor && vendedores && vendedores.length > 0 && (
-          <select value={filtros.vendedorId ?? ''} onChange={e => mudar({ ...filtros, vendedorId: e.target.value ? Number(e.target.value) : null })} className="border border-[#CBD5E1] rounded-lg px-2 py-1.5 text-xs font-bold text-[#0C1D4D]">
+          <select value={filtros.vendedorId ?? ''} onChange={e => mudar({ ...filtros, vendedorId: e.target.value ? Number(e.target.value) : null })} className="h-8 border border-line-strong rounded-lg px-2 text-[13px] text-ink bg-white">
             <option value="">Todos os vendedores</option>
             {vendedores.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
           </select>
@@ -109,10 +101,10 @@ export function Indicadores({ itens }: { itens: Kpi[] }) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
       {itens.map(k => (
-        <div key={k.rotulo} className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4 min-w-0">
-          <p className="text-[10px] font-black text-gray-500 uppercase tracking-wider">{k.rotulo}</p>
-          <p className="text-xl font-black text-[#0C1D4D] mt-1 truncate" title={k.valor}>{k.valor}</p>
-          {k.detalhe && <p className={`text-[10px] mt-0.5 ${k.tom === 'bom' ? 'text-emerald-700 font-bold' : k.tom === 'ruim' ? 'text-red-600 font-bold' : 'text-gray-400'}`}>{k.detalhe}</p>}
+        <div key={k.rotulo} className="bg-white rounded-xl border border-line shadow-sm p-4 min-w-0">
+          <p className="text-[12px] font-medium text-muted">{k.rotulo}</p>
+          <p className="text-xl font-semibold text-navy mt-1 truncate tabular-nums" title={k.valor}>{k.valor}</p>
+          {k.detalhe && <p className={`text-[12px] mt-0.5 ${k.tom === 'bom' ? 'text-success font-medium' : k.tom === 'ruim' ? 'text-danger font-medium' : 'text-subtle'}`}>{k.detalhe}</p>}
         </div>
       ))}
     </div>
@@ -132,11 +124,11 @@ export function GraficoBarras({ titulo, categorias, series, formatar }: {
   const y = (v: number) => H - padB - (v / max) * (H - padB - 10);
   const linhas = [0, 0.5, 1].map(p => p * max);
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4">
+    <div className="bg-white rounded-xl border border-line shadow-sm p-4">
       <div className="flex justify-between items-center mb-2">
-        <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider">{titulo}</h3>
+        <h3 className="text-sm font-semibold text-navy">{titulo}</h3>
         {series.length > 1 && (
-          <div className="flex gap-3">{series.map(s => <span key={s.nome} className="flex items-center gap-1 text-[10px] text-gray-600 font-bold"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: s.cor }}></span>{s.nome}</span>)}</div>
+          <div className="flex gap-3">{series.map(s => <span key={s.nome} className="flex items-center gap-1 text-[12px] text-muted"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: s.cor }}></span>{s.nome}</span>)}</div>
         )}
       </div>
       <div className="relative overflow-x-auto">
@@ -165,8 +157,8 @@ export function GraficoBarras({ titulo, categorias, series, formatar }: {
           <line x1={padL} x2={W - 4} y1={H - padB} y2={H - padB} stroke="#94A3B8" strokeWidth={1} />
         </svg>
         {hover !== null && (
-          <div className="absolute top-1 pointer-events-none bg-[#0C1D4D] text-white text-[11px] rounded-lg px-3 py-2 shadow-lg" style={{ left: Math.min(padL + hover * larguraCat + larguraCat, W - 150) }}>
-            <p className="font-black mb-0.5">{categorias[hover]}</p>
+          <div className="absolute top-1 pointer-events-none bg-navy text-white text-[11px] rounded-lg px-3 py-2 shadow-lg" style={{ left: Math.min(padL + hover * larguraCat + larguraCat, W - 150) }}>
+            <p className="font-semibold mb-0.5">{categorias[hover]}</p>
             {series.map(s => <p key={s.nome} className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-sm" style={{ background: s.cor }}></span>{s.nome}: <strong>{formatar(s.valores[hover] || 0)}</strong></p>)}
           </div>
         )}
@@ -179,15 +171,15 @@ export function GraficoBarras({ titulo, categorias, series, formatar }: {
 export function GraficoRanking({ titulo, itens, formatar }: { titulo: string; itens: { rotulo: string; valor: number }[]; formatar: (v: number) => string }) {
   const max = Math.max(1, ...itens.map(i => i.valor));
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4">
-      <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider mb-3">{titulo}</h3>
-      {!itens.length && <p className="text-xs text-gray-400">Sem dados no período.</p>}
+    <div className="bg-white rounded-xl border border-line shadow-sm p-4">
+      <h3 className="text-sm font-semibold text-navy mb-3">{titulo}</h3>
+      {!itens.length && <p className="text-[13px] text-subtle">Sem dados no período.</p>}
       <div className="space-y-1.5">
         {itens.map(i => (
           <div key={i.rotulo} className="grid grid-cols-[minmax(90px,180px)_1fr_auto] items-center gap-2 group" title={`${i.rotulo}: ${formatar(i.valor)}`}>
-            <span className="text-[11px] text-gray-600 truncate">{i.rotulo}</span>
-            <div className="h-3.5 bg-[#F1F5F9] rounded-r"><div className="h-full rounded-r group-hover:opacity-80" style={{ width: `${Math.max(1, (i.valor / max) * 100)}%`, background: SERIE_1 }}></div></div>
-            <span className="text-[11px] font-bold text-[#0C1D4D] whitespace-nowrap">{formatar(i.valor)}</span>
+            <span className="text-[12px] text-muted truncate">{i.rotulo}</span>
+            <div className="h-3.5 bg-surface-muted rounded-r"><div className="h-full rounded-r group-hover:opacity-80" style={{ width: `${Math.max(1, (i.valor / max) * 100)}%`, background: SERIE_1 }}></div></div>
+            <span className="text-[12px] font-medium text-navy whitespace-nowrap tabular-nums">{formatar(i.valor)}</span>
           </div>
         ))}
       </div>
@@ -212,15 +204,15 @@ export function Tabela<T extends Record<string, any>>({ titulo, colunas, linhas,
   }, [linhas, ordem]);
   const visiveis = tudo ? ordenadas : ordenadas.slice(0, limite);
   return (
-    <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-4">
-      <h3 className="text-xs font-black text-[#0C1D4D] uppercase tracking-wider mb-3">{titulo} <span className="text-gray-400 font-bold normal-case">({linhas.length})</span></h3>
-      {!linhas.length ? <p className="text-xs text-gray-400">{vazio || 'Sem dados no período.'}</p> : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+    <div className="bg-white rounded-xl border border-line shadow-sm p-4">
+      <h3 className="text-sm font-semibold text-navy mb-3">{titulo} <span className="text-subtle font-normal">({linhas.length})</span></h3>
+      {!linhas.length ? <p className="text-[13px] text-subtle">{vazio || 'Sem dados no período.'}</p> : (
+        <div className={`${tab.rolagem} -mx-4`}>
+          <table className={tab.tabela}>
             <thead>
-              <tr className="text-left text-[10px] font-black text-gray-500 uppercase tracking-wider border-b border-[#E2E8F0]">
+              <tr className={tab.cabecalho}>
                 {colunas.map(c => (
-                  <th key={c.chave} className={`p-2 cursor-pointer select-none whitespace-nowrap ${c.direita ? 'text-right' : ''}`}
+                  <th key={c.chave} className={`${tab.th} cursor-pointer select-none hover:text-ink ${c.direita ? 'text-right' : ''}`}
                     onClick={() => setOrdem(o => (o?.chave === c.chave ? { chave: c.chave, desc: !o.desc } : { chave: c.chave, desc: true }))}>
                     {c.titulo}{ordem?.chave === c.chave ? (ordem.desc ? ' ▾' : ' ▴') : ''}
                   </th>
@@ -229,20 +221,20 @@ export function Tabela<T extends Record<string, any>>({ titulo, colunas, linhas,
             </thead>
             <tbody>
               {visiveis.map((l, i) => (
-                <tr key={i} className="border-b border-[#F1F5F9] hover:bg-[#F8FAFC]">
-                  {colunas.map(c => <td key={c.chave} className={`p-2 ${c.direita ? 'text-right whitespace-nowrap' : ''}`}>{c.formato ? c.formato(l[c.chave], l) : String(l[c.chave] ?? '—')}</td>)}
+                <tr key={i} className={tab.linha}>
+                  {colunas.map(c => <td key={c.chave} className={`px-3 py-2 ${c.direita ? tab.num : ''}`}>{c.formato ? c.formato(l[c.chave], l) : String(l[c.chave] ?? '—')}</td>)}
                 </tr>
               ))}
             </tbody>
             {rodape && (
               <tfoot>
-                <tr className="border-t-2 border-[#0C1D4D] font-black text-[#0C1D4D]">
-                  {colunas.map(c => <td key={c.chave} className={`p-2 ${c.direita ? 'text-right whitespace-nowrap' : ''}`}>{rodape[c.chave] ?? ''}</td>)}
+                <tr className={`${tab.rodape} text-navy`}>
+                  {colunas.map(c => <td key={c.chave} className={`px-3 py-2 ${c.direita ? tab.num : ''}`}>{rodape[c.chave] ?? ''}</td>)}
                 </tr>
               </tfoot>
             )}
           </table>
-          {linhas.length > limite && <button onClick={() => setTudo(v => !v)} className="mt-2 text-[10px] font-black uppercase text-[#336699] hover:underline">{tudo ? 'Mostrar menos' : `Mostrar todas (${linhas.length})`}</button>}
+          {linhas.length > limite && <button onClick={() => setTudo(v => !v)} className={`mt-2 ml-4 ${botaoCls('link')}`}>{tudo ? 'Mostrar menos' : `Mostrar todas (${linhas.length})`}</button>}
         </div>
       )}
     </div>
@@ -290,17 +282,16 @@ export function BotoesExportar({ nome, accessToken, montar, avisar }: {
     if (!r.ok) return avisar(r.erro || 'Erro ao gerar o PDF.', 'error');
     abrirBase64(r.info.base64, `${nome}.pdf`);
   };
-  const btn = 'px-4 py-2.5 rounded-lg font-black text-xs uppercase tracking-wider border shadow-sm';
   return (
     <>
-      <button onClick={excel} className={`${btn} bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100`}>⬇ Excel</button>
-      <button onClick={pdf} disabled={gerando} className={`${btn} bg-white text-[#0C1D4D] border-[#CBD5E1] hover:bg-gray-50 disabled:opacity-50`}>{gerando ? 'Gerando…' : '🖨 PDF'}</button>
+      <button onClick={excel} className={botaoCls('secundario')}>⬇ Excel</button>
+      <button onClick={pdf} disabled={gerando} className={botaoCls('secundario')}>{gerando ? 'Gerando…' : '🖨 PDF'}</button>
     </>
   );
 }
 
 export function TelaRelatorio({ children }: { children: ReactNode }) {
-  return <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-4">{children}</div>;
+  return <div className="min-h-screen bg-canvas text-ink pt-4 pb-8"><div className="mx-auto max-w-[1400px]">{children}</div></div>;
 }
 
 // ---------------------------------------------------------------- gancho comum
@@ -329,9 +320,9 @@ export function useRelatorio(rota: string, acao: AcaoRelatorio) {
   }, [authLoading, acessoNegado, erro, accessToken, filtros.de, filtros.ate, filtros.empresaId, filtros.vendedorId]);
 
   let bloqueio: ReactNode = null;
-  if (authLoading) bloqueio = <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16"><div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div></div>;
+  if (authLoading) bloqueio = <CarregandoPagina />;
   else if (erro) bloqueio = <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
-  else if (acessoNegado) bloqueio = <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4"><div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md border border-red-200"><div className="text-5xl mb-3">⛔</div><p className="text-sm text-gray-600 mb-4">Você não tem acesso a este relatório.</p><Link href="/admin/relatorios" className="text-xs font-black uppercase text-[#336699]">Voltar aos relatórios</Link></div></div>;
+  else if (acessoNegado) bloqueio = <AcessoNegado mensagem="Você não tem acesso a este relatório." voltarPara="/admin/relatorios" />;
 
   const subtitulo = (empresas: { id: number; nome: string }[]) =>
     `${dataBR(filtros.de)} a ${dataBR(filtros.ate)} · ${filtros.empresaId ? empresas.find(e => e.id === filtros.empresaId)?.nome || '' : 'todas as empresas'}`;

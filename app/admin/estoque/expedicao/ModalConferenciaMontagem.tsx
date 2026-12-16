@@ -6,6 +6,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Modal from '../../../components/ui/Modal';
 import { eventosComChecklistAction, conferenciaMontagemAction } from './actions-fichas';
+import { botaoCls } from '../../../components/ui/erp';
 
 interface EventoCk { nome: string; checklists: number; status: string[]; periodo_inicio: string | null; periodo_fim: string | null; atualizado: string }
 const dataBR = (iso?: string | null) => (iso ? iso.slice(0, 10).split('-').reverse().join('/') : '');
@@ -59,20 +60,20 @@ export default function ModalConferenciaMontagem({ aberto, onFechar, accessToken
     <Modal open={aberto} onClose={onFechar} title="📋 Conferência Montagem / Desmontagem"
       footer={
         <div className="flex justify-end gap-2">
-          <button onClick={onFechar} className="px-4 py-2 rounded-lg text-xs font-bold uppercase text-gray-500 border border-[#E2E8F0]">Fechar</button>
-          <button onClick={gerar} disabled={gerando || !escolhido} className="bg-[#0C1D4D] hover:bg-[#284B8C] disabled:opacity-50 text-white px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider">{gerando ? 'Gerando...' : '🖨 Gerar PDF'}</button>
+          <button onClick={onFechar} className={botaoCls('secundario', 'sm')}>Fechar</button>
+          <button onClick={gerar} disabled={gerando || !escolhido} className={botaoCls('primario', 'sm')}>{gerando ? 'Gerando...' : '🖨 Gerar PDF'}</button>
         </div>
       }>
-      <p className="text-xs text-[#64748B]">Escolha o evento: sai uma folha por OS que está nos checklists dele, com os equipamentos e os serviços/extras e as colunas para conferir na montagem e na desmontagem.</p>
-      <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar evento..." className="w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#336699]" />
-      <div className="max-h-80 overflow-y-auto border border-[#E2E8F0] rounded-lg divide-y divide-[#F1F5F9]">
+      <p className="text-xs text-muted">Escolha o evento: sai uma folha por OS que está nos checklists dele, com os equipamentos e os serviços/extras e as colunas para conferir na montagem e na desmontagem.</p>
+      <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar evento..." className="w-full border border-line-strong rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-accent" />
+      <div className="max-h-80 overflow-y-auto border border-line rounded-lg divide-y divide-surface-muted">
         {carregando && <p className="p-4 text-center text-xs text-gray-400">Carregando...</p>}
         {!carregando && filtrados.length === 0 && <p className="p-4 text-center text-xs text-gray-400">Nenhum evento com checklist.</p>}
         {filtrados.map(e => (
           <button key={e.nome} type="button" onClick={() => setEscolhido(e.nome)}
-            className={`w-full text-left px-3 py-2 ${escolhido === e.nome ? 'bg-blue-50 ring-1 ring-[#336699]' : 'hover:bg-[#F8FAFC]'}`}>
-            <p className="text-sm font-bold text-[#0C1D4D]">{e.nome}</p>
-            <p className="text-[10px] text-gray-500">
+            className={`w-full text-left px-3 py-2 ${escolhido === e.nome ? 'bg-blue-50 ring-1 ring-accent' : 'hover:bg-surface-alt'}`}>
+            <p className="text-sm font-semibold text-navy">{e.nome}</p>
+            <p className="text-[11px] text-gray-500">
               {e.periodo_inicio ? `${dataBR(e.periodo_inicio)}${e.periodo_fim && e.periodo_fim !== e.periodo_inicio ? ` a ${dataBR(e.periodo_fim)}` : ''} · ` : ''}
               {e.checklists} checklist{e.checklists > 1 ? 's' : ''} · {e.status.map(st => ROTULO_STATUS[st] || st.toLowerCase()).join(', ')}
             </p>

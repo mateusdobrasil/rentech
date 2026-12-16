@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import {
   painelManutencaoAction, abrirOSAction, atualizarOSAction, atualizarCobrancaAvariaAction,
@@ -17,25 +16,26 @@ import { useToast } from '../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import { hojeISO } from '../../../lib/locacao/datas';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, cls, tab } from '../../../components/ui/erp';
 
 // Avarias e Manutenção (2026-11-17). Regras em app/lib/locacao/manutencao.ts.
 
 type StatusOS = 'ABERTA' | 'EM_EXECUCAO' | 'AGUARDANDO_PECA' | 'CONCLUIDA' | 'SEM_CONSERTO' | 'CANCELADA';
 const STATUS_OS: Record<StatusOS, { r: string; cls: string }> = {
-  ABERTA: { r: 'Aberta', cls: 'bg-blue-100 text-blue-700' },
-  EM_EXECUCAO: { r: 'Em execução', cls: 'bg-cyan-100 text-cyan-700' },
-  AGUARDANDO_PECA: { r: 'Aguardando peça', cls: 'bg-amber-100 text-amber-700' },
-  CONCLUIDA: { r: 'Concluída', cls: 'bg-emerald-100 text-emerald-700' },
-  SEM_CONSERTO: { r: 'Sem conserto', cls: 'bg-red-100 text-red-600' },
-  CANCELADA: { r: 'Cancelada', cls: 'bg-gray-100 text-gray-500' },
+  ABERTA: { r: 'Aberta', cls: 'bg-blue-50 text-blue-700 ring-blue-200' },
+  EM_EXECUCAO: { r: 'Em execução', cls: 'bg-cyan-50 text-cyan-700 ring-cyan-200' },
+  AGUARDANDO_PECA: { r: 'Aguardando peça', cls: 'bg-amber-50 text-amber-700 ring-amber-200' },
+  CONCLUIDA: { r: 'Concluída', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
+  SEM_CONSERTO: { r: 'Sem conserto', cls: 'bg-red-50 text-red-600 ring-red-200' },
+  CANCELADA: { r: 'Cancelada', cls: 'bg-gray-50 text-gray-500 ring-gray-200' },
 };
 const ABERTOS: StatusOS[] = ['ABERTA', 'EM_EXECUCAO', 'AGUARDANDO_PECA'];
 const COBRANCA: Record<string, { r: string; cls: string }> = {
-  A_DEFINIR: { r: 'A definir', cls: 'bg-amber-100 text-amber-700' },
-  COBRAR: { r: 'Cobrar', cls: 'bg-red-100 text-red-600' },
-  NAO_COBRAR: { r: 'Não cobrar', cls: 'bg-gray-100 text-gray-500' },
-  COBRADO: { r: 'Cobrado', cls: 'bg-blue-100 text-blue-700' },
-  PAGO: { r: 'Pago', cls: 'bg-emerald-100 text-emerald-700' },
+  A_DEFINIR: { r: 'A definir', cls: 'bg-amber-50 text-amber-700 ring-amber-200' },
+  COBRAR: { r: 'Cobrar', cls: 'bg-red-50 text-red-600 ring-red-200' },
+  NAO_COBRAR: { r: 'Não cobrar', cls: 'bg-gray-50 text-gray-500 ring-gray-200' },
+  COBRADO: { r: 'Cobrado', cls: 'bg-blue-50 text-blue-700 ring-blue-200' },
+  PAGO: { r: 'Pago', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
 };
 const GRAV: Record<string, string> = { LEVE: 'Leve', MEDIA: 'Média', GRAVE: 'Grave', PERDA_TOTAL: 'Perda total' };
 const qtd = (v: number) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
@@ -50,16 +50,15 @@ function Fotos({ caminhos, accessToken }: { caminhos: string[]; accessToken: str
   return (
     <div className="flex flex-wrap gap-2">
       {caminhos.map(c => urls[c]
-        ? <a key={c} href={urls[c]} target="_blank" rel="noreferrer"><img src={urls[c]} alt="foto" className="w-24 h-24 object-cover rounded-lg border border-[#E2E8F0]" /></a>
+        ? <a key={c} href={urls[c]} target="_blank" rel="noreferrer"><img src={urls[c]} alt="foto" className="w-24 h-24 object-cover rounded-lg border border-line" /></a>
         : <div key={c} className="w-24 h-24 rounded-lg bg-gray-100 animate-pulse" />)}
     </div>
   );
 }
 
 export default function ManutencaoPage() {
-  const router = useRouter();
   const toast = useToast();
-  const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
+  const { authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
 
   const [empresas, setEmpresas] = useState<{ id: number; nome: string }[]>([]);
   const [empresaNovo, setEmpresaNovo] = useState<number>(0);
@@ -106,35 +105,23 @@ export default function ManutencaoPage() {
   const osVis = osE.filter(o => (filtroOS === 'todas' || (filtroOS === 'abertas') === ABERTOS.includes(o.status)) && casa(o.produto_nome, o.patrimonio_numero, o.problema, o.fornecedor_nome, String(o.id)));
   const avVis = avE.filter(a => (filtroCob === 'todas' || ['A_DEFINIR', 'COBRAR', 'COBRADO'].includes(a.status_cobranca)) && casa(a.produto_nome, a.patrimonio_numero, a.descricao, a.cliente_nome, a.ficha_numero));
 
-  if (authLoading) return <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16"><div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin" /></div>;
+  if (authLoading) return <CarregandoPagina />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar Avarias e Manutenção.</p>
-          <button onClick={() => router.push('/admin/estoque')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full">Voltar ao Hub</button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar Avarias e Manutenção." voltarPara="/admin/estoque" />;
 
   const cartao = (titulo: string, valor: string, sub: string, cor?: string, onClick?: () => void) => (
-    <button onClick={onClick} className={`text-left bg-white p-4 rounded-2xl border shadow-sm min-w-0 ${onClick ? 'hover:shadow-md' : 'cursor-default'} border-[#E2E8F0]`}>
-      <p className={`text-xl font-black truncate ${cor || 'text-[#0C1D4D]'}`}>{carregando ? '—' : valor}</p>
-      <p className="text-[9px] font-black text-gray-500 uppercase tracking-wider mt-1">{titulo}</p>
-      <p className="text-[10px] text-gray-400 mt-1 truncate">{carregando ? '' : sub}</p>
+    <button onClick={onClick} className={`text-left bg-white p-4 rounded-xl border shadow-sm min-w-0 ${onClick ? 'hover:shadow-md' : 'cursor-default'} border-line`}>
+      <p className={`text-xl font-bold truncate ${cor || 'text-navy'}`}>{carregando ? '—' : valor}</p>
+      <p className="text-[12px] font-medium text-gray-500 mt-1">{titulo}</p>
+      <p className="text-[11px] text-gray-400 mt-1 truncate">{carregando ? '' : sub}</p>
     </button>
   );
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">🔧 <strong>Olá, {usuarioAtual}</strong>. Avarias e manutenção dos equipamentos.</p>
-        <button onClick={() => router.push('/admin/estoque')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg shadow-sm tracking-wider uppercase">⬅ VOLTAR AO HUB</button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Avarias e Manutenção" descricao="OS de manutenção (interna ou fornecedor) com custo e prazo, avarias com fotos e cobrança do cliente." /></div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-3 md:p-8">
@@ -147,37 +134,37 @@ export default function ManutencaoPage() {
             {cartao('Cobrança a definir', String(aDefinir.length), 'avarias sem decisão', aDefinir.length ? 'text-amber-600' : undefined, () => { setAba('avarias'); setFiltroCob('pendentes'); })}
           </div>
 
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-3 md:p-5">
+          <div className="bg-white rounded-xl border border-line shadow-sm p-3 md:p-5">
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
-              <div className="flex rounded-xl border border-[#CBD5E1] overflow-hidden">
-                <button onClick={() => setAba('os')} className={`px-4 py-2 text-xs font-black uppercase ${aba === 'os' ? 'bg-[#0C1D4D] text-white' : 'text-gray-500'}`}>🔧 OS de manutenção</button>
-                <button onClick={() => setAba('avarias')} className={`px-4 py-2 text-xs font-black uppercase ${aba === 'avarias' ? 'bg-[#0C1D4D] text-white' : 'text-gray-500'}`}>⚠ Avarias</button>
+              <div className="flex rounded-lg border border-line-strong overflow-hidden">
+                <button onClick={() => setAba('os')} className={`px-4 py-2 text-xs font-bold ${aba === 'os' ? 'bg-navy text-white' : 'text-gray-500'}`}>🔧 OS de manutenção</button>
+                <button onClick={() => setAba('avarias')} className={`px-4 py-2 text-xs font-bold ${aba === 'avarias' ? 'bg-navy text-white' : 'text-gray-500'}`}>⚠ Avarias</button>
               </div>
               <div className="flex flex-wrap gap-2 items-center">
                 {empresas.length > 1 && (
-                  <select value={empresaNovo} onChange={e => setEmpresaNovo(Number(e.target.value))} title="Empresa dos novos registros" className="border border-[#CBD5E1] rounded-lg px-2 py-2 text-xs font-bold">
+                  <select value={empresaNovo} onChange={e => setEmpresaNovo(Number(e.target.value))} title="Empresa dos novos registros" className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold">
                     {empresas.map(e => <option key={e.id} value={e.id}>Novo em: {e.nome}</option>)}
                   </select>
                 )}
-                <button onClick={() => setNovaAvaria(true)} disabled={!empresaNovo} className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-[10px] font-black uppercase">⚠ Registrar avaria</button>
-                <button onClick={() => setNovaOS(true)} disabled={!empresaNovo} className="bg-[#0C1D4D] hover:bg-[#284B8C] text-white px-4 py-2 rounded-lg text-[10px] font-black uppercase">+ Abrir OS</button>
+                <button onClick={() => setNovaAvaria(true)} disabled={!empresaNovo} className={botaoCls('perigo', 'sm')}>⚠ Registrar avaria</button>
+                <button onClick={() => setNovaOS(true)} disabled={!empresaNovo} className={botaoCls('primario', 'sm')}>+ Abrir OS</button>
               </div>
             </div>
             <div className="flex flex-wrap gap-2 items-center mb-3">
-              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar equipamento, patrimônio, cliente, nº..." className="border border-[#CBD5E1] rounded-lg px-3 py-2 text-xs w-72" />
+              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar equipamento, patrimônio, cliente, nº..." className="border border-line-strong rounded-lg px-3 py-2 text-xs w-72" />
               {aba === 'os' ? (
-                <select value={filtroOS} onChange={e => setFiltroOS(e.target.value as any)} className="border border-[#CBD5E1] rounded-lg px-2 py-2 text-xs font-bold">
+                <select value={filtroOS} onChange={e => setFiltroOS(e.target.value as any)} className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold">
                   <option value="abertas">Abertas</option><option value="encerradas">Encerradas</option><option value="todas">Todas</option>
                 </select>
               ) : (
-                <select value={filtroCob} onChange={e => setFiltroCob(e.target.value as any)} className="border border-[#CBD5E1] rounded-lg px-2 py-2 text-xs font-bold">
+                <select value={filtroCob} onChange={e => setFiltroCob(e.target.value as any)} className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold">
                   <option value="pendentes">Cobrança pendente (a definir / cobrar / cobrado)</option><option value="todas">Todas</option>
                 </select>
               )}
               {empresas.length > 1 && (
                 <>
-                  <button onClick={() => setFiltroEmpresa(null)} className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-gray-500 border-[#E2E8F0]'}`}>Todas</button>
-                  {empresas.map(e => <button key={e.id} onClick={() => setFiltroEmpresa(e.id)} className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-[#E2E8F0]'}`}>{e.nome}</button>)}
+                  <button onClick={() => setFiltroEmpresa(null)} className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-gray-500 border-line'}`}>Todas</button>
+                  {empresas.map(e => <button key={e.id} onClick={() => setFiltroEmpresa(e.id)} className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-line'}`}>{e.nome}</button>)}
                 </>
               )}
             </div>
@@ -185,21 +172,21 @@ export default function ManutencaoPage() {
             {carregando ? <p className="text-sm text-gray-400 py-8 text-center">Carregando...</p> : aba === 'os' ? (
               osVis.length === 0 ? <p className="text-sm text-gray-400 py-8 text-center">Nenhuma OS.</p> : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs">
-                    <thead><tr className="text-left text-[10px] font-black text-gray-500 uppercase border-b border-[#E2E8F0]">
-                      <th className="p-2">OS</th><th className="p-2">Equipamento</th><th className="p-2">Problema</th><th className="p-2">Onde</th><th className="p-2">Previsão</th><th className="p-2">Status</th><th className="p-2 text-right">Custo</th>
+                  <table className={tab.tabela}>
+                    <thead><tr className={tab.cabecalho}>
+                      <th className={tab.th}>OS</th><th className={tab.th}>Equipamento</th><th className={tab.th}>Problema</th><th className={tab.th}>Onde</th><th className={tab.th}>Previsão</th><th className={tab.th}>Status</th><th className={`${tab.th} text-right`}>Custo</th>
                     </tr></thead>
                     <tbody>
                       {osVis.map(o => (
-                        <tr key={o.id} onClick={() => setOsEdit(o)} className="border-b border-[#F1F5F9] hover:bg-[#F8FAFC] cursor-pointer align-top">
-                          <td className="p-2 font-black text-[#0C1D4D] whitespace-nowrap">#{o.id}<span className="block text-[9px] text-gray-400 font-bold">{formatarDataBR(o.aberta_em?.slice(0, 10))}</span></td>
-                          <td className="p-2 min-w-[200px]"><p className="font-bold">{o.patrimonio_numero ? `${o.patrimonio_numero} · ` : `${qtd(o.quantidade)}× `}{o.produto_nome}{o.sem_movimento_estoque && <SeloSemMovimento />}</p>
-                            <p className="text-[10px] text-gray-400">{o.origem === 'AVARIA' ? 'avaria' : o.origem.toLowerCase()} · <span className={`px-1 rounded ${corSeloEmpresa(o.empresa_id)}`}>{nomeEmpresa(o.empresa_id)}</span></p></td>
-                          <td className="p-2 max-w-[260px]"><p className="line-clamp-2">{o.problema}</p></td>
-                          <td className="p-2 whitespace-nowrap">{o.tipo === 'TERCEIRO' ? (o.fornecedor_nome || 'Fornecedor') : 'Interna'}{o.responsavel && <span className="block text-[10px] text-gray-400">{o.responsavel}</span>}</td>
-                          <td className={`p-2 whitespace-nowrap ${ABERTOS.includes(o.status) && o.previsao && o.previsao < hoje ? 'text-red-600 font-black' : ''}`}>{o.previsao ? formatarDataBR(o.previsao) : '—'}</td>
-                          <td className="p-2"><span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase whitespace-nowrap ${STATUS_OS[o.status as StatusOS]?.cls}`}>{STATUS_OS[o.status as StatusOS]?.r}</span></td>
-                          <td className="p-2 text-right whitespace-nowrap">{Number(o.custo_pecas) + Number(o.custo_mao_obra) > 0 ? formatarMoeda(Number(o.custo_pecas) + Number(o.custo_mao_obra)) : '—'}</td>
+                        <tr key={o.id} onClick={() => setOsEdit(o)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer align-top">
+                          <td className="px-3 py-2 font-bold text-navy whitespace-nowrap">#{o.id}<span className="block text-[11px] text-gray-400 font-semibold">{formatarDataBR(o.aberta_em?.slice(0, 10))}</span></td>
+                          <td className="px-3 py-2 min-w-[200px]"><p className="font-semibold">{o.patrimonio_numero ? `${o.patrimonio_numero} · ` : `${qtd(o.quantidade)}× `}{o.produto_nome}{o.sem_movimento_estoque && <SeloSemMovimento />}</p>
+                            <p className="text-[11px] text-gray-400">{o.origem === 'AVARIA' ? 'avaria' : o.origem.toLowerCase()} · <span className={`px-1 rounded ${corSeloEmpresa(o.empresa_id)}`}>{nomeEmpresa(o.empresa_id)}</span></p></td>
+                          <td className="px-3 py-2 max-w-[260px]"><p className="line-clamp-2">{o.problema}</p></td>
+                          <td className="px-3 py-2 whitespace-nowrap">{o.tipo === 'TERCEIRO' ? (o.fornecedor_nome || 'Fornecedor') : 'Interna'}{o.responsavel && <span className="block text-[11px] text-gray-400">{o.responsavel}</span>}</td>
+                          <td className={`p-2 whitespace-nowrap ${ABERTOS.includes(o.status) && o.previsao && o.previsao < hoje ? 'text-red-600 font-bold' : ''}`}>{o.previsao ? formatarDataBR(o.previsao) : '—'}</td>
+                          <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap ${STATUS_OS[o.status as StatusOS]?.cls}`}>{STATUS_OS[o.status as StatusOS]?.r}</span></td>
+                          <td className="px-3 py-2 text-right whitespace-nowrap">{Number(o.custo_pecas) + Number(o.custo_mao_obra) > 0 ? formatarMoeda(Number(o.custo_pecas) + Number(o.custo_mao_obra)) : '—'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -209,20 +196,20 @@ export default function ManutencaoPage() {
             ) : (
               avVis.length === 0 ? <p className="text-sm text-gray-400 py-8 text-center">Nenhuma avaria.</p> : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs">
-                    <thead><tr className="text-left text-[10px] font-black text-gray-500 uppercase border-b border-[#E2E8F0]">
-                      <th className="p-2">Data</th><th className="p-2">Equipamento</th><th className="p-2">Avaria</th><th className="p-2">Cliente / ficha</th><th className="p-2">OS</th><th className="p-2">Cobrança</th><th className="p-2 text-right">Valor</th>
+                  <table className={tab.tabela}>
+                    <thead><tr className={tab.cabecalho}>
+                      <th className={tab.th}>Data</th><th className={tab.th}>Equipamento</th><th className={tab.th}>Avaria</th><th className={tab.th}>Cliente / ficha</th><th className={tab.th}>OS</th><th className={tab.th}>Cobrança</th><th className={`${tab.th} text-right`}>Valor</th>
                     </tr></thead>
                     <tbody>
                       {avVis.map(a => (
-                        <tr key={a.id} onClick={() => setAvEdit(a)} className="border-b border-[#F1F5F9] hover:bg-[#F8FAFC] cursor-pointer align-top">
-                          <td className="p-2 whitespace-nowrap">{formatarDataBR(a.registrada_em?.slice(0, 10))}<span className="block text-[9px] text-gray-400">{a.registrada_por}</span></td>
-                          <td className="p-2 min-w-[200px] font-bold">{a.patrimonio_numero ? `${a.patrimonio_numero} · ` : `${qtd(a.quantidade)}× `}{a.produto_nome}{a.sem_movimento_estoque && <SeloSemMovimento />}</td>
-                          <td className="p-2 max-w-[260px]"><span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase mr-1 ${a.gravidade === 'PERDA_TOTAL' || a.gravidade === 'GRAVE' ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-700'}`}>{GRAV[a.gravidade]}</span><span className="line-clamp-2">{a.descricao}</span></td>
-                          <td className="p-2">{a.cliente_nome || '—'}{a.ficha_numero && <span className="block text-[10px] text-gray-400">{a.ficha_numero}</span>}</td>
-                          <td className="p-2">{a.manutencao_id ? <span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase ${STATUS_OS[a.manutencao_status as StatusOS]?.cls}`}>#{a.manutencao_id} {STATUS_OS[a.manutencao_status as StatusOS]?.r}</span> : '—'}</td>
-                          <td className="p-2"><span className={`text-[9px] font-black px-2 py-0.5 rounded-full uppercase whitespace-nowrap ${COBRANCA[a.status_cobranca]?.cls}`}>{COBRANCA[a.status_cobranca]?.r}</span></td>
-                          <td className="p-2 text-right whitespace-nowrap font-bold">{a.valor_cobranca ? formatarMoeda(Number(a.valor_cobranca)) : '—'}</td>
+                        <tr key={a.id} onClick={() => setAvEdit(a)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer align-top">
+                          <td className="px-3 py-2 whitespace-nowrap">{formatarDataBR(a.registrada_em?.slice(0, 10))}<span className="block text-[11px] text-gray-400">{a.registrada_por}</span></td>
+                          <td className="px-3 py-2 min-w-[200px] font-semibold">{a.patrimonio_numero ? `${a.patrimonio_numero} · ` : `${qtd(a.quantidade)}× `}{a.produto_nome}{a.sem_movimento_estoque && <SeloSemMovimento />}</td>
+                          <td className="px-3 py-2 max-w-[260px]"><span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded mr-1 ${a.gravidade === 'PERDA_TOTAL' || a.gravidade === 'GRAVE' ? 'bg-red-50 text-red-600 ring-red-200' : 'bg-amber-50 text-amber-700 ring-amber-200'}`}>{GRAV[a.gravidade]}</span><span className="line-clamp-2">{a.descricao}</span></td>
+                          <td className="px-3 py-2">{a.cliente_nome || '—'}{a.ficha_numero && <span className="block text-[11px] text-gray-400">{a.ficha_numero}</span>}</td>
+                          <td className="px-3 py-2">{a.manutencao_id ? <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS_OS[a.manutencao_status as StatusOS]?.cls}`}>#{a.manutencao_id} {STATUS_OS[a.manutencao_status as StatusOS]?.r}</span> : '—'}</td>
+                          <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap ${COBRANCA[a.status_cobranca]?.cls}`}>{COBRANCA[a.status_cobranca]?.r}</span></td>
+                          <td className="px-3 py-2 text-right whitespace-nowrap font-semibold">{a.valor_cobranca ? formatarMoeda(Number(a.valor_cobranca)) : '—'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -249,13 +236,12 @@ export default function ManutencaoPage() {
 function SeloSemMovimento() {
   return (
     <span title="Registrado com “Não movimentar estoque”: não mexeu na situação do patrimônio nem no saldo"
-      className="ml-1 text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 uppercase whitespace-nowrap">sem mov. estoque</span>
+      className="ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 whitespace-nowrap">sem mov. estoque</span>
   );
 }
 
-const labelCls ='block text-[10px] font-black text-gray-500 uppercase tracking-wider mb-1';
-const inputCls = 'w-full border border-[#CBD5E1] rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-[#336699] disabled:bg-[#F8FAFC]';
-
+const labelCls = cls.rotulo;
+const inputCls = cls.input;
 function ModalNovaOS({ empresaId, accessToken, onFechar, onSalvo }: { empresaId: number; accessToken: string; onFechar: () => void; onSalvo: (id: number) => void }) {
   const toast = useToast();
   const [item, setItem] = useState<ItemAvaria | null>(null);
@@ -291,8 +277,8 @@ function ModalNovaOS({ empresaId, accessToken, onFechar, onSalvo }: { empresaId:
   return (
     <Modal open onClose={onFechar} title="Abrir OS de manutenção" maxWidthClassName="max-w-2xl"
       footer={<div className="flex justify-end gap-2">
-        <button onClick={onFechar} className="px-4 py-2 rounded-lg text-xs font-bold uppercase text-gray-500 border border-[#E2E8F0]">Cancelar</button>
-        <button onClick={salvar} disabled={salvando} className="bg-[#0C1D4D] disabled:opacity-50 text-white px-5 py-2 rounded-lg text-xs font-bold uppercase">{salvando ? 'Abrindo...' : 'Abrir OS'}</button>
+        <button onClick={onFechar} className={botaoCls('secundario', 'sm')}>Cancelar</button>
+        <button onClick={salvar} disabled={salvando} className={botaoCls('primario', 'sm')}>{salvando ? 'Abrindo...' : 'Abrir OS'}</button>
       </div>}>
       <div><label className={labelCls}>Equipamento</label>
         <CampoBusca placeholder="Buscar produto, ou nº do patrimônio..." buscar={buscarItem} valor={item ? { id: item.produto_id, nome: item.nome } : null} onLimpar={() => setItem(null)}
@@ -314,7 +300,7 @@ function ModalNovaOS({ empresaId, accessToken, onFechar, onSalvo }: { empresaId:
         <div><label className={labelCls}>Responsável</label><input value={responsavel} onChange={e => setResponsavel(e.target.value)} className={inputCls} /></div>
       </div>
       <div><label className={labelCls}>Fotos</label><input type="file" accept="image/*" capture="environment" multiple onChange={e => setFotos(Array.from(e.target.files || []).slice(0, 8))} className="text-xs" /></div>
-      <p className="text-[10px] text-gray-500">Ao abrir, a peça (ou a quantidade) sai da disponibilidade até a OS ser concluída.</p>
+      <p className="text-[11px] text-gray-500">Ao abrir, a peça (ou a quantidade) sai da disponibilidade até a OS ser concluída.</p>
     </Modal>
   );
 }
@@ -352,11 +338,11 @@ function ModalOS({ os, accessToken, onFechar, onSalvo }: { os: any; accessToken:
   return (
     <Modal open onClose={onFechar} title={`OS de manutenção #${os.id}`} maxWidthClassName="max-w-2xl"
       footer={<div className="flex justify-end gap-2">
-        <button onClick={onFechar} className="px-4 py-2 rounded-lg text-xs font-bold uppercase text-gray-500 border border-[#E2E8F0]">Fechar</button>
-        <button onClick={salvar} disabled={salvando} className="bg-[#0C1D4D] disabled:opacity-50 text-white px-5 py-2 rounded-lg text-xs font-bold uppercase">{salvando ? 'Salvando...' : 'Salvar'}</button>
+        <button onClick={onFechar} className={botaoCls('secundario', 'sm')}>Fechar</button>
+        <button onClick={salvar} disabled={salvando} className={botaoCls('primario', 'sm')}>{salvando ? 'Salvando...' : 'Salvar'}</button>
       </div>}>
       <div className="text-sm">
-        <p className="font-black text-[#0C1D4D]">{os.patrimonio_numero ? `${os.patrimonio_numero} · ` : `${qtd(os.quantidade)}× `}{os.produto_nome}</p>
+        <p className="font-bold text-navy">{os.patrimonio_numero ? `${os.patrimonio_numero} · ` : `${qtd(os.quantidade)}× `}{os.produto_nome}</p>
         <p className="text-xs text-gray-500">Aberta em {new Date(os.aberta_em).toLocaleString('pt-BR')} por {os.aberta_por} · {os.tipo === 'TERCEIRO' ? `em ${os.fornecedor_nome || 'fornecedor'}` : 'interna'} · origem {os.origem.toLowerCase()}</p>
         <p className="mt-2"><strong>Problema:</strong> {os.problema}</p>
         {!aberta && <p className="text-xs text-gray-500 mt-1">Encerrada em {new Date(os.concluida_em).toLocaleString('pt-BR')} por {os.concluida_por} — ainda dá para completar serviço, custos e NF.</p>}
@@ -365,9 +351,9 @@ function ModalOS({ os, accessToken, onFechar, onSalvo }: { os: any; accessToken:
         <select value={status} onChange={e => setStatus(e.target.value as StatusOS)} disabled={!aberta} className={inputCls}>
           {(aberta ? Object.keys(STATUS_OS) : [os.status]).map(s => <option key={s} value={s}>{STATUS_OS[s as StatusOS].r}</option>)}
         </select>
-        {os.sem_movimento_estoque && <p className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-1">OS só de registro (“Não movimentar estoque”): encerrar não devolve nem baixa nada no estoque.</p>}
-        {aberta && !os.sem_movimento_estoque && status === 'CONCLUIDA' && <p className="text-[10px] text-emerald-700 mt-1">Ao salvar, volta para a disponibilidade.</p>}
-        {aberta && !os.sem_movimento_estoque && status === 'SEM_CONSERTO' && <p className="text-[10px] text-red-600 mt-1">Ao salvar, {os.patrimonio_id ? 'o patrimônio é BAIXADO' : 'a quantidade sai do saldo'}.</p>}
+        {os.sem_movimento_estoque && <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-1">OS só de registro (“Não movimentar estoque”): encerrar não devolve nem baixa nada no estoque.</p>}
+        {aberta && !os.sem_movimento_estoque && status === 'CONCLUIDA' && <p className="text-[11px] text-emerald-700 mt-1">Ao salvar, volta para a disponibilidade.</p>}
+        {aberta && !os.sem_movimento_estoque && status === 'SEM_CONSERTO' && <p className="text-[11px] text-red-600 mt-1">Ao salvar, {os.patrimonio_id ? 'o patrimônio é BAIXADO' : 'a quantidade sai do saldo'}.</p>}
       </div>
       <div><label className={labelCls}>Serviço executado</label><textarea value={servico} onChange={e => setServico(e.target.value)} rows={3} className={inputCls} /></div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -414,11 +400,11 @@ function ModalCobranca({ av, accessToken, onFechar, onSalvo }: { av: any; access
   return (
     <Modal open onClose={onFechar} title={`Avaria #${av.id}`} maxWidthClassName="max-w-2xl"
       footer={<div className="flex justify-end gap-2">
-        <button onClick={onFechar} className="px-4 py-2 rounded-lg text-xs font-bold uppercase text-gray-500 border border-[#E2E8F0]">Fechar</button>
-        <button onClick={salvar} disabled={salvando} className="bg-[#0C1D4D] disabled:opacity-50 text-white px-5 py-2 rounded-lg text-xs font-bold uppercase">{salvando ? 'Salvando...' : 'Salvar'}</button>
+        <button onClick={onFechar} className={botaoCls('secundario', 'sm')}>Fechar</button>
+        <button onClick={salvar} disabled={salvando} className={botaoCls('primario', 'sm')}>{salvando ? 'Salvando...' : 'Salvar'}</button>
       </div>}>
       <div className="text-sm space-y-1">
-        <p className="font-black text-[#0C1D4D]">{av.patrimonio_numero ? `${av.patrimonio_numero} · ` : `${qtd(av.quantidade)}× `}{av.produto_nome} <span className="text-xs font-bold text-red-600">· {GRAV[av.gravidade]}</span></p>
+        <p className="font-bold text-navy">{av.patrimonio_numero ? `${av.patrimonio_numero} · ` : `${qtd(av.quantidade)}× `}{av.produto_nome} <span className="text-xs font-semibold text-red-600">· {GRAV[av.gravidade]}</span></p>
         <p>{av.descricao}</p>
         <p className="text-xs text-gray-500">Registrada em {new Date(av.registrada_em).toLocaleString('pt-BR')} por {av.registrada_por}{av.cliente_nome ? ` · cliente ${av.cliente_nome}` : ''}{av.ficha_numero ? ` (${av.ficha_numero})` : ''}{av.manutencao_id ? ` · OS #${av.manutencao_id}` : ''}</p>
       </div>
@@ -428,17 +414,17 @@ function ModalCobranca({ av, accessToken, onFechar, onSalvo }: { av: any; access
           <select value={status} onChange={e => setStatus(e.target.value)} className={inputCls}>{Object.entries(COBRANCA).map(([k, v]) => <option key={k} value={k}>{v.r}</option>)}</select>
         </div>
         <div><label className={labelCls}>Valor</label><input value={valor} onChange={e => setValor(e.target.value)} inputMode="decimal" className={inputCls} />
-          {av.valor_indenizacao ? <p className="text-[10px] text-gray-500 mt-1">Indenização (reposição): {formatarMoeda(Number(av.valor_indenizacao) * Number(av.quantidade || 1))}</p> : null}</div>
+          {av.valor_indenizacao ? <p className="text-[11px] text-gray-500 mt-1">Indenização (reposição): {formatarMoeda(Number(av.valor_indenizacao) * Number(av.quantidade || 1))}</p> : null}</div>
       </div>
       <div><label className={labelCls}>Observação da cobrança</label><input value={obs} onChange={e => setObs(e.target.value)} placeholder="Ex.: incluída na fatura da ficha 027866 no P2S" className={inputCls} /></div>
       {av.status_cobranca === 'COBRAR' && Number(av.valor_cobranca) > 0 && (
-        <div className="flex flex-wrap items-end gap-2 border border-emerald-200 bg-emerald-50 rounded-xl p-3">
+        <div className="flex flex-wrap items-end gap-2 border border-emerald-200 bg-emerald-50 rounded-lg p-3">
           <div><label className={labelCls}>Vencimento do título</label><input type="date" value={vencTitulo} onChange={e => setVencTitulo(e.target.value)} className={inputCls} /></div>
-          <button onClick={gerarTitulo} disabled={salvando || !av.parceiro_id} className="bg-emerald-600 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-[10px] font-black uppercase">💵 Gerar título a receber</button>
-          {!av.parceiro_id && <p className="text-[10px] text-red-600">Avaria sem cliente — não dá para gerar título.</p>}
+          <button onClick={gerarTitulo} disabled={salvando || !av.parceiro_id} className={botaoCls('sucesso', 'sm')}>💵 Gerar título a receber</button>
+          {!av.parceiro_id && <p className="text-[11px] text-red-600">Avaria sem cliente — não dá para gerar título.</p>}
         </div>
       )}
-      <p className="text-[10px] text-gray-500">Enquanto o P2S for oficial, a cobrança é lançada lá — o título gerado aqui é o ensaio (Financeiro → Títulos a Receber).</p>
+      <p className="text-[11px] text-gray-500">Enquanto o P2S for oficial, a cobrança é lançada lá — o título gerado aqui é o ensaio (Financeiro → Títulos a Receber).</p>
     </Modal>
   );
 }

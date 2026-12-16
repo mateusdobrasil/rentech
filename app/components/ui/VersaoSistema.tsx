@@ -46,11 +46,11 @@ export default function VersaoSistema() {
   if (!novaVersaoDisponivel) return null;
 
   return (
-    <div className="fixed bottom-2 right-2 z-[9998] bg-[#0C1D4D] text-white rounded-xl shadow-lg px-4 py-3 flex items-center gap-3 text-xs font-bold max-w-xs print:hidden">
+    <div className="fixed bottom-2 right-2 z-[9998] bg-navy text-white rounded-lg shadow-lg px-4 py-3 flex items-center gap-3 text-xs font-semibold max-w-xs print:hidden">
       <span>🔄 Nova versão do sistema disponível.</span>
       <button
         onClick={() => window.location.reload()}
-        className="bg-[#16A34A] hover:bg-[#15803D] text-white px-3 py-1.5 rounded-lg uppercase tracking-wider whitespace-nowrap flex-shrink-0"
+        className="bg-[#16A34A] hover:bg-[#15803D] text-white px-3 py-1.5 rounded-lg whitespace-nowrap flex-shrink-0"
       >
         Atualizar
       </button>

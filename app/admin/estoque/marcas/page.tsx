@@ -8,11 +8,11 @@
 // produtos de uma marca reaproveitando as mesmas colunas/modal de detalhe
 // da tela de Produtos.
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 
 interface ProdutoGrid {
   id: number;
@@ -47,8 +47,7 @@ const formatarValor = (v: unknown): string => {
 };
 
 export default function MarcasPage() {
-  const router = useRouter();
-  const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente } = usePageAccess();
+  const { authLoading, acessoNegado, erro, tentarNovamente } = usePageAccess();
 
   const [marcas, setMarcas] = useState<Marca[]>([]);
   const [listaLoading, setListaLoading] = useState(false);
@@ -115,55 +114,29 @@ export default function MarcasPage() {
     setDetalheLoading(false);
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar Marcas.</p>
-          <button onClick={() => router.push('/admin/estoque')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar Marcas." voltarPara="/admin/estoque" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-16">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
       <Analytics />
 
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 shadow-sm">
-        <p className="text-[#0369A1] font-medium text-sm">
-          🏷️ <strong>Olá, {usuarioAtual}</strong>. Marcas dos produtos sincronizados do PrimeStart — somente leitura.
-        </p>
-        <button
-          onClick={() => (marcaSelecionada ? setMarcaSelecionada(null) : router.push('/admin/estoque'))}
-          className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase"
-        >
-          ⬅ {marcaSelecionada ? 'VOLTAR ÀS MARCAS' : 'VOLTAR AO HUB'}
-        </button>
+      <div className="px-4 pt-2 md:px-8">
+        <div className="mx-auto max-w-6xl"><CabecalhoPagina titulo="Marcas" descricao="Marcas dos produtos sincronizados do PrimeStart, agrupadas com a contagem de itens de cada uma."
+          acoes={marcaSelecionada ? <button onClick={() => setMarcaSelecionada(null)} className={botaoCls('secundario')}>← Voltar às marcas</button> : undefined} /></div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-6xl mx-auto space-y-6">
 
           {!marcaSelecionada ? (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6">
+            <div className="bg-white rounded-xl border border-line shadow-sm p-6">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-                <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">Marcas</h2>
-                <span className="text-xs font-black uppercase tracking-wider text-[#64748B]">
+                <h2 className="text-base font-semibold text-navy">Marcas</h2>
+                <span className="text-xs font-medium text-muted">
                   {marcas.length} marca(s)
                 </span>
               </div>
@@ -173,76 +146,76 @@ export default function MarcasPage() {
                 value={buscaMarca}
                 onChange={(e) => setBuscaMarca(e.target.value)}
                 placeholder="Buscar marca..."
-                className="w-full border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-[#336699]"
+                className="w-full border border-line rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-accent"
               />
 
-              {listaErro && <p className="mb-3 text-sm font-bold text-red-600">⚠ {listaErro}</p>}
+              {listaErro && <p className="mb-3 text-sm font-semibold text-red-600">⚠ {listaErro}</p>}
 
               {listaLoading ? (
                 <div className="flex items-center justify-center py-12">
-                  <div className="w-8 h-8 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div>
+                  <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                 </div>
               ) : marcasFiltradas.length === 0 ? (
-                <p className="p-6 text-center text-[#94A3B8] font-bold uppercase text-xs">Nenhuma marca encontrada.</p>
+                <p className="p-6 text-center text-subtle font-semibold text-xs">Nenhuma marca encontrada.</p>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                   {marcasFiltradas.map(m => (
                     <button
                       key={m.nome}
                       onClick={() => abrirMarca(m.nome)}
-                      className="text-left bg-[#F8FAFC] hover:bg-[#F0F4F8] border border-[#E2E8F0] hover:border-[#336699] rounded-xl p-4 transition-colors"
+                      className="text-left bg-surface-alt hover:bg-canvas border border-line hover:border-accent rounded-lg p-4 transition-colors"
                     >
-                      <p className="font-black text-[#0C1D4D] text-sm truncate">{m.nome}</p>
-                      <p className="text-xs text-[#64748B] font-medium mt-1">{m.qtdProdutos} produto(s)</p>
+                      <p className="font-bold text-navy text-sm truncate">{m.nome}</p>
+                      <p className="text-xs text-muted font-medium mt-1">{m.qtdProdutos} produto(s)</p>
                     </button>
                   ))}
                 </div>
               )}
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6">
+            <div className="bg-white rounded-xl border border-line shadow-sm p-6">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-                <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">{marcaSelecionada}</h2>
-                <span className="text-xs font-black uppercase tracking-wider text-[#64748B]">
+                <h2 className="text-base font-semibold text-navy">{marcaSelecionada}</h2>
+                <span className="text-xs font-medium text-muted">
                   {produtosMarca.length} produto(s)
                 </span>
               </div>
 
-              <div className="overflow-x-auto max-h-[28rem] border border-[#E2E8F0] rounded-xl relative min-h-[120px]">
+              <div className="overflow-x-auto max-h-[28rem] border border-line rounded-lg relative min-h-[120px]">
                 {produtosLoading && (
                   <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
-                    <div className="w-8 h-8 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin"></div>
+                    <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                   </div>
                 )}
-                <table className="w-full text-xs">
-                  <thead className="bg-[#F0F4F8] sticky top-0">
-                    <tr className="text-left text-[#64748B] uppercase tracking-wider font-black">
-                      <th className="p-2">Código</th>
-                      <th className="p-2">Nome</th>
-                      <th className="p-2">Categoria</th>
-                      <th className="p-2">Modelo</th>
-                      <th className="p-2">Un.</th>
-                      <th className="p-2">Locação</th>
-                      <th className="p-2">Venda</th>
+                <table className={tab.tabela}>
+                  <thead className="sticky top-0 z-10">
+                    <tr className={tab.cabecalho}>
+                      <th className={tab.th}>Código</th>
+                      <th className={tab.th}>Nome</th>
+                      <th className={tab.th}>Categoria</th>
+                      <th className={tab.th}>Modelo</th>
+                      <th className={tab.th}>Un.</th>
+                      <th className={tab.th}>Locação</th>
+                      <th className={tab.th}>Venda</th>
                     </tr>
                   </thead>
                   <tbody>
                     {produtosMarca.length === 0 && !produtosLoading ? (
                       <tr>
-                        <td colSpan={7} className="p-6 text-center text-[#94A3B8] font-bold uppercase text-xs">
+                        <td colSpan={7} className="p-6 text-center text-subtle font-semibold text-xs">
                           Nenhum produto encontrado.
                         </td>
                       </tr>
                     ) : (
                       produtosMarca.map((p) => (
-                        <tr key={p.id} className="border-t border-[#E2E8F0] hover:bg-[#F8FAFC] cursor-pointer" onClick={() => abrirDetalheProduto(p.id)}>
-                          <td className="p-2 font-mono">{p.codigo_formatado || p.codigo || '—'}</td>
-                          <td className="p-2 font-bold">{p.nome_item || '—'}</td>
-                          <td className="p-2">{p.categoria_nome || '—'}</td>
-                          <td className="p-2">{p.modelo || '—'}</td>
-                          <td className="p-2">{p.unidade || '—'}</td>
-                          <td className="p-2">{p.habilitado_para_locacao ? <span className="text-green-600 font-bold">Sim</span> : '—'}</td>
-                          <td className="p-2">{p.habilitado_para_venda ? <span className="text-green-600 font-bold">Sim</span> : '—'}</td>
+                        <tr key={p.id} className="border-t border-line hover:bg-surface-alt cursor-pointer" onClick={() => abrirDetalheProduto(p.id)}>
+                          <td className="px-3 py-2 font-mono">{p.codigo_formatado || p.codigo || '—'}</td>
+                          <td className="px-3 py-2 font-semibold">{p.nome_item || '—'}</td>
+                          <td className="px-3 py-2">{p.categoria_nome || '—'}</td>
+                          <td className="px-3 py-2">{p.modelo || '—'}</td>
+                          <td className="px-3 py-2">{p.unidade || '—'}</td>
+                          <td className="px-3 py-2">{p.habilitado_para_locacao ? <span className="text-green-600 font-semibold">Sim</span> : '—'}</td>
+                          <td className="px-3 py-2">{p.habilitado_para_venda ? <span className="text-green-600 font-semibold">Sim</span> : '—'}</td>
                         </tr>
                       ))
                     )}
@@ -256,29 +229,29 @@ export default function MarcasPage() {
 
       {(produtoSelecionado || detalheLoading) && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setProdutoSelecionado(null)}>
-          <div className="bg-white rounded-2xl shadow-xl max-w-3xl w-full max-h-[85vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+          <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[85vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
             {detalheLoading ? (
-              <p className="text-center text-[#64748B] font-bold uppercase text-xs py-8">Carregando...</p>
+              <p className="text-center text-muted font-semibold text-xs py-8">Carregando...</p>
             ) : produtoSelecionado && (
               <>
-                <h2 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider mb-1">{String(produtoSelecionado.nome_item || '—')}</h2>
-                <p className="text-[11px] text-gray-400 font-bold uppercase mb-4">
+                <h2 className="text-base font-semibold text-navy mb-1">{String(produtoSelecionado.nome_item || '—')}</h2>
+                <p className="text-[12px] text-gray-400 font-medium mb-4">
                   {String(produtoSelecionado.codigo_formatado || produtoSelecionado.codigo || '—')} · {String(produtoSelecionado.categoria_nome || '—')} · {String(produtoSelecionado.marca_nome || '—')}
                 </p>
 
-                <h3 className="text-[10px] font-black text-gray-500 uppercase mb-2">Demais atributos</h3>
+                <h3 className="text-[11px] font-bold text-gray-500 mb-2">Demais atributos</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                   {Object.entries(produtoSelecionado)
                     .filter(([campo, valor]) => !CAMPOS_JA_EXIBIDOS.has(campo) && valor !== null && valor !== '' && valor !== false)
                     .map(([campo, valor]) => (
                       <div key={campo} className="flex justify-between gap-2 border-b border-gray-100 py-1">
-                        <span className="text-gray-400 font-bold">{humanizar(campo)}</span>
+                        <span className="text-gray-400 font-semibold">{humanizar(campo)}</span>
                         <span className="text-right font-medium">{formatarValor(valor)}</span>
                       </div>
                     ))}
                 </div>
 
-                <button onClick={() => setProdutoSelecionado(null)} className="w-full mt-5 bg-gray-100 hover:bg-gray-200 text-gray-600 font-black uppercase tracking-wider text-xs py-3 rounded-xl">
+                <button onClick={() => setProdutoSelecionado(null)} className="w-full mt-5 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs py-3 rounded-lg">
                   Fechar
                 </button>
               </>

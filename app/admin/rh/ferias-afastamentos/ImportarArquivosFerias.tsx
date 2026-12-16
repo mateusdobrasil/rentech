@@ -14,6 +14,7 @@ import {
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { formatarDataBR } from '../../../lib/formatadores';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
+import { botaoCls, tab } from '../../../components/ui/erp';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -147,22 +148,22 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
 
   const seloAgendamento = (l: Linha) => {
     if (!l.funcionarioNome || !l.gozoInicio) return null;
-    if (l.agendamento === 'BATE') return <span className="text-[9px] font-black text-emerald-600 uppercase block">✓ bate com o agendado</span>;
-    if (l.agendamento === 'DIFERENTE') return <span className="text-[9px] font-black text-amber-600 uppercase block" title="Há férias agendadas neste ano com outro início de gozo — confira na aba Férias">⚠ agendado com outra data</span>;
-    if (l.agendamento === 'SEM') return <span className="text-[9px] font-black text-amber-600 uppercase block" title="Agende o gozo na aba Férias">⚠ sem agendamento no sistema</span>;
+    if (l.agendamento === 'BATE') return <span className="text-[11px] font-semibold text-emerald-600 block">✓ bate com o agendado</span>;
+    if (l.agendamento === 'DIFERENTE') return <span className="text-[11px] font-semibold text-amber-600 block" title="Há férias agendadas neste ano com outro início de gozo — confira na aba Férias">⚠ agendado com outra data</span>;
+    if (l.agendamento === 'SEM') return <span className="text-[11px] font-semibold text-amber-600 block" title="Agende o gozo na aba Férias">⚠ sem agendamento no sistema</span>;
     return null;
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border-2 border-indigo-200 overflow-hidden">
-      <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#E2E8F0]">
+    <div className="bg-white rounded-xl shadow-sm border-2 border-indigo-200 overflow-hidden">
+      <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-line">
         <div>
-          <h3 className="text-sm font-black text-[#0C1D4D] uppercase tracking-wider">📥 Importar Aviso + Recibo de Férias</h3>
-          <p className="text-xs text-[#64748B] font-medium mt-1">
+          <h3 className="text-sm font-semibold text-navy">📥 Importar Aviso + Recibo de Férias</h3>
+          <p className="text-xs text-muted font-medium mt-1">
             Solte todos os PDFs da contabilidade de uma vez (os dois de cada colaborador, ou um PDF com várias páginas). O sistema identifica o colaborador pelo CPF, o tipo pelo título e o ano pelo início do gozo.
           </p>
         </div>
-        <button onClick={onFechar} className="text-[10px] font-black text-gray-500 uppercase hover:bg-gray-100 px-3 py-2 rounded-lg border border-gray-200 self-start">✕ Fechar</button>
+        <button onClick={onFechar} className={`${botaoCls('secundario', 'sm')} self-start`}>✕ Fechar</button>
       </div>
 
       <div className="p-5 space-y-4">
@@ -171,89 +172,89 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
           onDragLeave={() => setArrastando(false)}
           onDrop={e => { e.preventDefault(); setArrastando(false); if (!progresso) lerArquivos(e.dataTransfer.files); }}
           onClick={() => !progresso && inputRef.current?.click()}
-          className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${arrastando ? 'border-indigo-500 bg-indigo-50' : 'border-[#CBD5E1] bg-[#F8FAFC] hover:border-indigo-300'}`}
+          className={`border-2 border-dashed rounded-lg p-6 text-center cursor-pointer transition-colors ${arrastando ? 'border-indigo-500 bg-indigo-50' : 'border-line-strong bg-surface-alt hover:border-indigo-300'}`}
         >
           <input ref={inputRef} type="file" accept="application/pdf,.pdf" multiple className="hidden" onChange={e => e.target.files && lerArquivos(e.target.files)} />
           {progresso
-            ? <span className="text-sm font-bold text-indigo-700">⏳ {progresso}</span>
-            : <span className="text-sm font-bold text-[#64748B]">Arraste os PDFs aqui ou <span className="text-indigo-600 underline">clique para escolher</span> (vários de uma vez)</span>}
+            ? <span className="text-sm font-semibold text-indigo-700">⏳ {progresso}</span>
+            : <span className="text-sm font-semibold text-muted">Arraste os PDFs aqui ou <span className="text-indigo-600 underline">clique para escolher</span> (vários de uma vez)</span>}
         </div>
 
         {falhasLeitura.length > 0 && (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-xs text-red-700 font-medium space-y-1">
-            <strong className="block uppercase text-[10px] font-black mb-1">⚠ Não deu para ler/gravar:</strong>
+          <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-xs text-red-700 font-medium space-y-1">
+            <strong className="block text-[11px] font-semibold mb-1">⚠ Não deu para ler/gravar:</strong>
             {falhasLeitura.map((f, i) => <div key={i}>{f}</div>)}
           </div>
         )}
 
         {linhas.length > 0 && (
           <>
-            <div className="text-[11px] font-bold text-[#64748B] flex flex-wrap gap-x-4 gap-y-1">
+            <div className="text-[11px] font-semibold text-muted flex flex-wrap gap-x-4 gap-y-1">
               <span>{linhas.length} documento(s) lido(s) · {selecionadas.length} marcado(s)</span>
               <span className="text-emerald-600">✓ {completos} colaborador(es) com aviso e recibo</span>
               {soAviso.length > 0 && <span className="text-amber-600" title={soAviso.join(', ')}>⚠ Só aviso: {soAviso.length}</span>}
               {soRecibo.length > 0 && <span className="text-amber-600" title={soRecibo.join(', ')}>⚠ Só recibo: {soRecibo.length}</span>}
             </div>
-            <div className="overflow-x-auto border border-[#E2E8F0] rounded-xl">
-              <table className="w-full text-sm text-left border-collapse">
-                <thead className="bg-[#F8FAFC] border-b-2 border-[#E2E8F0]">
-                  <tr className="text-[10px] uppercase font-black tracking-widest text-[#64748B]">
-                    <th className="p-3 w-8"></th>
-                    <th className="p-3">Arquivo</th>
-                    <th className="p-3">Tipo</th>
-                    <th className="p-3">Colaborador</th>
-                    <th className="p-3">Gozo (do PDF)</th>
-                    <th className="p-3">Ano</th>
-                    <th className="p-3 text-right">Líquido</th>
-                    <th className="p-3">Situação</th>
+            <div className="overflow-x-auto border border-line rounded-lg">
+              <table className={tab.tabela}>
+                <thead>
+                  <tr className={tab.cabecalho}>
+                    <th className={`${tab.th} w-8`}></th>
+                    <th className={tab.th}>Arquivo</th>
+                    <th className={tab.th}>Tipo</th>
+                    <th className={tab.th}>Colaborador</th>
+                    <th className={tab.th}>Gozo (do PDF)</th>
+                    <th className={tab.th}>Ano</th>
+                    <th className={`${tab.th} text-right`}>Líquido</th>
+                    <th className={tab.th}>Situação</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0] font-medium">
+                <tbody className="divide-y divide-line font-medium">
                   {linhas.map(l => {
                     const repetida = l.incluir && pronta(l) && repetidas.has(chaveDoc(l));
                     return (
                       <tr key={l.chave} className={`align-top ${!pronta(l) ? 'bg-red-50/40' : repetida ? 'bg-amber-50/60' : ''}`}>
-                        <td className="p-3">
+                        <td className="px-3 py-2.5">
                           <input type="checkbox" checked={l.incluir} disabled={!pronta(l)} onChange={e => alterar(l.chave, { incluir: e.target.checked })} className="accent-indigo-600 w-4 h-4" />
                         </td>
-                        <td className="p-3 text-[11px] font-bold text-gray-600 max-w-[220px]">
+                        <td className="px-3 py-2.5 text-[11px] font-semibold text-gray-600 max-w-[220px]">
                           <span className="block truncate" title={l.nomeArquivo}>{l.nomeArquivo}</span>
-                          {l.paginas.length > 0 && <span className="text-[9px] text-gray-400 block">pág. {l.paginas.join(', ')}</span>}
+                          {l.paginas.length > 0 && <span className="text-[11px] text-gray-400 block">pág. {l.paginas.join(', ')}</span>}
                         </td>
-                        <td className="p-3">
+                        <td className="px-3 py-2.5">
                           <select value={l.tipo || ''} onChange={e => alterar(l.chave, { tipo: (e.target.value || null) as Linha['tipo'] })}
-                            className={`p-1.5 border rounded-lg text-xs font-black outline-none ${l.tipo ? 'border-[#CBD5E1] bg-white' : 'border-red-300 bg-red-50 text-red-700'}`}>
+                            className={`p-1.5 border rounded-lg text-xs font-bold outline-none ${l.tipo ? 'border-line-strong bg-white' : 'border-red-300 bg-red-50 text-red-700'}`}>
                             <option value="">⚠ Escolha</option>
                             <option value="AVISO">Aviso</option>
                             <option value="RECIBO">Recibo</option>
                           </select>
                         </td>
-                        <td className="p-3">
+                        <td className="px-3 py-2.5">
                           <select value={l.funcionarioNome || ''} onChange={e => alterar(l.chave, { funcionarioNome: e.target.value || null })}
-                            className={`p-1.5 border rounded-lg text-xs font-bold outline-none max-w-[260px] ${l.funcionarioNome ? 'border-[#CBD5E1] bg-white' : 'border-red-300 bg-red-50 text-red-700'}`}>
+                            className={`p-1.5 border rounded-lg text-xs font-semibold outline-none max-w-[260px] ${l.funcionarioNome ? 'border-line-strong bg-white' : 'border-red-300 bg-red-50 text-red-700'}`}>
                             <option value="">⚠ Não identificado — escolha</option>
                             {l.funcionarioNome && !colaboradores.some(c => c.nome === l.funcionarioNome) && <option value={l.funcionarioNome}>{l.funcionarioNome} (inativo)</option>}
                             {colaboradores.map(c => <option key={c.nome} value={c.nome}>{c.nome}</option>)}
                           </select>
                           <div className="flex flex-wrap items-center gap-1 mt-1">
-                            {l.funcionarioNome && <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase ${corSeloEmpresa(l.empresaId)}`}>{nomeEmpresa(l.empresaId)}</span>}
-                            {l.confianca === 'ALTA' && <span className="text-[9px] font-black text-emerald-600 uppercase">✓ pelo CPF</span>}
-                            {l.confianca === 'MEDIA' && <span className="text-[9px] font-black text-amber-600 uppercase" title={`CPF do PDF: ${l.cpfLido || 'não lido'}`}>⚠ pelo nome — confira</span>}
-                            {!l.funcionarioNome && l.nomeLido && <span className="text-[9px] font-bold text-gray-400">PDF: {l.nomeLido}{l.cpfLido ? ` · CPF ${l.cpfLido}` : ''}</span>}
+                            {l.funcionarioNome && <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${corSeloEmpresa(l.empresaId)}`}>{nomeEmpresa(l.empresaId)}</span>}
+                            {l.confianca === 'ALTA' && <span className="text-[11px] font-semibold text-emerald-600 ">✓ pelo CPF</span>}
+                            {l.confianca === 'MEDIA' && <span className="text-[11px] font-semibold text-amber-600 " title={`CPF do PDF: ${l.cpfLido || 'não lido'}`}>⚠ pelo nome — confira</span>}
+                            {!l.funcionarioNome && l.nomeLido && <span className="text-[11px] font-semibold text-gray-400">PDF: {l.nomeLido}{l.cpfLido ? ` · CPF ${l.cpfLido}` : ''}</span>}
                           </div>
                         </td>
-                        <td className="p-3 text-[11px] font-bold text-gray-600 whitespace-nowrap">
+                        <td className="px-3 py-2.5 text-[11px] font-semibold text-gray-600 whitespace-nowrap">
                           {l.gozoInicio ? `${formatarDataBR(l.gozoInicio)} — ${formatarDataBR(l.gozoFim)}` : <span className="text-amber-600">não lido</span>}
                           {seloAgendamento(l)}
                         </td>
-                        <td className="p-3">
+                        <td className="px-3 py-2.5">
                           <input type="number" value={l.ano ?? ''} onChange={e => alterar(l.chave, { ano: Number(e.target.value) || null })}
-                            className={`w-20 p-1.5 border rounded-lg text-xs font-bold outline-none ${l.ano ? 'border-[#CBD5E1] bg-white' : 'border-red-300 bg-red-50'}`} />
+                            className={`w-20 p-1.5 border rounded-lg text-xs font-semibold outline-none ${l.ano ? 'border-line-strong bg-white' : 'border-red-300 bg-red-50'}`} />
                         </td>
-                        <td className="p-3 text-right tabular-nums text-xs font-bold text-[#0C1D4D]">
-                          {l.tipo === 'RECIBO' ? (l.liquido != null ? BRL(l.liquido) : <span className="text-[9px] font-black text-amber-600 uppercase">não lido</span>) : '—'}
+                        <td className="px-3 py-2.5 text-right tabular-nums text-xs font-semibold text-navy">
+                          {l.tipo === 'RECIBO' ? (l.liquido != null ? BRL(l.liquido) : <span className="text-[11px] font-semibold text-amber-600 ">não lido</span>) : '—'}
                         </td>
-                        <td className="p-3 text-[9px] font-black uppercase space-y-0.5">
+                        <td className="px-3 py-2.5 text-[11px] font-semibold space-y-0.5">
                           {!pronta(l) && <span className="text-red-600 block">⛔ Falta {[!l.tipo && 'tipo', !l.funcionarioNome && 'colaborador', !l.ano && 'ano'].filter(Boolean).join(', ')}</span>}
                           {repetida && <span className="text-amber-600 block">⚠ Repetido no lote</span>}
                           {l.jaAssinado && <span className="text-red-600 block" title="As férias deste ano já foram assinadas">⚠ Férias já assinadas</span>}
@@ -267,8 +268,8 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
               </table>
             </div>
             <div className="flex flex-wrap items-center justify-end gap-2">
-              <button onClick={() => { setLinhas([]); setFalhasLeitura([]); }} disabled={!!progresso} className="text-[10px] font-black text-gray-500 uppercase hover:bg-gray-100 px-4 py-2.5 rounded-lg border border-gray-200 disabled:opacity-50">Limpar</button>
-              <button onClick={salvar} disabled={!!progresso || !selecionadas.length} className="text-[10px] font-black bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg uppercase tracking-wider disabled:opacity-50">
+              <button onClick={() => { setLinhas([]); setFalhasLeitura([]); }} disabled={!!progresso} className={botaoCls('secundario', 'sm')}>Limpar</button>
+              <button onClick={salvar} disabled={!!progresso || !selecionadas.length} className={botaoCls('primario', 'sm')}>
                 💾 Gravar {selecionadas.length} arquivo(s)
               </button>
             </div>

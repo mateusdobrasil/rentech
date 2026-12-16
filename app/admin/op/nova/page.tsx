@@ -14,6 +14,7 @@ import { dadosOpSublocacaoAction } from '../../locacoes/sublocacoes/actions';
 import { dadosOpComissaoAction } from '../../comercial/comissoes/actions';
 import { listarNaturezasPagamentoParaSelectAction } from '../actions-naturezas';
 import { buscarColaboradoresParaOpAction, type ColaboradorParaOp } from '../../comercial/parceiros/actions';
+import { AcessoNegado, botaoCls, CarregandoPagina } from '../../../components/ui/erp';
 
 interface ItemOP {
   id: number;
@@ -770,37 +771,18 @@ function NovaOrdemPagamentoForm() {
     setUploadStatus('');
   };
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para criar Ordens de Pagamento.</p>
-          <button onClick={() => router.push('/admin')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para criar Ordens de Pagamento." voltarPara="/admin" />;
 
   if (opRescisaoBloqueada) {
     return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-amber-200">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
           <div className="text-5xl mb-4">🔒</div>
-          <h2 className="text-xl font-black text-amber-600 uppercase tracking-wider mb-2">OP já existe pra esta rescisão</h2>
+          <h2 className="text-lg font-semibold text-amber-600 mb-2">OP já existe pra esta rescisão</h2>
           <p className="text-sm text-gray-500 mb-6">{opRescisaoBloqueada}</p>
-          <button onClick={() => router.push(`/admin/rh/rescisao/${rescisaoId}`)} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
+          <button onClick={() => router.push(`/admin/rh/rescisao/${rescisaoId}`)} className={`${botaoCls('primario', 'sm')} w-full`}>
             ⬅ Voltar para a Rescisão
           </button>
         </div>
@@ -810,12 +792,12 @@ function NovaOrdemPagamentoForm() {
 
   if (opSublocacaoBloqueada) {
     return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-amber-200">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
           <div className="text-5xl mb-4">🔒</div>
-          <h2 className="text-xl font-black text-amber-600 uppercase tracking-wider mb-2">Não dá pra gerar OP</h2>
+          <h2 className="text-lg font-semibold text-amber-600 mb-2">Não dá pra gerar OP</h2>
           <p className="text-sm text-gray-500 mb-6">{opSublocacaoBloqueada}</p>
-          <button onClick={() => router.push(`/admin/locacoes/sublocacoes/${sublocacaoId}`)} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
+          <button onClick={() => router.push(`/admin/locacoes/sublocacoes/${sublocacaoId}`)} className={`${botaoCls('primario', 'sm')} w-full`}>
             ⬅ Voltar para a sublocação
           </button>
         </div>
@@ -825,12 +807,12 @@ function NovaOrdemPagamentoForm() {
 
   if (opComissaoBloqueada) {
     return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-amber-200">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
           <div className="text-5xl mb-4">🔒</div>
-          <h2 className="text-xl font-black text-amber-600 uppercase tracking-wider mb-2">Não dá pra gerar OP</h2>
+          <h2 className="text-lg font-semibold text-amber-600 mb-2">Não dá pra gerar OP</h2>
           <p className="text-sm text-gray-500 mb-6">{opComissaoBloqueada}</p>
-          <button onClick={() => router.push('/admin/comercial/comissoes')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
+          <button onClick={() => router.push('/admin/comercial/comissoes')} className={`${botaoCls('primario', 'sm')} w-full`}>
             ⬅ Voltar para Comissões
           </button>
         </div>
@@ -840,12 +822,12 @@ function NovaOrdemPagamentoForm() {
 
   if (opMultaBloqueada) {
     return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-amber-200">
+      <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
           <div className="text-5xl mb-4">🔒</div>
-          <h2 className="text-xl font-black text-amber-600 uppercase tracking-wider mb-2">Não dá pra gerar OP</h2>
+          <h2 className="text-lg font-semibold text-amber-600 mb-2">Não dá pra gerar OP</h2>
           <p className="text-sm text-gray-500 mb-6">{opMultaBloqueada}</p>
-          <button onClick={() => router.push('/admin/operacional/multas')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
+          <button onClick={() => router.push('/admin/operacional/multas')} className={`${botaoCls('primario', 'sm')} w-full`}>
             ⬅ Voltar para Multas e Débitos
           </button>
         </div>
@@ -854,26 +836,26 @@ function NovaOrdemPagamentoForm() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] p-4 lg:p-10 font-sans text-[#0A2A4A] print:bg-white print:p-0">
+    <div className="min-h-screen bg-canvas p-4 lg:p-10 font-sans text-ink print:bg-white print:p-0">
       <Analytics/>
       
       {/* Modal de Feedback Principal */}
       {modal.open && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm print:hidden">
-          <div className="bg-white p-8 rounded-2xl shadow-2xl text-center max-w-sm w-full mx-4 transform transition-all">
+          <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4 transform transition-all">
             <div className={`text-6xl mb-4 ${modal.success ? 'text-green-500' : 'text-red-500'}`}>
               {modal.success ? '✅' : '❌'}
             </div>
-            <h3 className="text-2xl font-black text-[#0A2A4A] mb-2">{modal.title}</h3>
-            <p className="text-[#64748B] mb-8 font-medium">{modal.msg}</p>
+            <h3 className="text-2xl font-bold text-ink mb-2">{modal.title}</h3>
+            <p className="text-muted mb-8 font-medium">{modal.msg}</p>
             <button 
               onClick={() => {
                 setModal({ ...modal, open: false });
                 if (modal.success) router.push('/admin/op'); 
               }}
-              className="w-full py-3 bg-[#0C1D4D] text-white font-bold rounded-lg hover:bg-[#284B8C] transition-colors"
+              className={`${botaoCls('primario', 'md')} w-full`}
             >
-              OK, VOLTAR
+              OK, voltar
             </button>
           </div>
         </div>
@@ -882,17 +864,17 @@ function NovaOrdemPagamentoForm() {
       {/* Modal do Banco de Talentos (Freelancers) */}
       {modalFreelanceAberto && (
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white">
-              <h3 className="font-black uppercase tracking-wider text-sm">👷 Buscar no Banco de Talentos</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white">
+              <h3 className="font-bold text-sm">👷 Buscar no Banco de Talentos</h3>
               <button onClick={() => setModalFreelanceAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
             </div>
             
-            <div className="p-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="p-4 border-b border-line bg-surface-alt">
               <input 
                 type="text" 
                 placeholder="Pesquisar por nome ou CPF..." 
-                className="w-full p-3 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699]"
+                className="w-full p-3 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent"
                 value={termoBuscaFree}
                 onChange={(e) => setTermoBuscaFree(e.target.value)}
               />
@@ -900,20 +882,20 @@ function NovaOrdemPagamentoForm() {
 
             <div className="overflow-y-auto flex-grow p-4 bg-white">
               {loadingFree ? (
-                <div className="text-center py-10 text-[#64748B] font-bold text-sm">Carregando freelancers...</div>
+                <div className="text-center py-10 text-muted font-semibold text-sm">Carregando freelancers...</div>
               ) : freelancersFiltrados.length === 0 ? (
-                <div className="text-center py-10 text-[#64748B] font-bold text-sm">Nenhum profissional encontrado.</div>
+                <div className="text-center py-10 text-muted font-semibold text-sm">Nenhum profissional encontrado.</div>
               ) : (
                 <div className="space-y-3">
                   {freelancersFiltrados.map((free) => (
-                    <div key={free.id} className="border border-[#E2E8F0] rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-[#336699] transition-colors">
+                    <div key={free.id} className="border border-line rounded-lg p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-accent transition-colors">
                       <div>
-                        <strong className="block text-sm font-black text-[#0C1D4D]">{free.nome}</strong>
-                        <p className="text-xs text-[#64748B] mt-1">CPF: {free.cpf || 'Não info.'} | Cel: {free.telefone}</p>
+                        <strong className="block text-sm font-bold text-navy">{free.nome}</strong>
+                        <p className="text-xs text-muted mt-1">CPF: {free.cpf || 'Não info.'} | Cel: {free.telefone}</p>
                       </div>
                       <button 
                         onClick={() => selecionarFreelancer(free)}
-                        className="w-full sm:w-auto bg-[#E0F2FE] text-[#0369A1] hover:bg-[#BAE6FD] font-bold text-[10px] uppercase tracking-wider px-4 py-2 rounded-lg transition-colors flex-shrink-0"
+                        className="w-full sm:w-auto bg-sky-100 text-sky-700 hover:bg-sky-200 font-semibold text-[11px] px-4 py-2 rounded-lg transition-colors flex-shrink-0"
                       >
                         Selecionar Dados
                       </button>
@@ -929,17 +911,17 @@ function NovaOrdemPagamentoForm() {
       {/* Modal do Banco de Funcionários (REEMBOLSO) */}
       {modalFuncionarioAberto && (
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white">
-              <h3 className="font-black uppercase tracking-wider text-sm">👷 Buscar no Banco de Funcionários</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white">
+              <h3 className="font-bold text-sm">👷 Buscar no Banco de Funcionários</h3>
               <button onClick={() => setModalFuncionarioAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
             </div>
 
-            <div className="p-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="p-4 border-b border-line bg-surface-alt">
               <input
                 type="text"
                 placeholder="Pesquisar por nome ou CPF..."
-                className="w-full p-3 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699]"
+                className="w-full p-3 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent"
                 value={termoBuscaFunc}
                 onChange={(e) => setTermoBuscaFunc(e.target.value)}
               />
@@ -947,20 +929,20 @@ function NovaOrdemPagamentoForm() {
 
             <div className="overflow-y-auto flex-grow p-4 bg-white">
               {loadingFunc ? (
-                <div className="text-center py-10 text-[#64748B] font-bold text-sm">Carregando funcionários...</div>
+                <div className="text-center py-10 text-muted font-semibold text-sm">Carregando funcionários...</div>
               ) : funcionariosFiltrados.length === 0 ? (
-                <div className="text-center py-10 text-[#64748B] font-bold text-sm">Nenhum funcionário encontrado.</div>
+                <div className="text-center py-10 text-muted font-semibold text-sm">Nenhum funcionário encontrado.</div>
               ) : (
                 <div className="space-y-3">
                   {funcionariosFiltrados.map((func) => (
-                    <div key={func.id} className="border border-[#E2E8F0] rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-[#336699] transition-colors">
+                    <div key={func.id} className="border border-line rounded-lg p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-accent transition-colors">
                       <div>
-                        <strong className="block text-sm font-black text-[#0C1D4D]">{func.nome_completo}</strong>
-                        <p className="text-xs text-[#64748B] mt-1">CPF: {func.cpf || 'Não info.'} | Cel: {func.celular || 'Não info.'}</p>
+                        <strong className="block text-sm font-bold text-navy">{func.nome_completo}</strong>
+                        <p className="text-xs text-muted mt-1">CPF: {func.cpf || 'Não info.'} | Cel: {func.celular || 'Não info.'}</p>
                       </div>
                       <button
                         onClick={() => selecionarFuncionario(func)}
-                        className="w-full sm:w-auto bg-[#E0F2FE] text-[#0369A1] hover:bg-[#BAE6FD] font-bold text-[10px] uppercase tracking-wider px-4 py-2 rounded-lg transition-colors flex-shrink-0"
+                        className="w-full sm:w-auto bg-sky-100 text-sky-700 hover:bg-sky-200 font-semibold text-[11px] px-4 py-2 rounded-lg transition-colors flex-shrink-0"
                       >
                         Selecionar Dados
                       </button>
@@ -976,44 +958,44 @@ function NovaOrdemPagamentoForm() {
       {/* Modal do Banco de Colaboradores (folha_funcionarios) — independente da Natureza */}
       {modalColaboradorAberto && (
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-[#0C1D4D] p-5 flex justify-between items-center text-white">
-              <h3 className="font-black uppercase tracking-wider text-sm">🪪 Buscar no Banco de Colaboradores</h3>
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div className="bg-navy p-5 flex justify-between items-center text-white">
+              <h3 className="font-bold text-sm">🪪 Buscar no Banco de Colaboradores</h3>
               <button onClick={() => setModalColaboradorAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
             </div>
 
-            <div className="p-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+            <div className="p-4 border-b border-line bg-surface-alt">
               <input
                 type="text"
                 placeholder="Pesquisar por nome ou CPF..."
-                className="w-full p-3 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] outline-none focus:border-[#336699]"
+                className="w-full p-3 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent"
                 value={termoBuscaColaborador}
                 onChange={(e) => setTermoBuscaColaborador(e.target.value)}
               />
-              <p className="text-[10px] text-[#94A3B8] font-semibold mt-2">
+              <p className="text-[11px] text-subtle font-semibold mt-2">
                 ℹ Nome/CPF/endereço/celular vêm do PrimeStart e/ou da folha. PIX/conta bancária vêm da folha quando cadastrados — quando não achar, mostra o texto livre do PrimeStart (se houver) como dica pra digitar manualmente.
               </p>
             </div>
 
             <div className="overflow-y-auto flex-grow p-4 bg-white">
               {loadingColaborador ? (
-                <div className="text-center py-10 text-[#64748B] font-bold text-sm">Carregando colaboradores...</div>
+                <div className="text-center py-10 text-muted font-semibold text-sm">Carregando colaboradores...</div>
               ) : colaboradoresFiltrados.length === 0 ? (
-                <div className="text-center py-10 text-[#64748B] font-bold text-sm">Nenhum colaborador encontrado.</div>
+                <div className="text-center py-10 text-muted font-semibold text-sm">Nenhum colaborador encontrado.</div>
               ) : (
                 <div className="space-y-3">
                   {colaboradoresFiltrados.map((col) => (
-                    <div key={col.chave} className="border border-[#E2E8F0] rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-[#336699] transition-colors">
+                    <div key={col.chave} className="border border-line rounded-lg p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-accent transition-colors">
                       <div>
-                        <strong className="block text-sm font-black text-[#0C1D4D]">{col.nome}</strong>
-                        <p className="text-xs text-[#64748B] mt-1">CPF: {col.cpf || 'Não info.'} | Cel: {col.telefone || 'Não info.'}</p>
+                        <strong className="block text-sm font-bold text-navy">{col.nome}</strong>
+                        <p className="text-xs text-muted mt-1">CPF: {col.cpf || 'Não info.'} | Cel: {col.telefone || 'Não info.'}</p>
                         {(col.pix_chave || col.banco_conta) && (
-                          <p className="text-[10px] text-emerald-600 mt-1 font-bold">✓ PIX/conta cadastrados (folha)</p>
+                          <p className="text-[11px] text-emerald-600 mt-1 font-semibold">✓ PIX/conta cadastrados (folha)</p>
                         )}
                       </div>
                       <button
                         onClick={() => selecionarColaborador(col)}
-                        className="w-full sm:w-auto bg-[#E0F2FE] text-[#0369A1] hover:bg-[#BAE6FD] font-bold text-[10px] uppercase tracking-wider px-4 py-2 rounded-lg transition-colors flex-shrink-0"
+                        className="w-full sm:w-auto bg-sky-100 text-sky-700 hover:bg-sky-200 font-semibold text-[11px] px-4 py-2 rounded-lg transition-colors flex-shrink-0"
                       >
                         Selecionar Dados
                       </button>
@@ -1026,19 +1008,19 @@ function NovaOrdemPagamentoForm() {
         </div>
       )}
 
-      <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg border border-[#E2E8F0] overflow-hidden print:border-none print:shadow-none">
+      <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-lg border border-line overflow-hidden print:border-none print:shadow-none">
         
         {/* Cabeçalho — sem logo fixa: a tela é usada por qualquer empresa do grupo (Rentech, AlfaLight, ...) */}
-        <div className="bg-[#0C1D4D] p-6 lg:p-8 flex flex-col items-end gap-3 print:bg-transparent print:border-b-2 print:border-black">
+        <div className="bg-navy p-6 lg:p-8 flex flex-col items-end gap-3 print:bg-transparent print:border-b-2 print:border-black">
           <div className="text-right">
-            <h2 className="text-2xl font-black text-white uppercase tracking-wider print:text-black">Ordem de Pagamento</h2>
-            <p className="text-[#999999] text-sm font-bold print:text-gray-500">Solicitação Financeira Administrativa</p>
+            <h2 className="text-2xl font-bold text-white print:text-black">Ordem de Pagamento</h2>
+            <p className="text-[#999999] text-sm font-semibold print:text-gray-500">Solicitação Financeira Administrativa</p>
           </div>
           <button
             onClick={() => router.push('/admin/op')}
-            className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase"
+            className={botaoCls('secundario', 'sm')}
           >
-            ⬅ VOLTAR AO OP
+            ← Voltar às OPs
           </button>
         </div>
 
@@ -1046,32 +1028,32 @@ function NovaOrdemPagamentoForm() {
           
           {/* Sessão 1: Responsável e Natureza */}
           <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="bg-[#F0F9FF] border border-[#BAE6FD] rounded-xl p-4">
+            <div className="bg-sky-50 border border-sky-200 rounded-lg p-4">
               <div className="flex items-center justify-between mb-2">
-                <label className="block text-xs font-bold text-[#0369A1] uppercase tracking-wider">Responsável (Logado)</label>
-                <span className="text-[9px] font-black uppercase tracking-wider bg-[#0369A1] text-white px-2 py-0.5 rounded-full">Automático</span>
+                <label className="block text-xs font-semibold text-sky-700 uppercase tracking-wider">Responsável (Logado)</label>
+                <span className="text-[11px] font-bold uppercase tracking-wider bg-sky-700 text-white px-2 py-0.5 rounded-full">Automático</span>
               </div>
               {carregandoUsuario ? (
-                <p className="text-sm text-[#64748B] font-semibold animate-pulse py-1">Identificando usuário...</p>
+                <p className="text-sm text-muted font-semibold animate-pulse py-1">Identificando usuário...</p>
               ) : (
                 <>
                   <input
                     type="text"
                     readOnly
                     placeholder="Nome não identificado"
-                    className="w-full p-3 bg-white border border-[#BAE6FD] rounded-lg text-sm text-[#0A2A4A] outline-none font-bold uppercase cursor-default"
+                    className="w-full p-3 bg-white border border-sky-200 rounded-lg text-sm text-ink outline-none font-semibold uppercase cursor-default"
                     value={responsavelNome}
                   />
-                  <p className="text-xs text-[#0369A1] font-semibold mt-2 truncate">
+                  <p className="text-xs text-sky-700 font-semibold mt-2 truncate">
                     ✉️ {responsavelEmail || 'E-mail não disponível'}
                   </p>
                 </>
               )}
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#64748B] uppercase tracking-wider mb-2">Empresa</label>
+              <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-2">Empresa</label>
               <select
-                className="w-full p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-sm text-[#0A2A4A] focus:border-[#00A8E8] outline-none font-semibold cursor-pointer mb-4 disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full p-3 bg-surface-alt border border-line rounded-lg text-sm text-ink focus:border-[#00A8E8] outline-none font-semibold cursor-pointer mb-4 disabled:opacity-70 disabled:cursor-not-allowed"
                 value={empresaId ?? ''}
                 onChange={(e) => setEmpresaId(e.target.value ? Number(e.target.value) : null)}
                 disabled={empresasCatalogoVisivel.length <= 1}
@@ -1079,8 +1061,8 @@ function NovaOrdemPagamentoForm() {
                 {empresasCatalogoVisivel.length !== 1 && <option value="">Selecione a empresa...</option>}
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
-              <label className="block text-xs font-bold text-[#64748B] uppercase tracking-wider mb-2">Natureza do Pagamento</label>
-              <select className="w-full p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-sm text-[#0A2A4A] focus:border-[#00A8E8] outline-none font-semibold cursor-pointer" value={natureza} onChange={(e) => setNatureza(e.target.value)}>
+              <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-2">Natureza do Pagamento</label>
+              <select className="w-full p-3 bg-surface-alt border border-line rounded-lg text-sm text-ink focus:border-[#00A8E8] outline-none font-semibold cursor-pointer" value={natureza} onChange={(e) => setNatureza(e.target.value)}>
                 {!naturezasDisponiveis.includes(natureza) && <option value={natureza}>{natureza || 'Selecione…'}</option>}
                 {gruposNaturezas.length > 0
                   ? gruposNaturezas.map(g => (
@@ -1094,26 +1076,26 @@ function NovaOrdemPagamentoForm() {
           </section>
 
           {/* Sessão 2: Dados da OS */}
-          <section className="bg-[#F8FAFC] p-5 rounded-xl border border-[#E2E8F0]">
-            <h3 className="text-sm font-black text-[#0A2A4A] uppercase tracking-widest mb-4 border-b border-[#E2E8F0] pb-2">Dados do Projeto / Evento</h3>
+          <section className="bg-surface-alt p-5 rounded-lg border border-line">
+            <h3 className="text-sm font-semibold text-ink mb-4 border-b border-line pb-2">Dados do Projeto / Evento</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input type="text" placeholder="Nº DA OS" className="w-full p-3 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] uppercase focus:border-[#336699] outline-none" value={osNum} onChange={(e) => setOsNum(e.target.value)} />
-              <input type="text" placeholder="CLIENTE" className="w-full p-3 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] uppercase focus:border-[#336699] outline-none" value={osCliente} onChange={(e) => setOsCliente(e.target.value)} />
-              <input type="text" placeholder="EVENTO" className="w-full p-3 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] uppercase focus:border-[#336699] outline-none" value={osEvento} onChange={(e) => setOsEvento(e.target.value)} />
-              <input type="text" placeholder="PERÍODO (Ex: 10/05 a 12/05)" className="w-full p-3 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] uppercase focus:border-[#336699] outline-none" value={osPeriodo} onChange={(e) => setOsPeriodo(e.target.value)} />
+              <input type="text" placeholder="Nº DA OS" className="w-full p-3 border border-line-strong rounded-lg text-sm text-ink uppercase focus:border-accent outline-none" value={osNum} onChange={(e) => setOsNum(e.target.value)} />
+              <input type="text" placeholder="CLIENTE" className="w-full p-3 border border-line-strong rounded-lg text-sm text-ink uppercase focus:border-accent outline-none" value={osCliente} onChange={(e) => setOsCliente(e.target.value)} />
+              <input type="text" placeholder="EVENTO" className="w-full p-3 border border-line-strong rounded-lg text-sm text-ink uppercase focus:border-accent outline-none" value={osEvento} onChange={(e) => setOsEvento(e.target.value)} />
+              <input type="text" placeholder="PERÍODO (Ex: 10/05 a 12/05)" className="w-full p-3 border border-line-strong rounded-lg text-sm text-ink uppercase focus:border-accent outline-none" value={osPeriodo} onChange={(e) => setOsPeriodo(e.target.value)} />
             </div>
           </section>
 
           {/* Sessão 3: Favorecido */}
           <section className="space-y-4">
-            <div className="flex justify-between items-center border-b border-[#E2E8F0] pb-2 mb-2">
-              <h3 className="text-sm font-black text-[#0A2A4A] uppercase tracking-widest">Dados do Favorecido (Recebedor)</h3>
+            <div className="flex justify-between items-center border-b border-line pb-2 mb-2">
+              <h3 className="text-sm font-semibold text-ink">Dados do Favorecido (Recebedor)</h3>
               
               <div className="flex flex-wrap gap-2 justify-end">
                 {natureza === 'FREELANCE' && (
                   <button
                     onClick={abrirModalFreelance}
-                    className="bg-[#0C1D4D] text-white px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-[#284B8C] transition-colors flex items-center gap-2 shadow-sm"
+                    className={botaoCls('primario', 'sm')}
                   >
                     👷 Autocompletar do Banco de Talentos
                   </button>
@@ -1121,7 +1103,7 @@ function NovaOrdemPagamentoForm() {
                 {natureza === 'REEMBOLSO' && (
                   <button
                     onClick={abrirModalFuncionario}
-                    className="bg-[#0C1D4D] text-white px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-[#284B8C] transition-colors flex items-center gap-2 shadow-sm"
+                    className={botaoCls('primario', 'sm')}
                   >
                     👷 Autocompletar do Banco de Funcionários
                   </button>
@@ -1130,7 +1112,7 @@ function NovaOrdemPagamentoForm() {
                     usuário 2026-09-17, diferente dos dois acima. */}
                 <button
                   onClick={abrirModalColaborador}
-                  className="bg-white text-[#0C1D4D] border border-[#CBD5E1] px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider hover:bg-[#F0F4F8] transition-colors flex items-center gap-2 shadow-sm"
+                  className={botaoCls('secundario', 'sm')}
                 >
                   🪪 Importar Dados de Colaborador
                 </button>
@@ -1138,34 +1120,34 @@ function NovaOrdemPagamentoForm() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input type="text" placeholder="NOME DA EMPRESA OU PROFISSIONAL" className="w-full p-3 bg-white border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] uppercase font-bold focus:border-[#336699] outline-none" value={empresaRecebedora} onChange={(e) => setEmpresaRecebedora(e.target.value)} />
+              <input type="text" placeholder="NOME DA EMPRESA OU PROFISSIONAL" className="w-full p-3 bg-white border border-line-strong rounded-lg text-sm text-ink uppercase font-semibold focus:border-accent outline-none" value={empresaRecebedora} onChange={(e) => setEmpresaRecebedora(e.target.value)} />
               
               {/* CAMPO DE CPF COM O EVENTO onBlur ADICIONADO */}
               <input 
                 type="text" 
                 placeholder="CNPJ OU CPF" 
-                className="w-full p-3 bg-white border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] font-bold focus:border-[#336699] outline-none" 
+                className="w-full p-3 bg-white border border-line-strong rounded-lg text-sm text-ink font-semibold focus:border-accent outline-none" 
                 value={cnpjCpf} 
                 onChange={(e) => aplicarMascaraCpfCnpj(e.target.value)} 
                 onBlur={handleCpfBlur} 
               />
             </div>
-            <input type="text" placeholder="ENDEREÇO COMPLETO (OPCIONAL)" className="w-full p-3 bg-white border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] uppercase focus:border-[#336699] outline-none" value={endereco} onChange={(e) => setEndereco(e.target.value)} />
+            <input type="text" placeholder="ENDEREÇO COMPLETO (OPCIONAL)" className="w-full p-3 bg-white border border-line-strong rounded-lg text-sm text-ink uppercase focus:border-accent outline-none" value={endereco} onChange={(e) => setEndereco(e.target.value)} />
 
-            <div className="bg-[#F0F4F8] border border-[#CBD5E1] rounded-xl p-4 space-y-2">
-              <p className="text-[10px] font-black text-[#64748B] uppercase tracking-wider">
+            <div className="bg-canvas border border-line-strong rounded-lg p-4 space-y-2">
+              <p className="text-[11px] font-bold text-muted uppercase tracking-wider">
                 ✍️ Assinatura digital (obrigatório — usado pela Autentique para validar e enviar por WhatsApp)
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {favorecidoEhPessoaFisica ? (
-                  <div className="w-full p-3 bg-white border border-dashed border-[#CBD5E1] rounded-lg text-sm text-[#64748B] font-medium flex items-center">
-                    CPF do signatário: <span className="ml-1 font-bold text-[#0A2A4A]">{cnpjCpf}</span> (mesmo do favorecido acima)
+                  <div className="w-full p-3 bg-white border border-dashed border-line-strong rounded-lg text-sm text-muted font-medium flex items-center">
+                    CPF do signatário: <span className="ml-1 font-semibold text-ink">{cnpjCpf}</span> (mesmo do favorecido acima)
                   </div>
                 ) : (
                   <input
                     type="text"
                     placeholder="CPF DE QUEM VAI ASSINAR (a Autentique não aceita CNPJ)"
-                    className="w-full p-3 bg-white border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] font-bold focus:border-[#336699] outline-none"
+                    className="w-full p-3 bg-white border border-line-strong rounded-lg text-sm text-ink font-semibold focus:border-accent outline-none"
                     value={cpfSignatario}
                     onChange={(e) => aplicarMascaraCpfSignatario(e.target.value)}
                   />
@@ -1173,7 +1155,7 @@ function NovaOrdemPagamentoForm() {
                 <input
                   type="text"
                   placeholder="CELULAR DO SIGNATÁRIO (COM DDD)"
-                  className="w-full p-3 bg-white border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] font-bold focus:border-[#336699] outline-none"
+                  className="w-full p-3 bg-white border border-line-strong rounded-lg text-sm text-ink font-semibold focus:border-accent outline-none"
                   value={celularSignatario}
                   onChange={(e) => aplicarMascaraCelularSignatario(e.target.value)}
                 />
@@ -1182,73 +1164,73 @@ function NovaOrdemPagamentoForm() {
           </section>
 
           {/* Sessão 4: Financeiro */}
-          <section className="bg-[#E0F2FE]/40 p-5 rounded-xl border border-[#BAE6FD]">
-            <h3 className="text-sm font-black text-[#0284C7] uppercase tracking-widest mb-4 border-b border-[#BAE6FD] pb-2">Dados Bancários para Pagamento</h3>
+          <section className="bg-sky-100/40 p-5 rounded-lg border border-sky-200">
+            <h3 className="text-sm font-semibold text-[#0284C7] mb-4 border-b border-sky-200 pb-2">Dados Bancários para Pagamento</h3>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div>
-                <label className="block text-[10px] font-bold text-[#0369A1] uppercase tracking-wider mb-1">Forma</label>
-                <select className="w-full p-2.5 bg-white border border-[#BAE6FD] rounded-lg text-sm text-[#0A2A4A] font-bold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={tipoPagamento} onChange={(e) => setTipoPagamento(e.target.value)}>
+                <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Forma</label>
+                <select className="w-full p-2.5 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={tipoPagamento} onChange={(e) => setTipoPagamento(e.target.value)}>
                   <option value="PIX">PIX</option>
-                  <option value="BOLETO">BOLETO BANCÁRIO</option>
-                  <option value="TRANSFERÊNCIA">TRANSFERÊNCIA (TED/DOC)</option>
-                  <option value="DINHEIRO">DINHEIRO (ESPÉCIE)</option>
+                  <option value="BOLETO">Boleto bancário</option>
+                  <option value="TRANSFERÊNCIA">Transferência (TED/DOC)</option>
+                  <option value="DINHEIRO">Dinheiro (espécie)</option>
                 </select>
               </div>
 
               {tipoPagamento === 'PIX' && (
                 <div>
-                  <label className="block text-[10px] font-bold text-[#0369A1] uppercase tracking-wider mb-1">Tipo de Chave</label>
-                  <select className="w-full p-2.5 bg-white border border-[#BAE6FD] rounded-lg text-sm text-[#0A2A4A] font-bold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={chavePix} onChange={(e) => setChavePix(e.target.value)}>
-                    <option value="CELULAR">CELULAR</option>
-                    <option value="EMAIL">E-MAIL</option>
+                  <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Tipo de Chave</label>
+                  <select className="w-full p-2.5 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={chavePix} onChange={(e) => setChavePix(e.target.value)}>
+                    <option value="CELULAR">Celular</option>
+                    <option value="EMAIL">E-mail</option>
                     <option value="CPF/CNPJ">CPF / CNPJ</option>
-                    <option value="ALEATÓRIO">CHAVE ALEATÓRIA</option>
+                    <option value="ALEATÓRIO">Chave aleatória</option>
                   </select>
                 </div>
               )}
 
               <div className={tipoPagamento !== 'PIX' ? 'md:col-span-2' : ''}>
-                <label className="block text-[10px] font-bold text-[#EF4444] uppercase tracking-wider mb-1">Data de Vencimento Obrigatória</label>
-                <input type="date" className="w-full p-2.5 bg-white border border-[#FCA5A5] rounded-lg text-sm text-[#0A2A4A] font-bold outline-none focus:ring-2 focus:ring-red-400" value={dataVencimento} onChange={(e) => setDataVencimento(e.target.value)} required />
+                <label className="block text-[11px] font-semibold text-[#EF4444] uppercase tracking-wider mb-1">Data de Vencimento Obrigatória</label>
+                <input type="date" className="w-full p-2.5 bg-white border border-[#FCA5A5] rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-red-400" value={dataVencimento} onChange={(e) => setDataVencimento(e.target.value)} required />
               </div>
             </div>
 
             {tipoPagamento === 'TRANSFERÊNCIA' ? (
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#0369A1] uppercase tracking-wider mb-1">Tipo de Conta</label>
-                  <select className="w-full p-2.5 bg-white border border-[#BAE6FD] rounded-lg text-sm text-[#0A2A4A] font-bold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoTipo} onChange={(e) => setBancoTipo(e.target.value)}>
+                  <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Tipo de Conta</label>
+                  <select className="w-full p-2.5 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoTipo} onChange={(e) => setBancoTipo(e.target.value)}>
                     <option value="CORRENTE">Corrente</option>
                     <option value="POUPANCA">Poupança</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#0369A1] uppercase tracking-wider mb-1">Banco (código)</label>
-                  <input type="text" placeholder="341" className="w-full p-2.5 bg-white border border-[#BAE6FD] rounded-lg text-sm text-[#0A2A4A] font-bold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoCodigo} onChange={(e) => setBancoCodigo(e.target.value)} />
+                  <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Banco (código)</label>
+                  <input type="text" placeholder="341" className="w-full p-2.5 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoCodigo} onChange={(e) => setBancoCodigo(e.target.value)} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#0369A1] uppercase tracking-wider mb-1">Agência</label>
-                  <input type="text" placeholder="0000" className="w-full p-2.5 bg-white border border-[#BAE6FD] rounded-lg text-sm text-[#0A2A4A] font-bold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoAgencia} onChange={(e) => setBancoAgencia(e.target.value)} />
+                  <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Agência</label>
+                  <input type="text" placeholder="0000" className="w-full p-2.5 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoAgencia} onChange={(e) => setBancoAgencia(e.target.value)} />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#0369A1] uppercase tracking-wider mb-1">Conta</label>
-                  <input type="text" placeholder="00000-0" className="w-full p-2.5 bg-white border border-[#BAE6FD] rounded-lg text-sm text-[#0A2A4A] font-bold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoConta} onChange={(e) => setBancoConta(e.target.value)} />
+                  <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Conta</label>
+                  <input type="text" placeholder="00000-0" className="w-full p-2.5 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoConta} onChange={(e) => setBancoConta(e.target.value)} />
                 </div>
               </div>
             ) : (
-              <input type="text" placeholder="DIGITE A CHAVE PIX, CÓDIGO DE BARRAS OU AGÊNCIA/CONTA" className="w-full p-3 bg-white border border-[#BAE6FD] rounded-lg text-sm text-[#0A2A4A] font-bold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={dadosPagamento} onChange={(e) => setDadosPagamento(e.target.value)} />
+              <input type="text" placeholder="DIGITE A CHAVE PIX, CÓDIGO DE BARRAS OU AGÊNCIA/CONTA" className="w-full p-3 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={dadosPagamento} onChange={(e) => setDadosPagamento(e.target.value)} />
             )}
           </section>
 
           {/* Sessão 5: Itens da OP */}
           <section className="space-y-4">
-            <h3 className="text-sm font-black text-[#0A2A4A] uppercase tracking-widest mb-2 border-b border-[#E2E8F0] pb-2">Detalhamento dos Itens a Pagar</h3>
+            <h3 className="text-sm font-semibold text-ink mb-2 border-b border-line pb-2">Detalhamento dos Itens a Pagar</h3>
             
-            <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
+            <div className="overflow-x-auto rounded-lg border border-line">
               <table className="w-full text-left border-collapse min-w-[600px]">
                 <thead>
-                  <tr className="bg-[#0C1D4D] text-white text-[11px] uppercase tracking-wider font-bold">
+                  <tr className="bg-navy text-white text-[11px] uppercase tracking-wider font-semibold">
                     <th className="p-3 w-1/2">Descrição do Serviço / Item</th>
                     <th className="p-3 w-24 text-center">Qtd</th>
                     <th className="p-3 w-32">Valor Unit. (R$)</th>
@@ -1256,19 +1238,19 @@ function NovaOrdemPagamentoForm() {
                     <th className="p-3 w-12 text-center print:hidden">🗑️</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2E8F0]">
+                <tbody className="divide-y divide-line">
                   {itens.map((item) => (
-                    <tr key={item.id} className="bg-white hover:bg-[#F8FAFC]">
+                    <tr key={item.id} className="bg-white hover:bg-surface-alt">
                       <td className="p-2">
-                        <input type="text" placeholder={natureza === 'FREELANCE' ? "Ex: Diária de Painel de LED..." : "Detalhes do serviço..."} className="w-full p-2 border border-transparent hover:border-[#CBD5E1] focus:border-[#00A8E8] rounded bg-transparent uppercase text-sm outline-none" value={item.descricao} onChange={(e) => atualizarItem(item.id, 'descricao', e.target.value)} />
+                        <input type="text" placeholder={natureza === 'FREELANCE' ? "Ex: Diária de Painel de LED..." : "Detalhes do serviço..."} className="w-full p-2 border border-transparent hover:border-line-strong focus:border-[#00A8E8] rounded bg-transparent uppercase text-sm outline-none" value={item.descricao} onChange={(e) => atualizarItem(item.id, 'descricao', e.target.value)} />
                       </td>
                       <td className="p-2">
-                        <input type="number" min="0" className="w-full p-2 border border-[#CBD5E1] rounded text-center text-sm font-semibold outline-none focus:border-[#00A8E8]" value={item.qtd || ''} onChange={(e) => atualizarItem(item.id, 'qtd', parseFloat(e.target.value) || 0)} />
+                        <input type="number" min="0" className="w-full p-2 border border-line-strong rounded text-center text-sm font-semibold outline-none focus:border-[#00A8E8]" value={item.qtd || ''} onChange={(e) => atualizarItem(item.id, 'qtd', parseFloat(e.target.value) || 0)} />
                       </td>
                       <td className="p-2">
-                        <input type="number" min="0" step="0.01" className="w-full p-2 border border-[#CBD5E1] rounded text-sm font-semibold outline-none focus:border-[#00A8E8]" value={item.valorUnitario || ''} onChange={(e) => atualizarItem(item.id, 'valorUnitario', parseFloat(e.target.value) || 0)} />
+                        <input type="number" min="0" step="0.01" className="w-full p-2 border border-line-strong rounded text-sm font-semibold outline-none focus:border-[#00A8E8]" value={item.valorUnitario || ''} onChange={(e) => atualizarItem(item.id, 'valorUnitario', parseFloat(e.target.value) || 0)} />
                       </td>
-                      <td className="p-2 text-right font-bold text-[#0C1D4D]">
+                      <td className="p-2 text-right font-semibold text-navy">
                         {formatarMoeda(item.qtd * item.valorUnitario)}
                       </td>
                       <td className="p-2 text-center print:hidden">
@@ -1280,24 +1262,24 @@ function NovaOrdemPagamentoForm() {
               </table>
             </div>
 
-            <button onClick={adicionarLinhaItem} className="w-full py-3 bg-[#F0F4F8] border border-dashed border-[#94A3B8] text-[#64748B] font-bold text-xs uppercase tracking-wider rounded-lg hover:bg-[#E2E8F0] hover:text-[#0A2A4A] transition-colors print:hidden">
+            <button onClick={adicionarLinhaItem} className="w-full py-3 bg-canvas border border-dashed border-subtle text-muted font-semibold text-xs rounded-lg hover:bg-line hover:text-ink transition-colors print:hidden">
               ➕ Adicionar Nova Linha de Item
             </button>
 
             {/* Totalizador */}
-            <div className="bg-[#0C1D4D] text-white p-6 rounded-xl flex justify-between items-center shadow-lg mt-6">
-              <span className="text-sm font-black uppercase tracking-widest text-[#94A3B8]">Valor Total a Pagar</span>
-              <span className="text-3xl font-black tracking-tighter text-[#00A8E8]">{formatarMoeda(totalGeral)}</span>
+            <div className="bg-navy text-white p-6 rounded-lg flex justify-between items-center shadow-lg mt-6">
+              <span className="text-sm font-bold uppercase tracking-widest text-subtle">Valor Total a Pagar</span>
+              <span className="text-3xl font-bold tracking-tighter text-[#00A8E8]">{formatarMoeda(totalGeral)}</span>
             </div>
           </section>
 
           {/* Sessão 6: Anexos e Finalização */}
-          <section className="bg-[#F8FAFC] p-5 rounded-xl border border-[#E2E8F0] print:hidden">
+          <section className="bg-surface-alt p-5 rounded-lg border border-line print:hidden">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-xs font-bold text-[#0A2A4A] uppercase tracking-wider mb-2">📎 Anexar Comprovante / NF / Recibo</label>
+                <label className="block text-xs font-semibold text-ink uppercase tracking-wider mb-2">📎 Anexar Comprovante / NF / Recibo</label>
                 <div className="flex items-center gap-3">
-                  <label className="shrink-0 py-2.5 px-4 rounded-md text-sm font-semibold bg-[#E0F2FE] text-[#0369A1] hover:bg-[#BAE6FD] cursor-pointer transition-colors">
+                  <label className="shrink-0 py-2.5 px-4 rounded-md text-sm font-semibold bg-sky-100 text-sky-700 hover:bg-sky-200 cursor-pointer transition-colors">
                     Escolher arquivo(s)
                     <input
                       type="file"
@@ -1307,21 +1289,21 @@ function NovaOrdemPagamentoForm() {
                       accept=".pdf, image/*"
                     />
                   </label>
-                  <span className="text-sm text-[#64748B] truncate">
+                  <span className="text-sm text-muted truncate">
                     {arquivos.length > 0 ? `${arquivos.length} arquivo(s) selecionado(s)` : 'Nenhum arquivo selecionado'}
                   </span>
                 </div>
-                <p className="text-[10px] text-[#94A3B8] mt-1">Formatos aceitos: PDF, JPG, PNG (Max 5MB por arquivo) — pode selecionar mais de um</p>
+                <p className="text-[11px] text-subtle mt-1">Formatos aceitos: PDF, JPG, PNG (Max 5MB por arquivo) — pode selecionar mais de um</p>
                 {arquivos.length > 0 && (
                   <ul className="mt-2 space-y-1">
                     {arquivos.map((f, idx) => (
-                      <li key={`${f.name}-${f.lastModified}-${idx}`} className="flex items-center justify-between gap-2 bg-white border border-[#E2E8F0] rounded-lg px-3 py-1.5 text-xs">
-                        <span className="truncate text-[#0A2A4A] font-semibold" title={f.name}>{f.name}</span>
-                        <span className="text-[#94A3B8] shrink-0">{(f.size / 1024 / 1024).toFixed(1)}MB</span>
+                      <li key={`${f.name}-${f.lastModified}-${idx}`} className="flex items-center justify-between gap-2 bg-white border border-line rounded-lg px-3 py-1.5 text-xs">
+                        <span className="truncate text-ink font-semibold" title={f.name}>{f.name}</span>
+                        <span className="text-subtle shrink-0">{(f.size / 1024 / 1024).toFixed(1)}MB</span>
                         <button
                           type="button"
                           onClick={() => removerArquivo(idx)}
-                          className="shrink-0 text-red-500 hover:text-red-700 font-black px-1"
+                          className="shrink-0 text-red-500 hover:text-red-700 font-bold px-1"
                           title="Remover"
                         >
                           ✕
@@ -1332,23 +1314,23 @@ function NovaOrdemPagamentoForm() {
                 )}
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#64748B] uppercase tracking-wider mb-2">Observações Adicionais</label>
-                <input type="text" placeholder="Qualquer informação extra para o financeiro..." className="w-full p-3 border border-[#CBD5E1] rounded-lg text-sm text-[#0A2A4A] uppercase focus:border-[#336699] outline-none" value={obs} onChange={(e) => setObs(e.target.value)} />
+                <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-2">Observações Adicionais</label>
+                <input type="text" placeholder="Qualquer informação extra para o financeiro..." className="w-full p-3 border border-line-strong rounded-lg text-sm text-ink uppercase focus:border-accent outline-none" value={obs} onChange={(e) => setObs(e.target.value)} />
               </div>
             </div>
           </section>
 
           {/* Botão de Envio */}
-          <div className="pt-4 border-t border-[#E2E8F0] print:hidden">
+          <div className="pt-4 border-t border-line print:hidden">
             <button 
               onClick={handleSubmeterFormulario}
               disabled={loading}
-              className="w-full py-4 bg-green-600 text-white font-black text-lg rounded-xl hover:bg-green-500 hover:shadow-[0_0_20px_rgba(22,163,74,0.3)] transition-all uppercase tracking-wide disabled:opacity-50 disabled:cursor-not-allowed"
+              className={`${botaoCls('sucesso', 'md')} w-full`}
             >
-              {loading ? (uploadStatus || 'PROCESSANDO ORDEM DE PAGAMENTO...') : 'SALVAR E ENVIAR AO FINANCEIRO ➔'}
+              {loading ? (uploadStatus || 'Processando ordem de pagamento...') : 'Salvar e enviar ao financeiro ➔'}
             </button>
-            <p className="text-center text-[10px] text-[#94A3B8] mt-3 font-semibold uppercase tracking-widest">
-              AO ENVIAR, ESTA OP ENTRARÁ NO FLUXO DE APROVAÇÃO GERENCIAL
+            <p className="text-center text-[11px] text-subtle mt-3 font-medium">
+              Ao enviar, esta OP entrará no fluxo de aprovação gerencial
             </p>
           </div>
 

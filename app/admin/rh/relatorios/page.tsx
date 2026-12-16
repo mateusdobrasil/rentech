@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { buscarTodasPaginas } from '../../../lib/paginacao';
 import { Analytics } from "@vercel/analytics/next";
@@ -21,6 +20,7 @@ import { pensoesParaCalculoAction } from '../actions/actions-pensao';
 import type { PensaoCalculo } from '../../../lib/pensaoAlimenticia';
 import { formatarMoeda } from '../../../lib/formatadores';
 import RelatorioColaboradores from './RelatorioColaboradores';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
 
 // ============================================================================
 // UTILITÁRIOS
@@ -71,10 +71,10 @@ interface Assinatura { funcionario_nome: string; mes_referencia: string; status:
 // CARTÃO DE INDICADOR
 // ============================================================================
 const CardKPI = ({ titulo, valor, cor, sub }: { titulo: string; valor: string; cor: string; sub?: string }) => (
-  <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5">
-    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{titulo}</p>
-    <p className="text-2xl font-black" style={{ color: cor }}>{valor}</p>
-    {sub && <p className="text-[11px] font-bold text-gray-500 mt-1">{sub}</p>}
+  <div className="bg-white rounded-xl shadow-sm border border-line p-5">
+    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{titulo}</p>
+    <p className="text-2xl font-bold" style={{ color: cor }}>{valor}</p>
+    {sub && <p className="text-[11px] font-semibold text-gray-500 mt-1">{sub}</p>}
   </div>
 );
 
@@ -91,7 +91,7 @@ const BarrasHorizontais = ({ dados, cor, formato }: {
   const larguraBarra = 420;
 
   if (dados.length === 0) {
-    return <p className="text-xs text-center text-[#94A3B8] font-bold py-8">Sem dados suficientes para este gráfico.</p>;
+    return <p className="text-xs text-center text-subtle font-semibold py-8">Sem dados suficientes para este gráfico.</p>;
   }
 
   return (
@@ -130,7 +130,7 @@ const BarrasDuplas = ({ dados, corA, corB, formato }: {
   const larguraBarra = 420;
 
   if (dados.length === 0) {
-    return <p className="text-xs text-center text-[#94A3B8] font-bold py-8">Sem dados suficientes para este gráfico.</p>;
+    return <p className="text-xs text-center text-subtle font-semibold py-8">Sem dados suficientes para este gráfico.</p>;
   }
 
   return (
@@ -156,7 +156,6 @@ const BarrasDuplas = ({ dados, corA, corB, formato }: {
 };
 
 export default function RelatoriosRH() {
-  const router = useRouter();
   const { usuarioAtual, emailUsuario, authLoading, acessoNegado, erro, tentarNovamente, accessToken, permissaoBruta } = usePageAccess({ nomeFallback: 'Equipe RH' });
 
   // Restrição por empresa: só quem é literalmente "Administrador" vê todas
@@ -567,33 +566,14 @@ export default function RelatoriosRH() {
     return { total, assinadas, pendentes, rejeitadas, canceladas, pct: total > 0 ? (assinadas / total) * 100 : 0 };
   }, [assinaturasValidas, assinaturasEscopo]);
 
-  if (authLoading) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center pt-16">
-        <div className="w-10 h-10 border-4 border-[#E2E8F0] border-t-[#336699] rounded-full animate-spin shadow-sm"></div>
-      </div>
-    );
-  }
+  if (authLoading) return <CarregandoPagina />;
 
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
 
-  if (acessoNegado) {
-    return (
-      <div className="min-h-screen bg-[#F0F4F8] flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-md w-full border border-red-200">
-          <div className="text-5xl mb-4">⛔</div>
-          <h2 className="text-xl font-black text-red-600 uppercase tracking-wider mb-2">Acesso Restrito</h2>
-          <p className="text-sm text-gray-500 mb-6">Você não possui permissão para acessar os Relatórios da Folha.</p>
-          <button onClick={() => router.push('/admin')} className="bg-[#0C1D4D] text-white px-6 py-3 rounded-lg font-bold uppercase text-xs w-full tracking-wider hover:bg-[#284B8C] transition-colors">
-            Voltar ao Menu Principal
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar os Relatórios da Folha." voltarPara="/admin" />;
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] font-sans text-[#0A2A4A] flex flex-col pt-4">
+    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-4">
       <Analytics />
 
       <style jsx global>{`
@@ -604,50 +584,45 @@ export default function RelatoriosRH() {
         }
       `}</style>
 
-      <div className="bg-[#E0F2FE] border-b border-[#BAE6FD] px-4 md:px-8 py-4 flex-shrink-0 flex justify-between items-center shadow-sm no-print">
-        <p className="text-[#0369A1] font-medium text-sm">
-          📊 <strong>Relatório Geral da Folha</strong>. Consolidado de créditos, débitos, horas e faltas do mês.
-        </p>
-        <button onClick={() => router.push('/admin/rh')} className="text-[10px] md:text-xs font-black bg-white hover:bg-blue-50 border border-[#BAE6FD] text-[#0369A1] px-4 py-2 rounded-lg transition-colors shadow-sm tracking-wider uppercase">
-          ⬅ VOLTAR AO RH
-        </button>
+      <div className="px-4 pt-2 md:px-8 no-print">
+        <div className="mx-auto max-w-[1500px]"><CabecalhoPagina titulo="Relatórios e Dashboards" descricao="Relatórios financeiros e analíticos." /></div>
       </div>
 
       <div className="p-4 md:px-8 pt-6 flex-grow max-w-[1500px] mx-auto w-full">
 
         {/* BARRA DE CONTROLES */}
-        <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
+        <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
           <div>
-            <h1 className="text-lg font-black text-[#0C1D4D] uppercase tracking-wider">Relatório da Folha — {formatarMesAnoBR(mesReferencia)}</h1>
-            <p className="text-sm text-[#64748B]">{linhasEscopo.length} funcionário(s) ativo(s) • {totais.fechados} folha(s) fechada(s)</p>
+            <h1 className="text-lg font-semibold text-navy">Relatório da Folha — {formatarMesAnoBR(mesReferencia)}</h1>
+            <p className="text-sm text-muted">{linhasEscopo.length} funcionário(s) ativo(s) • {totais.fechados} folha(s) fechada(s)</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             {empresasCatalogoVisivel.length > 1 && (
               <select
                 value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
-                className="p-2 border border-[#CBD5E1] rounded-lg text-sm font-bold bg-[#F8FAFC] cursor-pointer"
+                className="p-2 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt cursor-pointer"
               >
                 <option value="TODAS">🏭 Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
             )}
-            <input type="month" value={mesReferencia} onChange={(e) => setMesReferencia(e.target.value)} className="p-2 border border-[#CBD5E1] rounded-lg text-sm font-bold bg-[#F8FAFC]" />
-            <button onClick={() => setModoRelatorio('financeiro')} disabled={linhas.length === 0} className="bg-[#16A34A] text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-[#15803D] transition-all disabled:opacity-50">
+            <input type="month" value={mesReferencia} onChange={(e) => setMesReferencia(e.target.value)} className="p-2 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt" />
+            <button onClick={() => setModoRelatorio('financeiro')} disabled={linhas.length === 0} className={botaoCls('sucesso', 'sm')}>
               💵 Relatório Financeiro
             </button>
-            <button onClick={() => setModoRelatorio('beneficios')} className="bg-indigo-600 text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-indigo-700 transition-all">
+            <button onClick={() => setModoRelatorio('beneficios')} className={botaoCls('primario', 'sm')}>
               🎁 Benefícios
             </button>
-            <button onClick={() => setModoRelatorio('quadro')} className="bg-[#336699] text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-[#284B8C] transition-all">
+            <button onClick={() => setModoRelatorio('quadro')} className={botaoCls('primario', 'sm')}>
               🔄 Quadro & Turnover
             </button>
-            <button onClick={() => setModoRelatorio('compliance')} className="bg-teal-600 text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-teal-700 transition-all">
+            <button onClick={() => setModoRelatorio('compliance')} className="bg-teal-600 text-white font-bold text-xs px-6 py-3 rounded-lg shadow-md hover:bg-teal-700 transition-all">
               🪪 Compliance
             </button>
-            <button onClick={() => setModoRelatorio('colaboradores')} className="bg-[#7C3AED] text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-[#6D28D9] transition-all">
+            <button onClick={() => setModoRelatorio('colaboradores')} className="bg-[#7C3AED] text-white font-bold text-xs px-6 py-3 rounded-lg shadow-md hover:bg-[#6D28D9] transition-all">
               👥 Colaboradores
             </button>
-            <button onClick={() => window.print()} disabled={linhas.length === 0} className="bg-[#0C1D4D] text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-[#284B8C] transition-all disabled:opacity-50">
+            <button onClick={() => window.print()} disabled={linhas.length === 0} className={botaoCls('primario', 'sm')}>
               🖨️ Imprimir / PDF
             </button>
           </div>
@@ -655,31 +630,31 @@ export default function RelatoriosRH() {
 
         {/* Cabeçalho de impressão — só da folha/financeiro; as outras abas têm o seu */}
         <div className={`hidden mb-4 border-b-2 border-black pb-2 ${modoRelatorio === 'folha' || modoFinanceiro ? 'print:block' : ''}`}>
-          <h1 className="text-xl font-black uppercase">{modoFinanceiro ? 'Relatório Financeiro' : 'Relatório da Folha'} — {formatarMesAnoBR(mesReferencia)}</h1>
+          <h1 className="text-xl font-semibold">{modoFinanceiro ? 'Relatório Financeiro' : 'Relatório da Folha'} — {formatarMesAnoBR(mesReferencia)}</h1>
           <p className="text-sm">Emitido em {new Date().toLocaleDateString('pt-BR')} • {linhas.length} funcionário(s)</p>
         </div>
 
         {/* ==================== RELATÓRIO FINANCEIRO ==================== */}
         {modoFinanceiro && !loading && linhas.length > 0 && (
           <div>
-            <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
+            <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
               <div>
-                <h2 className="text-lg font-black text-[#16A34A] uppercase tracking-wider">💵 Relatório Financeiro — {formatarMesAnoBR(mesReferencia)}</h2>
-                <p className="text-sm text-[#64748B]">Grid de pagamento: créditos, débitos e valor a receber por funcionário.</p>
+                <h2 className="text-base font-semibold text-green-600">💵 Relatório Financeiro — {formatarMesAnoBR(mesReferencia)}</h2>
+                <p className="text-sm text-muted">Grid de pagamento: créditos, débitos e valor a receber por funcionário.</p>
               </div>
               <div className="flex items-center gap-3">
-                <button onClick={() => setModoRelatorio('folha')} className="text-[#64748B] font-bold text-sm hover:text-[#0C1D4D] transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
-                <button onClick={() => window.print()} className="bg-[#16A34A] text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-[#15803D] transition-all">
+                <button onClick={() => setModoRelatorio('folha')} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
+                <button onClick={() => window.print()} className={botaoCls('sucesso', 'sm')}>
                   🖨️ Imprimir Grid Financeiro
                 </button>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden print:border-none print:shadow-none">
+            <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden print:border-none print:shadow-none">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left border-collapse">
-                  <thead className="bg-[#F8FAFC] print:bg-transparent border-b-2 border-black">
-                    <tr className="text-[10px] uppercase font-black tracking-widest text-[#0C1D4D] print:text-black">
+                  <thead className="bg-surface-alt print:bg-transparent border-b-2 border-black">
+                    <tr className="text-[10px] uppercase font-bold tracking-widest text-navy print:text-black">
                       <th className="p-3 w-10 text-center">#</th>
                       <th className="p-3">Colaborador</th>
                       <th className="p-3">Cargo</th>
@@ -689,21 +664,21 @@ export default function RelatoriosRH() {
                       <th className="p-3 text-center w-32 print:table-cell">Assinatura</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0]">
+                  <tbody className="divide-y divide-line">
                     {[...linhas].sort((a, b) => a.nome.localeCompare(b.nome)).map((l, i) => (
-                      <tr key={i} className="hover:bg-[#F8FAFC] print:hover:bg-transparent">
-                        <td className="p-3 text-center text-gray-400 font-bold">{i + 1}</td>
-                        <td className="p-3 font-black text-[#0C1D4D] print:text-black">{l.nome}</td>
+                      <tr key={i} className="hover:bg-surface-alt print:hover:bg-transparent">
+                        <td className="p-3 text-center text-gray-400 font-semibold">{i + 1}</td>
+                        <td className="p-3 font-bold text-navy print:text-black">{l.nome}</td>
                         <td className="p-3 text-xs text-gray-500 uppercase">{l.cargo}</td>
-                        <td className="p-3 text-right font-bold text-green-700 print:text-black">{formatCurrency(l.totalCreditos)}</td>
-                        <td className="p-3 text-right font-bold text-red-600 print:text-black">{formatCurrency(l.totalDebitos)}</td>
-                        <td className="p-3 text-right font-black text-[#0C1D4D] print:text-black text-base">{formatCurrency(l.liquido)}</td>
+                        <td className="p-3 text-right font-semibold text-green-700 print:text-black">{formatCurrency(l.totalCreditos)}</td>
+                        <td className="p-3 text-right font-semibold text-red-600 print:text-black">{formatCurrency(l.totalDebitos)}</td>
+                        <td className="p-3 text-right font-bold text-navy print:text-black text-base">{formatCurrency(l.liquido)}</td>
                         <td className="p-3 border-l border-gray-200 print:border-black"></td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t-2 border-black bg-[#F8FAFC] print:bg-transparent font-black text-[#0C1D4D] print:text-black">
+                    <tr className="border-t-2 border-black bg-surface-alt print:bg-transparent font-bold text-navy print:text-black">
                       <td className="p-3"></td>
                       <td className="p-3 uppercase text-xs tracking-wider" colSpan={2}>Total Geral ({linhas.length} func.)</td>
                       <td className="p-3 text-right text-green-700 print:text-black">{formatCurrency(totais.creditos)}</td>
@@ -734,40 +709,40 @@ export default function RelatoriosRH() {
         {/* ==================== GRID DE BENEFÍCIOS ==================== */}
         {modoRelatorio === 'beneficios' && (
           <div>
-            <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
+            <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
               <div>
-                <h2 className="text-lg font-black text-indigo-600 uppercase tracking-wider">🎁 Benefícios — {formatarMesAnoBR(mesReferencia)}</h2>
-                <p className="text-sm text-[#64748B]">Benefícios fixos por funcionário. Mês com <strong>{beneficiosMes.diasUteis} dias úteis</strong> (usado nos benefícios por diária).</p>
+                <h2 className="text-base font-semibold text-indigo-600">🎁 Benefícios — {formatarMesAnoBR(mesReferencia)}</h2>
+                <p className="text-sm text-muted">Benefícios fixos por funcionário. Mês com <strong>{beneficiosMes.diasUteis} dias úteis</strong> (usado nos benefícios por diária).</p>
               </div>
               <div className="flex items-center gap-3">
-                <button onClick={() => setModoRelatorio('folha')} className="text-[#64748B] font-bold text-sm hover:text-[#0C1D4D] transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
-                <button onClick={() => window.print()} className="bg-indigo-600 text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-indigo-700 transition-all">
+                <button onClick={() => setModoRelatorio('folha')} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
+                <button onClick={() => window.print()} className={botaoCls('primario', 'sm')}>
                   🖨️ Imprimir Grid
                 </button>
               </div>
             </div>
 
             {beneficiosMes.funcionarios.length === 0 ? (
-              <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+              <div className="bg-white rounded-xl shadow-sm border border-line p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
                 Nenhum benefício fixo cadastrado. Conceda benefícios na aba Benefícios do RH.
               </div>
             ) : (
-              <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden print:border-none print:shadow-none">
+              <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden print:border-none print:shadow-none">
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border-collapse">
-                    <thead className="bg-[#F8FAFC] print:bg-transparent border-b-2 border-black">
+                    <thead className="bg-surface-alt print:bg-transparent border-b-2 border-black">
                       <tr>
-                        <th className="p-3 text-left font-black text-[#0C1D4D] uppercase text-[11px] tracking-wider">Funcionário</th>
+                        <th className="p-3 text-left font-bold text-navy uppercase text-[11px] tracking-wider">Funcionário</th>
                         {beneficiosMes.colunas.map((c: string) => (
-                          <th key={c} className="p-3 text-right font-black text-[#0C1D4D] uppercase text-[11px] tracking-wider whitespace-nowrap">{c}</th>
+                          <th key={c} className="p-3 text-right font-bold text-navy uppercase text-[11px] tracking-wider whitespace-nowrap">{c}</th>
                         ))}
-                        <th className="p-3 text-right font-black text-indigo-700 uppercase text-[11px] tracking-wider">Total</th>
+                        <th className="p-3 text-right font-bold text-indigo-700 uppercase text-[11px] tracking-wider">Total</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]">
+                    <tbody className="divide-y divide-line">
                       {beneficiosMes.funcionarios.map((f: any) => (
-                        <tr key={f.funcionario_nome} className="hover:bg-[#F8FAFC] print:hover:bg-transparent">
-                          <td className="p-3 font-black text-[#0C1D4D] whitespace-nowrap">{f.funcionario_nome}</td>
+                        <tr key={f.funcionario_nome} className="hover:bg-surface-alt print:hover:bg-transparent">
+                          <td className="p-3 font-bold text-navy whitespace-nowrap">{f.funcionario_nome}</td>
                           {beneficiosMes.colunas.map((c: string) => (
                             <td key={c} className="p-3 text-right tabular-nums text-gray-700 whitespace-nowrap">
                               {f.valores[c] ? (
@@ -778,17 +753,17 @@ export default function RelatoriosRH() {
                               ) : <span className="text-gray-300">—</span>}
                             </td>
                           ))}
-                          <td className="p-3 text-right font-black text-indigo-700 tabular-nums whitespace-nowrap">{formatCurrency(f.total)}</td>
+                          <td className="p-3 text-right font-bold text-indigo-700 tabular-nums whitespace-nowrap">{formatCurrency(f.total)}</td>
                         </tr>
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr className="border-t-2 border-black bg-[#F8FAFC] print:bg-transparent">
-                        <td className="p-3 font-black text-[#0C1D4D] uppercase text-[11px]">Total</td>
+                      <tr className="border-t-2 border-black bg-surface-alt print:bg-transparent">
+                        <td className="p-3 font-bold text-navy uppercase text-[11px]">Total</td>
                         {beneficiosMes.colunas.map((c: string) => (
-                          <td key={c} className="p-3 text-right font-black text-[#0C1D4D] tabular-nums whitespace-nowrap">{formatCurrency(beneficiosMes.totaisColuna[c] || 0)}</td>
+                          <td key={c} className="p-3 text-right font-bold text-navy tabular-nums whitespace-nowrap">{formatCurrency(beneficiosMes.totaisColuna[c] || 0)}</td>
                         ))}
-                        <td className="p-3 text-right font-black text-indigo-700 text-base tabular-nums whitespace-nowrap">{formatCurrency(beneficiosMes.totalGeral)}</td>
+                        <td className="p-3 text-right font-bold text-indigo-700 text-base tabular-nums whitespace-nowrap">{formatCurrency(beneficiosMes.totalGeral)}</td>
                       </tr>
                     </tfoot>
                   </table>
@@ -815,26 +790,26 @@ export default function RelatoriosRH() {
         {/* ==================== QUADRO DE PESSOAL & TURNOVER ==================== */}
         {modoRelatorio === 'quadro' && (
           <div>
-            <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
+            <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
               <div>
-                <h2 className="text-lg font-black text-[#336699] uppercase tracking-wider">🔄 Quadro de Pessoal & Turnover</h2>
-                <p className="text-sm text-[#64748B]">Fotografia viva do quadro atual — não depende do mês selecionado acima.</p>
+                <h2 className="text-base font-semibold text-accent">🔄 Quadro de Pessoal & Turnover</h2>
+                <p className="text-sm text-muted">Fotografia viva do quadro atual — não depende do mês selecionado acima.</p>
               </div>
               <div className="flex items-center gap-3">
-                <button onClick={() => setModoRelatorio('folha')} className="text-[#64748B] font-bold text-sm hover:text-[#0C1D4D] transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
-                <button onClick={() => window.print()} className="bg-[#336699] text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-[#284B8C] transition-all">
+                <button onClick={() => setModoRelatorio('folha')} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
+                <button onClick={() => window.print()} className={botaoCls('primario', 'sm')}>
                   🖨️ Imprimir
                 </button>
               </div>
             </div>
 
             <div className="hidden print:block mb-4 border-b-2 border-black pb-2">
-              <h1 className="text-xl font-black uppercase">Quadro de Pessoal & Turnover</h1>
+              <h1 className="text-xl font-semibold">Quadro de Pessoal & Turnover</h1>
               <p className="text-sm">Emitido em {new Date().toLocaleDateString('pt-BR')} • {kpisQuadro.quadroAtual} colaborador(es) ativo(s)</p>
             </div>
 
             {loadingQuadro ? (
-              <div className="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+              <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
                 Montando o quadro de pessoal...
               </div>
             ) : (
@@ -851,47 +826,47 @@ export default function RelatoriosRH() {
                 </div>
 
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
-                  <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 print-break">
-                    <div className="flex items-center gap-4 mb-4 border-b border-[#E2E8F0] pb-2">
-                      <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm">Admissões x Desligamentos — 6 Meses</h3>
-                      <div className="flex items-center gap-3 text-[10px] font-black uppercase">
-                        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-[#16A34A] inline-block"></span> Admissões</span>
-                        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-[#DC2626] inline-block"></span> Desligamentos</span>
+                  <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
+                    <div className="flex items-center gap-4 mb-4 border-b border-line pb-2">
+                      <h3 className="font-bold text-navy text-sm">Admissões x Desligamentos — 6 Meses</h3>
+                      <div className="flex items-center gap-3 text-[10px] font-bold uppercase">
+                        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-green-600 inline-block"></span> Admissões</span>
+                        <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-red-600 inline-block"></span> Desligamentos</span>
                       </div>
                     </div>
                     <BarrasDuplas dados={movimentacoesPorMes} corA="#16A34A" corB="#DC2626" formato={(n) => String(n)} />
                   </div>
-                  <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 print-break">
-                    <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm mb-4 border-b border-[#E2E8F0] pb-2">Quadro Ativo por Cargo</h3>
+                  <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
+                    <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Quadro Ativo por Cargo</h3>
                     <BarrasHorizontais dados={quadroPorCargo} cor="#336699" formato={(n) => String(n)} />
                   </div>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden print-break">
-                  <div className="p-5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
-                    <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm">Movimentações Recentes</h3>
+                <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden print-break">
+                  <div className="p-5 border-b border-line bg-surface-alt">
+                    <h3 className="font-bold text-navy text-sm">Movimentações Recentes</h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left border-collapse">
-                      <thead className="bg-white border-b-2 border-[#E2E8F0]">
-                        <tr className="text-[9px] uppercase font-black tracking-widest text-[#64748B]">
+                      <thead className="bg-white border-b-2 border-line">
+                        <tr className="text-[9px] uppercase font-bold tracking-widest text-muted">
                           <th className="p-3">Data</th>
                           <th className="p-3">Colaborador</th>
                           <th className="p-3">Movimentação</th>
                           <th className="p-3">Cargo</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E2E8F0]">
+                      <tbody className="divide-y divide-line">
                         {movimentacoesRecentes.length === 0 ? (
-                          <tr><td colSpan={4} className="text-center py-12 text-[#94A3B8] font-bold">Nenhuma movimentação registrada.</td></tr>
+                          <tr><td colSpan={4} className="text-center py-12 text-subtle font-semibold">Nenhuma movimentação registrada.</td></tr>
                         ) : movimentacoesRecentes.map((m, i) => (
-                          <tr key={i} className="hover:bg-[#F8FAFC] transition-colors">
-                            <td className="p-3 font-bold">{new Date(`${m.data_movimentacao}T00:00:00`).toLocaleDateString('pt-BR')}</td>
-                            <td className="p-3 font-black text-[#0C1D4D]">{m.funcionario_nome}</td>
+                          <tr key={i} className="hover:bg-surface-alt transition-colors">
+                            <td className="p-3 font-semibold">{new Date(`${m.data_movimentacao}T00:00:00`).toLocaleDateString('pt-BR')}</td>
+                            <td className="p-3 font-bold text-navy">{m.funcionario_nome}</td>
                             <td className="p-3">
-                              <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border" style={{ color: COR_MOTIVO[m.motivo], borderColor: COR_MOTIVO[m.motivo] }}>{LABEL_MOTIVO[m.motivo] || m.motivo}</span>
+                              <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border" style={{ color: COR_MOTIVO[m.motivo], borderColor: COR_MOTIVO[m.motivo] }}>{LABEL_MOTIVO[m.motivo] || m.motivo}</span>
                             </td>
-                            <td className="p-3 text-[#475569]">{m.cargo || '—'}</td>
+                            <td className="p-3 text-slate-600">{m.cargo || '—'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -906,31 +881,31 @@ export default function RelatoriosRH() {
         {/* ==================== COMPLIANCE (DOCUMENTOS & ASSINATURAS) ==================== */}
         {modoRelatorio === 'compliance' && (
           <div>
-            <div className="bg-white p-4 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
+            <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
               <div>
-                <h2 className="text-lg font-black text-teal-700 uppercase tracking-wider">🪪 Compliance — Documentos & Assinaturas</h2>
-                <p className="text-sm text-[#64748B]">Documentos: fotografia viva. Assinaturas: referentes a {formatarMesAnoBR(mesReferencia)}.</p>
+                <h2 className="text-base font-semibold text-teal-700">🪪 Compliance — Documentos & Assinaturas</h2>
+                <p className="text-sm text-muted">Documentos: fotografia viva. Assinaturas: referentes a {formatarMesAnoBR(mesReferencia)}.</p>
               </div>
               <div className="flex items-center gap-3">
-                <button onClick={() => setModoRelatorio('folha')} className="text-[#64748B] font-bold text-sm hover:text-[#0C1D4D] transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
-                <button onClick={() => window.print()} className="bg-teal-600 text-white font-black uppercase tracking-widest text-xs px-6 py-3 rounded-xl shadow-md hover:bg-teal-700 transition-all">
+                <button onClick={() => setModoRelatorio('folha')} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2">⬅ Relatório Completo</button>
+                <button onClick={() => window.print()} className="bg-teal-600 text-white font-bold text-xs px-6 py-3 rounded-lg shadow-md hover:bg-teal-700 transition-all">
                   🖨️ Imprimir
                 </button>
               </div>
             </div>
 
             <div className="hidden print:block mb-4 border-b-2 border-black pb-2">
-              <h1 className="text-xl font-black uppercase">Compliance — Documentos & Assinaturas</h1>
+              <h1 className="text-xl font-semibold">Compliance — Documentos & Assinaturas</h1>
               <p className="text-sm">Emitido em {new Date().toLocaleDateString('pt-BR')} • Assinaturas de {formatarMesAnoBR(mesReferencia)}</p>
             </div>
 
             {loadingQuadro ? (
-              <div className="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+              <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
                 Montando o painel de compliance...
               </div>
             ) : (
               <>
-                <h3 className="text-xs font-black text-[#64748B] uppercase tracking-widest mb-3">📁 Documentos Cadastrais</h3>
+                <h3 className="text-xs font-bold text-muted mb-3">📁 Documentos Cadastrais</h3>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 print-break">
                   <CardKPI titulo="Colaboradores" valor={String(totaisDocumentos.funcionarios)} cor="#0C1D4D" />
                   <CardKPI titulo="Sem Nenhum Documento" valor={String(totaisDocumentos.semDocumentos)} cor="#DC2626" />
@@ -939,24 +914,24 @@ export default function RelatoriosRH() {
                 </div>
 
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
-                  <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 print-break">
-                    <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm mb-4 border-b border-[#E2E8F0] pb-2">Documentos Vencidos/Vencendo — Top 8</h3>
+                  <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
+                    <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Documentos Vencidos/Vencendo — Top 8</h3>
                     <BarrasHorizontais dados={documentosTopGrafico} cor="#DC2626" formato={(n) => String(n)} />
                   </div>
-                  <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 print-break">
-                    <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm mb-4 border-b border-[#E2E8F0] pb-2">Funil de Assinaturas — {formatarMesAnoBR(mesReferencia)}</h3>
+                  <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
+                    <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Funil de Assinaturas — {formatarMesAnoBR(mesReferencia)}</h3>
                     <BarrasHorizontais dados={assinaturasPorStatus} cor="#336699" formato={(n) => String(n)} />
                   </div>
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden mb-8 print-break">
-                  <div className="p-5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
-                    <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm">Colaboradores com Pendência Documental</h3>
+                <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden mb-8 print-break">
+                  <div className="p-5 border-b border-line bg-surface-alt">
+                    <h3 className="font-bold text-navy text-sm">Colaboradores com Pendência Documental</h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left border-collapse">
-                      <thead className="bg-white border-b-2 border-[#E2E8F0]">
-                        <tr className="text-[9px] uppercase font-black tracking-widest text-[#64748B]">
+                      <thead className="bg-white border-b-2 border-line">
+                        <tr className="text-[9px] uppercase font-bold tracking-widest text-muted">
                           <th className="p-3">Colaborador</th>
                           <th className="p-3">Cargo</th>
                           <th className="p-3 text-center">Total Docs.</th>
@@ -964,16 +939,16 @@ export default function RelatoriosRH() {
                           <th className="p-3 text-center text-amber-600">Vencendo (30d)</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E2E8F0]">
+                      <tbody className="divide-y divide-line">
                         {documentosCriticos.length === 0 ? (
-                          <tr><td colSpan={5} className="text-center py-12 text-[#94A3B8] font-bold">Nenhuma pendência documental encontrada.</td></tr>
+                          <tr><td colSpan={5} className="text-center py-12 text-subtle font-semibold">Nenhuma pendência documental encontrada.</td></tr>
                         ) : documentosCriticos.map((l, i) => (
-                          <tr key={i} className="hover:bg-[#F8FAFC] transition-colors">
-                            <td className="p-3 font-black text-[#0C1D4D]">{l.nome}</td>
-                            <td className="p-3 text-[#475569] text-xs uppercase">{l.cargo}</td>
-                            <td className="p-3 text-center font-bold">{l.totalDocs}</td>
-                            <td className="p-3 text-center font-black text-red-600">{l.vencidos || '—'}</td>
-                            <td className="p-3 text-center font-black text-amber-600">{l.vencendo || '—'}</td>
+                          <tr key={i} className="hover:bg-surface-alt transition-colors">
+                            <td className="p-3 font-bold text-navy">{l.nome}</td>
+                            <td className="p-3 text-slate-600 text-xs uppercase">{l.cargo}</td>
+                            <td className="p-3 text-center font-semibold">{l.totalDocs}</td>
+                            <td className="p-3 text-center font-bold text-red-600">{l.vencidos || '—'}</td>
+                            <td className="p-3 text-center font-bold text-amber-600">{l.vencendo || '—'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -981,7 +956,7 @@ export default function RelatoriosRH() {
                   </div>
                 </div>
 
-                <h3 className="text-xs font-black text-[#64748B] uppercase tracking-widest mb-3">✍️ Assinaturas do Mês</h3>
+                <h3 className="text-xs font-bold text-muted mb-3">✍️ Assinaturas do Mês</h3>
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 print-break">
                   <CardKPI titulo="Documentos Enviados" valor={String(kpisAssinaturas.total)} cor="#0C1D4D" sub={kpisAssinaturas.canceladas > 0 ? `+ ${kpisAssinaturas.canceladas} cancelado(s), fora da conta` : undefined} />
                   <CardKPI titulo="Assinados" valor={String(kpisAssinaturas.assinadas)} cor="#16A34A" sub={`${kpisAssinaturas.pct.toFixed(0)}% do total`} />
@@ -989,28 +964,28 @@ export default function RelatoriosRH() {
                   <CardKPI titulo="Rejeitados" valor={String(kpisAssinaturas.rejeitadas)} cor="#DC2626" />
                 </div>
 
-                <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden print-break">
-                  <div className="p-5 border-b border-[#E2E8F0] bg-[#F8FAFC]">
-                    <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm">Assinaturas — {formatarMesAnoBR(mesReferencia)}</h3>
+                <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden print-break">
+                  <div className="p-5 border-b border-line bg-surface-alt">
+                    <h3 className="font-bold text-navy text-sm">Assinaturas — {formatarMesAnoBR(mesReferencia)}</h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm text-left border-collapse">
-                      <thead className="bg-white border-b-2 border-[#E2E8F0]">
-                        <tr className="text-[9px] uppercase font-black tracking-widest text-[#64748B]">
+                      <thead className="bg-white border-b-2 border-line">
+                        <tr className="text-[9px] uppercase font-bold tracking-widest text-muted">
                           <th className="p-3">Colaborador</th>
                           <th className="p-3">Documento</th>
                           <th className="p-3 text-center">Status</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#E2E8F0]">
+                      <tbody className="divide-y divide-line">
                         {assinaturasEscopo.length === 0 ? (
-                          <tr><td colSpan={3} className="text-center py-12 text-[#94A3B8] font-bold">Nenhuma assinatura enviada neste mês.</td></tr>
+                          <tr><td colSpan={3} className="text-center py-12 text-subtle font-semibold">Nenhuma assinatura enviada neste mês.</td></tr>
                         ) : [...assinaturasEscopo].sort((a, b) => a.funcionario_nome.localeCompare(b.funcionario_nome)).map((a, i) => (
-                          <tr key={i} className="hover:bg-[#F8FAFC] transition-colors">
-                            <td className="p-3 font-black text-[#0C1D4D]">{a.funcionario_nome}</td>
-                            <td className="p-3 text-[#475569]">{a.titulo_avulso || 'Holerite'}</td>
+                          <tr key={i} className="hover:bg-surface-alt transition-colors">
+                            <td className="p-3 font-bold text-navy">{a.funcionario_nome}</td>
+                            <td className="p-3 text-slate-600">{a.titulo_avulso || 'Holerite'}</td>
                             <td className="p-3 text-center">
-                              <span className="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border" style={{ color: COR_STATUS_ASSINATURA[a.status], borderColor: COR_STATUS_ASSINATURA[a.status] }}>{a.status}</span>
+                              <span className="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full border" style={{ color: COR_STATUS_ASSINATURA[a.status], borderColor: COR_STATUS_ASSINATURA[a.status] }}>{a.status}</span>
                             </td>
                           </tr>
                         ))}
@@ -1027,11 +1002,11 @@ export default function RelatoriosRH() {
         {modoRelatorio === 'folha' && (
         <>
         {loading ? (
-          <div className="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+          <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
             Montando o relatório...
           </div>
         ) : linhas.length === 0 ? (
-          <div className="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-16 text-center text-gray-400 font-bold uppercase tracking-wider">
+          <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
             Nenhum funcionário ativo encontrado para este mês.
           </div>
         ) : (
@@ -1054,35 +1029,35 @@ export default function RelatoriosRH() {
             {/* GRÁFICOS */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
               {topExtras.length > 0 && (
-                <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 print-break">
-                  <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm mb-4 border-b border-[#E2E8F0] pb-2">Top Horas Extras</h3>
+                <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
+                  <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Top Horas Extras</h3>
                   <BarrasHorizontais dados={topExtras} cor="#336699" formato={formatTimeStr} />
                 </div>
               )}
-              <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 print-break">
-                <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm mb-4 border-b border-[#E2E8F0] pb-2">Maiores Líquidos</h3>
+              <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
+                <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Maiores Líquidos</h3>
                 <BarrasHorizontais dados={topLiquido.map(l => ({ label: l.nome, valor: l.liquido }))} cor="#16A34A" formato={formatCurrency} />
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] p-5 mb-6 print-break">
-              <div className="flex items-center gap-4 mb-4 border-b border-[#E2E8F0] pb-2">
-                <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm">Créditos x Débitos por Funcionário</h3>
-                <div className="flex items-center gap-3 text-[10px] font-black uppercase">
-                  <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-[#16A34A] inline-block"></span> Créditos</span>
-                  <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-[#DC2626] inline-block"></span> Débitos</span>
+            <div className="bg-white rounded-xl shadow-sm border border-line p-5 mb-6 print-break">
+              <div className="flex items-center gap-4 mb-4 border-b border-line pb-2">
+                <h3 className="font-bold text-navy text-sm">Créditos x Débitos por Funcionário</h3>
+                <div className="flex items-center gap-3 text-[10px] font-bold uppercase">
+                  <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-green-600 inline-block"></span> Créditos</span>
+                  <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-sm bg-red-600 inline-block"></span> Débitos</span>
                 </div>
               </div>
               <BarrasDuplas dados={linhasOrdenadas.map(l => ({ label: l.nome, a: l.totalCreditos, b: l.totalDebitos }))} corA="#16A34A" corB="#DC2626" formato={formatCurrency} />
             </div>
 
             {/* TABELA DETALHADA */}
-            <div className="bg-white rounded-2xl shadow-sm border border-[#E2E8F0] overflow-hidden print-break">
-              <div className="p-5 border-b border-[#E2E8F0] bg-[#F8FAFC] flex flex-col sm:flex-row justify-between items-center gap-3">
-                <h3 className="font-black text-[#0C1D4D] uppercase tracking-wider text-sm">Detalhamento por Funcionário</h3>
-                <div className="flex bg-white p-1 rounded-lg border border-[#E2E8F0] no-print">
+            <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden print-break">
+              <div className="p-5 border-b border-line bg-surface-alt flex flex-col sm:flex-row justify-between items-center gap-3">
+                <h3 className="font-bold text-navy text-sm">Detalhamento por Funcionário</h3>
+                <div className="flex bg-white p-1 rounded-lg border border-line no-print">
                   {([['nome', 'Nome'], ['liquido', 'Líquido'], ['extras', 'Extras'], ['faltas', 'Faltas']] as const).map(([val, lbl]) => (
-                    <button key={val} onClick={() => setOrdenacao(val)} className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-wider rounded transition-all ${ordenacao === val ? 'bg-[#0C1D4D] text-white' : 'text-[#64748B] hover:text-[#0C1D4D]'}`}>
+                    <button key={val} onClick={() => setOrdenacao(val)} className={`px-3 py-1.5 text-[10px] font-bold rounded transition-all ${ordenacao === val ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`}>
                       {lbl}
                     </button>
                   ))}
@@ -1090,11 +1065,11 @@ export default function RelatoriosRH() {
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left border-collapse">
-                  <thead className="bg-white border-b-2 border-[#E2E8F0]">
-                    <tr className="text-[9px] uppercase font-black tracking-widest text-[#64748B]">
+                  <thead className="bg-white border-b-2 border-line">
+                    <tr className="text-[9px] uppercase font-bold tracking-widest text-muted">
                       <th className="p-3">Colaborador</th>
                       <th className="p-3 text-center">H. Trab.</th>
-                      <th className="p-3 text-center text-[#336699]">Extra 60%</th>
+                      <th className="p-3 text-center text-accent">Extra 60%</th>
                       <th className="p-3 text-center text-red-600">Extra 100%</th>
                       <th className="p-3 text-center">Faltas</th>
                       <th className="p-3 text-right text-green-700">Créditos</th>
@@ -1103,38 +1078,38 @@ export default function RelatoriosRH() {
                       <th className="p-3 text-center no-print">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0]">
+                  <tbody className="divide-y divide-line">
                     {linhasOrdenadas.map((l, i) => (
-                      <tr key={i} className="hover:bg-[#F8FAFC] transition-colors">
+                      <tr key={i} className="hover:bg-surface-alt transition-colors">
                         <td className="p-3">
-                          <span className="font-black text-[#0C1D4D] block">{l.nome}</span>
+                          <span className="font-bold text-navy block">{l.nome}</span>
                           <span className="text-[10px] text-gray-500 font-medium">{l.cargo} • {l.tipoContrato}</span>
                           {empresasCatalogoVisivel.length > 1 && (
-                            <span className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>
+                            <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>
                               🏭 {nomeEmpresa(l.empresaId)}
                             </span>
                           )}
                         </td>
-                        <td className="p-3 text-center font-bold">{formatTimeStr(l.minsTrabalhados)}</td>
-                        <td className="p-3 text-center font-bold text-[#336699]">{l.minsExtras60 > 0 ? formatTimeStr(l.minsExtras60) : '—'}</td>
-                        <td className="p-3 text-center font-bold text-red-600">{l.minsExtras100 > 0 ? formatTimeStr(l.minsExtras100) : '—'}</td>
-                        <td className={`p-3 text-center font-black ${l.faltas > 0 ? 'text-red-600' : 'text-gray-300'}`}>{l.faltas || '—'}</td>
-                        <td className="p-3 text-right font-bold text-green-700">{formatCurrency(l.totalCreditos)}</td>
-                        <td className="p-3 text-right font-bold text-red-600">{formatCurrency(l.totalDebitos)}</td>
-                        <td className="p-3 text-right font-black text-[#0C1D4D]">{formatCurrency(l.liquido)}</td>
+                        <td className="p-3 text-center font-semibold">{formatTimeStr(l.minsTrabalhados)}</td>
+                        <td className="p-3 text-center font-semibold text-accent">{l.minsExtras60 > 0 ? formatTimeStr(l.minsExtras60) : '—'}</td>
+                        <td className="p-3 text-center font-semibold text-red-600">{l.minsExtras100 > 0 ? formatTimeStr(l.minsExtras100) : '—'}</td>
+                        <td className={`p-3 text-center font-bold ${l.faltas > 0 ? 'text-red-600' : 'text-gray-300'}`}>{l.faltas || '—'}</td>
+                        <td className="p-3 text-right font-semibold text-green-700">{formatCurrency(l.totalCreditos)}</td>
+                        <td className="p-3 text-right font-semibold text-red-600">{formatCurrency(l.totalDebitos)}</td>
+                        <td className="p-3 text-right font-bold text-navy">{formatCurrency(l.liquido)}</td>
                         <td className="p-3 text-center no-print">
                           {l.fechado
-                            ? <span className="text-[9px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-black uppercase">🔒 Fechada</span>
-                            : <span className="text-[9px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-black uppercase">Aberta</span>}
+                            ? <span className="text-[9px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded font-bold uppercase">🔒 Fechada</span>
+                            : <span className="text-[9px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-bold uppercase">Aberta</span>}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr className="border-t-2 border-[#0C1D4D] bg-[#F8FAFC] font-black text-[#0C1D4D]">
+                    <tr className="border-t-2 border-navy bg-surface-alt font-bold text-navy">
                       <td className="p-3 uppercase text-xs tracking-wider">Total Geral</td>
                       <td className="p-3 text-center">{formatTimeStr(totais.minsTrab)}</td>
-                      <td className="p-3 text-center text-[#336699]" colSpan={2}>Extras: {formatTimeStr(totais.minsExtra)}</td>
+                      <td className="p-3 text-center text-accent" colSpan={2}>Extras: {formatTimeStr(totais.minsExtra)}</td>
                       <td className="p-3 text-center text-red-600">{totais.faltas}</td>
                       <td className="p-3 text-right text-green-700">{formatCurrency(totais.creditos)}</td>
                       <td className="p-3 text-right text-red-600">{formatCurrency(totais.debitos)}</td>

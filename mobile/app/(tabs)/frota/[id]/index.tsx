@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import NetInfo from '@react-native-community/netinfo';
 import { MapPinIcon, CameraIcon } from 'phosphor-react-native';
@@ -18,6 +18,7 @@ import {
   processarFila,
   criarRascunhoRetorno,
   listarPendentes,
+  descartar,
   type ChecklistLocal,
   type ChecklistLocalSaida,
   type ChecklistLocalRetorno,
@@ -192,6 +193,29 @@ export default function ChecklistVeiculoTela() {
     router.replace({ pathname: '/(tabs)/frota/[id]/salvo', params: { id: registro.localId } });
   }
 
+  // Descartar: só o que ainda não subiu (rascunho, fila ou erro).
+  function pedirDescarte() {
+    if (!registro || salvando) return;
+    const naFilaParaEnviar = registro.status === 'FILA' || registro.status === 'ERRO';
+    const titulo = etapa === 'SAIDA' ? 'Descartar checklist de saída?' : 'Descartar retorno?';
+    const mensagem = etapa === 'SAIDA'
+      ? (naFilaParaEnviar
+        ? 'Esta saída ainda não foi enviada ao sistema e será apagada do celular, com as fotos de avaria. Use só se o veículo NÃO saiu.'
+        : 'O rascunho e as fotos de avaria serão apagados do celular. Nada foi enviado ao sistema.')
+      : 'O preenchimento do retorno será apagado do celular. O checklist continua aberto, aguardando o retorno.';
+    Alert.alert(titulo, mensagem, [
+      { text: 'Voltar', style: 'cancel' },
+      {
+        text: 'Descartar', style: 'destructive', onPress: async () => {
+          const r = await descartar(registro.localId);
+          if (!r.ok) { Alert.alert('Não foi possível descartar', r.erro || ''); return; }
+          router.replace('/(tabs)/frota');
+        },
+      },
+    ]);
+  }
+  const podeDescartar = registro.status === 'RASCUNHO' || registro.status === 'FILA' || registro.status === 'ERRO';
+
   const veiculoLabel = registro.veiculoLabel;
   const motoristaLabel = perfil?.tipo === 'PORTAL' ? (perfil.funcionarioNome ?? perfil.nome) : perfil?.nome;
 
@@ -304,6 +328,11 @@ export default function ChecklistVeiculoTela() {
             {salvando ? 'SALVANDO...' : etapa === 'SAIDA' ? 'SALVAR SAÍDA E LIBERAR VEÍCULO' : 'FINALIZAR CHECKLIST'}
           </Text>
         </Pressable>
+        {podeDescartar && (
+          <Pressable style={styles.botaoDescartar} onPress={pedirDescarte} disabled={salvando}>
+            <Text style={styles.botaoDescartarTexto}>{etapa === 'SAIDA' ? 'Descartar rascunho' : 'Descartar retorno'}</Text>
+          </Pressable>
+        )}
       </ScrollView>
     </View>
   );
@@ -353,4 +382,6 @@ const styles = StyleSheet.create({
   botaoSalvar: { minHeight: 48, borderRadius: 12, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
   botaoDesabilitado: { opacity: 0.5 },
   botaoSalvarTexto: { color: colors.white, fontWeight: '900', fontSize: 13, letterSpacing: 0.5 },
+  botaoDescartar: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
+  botaoDescartarTexto: { color: colors.danger, fontWeight: '800', fontSize: 13 },
 });

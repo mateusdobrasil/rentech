@@ -9,7 +9,7 @@
 // sincronizar. listarPendentes() filtra os já sincronizados.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { GpsCaptura } from './gps';
-import { lerFotoBase64 } from './fotoAvaria';
+import { lerFotoBase64, apagarFotoLocal } from './fotoAvaria';
 import type { EscolhaRodizio } from './rodizio';
 
 const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL;
@@ -176,6 +176,24 @@ async function atualizarRegistro(localId: string, patch: Partial<ChecklistLocal>
   if (idx < 0) return;
   todos[idx] = { ...todos[idx], ...patch } as ChecklistLocal;
   await salvarTodos(todos);
+}
+
+// Descarta um checklist que ainda não subiu (rascunho, na fila ou com erro):
+// apaga o registro, as fotos de avaria dele e — se for uma SAÍDA — o RETORNO
+// local que dependia dela. Nunca mexe no que está ENVIANDO (a sincronização
+// pode estar gravando no servidor agora) nem no que já SINCRONIZOU.
+export async function descartar(localId: string): Promise<{ ok: boolean; erro?: string }> {
+  const todos = await lerTodos();
+  const alvo = todos.find(r => r.localId === localId);
+  if (!alvo) return { ok: true };
+  if (alvo.status === 'ENVIANDO') return { ok: false, erro: 'Este checklist está sendo enviado agora. Aguarde terminar.' };
+  if (alvo.status === 'SINCRONIZADO') return { ok: false, erro: 'Este checklist já foi enviado ao sistema e não pode ser descartado aqui.' };
+  const remover = todos.filter(r => r.localId === localId
+    || (alvo.tipo === 'SAIDA' && r.tipo === 'RETORNO' && r.refLocalId === localId && r.status !== 'ENVIANDO' && r.status !== 'SINCRONIZADO'));
+  for (const r of remover) for (const a of r.avarias) if (a.fotoUri) apagarFotoLocal(a.fotoUri);
+  const ids = new Set(remover.map(r => r.localId));
+  await salvarTodos(todos.filter(r => !ids.has(r.localId)));
+  return { ok: true };
 }
 
 export async function enfileirar(localId: string): Promise<void> {

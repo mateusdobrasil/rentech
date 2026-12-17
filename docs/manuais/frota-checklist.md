@@ -10,6 +10,8 @@
 
 O motorista abre o checklist na **saída** (veículo, destino, KM, combustível, itens e avarias) e fecha na **volta** (KM final, combustível, itens e avarias). O KM do veículo é atualizado na volta. O checklist também é a base da sugestão de condutor em **Multas e Débitos**.
 
+**Descartar no app:** um checklist que ainda **não foi enviado** ao sistema (rascunho, na fila sem rede ou com erro de envio) pode ser apagado do celular pelo botão **Descartar rascunho**, no fim da tela do checklist. Ele apaga também as fotos de avaria e o retorno que estava sendo preenchido. Na volta, **Descartar retorno** apaga só o preenchimento do retorno — o checklist continua aberto. Checklist já enviado não se descarta pelo app. Use o descarte só quando o veículo **não saiu** (desistência ou teste).
+
 ## Aviso de rodízio na saída
 
 Assim que o motorista escolhe o veículo, o sistema confere o **final da placa** e o **dia da semana**. Se a placa está no rodízio de São Paulo naquele dia, aparece o quadro **🚦 Rodízio hoje** e o checklist só abre depois de uma destas escolhas:

@@ -25,6 +25,21 @@ import {
   carregarAcessoLocacaoAction, salvarAcessoLocacaoAction, type AcessoLocacaoForm,
 } from './actions';
 import OrdemHubs from './OrdemHubs';
+import { HUBS } from '../../hubsCatalogo';
+
+// Hubs a que uma rota pertence: pelo endereço (rota dentro de /admin/financeiro
+// = Financeiro) ou por ser cartão do hub (ex.: /admin/manuais no Parâmetros).
+// O Painel principal fica com os cartões dele e com as rotas sem outro hub.
+const dentroDe = (rota: string, base: string) => rota === base || rota.startsWith(base + '/');
+function hubsDaRota(rota: string): string[] {
+  const r = (rota || '').split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  const achados = HUBS.filter(h => h.rota !== '/admin' && (
+    dentroDe(r, h.rota) || h.modulos.some(m => dentroDe(r, m.link))
+  )).map(h => h.rota);
+  const painel = HUBS.find(h => h.rota === '/admin');
+  if (r === '/admin' || painel?.modulos.some(m => m.link === r) || achados.length === 0) achados.push('/admin');
+  return achados;
+}
 
 // Setores de permissão: antes era uma lista fixa aqui no código, agora vem
 // do banco (tabela parametros_setores_permissao) e pode ser gerida na aba "Setores".
@@ -128,6 +143,7 @@ export default function GestaoPermissoes() {
   const [formPagina, setFormPagina] = useState<PaginaPermissao>(formPaginaPadrao);
   const [editandoPaginaId, setEditandoPaginaId] = useState<number | null>(null);
   const [filtroSetorPagina, setFiltroSetorPagina] = useState('');
+  const [filtroHubPagina, setFiltroHubPagina] = useState('');
 
   // Estados da aba de Setores
   const [setores, setSetores] = useState<Setor[]>([]);
@@ -468,8 +484,9 @@ export default function GestaoPermissoes() {
         if (!filtroSetorPagina) return true;
         if (filtroSetorPagina === '__SEM_ACESSO__') return p.permissoes_permitidas.length === 0;
         return p.permissoes_permitidas.includes(filtroSetorPagina);
-      });
-  }, [paginas, buscaPagina, filtroSetorPagina]);
+      })
+      .filter(p => !filtroHubPagina || hubsDaRota(p.endereco_route).includes(filtroHubPagina));
+  }, [paginas, buscaPagina, filtroSetorPagina, filtroHubPagina]);
 
   const paginasFiltradasSeguranca = useMemo(() => {
     return paginas.filter(p =>
@@ -736,6 +753,16 @@ export default function GestaoPermissoes() {
                 value={buscaPagina} onChange={e => setBuscaPagina(e.target.value)}
                 className="w-full max-w-md p-2 border border-gray-300 rounded-lg text-xs font-semibold outline-none focus:border-accent"
               />
+              <select
+                value={filtroHubPagina}
+                onChange={e => setFiltroHubPagina(e.target.value)}
+                className="w-full sm:w-56 p-2 border border-gray-300 rounded-lg text-xs font-semibold text-navy bg-white outline-none focus:border-accent"
+              >
+                <option value="">Todos os hubs</option>
+                {[...HUBS].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(h => (
+                  <option key={h.rota} value={h.rota}>{h.nome}</option>
+                ))}
+              </select>
               <select
                 value={filtroSetorPagina}
                 onChange={e => setFiltroSetorPagina(e.target.value)}

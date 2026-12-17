@@ -153,6 +153,11 @@ export const MAPA_TELAS: TelaMapa[] = [
     "descricao": "Painel geral para aprovação, baixa e conferência de todas as Ordens de Pagamento."
   },
   {
+    "rota": "/admin/financeiro/parametros",
+    "caminho": "Painel → Financeiro → Parâmetros do Financeiro",
+    "descricao": "Os parâmetros do financeiro num lugar só: condições de pagamento (parcelas, prazos e base de cada uma) usadas nas fichas de locação e no faturamento."
+  },
+  {
     "rota": "/admin/financeiro/relatorios",
     "caminho": "Painel → Financeiro → Relatórios e Dashboard",
     "descricao": "OPs, Lotes de Pagamento e Consignado consolidados para decisão e auditoria."

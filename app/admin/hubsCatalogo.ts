@@ -341,6 +341,12 @@ export const modulosFinanceiro: ModuloCard[] = [
     cor: 'bg-teal-50 border-teal-200 text-teal-700', hover: 'hover:border-teal-500'
   },
   {
+    titulo: 'Parâmetros do Financeiro',
+    descricao: 'Os parâmetros do financeiro num lugar só: condições de pagamento (parcelas, prazos e base de cada uma) usadas nas fichas de locação e no faturamento.',
+    icone: '⚙️', link: '/admin/financeiro/parametros',
+    cor: 'bg-slate-50 border-slate-200 text-slate-700', hover: 'hover:border-slate-500'
+  },
+  {
     titulo: 'Fiscal',
     descricao: 'Atalho para o hub Fiscal: Notas Fiscais (NF-e / NFS-e), MDF-e das viagens, Parâmetros Fiscais e o relatório de notas.',
     icone: '🏛️', link: '/admin/fiscal',

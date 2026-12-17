@@ -29,6 +29,7 @@ import { FORMAS_PAGAMENTO } from '../../../lib/locacao/textosPadrao';
 import { avisarOsParaSeparar } from '../../../lib/locacao/avisoExpedicao';
 import { alterarDatasOperacao } from '../../../lib/locacao/fichaLocacao';
 import { normalizarChecklist, pendenciasChecklist } from '../../../lib/locacao/checklistCorporativo';
+import { carregarCondicoes, condicaoPorId } from '../../../lib/financeiro/condicoesPagamentoDb';
 import { especDoProduto } from '../../../lib/locacao/ledTecnico';
 import { regrasVendedores } from '../../../lib/comercial/comissoes';
 import type { RegraComissao } from '../../../lib/comercial/regraComissao';
@@ -125,9 +126,9 @@ const arred = (v: number) => Math.round(v * 100) / 100;
 const txt = (s?: string | null) => (s && s.trim()) || null;
 const dataOuNull = (s?: string | null) => (dataValida(s) ? s : null);
 const formatarMoeda = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-/** SQL do evento corporativo ainda não rodado: grava sem as duas colunas. */
-const faltaColunaCorporativo = (e: any) => /evento_corporativo|checklist_corporativo/.test(String(e?.message || ''));
-const semCorporativo = <T extends Record<string, unknown>>(c: T) => { const { evento_corporativo: _e, checklist_corporativo: _c, ...resto } = c as any; return resto as T; };
+/** SQL do evento corporativo / das condições de pagamento ainda não rodado: grava sem as colunas novas. */
+const faltaColunaCorporativo = (e: any) => /evento_corporativo|checklist_corporativo|condicao_pagamento_id/.test(String(e?.message || ''));
+const semCorporativo = <T extends Record<string, unknown>>(c: T) => { const { evento_corporativo: _e, checklist_corporativo: _c, condicao_pagamento_id: _cp, ...resto } = c as any; return resto as T; };
 
 // ============================================================================
 // LISTA
@@ -176,6 +177,7 @@ export async function contextoNovaFichaAction(accessToken: string): Promise<Resu
         acesso: acessoParaTela(ctx.acesso),
         vendedores: ctx.acesso.escopo === 'TODAS' ? await vendedoresAtivos(supabaseAdmin()) : [],
         regrasComissao: await regrasParaTela(ctx.acesso),
+        condicoes: await carregarCondicoes(supabaseAdmin()),
       },
     };
   } catch (e: any) {
@@ -218,6 +220,7 @@ export async function carregarFichaAction(id: number, accessToken: string): Prom
         acesso: acessoParaTela(ctx.acesso),
         vendedores: ctx.acesso.escopo === 'TODAS' ? vendedores : [],
         regrasComissao: await regrasParaTela(ctx.acesso),
+        condicoes: await carregarCondicoes(supabaseAdmin()),
         carteira: dono ? { vendedor_id: dono, nome: vendedores.find(v => v.id === dono)?.nome || `#${dono}` } : null,
         descontoPendente: descontoPendente(f),
         ficha: f,
@@ -374,6 +377,8 @@ export interface DadosFicha {
   dias_cobrados?: number | null;
   validade_orcamento?: string | null;
   condicao_pagamento?: string | null;
+  /** Condição cadastrada em Financeiro → Parâmetros (obrigatória para aprovar). */
+  condicao_pagamento_id?: number | null;
   forma_pagamento?: string | null;
   observacoes?: string | null;
   observacoes_internas?: string | null;
@@ -453,6 +458,16 @@ export async function salvarFichaAction(dados: DadosFicha, accessToken: string):
   const corporativo = dados.evento_corporativo === true ? true : dados.evento_corporativo === false ? false : null;
   if (!dados.id && corporativo === null) return { ok: false, erro: 'Responda se é um evento corporativo.' };
   const checklistCorp = corporativo ? normalizarChecklist(dados.checklist_corporativo) : null;
+  // Condição de pagamento cadastrada: precisa existir, valer para a empresa e (se for nova escolha) estar ativa
+  let condicaoEscolhida: { id: number; nome: string; ativa: boolean } | null = null;
+  if (dados.condicao_pagamento_id) {
+    const c = await condicaoPorId(supabaseAdmin(), Number(dados.condicao_pagamento_id));
+    if (!c) return { ok: false, erro: 'Condição de pagamento não encontrada.' };
+    if (c.empresa_id != null && c.empresa_id !== dados.empresa_id) return { ok: false, erro: `A condição "${c.nome}" não vale para a empresa da ficha.` };
+    condicaoEscolhida = { id: c.id, nome: c.nome, ativa: c.ativo };
+    // desativada: só continua valendo na ficha que já a usava
+    if (!c.ativo && !dados.id) return { ok: false, erro: 'Essa condição de pagamento está desativada. Escolha outra.' };
+  }
 
   // Locais (salas/estandes): nome obrigatório e sem repetir
   const locaisIn = (dados.locais || []).map(l => ({ ref: String(l.ref || ''), id: l.id || null, nome: (l.nome || '').trim(), responsavel: txt(l.responsavel), observacoes: txt(l.observacoes) }));
@@ -515,6 +530,8 @@ export async function salvarFichaAction(dados: DadosFicha, accessToken: string):
         if (pend.length) return { ok: false, erro: `Ficha aprovada: o checklist do evento corporativo não pode ficar incompleto (${pend.join('; ')}).` };
       }
       if (statusAtual === 'RESERVADA' && corporativo === null && atual.ficha.evento_corporativo != null) return { ok: false, erro: 'Responda se é um evento corporativo.' };
+      if (condicaoEscolhida && !condicaoEscolhida.ativa && atual.ficha.condicao_pagamento_id !== condicaoEscolhida.id) return { ok: false, erro: 'Essa condição de pagamento está desativada. Escolha outra.' };
+      if (statusAtual === 'RESERVADA' && atual.ficha.condicao_pagamento_id && dados.condicao_pagamento_id === null) return { ok: false, erro: 'Ficha aprovada: a condição de pagamento é obrigatória (sem ela não dá para faturar).' };
       if (statusAtual === 'RESERVADA' && atual.ficha.forma_pagamento && !dados.forma_pagamento) return { ok: false, erro: 'Ficha aprovada: a forma de pagamento é obrigatória (sem ela não dá para faturar).' };
       if (statusAtual === 'RESERVADA' && atual.ficha.evento_corporativo === true && corporativo !== true) return { ok: false, erro: 'Ficha aprovada como evento corporativo: para mudar a resposta, desfaça a reserva antes.' };
     }
@@ -575,7 +592,8 @@ export async function salvarFichaAction(dados: DadosFicha, accessToken: string):
       local_entrega: txt(dados.local_entrega), endereco_estande: txt(dados.endereco_estande),
       ...datas,
       dias_cobrados: diasCob,
-      validade_orcamento: dataOuNull(dados.validade_orcamento), condicao_pagamento: txt(dados.condicao_pagamento), forma_pagamento: dados.forma_pagamento || null,
+      validade_orcamento: dataOuNull(dados.validade_orcamento), condicao_pagamento: condicaoEscolhida ? condicaoEscolhida.nome : txt(dados.condicao_pagamento), forma_pagamento: dados.forma_pagamento || null,
+      ...(dados.condicao_pagamento_id !== undefined ? { condicao_pagamento_id: condicaoEscolhida ? condicaoEscolhida.id : null } : {}),
       observacoes: txt(dados.observacoes), observacoes_internas: txt(dados.observacoes_internas),
       ...(dados.evento_corporativo !== undefined ? { evento_corporativo: corporativo, checklist_corporativo: checklistCorp } : {}),
       valor_equipamentos: valorEquip, valor_servicos: valorServ, desconto_valor: desconto, valor_total: total,
@@ -679,6 +697,7 @@ export async function mudarStatusFichaAction(id: number, acao: AcaoStatus, motiv
     const de = atual.ficha.status as StatusFicha;
     if (!regra.de.includes(de)) return { ok: false, erro: `Não dá para fazer isso com a ficha em "${de}".` };
     if (regra.exigeMotivo && !txt(motivo)) return { ok: false, erro: 'Informe o motivo.' };
+    if (acao === 'RESERVAR' && 'condicao_pagamento_id' in atual.ficha && !atual.ficha.condicao_pagamento_id) return { ok: false, erro: 'Antes de aprovar, escolha a condição de pagamento (quadro Comercial) e salve — sem ela não dá para faturar.' };
     if (acao === 'RESERVAR' && !atual.ficha.forma_pagamento) return { ok: false, erro: 'Antes de aprovar, defina a forma de pagamento (quadro Comercial) e salve — sem ela não dá para faturar.' };
     if (acao === 'RESERVAR' && 'evento_corporativo' in atual.ficha) {
       if (atual.ficha.evento_corporativo === null) return { ok: false, erro: 'Antes de aprovar, responda se é um evento corporativo (quadro Evento corporativo da ficha) e salve.' };

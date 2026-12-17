@@ -41,7 +41,8 @@ export interface ItemFatura { tipo: string; descricao: string; quantidade: numbe
 // ============================================================================
 export async function composicaoOs(db: Db, reservaId: number) {
   const { data: r, error } = await db.from('locacao_fichas_reserva')
-    .select('id, empresa_id, parceiro_id, origem, p2s_numero, valor_faturado_p2s, status, valor_total, desconto_valor, data_inicio, data_fim, contato_nome, contato_telefone, contato_email, condicao_pagamento, forma_pagamento, parceiro:parceiros(nome_exibicao, nome_completo, email1, telefone1), evento:eventos_feiras(nome)')
+    // '*': condicao_pagamento_id (condição cadastrada) só existe depois do SQL financeiro_condicoes_pagamento.sql
+    .select('*, parceiro:parceiros(nome_exibicao, nome_completo, email1, telefone1), evento:eventos_feiras(nome)')
     .eq('id', reservaId).maybeSingle();
   if (error) throw error;
   if (!r) throw new Error('OS não encontrada.');

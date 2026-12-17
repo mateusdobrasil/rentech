@@ -28,6 +28,7 @@ import PainelContrato from './PainelContrato';
 import PainelFichaLocacao from './PainelFichaLocacao';
 import PainelSublocacoes from './PainelSublocacoes';
 import PainelEventoCorporativo from './PainelEventoCorporativo';
+import { condicoesDaEmpresa, resumoCondicao, type CondicaoPagamento } from '../../../../lib/financeiro/condicoesPagamento';
 import { checklistVazio, normalizarChecklist, pendenciasChecklist, type ChecklistCorporativo } from '../../../../lib/locacao/checklistCorporativo';
 import Modal from '../../../../components/ui/Modal';
 import FormSublocacao, { type InicialSublocacao } from '../../sublocacoes/FormSublocacao';
@@ -77,6 +78,7 @@ interface Cabecalho {
   dias_cobrados: string;
   validade_orcamento: string;
   condicao_pagamento: string;
+  condicao_pagamento_id: number | null;
   forma_pagamento: string;
   observacoes: string; observacoes_internas: string;
   desconto: string;
@@ -116,7 +118,7 @@ function descreverOrigem(o: OrigemPreco | null): string {
 const cabecalhoVazio = (empresaId: number, vendedor: string, vendedorId: number | null = null, validadeDias = 7): Cabecalho => ({
   empresa_id: empresaId, modalidade: 'DIARIA', contato_nome: '', contato_telefone: '', contato_email: '', vendedor_id: vendedorId, vendedor_nome: vendedor,
   local_entrega: '', endereco_estande: '', data_saida: '', data_montagem: '', data_inicio: '', data_fim: '', data_desmontagem: '', data_retorno: '',
-  dias_cobrados: '', validade_orcamento: somarDiasISO(hojeISO(), validadeDias), condicao_pagamento: '', forma_pagamento: '', observacoes: '', observacoes_internas: '', desconto: '',
+  dias_cobrados: '', validade_orcamento: somarDiasISO(hojeISO(), validadeDias), condicao_pagamento: '', condicao_pagamento_id: null, forma_pagamento: '', observacoes: '', observacoes_internas: '', desconto: '',
 });
 
 // Grid de gabinetes do painel de LED (prévia na ficha; a proposta desenha o mesmo).
@@ -178,6 +180,8 @@ export default function EditorFichaPage() {
   // Montagem, desmontagem e retorno depois de aprovar (inclusive ficha do P2S)
   // Evento corporativo: perguntado ao criar; checklist obrigatório para aprovar
   const [corporativo, setCorporativo] = useState<boolean | null>(null);
+  // Condições de pagamento cadastradas (Financeiro → Parâmetros); vazia = SQL ainda não rodado
+  const [condicoes, setCondicoes] = useState<CondicaoPagamento[]>([]);
   const [checklistCorp, setChecklistCorp] = useState<ChecklistCorporativo>(checklistVazio);
   const [perguntaCorp, setPerguntaCorp] = useState(false);
   const [datasOp, setDatasOp] = useState<{ data_montagem: string; data_desmontagem: string; data_retorno: string } | null>(null);
@@ -198,6 +202,7 @@ export default function EditorFichaPage() {
     setCarteira(info.carteira || null);
     setDescPendente(!!info.descontoPendente);
     setRegrasComissao(info.regrasComissao || {});
+    setCondicoes(info.condicoes || []);
     setFichaInfo(f);
     setStatus(f.status);
     setCorporativo(f.evento_corporativo ?? null);
@@ -209,7 +214,7 @@ export default function EditorFichaPage() {
       data_saida: f.data_saida || '', data_montagem: f.data_montagem || '', data_inicio: f.data_inicio || '', data_fim: f.data_fim || '',
       data_desmontagem: f.data_desmontagem || '', data_retorno: f.data_retorno || '',
       dias_cobrados: f.dias_cobrados ? String(f.dias_cobrados) : '',
-      validade_orcamento: f.validade_orcamento || '', condicao_pagamento: f.condicao_pagamento || '', forma_pagamento: f.forma_pagamento || '',
+      validade_orcamento: f.validade_orcamento || '', condicao_pagamento: f.condicao_pagamento || '', condicao_pagamento_id: f.condicao_pagamento_id ?? null, forma_pagamento: f.forma_pagamento || '',
       observacoes: f.observacoes || '', observacoes_internas: f.observacoes_internas || '',
       desconto: Number(f.desconto_valor) ? mostrar(Number(f.desconto_valor)) : '',
     });
@@ -240,6 +245,7 @@ export default function EditorFichaPage() {
       setAcesso(r.info.acesso || null);
       setVendedores(r.info.vendedores || []);
       setRegrasComissao(r.info.regrasComissao || {});
+      setCondicoes(r.info.condicoes || []);
       const a = r.info.acesso as AcessoTela | undefined;
       setCab(cabecalhoVazio(r.info.empresas[0]?.id || 0, a?.vendedorNome || r.info.usuario || '', a?.vendedorId ?? null, r.info.empresas[0]?.validadeDias || 7));
       setCorporativo(null); setChecklistCorp(checklistVazio()); setPerguntaCorp(true);
@@ -488,7 +494,8 @@ export default function EditorFichaPage() {
       evento_id: evento ? String(evento.id) : null, tabela_preco_id: tabelas[0]?.id || fichaInfo?.tabela_preco_id || null,
       vendedor_id: cab.vendedor_id, vendedor_nome: cab.vendedor_nome, local_entrega: cab.local_entrega, endereco_estande: cab.endereco_estande,
       ...datasAtuais(), dias_cobrados: diasCobrados, validade_orcamento: cab.validade_orcamento || null,
-      condicao_pagamento: cab.condicao_pagamento, forma_pagamento: cab.forma_pagamento || null, observacoes: cab.observacoes, observacoes_internas: cab.observacoes_internas,
+      condicao_pagamento: cab.condicao_pagamento, forma_pagamento: cab.forma_pagamento || null,
+      ...(condicoes.length ? { condicao_pagamento_id: cab.condicao_pagamento_id } : {}), observacoes: cab.observacoes, observacoes_internas: cab.observacoes_internas,
       desconto_valor: desc || 0, itens: itensOut,
       evento_corporativo: corporativo, checklist_corporativo: corporativo ? checklistCorp : null,
       locais: locais.map(l => ({ ref: l.ref, id: l.id, nome: l.nome.trim(), responsavel: l.responsavel || null, observacoes: l.observacoes || null })),
@@ -524,6 +531,10 @@ export default function EditorFichaPage() {
       if (motivo === null) return;
       if (!motivo.trim()) return toast('Informe o motivo.', 'error');
     } else if (acao === 'RESERVAR') {
+      if (!doP2s && condicoes.length && !cab.condicao_pagamento_id) {
+        document.getElementById('condicao-pagamento')?.focus();
+        return toast('Antes de aprovar, escolha a condição de pagamento (quadro Comercial) — sem ela não dá para faturar.', 'error');
+      }
       if (!doP2s && !cab.forma_pagamento) {
         document.getElementById('forma-pagamento')?.focus();
         return toast('Antes de aprovar, defina a forma de pagamento (quadro Comercial) — sem ela não dá para faturar.', 'error');
@@ -933,8 +944,25 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div><label className={labelCls}>Validade</label><input type="date" value={cab.validade_orcamento} onChange={e => mudarCab({ validade_orcamento: e.target.value })} disabled={!editavel} className={inputCls} /></div>
-                <div><label className={labelCls}>Pagamento</label><input value={cab.condicao_pagamento} onChange={e => mudarCab({ condicao_pagamento: e.target.value })} placeholder="Ex.: 14 dias após entrega" disabled={!editavel} className={inputCls} /></div>
+                {!condicoes.length && <div><label className={labelCls}>Pagamento</label><input value={cab.condicao_pagamento} onChange={e => mudarCab({ condicao_pagamento: e.target.value })} placeholder="Ex.: 14 dias após entrega" disabled={!editavel} className={inputCls} /></div>}
               </div>
+              {condicoes.length > 0 && (() => {
+                const opcoes = condicoesDaEmpresa(condicoes, cab.empresa_id);
+                const atual = condicoes.find(c => c.id === cab.condicao_pagamento_id) || null;
+                if (atual && !opcoes.includes(atual)) opcoes.unshift(atual);   // desativada/da outra empresa, mas já é a da ficha
+                return (
+                  <div>
+                    <label className={labelCls}>Condição de pagamento <span className="text-danger">*</span></label>
+                    <select id="condicao-pagamento" value={cab.condicao_pagamento_id ?? ''} disabled={!editavel}
+                      onChange={e => { const c = condicoes.find(x => x.id === Number(e.target.value)); mudarCab({ condicao_pagamento_id: c ? c.id : null, condicao_pagamento: c ? c.nome : cab.condicao_pagamento }); }}
+                      className={`${inputCls} ${!cab.condicao_pagamento_id && editavel ? 'border-warning' : ''}`}>
+                      <option value="">{!cab.condicao_pagamento_id && cab.condicao_pagamento ? `— escolha (antes: ${cab.condicao_pagamento}) —` : '—'}</option>
+                      {opcoes.map(c => <option key={c.id} value={c.id}>{c.nome}{c.ativo ? '' : ' (desativada)'}</option>)}
+                    </select>
+                    {atual && <p className="mt-1 text-xs text-muted">{resumoCondicao(atual.parcelas)}</p>}
+                  </div>
+                );
+              })()}
               <div>
                 <label className={labelCls}>Forma de pagamento <span className="text-danger">*</span></label>
                 <select id="forma-pagamento" value={cab.forma_pagamento} onChange={e => mudarCab({ forma_pagamento: e.target.value })} disabled={!editavel} className={`${inputCls} ${!cab.forma_pagamento && editavel ? 'border-warning' : ''}`}>

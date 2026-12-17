@@ -13,6 +13,8 @@ import { gerarFaturaPdf } from '../../../lib/financeiro/gerarFaturaPdf';
 import { fontesDasEmpresas } from '../../../lib/financeiro/caixa';
 import { buscarTodasPaginas } from '../../../lib/paginacao';
 import { hojeISO, somarDias, dataValida } from '../../../lib/locacao/datas';
+import { condicaoPorId } from '../../../lib/financeiro/condicoesPagamentoDb';
+import { calcularParcelasCondicao, resumoCondicao } from '../../../lib/financeiro/condicoesPagamento';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTA = '/admin/financeiro/faturamento';
@@ -98,13 +100,17 @@ export async function composicaoOsAction(reservaId: number, accessToken: string)
     const c = await composicaoOs(ctx.db, reservaId);
     const fonte = (await fontesDasEmpresas(ctx.db, [c.reserva.empresa_id])).get(c.reserva.empresa_id) || 'P2S';
     const primeiro = somarDias(hojeISO(), VENCIMENTO_PADRAO_DIAS);
+    // condição cadastrada na OS: parcelas sugeridas por ela (base = hoje, a emissão)
+    const r0: any = c.reserva;
+    const cond = await condicaoPorId(ctx.db, r0.condicao_pagamento_id);
+    const porCondicao = cond ? calcularParcelasCondicao(c.saldo, cond.parcelas, { fatura: hojeISO(), inicio: r0.data_inicio, fim: r0.data_fim, retorno: r0.data_retorno || r0.data_desmontagem || r0.data_fim }) : [];
     return {
       ok: true,
       info: {
-        os: { id: c.reserva.id, numero: c.numeroOs, status: c.reserva.status, cliente: c.reserva.parceiro ? (c.reserva.parceiro.nome_exibicao || c.reserva.parceiro.nome_completo) : '—', evento: c.reserva.evento?.nome || null, inicio: c.reserva.data_inicio, fim: c.reserva.data_fim, condicao: c.reserva.condicao_pagamento, forma: c.reserva.forma_pagamento },
+        os: { id: c.reserva.id, numero: c.numeroOs, status: c.reserva.status, cliente: c.reserva.parceiro ? (c.reserva.parceiro.nome_exibicao || c.reserva.parceiro.nome_completo) : '—', evento: c.reserva.evento?.nome || null, inicio: c.reserva.data_inicio, fim: c.reserva.data_fim, condicao: c.reserva.condicao_pagamento, forma: c.reserva.forma_pagamento, condicaoResumo: cond ? resumoCondicao(cond.parcelas) : null },
         itens: c.itensOs, prorrogacoes: c.prorrogacoes, totalOs: c.totalOs, descontoOs: c.descontoOs, totalProrr: c.totalProrr, jaGerado: c.jaGerado, saldo: c.saldo,
         faturas: c.faturas.map((f: any) => ({ id: f.id, numero: f.numero_exibicao, status: f.status, valor: f.valor_total, emissao: f.data_emissao })),
-        serie: fonte === 'SISTEMA' ? 'OFICIAL' : 'ENSAIO', parcelasSugeridas: parcelasPadrao(c.saldo, 1, primeiro),
+        serie: fonte === 'SISTEMA' ? 'OFICIAL' : 'ENSAIO', parcelasSugeridas: porCondicao.length ? porCondicao : parcelasPadrao(c.saldo, 1, primeiro), porCondicao: porCondicao.length > 0,
       },
     };
   } catch (e: any) {

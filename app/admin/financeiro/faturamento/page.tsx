@@ -101,10 +101,21 @@ function Conteudo() {
     const c = r.info;
     const primeiro = c.parcelasSugeridas[0]?.vencimento || somarDias(hojeISO(), 7);
     setEmitir(c);
-    setEf({ nParcelas: '1', primeiro, forma: c.os.forma || 'TRANSFERÊNCIA', obs: '', desconto: '', parcelas: gerarParcelas(c.saldo, 1, primeiro) });
+    const pelaCondicao = c.porCondicao ? c.parcelasSugeridas.map((p: any) => ({ valor: String(p.valor).replace('.', ','), vencimento: p.vencimento })) : null;
+    setEf({ nParcelas: String(pelaCondicao?.length || 1), primeiro, forma: c.os.forma || 'TRANSFERÊNCIA', obs: '', desconto: '', parcelas: pelaCondicao || gerarParcelas(c.saldo, 1, primeiro) });
   }
   const totalEmitir = emitir ? Math.round((emitir.saldo - num(ef.desconto)) * 100) / 100 : 0;
-  const recalc = (k: string, primeiro: string, desconto: string) => setEf(p => ({ ...p, nParcelas: k, primeiro, desconto, parcelas: gerarParcelas(Math.round(((emitir?.saldo || 0) - num(desconto)) * 100) / 100, Number(k) || 1, primeiro) }));
+  const recalc = (k: string, primeiro: string, desconto: string) => setEf(p => {
+    const total = Math.round(((emitir?.saldo || 0) - num(desconto)) * 100) / 100;
+    // só o desconto mudou numa OS com condição cadastrada: mantém os vencimentos e as proporções da condição
+    const sug: any[] = emitir?.porCondicao ? emitir.parcelasSugeridas : [];
+    if (sug.length && Number(k) === sug.length && primeiro === sug[0].vencimento && emitir?.saldo > 0) {
+      const vals = sug.map(x => Math.round((total * x.valor / emitir.saldo) * 100) / 100);
+      vals[vals.length - 1] = Math.round((vals[vals.length - 1] + total - vals.reduce((a, v) => a + v, 0)) * 100) / 100;
+      return { ...p, nParcelas: k, primeiro, desconto, parcelas: sug.map((x, i) => ({ valor: String(vals[i]).replace('.', ','), vencimento: x.vencimento })) };
+    }
+    return { ...p, nParcelas: k, primeiro, desconto, parcelas: gerarParcelas(total, Number(k) || 1, primeiro) };
+  });
   const confirmarEmissao = async () => {
     setOcupado(true);
     const r = await emitirFaturaAction(emitir.os.id, {
@@ -291,7 +302,7 @@ function Conteudo() {
               <label className="text-xs font-semibold">Desconto (R$)<input value={ef.desconto} onChange={e => recalc(ef.nParcelas, ef.primeiro, e.target.value)} placeholder="0,00" className={inp} /></label>
               <label className="text-xs font-semibold">Forma<select value={ef.forma} onChange={e => setEf({ ...ef, forma: e.target.value })} className={inp}>{FORMAS.map(f => <option key={f} value={f}>{f}</option>)}</select></label>
             </div>
-            {emitir.os.condicao && <p className="text-[11px] text-gray-500">Condição combinada na OS: {emitir.os.condicao}</p>}
+            {emitir.os.condicao && <p className="text-[11px] text-gray-500">Condição combinada na OS: {emitir.os.condicao}{emitir.os.condicaoResumo ? ` — ${emitir.os.condicaoResumo}` : ''}{emitir.porCondicao ? ' (parcelas já sugeridas por ela; confira antes de emitir)' : ''}</p>}
             <div className="space-y-1">
               {ef.parcelas.map((p, k) => (
                 <div key={k} className="flex items-center gap-2 text-xs">

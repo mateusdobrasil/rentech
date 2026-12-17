@@ -109,7 +109,7 @@ export default function PainelEventoCorporativo({ corporativo, checklist: c, edi
           <div className="grid gap-2 md:grid-cols-[14rem_1fr] md:items-start">
             <p className="text-sm font-medium text-ink md:pt-2">Estacionamento e local de descarga <span className="text-danger">*</span></p>
             <textarea value={c.descarga.texto} onChange={e => mudar({ descarga: { texto: e.target.value } })} disabled={!editavel} rows={2} maxLength={1000}
-              className={inputCls} placeholder="Onde estacionar, doca/acesso de carga, horários permitidos, regras do local…" />
+              className={cls.textarea} placeholder="Onde estacionar, doca/acesso de carga, horários permitidos, regras do local…" />
           </div>
 
           <div className="grid gap-2 md:grid-cols-[14rem_11rem_8rem_1fr] md:items-end">

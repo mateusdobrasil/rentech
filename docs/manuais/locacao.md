@@ -138,7 +138,8 @@ Duplicar uma ficha corporativa copia o checklist, mas apaga a data e a hora da i
 - **Baixar PDF:** a proposta com itens, valores e condições; **Valor por item** decide se os preços aparecem linha a linha.
 - **Enviar proposta:** manda para o cliente assinar pela Autentique. Quando ele assina, a ficha é aprovada e reservada sozinha. Se faltar a forma de pagamento (ou o checklist do evento corporativo), ela é aprovada mas não reserva; o histórico diz o que falta.
 - **Marcar como enviado:** use quando a proposta foi por outro meio.
-- **Aprovar e reservar:** exige a **forma de pagamento** (quadro Comercial), porque sem ela não dá para faturar. O sistema pede confirmação e reserva tudo para o período. Se faltar qualquer item, nada é reservado e aparece a lista de faltas. Depois de reservada, a forma pode ser trocada, mas não apagada.
+- **Aprovar e reservar:** exige a **condição** e a **forma de pagamento** (quadro Comercial), porque sem elas não dá para faturar. O sistema pede confirmação e reserva tudo para o período. Se faltar qualquer item, nada é reservado e aparece a lista de faltas. Depois de reservada, as duas podem ser trocadas, mas não apagadas.
+- **Condição de pagamento:** é escolhida numa lista cadastrada pelo Financeiro em **Financeiro → Parâmetros do Financeiro → Condições de Pagamento** (por exemplo, "À vista" ou "50% na aprovação + 50% no fim do evento"). Embaixo do campo aparece como ela se divide. Cada condição tem as parcelas em % do valor e o prazo em dias, contado da emissão da fatura, do início ou do fim do evento, ou da devolução. Condição desativada some da lista, mas continua valendo nas fichas que já a usam.
 - **Perdido** e **Cancelar** pedem o motivo. **Voltar a orçamento**, **Duplicar** e **Excluir** completam os botões; Excluir só aparece em ficha Orçamento, Enviado, Perdido ou Cancelada (ficha que teve movimento deve ser cancelada, não excluída).
 
 ### Depois de reservada
@@ -335,7 +336,7 @@ A OS é faturada depois da devolução, numa Nota de Débito com tudo junto: equ
 ### Emitir a Nota de Débito
 
 1. Clique em **Faturar** na linha da OS. O sistema mostra os itens e o saldo a faturar.
-2. Escolha o número de parcelas (até 24), o 1º vencimento, o desconto em R$ e a forma (Transferência, PIX, Boleto, Depósito ou Cartão). A condição combinada na OS aparece embaixo para conferência.
+2. Escolha o número de parcelas (até 24), o 1º vencimento, o desconto em R$ e a forma (Transferência, PIX, Boleto, Depósito ou Cartão). A condição combinada na OS aparece embaixo para conferência. Se a OS tem uma condição cadastrada, as parcelas já vêm sugeridas por ela (valores e vencimentos), contando a emissão como hoje; confira antes de emitir.
 3. Ajuste a data e o valor de cada parcela, se precisar.
 4. Escreva as observações que saem na nota.
 5. Clique em **Emitir Nota de Débito**.

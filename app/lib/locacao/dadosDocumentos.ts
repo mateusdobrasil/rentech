@@ -15,6 +15,8 @@ import { GRUPO_SERVICOS, type DadosPropostaPdf } from './gerarPropostaPdf';
 import type { DadosContratoPdf } from './gerarContratoPdf';
 import { locaisDaFichaReserva, LOCAL_GERAL, type LocalFicha } from './locaisFicha';
 import { linhasChecklist, normalizarChecklist } from './checklistCorporativo';
+import { condicaoPorId } from '../financeiro/condicoesPagamentoDb';
+import { calcularParcelasCondicao, type CondicaoPagamento } from '../financeiro/condicoesPagamento';
 
 /** Evento corporativo: linhas do checklist para os documentos (null se não for). */
 const linhasCorporativo = (f: any) => (f?.evento_corporativo ? linhasChecklist(normalizarChecklist(f.checklist_corporativo)) : null);
@@ -66,7 +68,8 @@ async function carregarContexto(db: Db, fichaId: number) {
 
   const emp: any = rEmp.data, cli: any = rCli.data, ev: any = rEv.data, vend = rVend;
   const nomeEmp = `${emp?.nome_curto || ''} ${emp?.nome || ''}`.toUpperCase();
-  return { f, emp, cli, ev, vend, itens, composicao, led, locais, localDoItem, titulos: (rTit.data || []) as any[], logo: (/ALFA/.test(nomeEmp) ? 'ALFALIGHT' : 'RENTECH') as 'ALFALIGHT' | 'RENTECH' };
+  const condicao = await condicaoPorId(db, f.condicao_pagamento_id);
+  return { f, emp, cli, ev, vend, itens, composicao, led, locais, localDoItem, condicao, titulos: (rTit.data || []) as any[], logo: (/ALFA/.test(nomeEmp) ? 'ALFALIGHT' : 'RENTECH') as 'ALFALIGHT' | 'RENTECH' };
 }
 
 const hojeSP = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
@@ -80,15 +83,17 @@ function enderecoCliente(cli: any): string | null {
 }
 
 /** Parcelas: as dos títulos já gerados; senão sugeridas pela condição ("após entrega" conta da saída/montagem). */
-function parcelasDaFicha(f: any, titulos: any[]): { vencimento: string; valor: number }[] {
+function parcelasDaFicha(f: any, titulos: any[], condicao: CondicaoPagamento | null = null): { vencimento: string; valor: number }[] {
   if (titulos.length) return titulos.map(t => ({ vencimento: t.vencimento, valor: n(t.valor) }));
+  // condição cadastrada: vencimentos estimados com a fatura hoje
+  if (condicao) return calcularParcelasCondicao(n(f.valor_total), condicao.parcelas, { fatura: hojeISO(), inicio: f.data_inicio, fim: f.data_fim, retorno: f.data_retorno || f.data_desmontagem || f.data_fim }).map(p => ({ vencimento: p.vencimento, valor: p.valor }));
   const cond = String(f.condicao_pagamento || '');
   const base = /entrega|montagem|evento/i.test(cond) ? (f.data_saida || f.data_montagem || f.data_inicio) : hojeISO();
   return sugerirParcelas(n(f.valor_total), cond, base, f.data_fim).map(p => ({ vencimento: p.vencimento, valor: p.valor }));
 }
 
 export async function montarDadosProposta(db: Db, fichaId: number, mostrarValoresItens: boolean): Promise<DadosPropostaPdf> {
-  const { f, emp, cli, ev, vend, itens, composicao, led, locais, localDoItem, titulos, logo } = await carregarContexto(db, fichaId);
+  const { f, emp, cli, ev, vend, itens, composicao, led, locais, localDoItem, titulos, logo, condicao } = await carregarContexto(db, fichaId);
   const comLocais = locais.length > 0;
   return {
     numero: numeroFichaPorId(fichaId),
@@ -129,7 +134,7 @@ export async function montarDadosProposta(db: Db, fichaId: number, mostrarValore
     mostrarValoresItens,
     pagamento: {
       forma: f.forma_pagamento ? ROTULO_FORMA_PAGAMENTO[f.forma_pagamento] || f.forma_pagamento : null,
-      condicao: f.condicao_pagamento, parcelas: parcelasDaFicha(f, titulos),
+      condicao: f.condicao_pagamento, parcelas: parcelasDaFicha(f, titulos, condicao),
     },
     observacoes: f.observacoes,
     corporativo: linhasCorporativo(f),
@@ -139,7 +144,7 @@ export async function montarDadosProposta(db: Db, fichaId: number, mostrarValore
 }
 
 export async function montarDadosContrato(db: Db, fichaId: number, assinantes?: { papel: string; nome: string }[]): Promise<DadosContratoPdf> {
-  const { f, emp, cli, ev, itens, composicao, locais, localDoItem, titulos, logo } = await carregarContexto(db, fichaId);
+  const { f, emp, cli, ev, itens, composicao, locais, localDoItem, titulos, logo, condicao } = await carregarContexto(db, fichaId);
   const ehEquip = (i: any) => i.produto_id && (i.tipo === 'EQUIPAMENTO' || i.tipo === 'KIT' || i.tipo === 'OUTRO');
   // com locais: objetos e extras na ordem dos locais (Geral no fim) + subtotal de cada local
   const posLocal = (i: any) => { const l = localDoItem(i); return l ? locais.indexOf(l) : locais.length; };
@@ -171,7 +176,7 @@ export async function montarDadosContrato(db: Db, fichaId: number, assinantes?: 
     inicio: f.data_inicio, termino: f.data_fim, evento: ev?.nome || null,
     local: f.local_entrega || ev?.local || null, estande: f.endereco_estande || null,
     condicao: f.condicao_pagamento || null, forma: f.forma_pagamento ? ROTULO_FORMA_PAGAMENTO[f.forma_pagamento] || f.forma_pagamento : null,
-    parcelas: parcelasDaFicha(f, titulos),
+    parcelas: parcelasDaFicha(f, titulos, condicao),
     valores: { locacao: n(f.valor_equipamentos), servicos: n(f.valor_servicos), desconto: n(f.desconto_valor), total: n(f.valor_total) },
     clausulas: emp?.contrato_clausulas?.trim() || CONTRATO_CLAUSULAS_PADRAO,
     corporativo: linhasCorporativo(f),

@@ -15,7 +15,7 @@ const br = (iso: string | null | undefined) => (iso ? iso.split('-').reverse().j
 const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 export const MSG_SQL_SUBLOCACAO = 'Rode o SQL .sql/Pendentes/locacao_sublocacao_financeiro.sql (sublocação integrada ao Financeiro).';
-export const faltaSqlSublocacao = (e: any) => /responsavel_perfil_id|forma_pagamento|pagamento_dados|signatario_|parcelas|previsao_recebimento|alerta_vencimento|correcao_|aguardando_cobranca|cobranca_conferida|financeiro_parametros|locacao_sublocacao_historico/.test(String(e?.message || ''));
+export const faltaSqlSublocacao = (e: any) => /responsavel_perfil_id|forma_pagamento|pagamento_dados|signatario_|parcelas|previsao_recebimento|alerta_vencimento|correcao_|aguardando_cobranca|cobranca_conferida|financeiro_parametros_gerais|locacao_sublocacao_historico/.test(String(e?.message || ''));
 
 export const formatarCpf = (s: string) => { const d = dig(s); return d.length === 11 ? `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}` : s; };
 export const formatarDoc = (s: string) => {
@@ -88,7 +88,7 @@ export function colunasPagamento(p: PagamentoSublocacao) {
 // PREVISÃO DE RECEBIMENTO DA OS + MARGEM
 // ============================================================================
 export async function margemSublocacaoDias(db: Db): Promise<number> {
-  const { data, error } = await db.from('financeiro_parametros').select('sublocacao_margem_dias').eq('id', 1).maybeSingle();
+  const { data, error } = await db.from('financeiro_parametros_gerais').select('sublocacao_margem_dias').eq('id', 1).maybeSingle();
   if (error || !data) return 10;
   return Math.max(0, n(data.sublocacao_margem_dias));
 }
@@ -123,7 +123,7 @@ export function alertaVencimentos(parcelas: ParcelaSublocacao[], prev: PrevisaoR
   if (!prev.limite) return null;
   const antes = parcelas.filter(p => p.vencimento < prev.limite!);
   if (!antes.length) return null;
-  return `Vencimento ${antes.map(p => br(p.vencimento)).join(', ')} antes do recebimento previsto da OS (${br(prev.data)} pelo ${prev.origem} + ${prev.margem} dias de margem = ${br(prev.limite)}).`;
+  return `Vencimento ${antes.map(p => br(p.vencimento)).join(', ')} antes do recebimento previsto da OS (${br(prev.data)}, ${prev.origem}, + ${prev.margem} dias de margem = ${br(prev.limite)}).`;
 }
 export function alertaParcela(p: ParcelaSublocacao, prev: PrevisaoRecebimento): string | null {
   if (!prev.limite || p.vencimento >= prev.limite) return null;

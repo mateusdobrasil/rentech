@@ -99,7 +99,8 @@ export default function AssistenteManuais() {
 
   if (!aberto) {
     return (
-      <button onClick={() => setAberto(true)} className={botaoCls('primario', 'sm')}>
+      // Flutua no canto da tela (a repaginação de 16/12 tinha tirado o "fixed" e ele caiu no rodapé).
+      <button onClick={() => setAberto(true)} className={`${botaoCls('primario', 'md')} fixed bottom-5 right-5 z-40 shadow-xl`}>
         <span className="text-base"><Icone emoji="💬" /></span> Pergunte
       </button>
     );

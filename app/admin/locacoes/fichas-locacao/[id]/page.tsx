@@ -20,7 +20,7 @@ import { Icone } from '../../../../components/ui/Icone';
 
 // Ficha de Locação (2026-11-20): saídas, devoluções, trocas e a OS assinada
 // na tela. Extravio é automático (devolução final / retorno encerrado sem
-// entrada) e gera cobrança de reposição no Financeiro. Prorrogação e
+// entrada) e abre a ocorrência do cliente (Avarias e Manutenção). Prorrogação e
 // complemento são do Comercial — ficam na OS (ficha de reserva).
 const ROTA = '/admin/locacoes/fichas-locacao';
 
@@ -31,8 +31,8 @@ interface Saldo {
   local?: string | null;   // sala/estande da reserva (null = ficha sem locais)
 }
 type Gravidade = 'LEVE' | 'MEDIA' | 'GRAVE' | 'PERDA_TOTAL';
-interface AvariaForm { ativo: boolean; qtd: string; patrimonio_id: number | null; gravidade: Gravidade; descricao: string; cobranca: 'A_DEFINIR' | 'COBRAR' | 'NAO_COBRAR'; valor: string; abrir_os: boolean }
-const AVARIA_VAZIA: AvariaForm = { ativo: false, qtd: '1', patrimonio_id: null, gravidade: 'MEDIA', descricao: '', cobranca: 'A_DEFINIR', valor: '', abrir_os: true };
+interface AvariaForm { ativo: boolean; qtd: string; patrimonio_id: number | null; gravidade: Gravidade; descricao: string; resp: 'CLIENTE' | 'OPERACIONAL' | 'A_DEFINIR'; valor: string; abrir_os: boolean }
+const AVARIA_VAZIA: AvariaForm = { ativo: false, qtd: '1', patrimonio_id: null, gravidade: 'MEDIA', descricao: '', resp: 'CLIENTE', valor: '', abrir_os: true };
 
 const q3 = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const num = (s: string) => { const x = Number(String(s || '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
@@ -156,7 +156,7 @@ export default function FichaLocacaoPage() {
       const comAvaria = mov === 'DEVOLUCAO' && av?.ativo;
       if (comAvaria && !av.descricao.trim()) { toast(`Descreva a avaria de "${s.descricao}".`, 'error'); return; }
       const avariaPayload = comAvaria ? {
-        gravidade: av.gravidade, descricao: av.descricao, status_cobranca: av.cobranca, valor_cobranca: av.valor ? num(av.valor) : null, abrir_os: av.abrir_os,
+        gravidade: av.gravidade, descricao: av.descricao, responsabilidade: av.resp, valor_cobranca: av.valor ? num(av.valor) : null, abrir_os: av.abrir_os,
       } : null;
       let resto = q;
       let avariaUsada = false;
@@ -337,7 +337,7 @@ export default function FichaLocacaoPage() {
           {aberta && r && (
             <p className="text-[11px] text-gray-500">
               Prorrogação e complemento ficam com o <strong>Comercial</strong>, na OS <button onClick={() => router.push(`/admin/locacoes/reservas/${r.id}`)} className="text-accent font-semibold hover:underline">{r.os}</button> (envolvem custo).
-              O que não voltar quando o retorno for encerrado vira <strong>extravio</strong> sozinho, com cobrança de reposição no Financeiro.
+              O que não voltar quando o retorno for encerrado vira <strong>extravio</strong> sozinho e abre uma ocorrência do cliente em Avarias e Manutenção — o Comercial/Financeiro definem a cobrança.
             </p>
           )}
 
@@ -518,8 +518,8 @@ export default function FichaLocacaoPage() {
                       <option value="LEVE">Leve</option><option value="MEDIA">Média</option><option value="GRAVE">Grave</option><option value="PERDA_TOTAL">Perda total</option>
                     </select>
                     <input value={av.descricao} onChange={e => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, descricao: e.target.value } }))} placeholder="O que aconteceu" className="md:col-span-2 border rounded-lg px-2 py-1.5 text-xs" />
-                    <select value={av.cobranca} onChange={e => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, cobranca: e.target.value as AvariaForm['cobranca'] } }))} className="border rounded-lg px-2 py-1.5 text-xs">
-                      <option value="A_DEFINIR">Cobrança a definir</option><option value="COBRAR">Cobrar do cliente</option><option value="NAO_COBRAR">Não cobrar</option>
+                    <select value={av.resp} title="Responsabilidade: do cliente gera a cobrança (Comercial/Financeiro); operacional ou apurar vai para o RH" onChange={e => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, resp: e.target.value as AvariaForm['resp'] } }))} className="border rounded-lg px-2 py-1.5 text-xs">
+                      <option value="CLIENTE">Responsável: cliente</option><option value="OPERACIONAL">Responsável: operacional (equipe)</option><option value="A_DEFINIR">Não sei — apurar (RH)</option>
                     </select>
                     <label className="flex items-center gap-1 text-[11px] font-semibold"><input type="checkbox" checked={av.abrir_os} onChange={e => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, abrir_os: e.target.checked } }))} /> abrir OS de manutenção</label>
                   </div>
@@ -534,7 +534,7 @@ export default function FichaLocacaoPage() {
         {mov === 'DEVOLUCAO' && (
           <label className={`flex items-start gap-2 text-xs rounded-lg border p-3 ${movFinal ? 'bg-red-50 border-red-300 text-red-800' : 'border-line text-gray-600'}`}>
             <input type="checkbox" checked={movFinal} onChange={e => setMovFinal(e.target.checked)} className="mt-0.5" />
-            <span><strong>Devolução final — encerrar o retorno.</strong> O que não voltar agora vira extravio (sai do estoque) e gera cobrança de reposição no Financeiro, que decide cobrar ou cancelar.</span>
+            <span><strong>Devolução final — encerrar o retorno.</strong> O que não voltar agora vira extravio (sai do estoque) e abre uma ocorrência do cliente: o Comercial/Financeiro definem valor e parcelas, e cancelar a cobrança só com aprovação da gestão.</span>
           </label>
         )}
       </Modal>

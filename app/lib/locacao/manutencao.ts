@@ -8,6 +8,7 @@
 // avaria): avaria/OS só de registro, para o que já está parado sem controle —
 // nenhum desses efeitos acontece, nem ao abrir nem ao encerrar a OS.
 import type { supabaseAdmin } from '../supabase';
+import { iniciarOcorrencia } from './ocorrencias';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 export type StatusOS = 'ABERTA' | 'EM_EXECUCAO' | 'AGUARDANDO_PECA' | 'CONCLUIDA' | 'SEM_CONSERTO' | 'CANCELADA';
@@ -147,9 +148,18 @@ export interface DadosAvaria {
   abrir_os?: { tipo: 'INTERNA' | 'TERCEIRO'; fornecedor_id?: number | null } | null;
   /** "Não movimentar estoque": avaria (e a OS dela) só como registro. */
   sem_movimento_estoque?: boolean;
+  /** Ocorrência (2026-12-16): extravio ou avaria e quem responde por ela. */
+  tipo?: 'AVARIA' | 'EXTRAVIO';
+  responsabilidade?: 'A_DEFINIR' | 'CLIENTE' | 'OPERACIONAL';
+  /** Responsabilidade do operacional: funcionários já identificados (Ficha do RH). */
+  funcionarios?: { id: string; nome: string }[];
 }
 
-/** Registra a avaria e, se pedido, abre a OS de manutenção (origem AVARIA). */
+/**
+ * Registra a avaria e, se pedido, abre a OS de manutenção (origem AVARIA).
+ * Em seguida põe a ocorrência no fluxo (app/lib/locacao/ocorrencias.ts):
+ * cliente → aviso ao Comercial/Financeiro; operacional ou a apurar → RH.
+ */
 export async function registrarAvaria(db: Db, d: DadosAvaria, usuario: string): Promise<{ avariaId: number; manutencaoId: number | null }> {
   if (!d.descricao?.trim()) throw new Error('Descreva a avaria.');
   const qtd = d.patrimonio_id ? 1 : Math.max(0, n(d.quantidade) || 1);
@@ -160,12 +170,15 @@ export async function registrarAvaria(db: Db, d: DadosAvaria, usuario: string): 
     const { data: f } = await db.from('locacao_fichas_reserva').select('parceiro_id').eq('id', d.ficha_id).maybeSingle();
     parceiroId = f?.parceiro_id || null;
   }
+  // ocorrência: sem escolha explícita, com cliente = do cliente; sem cliente = a apurar.
+  // Não cobrar o cliente passa pela aprovação da gestão — aqui nasce sempre "a definir".
+  const responsabilidade = d.responsabilidade || (parceiroId ? 'CLIENTE' : 'A_DEFINIR');
   const { data: av, error } = await db.from('locacao_avarias').insert({
     empresa_id: d.empresa_id, produto_id: d.produto_id, patrimonio_id: d.patrimonio_id || null, quantidade: qtd,
     gravidade: d.gravidade, descricao: d.descricao.trim(), fotos: d.fotos || [], ficha_id: d.ficha_id || null, parceiro_id: parceiroId,
-    checklist_id: d.checklist_id || null, status_cobranca: d.status_cobranca || 'A_DEFINIR',
+    checklist_id: d.checklist_id || null, status_cobranca: responsabilidade === 'OPERACIONAL' ? 'NAO_COBRAR' : 'A_DEFINIR',
     valor_cobranca: d.valor_cobranca ?? null, registrada_por: usuario,
-    sem_movimento_estoque: semMov,
+    sem_movimento_estoque: semMov, tipo: d.tipo || 'AVARIA', responsabilidade,
   }).select('id').single();
   if (error) throw error;
 
@@ -184,5 +197,8 @@ export async function registrarAvaria(db: Db, d: DadosAvaria, usuario: string): 
     }, usuario);
     await db.from('locacao_avarias').update({ manutencao_id: manutencaoId }).eq('id', av.id);
   }
+  // fluxo da ocorrência (histórico + avisos); falha aqui não desfaz o registro
+  try { await iniciarOcorrencia(db, av.id, usuario, responsabilidade === 'OPERACIONAL' ? (d.funcionarios || []) : []); }
+  catch (e: any) { console.error(`Ocorrência #${av.id}: falha ao iniciar o fluxo:`, e.message); }
   return { avariaId: av.id, manutencaoId };
 }

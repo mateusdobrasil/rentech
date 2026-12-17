@@ -20,6 +20,7 @@ import { somarDias, hojeISO } from '../../../lib/locacao/datas';
 import { AcessoNegado, Aviso, BarraFiltros, Botao, CabecalhoPagina, Card, Carregando, CarregandoPagina, ChipFiltro, Indicador, Indicadores, PaginaErp, Selo, Vazio, botaoCls, cls, tab } from '../../../components/ui/erp';
 import type { TomSelo } from '../../../components/ui/erp';
 import { Icone, comIcones } from '../../../components/ui/Icone';
+import PainelOcorrencias from './PainelOcorrencias';
 
 // Títulos a Receber de locação (2026-11-17, Fase 3a). Regras em ./actions.ts.
 
@@ -302,6 +303,8 @@ export default function TitulosReceberPage() {
             {cartao('Em aberto (total)', abertos, 'abertos')}
             {cartao('Recebido no mês', recebidoMes, 'pagos', 'sucesso', 'valor_pago')}
           </Indicadores>
+
+          <PainelOcorrencias accessToken={accessToken} nomeEmpresa={id => empresas.find(e => e.id === id)?.nome || ''} onMudou={carregar} />
 
           <Card semPadding>
             <div className="space-y-3 border-b border-line p-4">

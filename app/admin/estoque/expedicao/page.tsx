@@ -1808,7 +1808,7 @@ export default function ChecklistCargaRetorno() {
       if (!rFl.ok) erroFl = rFl.erro || 'Falha ao registrar na ficha de locação.';
       else {
         const x = rFl.info as { fichas: string[]; saidas: number; devolucoes: number; extravios: number; avisos: string[] };
-        if (x.saidas || x.devolucoes || x.extravios) avisoFl = ` Ficha de locação ${x.fichas.join(', ')}: ${x.saidas} saída(s), ${x.devolucoes} devolução(ões)${x.extravios ? `, ${x.extravios} sem entrada (extravio + cobrança de reposição no Financeiro)` : ''} — colha a assinatura do cliente na ficha.`;
+        if (x.saidas || x.devolucoes || x.extravios) avisoFl = ` Ficha de locação ${x.fichas.join(', ')}: ${x.saidas} saída(s), ${x.devolucoes} devolução(ões)${x.extravios ? `, ${x.extravios} sem entrada (extravio — ocorrência do cliente em Avarias e Manutenção)` : ''} — colha a assinatura do cliente na ficha.`;
         if (x.avisos.length) avisoFl += ` ⚠ ${x.avisos.join(' ')}`;
       }
     }

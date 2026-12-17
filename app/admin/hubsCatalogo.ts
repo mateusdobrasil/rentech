@@ -156,6 +156,12 @@ export const MODULOS_SISTEMA: ModuloCard[] = [
 // sincronia com o que a própria página de destino já exige para entrar.
 export const modulosComercial: ModuloCard[] = [
   {
+    titulo: 'Ocorrências: Cobrança',
+    descricao: 'Avarias e extravios de clientes: definir valor, parcelas e conserto, ou pedir suspensão/cancelamento à gestão.',
+    icone: '⚠', link: '/admin/estoque/manutencao',
+    cor: 'bg-orange-50 border-orange-200 text-orange-700', hover: 'hover:border-orange-500'
+  },
+  {
     titulo: 'Documentos da Empresa',
     descricao: 'Consulte e baixe certidões, cartão CNPJ, contrato social e demais documentos da Rentech.',
     icone: '📁', link: '/admin/comercial/documentos',
@@ -217,7 +223,7 @@ export const modulosEstoque: ModuloCard[] = [
   },
   {
     titulo: 'Avarias e Manutenção',
-    descricao: 'OS de manutenção (interna ou fornecedor) com custo e prazo, avarias com fotos e cobrança do cliente.',
+    descricao: 'OS de manutenção (interna ou fornecedor) com custo e prazo; ocorrências de avaria/extravio com responsável, cobrança e histórico.',
     icone: '🔧', link: '/admin/estoque/manutencao',
     cor: 'bg-orange-50 border-orange-200 text-orange-700', hover: 'hover:border-orange-500'
   },
@@ -597,6 +603,12 @@ export const modulosRelatorios: ModuloCard[] = [
 // buscadas pelo campo "link" (= endereco_route). Isso mantém o hub sempre
 // em sincronia com o que a própria página de destino já exige para entrar.
 export const modulosRh: ModuloCard[] = [
+  {
+    titulo: 'Ocorrências: Apuração',
+    descricao: 'Avarias e extravios do operacional: apurar responsáveis, valores e parcelas, termo de desconto e lançamento na folha.',
+    icone: '⚠', link: '/admin/estoque/manutencao',
+    cor: 'bg-orange-50 border-orange-200 text-orange-700', hover: 'hover:border-orange-500'
+  },
   {
     titulo: 'Gestão de Funcionários',
     descricao: 'Gestão de cadastro e gerenciamento dos os funcionários.',

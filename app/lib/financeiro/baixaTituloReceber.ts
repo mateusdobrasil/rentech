@@ -13,6 +13,7 @@
 // entradas no caixa.
 import type { supabaseAdmin } from '../supabase';
 import { fontesDasEmpresas } from './caixa';
+import { aoMudarPagamentoDaOcorrencia } from '../locacao/ocorrencias';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 const arred = (v: number) => Math.round(v * 100) / 100;
@@ -80,6 +81,7 @@ export async function registrarBaixaTituloReceber(db: Db, t: TituloParaBaixa, d:
     await db.from('financeiro_titulos_receber').update({ movimento_id: movimentoId }).eq('id', t.id);
   }
 
-  if (t.avaria_id) await db.from('locacao_avarias').update({ status_cobranca: 'PAGO', atualizado_em: new Date().toISOString() }).eq('id', t.avaria_id);
+  // ocorrência (avaria/extravio): resolvida só com todas as parcelas pagas
+  if (t.avaria_id) await aoMudarPagamentoDaOcorrencia(db, t.avaria_id, usuario).catch(e => console.error('Ocorrência após a baixa:', e.message));
   return { ok: true, contaId: usaCaixa ? contaId : (d.conta_id ?? null), movimentoId };
 }

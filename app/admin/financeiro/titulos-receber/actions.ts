@@ -19,6 +19,7 @@ import { acessoLocacao, podeVerCliente, MSG_FICHA_FORA_CARTEIRA } from '../../..
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { prepararBolecode, simularBolecode, emitirBolecode, espiarProximoNossoNumero, baixarBoletoNoItau, marcarBaixaPendente } from '../../../lib/financeiro/bolecodeEmissao';
 import { gerarBoletoPdf } from '../../../lib/financeiro/gerarBoletoPdf';
+import { aoCancelarTituloDaOcorrencia, aoMudarPagamentoDaOcorrencia, formalizarCobrancaCliente } from '../../../lib/locacao/ocorrencias';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTA = '/admin/financeiro/titulos-receber';
@@ -156,29 +157,46 @@ export async function gerarTitulosFichaAction(fichaId: number, parcelas: { valor
 }
 
 // ============================================================================
-// AVARIA → TÍTULO
+// OCORRÊNCIAS (avaria/extravio) → TÍTULOS — o Financeiro formaliza (2026-12-16)
 // ============================================================================
-export async function gerarTituloAvariaAction(avariaId: number, vencimento: string, accessToken: string): Promise<Resultado> {
+const PAPEIS_FORMALIZAR = ['ADMINISTRADOR', 'DIRETORIA', 'FINANCEIRO'];
+
+/** Ocorrências do cliente com condições definidas, esperando a formalização. */
+export async function ocorrenciasAFormalizarAction(accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  let q = supabaseAdmin().from('locacao_avarias')
+    .select('id, empresa_id, tipo, valor_cobranca, parcelas, primeiro_vencimento, intervalo_dias, condicao_pagamento, definida_por, definida_em, pedido_status, produto:produtos(nome_item), patrimonio:locacao_patrimonios(numero_patrimonio), cliente:parceiros(nome_exibicao, nome_completo), ficha:locacao_fichas_reserva(id, origem, p2s_numero)')
+    .eq('responsabilidade', 'CLIENTE').eq('situacao', 'DEFINIDA').order('definida_em', { ascending: true }).limit(300);
+  if (ctx.permitidas !== null) q = q.in('empresa_id', ctx.permitidas.length ? ctx.permitidas : [0]);
+  const { data, error } = await q;
+  if (error) return { ok: false, erro: error.message };
+  return {
+    ok: true,
+    info: {
+      podeFormalizar: PAPEIS_FORMALIZAR.includes(ctx.perfil.permissaoNormalizada),
+      itens: ((data || []) as any[]).map(a => ({
+        id: a.id, empresa_id: a.empresa_id, tipo: a.tipo, valor: n(a.valor_cobranca), parcelas: a.parcelas || 1, primeiro_vencimento: a.primeiro_vencimento,
+        intervalo_dias: a.intervalo_dias, condicao: a.condicao_pagamento, definida_por: a.definida_por, definida_em: a.definida_em, pedido_pendente: a.pedido_status === 'PENDENTE',
+        equipamento: `${a.patrimonio?.numero_patrimonio ? `${a.patrimonio.numero_patrimonio} · ` : ''}${a.produto?.nome_item || ''}`,
+        cliente: a.cliente ? a.cliente.nome_exibicao || a.cliente.nome_completo : null, os: a.ficha ? numeroFicha(a.ficha) : null,
+      })),
+    },
+  };
+}
+
+/** Gera os títulos (parcelas) da ocorrência — Financeiro, Diretoria ou Administrador. */
+export async function formalizarOcorrenciaAction(avariaId: number, accessToken: string): Promise<Resultado> {
   const ctx = await contexto(accessToken, [ROTA, ROTA_AVARIAS]);
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
-  if (!dataValida(vencimento)) return { ok: false, erro: 'Informe o vencimento.' };
+  if (!PAPEIS_FORMALIZAR.includes(ctx.perfil.permissaoNormalizada)) return { ok: false, erro: 'Quem formaliza a cobrança é o Financeiro.' };
   const db = supabaseAdmin();
   try {
-    const { data: a } = await db.from('locacao_avarias').select('*, produto:produtos(nome_item), patrimonio:locacao_patrimonios(numero_patrimonio)').eq('id', avariaId).maybeSingle();
-    if (!a || !empresaPermitida(ctx.permitidas, a.empresa_id)) return { ok: false, erro: 'Avaria não encontrada.' };
-    if (!a.parceiro_id) return { ok: false, erro: 'Avaria sem cliente responsável — vincule a ficha/cliente antes.' };
-    if (!(n(a.valor_cobranca) > 0)) return { ok: false, erro: 'Defina o valor a cobrar antes.' };
-    const { count } = await db.from('financeiro_titulos_receber').select('id', { count: 'exact', head: true }).eq('avaria_id', avariaId).neq('status', 'CANCELADO');
-    if ((count || 0) > 0) return { ok: false, erro: 'Esta avaria já tem título a receber.' };
-    const { error } = await db.from('financeiro_titulos_receber').insert({
-      empresa_id: a.empresa_id, parceiro_id: a.parceiro_id, origem: 'AVARIA', avaria_id: a.id, ficha_id: a.ficha_id,
-      descricao: `Avaria #${a.id} — ${a.patrimonio?.numero_patrimonio ? `${a.patrimonio.numero_patrimonio} · ` : ''}${a.produto?.nome_item || ''}`.slice(0, 200),
-      valor: arred(n(a.valor_cobranca)), vencimento, criado_por: ctx.perfil.nome,
-    });
-    if (error) throw error;
-    await db.from('locacao_avarias').update({ status_cobranca: 'COBRADO', atualizado_em: new Date().toISOString() }).eq('id', avariaId);
-    log(ctx.perfil.nome, 'GEROU TÍTULO DE AVARIA', `avaria #${avariaId}: R$ ${n(a.valor_cobranca).toFixed(2)}`);
-    return { ok: true };
+    const { data: a } = await db.from('locacao_avarias').select('empresa_id').eq('id', avariaId).maybeSingle();
+    if (!a || !empresaPermitida(ctx.permitidas, a.empresa_id)) return { ok: false, erro: 'Ocorrência não encontrada.' };
+    const r = await formalizarCobrancaCliente(db, avariaId, ctx.perfil.nome);
+    log(ctx.perfil.nome, 'FORMALIZOU COBRANÇA DE OCORRÊNCIA', `ocorrência #${avariaId}: ${r.titulos} título(s)`);
+    return { ok: true, info: r };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }
@@ -240,7 +258,7 @@ export async function estornarBaixaAction(id: number, accessToken: string): Prom
     await db.from('financeiro_extrato_linhas').update({ status: 'PENDENTE', movimento_id: null, conciliado_por: null, conciliado_em: null }).eq('movimento_id', a.t.movimento_id);
     await db.from('financeiro_movimentos').delete().eq('id', a.t.movimento_id);
   }
-  if (a.t.avaria_id) await db.from('locacao_avarias').update({ status_cobranca: 'COBRADO' }).eq('id', a.t.avaria_id);
+  if (a.t.avaria_id) await aoMudarPagamentoDaOcorrencia(db, a.t.avaria_id, ctx.perfil.nome);
   log(ctx.perfil.nome, 'ESTORNOU BAIXA DE TÍTULO', `#${id} ${a.t.descricao}`);
   return { ok: true };
 }
@@ -270,13 +288,9 @@ export async function cancelarTituloAction(id: number, motivo: string, accessTok
     }
   }
   await db.from('financeiro_titulos_receber').update({ status: 'CANCELADO', motivo_cancelamento: motivo.trim(), atualizado_em: new Date().toISOString() }).eq('id', id);
-  // reposição (extravio) cancelada = decisão de NÃO cobrar: fica só no histórico
-  // (decisão do usuário 2026-11-20); avaria comum volta para "a cobrar"
-  if (a.t.avaria_id) {
-    await db.from('locacao_avarias').update(a.t.origem === 'REPOSICAO'
-      ? { status_cobranca: 'NAO_COBRAR', observacao_cobranca: `Reposição cancelada pelo Financeiro: ${motivo.trim()}`, atualizado_em: new Date().toISOString() }
-      : { status_cobranca: 'COBRAR', atualizado_em: new Date().toISOString() }).eq('id', a.t.avaria_id);
-  }
+  // título de ocorrência (avaria/extravio): sem títulos ativos o caso volta para
+  // "a formalizar" — deixar de cobrar só com pedido aprovado pela gestão (2026-12-16)
+  if (a.t.avaria_id) await aoCancelarTituloDaOcorrencia(db, a.t.avaria_id, id, motivo.trim(), ctx.perfil.nome);
   log(ctx.perfil.nome, 'CANCELOU TÍTULO A RECEBER', `#${id} ${a.t.descricao}: ${motivo.trim()}${notaBoleto}`);
   return { ok: true, info: { boletoBaixado: a.t.boleto_status === 'EMITIDO' && !cancelarSemBaixa } };
 }

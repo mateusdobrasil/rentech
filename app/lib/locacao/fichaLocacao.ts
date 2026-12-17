@@ -221,7 +221,7 @@ export interface LinhaMovimento {
   quantidade: number;
   patrimonio_id?: number | null;
   /** devolução com avaria */
-  avaria?: { gravidade: 'LEVE' | 'MEDIA' | 'GRAVE' | 'PERDA_TOTAL'; descricao: string; status_cobranca?: 'A_DEFINIR' | 'COBRAR' | 'NAO_COBRAR'; valor_cobranca?: number | null; abrir_os?: boolean; fotos?: string[] } | null;
+  avaria?: { gravidade: 'LEVE' | 'MEDIA' | 'GRAVE' | 'PERDA_TOTAL'; descricao: string; responsabilidade?: 'CLIENTE' | 'OPERACIONAL' | 'A_DEFINIR'; valor_cobranca?: number | null; abrir_os?: boolean; fotos?: string[] } | null;
   /** extravio */
   valor_indenizacao?: number | null;
   checklist_id?: string | null;
@@ -363,13 +363,14 @@ export async function registrarMovimento(db: Db, fichaLocacaoId: number, a: Args
           empresa_id: fl.empresa_id, produto_id: s.produto_id, patrimonio_id: l.patrimonio_id ?? null, quantidade: q,
           gravidade: l.avaria.gravidade, descricao: `${l.avaria.descricao.trim()} (${fl.numero})`, fotos: l.avaria.fotos || [],
           ficha_id: reserva.id, parceiro_id: reserva.parceiro_id, checklist_id: l.checklist_id ?? null,
-          status_cobranca: l.avaria.status_cobranca || 'A_DEFINIR', valor_cobranca: l.avaria.valor_cobranca ?? null,
+          responsabilidade: l.avaria.responsabilidade || 'CLIENTE', valor_cobranca: l.avaria.valor_cobranca ?? null,
           abrir_os: l.avaria.abrir_os && l.avaria.gravidade !== 'PERDA_TOTAL' ? { tipo: 'INTERNA' } : null,
         }, a.usuario);
         avariaId = r.avariaId;
       }
     } else {
-      // EXTRAVIO: não voltou — sai do estoque e gera a cobrança de reposição
+      // EXTRAVIO: não voltou — sai do estoque e vira ocorrência do cliente (2026-12-16:
+      // Comercial/Financeiro definem valor e parcelas; o Financeiro formaliza os títulos)
       const { error } = await db.rpc('locacao_mover_alocacao', {
         p_ficha_id: reserva.id, p_ficha_item_id: s.ficha_item_id, p_empresa_id: fl.empresa_id, p_produto_id: s.produto_id,
         p_patrimonio_id: semPecaNaAgenda.has(l) ? null : (l.patrimonio_id ?? null), p_quantidade: q, p_de: 'LOCADO', p_para: 'CANCELADO',
@@ -383,15 +384,10 @@ export async function registrarMovimento(db: Db, fichaLocacaoId: number, a: Args
         empresa_id: fl.empresa_id, produto_id: s.produto_id, patrimonio_id: l.patrimonio_id ?? null, quantidade: q,
         gravidade: 'PERDA_TOTAL', descricao: `Não devolvido / extraviado (${fl.numero})${a.observacoes ? ` — ${a.observacoes}` : ''}`,
         ficha_id: reserva.id, parceiro_id: reserva.parceiro_id,
-        status_cobranca: 'COBRAR', valor_cobranca: valorInd,
+        valor_cobranca: valorInd, tipo: 'EXTRAVIO', responsabilidade: 'CLIENTE',
       }, a.usuario);
       avariaId = r.avariaId;
-      const peca = l.patrimonio_id ? ` (${s.pecasFora.find(x => x.id === l.patrimonio_id)?.numero || 'peça'})` : '';
-      const aviso = await gerarCobrancaReposicao(db, {
-        avariaId: r.avariaId, empresaId: fl.empresa_id, parceiroId: reserva.parceiro_id, reservaId: reserva.id, valor: valorInd,
-        descricao: `Reposição — ${q}× ${s.descricao}${peca} não devolvido · ${fl.numero}`, usuario: a.usuario,
-      });
-      if (aviso) avisos.push(aviso);
+      if (!(n(valorInd) > 0)) avisos.push(`${s.descricao}: produto sem valor de indenização nem custo de reposição — defina o valor na ocorrência #${r.avariaId}.`);
       if (l.patrimonio_id) {
         await db.from('locacao_patrimonios').update({ situacao: 'EXTRAVIADO', observacoes: `Extraviado — ${fl.numero} (avaria #${r.avariaId})`, updated_at: new Date().toISOString() }).eq('id', l.patrimonio_id);
       }
@@ -418,23 +414,6 @@ export async function registrarMovimento(db: Db, fichaLocacaoId: number, a: Args
 }
 
 /**
- * Cobrança de reposição do extravio: título a receber (origem REPOSICAO)
- * vencendo em 7 dias, com o valor de indenização do produto. Sem valor
- * cadastrado não dá para gerar o título — a avaria fica "a cobrar" e avisa.
- */
-async function gerarCobrancaReposicao(db: Db, d: { avariaId: number; empresaId: number; parceiroId: number; reservaId: number; valor: number | null; descricao: string; usuario: string }): Promise<string | null> {
-  if (!(n(d.valor) > 0)) return `${d.descricao}: produto sem valor de indenização nem custo de reposição cadastrado — a avaria #${d.avariaId} ficou "a cobrar" para o Financeiro definir o valor.`;
-  const { error } = await db.from('financeiro_titulos_receber').insert({
-    empresa_id: d.empresaId, parceiro_id: d.parceiroId, origem: 'REPOSICAO', avaria_id: d.avariaId, ficha_id: d.reservaId,
-    descricao: d.descricao.slice(0, 200), valor: arred(n(d.valor)), vencimento: somarDias(hojeISO(), 7), criado_por: d.usuario,
-    observacoes: 'Gerado automaticamente (equipamento sem entrada no estoque). Cancele se não for cobrar — fica no histórico.',
-  });
-  if (error) return `Avaria #${d.avariaId}: não gerou a cobrança de reposição (${error.message}).`;
-  await db.from('locacao_avarias').update({ status_cobranca: 'COBRADO', atualizado_em: new Date().toISOString() }).eq('id', d.avariaId);
-  return null;
-}
-
-/**
  * Encerra o retorno: tudo que ainda está com o cliente (opcionalmente só dos
  * produtos indicados) vira extravio automático, peça a peça quando se sabe a
  * peça. Devolve quantas linhas extraviou.
@@ -450,7 +429,7 @@ export async function extraviarPendentes(db: Db, fichaLocacaoId: number, usuario
   }
   if (!linhas.length) return { linhas: 0, avisos: [] };
   const r = await registrarMovimento(db, fichaLocacaoId, { tipo: 'EXTRAVIO', data, linhas, usuario, observacoes: 'Sem entrada no estoque ao encerrar o retorno' });
-  return { linhas: r.movimentos, avisos: [`${linhas.length} item(ns) sem entrada viraram extravio, com cobrança de reposição no Financeiro.`, ...r.avisos] };
+  return { linhas: r.movimentos, avisos: [`${linhas.length} item(ns) sem entrada viraram extravio — ocorrência do cliente aberta em Avarias e Manutenção (Comercial/Financeiro definem a cobrança).`, ...r.avisos] };
 }
 
 

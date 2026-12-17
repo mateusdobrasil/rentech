@@ -34,5 +34,10 @@ export const EVENTOS_SISTEMA_DISPONIVEIS = [
   { valor: 'NOVO_EMPRESTIMO_CONSIGNADO', label: 'Novo empréstimo consignado identificado', variaveis: ['quantidade', 'funcionarios', 'competencia'] },
   { valor: 'SOLICITACAO_FOLGA', label: 'Solicitação de folga (Ponto via WhatsApp)', variaveis: ['solicitante', 'periodo', 'motivo'] },
   { valor: 'NOVAS_MULTAS_FROTA', label: 'Multas/débitos novos na frota (consulta semanal)', variaveis: ['quantidade', 'valor', 'lista', 'lista_resumo', 'link'] },
+  // Ocorrências de avaria/extravio (2026-12-16) — app/lib/locacao/ocorrencias.ts
+  { valor: 'OCORRENCIA_CLIENTE', label: 'Ocorrência (avaria/extravio) com responsabilidade do cliente', variaveis: ['numero', 'tipo', 'cliente', 'equipamento', 'os', 'vendedor', 'valor', 'link'] },
+  { valor: 'OCORRENCIA_FORMALIZAR', label: 'Ocorrência: condições da cobrança definidas (Financeiro formaliza)', variaveis: ['numero', 'cliente', 'valor', 'parcelas', 'vencimento', 'equipamento', 'os', 'link'] },
+  { valor: 'OCORRENCIA_APURACAO', label: 'Ocorrência do operacional / a apurar (apuração do RH)', variaveis: ['numero', 'tipo', 'responsaveis', 'equipamento', 'descricao', 'os', 'registrada_por', 'link'] },
+  { valor: 'OCORRENCIA_APROVACAO', label: 'Ocorrência: pedido de suspensão/cancelamento da cobrança (gestão)', variaveis: ['solicitante', 'pedido', 'numero', 'cliente', 'valor', 'justificativa', 'equipamento', 'link'] },
 ] as const;
 export type EventoSistema = typeof EVENTOS_SISTEMA_DISPONIVEIS[number]['valor'];

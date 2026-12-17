@@ -84,7 +84,7 @@ Use a OS reservada da parte 2. A Ficha de Locação (FL) registra o que saiu e o
 - [ ] **Prorrogação:** no editor da OS (Comercial), 📅 Prorrogar 2 dias. Esperado: aparece em Prorrogações; a agenda ocupa os dias novos; o saldo a faturar sobe.
 - [ ] **Complemento:** ➕ Complemento com 1 item a mais. Esperado: FL /B ligada à mesma OS.
 - [ ] **Devolução:** 📥 Registrar devolução parcial e depois total. Esperado: o devolvido libera na agenda depois dos dias de retorno; com tudo devolvido, a OS fica Finalizada.
-- [ ] **Extravio:** numa FL de teste, Encerrar ficha com uma peça sem voltar. Esperado: peça extraviada e título de Reposição em Títulos a Receber; cancelar a reposição deixa só o histórico.
+- [ ] **Extravio:** numa FL de teste, Encerrar ficha com uma peça sem voltar. Esperado: peça extraviada e ocorrência de extravio do cliente em Avarias e Manutenção, com o valor de indenização sugerido; nenhum título ainda.
 - [ ] **Sublocar o que falta:** numa OS com falta (passo Falta da parte 2), 🤝 Sublocar o que falta e escolher um parceiro. Esperado: pedido de sublocação com os itens faltantes em Locações → Sublocações.
 - [ ] **Parceiro confirmou:** ✔ Parceiro confirmou. Esperado: a falta some e a OS consegue reservar.
 - [ ] **Entrada e devolução ao parceiro:** 📥 Entrada do parceiro e depois 📤 Devolver ao parceiro. Esperado: tudo devolvido encerra a sublocação; o equipamento do parceiro não ocupa o estoque próprio.
@@ -112,7 +112,10 @@ Estoque → Avarias e Manutenção.
 - [ ] **Avançar a OS:** Em execução → Concluída, com serviço, custo de peças e mão de obra. Esperado: peça volta a Ativo; custo entra em "Custo no mês".
 - [ ] **OS por quantidade:** abrir OS de 2 unidades de um item por quantidade. Esperado: "em manutenção" do saldo sobe 2. Tentar uma OS maior que o saldo livre. Esperado: recusa.
 - [ ] **Sem conserto:** numa OS de teste, marcar Sem conserto. Esperado: peça baixada (ou quantidade sai do saldo).
-- [ ] **Avaria manual com perda total:** registrar uma avaria "Perda total". Esperado: valor sugerido pela indenização, cobrança "Cobrar", peça baixada.
+- [ ] **Extravio manual:** Registrar avaria / extravio → Extravio, responsabilidade Cliente. Esperado: valor sugerido pela indenização, peça baixada, ocorrência "Cobrança a definir".
+- [ ] **Responsabilidade obrigatória:** tentar registrar sem escolher Cliente / Operacional / Apurar. Esperado: recusa.
+- [ ] **Apuração do RH:** ocorrência Operacional; o RH salva a apuração com 2 funcionários (Dividir igualmente, um abatimento, 3 parcelas) e usa **Teste** no termo. Esperado: termo de TESTE na sandbox, nenhum desconto na folha; histórico com cada passo.
+- [ ] **Pedido de cancelamento:** numa ocorrência do cliente, Pedir cancelamento com justificativa. Esperado: selo "pedido p/ gestão"; usuário Financeiro/Comercial não vê Aprovar; Administrador aprova e a ocorrência fica "Cobrança cancelada".
 - [ ] **Previsão atrasada:** OS com previsão no passado. Esperado: aparece em vermelho e no card Atrasadas.
 
 ## 7. Inventário (ensaio)
@@ -147,9 +150,9 @@ Exige 2FA. Use a ficha reservada da parte 2 com condição de pagamento "50% + 5
 
 - [ ] **Gerar pela ficha:** no painel Faturamento da ficha, 💵 Só gerar títulos. Esperado: 2 parcelas sugeridas, a 1ª em 3 dias e a 2ª no fim do evento; total igual ao da ficha.
 - [ ] **Faturar demais:** tentar gerar de novo com valor maior que o saldo. Esperado: recusa.
-- [ ] **Avaria:** na avaria "Cobrar" da parte 6, Gerar título a receber. Esperado: título criado e avaria "Cobrado".
-- [ ] **Receber:** Financeiro → Títulos a Receber, registrar o recebimento de uma parcela com juros. Esperado: "Pago" e entra em "Recebido no mês"; o título da avaria pago muda a avaria para "Pago".
-- [ ] **Estornar e cancelar:** estornar uma baixa e cancelar um título com motivo. Esperado: avaria volta a "Cobrar" quando o título dela é cancelado.
+- [ ] **Ocorrência:** na ocorrência do cliente da parte 6, definir R$ 300 em 3x e Formalizar (pelo quadro "Ocorrências a formalizar"). Esperado: 3 títulos de R$ 100 com parcela 1/3, 2/3, 3/3; ocorrência "Cobrança formalizada".
+- [ ] **Receber:** Financeiro → Títulos a Receber, registrar o recebimento de uma parcela com juros. Esperado: "Pago" e entra em "Recebido no mês"; pagar só uma parcela da ocorrência não a resolve; pagas todas, ela fica "Resolvida".
+- [ ] **Estornar e cancelar:** estornar uma baixa e cancelar um título com motivo. Esperado: estorno de parcela de ocorrência resolvida a reabre; cancelando todos os títulos dela, a ocorrência volta para "a formalizar".
 - [ ] **Avulso e Excel:** criar um título avulso e exportar o Excel.
 - [ ] **Caixa e Bancos:** ⇄ Transferência entre duas contas e um + Lançamento avulso; depois excluir os dois. Esperado: extrato com saldo correto antes e depois.
 - [ ] **Conciliação OFX:** Financeiro → Conciliação, ⬆ Importar OFX do Itaú da última semana e ⚡ Conciliar automaticamente. Esperado: maioria conciliada; o lote SISPAG casa com vários movimentos pela conciliação manual; saldo banco × sistema bate.

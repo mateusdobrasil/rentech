@@ -12,7 +12,8 @@
 // vinculado a uma OS ("Vincular à OS", 2026-12-16): como não está previsto,
 // vira item extra da ficha — só controle, sem valor (o faturamento é da OS).
 // Checklist FINALIZADO = retorno encerrado: o que saiu por ele e não teve
-// entrada vira extravio automático com cobrança de reposição (2026-11-20).
+// entrada vira extravio automático com ocorrência do cliente (2026-11-20; desde
+// 2026-12-16 a cobrança é definida na ocorrência, não mais título direto).
 // Só servidor, sem checagem de acesso (a action da Expedição valida).
 import type { supabaseAdmin } from '../supabase';
 import { abrirFichaLocacao, saldosDaFicha, registrarMovimento, sincronizarPrevistosSemMovimento, extraviarPendentes, type LinhaMovimento } from './fichaLocacao';

@@ -14,12 +14,21 @@ import {
   type DadosAbrirOS, type DadosAvaria, type StatusOS,
 } from '../../../lib/locacao/manutencao';
 import { numeroFicha } from '../../../lib/locacao/fichaNumero';
+import { sincronizarResolvidas } from '../../../lib/locacao/ocorrencias';
+import { papeisOcorrenciaAction } from './actions-ocorrencias';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTA = '/admin/estoque/manutencao';
 const ROTAS_FOTO = [ROTA, '/admin/estoque/expedicao'];
 const BUCKET = 'locacao-avarias';
 const limpar = (s: string) => (s || '').replace(/[%_,()]/g, ' ').trim();
+// a rota também abre para RH/Financeiro/Comercial (ocorrências); OS e estoque só para estes
+const PAPEIS_ESTOQUE = ['ADMINISTRADOR', 'DIRETORIA', 'GERENCIA', 'ESTOQUE', 'OPERACIONAL'];
+const MSG_SO_ESTOQUE = 'OS de manutenção e estoque são do Estoque/Operacional.';
+/** Estoque = papel de estoque ou quem também tem a Expedição (setores com nome livre). */
+async function podeMexerEstoque(accessToken: string, permissao: string) {
+  return PAPEIS_ESTOQUE.includes(permissao) || (await validarAcesso(accessToken, '/admin/estoque/expedicao')).ok;
+}
 
 async function contexto(accessToken: string) {
   const acesso = await validarAcesso(accessToken, ROTA);
@@ -48,16 +57,23 @@ export async function painelManutencaoAction(accessToken: string): Promise<Resul
         .select('*, produto:produtos(nome_item, codigo_formatado, unidade), patrimonio:locacao_patrimonios(numero_patrimonio), fornecedor:parceiros(nome_exibicao, nome_completo)')
         .in('empresa_id', ids).order('aberta_em', { ascending: false }).range(de, ate), 1000, 3000),
       buscarTodasPaginas<any>((de, ate) => db.from('locacao_avarias')
-        .select('*, produto:produtos(nome_item, codigo_formatado, valor_indenizacao), patrimonio:locacao_patrimonios(numero_patrimonio), cliente:parceiros(nome_exibicao, nome_completo), ficha:locacao_fichas_reserva(id, origem, p2s_numero), manutencao:locacao_manutencoes(status)')
+        .select('*, produto:produtos(nome_item, codigo_formatado, valor_indenizacao), patrimonio:locacao_patrimonios(numero_patrimonio), cliente:parceiros(nome_exibicao, nome_completo), ficha:locacao_fichas_reserva(id, origem, p2s_numero, vendedor_nome), manutencao:locacao_manutencoes(status)')
         .in('empresa_id', ids).order('registrada_em', { ascending: false }).range(de, ate), 1000, 3000),
     ]);
     if (rOS.error) throw rOS.error;
     if (rAv.error) throw rAv.error;
+    // pago / parcelas encerradas → RESOLVIDA (atualiza a lista já nesta leitura)
+    if (await sincronizarResolvidas(db, rAv.data).catch(() => 0)) {
+      const { data: atual } = await db.from('locacao_avarias').select('id, situacao, status_cobranca, encerrada_em').in('id', rAv.data.filter((a: any) => a.situacao === 'FORMALIZADA').map((a: any) => a.id));
+      const m = new Map(((atual || []) as any[]).map(x => [x.id, x]));
+      for (const a of rAv.data as any[]) if (m.has(a.id)) Object.assign(a, m.get(a.id));
+    }
+    const papeis = (await papeisOcorrenciaAction(accessToken)).info;
     const nomeParc = (p: any) => (p ? p.nome_exibicao || p.nome_completo : null);
     return {
       ok: true,
       info: {
-        empresas,
+        empresas, papeis,
         manutencoes: rOS.data.map(o => ({
           ...o, produto: undefined, patrimonio: undefined, fornecedor: undefined,
           produto_nome: o.produto?.nome_item, produto_codigo: o.produto?.codigo_formatado, unidade: o.produto?.unidade,
@@ -67,7 +83,7 @@ export async function painelManutencaoAction(accessToken: string): Promise<Resul
           ...a, produto: undefined, patrimonio: undefined, cliente: undefined, ficha: undefined, manutencao: undefined,
           produto_nome: a.produto?.nome_item, produto_codigo: a.produto?.codigo_formatado, valor_indenizacao: a.produto?.valor_indenizacao ?? null,
           patrimonio_numero: a.patrimonio?.numero_patrimonio || null, cliente_nome: nomeParc(a.cliente),
-          ficha_numero: a.ficha ? numeroFicha(a.ficha) : null,
+          ficha_numero: a.ficha ? numeroFicha(a.ficha) : null, vendedor_nome: a.ficha?.vendedor_nome || null,
           manutencao_status: a.manutencao?.status || null,
         })),
       },
@@ -151,6 +167,7 @@ export async function buscarFichasAction(texto: string, empresaId: number, acces
 export async function abrirOSAction(dados: DadosAbrirOS, accessToken: string): Promise<Resultado> {
   const ctx = await contexto(accessToken);
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  if (!(await podeMexerEstoque(accessToken, ctx.perfil.permissaoNormalizada))) return { ok: false, erro: MSG_SO_ESTOQUE };
   if (!empresaPermitida(ctx.permitidas, dados.empresa_id)) return { ok: false, erro: 'Você não tem acesso a esta empresa.' };
   try {
     const id = await abrirManutencao(supabaseAdmin(), dados, ctx.perfil.nome);
@@ -164,6 +181,7 @@ export async function abrirOSAction(dados: DadosAbrirOS, accessToken: string): P
 export async function atualizarOSAction(id: number, novoStatus: StatusOS, dados: Parameters<typeof mudarStatusManutencao>[3], accessToken: string): Promise<Resultado> {
   const ctx = await contexto(accessToken);
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  if (!(await podeMexerEstoque(accessToken, ctx.perfil.permissaoNormalizada))) return { ok: false, erro: MSG_SO_ESTOQUE };
   const db = supabaseAdmin();
   try {
     const { data: os } = await db.from('locacao_manutencoes').select('empresa_id, status').eq('id', id).maybeSingle();
@@ -189,34 +207,19 @@ export async function registrarAvariaAction(dados: DadosAvaria, accessToken: str
   if (dados.sem_movimento_estoque && !(await validarAcesso(accessToken, ROTA)).ok) {
     return { ok: false, erro: '"Não movimentar estoque" é só pela tela Avarias e Manutenção.' };
   }
+  // quem não é do Estoque registra a ocorrência, mas não mexe no estoque nem abre OS
+  if (!(await podeMexerEstoque(accessToken, acesso.perfil.permissaoNormalizada))) {
+    if (dados.abrir_os) return { ok: false, erro: MSG_SO_ESTOQUE };
+    dados = { ...dados, sem_movimento_estoque: true };
+  }
+  if (dados.funcionarios?.length) {
+    const { data: fs } = await supabaseAdmin().from('folha_funcionarios').select('id, nome_completo').in('id', dados.funcionarios.map(f => f.id)).eq('ativo', true);
+    dados = { ...dados, funcionarios: ((fs || []) as any[]).map(f => ({ id: f.id, nome: f.nome_completo })) };
+  }
   try {
     const r = await registrarAvaria(supabaseAdmin(), dados, acesso.perfil.nome);
     log(acesso.perfil.nome, 'REGISTROU AVARIA', `#${r.avariaId} ${dados.gravidade} produto ${dados.produto_id}${r.manutencaoId ? ` → OS #${r.manutencaoId}` : ''}${dados.sem_movimento_estoque ? ' (sem movimentar estoque)' : ''}`);
     return { ok: true, info: r };
-  } catch (e: any) {
-    return { ok: false, erro: e.message };
-  }
-}
-
-export async function atualizarCobrancaAvariaAction(
-  id: number, dados: { status_cobranca: 'A_DEFINIR' | 'COBRAR' | 'NAO_COBRAR' | 'COBRADO' | 'PAGO'; valor_cobranca: number | null; observacao_cobranca: string | null; ficha_id?: number | null; parceiro_id?: number | null },
-  accessToken: string
-): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
-  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
-  const db = supabaseAdmin();
-  try {
-    const { data: av } = await db.from('locacao_avarias').select('empresa_id').eq('id', id).maybeSingle();
-    if (!av || !empresaPermitida(ctx.permitidas, av.empresa_id)) return { ok: false, erro: 'Avaria não encontrada.' };
-    if (['COBRAR', 'COBRADO', 'PAGO'].includes(dados.status_cobranca) && !(Number(dados.valor_cobranca) > 0)) return { ok: false, erro: 'Informe o valor a cobrar.' };
-    const { error } = await db.from('locacao_avarias').update({
-      status_cobranca: dados.status_cobranca, valor_cobranca: dados.valor_cobranca, observacao_cobranca: dados.observacao_cobranca?.trim() || null,
-      ...(dados.ficha_id !== undefined ? { ficha_id: dados.ficha_id } : {}), ...(dados.parceiro_id !== undefined ? { parceiro_id: dados.parceiro_id } : {}),
-      atualizado_em: new Date().toISOString(),
-    }).eq('id', id);
-    if (error) throw error;
-    log(ctx.perfil.nome, 'COBRANÇA DE AVARIA', `#${id} → ${dados.status_cobranca}${dados.valor_cobranca ? ` R$ ${dados.valor_cobranca}` : ''}`);
-    return { ok: true };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }

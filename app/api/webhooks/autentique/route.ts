@@ -16,6 +16,7 @@ import { finalizarAssinaturaOP } from '../../../admin/op/assinaturaOpCore';
 import { processarEventoProposta } from '../../../admin/locacoes/reservas/propostaCore';
 import { processarEventoContrato } from '../../../admin/locacoes/reservas/contratoCore';
 import { processarEventoComissao } from '../../../lib/comercial/fechamentoBv';
+import { processarEventoTermoOcorrencia } from '../../../lib/locacao/ocorrencias';
 
 type Extraido = {
   docId: string | null;
@@ -179,6 +180,15 @@ export async function POST(req: NextRequest) {
       if (await processarEventoComissao(db, dados.docId)) return NextResponse.json({ ok: true, status, origem: 'DEMONSTRATIVO_BV' });
     } catch (e: any) {
       console.error('Webhook Autentique — falha ao processar demonstrativo de BV:', e.message);
+      return NextResponse.json({ ok: false, erro: e.message }, { status: 200 });
+    }
+
+    // 3d) Termo de autorização de desconto de ocorrência (avaria/extravio, 2026-12-16)
+    // — assinou: arquiva o PDF e lança o desconto em folha (app/lib/locacao/ocorrencias.ts).
+    try {
+      if (await processarEventoTermoOcorrencia(db, dados.docId)) return NextResponse.json({ ok: true, status, origem: 'TERMO_OCORRENCIA' });
+    } catch (e: any) {
+      console.error('Webhook Autentique — falha ao processar termo de ocorrência:', e.message);
       return NextResponse.json({ ok: false, erro: e.message }, { status: 200 });
     }
 

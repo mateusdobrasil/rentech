@@ -22,6 +22,7 @@ import { numeroFichaPorId } from './fichaNumero';
 import { dataValida, hojeISO, somarDias } from './datas';
 import { formatarDocumento } from './pdfBase';
 import { naturezaSublocacao } from '../financeiro/planoContas';
+import { iniciarOcorrencia } from './ocorrencias';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 export type StatusSublocacao = 'SOLICITADO' | 'CONFIRMADO' | 'ENCERRADO' | 'CANCELADO';
@@ -263,15 +264,18 @@ export async function registrarAvariaSublocacao(db: Db, id: number, a: {
   }
   if (a.repassar && !clienteId) throw new Error('Sublocação sem OS de cliente — não há a quem repassar.');
   // inserção direta: a peça não é nossa (não baixa estoque nem abre OS de manutenção)
-  const { error } = await db.from('locacao_avarias').insert({
+  // ocorrência (2026-12-16): repassar = do cliente (valor sugerido, Comercial/Financeiro
+  // definem as parcelas); não repassar = a apurar pelo RH (pode encerrar sem responsável)
+  const { data: av, error } = await db.from('locacao_avarias').insert({
     empresa_id: atual.sublocacao.empresa_id, produto_id: it.produto_id, patrimonio_id: null, quantidade: arred3(n(a.quantidade)),
     gravidade: a.gravidade, descricao: `${a.descricao.trim()} (equipamento do parceiro ${atual.fornecedor?.nome || ''} — ${numeroSublocacao(id)})`,
     fotos: [], ficha_id: atual.sublocacao.ficha_reserva_id, parceiro_id: clienteId, sublocacao_id: id,
     valor_parceiro: a.valor_parceiro != null ? arred(n(a.valor_parceiro)) : null,
-    status_cobranca: a.repassar ? 'COBRAR' : 'NAO_COBRAR', valor_cobranca: a.repassar && a.valor_cliente != null ? arred(n(a.valor_cliente)) : null,
-    registrada_por: usuario,
-  });
+    status_cobranca: a.repassar ? 'A_DEFINIR' : 'NAO_COBRAR', valor_cobranca: a.repassar && a.valor_cliente != null ? arred(n(a.valor_cliente)) : null,
+    registrada_por: usuario, tipo: 'AVARIA', responsabilidade: a.repassar ? 'CLIENTE' : 'A_DEFINIR',
+  }).select('id').single();
   if (error) throw error;
+  try { await iniciarOcorrencia(db, av.id, usuario); } catch (e: any) { console.error(`Ocorrência #${av.id}: falha ao iniciar o fluxo:`, e.message); }
   await historicoOs(db, atual.sublocacao.ficha_reserva_id, usuario, 'SUBLOCACAO', `Avaria em equipamento sublocado (${numeroSublocacao(id)}): ${a.descricao.trim()}`);
 }
 

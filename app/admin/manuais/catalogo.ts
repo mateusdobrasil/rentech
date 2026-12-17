@@ -35,7 +35,7 @@ const SO_GESTAO = ['ADMINISTRADOR', 'DIRETORIA'];
 export const MANUAIS: ManualCatalogo[] = [
   {
     slug: 'locacao', titulo: 'Sistema de Locação', grupo: 'SISTEMA', icone: '🎛️', atualizadoEm: '2026-12-16',
-    descricao: 'O ciclo completo com as telas reais: cliente, pedido e orçamento, reserva, agenda, saída, retorno, faturamento, cobrança e recebimento.',
+    descricao: 'O ciclo completo com as telas reais: cliente, pedido e orçamento, reserva, agenda, saída, retorno, ocorrências de avaria/extravio, faturamento, cobrança e recebimento.',
     fonte: 'docs/manuais/locacao.md',
   },
   {
@@ -109,7 +109,7 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/beneficios.md',
   },
   {
-    slug: 'roteiro-testes-locacao', titulo: 'Roteiro de testes da locação', grupo: 'TESTES', icone: '✅', atualizadoEm: '2026-11-23',
+    slug: 'roteiro-testes-locacao', titulo: 'Roteiro de testes da locação', grupo: 'TESTES', icone: '✅', atualizadoEm: '2026-12-16',
     descricao: 'As 12 partes que precisam estar aprovadas antes da virada da chave, com as regras da fase paralela.',
     fonte: 'docs/manuais/roteiro-testes-locacao.md',
   },

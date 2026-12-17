@@ -476,7 +476,7 @@ export async function relatorioAvarias(db: Db, f: FiltrosRelatorio) {
     ...((av.data || []) as any[]).filter(a => !a.sublocacao_id).map(a => ({
       tipo: a.gravidade === 'PERDA_TOTAL' ? 'Perda total' : `Avaria ${String(a.gravidade || '').toLowerCase()}`, data: String(a.registrada_em).slice(0, 10), produto: a.produto?.nome_item || `#${a.produto_id}`,
       cliente: nomeParceiro(a.parceiro), quantidade: n(a.quantidade), custo: r2(valorDoBem(a.produto) * n(a.quantidade)),
-      cobranca: ({ A_DEFINIR: 'a definir', COBRAR: 'a cobrar', NAO_COBRAR: 'não cobrar', COBRADO: 'cobrado', PAGO: 'pago' } as Record<string, string>)[a.status_cobranca] || a.status_cobranca,
+      cobranca: ({ A_DEFINIR: 'a definir', COBRAR: 'a cobrar', NAO_COBRAR: 'não cobrar', COBRADO: 'cobrado', PAGO: 'pago', SUSPENSO: 'suspenso' } as Record<string, string>)[a.status_cobranca] || a.status_cobranca,
       valorCobrado: r2(n(a.valor_cobranca)), descricao: a.descricao,
     })),
     ...((ext.data || []) as any[]).map(m => ({

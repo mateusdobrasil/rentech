@@ -3,11 +3,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Analytics } from "@vercel/analytics/next";
 import {
-  painelManutencaoAction, abrirOSAction, atualizarOSAction, atualizarCobrancaAvariaAction,
+  painelManutencaoAction, abrirOSAction, atualizarOSAction,
   buscarItemEstoqueAction, buscarFornecedoresAction, urlsFotosAction,
 } from './actions';
-import { gerarTituloAvariaAction } from '../../financeiro/titulos-receber/actions';
 import FormAvaria, { enviarFotos, lerValorBR, type ItemAvaria } from './FormAvaria';
+import ModalOcorrencia, { SITUACAO, RESP, rotuloSituacao } from './ModalOcorrencia';
+import type { PapeisOcorrencia } from './actions-ocorrencias';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import Modal from '../../../components/ui/Modal';
@@ -16,10 +17,12 @@ import { useToast } from '../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
 import { hojeISO } from '../../../lib/locacao/datas';
-import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, cls, tab } from '../../../components/ui/erp';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, cls, Selo, tab } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
 
 // Avarias e Manutenção (2026-11-17). Regras em app/lib/locacao/manutencao.ts.
+// Ocorrências (avaria/extravio) com responsabilidade, cobrança, apuração e
+// histórico desde 2026-12-16 — app/lib/locacao/ocorrencias.ts.
 
 type StatusOS = 'ABERTA' | 'EM_EXECUCAO' | 'AGUARDANDO_PECA' | 'CONCLUIDA' | 'SEM_CONSERTO' | 'CANCELADA';
 const STATUS_OS: Record<StatusOS, { r: string; cls: string }> = {
@@ -31,13 +34,18 @@ const STATUS_OS: Record<StatusOS, { r: string; cls: string }> = {
   CANCELADA: { r: 'Cancelada', cls: 'bg-gray-50 text-gray-500 ring-gray-200' },
 };
 const ABERTOS: StatusOS[] = ['ABERTA', 'EM_EXECUCAO', 'AGUARDANDO_PECA'];
-const COBRANCA: Record<string, { r: string; cls: string }> = {
-  A_DEFINIR: { r: 'A definir', cls: 'bg-amber-50 text-amber-700 ring-amber-200' },
-  COBRAR: { r: 'Cobrar', cls: 'bg-red-50 text-red-600 ring-red-200' },
-  NAO_COBRAR: { r: 'Não cobrar', cls: 'bg-gray-50 text-gray-500 ring-gray-200' },
-  COBRADO: { r: 'Cobrado', cls: 'bg-blue-50 text-blue-700 ring-blue-200' },
-  PAGO: { r: 'Pago', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-};
+type FiltroOc = 'abertas' | 'triagem' | 'cobranca' | 'apuracao' | 'formalizar' | 'aprovacao' | 'suspensas' | 'encerradas' | 'todas';
+const FILTROS_OC: { v: FiltroOc; r: string; f: (a: any) => boolean }[] = [
+  { v: 'abertas', r: 'Em aberto (todas as pendências)', f: a => !['RESOLVIDA', 'CANCELADA'].includes(a.situacao) },
+  { v: 'triagem', r: 'Sem responsável definido (triagem)', f: a => a.responsabilidade === 'A_DEFINIR' && a.situacao === 'ABERTA' },
+  { v: 'cobranca', r: 'Cliente — cobrança a definir', f: a => a.responsabilidade === 'CLIENTE' && a.situacao === 'ABERTA' },
+  { v: 'formalizar', r: 'Financeiro — a formalizar', f: a => a.responsabilidade === 'CLIENTE' && a.situacao === 'DEFINIDA' },
+  { v: 'apuracao', r: 'RH — apuração / termos', f: a => a.situacao === 'EM_APURACAO' || (a.responsabilidade === 'OPERACIONAL' && a.situacao === 'DEFINIDA') },
+  { v: 'aprovacao', r: 'Gestão — aguardando aprovação', f: a => a.pedido_status === 'PENDENTE' },
+  { v: 'suspensas', r: 'Cobrança suspensa', f: a => a.situacao === 'SUSPENSA' },
+  { v: 'encerradas', r: 'Encerradas (resolvidas / canceladas)', f: a => ['RESOLVIDA', 'CANCELADA'].includes(a.situacao) },
+  { v: 'todas', r: 'Todas', f: () => true },
+];
 const GRAV: Record<string, string> = { LEVE: 'Leve', MEDIA: 'Média', GRAVE: 'Grave', PERDA_TOTAL: 'Perda total' };
 const qtd = (v: number) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 
@@ -69,25 +77,38 @@ export default function ManutencaoPage() {
   const [carregando, setCarregando] = useState(true);
   const [aba, setAba] = useState<'os' | 'avarias'>('os');
   const [filtroOS, setFiltroOS] = useState<'abertas' | 'encerradas' | 'todas'>('abertas');
-  const [filtroCob, setFiltroCob] = useState<'pendentes' | 'todas'>('pendentes');
+  const [filtroOc, setFiltroOc] = useState<FiltroOc>('abertas');
+  const [papeis, setPapeis] = useState<PapeisOcorrencia | null>(null);
   const [busca, setBusca] = useState('');
 
   const [novaAvaria, setNovaAvaria] = useState(false);
   const [novaOS, setNovaOS] = useState(false);
   const [osEdit, setOsEdit] = useState<any | null>(null);
-  const [avEdit, setAvEdit] = useState<any | null>(null);
+  const [ocAberta, setOcAberta] = useState<number | null>(null);
 
   const carregar = useCallback(async () => {
     setCarregando(true);
     const r = await painelManutencaoAction(accessToken);
     if (r.ok) {
-      setEmpresas(r.info.empresas); setOss(r.info.manutencoes); setAvarias(r.info.avarias);
+      setEmpresas(r.info.empresas); setOss(r.info.manutencoes); setAvarias(r.info.avarias); setPapeis(r.info.papeis || null);
       setEmpresaNovo(e => e || r.info.empresas[0]?.id || 0);
     } else toast(r.erro || 'Erro.', 'error');
     setCarregando(false);
   }, [accessToken, toast]);
 
   useEffect(() => { if (!authLoading && !acessoNegado && !erro && accessToken) carregar(); }, [authLoading, acessoNegado, erro, accessToken, carregar]);
+  // link dos avisos (WhatsApp/e-mail): ?ocorrencia=ID abre a ocorrência
+  useEffect(() => {
+    const idOc = Number(new URLSearchParams(window.location.search).get('ocorrencia'));
+    if (idOc > 0) { setAba('avarias'); setOcAberta(idOc); }
+  }, []);
+  // papel de fora do Estoque (RH/Financeiro/Comercial) entra direto nas ocorrências
+  // e já no filtro da sua pendência
+  useEffect(() => {
+    if (!papeis || papeis.estoque) return;
+    setAba('avarias');
+    setFiltroOc(papeis.rh ? 'apuracao' : papeis.financeiro ? 'formalizar' : papeis.cobranca ? 'cobranca' : 'abertas');
+  }, [papeis]);
 
   const nomeEmpresa = (id: number) => empresas.find(e => e.id === id)?.nome || '';
   const hoje = hojeISO();
@@ -98,13 +119,15 @@ export default function ManutencaoPage() {
   const emFornecedor = abertas.filter(o => o.tipo === 'TERCEIRO');
   const atrasadas = abertas.filter(o => o.previsao && o.previsao < hoje);
   const custoMes = osE.filter(o => (o.concluida_em || '').slice(0, 7) === mesAtual).reduce((s, o) => s + Number(o.custo_pecas || 0) + Number(o.custo_mao_obra || 0), 0);
-  const aCobrar = avE.filter(a => a.status_cobranca === 'COBRAR' || a.status_cobranca === 'COBRADO');
-  const aDefinir = avE.filter(a => a.status_cobranca === 'A_DEFINIR');
+  const ocAbertas = avE.filter(a => !['RESOLVIDA', 'CANCELADA'].includes(a.situacao));
+  const aReceber = ocAbertas.filter(a => a.responsabilidade === 'CLIENTE' && ['DEFINIDA', 'FORMALIZADA'].includes(a.situacao));
+  const aguardando = avE.filter(a => a.situacao === 'EM_APURACAO' || a.pedido_status === 'PENDENTE' || a.situacao === 'ABERTA');
 
   const t = busca.trim().toLowerCase();
   const casa = (...xs: (string | null | undefined)[]) => !t || xs.some(x => (x || '').toLowerCase().includes(t));
   const osVis = osE.filter(o => (filtroOS === 'todas' || (filtroOS === 'abertas') === ABERTOS.includes(o.status)) && casa(o.produto_nome, o.patrimonio_numero, o.problema, o.fornecedor_nome, String(o.id)));
-  const avVis = avE.filter(a => (filtroCob === 'todas' || ['A_DEFINIR', 'COBRAR', 'COBRADO'].includes(a.status_cobranca)) && casa(a.produto_nome, a.patrimonio_numero, a.descricao, a.cliente_nome, a.ficha_numero));
+  const fOc = FILTROS_OC.find(x => x.v === filtroOc)!.f;
+  const avVis = avE.filter(a => fOc(a) && casa(a.produto_nome, a.patrimonio_numero, a.descricao, a.cliente_nome, a.ficha_numero, String(a.id), a.vendedor_nome));
 
   if (authLoading) return <CarregandoPagina />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
@@ -131,15 +154,15 @@ export default function ManutencaoPage() {
             {cartao('OS abertas', String(abertas.length), `${emFornecedor.length} em fornecedor`, undefined, () => { setAba('os'); setFiltroOS('abertas'); })}
             {cartao('Atrasadas', String(atrasadas.length), 'previsão vencida', atrasadas.length ? 'text-red-600' : undefined, () => { setAba('os'); setFiltroOS('abertas'); })}
             {cartao('Custo no mês', formatarMoeda(custoMes), 'OS concluídas este mês')}
-            {cartao('A cobrar de clientes', formatarMoeda(aCobrar.reduce((s, a) => s + Number(a.valor_cobranca || 0), 0)), `${aCobrar.length} avaria(s) cobrar/cobrado`, aCobrar.length ? 'text-red-600' : undefined, () => { setAba('avarias'); setFiltroCob('pendentes'); })}
-            {cartao('Cobrança a definir', String(aDefinir.length), 'avarias sem decisão', aDefinir.length ? 'text-amber-600' : undefined, () => { setAba('avarias'); setFiltroCob('pendentes'); })}
+            {cartao('Ocorrências em aberto', String(ocAbertas.length), `${formatarMoeda(aReceber.reduce((s, a) => s + Number(a.valor_cobranca || 0), 0))} definidos a receber`, ocAbertas.length ? 'text-red-600' : undefined, () => { setAba('avarias'); setFiltroOc('abertas'); })}
+            {cartao('Aguardando decisão', String(aguardando.length), 'triagem, cobrança a definir, RH ou gestão', aguardando.length ? 'text-amber-600' : undefined, () => { setAba('avarias'); setFiltroOc('abertas'); })}
           </div>
 
           <div className="bg-white rounded-xl border border-line shadow-sm p-3 md:p-5">
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
               <div className="flex rounded-lg border border-line-strong overflow-hidden">
                 <button onClick={() => setAba('os')} className={`px-4 py-2 text-xs font-bold ${aba === 'os' ? 'bg-navy text-white' : 'text-gray-500'}`}><Icone emoji="🔧" /> OS de manutenção</button>
-                <button onClick={() => setAba('avarias')} className={`px-4 py-2 text-xs font-bold ${aba === 'avarias' ? 'bg-navy text-white' : 'text-gray-500'}`}><Icone emoji="⚠" /> Avarias</button>
+                <button onClick={() => setAba('avarias')} className={`px-4 py-2 text-xs font-bold ${aba === 'avarias' ? 'bg-navy text-white' : 'text-gray-500'}`}><Icone emoji="⚠" /> Ocorrências</button>
               </div>
               <div className="flex flex-wrap gap-2 items-center">
                 {empresas.length > 1 && (
@@ -147,8 +170,8 @@ export default function ManutencaoPage() {
                     {empresas.map(e => <option key={e.id} value={e.id}>Novo em: {e.nome}</option>)}
                   </select>
                 )}
-                <button onClick={() => setNovaAvaria(true)} disabled={!empresaNovo} className={botaoCls('perigo', 'sm')}><Icone emoji="⚠" /> Registrar avaria</button>
-                <button onClick={() => setNovaOS(true)} disabled={!empresaNovo} className={botaoCls('primario', 'sm')}>+ Abrir OS</button>
+                <button onClick={() => setNovaAvaria(true)} disabled={!empresaNovo} className={botaoCls('perigo', 'sm')}><Icone emoji="⚠" /> Registrar avaria / extravio</button>
+                {papeis?.estoque !== false && <button onClick={() => setNovaOS(true)} disabled={!empresaNovo} className={botaoCls('primario', 'sm')}>+ Abrir OS</button>}
               </div>
             </div>
             <div className="flex flex-wrap gap-2 items-center mb-3">
@@ -158,8 +181,8 @@ export default function ManutencaoPage() {
                   <option value="abertas">Abertas</option><option value="encerradas">Encerradas</option><option value="todas">Todas</option>
                 </select>
               ) : (
-                <select value={filtroCob} onChange={e => setFiltroCob(e.target.value as any)} className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold">
-                  <option value="pendentes">Cobrança pendente (a definir / cobrar / cobrado)</option><option value="todas">Todas</option>
+                <select value={filtroOc} onChange={e => setFiltroOc(e.target.value as FiltroOc)} className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold">
+                  {FILTROS_OC.map(x => <option key={x.v} value={x.v}>{x.r} ({avE.filter(x.f).length})</option>)}
                 </select>
               )}
               {empresas.length > 1 && (
@@ -195,21 +218,21 @@ export default function ManutencaoPage() {
                 </div>
               )
             ) : (
-              avVis.length === 0 ? <p className="text-sm text-gray-400 py-8 text-center">Nenhuma avaria.</p> : (
+              avVis.length === 0 ? <p className="text-sm text-gray-400 py-8 text-center">Nenhuma ocorrência.</p> : (
                 <div className="overflow-x-auto">
                   <table className={tab.tabela}>
                     <thead><tr className={tab.cabecalho}>
-                      <th className={tab.th}>Data</th><th className={tab.th}>Equipamento</th><th className={tab.th}>Avaria</th><th className={tab.th}>Cliente / ficha</th><th className={tab.th}>OS</th><th className={tab.th}>Cobrança</th><th className={`${tab.th} text-right`}>Valor</th>
+                      <th className={tab.th}>Nº / data</th><th className={tab.th}>Equipamento</th><th className={tab.th}>Ocorrência</th><th className={tab.th}>Responsabilidade</th><th className={tab.th}>Manutenção</th><th className={tab.th}>Situação</th><th className={`${tab.th} text-right`}>Valor</th>
                     </tr></thead>
                     <tbody>
                       {avVis.map(a => (
-                        <tr key={a.id} onClick={() => setAvEdit(a)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer align-top">
-                          <td className="px-3 py-2 whitespace-nowrap">{formatarDataBR(a.registrada_em?.slice(0, 10))}<span className="block text-[11px] text-gray-400">{a.registrada_por}</span></td>
+                        <tr key={a.id} onClick={() => setOcAberta(a.id)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer align-top">
+                          <td className="px-3 py-2 whitespace-nowrap"><span className="font-bold text-navy">#{a.id}</span> {formatarDataBR(a.registrada_em?.slice(0, 10))}<span className="block text-[11px] text-gray-400">{a.registrada_por}</span></td>
                           <td className="px-3 py-2 min-w-[200px] font-semibold">{a.patrimonio_numero ? `${a.patrimonio_numero} · ` : `${qtd(a.quantidade)}× `}{a.produto_nome}{a.sem_movimento_estoque && <SeloSemMovimento />}</td>
-                          <td className="px-3 py-2 max-w-[260px]"><span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded mr-1 ${a.gravidade === 'PERDA_TOTAL' || a.gravidade === 'GRAVE' ? 'bg-red-50 text-red-600 ring-red-200' : 'bg-amber-50 text-amber-700 ring-amber-200'}`}>{GRAV[a.gravidade]}</span><span className="line-clamp-2">{a.descricao}</span></td>
-                          <td className="px-3 py-2">{a.cliente_nome || '—'}{a.ficha_numero && <span className="block text-[11px] text-gray-400">{a.ficha_numero}</span>}</td>
+                          <td className="px-3 py-2 max-w-[260px]"><span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded mr-1 ${a.tipo === 'EXTRAVIO' || a.gravidade === 'PERDA_TOTAL' || a.gravidade === 'GRAVE' ? 'bg-red-50 text-red-600 ring-red-200' : 'bg-amber-50 text-amber-700 ring-amber-200'}`}>{a.tipo === 'EXTRAVIO' ? 'Extravio' : GRAV[a.gravidade]}</span><span className="line-clamp-2">{a.descricao}</span></td>
+                          <td className="px-3 py-2"><span className="font-semibold">{RESP[a.responsabilidade] || a.responsabilidade}</span>{a.responsabilidade === 'CLIENTE' && <span className="block text-[11px] text-gray-500">{a.cliente_nome || 'sem cliente'}{a.ficha_numero ? ` · ${a.ficha_numero}` : ''}</span>}</td>
                           <td className="px-3 py-2">{a.manutencao_id ? <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS_OS[a.manutencao_status as StatusOS]?.cls}`}>#{a.manutencao_id} {STATUS_OS[a.manutencao_status as StatusOS]?.r}</span> : '—'}</td>
-                          <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap ${COBRANCA[a.status_cobranca]?.cls}`}>{COBRANCA[a.status_cobranca]?.r}</span></td>
+                          <td className="px-3 py-2"><div className="flex flex-col gap-1"><Selo tom={SITUACAO[a.situacao]?.tom}>{rotuloSituacao(a)}</Selo>{a.pedido_status === 'PENDENTE' && <Selo tom="alerta">pedido p/ gestão</Selo>}</div></td>
                           <td className="px-3 py-2 text-right whitespace-nowrap font-semibold">{a.valor_cobranca ? formatarMoeda(Number(a.valor_cobranca)) : '—'}</td>
                         </tr>
                       ))}
@@ -223,12 +246,12 @@ export default function ManutencaoPage() {
       </div>
 
       {novaAvaria && (
-        <FormAvaria empresaId={empresaNovo} accessToken={accessToken} permitirSemMovimento onFechar={() => setNovaAvaria(false)}
-          onSalvo={r => { setNovaAvaria(false); toast(`Avaria #${r.avariaId} registrada${r.manutencaoId ? ` — OS #${r.manutencaoId} aberta` : ''}.`, 'success'); carregar(); }} />
+        <FormAvaria empresaId={empresaNovo} accessToken={accessToken} permitirSemMovimento podeEstoque={papeis?.estoque !== false} onFechar={() => setNovaAvaria(false)}
+          onSalvo={r => { setNovaAvaria(false); toast(`Ocorrência #${r.avariaId} registrada${r.manutencaoId ? ` — OS #${r.manutencaoId} aberta` : ''}.`, 'success'); carregar(); }} />
       )}
       {novaOS && <ModalNovaOS empresaId={empresaNovo} accessToken={accessToken} onFechar={() => setNovaOS(false)} onSalvo={id => { setNovaOS(false); toast(`OS #${id} aberta.`, 'success'); carregar(); }} />}
       {osEdit && <ModalOS os={osEdit} accessToken={accessToken} onFechar={() => setOsEdit(null)} onSalvo={() => { setOsEdit(null); carregar(); }} />}
-      {avEdit && <ModalCobranca av={avEdit} accessToken={accessToken} onFechar={() => setAvEdit(null)} onSalvo={() => { setAvEdit(null); carregar(); }} />}
+      {ocAberta && <ModalOcorrencia id={ocAberta} accessToken={accessToken} onFechar={() => setOcAberta(null)} onMudou={carregar} />}
     </div>
   );
 }
@@ -369,63 +392,6 @@ function ModalOS({ os, accessToken, onFechar, onSalvo }: { os: any; accessToken:
       </div>
       <div><label className={labelCls}>Fotos</label><Fotos caminhos={os.fotos || []} accessToken={accessToken} />
         <input type="file" accept="image/*" multiple onChange={e => setNovasFotos(Array.from(e.target.files || []).slice(0, 8))} className="text-xs mt-2" /></div>
-    </Modal>
-  );
-}
-
-function ModalCobranca({ av, accessToken, onFechar, onSalvo }: { av: any; accessToken: string; onFechar: () => void; onSalvo: () => void }) {
-  const toast = useToast();
-  const [status, setStatus] = useState(av.status_cobranca);
-  const [valor, setValor] = useState(av.valor_cobranca ? String(av.valor_cobranca).replace('.', ',') : '');
-  const [obs, setObs] = useState(av.observacao_cobranca || '');
-  const [salvando, setSalvando] = useState(false);
-  const [vencTitulo, setVencTitulo] = useState(() => { const d = new Date(); d.setDate(d.getDate() + 7); return d.toISOString().slice(0, 10); });
-  const gerarTitulo = async () => {
-    setSalvando(true);
-    const r = await gerarTituloAvariaAction(av.id, vencTitulo, accessToken);
-    setSalvando(false);
-    if (!r.ok) return toast(r.erro || 'Erro.', 'error');
-    toast('Título a receber gerado — avaria marcada como cobrada.', 'success');
-    onSalvo();
-  };
-  const salvar = async () => {
-    const v = lerValorBR(valor);
-    if (Number.isNaN(v)) return toast('Valor inválido.', 'error');
-    setSalvando(true);
-    const r = await atualizarCobrancaAvariaAction(av.id, { status_cobranca: status, valor_cobranca: v, observacao_cobranca: obs }, accessToken);
-    setSalvando(false);
-    if (!r.ok) return toast(r.erro || 'Erro.', 'error');
-    toast('Cobrança atualizada.', 'success');
-    onSalvo();
-  };
-  return (
-    <Modal open onClose={onFechar} title={`Avaria #${av.id}`} maxWidthClassName="max-w-2xl"
-      footer={<div className="flex justify-end gap-2">
-        <button onClick={onFechar} className={botaoCls('secundario', 'sm')}>Fechar</button>
-        <button onClick={salvar} disabled={salvando} className={botaoCls('primario', 'sm')}>{salvando ? 'Salvando...' : 'Salvar'}</button>
-      </div>}>
-      <div className="text-sm space-y-1">
-        <p className="font-bold text-navy">{av.patrimonio_numero ? `${av.patrimonio_numero} · ` : `${qtd(av.quantidade)}× `}{av.produto_nome} <span className="text-xs font-semibold text-red-600">· {GRAV[av.gravidade]}</span></p>
-        <p>{av.descricao}</p>
-        <p className="text-xs text-gray-500">Registrada em {new Date(av.registrada_em).toLocaleString('pt-BR')} por {av.registrada_por}{av.cliente_nome ? ` · cliente ${av.cliente_nome}` : ''}{av.ficha_numero ? ` (${av.ficha_numero})` : ''}{av.manutencao_id ? ` · OS #${av.manutencao_id}` : ''}</p>
-      </div>
-      <Fotos caminhos={av.fotos || []} accessToken={accessToken} />
-      <div className="grid md:grid-cols-2 gap-3">
-        <div><label className={labelCls}>Cobrança</label>
-          <select value={status} onChange={e => setStatus(e.target.value)} className={inputCls}>{Object.entries(COBRANCA).map(([k, v]) => <option key={k} value={k}>{v.r}</option>)}</select>
-        </div>
-        <div><label className={labelCls}>Valor</label><input value={valor} onChange={e => setValor(e.target.value)} inputMode="decimal" className={inputCls} />
-          {av.valor_indenizacao ? <p className="text-[11px] text-gray-500 mt-1">Indenização (reposição): {formatarMoeda(Number(av.valor_indenizacao) * Number(av.quantidade || 1))}</p> : null}</div>
-      </div>
-      <div><label className={labelCls}>Observação da cobrança</label><input value={obs} onChange={e => setObs(e.target.value)} placeholder="Ex.: incluída na fatura da ficha 027866 no P2S" className={inputCls} /></div>
-      {av.status_cobranca === 'COBRAR' && Number(av.valor_cobranca) > 0 && (
-        <div className="flex flex-wrap items-end gap-2 border border-emerald-200 bg-emerald-50 rounded-lg p-3">
-          <div><label className={labelCls}>Vencimento do título</label><input type="date" value={vencTitulo} onChange={e => setVencTitulo(e.target.value)} className={inputCls} /></div>
-          <button onClick={gerarTitulo} disabled={salvando || !av.parceiro_id} className={botaoCls('sucesso', 'sm')}><Icone emoji="💵" /> Gerar título a receber</button>
-          {!av.parceiro_id && <p className="text-[11px] text-red-600">Avaria sem cliente — não dá para gerar título.</p>}
-        </div>
-      )}
-      <p className="text-[11px] text-gray-500">Enquanto o P2S for oficial, a cobrança é lançada lá — o título gerado aqui é o ensaio (Financeiro → Títulos a Receber).</p>
     </Modal>
   );
 }

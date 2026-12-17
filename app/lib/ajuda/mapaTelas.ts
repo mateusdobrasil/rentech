@@ -58,11 +58,6 @@ export const MAPA_TELAS: TelaMapa[] = [
     "descricao": "Controle de estoque, expedição, produtos e marcas."
   },
   {
-    "rota": "/admin/estoque/manutencao",
-    "caminho": "Painel → Estoque → Avarias e Manutenção",
-    "descricao": "OS de manutenção (interna ou fornecedor) com custo e prazo, avarias com fotos e cobrança do cliente."
-  },
-  {
     "rota": "/admin/estoque/controle",
     "caminho": "Painel → Estoque → Controle de Estoque",
     "descricao": "Gestão de entrada, saída e manutenção de equipamentos cadastrados."
@@ -446,6 +441,11 @@ export const MAPA_TELAS: TelaMapa[] = [
     "rota": "/admin/rh/holerite",
     "caminho": "Painel → RH → Gestão de Holerites",
     "descricao": "Visualizaçao de holerites, fechamentos e envio de assinaturas."
+  },
+  {
+    "rota": "/admin/estoque/manutencao",
+    "caminho": "Painel → RH → Ocorrências: Apuração",
+    "descricao": "Avarias e extravios do operacional: apurar responsáveis, valores e parcelas, termo de desconto e lançamento na folha."
   },
   {
     "rota": "/admin/rh/parametros",

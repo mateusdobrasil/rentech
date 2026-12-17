@@ -4,7 +4,7 @@ Uma locação passa por cinco telas: a Ficha de Reserva (a OS), a Ficha de Loca�
 
 ![Ciclo da locação: 8 etapas em 3 áreas](img/locacao/ciclo.png)
 
-A reserva é o ponto de virada: só ela prende equipamento na agenda e libera a Operação. Orçamento perdido ou cancelado sai do fluxo antes dela; avaria e extravio da devolução viram títulos próprios.
+A reserva é o ponto de virada: só ela prende equipamento na agenda e libera a Operação. Orçamento perdido ou cancelado sai do fluxo antes dela; avaria e extravio da devolução viram ocorrências, com cobrança do cliente ou apuração do RH.
 
 As telas deste manual são do sistema real. Elas mostram um ciclo de exemplo feito em 16/12/2026 com um cliente fictício. Esse ciclo é ensaio e é cancelado em seguida pelo "Limpar o ensaio".
 
@@ -14,7 +14,7 @@ As telas deste manual são do sistema real. Elas mostram um ciclo de exemplo fei
 | 2. Pedido e orçamento | Comercial | Locações → Orçamentos e Reservas | Ficha nasce como Orçamento, com preço pela tabela |
 | 3. Aprovação e reserva | Comercial | Mesma ficha → Aprovar e reservar | Equipamentos ficam reservados na agenda |
 | 4. Saída do material | Operação | Locações → Fichas de Locação (ou Expedição) | Ficha de Locação FL-xxxxx/A; OS assinada na tela |
-| 5. Retorno | Operação | Mesma Ficha de Locação → Devolução | Falta vira extravio com cobrança de reposição |
+| 5. Retorno | Operação | Mesma Ficha de Locação → Devolução | Falta vira extravio e ocorrência do cliente |
 | 6. Faturamento | Financeiro | Financeiro → Faturamento | OS finalizada vira Nota de Débito e parcelas |
 | 7. Cobrança e recebimento | Financeiro | Financeiro → Títulos a Receber e Caixa | Baixa do título entra no extrato da conta |
 
@@ -214,7 +214,7 @@ Periférico ou acessório que não está na OS (cabo, suporte, controle…) pode
 | Equipamento sem produto ligado | Só no checklist impresso. A janela avisa; ligue o produto em Estoque → Controle de Estoque → Ligar a Produtos |
 
 - **Sem cobrança:** o faturamento sai da OS, então o extra não gera aluguel.
-- **Se não voltar:** ao finalizar o checklist, vira extravio com cobrança de reposição, como qualquer item da FL. O Financeiro pode cancelar o título.
+- **Se não voltar:** ao finalizar o checklist, vira extravio e ocorrência do cliente, como qualquer item da FL. Deixar de cobrar passa pela aprovação da gestão.
 - **NF-e de remessa:** o periférico que saiu entra na sugestão de itens, pelo valor do bem.
 
 ### Registrar a saída pela ficha
@@ -259,29 +259,65 @@ O retorno é registrado na mesma Ficha de Locação, em **Registrar devolução*
    - quantidade (ou a peça, quando é patrimônio);
    - gravidade: Leve, Média, Grave ou Perda total;
    - o que aconteceu;
-   - cobrança: a definir, cobrar do cliente ou não cobrar;
+   - responsabilidade: cliente, operacional (equipe) ou apurar pelo RH;
    - **abrir OS de manutenção**, que tira a peça do estoque até o conserto.
 4. Marque **Devolução final — encerrar o retorno** quando não houver mais nada para voltar.
 5. Clique em **Registrar e colher assinatura**. Quem entregou assina na tela, como na saída.
 
 ![Registrar devolução com avaria em um microfone e devolução final marcada](img/locacao/21-registrar-devolucao.png)
 
-**Cuidado com a devolução final:** o que não voltou vira extravio, sai do estoque e gera uma cobrança de reposição no Financeiro. O Financeiro decide se cobra ou cancela.
+**Cuidado com a devolução final:** o que não voltou vira extravio, sai do estoque e abre uma ocorrência do cliente. Comercial e Financeiro definem a cobrança; cancelar só com aprovação da gestão.
 
 No exemplo, voltaram as 2 caixas e os 2 microfones, um deles com o cabo com mau contato (avaria Média, cobrar do cliente, OS de manutenção aberta). A FL-111012/A ficou Finalizada, a OS FR-111012 também, e a avaria recebeu o número 21.
 
 ![FL-111012/A finalizada: tudo voltou, duas OS assinadas e as movimentações](img/locacao/23-ficha-locacao-finalizada.png)
 
-### Avarias e manutenção
+### Avarias, extravios e ocorrências
 
-**Onde fica:** Estoque → Avarias e Manutenção, abas **OS de manutenção** e **Avarias**.
+**Onde fica:** Estoque → Avarias e Manutenção, abas **OS de manutenção** e **Ocorrências**. Comercial e RH também têm um cartão no hub que abre a mesma tela.
 
-- **Avarias:** lista com data, equipamento, gravidade, cliente e ficha, OS de manutenção, cobrança e valor. O filtro padrão mostra a cobrança pendente.
-- **Abrir a avaria:** defina a cobrança (Cobrar, Não cobrar), o valor e uma observação, e salve. Com valor definido aparece **Gerar título a receber**.
-- **OS de manutenção:** acompanha o conserto. Enquanto está aberta, a peça não conta como disponível na agenda.
-- **Registrar avaria** e **+ Abrir OS** servem para casos fora de uma devolução.
+Toda avaria ou extravio vira uma **ocorrência**, acompanhada até ser resolvida. Ela nasce do retorno da FL, da conferência da Expedição, da sublocação ou do botão **Registrar avaria / extravio**. Quem registra diz de quem é a responsabilidade:
 
-![Avaria nº 21: cobrança, valor e observação](img/locacao/26-avaria-detalhe.png)
+| Responsabilidade | O que acontece |
+| --- | --- |
+| Cliente | Comercial e Financeiro recebem o aviso para definir a cobrança |
+| Operacional (equipe) | Vai para a apuração do RH, com ou sem os funcionários já indicados |
+| Não sei — apurar | Vai para a apuração do RH |
+
+O extravio da devolução final nasce como ocorrência do cliente, com o valor de indenização do produto como sugestão. O título não é mais gerado na hora.
+
+**Cobrança do cliente**
+
+1. Abra a ocorrência e preencha **valor total**, **parcelas** (até 24), **1º vencimento** e o **intervalo** entre parcelas.
+2. Na avaria, diga **quem faz o conserto**: a locadora, uma assistência ou o próprio cliente.
+3. Clique em **Definir condições e enviar ao Financeiro**.
+4. O Financeiro clica em **Formalizar cobrança**, na ocorrência ou no quadro **Ocorrências a formalizar** de Títulos a Receber. Saem os títulos, um por parcela.
+5. Com todas as parcelas pagas, a ocorrência fica **Resolvida** sozinha.
+
+**Suspender ou cancelar a cobrança:** a vendedora (ou o Financeiro) clica em **Pedir suspensão** ou **Pedir cancelamento** e escreve a justificativa. Só Administrador ou Diretoria aprovam ou rejeitam. Cancelamento aprovado cancela os títulos em aberto e baixa o boleto no Itaú, se houver. Cobrança suspensa volta com **Retomar cobrança**.
+
+Se o Financeiro cancelar um título em Títulos a Receber (para reemitir, por exemplo), a ocorrência volta para "a formalizar". Deixar de cobrar continua exigindo o pedido aprovado.
+
+**Apuração do RH (operacional)**
+
+1. O RH informa o **prejuízo total** e a **conclusão da apuração**.
+2. Inclui os funcionários responsáveis e define, para cada um, a **parte**, o **abatimento** (o que a empresa absorve), as **parcelas** e o **mês do 1º desconto**. **Dividir igualmente** reparte o valor.
+3. Clica em **Salvar apuração**.
+4. Para cada funcionário, clica em **Enviar para assinatura**. O termo de ciência e autorização de desconto (CLT art. 462 §1º) vai pela Autentique, no WhatsApp ou e-mail da Ficha do Funcionário. **Ver termo** mostra o PDF antes; **Teste** cria na sandbox, sem envio e sem desconto.
+5. Assinado o termo, o desconto parcelado entra sozinho em Bônus e Descontos do holerite. Se falhar, use **Lançar desconto**.
+6. Depois da última parcela, a ocorrência fica **Resolvida**.
+
+Funcionário que recusa o termo não tem desconto lançado; o RH trata o caso. Se ninguém responde pela ocorrência (desgaste, caso fortuito), o RH usa **Encerrar sem responsável**, com justificativa. Tirar a responsabilidade do cliente só a gestão pode.
+
+**Filtros da aba Ocorrências:** em aberto, triagem (sem responsável definido), cobrança a definir, a formalizar, RH, aguardando a gestão, suspensas e encerradas. Quem é do RH, Financeiro ou Comercial entra direto no filtro da sua pendência.
+
+**Histórico:** cada ocorrência guarda registro, responsabilidade, condições, pedidos e decisões, termos, descontos e pagamentos, com data e usuário.
+
+**Avisos:** quatro cards em Parâmetros → Agendamentos (cobrança do cliente, a formalizar, apuração do RH, aprovação da gestão), por WhatsApp e e-mail, com o link da ocorrência.
+
+- **OS de manutenção:** acompanha o conserto. Enquanto está aberta, a peça não conta como disponível na agenda. Só Estoque e Operacional abrem e mexem nas OS.
+- **Registrar avaria / extravio** e **+ Abrir OS** servem para casos fora de uma devolução.
+
 
 ## 6. Faturamento
 
@@ -340,8 +376,8 @@ Cada valor a receber da locação é um título em Títulos a Receber, e o receb
 | Origem | Como nasce |
 | --- | --- |
 | Fichas | Parcelas da Nota de Débito, ou do Só gerar títulos da OS |
-| Avarias | Gerar título a receber, na avaria com cobrança e valor definidos |
-| Reposição (não devolvido) | Extravio automático na devolução final |
+| Avarias | Formalizar cobrança, na ocorrência do cliente com as condições definidas (uma parcela por título) |
+| Reposição (não devolvido) | Idem, na ocorrência de extravio aberta na devolução final |
 | Avulsos | + Título avulso: empresa, cliente, descrição, valor, vencimento |
 
 No exemplo ficaram três títulos: as duas parcelas de R$ 875,00 da ENS-0002 e a avaria nº 21, de R$ 80,00 com vencimento em 15/01/2027.
@@ -482,7 +518,7 @@ Para cada equipamento, mostra estoque, número de locações, utilização, rece
 
 **O cliente não pôde assinar na hora.** Use **Assinar depois**. O botão Assinar fica no comprovante, na lista OS e comprovantes da FL.
 
-**Marquei devolução final com item faltando.** O que não voltou virou extravio e cobrança de reposição. O Financeiro pode cancelar essa cobrança em Títulos a Receber; a avaria fica como "não cobrar".
+**Marquei devolução final com item faltando.** O que não voltou virou extravio e ocorrência do cliente. Para não cobrar, peça o cancelamento na ocorrência; Administrador ou Diretoria aprovam.
 
 **Cancelar ou excluir uma ficha?** Excluir apaga de vez, com itens e histórico, e só aparece em Orçamento, Enviado, Perdido ou Cancelada. Ficha que teve reserva ou saída deve ser cancelada, com motivo, para manter o histórico.
 

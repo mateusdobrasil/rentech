@@ -8,7 +8,8 @@
 // as duas são só do Administrador (decisão do usuário, 2026-11-20).
 // Prorrogação e complemento são do COMERCIAL (envolvem custo): partem da OS
 // e exigem permissão de editar fichas. Extravio é automático (sem entrada no
-// estoque ao encerrar o retorno) e gera a cobrança de reposição.
+// estoque ao encerrar o retorno) e abre a ocorrência do cliente (cobrança definida
+// pelo Comercial/Financeiro em Avarias e Manutenção).
 import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcessoAlgumaRota, obterEmpresasPermitidas, empresaPermitida } from '../../../lib/serverAuth';
 import { registrarLogAuditoria } from '../../../actions';

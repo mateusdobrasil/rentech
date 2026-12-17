@@ -247,7 +247,7 @@ export const modulosEstoque: ModuloCard[] = [
   },
   {
     titulo: 'Produtos',
-    descricao: 'Catálogo de produtos sincronizado direto do PrimeStart (P2S) — todos os atributos, preços por tabela e estoque por local.',
+    descricao: 'Cadastro de produtos e das categorias e subcategorias que formam o código.',
     icone: '🗃️', link: '/admin/estoque/produtos',
     cor: 'bg-rose-50 border-rose-200 text-rose-700', hover: 'hover:border-rose-500'
   },

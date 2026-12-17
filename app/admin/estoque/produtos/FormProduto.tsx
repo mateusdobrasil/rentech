@@ -1,7 +1,8 @@
 "use client";
 
-// Cadastro de produto/equipamento (2026-11-23). Novo e edição (produto do
-// sistema, ou qualquer um depois da virada); produto do P2S abre só leitura.
+// Cadastro de produto/equipamento (2026-11-23). Novo e edição de qualquer
+// produto (sem P2S desde 2026-12-17). Categoria e subcategoria só da lista do
+// cadastro (aba Categorias); a nova se cria lá.
 // Regras em app/lib/cadastros/produtos.ts. Saldos, patrimônios e kits ficam
 // em Estoque → Equipamentos de Locação; preço em Locações → Tabelas de Preço.
 import { useEffect, useRef, useState } from 'react';
@@ -18,7 +19,6 @@ const ORIGENS: [string, string][] = [
   ['3', '3 — Nacional, mais de 40% importado'], ['4', '4 — Nacional, processos produtivos básicos'], ['5', '5 — Nacional, até 40% importado'],
   ['6', '6 — Estrangeira, importação direta, sem similar'], ['7', '7 — Estrangeira, mercado interno, sem similar'], ['8', '8 — Nacional, mais de 70% importado'],
 ];
-const NOVA = '__nova__';
 
 interface Form {
   nome_item: string; categoria_nome: string; sub_categoria_nome: string; codigo_formatado: string; unidade: string;
@@ -54,8 +54,6 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
   const [editavel, setEditavel] = useState(true);
   const [motivo, setMotivo] = useState<string | null>(null);
   const [origem, setOrigem] = useState('SISTEMA');
-  const [novaCat, setNovaCat] = useState(false);
-  const [novaSub, setNovaSub] = useState(false);
   const [codigoAuto, setCodigoAuto] = useState(!produtoId);
   const fecharRef = useRef(onClose);
   useEffect(() => { fecharRef.current = onClose; }, [onClose]);
@@ -116,7 +114,7 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
   return (
     <Modal open onClose={onClose} title={titulo} maxWidthClassName="max-w-4xl"
       footer={<div className="flex flex-col md:flex-row justify-between gap-2 md:items-center">
-        <span className="text-[11px] text-gray-500">{produtoId ? `Origem: ${origem === 'SISTEMA' ? 'cadastro do sistema' : 'P2S'}` : 'Cadastro feito no sistema (origem SISTEMA).'}</span>
+        <span className="text-[11px] text-gray-500">{produtoId ? `Origem: ${origem === 'SISTEMA' ? 'cadastro do sistema' : 'carga inicial do P2S'}` : 'Cadastro feito no sistema (origem SISTEMA).'}</span>
         <div className="flex gap-2 justify-end">
           <button onClick={onClose} className={botaoCls('secundario', 'sm')}>{ro ? 'Fechar' : 'Cancelar'}</button>
           {!ro && <button onClick={salvar} disabled={salvando || carregando} className={botaoCls('primario', 'sm')}>{salvando ? 'Salvando…' : 'Salvar'}</button>}
@@ -132,35 +130,20 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
               <div className="md:col-span-6"><label className={lab}>Nome do produto *</label><input value={f.nome_item} disabled={ro} onChange={e => muda({ nome_item: e.target.value })} placeholder="Ex.: MONITOR TV 55&quot; 4K LG" className={inp} /></div>
               <div className="md:col-span-3">
                 <label className={lab}>Categoria *</label>
-                {novaCat ? (
-                  <div className="flex gap-2"><input value={f.categoria_nome} onChange={e => muda({ categoria_nome: e.target.value })} placeholder="NN - NOME (ex.: 60 - DRONE)" className={inp} /><button type="button" onClick={() => { setNovaCat(false); muda({ categoria_nome: '', sub_categoria_nome: '' }); }} className="text-[11px] font-bold text-gray-500">lista</button></div>
-                ) : (
-                  <select value={f.categoria_nome} disabled={ro} onChange={e => {
-                    if (e.target.value === NOVA) { setNovaCat(true); setNovaSub(true); muda({ categoria_nome: '', sub_categoria_nome: '' }); return; }
-                    muda({ categoria_nome: e.target.value, sub_categoria_nome: '' });
-                  }} className={inp}>
-                    <option value="">—</option>
-                    {f.categoria_nome && !catalogo.categorias.some(c => c.categoria === f.categoria_nome) && <option value={f.categoria_nome}>{f.categoria_nome}</option>}
-                    {catalogo.categorias.map(c => <option key={c.categoria} value={c.categoria}>{c.categoria}</option>)}
-                    {!ro && <option value={NOVA}>+ Nova categoria…</option>}
-                  </select>
-                )}
+                <select value={f.categoria_nome} disabled={ro} onChange={e => muda({ categoria_nome: e.target.value, sub_categoria_nome: '' })} className={inp}>
+                  <option value="">—</option>
+                  {f.categoria_nome && !catalogo.categorias.some(c => c.categoria === f.categoria_nome) && <option value={f.categoria_nome}>{f.categoria_nome}</option>}
+                  {catalogo.categorias.map(c => <option key={c.categoria} value={c.categoria}>{c.categoria}</option>)}
+                </select>
               </div>
               <div className="md:col-span-3">
                 <label className={lab}>Subcategoria *</label>
-                {novaSub || novaCat ? (
-                  <div className="flex gap-2"><input value={f.sub_categoria_nome} onChange={e => muda({ sub_categoria_nome: e.target.value })} onBlur={() => sugerir(f.categoria_nome, f.sub_categoria_nome)} placeholder="NN - NOME (ex.: 01 - DRONE DE FILMAGEM)" className={inp} />{!novaCat && <button type="button" onClick={() => { setNovaSub(false); muda({ sub_categoria_nome: '' }); }} className="text-[11px] font-bold text-gray-500">lista</button>}</div>
-                ) : (
-                  <select value={f.sub_categoria_nome} disabled={ro || !f.categoria_nome} onChange={e => {
-                    if (e.target.value === NOVA) { setNovaSub(true); muda({ sub_categoria_nome: '' }); return; }
-                    muda({ sub_categoria_nome: e.target.value }); sugerir(f.categoria_nome, e.target.value);
-                  }} className={inp}>
-                    <option value="">—</option>
-                    {f.sub_categoria_nome && !subs.includes(f.sub_categoria_nome) && <option value={f.sub_categoria_nome}>{f.sub_categoria_nome}</option>}
-                    {subs.map(x => <option key={x} value={x}>{x}</option>)}
-                    {!ro && f.categoria_nome && <option value={NOVA}>+ Nova subcategoria…</option>}
-                  </select>
-                )}
+                <select value={f.sub_categoria_nome} disabled={ro || !f.categoria_nome} onChange={e => { muda({ sub_categoria_nome: e.target.value }); sugerir(f.categoria_nome, e.target.value); }} className={inp}>
+                  <option value="">—</option>
+                  {f.sub_categoria_nome && !subs.includes(f.sub_categoria_nome) && <option value={f.sub_categoria_nome}>{f.sub_categoria_nome}</option>}
+                  {subs.map(x => <option key={x} value={x}>{x}</option>)}
+                </select>
+                {!ro && <p className="text-[11px] text-gray-400 mt-1">Falta a categoria ou a subcategoria? Cadastre na aba Categorias.</p>}
               </div>
               <div className="md:col-span-2">
                 <label className={lab}>Código</label>

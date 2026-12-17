@@ -1,13 +1,12 @@
 'use server';
 
 // Cadastro próprio de produtos e equipamentos (2026-11-23). Regras em
-// app/lib/cadastros/produtos.ts. Quem acessa Estoque → Produtos pode
-// cadastrar e editar o que é do sistema (ou tudo, depois da virada).
+// app/lib/cadastros/produtos.ts. Sem P2S desde 2026-12-17: quem acessa
+// Estoque → Produtos cadastra e edita qualquer produto.
 import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcesso } from '../../../lib/serverAuth';
 import { registrarLogAuditoria } from '../../../actions';
-import { cadastrosNoSistema } from '../../../lib/cadastros/parceiros';
-import { categoriasDoCatalogo, proximoCodigo, produtoEditavel, salvarProduto, type DadosProduto } from '../../../lib/cadastros/produtos';
+import { categoriasDoCatalogo, proximoCodigo, salvarProduto, type DadosProduto } from '../../../lib/cadastros/produtos';
 
 const ROTA = '/admin/estoque/produtos';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- mesmo formato de retorno das outras actions
@@ -20,14 +19,12 @@ async function contexto(accessToken: string) {
   return { perfil: v.perfil } as const;
 }
 
-/** Origem dos cadastros, categorias/subcategorias e marcas do catálogo. */
+/** Categorias/subcategorias (ativas) e marcas do catálogo. */
 export async function contextoCadastroProdutoAction(accessToken: string): Promise<Resultado> {
   const ctx = await contexto(accessToken);
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   try {
-    const db = supabaseAdmin();
-    const [sistemaOrigem, cat] = await Promise.all([cadastrosNoSistema(db), categoriasDoCatalogo(db)]);
-    return { ok: true, info: { sistemaOrigem, ...cat } };
+    return { ok: true, info: await categoriasDoCatalogo(supabaseAdmin()) };
   } catch (e) { return { ok: false, erro: msg(e) }; }
 }
 
@@ -39,8 +36,7 @@ export async function carregarProdutoAction(id: number, accessToken: string): Pr
     const { data: p, error } = await db.from('produtos').select('*').eq('id', Number(id)).maybeSingle();
     if (error) throw error;
     if (!p) return { ok: false, erro: 'Produto não encontrado.' };
-    const e = await produtoEditavel(db, p);
-    return { ok: true, info: { produto: p, editavel: e.editavel, motivo: e.motivo } };
+    return { ok: true, info: { produto: p, editavel: true, motivo: null } }; // sem P2S: todo produto é editável
   } catch (e) { return { ok: false, erro: msg(e) }; }
 }
 

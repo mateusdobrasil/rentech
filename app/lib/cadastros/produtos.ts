@@ -1,21 +1,17 @@
 // app/lib/cadastros/produtos.ts
 // Cadastro PRÓPRIO de produtos e equipamentos (2026-11-23). Só servidor, SEM
-// checagem de acesso (quem chama valida rota). Mesma regra de transição dos
-// parceiros (./parceiros.ts):
-//   * o sistema vira a origem quando TODAS as empresas ativas congelarem o P2S;
-//   * antes disso já dá para cadastrar aqui; quando o mesmo produto chega do
-//     P2S (mesmo código formatado, ou o mesmo nome), o cadastro daqui é ADOTADO
-//     — ganha o p2s_oid, passa a seguir o P2S e mantém o id (saldos,
-//     patrimônios, kits, tabelas de preço e fichas continuam ligados);
-//   * produto vindo do P2S é só leitura aqui até a virada. O que é de locação
-//     (controle, dias de preparo/retorno, saldos, kits) já é do sistema e
-//     continua em Estoque → Equipamentos de Locação.
-// Código no padrão do P2S: categoria.subcategoria.sequência (11.02.0003), a
-// sequência contando dentro da subcategoria.
+// checagem de acesso (quem chama valida rota).
+// Desvinculado do P2S em 2026-12-17: sem sincronização, todo produto (inclusive
+// os que vieram da carga do P2S, origem P2S) é editado aqui. Categorias e
+// subcategorias vêm do cadastro próprio (./categorias.ts, aba Categorias).
+// O que é de locação (saldos, patrimônios, kits) fica em Estoque →
+// Equipamentos de Locação.
+// Código: categoria.subcategoria.sequência (11.02.0003), a sequência contando
+// dentro da subcategoria.
 import type { supabaseAdmin } from '../supabase';
-import { cadastrosNoSistema } from './parceiros';
 import { buscarTodasPaginas } from '../paginacao';
 import { nomesMarcasAtivas, garantirMarca } from './marcas';
+import { arvoreCategorias, resolverCategoriaProduto } from './categorias';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 
@@ -44,6 +40,17 @@ const prefixo = (nome: string | null | undefined) => (String(nome || '').match(/
 export interface ArvoreCategorias { categoria: string; subcategorias: string[] }
 
 export async function categoriasDoCatalogo(db: Db): Promise<{ categorias: ArvoreCategorias[]; marcas: string[] }> {
+  const ordem = (a: string, b: string) => a.localeCompare(b, 'pt-BR', { numeric: true });
+  // categorias: cadastro próprio (produtos_categorias, 2026-12-17), só as ativas
+  const arvore = await arvoreCategorias(db);
+  if (arvore) {
+    const cadastradas = await nomesMarcasAtivas(db);
+    return {
+      categorias: arvore.filter(c => c.ativo).map(c => ({ categoria: c.rotulo, subcategorias: c.subcategorias.filter(x => x.ativo).map(x => x.rotulo) })),
+      marcas: cadastradas ?? [],
+    };
+  }
+  // sem a tabela ainda: o que está nos produtos
   const { data: linhas, error } = await buscarTodasPaginas<{ categoria_nome: string | null; sub_categoria_nome: string | null; marca_nome: string | null }>(
     (de, ate) => db.from('produtos').select('categoria_nome, sub_categoria_nome, marca_nome').order('id').range(de, ate), 1000, 20000);
   if (error) throw new Error(error.message);
@@ -54,7 +61,6 @@ export async function categoriasDoCatalogo(db: Db): Promise<{ categorias: Arvore
     if (c) { if (!mapa.has(c)) mapa.set(c, new Set()); const s = txt(l.sub_categoria_nome); if (s) mapa.get(c)!.add(s); }
     const m = txt(l.marca_nome); if (m) marcas.add(m);
   }
-  const ordem = (a: string, b: string) => a.localeCompare(b, 'pt-BR', { numeric: true });
   // marcas: cadastro próprio (produtos_marcas, 2026-12-17); sem a tabela, as dos produtos
   const cadastradas = await nomesMarcasAtivas(db);
   return {
@@ -73,61 +79,6 @@ export async function proximoCodigo(db: Db, categoria: string, subcategoria: str
   const seqs = ((data || []) as { codigo_formatado: string | null }[]).map(p => Number(String(p.codigo_formatado || '').split('.')[2]) || 0);
   const codigo = (seqs.length ? Math.max(...seqs) : 0) + 1;
   return { codigo, codigo_formatado: `${c}.${s}.${String(codigo).padStart(4, '0')}` };
-}
-
-/** Referência (oid) do P2S da categoria/subcategoria, pelo prefixo do código. */
-async function referenciaCategoria(db: Db, categoria: string, subcategoria: string) {
-  const c = prefixo(categoria), s = prefixo(subcategoria);
-  if (!c || !s) return { categoria: null, sub_categoria: null };
-  const { data } = await db.from('produtos').select('categoria, sub_categoria').like('codigo_formatado', `${c}.${s}.%`).not('categoria', 'is', null).limit(1);
-  return { categoria: (data?.[0]?.categoria as string) ?? null, sub_categoria: (data?.[0]?.sub_categoria as string) ?? null };
-}
-
-// ============================================================================
-// SINCRONIZAÇÃO DO P2S: adoção e respeito à origem
-// ============================================================================
-type RegistroP2s = { p2s_oid: string; codigo_formatado: string | null; nome_item: string | null } & Record<string, unknown>;
-
-export async function prepararGravacaoProdutosP2s<T extends RegistroP2s>(db: Db, registros: T[]): Promise<{ paraUpsert: T[]; adotados: number; ignorados: number }> {
-  if (!registros.length) return { paraUpsert: [], adotados: 0, ignorados: 0 };
-  const sistema = await cadastrosNoSistema(db);
-  const existentes = new Set<string>();
-  const oids = registros.map(r => r.p2s_oid);
-  for (let i = 0; i < oids.length; i += 300) {
-    const { data, error } = await db.from('produtos').select('p2s_oid').in('p2s_oid', oids.slice(i, i + 300));
-    if (error) throw new Error(error.message);
-    for (const r of (data || []) as { p2s_oid: string }[]) existentes.add(r.p2s_oid);
-  }
-  // cadastros daqui ainda sem p2s_oid (são poucos: lê todos)
-  const { data: locaisRaw, error: eL } = await db.from('produtos').select('id, codigo_formatado, nome_item').is('p2s_oid', null);
-  if (eL) throw new Error(eL.message);
-  const locais = (locaisRaw || []) as { id: number; codigo_formatado: string | null; nome_item: string | null }[];
-  const usados = new Set<number>();
-  const acharLocal = (r: RegistroP2s) => {
-    const cod = txt(r.codigo_formatado), nome = normalizar(r.nome_item);
-    return locais.find(l => !usados.has(l.id) && cod && txt(l.codigo_formatado) === cod)
-      || locais.find(l => !usados.has(l.id) && nome && normalizar(l.nome_item) === nome) || null;
-  };
-  const paraUpsert: T[] = [];
-  let adotados = 0, ignorados = 0;
-  for (const r of registros) {
-    const jaExiste = existentes.has(r.p2s_oid);
-    const local = jaExiste ? null : acharLocal(r);
-    if (sistema) {
-      if (jaExiste || local) { ignorados++; continue; }
-      paraUpsert.push(r);
-      continue;
-    }
-    if (local) {
-      usados.add(local.id);
-      const { error } = await db.from('produtos').update({ ...r, origem: 'P2S' }).eq('id', local.id);
-      if (error) throw new Error(error.message);
-      adotados++;
-      continue;
-    }
-    paraUpsert.push(r);
-  }
-  return { paraUpsert, adotados, ignorados };
 }
 
 // ============================================================================
@@ -157,18 +108,13 @@ export interface DadosProduto {
   observacoes?: string | null;
 }
 
-export async function produtoEditavel(db: Db, p: { origem?: string | null; p2s_oid?: string | null }): Promise<{ editavel: boolean; motivo: string | null }> {
-  if (p.origem === 'SISTEMA' && !p.p2s_oid) return { editavel: true, motivo: null };
-  if (await cadastrosNoSistema(db)) return { editavel: true, motivo: null };
-  return { editavel: false, motivo: 'Produto do P2S: enquanto o P2S for oficial, altere o cadastro lá; a mudança chega aqui na sincronização (11h e 17h). Controle, dias de preparo/retorno, saldos e kits continuam em Estoque → Equipamentos de Locação.' };
-}
 
 const numOuNull = (v: unknown) => { if (v === null || v === undefined || v === '') return null; const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
 
 export async function salvarProduto(db: Db, d: DadosProduto, usuario: string): Promise<{ id: number; codigo_formatado: string | null; novo: boolean }> {
   const nome = txt(d.nome_item, 200);
   if (!nome) throw new Error('Informe o nome do produto.');
-  const categoria = txt(d.categoria_nome, 120), sub = txt(d.sub_categoria_nome, 120);
+  let categoria = txt(d.categoria_nome, 120), sub = txt(d.sub_categoria_nome, 120);
   if (!categoria || !sub) throw new Error('Escolha a categoria e a subcategoria.');
   for (const [rot, v] of [['Categoria', categoria], ['Subcategoria', sub]] as const) if (!/^\d{1,3}\s*-\s*\S/.test(v)) throw new Error(`${rot} no formato "NN - NOME" (ex.: 13 - PERIFERICO SOM).`);
   const unidade = txt(d.unidade, 6)?.toUpperCase();
@@ -187,11 +133,13 @@ export async function salvarProduto(db: Db, d: DadosProduto, usuario: string): P
   if (d.id) {
     const { data, error } = await db.from('produtos').select('id, origem, p2s_oid, codigo_formatado, categoria_nome, sub_categoria_nome').eq('id', d.id).maybeSingle();
     if (error) throw new Error(error.message);
-    if (!data) throw new Error('Produto não encontrado.');
-    const e = await produtoEditavel(db, data);
-    if (!e.editavel) throw new Error(e.motivo || 'Produto só para leitura.');
+    if (!data) throw new Error('Produto não encontrado.'); // sem P2S (2026-12-17): todo produto é editável
     atual = data;
   }
+
+  // categoria/subcategoria do cadastro próprio (rótulo oficial; inativa só se já era dela)
+  const oficial = await resolverCategoriaProduto(db, categoria, sub, atual);
+  if (oficial) { categoria = oficial.categoria; sub = oficial.subcategoria; }
 
   // Código: o informado, o atual (se a subcategoria não mudou) ou o próximo da subcategoria.
   let codigoFmt = txt(d.codigo_formatado, 20);
@@ -230,9 +178,6 @@ export async function salvarProduto(db: Db, d: DadosProduto, usuario: string): P
     data_ultima_alteracao_cadastro: agora.slice(0, 10), login_ultima_alteracao_cadastro: usuario,
     atualizado_por: usuario, updated_at: agora,
   };
-  // categoria existente: herda a referência (oid) do P2S para agrupar igual
-  if (!atual || mudouSub) Object.assign(linha, await referenciaCategoria(db, categoria, sub));
-
   // marca digitada que não está no cadastro de marcas entra nele
   if (linha.marca_nome) await garantirMarca(db, linha.marca_nome as string, usuario).catch(() => undefined);
 

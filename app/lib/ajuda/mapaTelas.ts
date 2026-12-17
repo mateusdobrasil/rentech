@@ -90,7 +90,7 @@ export const MAPA_TELAS: TelaMapa[] = [
   {
     "rota": "/admin/estoque/produtos",
     "caminho": "Painel → Estoque → Produtos",
-    "descricao": "Catálogo de produtos sincronizado direto do PrimeStart (P2S) — todos os atributos, preços por tabela e estoque por local."
+    "descricao": "Cadastro de produtos e das categorias e subcategorias que formam o código."
   },
   {
     "rota": "/admin/financeiro",

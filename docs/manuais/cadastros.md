@@ -10,6 +10,7 @@ As telas deste manual são do sistema real, em 23/11/2026, com cadastros fictíc
 | --- | --- | --- | --- |
 | Clientes e fornecedores | Comercial → Parceiros | + Novo cliente / fornecedor | CPF ou CNPJ |
 | Produtos e equipamentos | Estoque → Produtos | + Novo produto | Código (categoria.subcategoria.sequência) ou nome |
+| Categorias e subcategorias | Estoque → Produtos → aba Categorias | + Nova categoria / + Subcategoria | Número e nome dentro da categoria |
 | Marcas | Estoque → Marcas | + Nova marca | Nome (sem acento, maiúsculas ou pontuação) |
 | Eventos e feiras | Comercial → Eventos e Feiras | + Novo evento | Nome + data inicial |
 | Locais de eventos | Comercial → Locais de Eventos | + Novo local | Nome + cidade |
@@ -23,6 +24,8 @@ O P2S continua oficial até a virada da chave. Por isso a regra muda conforme a 
 > **Eventos e feiras já saíram dessa regra (16/12/2026):** o histórico todo foi importado, a sincronização de eventos com o P2S foi desligada e os eventos são criados e editados só aqui, mesmo os que vieram do P2S.
 >
 > **Clientes e fornecedores também (17/12/2026):** a página Parceiros não sincroniza mais com o P2S; todo cadastro é editado aqui, inclusive os que vieram de lá. Os colaboradores deixaram de vir do P2S: os dados ficam na Ficha do Funcionário (RH), e os que estavam no P2S foram importados lá como inativos.
+>
+> **Produtos também (17/12/2026):** Estoque → Produtos não sincroniza mais com o P2S (saiu o quadro Sincronizar via API e a rotina das 11h e 17h). Todo produto é editado aqui, inclusive os que vieram de lá, e as categorias e subcategorias ganharam cadastro próprio na aba **Categorias**. Produto novo cadastrado no P2S não chega mais: cadastre aqui.
 
 - **Antes da virada:** já dá para cadastrar aqui. O cadastro nasce com origem **SISTEMA**. Se depois o mesmo cliente, produto ou evento for cadastrado no P2S, a sincronização **adota** o cadastro daqui (pela chave da tabela acima) em vez de criar outro. O cadastro mantém o mesmo número e passa a seguir o P2S.
 - **Cadastros que vieram do P2S** ficam só para leitura enquanto o P2S for oficial. Altere no P2S; a mudança chega aqui na sincronização das 11h e das 17h. A exceção é a carteira do vendedor, que pode mudar sempre.
@@ -54,10 +57,10 @@ O P2S continua oficial até a virada da chave. Por isso a regra muda conforme a 
 
 ## Produtos e equipamentos
 
-**Onde fica:** Estoque → Produtos, botão **+ Novo produto**.
+**Onde fica:** Estoque → Produtos, aba **Produtos**, botão **+ Novo produto**. Todo produto pode ser editado, inclusive os que vieram do P2S (o rodapé do formulário mostra a origem).
 
-- **Categoria e subcategoria:** escolha da lista ou crie com **+ Nova categoria…** e **+ Nova subcategoria…** (no formato "NN - NOME").
-- **Código:** segue o padrão do P2S, categoria.subcategoria.sequência (ex.: 11.02.0003). Deixe vazio para o sistema gerar o próximo da subcategoria.
+- **Categoria e subcategoria:** escolha da lista. Só aparecem as ativas do cadastro; se faltar alguma, cadastre antes na aba **Categorias** (abaixo).
+- **Código:** categoria.subcategoria.sequência (ex.: 11.02.0003). Deixe vazio para o sistema gerar o próximo da subcategoria.
 - **Nome, unidade, marca e modelo:** o nome é a outra chave contra duplicado.
 - **Para locação / Para venda**, e **Em desuso** (some das listas).
 - **Controle:** Por quantidade (saldo) ou Por patrimônio (cada peça com número e QR).
@@ -68,6 +71,27 @@ O P2S continua oficial até a virada da chave. Por isso a regra muda conforme a 
 ![Novo produto: o código 01.01.0026 foi gerado pela subcategoria](img/cadastros/04-novo-produto.png)
 
 Saldos, patrimônios e kits continuam em Estoque → Equipamentos de Locação; o preço, em Locações → Tabelas de Preço.
+
+### Categorias e subcategorias
+
+**Onde fica:** Estoque → Produtos, aba **Categorias**.
+
+O número da categoria e o da subcategoria formam o código do produto: em **13.02.0004**, 13 é a categoria e 02 a subcategoria. Por isso o número **não muda** depois de criado; o nome pode mudar. As que vieram dos produtos do P2S entraram na carga inicial com o selo **P2S**; as cadastradas aqui ganham o selo **SISTEMA**.
+
+1. Clique em **+ Nova categoria**. Escolha a empresa: o sistema sugere o próximo número livre dela (faixa **01–49 Rentech**, **50–90 Alfa Light**; "Sem empresa" para casos como 99 - DIVERSOS).
+2. Digite só o nome (sem o número) e salve. Fica, por exemplo, **26 - DRONE**.
+3. Na linha da categoria, clique em **+ Subcategoria**. O número sugerido é o próximo livre da categoria. Todo produto precisa de uma subcategoria.
+
+| Ação | O que acontece |
+| --- | --- |
+| Clicar na categoria | Abre e fecha a lista das subcategorias, com o nº de produtos de cada uma |
+| Editar | Muda o nome (e a empresa, na categoria). O nome novo é gravado em todos os produtos dela |
+| Inativar / Reativar | A inativa sai da lista do cadastro de produto; os produtos dela não mudam e continuam salvando |
+| 🗑 Excluir | Só aparece sem nenhum produto (e, na categoria, sem subcategoria): para corrigir um cadastro errado |
+
+- **Número ou nome repetido** na mesma categoria não é aceito (o nome é comparado sem acento e pontuação).
+- **Mostrar inativas** traz as inativas de volta para a lista.
+- Estas categorias são as do código do produto. As categorias da tela Controle de Estoque (simulador e Expedição) são outro cadastro e não mudaram.
 
 ### Marcas
 
@@ -81,7 +105,7 @@ As marcas têm cadastro próprio no sistema, sem depender do P2S. As que já est
 
 - **Abrir uma marca** mostra os produtos dela. Lá ficam **Inativar marca** e **Reativar marca**: a inativa sai da lista do cadastro de produto, mas os produtos não mudam.
 - **Marca digitada no produto** que ainda não existe entra sozinha no cadastro.
-- **Marcas usadas em produtos sem cadastro** (vindas de produtos que ainda chegam do P2S) aparecem num aviso no topo da tela, com o botão **Cadastrar todas**.
+- **Marcas usadas em produtos sem cadastro** aparecem num aviso no topo da tela, com o botão **Cadastrar todas**.
 
 ### Três telas, três papéis
 

@@ -2,16 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '../../../lib/supabase';
-import { registrarLogAuditoria } from '../../../actions';
-import { sincronizarProdutosP2sAction, buscarUltimaSincronizacaoProdutosAction } from './actions';
 import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
-import UltimaSincronizacaoInfo from '../../../components/ui/UltimaSincronizacaoInfo';
-import type { UltimaSincronizacao } from '../../../lib/syncLog';
 import FormProduto, { type CatalogoCategorias } from './FormProduto';
 import { contextoCadastroProdutoAction } from './actions-cadastro';
-import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import AbaCategorias from './AbaCategorias';
 import { Icone } from '../../../components/ui/Icone';
 
 interface ProdutoGrid {
@@ -59,10 +56,10 @@ const formatarMoeda = (v: number | null): string =>
   v == null ? '—' : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 export default function ProdutosPage() {
-  const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
+  const { authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
 
-  const [sincronizando, setSincronizando] = useState(false);
-  const [feedback, setFeedback] = useState<{ show: boolean; msg: string; tipo: 'success' | 'error' }>({ show: false, msg: '', tipo: 'success' });
+  // Abas (2026-12-17): Produtos | Categorias (cadastro próprio, sem P2S)
+  const [aba, setAba] = useState<'produtos' | 'categorias'>('produtos');
 
   const [produtosGrid, setProdutosGrid] = useState<ProdutoGrid[]>([]);
   const [gridLoading, setGridLoading] = useState(false);
@@ -75,7 +72,7 @@ export default function ProdutosPage() {
   // Cadastro próprio (2026-11-23): novo/editar em FormProduto (montado só quando abre).
   const [formAberto, setFormAberto] = useState(false);
   const [formId, setFormId] = useState<number | null>(null);
-  const [cadCtx, setCadCtx] = useState<CatalogoCategorias & { sistemaOrigem: boolean }>({ sistemaOrigem: false, categorias: [], marcas: [] });
+  const [cadCtx, setCadCtx] = useState<CatalogoCategorias>({ categorias: [], marcas: [] });
   const abrirCadastro = (id: number | null) => { setFormId(id); setFormAberto(true); };
 
   useEffect(() => {
@@ -87,21 +84,6 @@ export default function ProdutosPage() {
 
   const [produtoSelecionado, setProdutoSelecionado] = useState<ProdutoCompleto | null>(null);
   const [detalheLoading, setDetalheLoading] = useState(false);
-
-  const [ultimaSync, setUltimaSync] = useState<UltimaSincronizacao | null>(null);
-  const [ultimaSyncLoading, setUltimaSyncLoading] = useState(true);
-
-  const carregarUltimaSync = async () => {
-    setUltimaSyncLoading(true);
-    const res = await buscarUltimaSincronizacaoProdutosAction(accessToken);
-    if (res.ok) setUltimaSync(res.info);
-    setUltimaSyncLoading(false);
-  };
-
-  useEffect(() => {
-    if (authLoading || acessoNegado) return;
-    carregarUltimaSync();
-  }, [authLoading, acessoNegado]);
 
   useEffect(() => {
     if (authLoading || acessoNegado) return;
@@ -140,30 +122,6 @@ export default function ProdutosPage() {
     return () => clearTimeout(handle);
   }, [authLoading, acessoNegado, pagina, filtroDisponibilidade, filtroTexto, refreshGrid]);
 
-  const sincronizarViaApi = async () => {
-    setSincronizando(true);
-    setFeedback({ show: false, msg: '', tipo: 'success' });
-    try {
-      const res = await sincronizarProdutosP2sAction({}, accessToken);
-      if (!res.ok) {
-        setFeedback({ show: true, tipo: 'error', msg: `Falha ao sincronizar com o PrimeStart: ${res.erro}` });
-        return;
-      }
-      await registrarLogAuditoria({
-        usuario_nome: usuarioAtual,
-        acao: 'SINCRONIZOU PRODUTOS VIA API (P2S)',
-        setor: 'OPERACIONAL',
-        equipamento_nome: `${res.info.processados} registro(s)`,
-      });
-      setFeedback({ show: true, tipo: 'success', msg: `${res.info.processados} produto(s) sincronizado(s) direto do PrimeStart (${res.info.totalEncontradas} no catálogo).` });
-      setPagina(0);
-      setRefreshGrid(v => v + 1);
-      carregarUltimaSync();
-    } finally {
-      setSincronizando(false);
-    }
-  };
-
   const abrirDetalhe = async (id: number) => {
     setDetalheLoading(true);
     setProdutoSelecionado(null);
@@ -183,41 +141,19 @@ export default function ProdutosPage() {
       <Analytics />
 
       <div className="px-4 pt-2 md:px-8">
-        <div className="mx-auto max-w-6xl"><CabecalhoPagina titulo="Produtos" descricao="Catálogo de produtos sincronizado direto do PrimeStart (P2S) — todos os atributos, preços por tabela e estoque por local." /></div>
+        <div className="mx-auto max-w-6xl"><CabecalhoPagina titulo="Produtos" descricao="Cadastro de produtos e das categorias e subcategorias que formam o código (CC.SS.NNNN)." /></div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-6xl mx-auto space-y-6">
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-            <h2 className="text-base font-semibold text-navy mb-1">Sincronizar via API</h2>
-            {cadCtx.sistemaOrigem ? (
-              <p className="text-xs text-muted mb-2">
-                Desde a virada da chave o catálogo é do sistema: produtos novos são cadastrados aqui e a sincronização com o PrimeStart está desligada.
-              </p>
-            ) : (
-              <>
-                <p className="text-xs text-muted mb-4">
-                  Puxa o catálogo de produtos direto do PrimeStart (produção). Enquanto o P2S for oficial ele manda no cadastro; o produto cadastrado aqui é unido ao do P2S (mesmo código ou mesmo nome) quando chegar de lá.
-                </p>
-                <button
-                  onClick={sincronizarViaApi}
-                  disabled={sincronizando}
-                  className={botaoCls('sucesso', 'sm')}
-                >
-                  {sincronizando ? 'Sincronizando...' : <><Icone emoji="🔄" /> Sincronizar agora</>}
-                </button>
-              </>
-            )}
-            <UltimaSincronizacaoInfo info={ultimaSync} carregando={ultimaSyncLoading} />
-          </div>
+          <Abas abas={[{ id: 'produtos', rotulo: '📦 Produtos' }, { id: 'categorias', rotulo: '📂 Categorias' }]} ativa={aba} onChange={setAba} />
 
-          {feedback.show && (
-            <div className={`p-4 rounded-lg border font-semibold text-sm ${feedback.tipo === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
-              {feedback.tipo === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="⚠" /></>} {feedback.msg}
+          {aba === 'categorias' ? (
+            <div className="bg-white rounded-xl border border-line shadow-sm p-6">
+              <AbaCategorias accessToken={accessToken} onMudou={() => setRefreshGrid(v => v + 1)} />
             </div>
-          )}
-
+          ) : (
           <div className="bg-white rounded-xl border border-line shadow-sm p-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
               <h2 className="text-base font-semibold text-navy">Produtos</h2>
@@ -320,6 +256,7 @@ export default function ProdutosPage() {
               </button>
             </div>
           </div>
+          )}
         </div>
       </div>
 

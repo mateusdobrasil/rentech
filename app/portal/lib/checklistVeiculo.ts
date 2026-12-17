@@ -106,6 +106,17 @@ export async function carregarChecklistVeiculoCore(db: ReturnType<typeof supabas
   };
 }
 
+// Só aceita um instante plausível: até 5 min no futuro (relógio do celular
+// adiantado) e até 15 dias atrás (fila offline). Fora disso, vale agora.
+function momentoDaSaida(iso: string | null | undefined): Date | undefined {
+  if (!iso) return undefined;
+  const t = new Date(iso).getTime();
+  if (!Number.isFinite(t)) return undefined;
+  const agora = Date.now();
+  if (t > agora + 5 * 60000 || t < agora - 15 * 86400000) return undefined;
+  return new Date(t);
+}
+
 export async function abrirChecklistCore(db: ReturnType<typeof supabaseAdmin>, params: {
   motoristaNome: string;
   empresaId: string | null;
@@ -118,6 +129,10 @@ export async function abrirChecklistCore(db: ReturnType<typeof supabaseAdmin>, p
   gps?: GpsCaptura;
   observacoesSaida?: string;
   rodizio?: { opcao?: OpcaoRodizio | null; gestor?: string | null } | null;
+  // App: instante em que o checklist foi criado no celular (pode ter sido
+  // offline, horas ou dias antes de sincronizar). O rodízio é conferido nesse
+  // instante — é quando o motorista viu o aviso e fez a escolha.
+  momentoSaida?: string | null;
 }): Promise<{ id: string; numero: number }> {
   if (!params.veiculoId) throw new Error('Selecione o veículo.');
 
@@ -126,7 +141,7 @@ export async function abrirChecklistCore(db: ReturnType<typeof supabaseAdmin>, p
   // checklist fica marcado como "no rodízio, sem ciência".
   const { data: veic } = await db.from('frota_veiculos').select('id, placa, tipo, empresa_id').eq('id', params.veiculoId).maybeSingle();
   if (!veic) throw new Error('Veículo não encontrado.');
-  const rod = (await rodizioHojeParaVeiculos(db, [veic as { id: string; placa: string | null; tipo: string | null; empresa_id: number | null }]))[veic.id];
+  const rod = (await rodizioHojeParaVeiculos(db, [veic as { id: string; placa: string | null; tipo: string | null; empresa_id: number | null }], params.origem === 'APP' ? momentoDaSaida(params.momentoSaida) : undefined))[veic.id];
   const opcao = params.rodizio?.opcao && OPCOES_RODIZIO.includes(params.rodizio.opcao) ? params.rodizio.opcao : null;
   const gestor = (params.rodizio?.gestor || '').trim().toUpperCase();
   if (rod?.aplica) {

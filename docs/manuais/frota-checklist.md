@@ -43,7 +43,7 @@ Na lista do motorista, o veículo no rodízio aparece com **— RODÍZIO HOJE** 
 
 Na aba **Checklists** da Frota:
 
-- A coluna **Saída** mostra o selo **🚦** quando o veículo estava no rodízio: **ciente**, **responsab.** (motorista assumiu), **gestor** (com o nome ao passar o mouse) ou **sem ciência** (checklist aberto por uma versão antiga do app, que ainda não pergunta, ou feito offline num dia sem rodízio e sincronizado num dia com rodízio — o sistema confere o rodízio na hora em que o checklist chega).
+- A coluna **Saída** mostra o selo **🚦** quando o veículo estava no rodízio: **ciente**, **responsab.** (motorista assumiu), **gestor** (com o nome ao passar o mouse) ou **sem ciência** (checklist aberto por uma versão antiga do app, que ainda não pergunta). Checklist feito **offline** no app é conferido no dia e na hora em que foi criado no celular, não quando sincroniza.
 - Ao abrir o checklist, o quadro **Rodízio no dia da saída** mostra a escolha do motorista e o nome do gestor, quando houver.
 
 Use essa informação junto com **Multas e Débitos**: numa multa de rodízio, o checklist do dia mostra quem dirigia e quem assumiu ou autorizou.

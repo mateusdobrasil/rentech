@@ -221,6 +221,9 @@ async function sincronizarSaida(registro: ChecklistLocalSaida, accessToken: stri
         gps: registro.gps ?? undefined,
         observacoesSaida: registro.observacoesSaida,
         rodizio: registro.rodizio ?? undefined,
+        // Quando o checklist foi criado no celular (e o rodízio avaliado) — o
+        // servidor confere o rodízio nesse instante, não na hora da sincronização.
+        momentoSaida: registro.criadoEm,
       }),
     });
     const json = await res.json();

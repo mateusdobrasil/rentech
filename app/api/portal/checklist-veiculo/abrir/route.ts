@@ -9,6 +9,8 @@ import type { OpcaoRodizio } from '../../../../lib/rodizioSP';
 // Body: { veiculoId, kmInicial, combustivelSaida, destino, itens, gps?, observacoesSaida?, rodizio? }
 // rodizio = { opcao: 'FORA_HORARIO' | 'RESPONSABILIDADE' | 'AUTORIZADO_GESTOR', gestor? } quando
 // o veículo está no rodízio de SP hoje (veiculos[].rodizioHoje na carga).
+// momentoSaida = quando o checklist foi criado no celular; o rodízio é conferido
+// nesse instante (checklist feito offline e sincronizado depois).
 export async function POST(request: Request) {
   const authHeader = request.headers.get('authorization') || '';
   const accessToken = authHeader.replace(/^Bearer\s+/i, '');
@@ -27,6 +29,7 @@ export async function POST(request: Request) {
     gps?: GpsCaptura;
     observacoesSaida?: string;
     rodizio?: { opcao?: OpcaoRodizio | null; gestor?: string | null } | null;
+    momentoSaida?: string | null; // ISO: quando o checklist foi criado no celular (fila offline)
   };
   try {
     body = await request.json();

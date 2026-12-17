@@ -80,10 +80,13 @@ export function avaliarRodizio(p: {
 
 // Avalia o rodízio de HOJE para uma lista de veículos (feriados e suspensões
 // do banco). Tolerante: sem a tabela de suspensões, considera que não há.
+// `momento`: avalia num instante passado (checklist feito offline no app e
+// sincronizado depois) — por padrão, agora.
 export async function rodizioHojeParaVeiculos(
   db: Db, veiculos: { id: string; placa: string | null; tipo: string | null; empresa_id?: number | null }[],
+  momento?: Date,
 ): Promise<Record<string, AvaliacaoRodizio>> {
-  const agora = agoraBrasilia();
+  const agora = agoraBrasilia(momento);
   const regras = await regrasRodizio(db, agora.dataIso, agora.dataIso);
   const fers = regras.feriados;
   const susps = regras.suspensoes;

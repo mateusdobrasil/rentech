@@ -13,6 +13,8 @@ import { buscarTodasPaginas } from '../../../lib/paginacao';
 import { registrarLogAuditoria } from '../../../actions';
 import { buscarClientes } from '../../../lib/locacao/buscas';
 import { sugerirParcelas } from '../../../lib/financeiro/parcelas';
+import { condicaoPorId } from '../../../lib/financeiro/condicoesPagamentoDb';
+import { calcularParcelasCondicao } from '../../../lib/financeiro/condicoesPagamento';
 import { dataValida, hojeISO } from '../../../lib/locacao/datas';
 import { numeroFicha } from '../../../lib/locacao/fichaNumero';
 import { acessoLocacao, podeVerCliente, MSG_FICHA_FORA_CARTEIRA } from '../../../lib/locacao/acessoFichas';
@@ -93,7 +95,7 @@ export async function titulosDaFichaAction(fichaId: number, accessToken: string)
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const db = supabaseAdmin();
   try {
-    const { data: f } = await db.from('locacao_fichas_reserva').select('id, empresa_id, parceiro_id, status, origem, valor_total, condicao_pagamento, data_fim').eq('id', fichaId).maybeSingle();
+    const { data: f } = await db.from('locacao_fichas_reserva').select('*').eq('id', fichaId).maybeSingle();
     if (!f || !empresaPermitida(ctx.permitidas, f.empresa_id)) return { ok: false, erro: 'Ficha não encontrada.' };
     // vendedor padrão só vê os títulos das fichas da carteira dele
     if (!(await podeVerCliente(db, await acessoLocacao(db, ctx.perfil), f.parceiro_id))) return { ok: false, erro: MSG_FICHA_FORA_CARTEIRA };
@@ -108,12 +110,23 @@ export async function titulosDaFichaAction(fichaId: number, accessToken: string)
       info: {
         titulos: titulos || [], gerado: arred(gerado), saldo, podeGerar,
         faturavel: f.origem === 'SISTEMA' && FATURAVEIS.includes(f.status),
-        sugestao: saldo > 0.009 ? sugerirParcelas(saldo, f.condicao_pagamento, hojeISO(), f.data_fim) : [],
+        sugestao: saldo > 0.009 ? await sugestaoDaFicha(db, f, saldo) : [],
       },
     };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }
+}
+
+/**
+ * Parcelas sugeridas para o saldo da ficha (2026-12-17): pela condição
+ * cadastrada em Parâmetros do Financeiro (a mesma do Faturamento: base = hoje,
+ * a emissão). Ficha antiga, sem condição escolhida, cai na leitura do texto.
+ */
+async function sugestaoDaFicha(db: ReturnType<typeof supabaseAdmin>, f: any, saldo: number) {
+  const cond = await condicaoPorId(db, f.condicao_pagamento_id ?? null);
+  if (cond?.parcelas?.length) return calcularParcelasCondicao(saldo, cond.parcelas, { fatura: hojeISO(), inicio: f.data_inicio, fim: f.data_fim, retorno: f.data_retorno || f.data_desmontagem || f.data_fim });
+  return sugerirParcelas(saldo, f.condicao_pagamento, hojeISO(), f.data_fim);
 }
 
 export async function gerarTitulosFichaAction(fichaId: number, parcelas: { valor: number; vencimento: string; descricao?: string }[], accessToken: string): Promise<Resultado> {

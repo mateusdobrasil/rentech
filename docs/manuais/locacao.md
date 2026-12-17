@@ -389,7 +389,7 @@ A situação acompanha as parcelas. Depois da baixa da 1ª parcela, a ENS-0002 f
 
 **Na fase paralela:** as Notas de Débito daqui são da série de ensaio (ENS-), com marca d'água, e o e-mail vai só para você. A nota oficial continua saindo do P2S. Na virada da chave, a numeração oficial continua do último número de Nota de Débito do P2S.
 
-**Sem Nota de Débito:** o botão **Só gerar títulos**, na OS, cria as parcelas direto em Títulos a Receber.
+**Sem Nota de Débito:** o botão **Só gerar títulos**, na OS, cria as parcelas direto em Títulos a Receber. As parcelas já vêm sugeridas pela **condição de pagamento cadastrada** da OS (Financeiro → Parâmetros do Financeiro → Condições de Pagamento), igual ao faturamento: os percentuais e prazos da condição, contados de hoje (a emissão), do início ou do fim do evento, ou da devolução. Dá para ajustar valores e datas antes de gerar. Ficha antiga, sem condição escolhida da lista, segue com a sugestão lida do texto da condição.
 
 ## 7. Cobrança e recebimento
 

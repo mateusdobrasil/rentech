@@ -2,13 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '../../../lib/supabase';
-import { buscarColaboradoresAction, buscarColaboradorDetalheAction } from './actions';
 import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import FormParceiro from './FormParceiro';
 import { contextoCadastroParceiroAction, listarRamosParceiroAction } from './actions-cadastro';
-import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
 
 interface ParceiroGrid {
@@ -34,18 +33,6 @@ interface EnderecoItem { tipo: string | null; endereco_completo: string | null; 
 // Registro completo (todas as colunas) — usado só no modal de detalhe.
 type ParceiroCompleto = Record<string, unknown> & { contatos: ContatoItem[] | null; enderecos: EnderecoItem[] | null };
 
-interface ColaboradorGrid {
-  id: number;
-  codigo_colaborador: number | null;
-  nome_exibicao: string | null;
-  nome_completo: string | null;
-  cpf: string | null;
-  status_colaborador: string | null;
-  data_admissao: string | null;
-  telefone1: string | null;
-  email1: string | null;
-}
-
 const TAMANHO_PAGINA = 50;
 
 const CAMPOS_JA_EXIBIDOS_PARCEIRO = new Set([
@@ -53,12 +40,6 @@ const CAMPOS_JA_EXIBIDOS_PARCEIRO = new Set([
   'nome_completo', 'nome_exibicao', 'codigo_parceiro', 'cnpj', 'cpf',
   'flag_cliente', 'flag_fornecedor', 'flag_transportadora', 'flag_vendedor_rep', 'flag_intermediador',
   'cidade1', 'estado1', 'telefone1',
-]);
-
-const CAMPOS_JA_EXIBIDOS_COLABORADOR = new Set([
-  'id', 'p2s_oid', 'created_at', 'updated_at',
-  'nome_completo', 'nome_exibicao', 'codigo_colaborador', 'status_colaborador',
-  'funcao_padrao', 'funcao_padrao_nome', 'data_admissao',
 ]);
 
 const humanizar = (campo: string): string =>
@@ -73,7 +54,6 @@ const formatarValor = (v: unknown): string => {
 export default function ParceirosPage() {
   const { authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
 
-  const [abaAtiva, setAbaAtiva] = useState<'parceiros' | 'colaboradores'>('parceiros');
 
   // ---------------------------------------------------------------------
   // ABA PARCEIROS
@@ -109,7 +89,7 @@ export default function ParceirosPage() {
   }, [authLoading, acessoNegado, accessToken]);
 
   useEffect(() => {
-    if (authLoading || acessoNegado || abaAtiva !== 'parceiros') return;
+    if (authLoading || acessoNegado) return;
 
     const handle = setTimeout(async () => {
       setGridLoading(true);
@@ -147,7 +127,7 @@ export default function ParceirosPage() {
     }, 300);
 
     return () => clearTimeout(handle);
-  }, [authLoading, acessoNegado, abaAtiva, pagina, filtroTipo, filtroTexto, refreshGrid, ramosCatalogo, filtroRamo]);
+  }, [authLoading, acessoNegado, pagina, filtroTipo, filtroTexto, refreshGrid, ramosCatalogo, filtroRamo]);
 
   const abrirDetalhe = async (id: number) => {
     setDetalheLoading(true);
@@ -155,54 +135,6 @@ export default function ParceirosPage() {
     const { data, error } = await supabase.from('parceiros').select('*').eq('id', id).single();
     if (!error && data) setParceiroSelecionado(data as ParceiroCompleto);
     setDetalheLoading(false);
-  };
-
-  // ---------------------------------------------------------------------
-  // ABA COLABORADORES — dado sensível, lido via Server Action (não
-  // client-side direto) com permissão própria (ver actions.ts). Se a Server
-  // Action voltar erro (sem permissão ou outro problema), mostramos um
-  // painel de restrição só dentro desta aba, sem afetar a de Parceiros.
-  // ---------------------------------------------------------------------
-
-  const [colaboradoresGrid, setColaboradoresGrid] = useState<ColaboradorGrid[]>([]);
-  const [colabGridLoading, setColabGridLoading] = useState(false);
-  const [colabErroAcesso, setColabErroAcesso] = useState('');
-  const [filtroTextoColab, setFiltroTextoColab] = useState('');
-  const [paginaColab, setPaginaColab] = useState(0);
-  const [totalColab, setTotalColab] = useState(0);
-  const [refreshColabGrid, setRefreshColabGrid] = useState(0);
-
-  const [colaboradorSelecionado, setColaboradorSelecionado] = useState<Record<string, unknown> | null>(null);
-  const [colabDetalheLoading, setColabDetalheLoading] = useState(false);
-
-  useEffect(() => {
-    if (authLoading || acessoNegado || abaAtiva !== 'colaboradores') return;
-
-    const handle = setTimeout(async () => {
-      setColabGridLoading(true);
-      setColabErroAcesso('');
-
-      const res = await buscarColaboradoresAction({ texto: filtroTextoColab, pagina: paginaColab, tamanhoPagina: TAMANHO_PAGINA }, accessToken);
-      if (!res.ok) {
-        setColabErroAcesso(res.erro || 'Não foi possível carregar os colaboradores.');
-        setColaboradoresGrid([]);
-        setTotalColab(0);
-      } else {
-        setColaboradoresGrid(res.info.registros);
-        setTotalColab(res.info.total);
-      }
-      setColabGridLoading(false);
-    }, 300);
-
-    return () => clearTimeout(handle);
-  }, [authLoading, acessoNegado, abaAtiva, paginaColab, filtroTextoColab, refreshColabGrid, accessToken]);
-
-  const abrirDetalheColaborador = async (id: number) => {
-    setColabDetalheLoading(true);
-    setColaboradorSelecionado(null);
-    const res = await buscarColaboradorDetalheAction(id, accessToken);
-    if (res.ok) setColaboradorSelecionado(res.info as Record<string, unknown>);
-    setColabDetalheLoading(false);
   };
 
   if (authLoading) return <CarregandoPagina />;
@@ -222,10 +154,7 @@ export default function ParceirosPage() {
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-6xl mx-auto space-y-6">
 
-          <Abas abas={[{ id: 'parceiros', rotulo: '🤝 Cliente / Fornecedor' }, { id: 'colaboradores', rotulo: '🧑‍💼 Colaboradores (temporária)' }]} ativa={abaAtiva} onChange={setAbaAtiva} />
 
-          {abaAtiva === 'parceiros' && (
-            <>
 
               <div className="bg-white rounded-xl border border-line shadow-sm p-6">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
@@ -351,104 +280,7 @@ export default function ParceirosPage() {
                   </button>
                 </div>
               </div>
-            </>
-          )}
 
-          {abaAtiva === 'colaboradores' && (
-            <>
-              <div className="rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900">
-                <p className="font-semibold"><Icone emoji="⚠" /> Aba temporária, só para consulta</p>
-                <p className="mt-1 text-xs">É a cópia dos colaboradores que veio do P2S, sem sincronização desde 17/12/2026. Os dados do colaborador são controlados no RH, na Ficha do Funcionário, e é lá que se marca quem é vendedor (Papéis comerciais). Esta aba vai sair.</p>
-              </div>
-
-              {colabErroAcesso ? (
-                <div className="bg-white p-8 rounded-xl border border-red-200 shadow-sm text-center">
-                  <div className="text-4xl mb-3"><Icone emoji="⛔" /></div>
-                  <h2 className="text-base font-semibold text-red-600 mb-2">Acesso Restrito</h2>
-                  <p className="text-sm text-gray-500">{colabErroAcesso}</p>
-                </div>
-              ) : (
-                <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-                  <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-                    <h2 className="text-base font-semibold text-navy">Colaboradores</h2>
-                    <span className="text-xs font-medium text-muted">
-                      {totalColab} registro(s)
-                    </span>
-                  </div>
-
-                  <input
-                    type="text"
-                    value={filtroTextoColab}
-                    onChange={(e) => { setFiltroTextoColab(e.target.value); setPaginaColab(0); }}
-                    placeholder="Buscar por nome ou CPF..."
-                    className="w-full border border-line rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-accent"
-                  />
-
-                  <div className="overflow-x-auto max-h-96 border border-line rounded-lg relative min-h-[120px]">
-                    {colabGridLoading && (
-                      <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
-                        <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
-                      </div>
-                    )}
-                    <table className={tab.tabela}>
-                      <thead className="sticky top-0 z-10">
-                        <tr className={tab.cabecalho}>
-                          <th className={tab.th}>Código</th>
-                          <th className={tab.th}>Nome</th>
-                          <th className={tab.th}>CPF</th>
-                          <th className={tab.th}>Status</th>
-                          <th className={tab.th}>Admissão</th>
-                          <th className={tab.th}>Telefone</th>
-                          <th className={tab.th}>E-mail</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {colaboradoresGrid.length === 0 && !colabGridLoading ? (
-                          <tr>
-                            <td colSpan={7} className="p-6 text-center text-subtle font-semibold text-xs">
-                              Nenhum colaborador encontrado.
-                            </td>
-                          </tr>
-                        ) : (
-                          colaboradoresGrid.map((c) => (
-                            <tr key={c.id} className="border-t border-line hover:bg-surface-alt cursor-pointer" onClick={() => abrirDetalheColaborador(c.id)}>
-                              <td className="px-3 py-2 font-mono">{c.codigo_colaborador ?? '—'}</td>
-                              <td className="px-3 py-2 font-semibold">{c.nome_exibicao || c.nome_completo || '—'}</td>
-                              <td className="px-3 py-2">{c.cpf || '—'}</td>
-                              <td className="px-3 py-2">{c.status_colaborador === 'A' ? <span className="text-green-600 font-semibold">Ativo</span> : (c.status_colaborador || '—')}</td>
-                              <td className="px-3 py-2">{c.data_admissao || '—'}</td>
-                              <td className="px-3 py-2">{c.telefone1 || '—'}</td>
-                              <td className="px-3 py-2">{c.email1 || '—'}</td>
-                            </tr>
-                          ))
-                        )}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className="flex flex-wrap justify-between items-center gap-2 mt-4">
-                    <button
-                      onClick={() => setPaginaColab(p => Math.max(0, p - 1))}
-                      disabled={paginaColab === 0 || colabGridLoading}
-                      className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
-                    >
-                      <Icone emoji="⬅" /> Anterior
-                    </button>
-                    <span className="text-xs font-semibold text-muted">
-                      Página {totalColab === 0 ? 0 : paginaColab + 1} de {Math.max(1, Math.ceil(totalColab / TAMANHO_PAGINA))}
-                    </span>
-                    <button
-                      onClick={() => setPaginaColab(p => p + 1)}
-                      disabled={(paginaColab + 1) * TAMANHO_PAGINA >= totalColab || colabGridLoading}
-                      className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
-                    >
-                      Próxima <Icone emoji="➡" />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
         </div>
       </div>
 
@@ -520,39 +352,6 @@ export default function ParceirosPage() {
                 </div>
 
                 <button onClick={() => setParceiroSelecionado(null)} className="w-full mt-5 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs py-3 rounded-lg">
-                  Fechar
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-
-      {(colaboradorSelecionado || colabDetalheLoading) && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setColaboradorSelecionado(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[85vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
-            {colabDetalheLoading ? (
-              <p className="text-center text-muted font-semibold text-xs py-8">Carregando...</p>
-            ) : colaboradorSelecionado && (
-              <>
-                <h2 className="text-base font-semibold text-navy mb-1">{String(colaboradorSelecionado.nome_exibicao || colaboradorSelecionado.nome_completo || '—')}</h2>
-                <p className="text-[12px] text-gray-400 font-medium mb-4">
-                  {String(colaboradorSelecionado.codigo_colaborador ?? '—')} · {String(colaboradorSelecionado.funcao_padrao_nome || '—')} · {colaboradorSelecionado.status_colaborador === 'A' ? 'Ativo' : String(colaboradorSelecionado.status_colaborador || '—')}
-                </p>
-
-                <h3 className="text-[11px] font-bold text-gray-500 mb-2">Demais atributos</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
-                  {Object.entries(colaboradorSelecionado)
-                    .filter(([campo, valor]) => !CAMPOS_JA_EXIBIDOS_COLABORADOR.has(campo) && valor !== null && valor !== '' && valor !== false)
-                    .map(([campo, valor]) => (
-                      <div key={campo} className="flex justify-between gap-2 border-b border-gray-100 py-1">
-                        <span className="text-gray-400 font-semibold">{humanizar(campo)}</span>
-                        <span className="text-right font-medium">{formatarValor(valor)}</span>
-                      </div>
-                    ))}
-                </div>
-
-                <button onClick={() => setColaboradorSelecionado(null)} className="w-full mt-5 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs py-3 rounded-lg">
                   Fechar
                 </button>
               </>

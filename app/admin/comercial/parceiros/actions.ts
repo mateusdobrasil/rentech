@@ -1,71 +1,15 @@
 'use server';
 
 // app/admin/comercial/parceiros/actions.ts
-// Consulta da aba Colaboradores (temporária) e lista de colaboradores para a
-// OP. A sincronização de parceiros e colaboradores com o P2S foi DESLIGADA em
-// 2026-12-17: clientes e fornecedores são cadastrados só no sistema
-// (actions-cadastro.ts) e os dados do colaborador ficam no RH.
+// Lista de colaboradores para a OP (Ficha do Funcionário). A sincronização de
+// parceiros e colaboradores com o P2S foi DESLIGADA em 2026-12-17 e a aba
+// Colaboradores saiu da página Parceiros: clientes e fornecedores são
+// cadastrados só no sistema (actions-cadastro.ts) e os colaboradores ficam no
+// RH — os do P2S foram importados para a Ficha do Funcionário como inativos.
 import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcesso } from '../../../lib/serverAuth';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
-
-const ROTA = '/admin/comercial/parceiros';
-
-// ============================================================================
-// COLABORADORES (aba separada, mesma página) — TCustomColaborador
-// ============================================================================
-// Dado sensível (CPF, RG, PIS, título de eleitor, dados bancários, raça/cor,
-// deficiência, filiação) — por decisão explícita do usuário, entra o
-// cadastro completo, mas com DUAS proteções que a aba Parceiros não tem:
-// 1) Permissão própria e mais restrita (ROTA_COLABORADORES, ver
-//    sql/colaboradores_permissao.sql), checada em toda ação abaixo.
-// 2) A tabela `colaboradores` tem RLS ligada e SEM policy (ver
-//    sql/colaboradores.sql) — o client-side supabase (usado em produtos e
-//    parceiros pra ler direto do navegador) não enxerga nada nela. Por isso,
-//    ao contrário de produtos/parceiros, aqui a PÁGINA busca os dados via
-//    Server Action (supabaseAdmin, que ignora RLS) em vez de query direta.
-const ROTA_COLABORADORES = '/admin/comercial/parceiros/colaboradores';
-
-export interface FiltroColaboradores {
-  texto?: string;
-  pagina: number;
-  tamanhoPagina: number;
-}
-
-// Leitura via Server Action (não client-side direto) — a tabela não tem
-// policy de SELECT de propósito (ver sql/colaboradores.sql), só
-// supabaseAdmin() enxerga as linhas.
-export async function buscarColaboradoresAction(filtro: FiltroColaboradores, accessToken: string): Promise<Resultado> {
-  const acesso = await validarAcesso(accessToken, ROTA_COLABORADORES);
-  if (!acesso.ok) return { ok: false, erro: acesso.message };
-
-  const db = supabaseAdmin();
-  let query = db
-    .from('colaboradores')
-    .select('id, codigo_colaborador, nome_exibicao, nome_completo, cpf, status_colaborador, data_admissao, telefone1, email1', { count: 'exact' })
-    .order('codigo_colaborador', { ascending: true })
-    .range(filtro.pagina * filtro.tamanhoPagina, filtro.pagina * filtro.tamanhoPagina + filtro.tamanhoPagina - 1);
-
-  if (filtro.texto?.trim()) {
-    const termo = `%${filtro.texto.trim()}%`;
-    query = query.or(`nome_exibicao.ilike.${termo},nome_completo.ilike.${termo},cpf.ilike.${termo}`);
-  }
-
-  const { data, error, count } = await query;
-  if (error) return { ok: false, erro: error.message };
-  return { ok: true, info: { registros: data || [], total: count || 0 } };
-}
-
-export async function buscarColaboradorDetalheAction(id: number, accessToken: string): Promise<Resultado> {
-  const acesso = await validarAcesso(accessToken, ROTA_COLABORADORES);
-  if (!acesso.ok) return { ok: false, erro: acesso.message };
-
-  const db = supabaseAdmin();
-  const { data, error } = await db.from('colaboradores').select('*').eq('id', id).single();
-  if (error) return { ok: false, erro: error.message };
-  return { ok: true, info: data };
-}
 
 // ============================================================================
 // BUSCA LEVE PRA IMPORT EM /admin/op/nova E /admin/op/responsavel — botão

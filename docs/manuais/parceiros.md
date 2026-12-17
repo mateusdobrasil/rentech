@@ -20,7 +20,7 @@ As telas deste manual usam cadastros fictícios (GRÁFICA EXEMPLO, PAPELARIA EXE
 
 ## Onde fica e como achar um parceiro
 
-**Comercial → Parceiros**, aba **Cliente / Fornecedor**.
+**Comercial → Parceiros**.
 
 ![Comercial → Parceiros: busca, filtro e o botão + Novo cliente / fornecedor](img/cadastros/01-parceiros.png)
 
@@ -94,9 +94,11 @@ Os parceiros que já existiam no P2S foram importados e continuam aqui, com o c�
 - **Todo cadastro é editável aqui**, inclusive os que vieram do P2S: nome, documento, endereço, telefone, contatos, carteira e ramo. Alterar no P2S não muda mais nada aqui.
 - **Ficha importada do P2S com cliente que não existe aqui:** enquanto houver fichas vindas do P2S, o sistema só **inclui** o cliente que faltar. Ele nunca sobrescreve um cadastro que já existe (pelo código do P2S ou pelo CPF/CNPJ).
 
-## Aba Colaboradores (temporária)
+## Colaboradores
 
-A aba **Colaboradores (temporária)** mostra, só para consulta, a cópia dos colaboradores que veio do P2S, sem sincronização desde 17/12/2026. Os dados do colaborador são controlados no **RH → Ficha do Funcionário**, e é lá que se marca quem é **vendedor** (painel 💼 Papéis comerciais). A aba vai sair.
+A página Parceiros não tem mais a aba Colaboradores (17/12/2026). Os dados do colaborador ficam no **RH → Ficha do Funcionário**, e é lá que se marca quem é **vendedor** (painel 💼 Papéis comerciais).
+
+Os colaboradores que estavam no P2S foram levados para a Ficha do Funcionário como **inativos**, na Rentech, com a nota "Importado dos colaboradores do P2S em 17/12/2026 (inativo)". Ficaram de fora os que já estavam no RH pelo CPF, os sem CPF e os de nome igual a alguém do RH com outro CPF. Para reativar alguém, abra a ficha, confira os dados (empresa, contrato, salário) e marque como ativo.
 
 ## Funcionário que é cliente ou fornecedor
 

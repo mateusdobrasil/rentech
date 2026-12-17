@@ -3,6 +3,8 @@
 // Parâmetros do Financeiro (2026-12-16): onde ficam os parâmetros ligados ao
 // financeiro. Primeira aba: Condições de Pagamento — a ficha de locação escolhe
 // uma delas (obrigatória para aprovar) e o faturamento sugere as parcelas por ela.
+// Aba Sublocação (2026-12-16): margem de segurança entre o recebimento previsto
+// da OS e o vencimento do fornecedor.
 import { useState, useEffect, useCallback } from 'react';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
@@ -10,14 +12,14 @@ import Modal from '../../../components/ui/Modal';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { AcessoNegado, Abas, CabecalhoPagina, CarregandoPagina, botaoCls, cls } from '../../../components/ui/erp';
-import { condicoesPagamentoAction, salvarCondicaoPagamentoAction, excluirCondicaoPagamentoAction } from './actions';
+import { condicoesPagamentoAction, salvarCondicaoPagamentoAction, excluirCondicaoPagamentoAction, parametrosSublocacaoAction, salvarMargemSublocacaoAction } from './actions';
 import {
   BASES_PARCELA, calcularParcelasCondicao, resumoCondicao, validarParcelas,
   type BaseParcela, type ParcelaCondicao,
 } from '../../../lib/financeiro/condicoesPagamento';
 import { hojeISO, somarDias } from '../../../lib/locacao/datas';
 
-type Aba = 'condicoes';
+type Aba = 'condicoes' | 'sublocacao';
 interface Form { id: number | null; nome: string; empresa_id: number | null; parcelas: { pct: string; dias: string; base: BaseParcela }[]; observacoes: string; ativo: boolean; ordem: string }
 
 const num = (s: string) => Number(String(s || '').replace(',', '.'));
@@ -33,6 +35,9 @@ export default function ParametrosFinanceiroPage() {
   const [form, setForm] = useState<Form | null>(null);
   const [mostrarInativas, setMostrarInativas] = useState(false);
   const [ocupado, setOcupado] = useState(false);
+  const [sub, setSub] = useState<{ margem: number; atualizado_por: string | null; atualizado_em: string | null } | null>(null);
+  const [margem, setMargem] = useState('');
+  const [erroSub, setErroSub] = useState('');
 
   const carregar = useCallback(async () => {
     if (!accessToken) return;
@@ -40,6 +45,12 @@ export default function ParametrosFinanceiroPage() {
     if (r.ok) { setInfo(r.info); setErroDados(''); } else setErroDados(r.erro || 'Erro ao carregar.');
   }, [accessToken]);
   useEffect(() => { if (!authLoading && !acessoNegado && !erro) carregar(); }, [authLoading, acessoNegado, erro, carregar]);
+  const carregarSub = useCallback(async () => {
+    if (!accessToken) return;
+    const r = await parametrosSublocacaoAction(accessToken);
+    if (r.ok) { setSub(r.info); setMargem(String(r.info.margem)); setErroSub(''); } else setErroSub(r.erro || 'Erro ao carregar.');
+  }, [accessToken]);
+  useEffect(() => { if (!authLoading && !acessoNegado && !erro) carregarSub(); }, [authLoading, acessoNegado, erro, carregarSub]);
 
   if (authLoading) return <CarregandoPagina />;
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
@@ -63,6 +74,16 @@ export default function ParametrosFinanceiroPage() {
       dias: f.parcelas[i]?.dias ?? String(30 * (i + 1)), base: f.parcelas[i]?.base ?? 'FATURA',
     })) };
   });
+
+  const salvarMargem = async () => {
+    if (!accessToken) return;
+    setOcupado(true);
+    const r = await salvarMargemSublocacaoAction(Number(margem), accessToken);
+    setOcupado(false);
+    if (!r.ok) return toast(r.erro || 'Erro ao salvar.', 'error');
+    toast('Margem salva.', 'success');
+    carregarSub();
+  };
 
   const salvar = async () => {
     if (!form || !accessToken) return;
@@ -98,7 +119,7 @@ export default function ParametrosFinanceiroPage() {
       <div className="px-4 pt-2 md:px-8">
         <div className="mx-auto max-w-7xl">
           <CabecalhoPagina titulo="Parâmetros do Financeiro" descricao="Os parâmetros ligados ao financeiro, num lugar só. Condições de pagamento: a ficha de locação escolhe uma delas para aprovar, e o faturamento sugere as parcelas por ela.">
-            <Abas<Aba> abas={[{ id: 'condicoes', rotulo: '📅 Condições de Pagamento', contador: (info?.condicoes || []).filter((c: any) => c.ativo).length }]} ativa={aba} onChange={setAba} />
+            <Abas<Aba> abas={[{ id: 'condicoes', rotulo: '📅 Condições de Pagamento', contador: (info?.condicoes || []).filter((c: any) => c.ativo).length }, { id: 'sublocacao', rotulo: '🤝 Sublocação' }]} ativa={aba} onChange={setAba} />
           </CabecalhoPagina>
         </div>
       </div>
@@ -106,6 +127,21 @@ export default function ParametrosFinanceiroPage() {
       <div className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-4">
           {erroDados && <div className="rounded-lg border border-danger bg-danger-soft px-4 py-3 text-sm text-danger">{erroDados}</div>}
+          {aba === 'sublocacao' && (
+            <div className="max-w-2xl space-y-4 rounded-xl border border-line bg-white p-5 shadow-sm">
+              {erroSub && <div className="rounded-lg border border-danger bg-danger-soft px-4 py-3 text-sm text-danger">{erroSub}</div>}
+              <div>
+                <p className="text-sm font-semibold text-navy">Margem de segurança da sublocação</p>
+                <p className="mt-1 text-xs text-muted">O vencimento combinado com o fornecedor deve ficar depois do recebimento previsto da OS (1ª parcela do cliente) mais esta margem, para cobrir atraso do cliente. Se ficar antes, o sistema só avisa: alerta na sublocação e na OP.</p>
+              </div>
+              <div className="flex items-end gap-3">
+                <div><label className={cls.rotulo}>Margem (dias)</label><input value={margem} inputMode="numeric" onChange={e => setMargem(e.target.value.replace(/\D/g, '').slice(0, 3))} className={`${cls.input} w-28`} /></div>
+                <button disabled={ocupado || !sub || margem === String(sub.margem) || margem === ''} onClick={salvarMargem} className={botaoCls('primario')}>{ocupado ? 'Salvando…' : 'Salvar'}</button>
+              </div>
+              {sub?.atualizado_por && <p className="text-xs text-muted">Última alteração por {sub.atualizado_por}{sub.atualizado_em ? ` em ${new Date(sub.atualizado_em).toLocaleString('pt-BR')}` : ''}.</p>}
+              <p className="text-xs text-muted">Recebimento previsto da OS: o 1º título dela; sem título, a 1ª parcela pela condição de pagamento da OS (contando a fatura na devolução); sem condição, o fim do evento.</p>
+            </div>
+          )}
           {aba === 'condicoes' && info && (
             <>
               <div className="flex flex-wrap items-center gap-3">

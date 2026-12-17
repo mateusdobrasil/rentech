@@ -19,6 +19,11 @@
 // mesmo com a OP ainda não paga. Abatido de forma proporcional em cada
 // recebimento: sai da base de locação (o excedente, dos serviços) em valor
 // líquido. A linha informa que consta sublocação na ficha.
+// PENDÊNCIA DE SUBLOCAÇÃO (2026-12-16): o BV da OS também espera enquanto a
+// sublocação não estiver regularizada e validada pelo Financeiro (parceiro
+// confirmou, nada devolvido para correção, todo o custo em OP e as OPs com a
+// cobrança conferida ou pagas) — ver locacao/sublocacaoPendencia.ts. Liberado,
+// entra no mês da última conferência (ou da quitação, o que vier depois).
 // Fontes de recebimento na fase paralela:
 //   P2S     financeiro_contas_receber quitados; a ficha vem da descrição
 //           ("Ficha Loc. 027666 /A", "Fichas 022556/A, 022803/A…"); título com
@@ -33,6 +38,7 @@ import { numeroFicha } from '../locacao/fichaNumero';
 import { diasInclusivos } from '../locacao/datas';
 import { valoresTabelaLote, type Modalidade } from '../locacao/precificacao';
 import { pctLocacaoAplicada, normalizarFaixasDesconto, normalizarFaixasPrazo, type RegraComissao } from './regraComissao';
+import { pendenciasSublocacaoFichas } from '../locacao/sublocacaoPendencia';
 // mesmo formato de numeroSublocacao (locacao/sublocacao.ts, que puxa disponibilidade/PDF)
 const numeroSublocacao = (id: number) => `SL-${String(id).padStart(5, '0')}`;
 
@@ -221,6 +227,7 @@ export async function calcularComissoesAbertas(db: Db, ate: string, vendedorId?:
   const fichasSis = await carregarFichas(db, { coluna: 'id', valores: recSis.map(r => r.ficha_id) });
   const porId = new Map(fichasSis.map(f => [f.id, f]));
   const quitacao = await quitacaoFichas(db, fichasSis.map(f => f.id));
+  const pendSub = await pendenciasSublocacaoFichas(db, fichasSis.filter(f => f.custoSub > 0.009).map(f => f.id));
 
   // já fechados
   const fechados = new Set<string>();
@@ -259,7 +266,7 @@ export async function calcularComissoesAbertas(db: Db, ate: string, vendedorId?:
       fonte, titulo_ref: ref, ficha_chave: f.chave, ficha_id: f.id, ficha_numero: f.numero, cliente: f.cliente || clienteTitulo,
       descricao, recebido_em: recebidoEm, valor_recebido: arred(valor), pct_efetivo: Math.round(pct * 10000) / 10000,
       valor_comissao: arred(valor * pct / 100), vendedor_id: f.vendedor_id, rateio,
-      ficha_quitada_em: fonte === 'SISTEMA' ? (quitacao.get(f.id)?.quitadaEm ?? null) : null,
+      ficha_quitada_em: fonte === 'SISTEMA' ? ([quitacao.get(f.id)?.quitadaEm, pendSub.get(f.id)?.liberadaEm].filter(Boolean).sort().pop() ?? null) : null,
     };
     if (espera) aguardando.push({ ...linha, os_total: espera.total, os_faturado: espera.faturado, os_pago: espera.pago, motivo_espera: espera.motivo });
     else linhas.push(linha);
@@ -289,7 +296,14 @@ export async function calcularComissoesAbertas(db: Db, ate: string, vendedorId?:
     const cli = r.cliente ? (r.cliente.nome_exibicao || r.cliente.nome_completo || '') : '';
     // BV só com o faturamento da OS quitado (e quitado até o fim do período)
     const q = quitacao.get(f.id);
-    const espera = !q || !q.quitada || (q.quitadaEm && q.quitadaEm > ate) ? (q || { quitada: false, quitadaEm: null, total: f.valor_total, faturado: 0, pago: 0, motivo: 'OS sem faturamento' }) : undefined;
+    let espera = !q || !q.quitada || (q.quitadaEm && q.quitadaEm > ate) ? (q || { quitada: false, quitadaEm: null, total: f.valor_total, faturado: 0, pago: 0, motivo: 'OS sem faturamento' }) : undefined;
+    // …e com a sublocação da OS regularizada e validada pelo Financeiro
+    const ps = pendSub.get(f.id);
+    if (ps && (ps.pendente || (ps.liberadaEm && ps.liberadaEm > ate))) {
+      const base = espera || q || { quitada: false, quitadaEm: null, total: f.valor_total, faturado: 0, pago: 0, motivo: '' };
+      const motivoSub = ps.pendente ? `sublocação pendente — ${ps.motivo}` : `sublocação conferida em ${ps.liberadaEm!.split('-').reverse().join('/')}`;
+      espera = { ...base, motivo: [espera ? base.motivo : '', motivoSub].filter(Boolean).join(' · ') };
+    }
     empurrar('SISTEMA', String(r.id), f, recebido, r.data_pagamento, r.descricao || '', cli, false, espera);
   }
 

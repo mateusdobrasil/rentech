@@ -24,6 +24,15 @@ const STATUS: Record<string, { rotulo: string; cls: string }> = {
   CANCELADO: { rotulo: 'Cancelada', cls: 'bg-red-50 text-red-400' },
 };
 const STATUS_OP: Record<string, string> = { PENDENTE: 'bg-amber-50 text-amber-700 ring-amber-200', PAGO: 'bg-emerald-50 text-emerald-700 ring-emerald-200', REPROVADA: 'bg-red-50 text-red-400' };
+const SIT_FIN: Record<string, string> = {
+  CORRECAO: 'bg-red-50 text-red-700 ring-red-200', SEM_OP: 'bg-red-50 text-red-700 ring-red-200', AGUARDANDO_COBRANCA: 'bg-amber-50 text-amber-700 ring-amber-200',
+  CONFERIDA: 'bg-blue-50 text-blue-700 ring-blue-200', PAGA: 'bg-emerald-50 text-emerald-700 ring-emerald-200', AGUARDANDO_PARCEIRO: 'bg-gray-100 text-gray-600 ring-gray-200', CANCELADA: 'bg-gray-100 text-gray-400 ring-gray-200',
+};
+const ACAO_HIST: Record<string, string> = {
+  CRIADA: 'Criada', CRIADA_CONFIRMADA: 'Criada já confirmada', EDITADA: 'Editada', CORRIGIDA: 'Corrigida pela vendedora', CONFIRMADA: 'Parceiro confirmou', CANCELADA: 'Cancelada',
+  OP_GERADA: 'OP gerada', COBRANCA_CONFERIDA: 'Cobrança conferida pelo Financeiro', REPROVADA_FINANCEIRO: 'Reprovada pelo Financeiro', OP_REABERTA: 'OP reaberta',
+};
+const ROTULO_FORMA: Record<string, string> = { PIX: 'PIX', 'TRANSFERÊNCIA': 'Transferência (TED)', BOLETO: 'Boleto' };
 const q3 = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const num = (s: string) => { const x = Number(String(s || '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
 const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
@@ -58,6 +67,11 @@ export default function SublocacaoPage() {
   const v = info.valores;
   const tok = accessToken as string;
   const ativa = ['SOLICITADO', 'CONFIRMADO'].includes(s.status);
+  const emCorrecao = !!s.correcao_pendente && s.status !== 'CANCELADO';
+  const podeCorrigir = (ativa || emCorrecao) && !info.opAberta;
+  const pg = s.pagamento_dados || {};
+  const parcelas: { vencimento: string; valor: number }[] = Array.isArray(s.parcelas) ? s.parcelas : [];
+  const fin = info.financeiro as { codigo: string; rotulo: string } | undefined;
   const podeEditar = !!info.podeEditar;
   const recarregarTela = () => setRecarregar(x => x + 1);
 
@@ -101,6 +115,7 @@ export default function SublocacaoPage() {
           <h1 className="text-2xl font-semibold text-navy tracking-tight">{info.numero}</h1>
           <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS[s.status]?.cls}`}>{STATUS[s.status]?.rotulo}</span>
           <span className="text-sm font-semibold text-navy">{info.fornecedor?.nome}</span>
+          {fin && s.status !== 'CANCELADO' && <span title="Situação no Financeiro" className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${SIT_FIN[fin.codigo] || 'bg-gray-100'}`}>💳 {fin.rotulo}</span>}
         </div>
         <div className="flex gap-2">
           {info.os && <button onClick={() => router.push(`/admin/locacoes/reservas/${info.os.id}`)} className={botaoCls('secundario', 'sm')}><Icone emoji="📝" /> OS {info.os.numero}</button>}
@@ -112,6 +127,18 @@ export default function SublocacaoPage() {
       <div className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
           {s.status === 'CANCELADO' && s.motivo_cancelamento && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm">Cancelada: {s.motivo_cancelamento}</div>}
+          {emCorrecao && (
+            <div className="bg-red-50 border border-red-200 text-red-800 rounded-xl p-4 text-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <p className="font-semibold"><Icone emoji="↩" /> Devolvida pelo Financeiro para correção</p>
+                <p className="mt-1">{s.correcao_motivo || 'Sem motivo informado.'}</p>
+                {(s.correcao_por || s.correcao_em) && <p className="mt-1 text-xs text-red-600">{[s.correcao_por, s.correcao_em ? new Date(s.correcao_em).toLocaleString('pt-BR') : ''].filter(Boolean).join(' · ')}</p>}
+                <p className="mt-1 text-xs">Enquanto não for corrigida e conferida, o BV desta OS fica bloqueado.</p>
+              </div>
+              {podeEditar && <button disabled={ocupado || !podeCorrigir} onClick={() => setEditar(true)} className={`${btn} bg-red-600 text-white shrink-0`}><Icone emoji="✏️" /> Corrigir</button>}
+            </div>
+          )}
+          {s.alerta_vencimento && s.status !== 'CANCELADO' && <div className="bg-orange-50 border border-orange-200 text-orange-800 rounded-xl p-4 text-sm"><Icone emoji="⚠" /> {s.alerta_vencimento}</div>}
           {s.status === 'SOLICITADO' && <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 text-sm font-semibold">Aguardando o parceiro confirmar. Enquanto não confirmar, a OS continua contando só com o nosso estoque.</div>}
 
           <div className="grid lg:grid-cols-3 gap-4">
@@ -119,7 +146,24 @@ export default function SublocacaoPage() {
               <div><p className="text-[12px] font-medium text-gray-400">Parceiro</p><p className="font-semibold">{info.fornecedor?.nome}</p><p className="text-xs text-gray-500">{[info.fornecedor?.documento, info.fornecedor?.telefone, s.contato].filter(Boolean).join(' · ')}</p></div>
               <div><p className="text-[12px] font-medium text-gray-400">OS do cliente</p>{info.os ? <><p className="font-semibold">{info.os.numero} — {info.os.cliente}</p><p className="text-xs text-gray-500">{[info.os.evento, `${formatarDataBR(info.os.inicio)} a ${formatarDataBR(info.os.fim)}`].filter(Boolean).join(' · ')}</p></> : <p className="text-gray-400">avulsa</p>}</div>
               <div><p className="text-[12px] font-medium text-gray-400">Período com o parceiro</p><p className="font-semibold">{formatarDataBR(s.data_retirada)} a {formatarDataBR(s.data_devolucao)}</p></div>
-              <div><p className="text-[12px] font-medium text-gray-400">Pagamento</p><p className="font-semibold">{s.vencimento ? `vence ${formatarDataBR(s.vencimento)}` : 'sem vencimento'}</p><p className="text-xs text-gray-500">{s.condicoes || ''}</p></div>
+              <div><p className="text-[12px] font-medium text-gray-400">Condição negociada</p><p className="font-semibold">{s.condicoes || '—'}</p>{s.previsao_recebimento && <p className="text-xs text-gray-500">Previsão de recebimento da OS: {formatarDataBR(s.previsao_recebimento)}</p>}</div>
+              <div className="md:col-span-2 rounded-lg border border-line p-3">
+                <p className="text-[12px] font-medium text-gray-400 mb-1">Pagamento ao parceiro</p>
+                {s.forma_pagamento ? (
+                  <div className="grid md:grid-cols-2 gap-2 text-xs">
+                    <p><span className="text-gray-500">Forma:</span> <strong>{ROTULO_FORMA[s.forma_pagamento] || s.forma_pagamento}</strong>
+                      {s.forma_pagamento === 'PIX' && pg.pix_chave ? <span className="block">Chave {pg.pix_tipo ? `(${pg.pix_tipo}) ` : ''}{pg.pix_chave}</span> : null}
+                      {s.forma_pagamento === 'TRANSFERÊNCIA' ? <span className="block">Banco {pg.banco_codigo || '—'} · Ag. {pg.banco_agencia || '—'} · Conta {pg.banco_conta || '—'}{pg.banco_tipo ? ` (${pg.banco_tipo})` : ''}</span> : null}
+                      {s.forma_pagamento === 'BOLETO' ? <span className="block text-gray-500">o boleto vem com a cobrança do parceiro</span> : null}
+                    </p>
+                    <p><span className="text-gray-500">Signatário:</span> {[s.signatario_cpf, s.signatario_celular].filter(Boolean).join(' · ') || '—'}</p>
+                    <div className="md:col-span-2">
+                      <span className="text-gray-500">Vencimentos:</span>{' '}
+                      {parcelas.length ? parcelas.map((p, i) => <span key={i} className="inline-block mr-3"><strong>{formatarDataBR(p.vencimento)}</strong> {formatarMoeda(Number(p.valor))}</span>) : (s.vencimento ? <strong>{formatarDataBR(s.vencimento)}</strong> : '—')}
+                    </div>
+                  </div>
+                ) : <p className="text-xs text-gray-500">{s.vencimento ? `Vence ${formatarDataBR(s.vencimento)}. ` : ''}Sem forma de pagamento cadastrada{['SOLICITADO', 'CONFIRMADO'].includes(s.status) ? ' — edite para preencher; sem ela a OP não é gerada.' : '.'}</p>}
+              </div>
               {s.observacoes && <p className="md:col-span-2 text-xs text-gray-600">{s.observacoes}</p>}
               <p className="md:col-span-2 text-[11px] text-gray-400">Criada por {s.criado_por} em {new Date(s.criado_em).toLocaleString('pt-BR')}{s.confirmado_em ? ` · confirmada por ${s.confirmado_por} em ${new Date(s.confirmado_em).toLocaleString('pt-BR')}` : ''}</p>
             </div>
@@ -140,10 +184,10 @@ export default function SublocacaoPage() {
             {s.status === 'CONFIRMADO' && <button disabled={ocupado || info.fisico.aReceber <= 0} onClick={() => setMov('ENTRADA')} className={`${btn} bg-navy text-white`}><Icone emoji="📥" /> Entrada do parceiro</button>}
             {s.status === 'CONFIRMADO' && <button disabled={ocupado || info.fisico.comAgente <= 0} onClick={() => setMov('DEVOLUCAO')} className={`${btn} bg-orange-600 text-white`}><Icone emoji="📤" /> Devolver ao parceiro</button>}
             {['CONFIRMADO', 'ENCERRADO'].includes(s.status) && (
-              <button disabled={ocupado || v.aGerarOp <= 0.009} onClick={() => router.push(`/admin/op/nova?sublocacaoId=${id}`)} title={v.aGerarOp <= 0.009 ? 'Todo o custo já está em OP' : ''} className={`${btn} bg-white border border-line text-navy`}><Icone emoji="💳" /> Gerar OP {v.aGerarOp > 0.009 ? `(${formatarMoeda(v.aGerarOp)})` : ''}</button>
+              <button disabled={ocupado || v.aGerarOp <= 0.009} onClick={() => router.push(`/admin/op/nova?sublocacaoId=${id}`)} title={v.aGerarOp <= 0.009 ? 'Todo o custo já está em OP' : ''} className={`${btn} bg-white border border-line text-navy`}><Icone emoji="💳" /> {info.ops.some((o: any) => o.status !== 'REPROVADA') ? 'OP complementar' : 'Gerar OP'} {v.aGerarOp > 0.009 ? `(${formatarMoeda(v.aGerarOp)})` : ''}</button>
             )}
             {s.status !== 'CANCELADO' && <button disabled={ocupado} onClick={() => { setAv({ item_id: info.itens[0]?.id || 0, quantidade: '1', gravidade: 'MEDIA', descricao: '', valor_parceiro: '', repassar: !!info.os, valor_cliente: '' }); setAvaria(true); }} className={`${btn} bg-white border border-red-200 text-red-600`}><Icone emoji="⚠" /> Avaria</button>}
-            {ativa && podeEditar && <button disabled={ocupado} onClick={() => setEditar(true)} className={`${btn} bg-white border border-line text-navy`}><Icone emoji="✏️" /> Editar</button>}
+            {ativa && !emCorrecao && podeEditar && <button disabled={ocupado || !podeCorrigir} title={podeCorrigir ? '' : 'Já há OP com o Financeiro. Para mudar valores ou vencimentos, o Financeiro reprova a OP com o motivo e ela volta para correção.'} onClick={() => setEditar(true)} className={`${btn} bg-white border border-line text-navy`}><Icone emoji="✏️" /> Editar</button>}
             {ativa && podeEditar && <button disabled={ocupado} onClick={cancelar} className={`${btn} bg-white border border-line text-gray-500`}>Cancelar</button>}
           </div>
 
@@ -168,12 +212,16 @@ export default function SublocacaoPage() {
           <div className="grid lg:grid-cols-2 gap-4">
             <div className="bg-white rounded-xl border border-line shadow-sm p-5">
               <h2 className="text-sm font-semibold text-navy mb-3">Ordens de pagamento</h2>
-              {!info.ops.length && <p className="text-xs text-gray-400">Nenhuma OP ainda. {['CONFIRMADO', 'ENCERRADO'].includes(s.status) ? 'Use “Gerar OP”: ela abre preenchida com o parceiro, os itens e a OS.' : ''}</p>}
+              {!info.ops.length && <p className="text-xs text-gray-400">Nenhuma OP ainda. {s.status === 'SOLICITADO' ? 'A OP é gerada sozinha quando o parceiro confirmar.' : ['CONFIRMADO', 'ENCERRADO'].includes(s.status) ? 'A OP é gerada sozinha ao salvar com a forma de pagamento e os vencimentos.' : ''}</p>}
               <ul className="space-y-2 text-xs">
                 {info.ops.map((o: any) => (
                   <li key={o.id} className="flex justify-between items-center">
                     <span><strong>OP #{o.numero_op}</strong> · {new Date(o.data_criacao).toLocaleDateString('pt-BR')}{o.data_vencimento ? ` · vence ${formatarDataBR(o.data_vencimento)}` : ''}{o.pago_em ? ` · paga em ${new Date(o.pago_em).toLocaleDateString('pt-BR')}` : ''}</span>
-                    <span className="flex items-center gap-2"><strong>{formatarMoeda(Number(o.total_geral))}</strong><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS_OP[o.status] || 'bg-gray-100'}`}>{o.status}</span></span>
+                    <span className="flex flex-wrap items-center justify-end gap-1.5"><strong>{formatarMoeda(Number(o.total_geral))}</strong>
+                      {o.status === 'PENDENTE' && o.aguardando_cobranca && <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200">📨 aguardando cobrança</span>}
+                      {o.cobranca_conferida_em && <span title={o.cobranca_conferida_por || ''} className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-blue-50 text-blue-700 ring-blue-200">✔ conferida {new Date(o.cobranca_conferida_em).toLocaleDateString('pt-BR')}</span>}
+                      {o.alerta_vencimento && o.status !== 'REPROVADA' && <span title={o.alerta_vencimento} className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-orange-50 text-orange-700 ring-orange-200">⚠ vence antes do recebimento</span>}
+                      <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS_OP[o.status] || 'bg-gray-100'}`}>{o.status}</span></span>
                   </li>
                 ))}
               </ul>
@@ -201,6 +249,16 @@ export default function SublocacaoPage() {
               })}
             </ul>
           </div>
+
+          <div className="bg-white rounded-xl border border-line shadow-sm p-5">
+            <h2 className="text-sm font-semibold text-navy mb-3">Histórico</h2>
+            {!(info.historico || []).length && <p className="text-xs text-gray-400">Sem registros ainda.</p>}
+            <ul className="space-y-1.5 text-xs">
+              {(info.historico || []).map((h: any) => (
+                <li key={h.id}><span className="text-gray-500">{new Date(h.criado_em).toLocaleString('pt-BR')}</span> · <strong>{ACAO_HIST[h.acao] || h.acao}</strong>{h.usuario ? ` · ${h.usuario}` : ''}{h.detalhe ? <span className="block text-gray-600">{h.detalhe}</span> : null}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
 
@@ -213,8 +271,11 @@ export default function SublocacaoPage() {
           fornecedor: info.fornecedor ? { id: info.fornecedor.id, nome: info.fornecedor.nome } : null, data_retirada: s.data_retirada, data_devolucao: s.data_devolucao,
           valor_frete: Number(s.valor_frete) || null, vencimento: s.vencimento, contato: s.contato, condicoes: s.condicoes, observacoes: s.observacoes,
           itens: info.itens.map((i: any) => ({ produto_id: i.produto_id, nome: i.descricao, codigo: i.codigo, quantidade: String(i.quantidade).replace('.', ','), valor_unitario: String(i.valor_unitario).replace('.', ',') })),
+          pagamento: { forma: s.forma_pagamento, pix_tipo: pg.pix_tipo, pix_chave: pg.pix_chave, banco_codigo: pg.banco_codigo, banco_agencia: pg.banco_agencia, banco_conta: pg.banco_conta, banco_tipo: pg.banco_tipo, signatario_cpf: s.signatario_cpf, signatario_celular: s.signatario_celular, parcelas },
+          correcaoMotivo: emCorrecao ? s.correcao_motivo || 'Devolvida pelo Financeiro.' : null,
+          itensTravados: info.movimentos.length > 0,
         }}
-        onSalvo={(_, aviso) => { setEditar(false); toast(aviso || 'Sublocação atualizada.', aviso ? 'info' : 'success'); recarregarTela(); }} />
+        onSalvo={(_, aviso) => { setEditar(false); if (aviso) toast(aviso, 'info'); recarregarTela(); }} />
 
       <Modal open={avaria} onClose={() => setAvaria(false)} title="⚠ Avaria em equipamento do parceiro" headerColor="#B91C1C"
         footer={<div className="flex justify-end gap-2"><button onClick={() => setAvaria(false)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarAvaria} className={`${btn} bg-red-600 text-white`}>Registrar avaria</button></div>}>

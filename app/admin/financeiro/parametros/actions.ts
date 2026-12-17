@@ -98,3 +98,26 @@ export async function excluirCondicaoPagamentoAction(id: number, accessToken: st
     return { ok: false, erro: e.message };
   }
 }
+
+// ============================================================================
+// SUBLOCAÇÃO (2026-12-16): margem de segurança entre o recebimento previsto da
+// OS e o vencimento do fornecedor (vencimento antes disso → só avisa).
+// ============================================================================
+export async function parametrosSublocacaoAction(accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  const { data, error } = await ctx.db.from('financeiro_parametros').select('sublocacao_margem_dias, atualizado_por, atualizado_em').eq('id', 1).maybeSingle();
+  if (error) return { ok: false, erro: 'Falta rodar o SQL locacao_sublocacao_financeiro.sql.' };
+  return { ok: true, info: { margem: data?.sublocacao_margem_dias ?? 10, atualizado_por: data?.atualizado_por || null, atualizado_em: data?.atualizado_em || null } };
+}
+
+export async function salvarMargemSublocacaoAction(dias: number, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  const d = Math.trunc(Number(dias));
+  if (!Number.isFinite(d) || d < 0 || d > 180) return { ok: false, erro: 'A margem vai de 0 a 180 dias.' };
+  const { error } = await ctx.db.from('financeiro_parametros').upsert({ id: 1, sublocacao_margem_dias: d, atualizado_por: ctx.perfil.nome, atualizado_em: new Date().toISOString() });
+  if (error) return { ok: false, erro: error.message };
+  registrarLogAuditoria({ usuario_nome: ctx.perfil.nome, acao: `ALTEROU A MARGEM DA SUBLOCAÇÃO PARA ${d} DIAS`, setor: 'FINANCEIRO', equipamento_nome: 'Parâmetros do Financeiro' });
+  return { ok: true };
+}

@@ -25,6 +25,9 @@ const PAGTO: Record<string, { rotulo: string; cls: string }> = {
   SEM_OP: { rotulo: 'sem OP', cls: 'text-red-600' }, PARCIAL: { rotulo: 'OP parcial', cls: 'text-amber-700' },
   EM_OP: { rotulo: 'em OP', cls: 'text-blue-700' }, PAGO: { rotulo: 'pago', cls: 'text-emerald-700' }, SEM_CUSTO: { rotulo: 'sem custo', cls: 'text-gray-400' },
 };
+const SIT_FIN: Record<string, string> = {
+  CORRECAO: 'text-red-600', SEM_OP: 'text-red-600', AGUARDANDO_COBRANCA: 'text-amber-700', CONFERIDA: 'text-blue-700', PAGA: 'text-emerald-700',
+};
 const q3 = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 
 export default function SublocacoesPage() {
@@ -36,7 +39,7 @@ export default function SublocacoesPage() {
   const [busca, setBusca] = useState('');
   const [linhas, setLinhas] = useState<any[]>([]);
   const [podeEditar, setPodeEditar] = useState(false);
-  const [empresas, setEmpresas] = useState<{ id: number; nome: string }[]>([]);
+
   const [carregando, setCarregando] = useState(true);
   const [recarregar, setRecarregar] = useState(0);
   const [nova, setNova] = useState(false);
@@ -51,7 +54,7 @@ export default function SublocacoesPage() {
       setCarregando(true);
       const r = await listarSublocacoesAction({ status, busca: '' }, accessToken);
       if (!vivo) return;
-      if (r.ok) { setLinhas(r.info.linhas); setPodeEditar(r.info.podeEditar); setEmpresas(r.info.empresas || []); } else toast(r.erro || 'Erro ao carregar.', 'error');
+      if (r.ok) { setLinhas(r.info.linhas); setPodeEditar(r.info.podeEditar); } else toast(r.erro || 'Erro ao carregar.', 'error');
       setCarregando(false);
     })();
     return () => { vivo = false; };
@@ -123,17 +126,20 @@ export default function SublocacoesPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {!carregando && !visiveis.length && <tr><td colSpan={8} className="p-8 text-center text-gray-400 font-semibold text-xs ">Nenhuma sublocação. Elas nascem da falta na OS (“Sublocar o que falta”) ou em “+ Nova sublocação”.</td></tr>}
+                    {!carregando && !visiveis.length && <tr><td colSpan={8} className="p-8 text-center text-gray-400 font-semibold text-xs ">Nenhuma sublocação. Elas nascem da falta na OS (“Sublocar o que falta”) ou em “+ Nova sublocação”, sempre vinculadas a uma OS.</td></tr>}
                     {visiveis.map(l => (
                       <tr key={l.id} onClick={() => router.push(`/admin/locacoes/sublocacoes/${l.id}`)} className="border-t border-line hover:bg-surface-alt cursor-pointer">
                         <td className="px-3 py-2.5 whitespace-nowrap"><span className="font-bold text-navy">{l.numero}</span><span className={`ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(l.empresa_id)}`}>●</span></td>
                         <td className="px-3 py-2.5 font-semibold min-w-[160px]">{l.fornecedor}</td>
-                        <td className="px-3 py-2.5 min-w-[180px]">{l.os ? <><p className="font-semibold">{l.os}</p><p className="text-[11px] text-gray-500">{[l.cliente, l.evento].filter(Boolean).join(' · ')}</p></> : <span className="text-gray-400">avulsa</span>}</td>
+                        <td className="px-3 py-2.5 min-w-[180px]">{l.os ? <><p className="font-semibold">{l.os}</p><p className="text-[11px] text-gray-500">{[l.cliente, l.evento].filter(Boolean).join(' · ')}</p></> : <span className="text-gray-400">sem OS</span>}</td>
                         <td className="px-3 py-2.5 min-w-[200px] text-gray-600">{l.itens}</td>
                         <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(l.retirada)} a {formatarDataBR(l.devolucao)}</td>
                         <td className="px-3 py-2.5 text-right whitespace-nowrap">{q3(l.recebido)} / {q3(l.devolvido)} <span className="text-gray-400">de {q3(l.quantidade)}</span></td>
                         <td className="px-3 py-2.5 text-right whitespace-nowrap"><p className="font-bold">{formatarMoeda(l.custo)}</p><p className={`text-[11px] font-semibold ${PAGTO[l.pagamento]?.cls}`}>{PAGTO[l.pagamento]?.rotulo}</p></td>
-                        <td className="px-3 py-2.5"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS[l.status]?.cls}`}>{STATUS[l.status]?.rotulo}</span></td>
+                        <td className="px-3 py-2.5 min-w-[150px]"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS[l.status]?.cls}`}>{STATUS[l.status]?.rotulo}</span>
+                          {l.financeiro && SIT_FIN[l.financeiro.codigo] && <p className={`mt-1 text-[11px] font-semibold ${SIT_FIN[l.financeiro.codigo]}`}>💳 {l.financeiro.rotulo}</p>}
+                          {l.correcao && <p className="mt-1 text-[11px] text-red-600" title={l.correcao}>↩ {String(l.correcao).slice(0, 60)}{String(l.correcao).length > 60 ? '…' : ''}</p>}
+                          {l.alerta && l.status !== 'CANCELADO' && <p className="mt-1 text-[11px] text-orange-700" title={l.alerta}>⚠ vence antes do recebimento</p>}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -162,7 +168,7 @@ export default function SublocacoesPage() {
       </div>
 
       {accessToken && (
-        <FormSublocacao aberto={nova} onClose={() => setNova(false)} accessToken={accessToken} inicial={{ itens: [] }} empresas={empresas}
+        <FormSublocacao aberto={nova} onClose={() => setNova(false)} accessToken={accessToken} inicial={{ itens: [] }}
           onSalvo={(id, aviso) => { setNova(false); if (aviso) toast(aviso, 'info'); setRecarregar(v => v + 1); router.push(`/admin/locacoes/sublocacoes/${id}`); }} />
       )}
     </div>

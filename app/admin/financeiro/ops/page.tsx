@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { usePrompt } from '../../../components/ui/NotificationProvider';
 import Image from 'next/image';
-import { listarOPs, atualizarStatus, dispararEmailOP, reprovarOPAction, reabrirOPAction } from '../../op/actions';
+import { listarOPs, atualizarStatus, dispararEmailOP, reprovarOPAction, reabrirOPAction, conferirCobrancaOPAction } from '../../op/actions';
 import { conciliarOpsComContasPagarAction, conciliarOpsComItauAction, enviarOpParaPrimeStartAction } from './actions';
 import { sincronizarContasPagarP2sAction } from '../contas-pagar/actions';
 import { sincronizarParceirosP2sAction, sincronizarColaboradoresP2sAction } from '../../comercial/parceiros/actions';
@@ -55,6 +55,13 @@ interface OP {
   // aviso pra não reenviar manualmente, não uma confirmação de pagamento.
   pago_em?: string | null;
   pago_lote_id?: number | null;
+  // Sublocação × Financeiro (2026-12-16): OP de sublocação nasce aguardando a
+  // cobrança do fornecedor; o Financeiro confere antes de pagar.
+  sublocacao_id?: number | null;
+  aguardando_cobranca?: boolean | null;
+  cobranca_conferida_em?: string | null;
+  cobranca_conferida_por?: string | null;
+  alerta_vencimento?: string | null;
 }
 
 // Barra de filtros: rótulo fixo em cima de cada campo, pra saber qual é qual
@@ -264,8 +271,11 @@ export default function PainelFinanceiro() {
   // Cancelar o prompt (null) aborta sem nenhuma chamada.
   const reprovarOP = async (op: OP) => {
     if (!perfil) return;
-    const motivo = (await perguntar({ message: `Motivo da reprovação da OP #${op.numero_op} — ${op.empresa_recebedora} (opcional):`, defaultValue: '' }));
+    const motivo = (await perguntar({ message: op.sublocacao_id
+      ? `Motivo da reprovação da OP #${op.numero_op} — ${op.empresa_recebedora} (obrigatório: volta para a vendedora corrigir a sublocação):`
+      : `Motivo da reprovação da OP #${op.numero_op} — ${op.empresa_recebedora} (opcional):`, defaultValue: '' }));
     if (motivo === null) return;
+    if (op.sublocacao_id && !motivo.trim()) { setDialog({ open: true, type: 'error', title: 'Informe o motivo', msg: 'OP de sublocação: o motivo é obrigatório — ele volta para a vendedora corrigir.' }); return; }
     setDialog({
       open: true,
       type: 'confirm',
@@ -276,12 +286,25 @@ export default function PainelFinanceiro() {
         const res = await reprovarOPAction(op.id, motivo.trim(), perfil.accessToken);
         if (res.success) {
           await carregarDados();
-          setDialog(d => ({ ...d, open: false }));
+          if ((res as any).devolvida) setDialog({ open: true, type: 'success', title: 'OP reprovada', msg: `${(res as any).devolvida} Ela recebe o aviso com o motivo.` });
+          else setDialog(d => ({ ...d, open: false }));
         } else {
           setDialog({ open: true, type: 'error', title: 'Erro', msg: res.message });
         }
       }
     });
+  };
+
+  // Cobrança conferida (OP de sublocação): o fornecedor mandou a cobrança formal
+  // e ela bate com a OP — libera o pagamento e o BV da OS.
+  const conferirCobranca = async (op: OP) => {
+    if (!perfil) return;
+    const obs = await perguntar({ message: `Cobrança do fornecedor da OP #${op.numero_op} — ${op.empresa_recebedora} (${formatarMoeda(op.total_geral)}, vence ${formatarData(op.data_vencimento)}) recebida e conferida? Observação (opcional, ex.: nº da NF):`, defaultValue: '' });
+    if (obs === null) return;
+    setDialog({ open: true, type: 'loading', title: 'Aguarde...', msg: 'Registrando a conferência...' });
+    const res = await conferirCobrancaOPAction(op.id, obs.trim(), perfil.accessToken);
+    if (res.success) { await carregarDados(); setDialog(d => ({ ...d, open: false })); }
+    else setDialog({ open: true, type: 'error', title: 'Erro', msg: res.message || 'Falha.' });
   };
 
   // Reabrir OP reprovada por engano — volta pra PENDENTE.
@@ -727,6 +750,21 @@ export default function PainelFinanceiro() {
                           <span className={`px-2 py-1 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap ${statusAtual.includes('ASSINADO') ? 'bg-purple-100 text-purple-700 border border-purple-200' : statusAtual === 'PAGO' ? 'bg-green-100 text-green-700 border border-green-200' : statusAtual === 'REPROVADA' ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-amber-100 text-amber-700 border border-amber-200'}`}>
                             {statusAtual}
                           </span>
+                          {statusAtual === 'PENDENTE' && op.aguardando_cobranca && (
+                            <span title="OP de sublocação: aguardando a cobrança formal do fornecedor. Confira (📨) antes de pagar — só então entra em lote e libera o BV da OS." className="block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap bg-sky-100 text-sky-700 border border-sky-200">
+                              <Icone emoji="📨" /> Aguardando cobrança
+                            </span>
+                          )}
+                          {op.cobranca_conferida_em && (
+                            <span title={`Cobrança conferida por ${op.cobranca_conferida_por || '—'} em ${formatarData(op.cobranca_conferida_em)}`} className="block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <Icone emoji="✔" /> Cobrança conferida
+                            </span>
+                          )}
+                          {op.alerta_vencimento && statusAtual !== 'REPROVADA' && (
+                            <span title={op.alerta_vencimento} className="block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap bg-red-50 text-red-700 border border-red-200">
+                              <Icone emoji="⚠" /> Vence antes do recebimento
+                            </span>
+                          )}
                           {statusAtual === 'PENDENTE' && op.pago_em && (
                             <span title={`Enviado via Pix pelo lote do Financeiro em ${formatarData(op.pago_em)} — aguardando confirmação bancária, ainda não baixado como pago.`} className="block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap bg-blue-100 text-blue-700 border border-blue-200">
                               <Icone emoji="📡" /> Enviado via Pix
@@ -740,9 +778,15 @@ export default function PainelFinanceiro() {
                           <div className="flex items-center justify-center gap-1 flex-wrap">
                             {statusAtual === 'PENDENTE' ? (
                               <>
-                                <button onClick={() => confirmarBaixa(op.id, op.os_numero)} title="Baixar OP" className={`${botaoCls('sucesso', 'md')} w-8 justify-center shrink-0`}>
-                                  <Icone emoji="✅" />
-                                </button>
+                                {op.aguardando_cobranca ? (
+                                  <button onClick={() => conferirCobranca(op)} title="Cobrança do fornecedor recebida e conferida" className={`${botaoCls('primario', 'md')} w-8 justify-center shrink-0`}>
+                                    <Icone emoji="📨" />
+                                  </button>
+                                ) : (
+                                  <button onClick={() => confirmarBaixa(op.id, op.os_numero)} title="Baixar OP" className={`${botaoCls('sucesso', 'md')} w-8 justify-center shrink-0`}>
+                                    <Icone emoji="✅" />
+                                  </button>
+                                )}
                                 <button onClick={() => reprovarOP(op)} title="Reprovar OP" className={`${botaoCls('perigo', 'md')} w-8 justify-center shrink-0`}>
                                   <Icone emoji="❌" />
                                 </button>

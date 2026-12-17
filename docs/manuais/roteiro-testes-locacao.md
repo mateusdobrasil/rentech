@@ -88,7 +88,11 @@ Use a OS reservada da parte 2. A Ficha de Locação (FL) registra o que saiu e o
 - [ ] **Sublocar o que falta:** numa OS com falta (passo Falta da parte 2), 🤝 Sublocar o que falta e escolher um parceiro. Esperado: pedido de sublocação com os itens faltantes em Locações → Sublocações.
 - [ ] **Parceiro confirmou:** ✔ Parceiro confirmou. Esperado: a falta some e a OS consegue reservar.
 - [ ] **Entrada e devolução ao parceiro:** 📥 Entrada do parceiro e depois 📤 Devolver ao parceiro. Esperado: tudo devolvido encerra a sublocação; o equipamento do parceiro não ocupa o estoque próprio.
-- [ ] **Pagamento e avaria do parceiro:** abrir a Ordem de pagamento pré-preenchida e conferir parceiro, valor e natureza (**não salvar**); registrar ⚠ Avaria com custo cobrado pelo parceiro. Esperado: margem da OS recalculada com o custo.
+- [ ] **Pagamento obrigatório:** + Nova sublocação sem OS, sem forma de pagamento ou com parcelas que não fecham com o custo. Esperado: não salva e diz o que falta. Com vencimento antes da previsão de recebimento da OS + margem: aviso em vermelho e confirmação para salvar.
+- [ ] **OP automática:** ✔ Parceiro confirmou numa sublocação com 2 vencimentos. Esperado: 2 OPs em Financeiro → OPs com 📨 Aguardando cobrança, sem o botão Baixar e fora do lote de pagamento.
+- [ ] **Cobrança conferida:** em Financeiro → OPs, 📨 Cobrança conferida. Esperado: selo ✔ Cobrança conferida; a sublocação mostra "conferida pelo Financeiro" e o Histórico registra.
+- [ ] **Reprovação e correção:** reprovar a OP sem motivo (esperado: pede o motivo) e com motivo. Esperado: a sublocação fica ↩ devolvida para correção, a vendedora é avisada, ✏️ Corrigir abre o formulário com o motivo e, ao salvar, nasce uma OP nova aguardando cobrança.
+- [ ] **Avaria do parceiro:** registrar ⚠ Avaria com custo cobrado pelo parceiro. Esperado: margem da OS recalculada com o custo e 💳 OP complementar disponível pelo valor da avaria (abrir e **não salvar**).
 
 ## 5. Expedição
 
@@ -167,6 +171,7 @@ Exige 2FA. Use a ficha reservada da parte 2 com condição de pagamento "50% + 5
 - [ ] **Mês em aberto:** escolher o mês passado. Esperado: recebimentos do P2S e do sistema ligados às fichas; título com mais de uma ficha rateado. Conferir 3 vendedores com a planilha usada hoje.
 - [ ] **Fechar e reabrir:** Marcar paga num vendedor e depois Reabrir. Esperado: lançamento gravado e desfeito.
 - [ ] **Sublocação:** ficha do sistema com sublocação de custo conhecido e todos os títulos pagos. Esperado: selo 🤝 sublocação na linha e comissão = % × (cobrado − custo), proporcional ao recebido.
+- [ ] **BV travado pela sublocação:** a mesma ficha com a OP da sublocação ainda aguardando a cobrança. Esperado: a linha fica em "BV aguardando quitação da OS" com "sublocação pendente — …"; depois da 📨 Cobrança conferida, o BV é liberado.
 - [ ] **Quitação:** ficha com só parte faturada ou paga. Esperado: aparece em "BV aguardando quitação da OS" e não entra no fechamento; paga a última parcela, o BV inteiro é liberado no mês.
 - [ ] **Assinatura e OP:** com "Assinatura em modo teste", enviar o demonstrativo, assinar pelo link e clicar Atualizar. Esperado: "demonstrativo assinado", ⬇ Assinado baixa o PDF e 💸 Gerar OP abre a Nova OP com RH — 3.20 BV e o Pix do vendedor (não enviar a OP no teste).
 - [ ] **Relatórios:** abrir os 12 relatórios em 90 dias e baixar o Excel de cada um. Esperado: nenhum erro; vendedor de teste vê só a carteira em Clientes, Eventos e Comissão.

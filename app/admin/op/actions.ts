@@ -10,6 +10,9 @@ import { ItemOPNormalizado, validarNovaOP, validarItensOP } from './utils';
 import { criarContaPagarParaOP, atualizarContaPagarParaOP } from '../financeiro/ops/enviarOpP2sCore';
 import { excluirObjeto } from '../../lib/p2s';
 import { opEmEmpresaCongelada, MSG_P2S_CONGELADO } from '../../lib/virada/estado';
+import { conferirCobrancaOp, devolverSublocacaoParaCorrecao } from '../../lib/locacao/sublocacaoFinanceiro';
+import { registrarHistoricoSublocacao, faltaSqlSublocacao, MSG_SQL_SUBLOCACAO } from '../../lib/locacao/sublocacaoPagamento';
+import { avisarCorrecaoSublocacao } from '../../lib/locacao/avisoSublocacao';
 
 // ============================================================================
 // CLIENTE ADMIN: IGNORA RLS PARA OPERAÇÕES DO SERVIDOR
@@ -225,6 +228,9 @@ export async function criarOP(data: NovaOPData, accessToken: string) {
     if (!sub) return { success: false, message: 'Sublocação de origem não encontrada.' };
     if (!empresaPermitida(empresasPermitidas, sub.empresa_id)) return { success: false, message: 'Você não tem acesso à empresa desta sublocação.' };
     if (!['CONFIRMADO', 'ENCERRADO'].includes(sub.status)) return { success: false, message: 'A sublocação precisa estar confirmada para gerar OP.' };
+    // 2026-12-16: OP de sublocação nasce aguardando a cobrança do fornecedor
+    // (o Financeiro confere antes de pagar; libera o BV da OS)
+    (data as any).aguardando_cobranca = true;
   } else {
     delete data.sublocacao_id;
   }
@@ -253,13 +259,20 @@ export async function criarOP(data: NovaOPData, accessToken: string) {
       telefone_recebedora: data.telefone_recebedora || '',
     };
 
-    const { data: novaOp, error } = await supabaseAdmin
+    let { data: novaOp, error } = await supabaseAdmin
       .from('op_ordens_pagamento')
       .insert([payload])
       .select('id, numero_op')
       .single();
+    // antes do SQL da sublocação × Financeiro a coluna não existe: grava sem ela
+    if (error && (payload as any).aguardando_cobranca && /aguardando_cobranca/.test(error.message || '')) {
+      delete (payload as any).aguardando_cobranca;
+      ({ data: novaOp, error } = await supabaseAdmin.from('op_ordens_pagamento').insert([payload]).select('id, numero_op').single());
+    }
 
     if (error) throw error;
+    if (!novaOp) throw new Error('OP não gravada.');
+    if (data.sublocacao_id) await registrarHistoricoSublocacao(supabaseAdmin as any, data.sublocacao_id, 'OP_GERADA', `OP #${novaOp.numero_op} criada à mão por ${payload.responsavel_nome} — ${Number(payload.total_geral).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}, vence ${String(payload.data_vencimento).split('-').reverse().join('/')}; aguardando a cobrança do fornecedor.`, perfil.nome);
 
     registrarLogAuditoria({
       usuario_nome: payload.responsavel_nome,
@@ -319,6 +332,10 @@ export async function atualizarStatus(opId: string, novoStatus: string, accessTo
   const { perfil } = acesso;
 
   try {
+    if (novoStatus === 'PAGO') {
+      const { data: atual, error: eA } = await supabaseAdmin.from('op_ordens_pagamento').select('aguardando_cobranca').eq('id', opId).maybeSingle();
+      if (!eA && atual?.aguardando_cobranca) return { success: false, message: 'Esta OP de sublocação está aguardando a cobrança do fornecedor: confira a cobrança (📨 Cobrança conferida) antes de dar baixa.' };
+    }
     const { error } = await supabaseAdmin
       .from('op_ordens_pagamento')
       .update({ status: novoStatus, updated_at: new Date().toISOString() })
@@ -356,12 +373,14 @@ export async function reprovarOPAction(opId: string, motivo: string, accessToken
   try {
     const { data: op, error: buscaError } = await supabaseAdmin
       .from('op_ordens_pagamento')
-      .select('status, observacao, os_numero, p2s_conta_pagar_oid')
+      .select('status, observacao, os_numero, numero_op, p2s_conta_pagar_oid, sublocacao_id')
       .eq('id', opId)
       .single();
     if (buscaError) throw buscaError;
     if (!op) return { success: false, message: 'OP não encontrada.' };
     if (op.status !== 'PENDENTE') return { success: false, message: `Só é possível reprovar uma OP pendente (status atual: ${op.status}).` };
+    // sublocação: o motivo volta para a vendedora corrigir (obrigatório)
+    if (op.sublocacao_id && !String(motivo || '').trim()) return { success: false, message: 'OP de sublocação: informe o motivo — ele volta para a vendedora corrigir.' };
 
     const notaReprovacao = `[REPROVADA em ${new Date().toLocaleString('pt-BR')} por ${perfil.nome}]${motivo ? `: ${motivo}` : ''}`;
 
@@ -407,10 +426,42 @@ export async function reprovarOPAction(opId: string, motivo: string, accessToken
       equipamento_nome: `OS ${op.os_numero || 'S/N'}`,
     });
 
+    // Sublocação × Financeiro (2026-12-16): volta para a vendedora corrigir + aviso
+    let devolvida: string | null = null;
+    if (op.sublocacao_id) {
+      try {
+        const dev = await devolverSublocacaoParaCorrecao(supabaseAdmin as any, op.sublocacao_id, op.numero_op, motivo, perfil.nome);
+        if (dev) {
+          const { data: sub } = await supabaseAdmin.from('locacao_sublocacoes').select('ficha_reserva_id').eq('id', op.sublocacao_id).maybeSingle();
+          await avisarCorrecaoSublocacao({ sublocacaoId: dev.sublocacaoId, numero: dev.numero, osNumero: dev.osNumero, motivo: motivo.trim(), responsavelPerfilId: dev.responsavelPerfilId, fichaId: sub?.ficha_reserva_id ?? null });
+          devolvida = `${dev.numero} voltou para ${dev.responsavelNome || 'a vendedora'} corrigir.`;
+        }
+      } catch (e: any) {
+        console.error('OP reprovada, mas a sublocação não voltou para correção:', e);
+      }
+    }
+
+    revalidatePath('/admin');
+    return { success: true, devolvida };
+  } catch (error: any) {
+    return { success: false, message: error.message };
+  }
+}
+
+// 3.1.1 Cobrança conferida (2026-12-16) — OP de sublocação nasce "aguardando a
+// cobrança do fornecedor"; ao receber a cobrança formal e conferir valores,
+// vencimento e condição, o Financeiro marca aqui. Libera o pagamento e o BV da OS.
+export async function conferirCobrancaOPAction(opId: string, observacao: string, accessToken: string) {
+  const acesso = await validarAcesso(accessToken, '/admin/financeiro/ops');
+  if (!acesso.ok) return { success: false, message: acesso.message };
+  const { perfil } = acesso;
+  try {
+    const r = await conferirCobrancaOp(supabaseAdmin as any, opId, perfil.nome, observacao);
+    registrarLogAuditoria({ usuario_nome: perfil.nome, acao: `CONFERIU A COBRANÇA DA OP #${r.numero_op}${observacao?.trim() ? ` — ${observacao.trim()}` : ''}`, setor: 'OP', equipamento_id: opId });
     revalidatePath('/admin');
     return { success: true };
   } catch (error: any) {
-    return { success: false, message: error.message };
+    return { success: false, message: faltaSqlSublocacao(error) ? MSG_SQL_SUBLOCACAO : error.message };
   }
 }
 
@@ -431,6 +482,12 @@ export async function reabrirOPAction(opId: string, accessToken: string) {
     if (buscaError) throw buscaError;
     if (!op) return { success: false, message: 'OP não encontrada.' };
     if (op.status !== 'REPROVADA') return { success: false, message: `Só é possível reabrir uma OP reprovada (status atual: ${op.status}).` };
+    const { data: opSub } = await supabaseAdmin.from('op_ordens_pagamento').select('sublocacao_id').eq('id', opId).maybeSingle();
+    const sublocacaoId: number | null = opSub?.sublocacao_id ?? null;
+    if (sublocacaoId) {
+      const { data: outra } = await supabaseAdmin.from('op_ordens_pagamento').select('numero_op').eq('sublocacao_id', sublocacaoId).neq('id', opId).neq('status', 'REPROVADA').limit(1).maybeSingle();
+      if (outra) return { success: false, message: `A sublocação já foi corrigida e tem a OP #${outra.numero_op} em aberto — reabrir esta duplicaria o pagamento.` };
+    }
 
     const { error } = await supabaseAdmin
       .from('op_ordens_pagamento')
@@ -456,6 +513,11 @@ export async function reabrirOPAction(opId: string, accessToken: string) {
       } catch (p2sError: any) {
         console.error('OP reaberta, mas houve um erro ao recriar a Conta a Pagar no PrimeStart:', p2sError);
       }
+    }
+
+    if (sublocacaoId) {
+      const { error: eS } = await supabaseAdmin.from('locacao_sublocacoes').update({ correcao_pendente: false, atualizado_em: new Date().toISOString() }).eq('id', sublocacaoId);
+      if (!eS) await registrarHistoricoSublocacao(supabaseAdmin as any, sublocacaoId, 'OP_REABERTA', `Financeiro reabriu a OP #${op.numero_op} (reprovação desfeita) — a correção deixou de ser necessária.`, perfil.nome);
     }
 
     registrarLogAuditoria({

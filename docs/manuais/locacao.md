@@ -184,7 +184,32 @@ A falta aparece em três lugares: no Verificar disponibilidade da ficha, na list
 
 - A sublocação registra o parceiro, os equipamentos, o período, o custo, a entrada (veio do parceiro) e a devolução (voltou para ele). A situação vai de Solicitada a Confirmada e fica Encerrada quando tudo foi devolvido.
 - Confirmada pelo parceiro, a quantidade sublocada deixa de pesar no nosso estoque e a ficha pode ser reservada.
-- O pagamento ao parceiro sai por OP já preenchida (sem OP, OP parcial, em OP, pago). A tela também mostra a margem da OS (receita do item × custo da sublocação). Os cartões mostram o que está com a gente agora e o que falta pagar fora de OP.
+- **Toda sublocação é vinculada a uma OS.** Quem cadastra é a vendedora responsável pela OS; a vendedora com carteira só encontra as OS dos clientes dela. Não existe mais sublocação avulsa.
+- A tela também mostra a margem da OS (receita do item × custo da sublocação). Os cartões mostram o que está com a gente agora e o que falta pagar fora de OP.
+
+#### Pagamento ao parceiro: preenchimento obrigatório
+
+Ao cadastrar, a vendedora informa o que foi negociado com o fornecedor. Sem esses dados a sublocação não é salva:
+
+- **Condição negociada** (texto, por exemplo "30 dias após a devolução").
+- **Forma de pagamento:** PIX (tipo e chave), Transferência (banco, agência e conta) ou Boleto (o boleto vem com a cobrança do fornecedor).
+- **Signatário do recibo:** CPF e celular de quem assina pelo fornecedor.
+- **Vencimentos:** uma ou mais parcelas, com data e valor. A soma tem que fechar com o custo (equipamentos + frete). O botão **Dividir o custo em 1–4×** monta as parcelas.
+
+Ao escolher o fornecedor, os dados de pagamento vêm preenchidos da última sublocação ou OP dele. Confira antes de salvar.
+
+**Vencimento × recebimento da OS:** o fornecedor deve vencer **depois** da previsão de recebimento da OS mais a margem de segurança. A previsão é a **primeira parcela** do cliente: o 1º título da OS ou, sem título, a condição de pagamento da OS. A margem fica em **Financeiro → Parâmetros do Financeiro → 🤝 Sublocação** (padrão 10 dias). Parcela que vence antes aparece em vermelho no formulário; a sublocação pode ser salva mesmo assim, depois de confirmar, e a OP chega ao Financeiro com o selo **⚠ Vence antes do recebimento**.
+
+#### OP automática e conferência pelo Financeiro
+
+1. **Parceiro confirmou** (ou a sublocação já nasce confirmada): o sistema gera sozinho **uma OP por vencimento**, com o fornecedor, a forma de pagamento, os valores e a OS. A vendedora não precisa abrir a OP.
+2. A OP fica **📨 Aguardando cobrança** em Financeiro → OPs. Nesse estado ela não pode ser baixada e não entra no lote de pagamento.
+3. Quando a cobrança formal do fornecedor chega, o Financeiro confere valores, vencimentos e condição e clica em **📨 Cobrança conferida** (pode escrever uma observação). A OP passa a **✔ Cobrança conferida** e segue o fluxo normal: lote, pagamento e baixa.
+4. **Divergência:** o Financeiro **reprova** a OP com o motivo (obrigatório em OP de sublocação). A sublocação volta **↩ para correção**: a vendedora recebe o aviso (push, WhatsApp e e-mail, pela automação "Sublocação devolvida para correção"), vê o motivo no topo da sublocação e clica em **✏️ Corrigir**. Ao salvar a correção, uma OP nova é gerada e volta para o Financeiro.
+5. Depois que a OP existe, a sublocação só muda pela correção: o botão Editar fica bloqueado até o Financeiro reprovar. Se já houve entrada do parceiro, a correção muda só valores, pagamento e datas, não os equipamentos.
+6. Custo que aparece depois (por exemplo, avaria cobrada pelo parceiro) entra pelo botão **💳 OP complementar**, que também nasce aguardando a cobrança.
+
+A sublocação mostra a situação no Financeiro (sem OP, aguardando cobrança, devolvida para correção, conferida, paga), os dados de pagamento, os vencimentos, as OPs com os selos e o **Histórico** com criação, confirmação, OPs geradas, conferências, reprovações e correções, com data e usuário. A lista de sublocações e o painel 🤝 Sublocação da OS mostram a mesma situação.
 - **Comissão:** ficha com sublocação comissiona sobre o valor cobrado menos o custo da sublocação (equipamentos + frete + avaria cobrada pelo parceiro, mesmo antes de a OP ser paga). O custo é abatido proporcionalmente em cada recebimento. Em Comercial → Comissões a ficha aparece com o selo 🤝 sublocação.
 - A aba Ranking de parceiros e produtos mostra com quem e o que mais se subloca.
 
@@ -436,6 +461,7 @@ Depois da virada, cada baixa entra no extrato como entrada na conta escolhida, o
 
 - **Quando o BV é liberado:** só com o faturamento da OS **quitado** pelo cliente, ou seja, nada a faturar e todos os títulos da OS pagos. Até lá, os recebimentos ficam no quadro "BV aguardando quitação da OS", com o BV previsto e o que falta. Quando a OS quita, todos os recebimentos dela entram juntos no mês da quitação.
 - **Sublocação:** a OS com sublocação comissiona sobre o valor cobrado menos o custo da sublocação (selo 🤝).
+- **BV travado pela sublocação:** enquanto alguma sublocação da OS estiver pendente (aguardando o parceiro, sem OP, com OP aguardando a cobrança ou devolvida para correção), o BV daquela OS fica em "BV aguardando quitação da OS" com o motivo "sublocação pendente — …". Ele é liberado quando o Financeiro confere a cobrança (ou paga a OP), no mês da conferência, se for depois da quitação do cliente. O painel 🤝 Sublocação da OS mostra 🔒 enquanto o BV está travado.
 - **Fechamento do mês:** 🔒 Fechar grava o BV de cada vendedor. Depois, em cada fechamento:
   1. **📄 Demonstrativo:** o PDF com as fichas, os recebimentos, a % aplicada e o total.
   2. **✍️ Enviar p/ assinatura:** o vendedor recebe o link da Autentique pelo WhatsApp (ou e-mail) da Ficha do RH, e só o CPF dele assina. Com "Assinatura em modo teste" marcado nada é enviado: você abre o link e assina.

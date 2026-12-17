@@ -413,7 +413,11 @@ export async function montarLoteSalariosAction(payload: {
       const { data: ops } = await db.from('op_ordens_pagamento')
         .select('id, numero_op, empresa_id, empresa_recebedora, cnpj_cpf_recebedora, tipo_pagamento, chave_pix, dados_pagamento, total_geral, data_vencimento, banco_codigo, banco_agencia, banco_conta, banco_tipo')
         .eq('status', 'PENDENTE').is('pago_em', null);
-      opsPendentes = ops || [];
+      // OP de sublocação aguardando a cobrança do fornecedor não entra no lote
+      // até o Financeiro conferir (2026-12-16). Antes do SQL a coluna não existe.
+      const { data: aguardando, error: eAg } = await db.from('op_ordens_pagamento').select('id').eq('status', 'PENDENTE').eq('aguardando_cobranca', true);
+      const bloqueadas = new Set(eAg ? [] : (aguardando || []).map(o => o.id as string));
+      opsPendentes = (ops || []).filter(o => !bloqueadas.has(o.id));
     }
 
     // CONTAS A PAGAR (P2S) — mesmo tratamento de item isolado da OP (não

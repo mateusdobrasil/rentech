@@ -23,6 +23,10 @@ import { dataValida, hojeISO, somarDias } from './datas';
 import { formatarDocumento } from './pdfBase';
 import { naturezaSublocacao } from '../financeiro/planoContas';
 import { iniciarOcorrencia } from './ocorrencias';
+import {
+  validarPagamentoSublocacao, colunasPagamento, previsaoRecebimentoOs, alertaVencimentos, registrarHistoricoSublocacao,
+  faltaSqlSublocacao, MSG_SQL_SUBLOCACAO, type PagamentoSublocacao,
+} from './sublocacaoPagamento';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 export type StatusSublocacao = 'SOLICITADO' | 'CONFIRMADO' | 'ENCERRADO' | 'CANCELADO';
@@ -47,7 +51,10 @@ export interface DadosSublocacao {
   observacoes?: string | null;
   itens: ItemSublocacaoEntrada[];
   confirmar?: boolean;   // o parceiro já confirmou
+  /** Pagamento negociado com o fornecedor (2026-12-16): forma, dados, signatário e parcelas. */
+  pagamento?: PagamentoSublocacao | null;
 }
+export interface ResponsavelSublocacao { perfilId: string; nome: string }
 
 // ============================================================================
 // LEITURA
@@ -58,10 +65,11 @@ export async function carregarSublocacao(db: Db, id: number) {
     .eq('id', id).maybeSingle();
   if (error) throw error;
   if (!s) return null;
+  const rH: any = await db.from('locacao_sublocacao_historico').select('id, acao, detalhe, usuario, criado_em').eq('sublocacao_id', id).order('criado_em', { ascending: false });
   const [rI, rM, rO, rA, rF] = await Promise.all([
     db.from('locacao_sublocacao_itens').select('*, produto:produtos(codigo_formatado, categoria_nome)').eq('sublocacao_id', id).order('ordem').order('id'),
     db.from('locacao_sublocacao_movimentos').select('*').eq('sublocacao_id', id).order('criado_em', { ascending: false }),
-    db.from('op_ordens_pagamento').select('id, numero_op, status, total_geral, data_criacao, data_vencimento, pago_em').eq('sublocacao_id', id).order('data_criacao'),
+    db.from('op_ordens_pagamento').select('*').eq('sublocacao_id', id).order('data_criacao'),
     db.from('locacao_avarias').select('id, produto_id, quantidade, gravidade, descricao, valor_parceiro, status_cobranca, valor_cobranca, registrada_por, registrada_em').eq('sublocacao_id', id).order('registrada_em'),
     s.ficha_reserva_id
       ? db.from('locacao_fichas_reserva').select('id, status, data_inicio, data_fim, parceiro:parceiros(nome_exibicao, nome_completo), evento:eventos_feiras(nome)').eq('id', s.ficha_reserva_id).maybeSingle()
@@ -90,7 +98,7 @@ export async function carregarSublocacao(db: Db, id: number) {
     numero: numeroSublocacao(s.id),
     fornecedor: s.fornecedor ? { id: s.fornecedor.id, nome: nomeParceiro(s.fornecedor), documento: formatarDocumento(s.fornecedor.cnpj, s.fornecedor.cpf), telefone: s.fornecedor.telefone1, email: s.fornecedor.email1 } : null,
     os: os ? { id: os.id, numero: numeroFichaPorId(os.id), status: os.status, cliente: nomeParceiro(os.parceiro), evento: os.evento?.nome || null, inicio: os.data_inicio, fim: os.data_fim } : null,
-    itens, movimentos: movs, ops, avarias: rA.data || [],
+    itens, movimentos: movs, ops, avarias: rA.data || [], historico: rH.error ? [] : (rH.data || []),
     valores: { custoItens, frete: n(s.valor_frete), custoAvarias, custoTotal, emOp, pago, aGerarOp: Math.max(0, arred(custoTotal - emOp)) },
     fisico: {
       aReceber: arred3(itens.reduce((a, i) => a + i.aReceber, 0)),
@@ -113,7 +121,18 @@ function validar(d: DadosSublocacao): string | null {
   const itens = (d.itens || []).filter(i => i.produto_id && n(i.quantidade) > 0);
   if (!itens.length) return 'Inclua ao menos um equipamento.';
   if (itens.some(i => n(i.valor_unitario) < 0)) return 'Valor negativo em algum item.';
-  return null;
+  return validarPagamentoSublocacao(d.pagamento, custoBase(d), d.condicoes);
+}
+
+/** Itens + frete: o que as parcelas negociadas precisam somar. */
+export const custoBase = (d: Pick<DadosSublocacao, 'itens' | 'valor_frete'>) =>
+  arred((d.itens || []).filter(i => i.produto_id && n(i.quantidade) > 0).reduce((a, i) => a + arred(arred3(n(i.quantidade)) * arred(n(i.valor_unitario))), 0) + arred(n(d.valor_frete)));
+
+/** Colunas do pagamento + alerta de vencimento (previsão de recebimento da OS + margem). */
+async function colunasFinanceiras(db: Db, fichaId: number | null, p: PagamentoSublocacao) {
+  const cols = colunasPagamento(p);
+  const prev = fichaId ? await previsaoRecebimentoOs(db, fichaId) : null;
+  return { ...cols, vencimento: cols.parcelas[0]?.vencimento || null, previsao_recebimento: prev?.data || null, alerta_vencimento: prev ? alertaVencimentos(cols.parcelas, prev) : null };
 }
 
 async function linhasItens(db: Db, sublocacaoId: number, itens: ItemSublocacaoEntrada[]) {
@@ -141,7 +160,9 @@ async function rerreservarOs(db: Db, fichaId: number | null): Promise<string | n
   return r.erro || `A OS ${numeroFichaPorId(fichaId)} ficou com falta: ${(r.faltas || []).map(x => `${x.falta}× ${x.nome}`).join(', ')} — a reserva anterior foi mantida.`;
 }
 
-export async function criarSublocacao(db: Db, d: DadosSublocacao, usuario: string): Promise<{ id: number; aviso: string | null }> {
+export async function criarSublocacao(db: Db, d: DadosSublocacao, usuario: string, responsavel?: ResponsavelSublocacao | null): Promise<{ id: number; aviso: string | null; alerta: string | null }> {
+  // OS obrigatória (2026-12-16): toda sublocação nasce numa OS, com a vendedora dela
+  if (!d.ficha_reserva_id) throw new Error('Escolha a OS do cliente: toda sublocação é vinculada a uma OS.');
   const erro = validar(d);
   if (erro) throw new Error(erro);
   if (d.ficha_reserva_id) {
@@ -152,42 +173,72 @@ export async function criarSublocacao(db: Db, d: DadosSublocacao, usuario: strin
     if (['PERDIDO', 'CANCELADA', 'FINALIZADA'].includes(f.status)) throw new Error(`A OS está ${f.status}.`);
   }
   const confirmar = !!d.confirmar;
+  const fin = await colunasFinanceiras(db, d.ficha_reserva_id || null, d.pagamento!);
   const { data: s, error } = await db.from('locacao_sublocacoes').insert({
+    ...fin, responsavel_perfil_id: responsavel?.perfilId || null, responsavel_nome: responsavel?.nome || usuario,
     empresa_id: d.empresa_id, fornecedor_id: d.fornecedor_id, ficha_reserva_id: d.ficha_reserva_id || null,
     status: confirmar ? 'CONFIRMADO' : 'SOLICITADO', data_retirada: d.data_retirada, data_devolucao: d.data_devolucao,
-    valor_frete: arred(n(d.valor_frete)), vencimento: d.vencimento || null, contato: d.contato?.trim() || null,
+    valor_frete: arred(n(d.valor_frete)), contato: d.contato?.trim() || null,
     condicoes: d.condicoes?.trim() || null, observacoes: d.observacoes?.trim() || null, criado_por: usuario,
     confirmado_por: confirmar ? usuario : null, confirmado_em: confirmar ? new Date().toISOString() : null,
   }).select('id').single();
-  if (error) throw error;
+  if (error) { if (faltaSqlSublocacao(error)) throw new Error(MSG_SQL_SUBLOCACAO); throw error; }
   const linhas = await linhasItens(db, s.id, d.itens);
   const { error: eI } = await db.from('locacao_sublocacao_itens').insert(linhas);
   if (eI) { await db.from('locacao_sublocacoes').delete().eq('id', s.id); throw eI; }
   await historicoOs(db, d.ficha_reserva_id || null, usuario, 'SUBLOCACAO', `${numeroSublocacao(s.id)} ${confirmar ? 'confirmada' : 'solicitada'}: ${linhas.map(l => `${l.quantidade}× ${l.descricao}`).join(', ')}`);
+  await registrarHistoricoSublocacao(db, s.id, confirmar ? 'CRIADA_CONFIRMADA' : 'CRIADA', `Cadastrada ${confirmar ? 'já confirmada pelo parceiro' : 'como solicitada'}: ${linhas.map(l => `${l.quantidade}× ${l.descricao}`).join(', ')} — custo ${custoBase(d).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}, ${fin.parcelas.length} vencimento(s).${fin.alerta_vencimento ? ` ⚠ ${fin.alerta_vencimento}` : ''}`, usuario);
   const aviso = confirmar ? await rerreservarOs(db, d.ficha_reserva_id || null) : null;
-  return { id: s.id, aviso };
+  return { id: s.id, aviso, alerta: fin.alerta_vencimento };
 }
 
 /** Edita valores/itens/datas enquanto não houve entrada nem OP (não reprovada). */
-export async function editarSublocacao(db: Db, id: number, d: Omit<DadosSublocacao, 'empresa_id' | 'ficha_reserva_id' | 'confirmar'>, usuario: string): Promise<{ aviso: string | null }> {
+/**
+ * Edita enquanto não há OP em aberto (reprovada não conta). Devolvida pelo
+ * Financeiro, pode corrigir mesmo depois da entrada/encerramento — aí só os
+ * valores, o pagamento e as datas; os equipamentos e as quantidades ficam.
+ */
+export async function editarSublocacao(db: Db, id: number, d: Omit<DadosSublocacao, 'empresa_id' | 'ficha_reserva_id' | 'confirmar'>, usuario: string): Promise<{ aviso: string | null; alerta: string | null; eraCorrecao: boolean }> {
   const atual = await carregarSublocacao(db, id);
   if (!atual) throw new Error('Sublocação não encontrada.');
   const s = atual.sublocacao;
-  if (!['SOLICITADO', 'CONFIRMADO'].includes(s.status)) throw new Error(`Sublocação ${s.status.toLowerCase()} não pode ser editada.`);
-  if (atual.movimentos.length) throw new Error('Já houve entrada de equipamento — não dá mais para mudar os itens.');
-  if (atual.ops.some((o: any) => o.status !== 'REPROVADA')) throw new Error('Já existe OP para esta sublocação — reprove a OP antes de editar.');
+  const correcao = !!s.correcao_pendente;
+  if (!(['SOLICITADO', 'CONFIRMADO'].includes(s.status) || (s.status === 'ENCERRADO' && correcao))) throw new Error(`Sublocação ${s.status.toLowerCase()} não pode ser editada.`);
+  if (atual.ops.some((o: any) => o.status !== 'REPROVADA')) throw new Error('Já existe OP em aberto para esta sublocação — o Financeiro precisa reprová-la antes de editar.');
   const erro = validar({ ...d, empresa_id: s.empresa_id });
   if (erro) throw new Error(erro);
-  await db.from('locacao_sublocacoes').update({
+  // com entrada registrada, os equipamentos/quantidades não mudam (movimentos apontam para os itens)
+  const travarItens = atual.movimentos.length > 0;
+  if (travarItens) {
+    const chave = (l: { produto_id: number; quantidade: number }[]) => l.map(i => `${i.produto_id}:${arred3(n(i.quantidade))}`).sort().join('|');
+    const novos = (d.itens || []).filter(i => i.produto_id && n(i.quantidade) > 0);
+    if (chave(novos) !== chave(atual.itens)) throw new Error('Já houve entrada de equipamento — dá para corrigir valores, pagamento e datas, mas não os equipamentos e as quantidades.');
+  }
+  const fin = await colunasFinanceiras(db, s.ficha_reserva_id, d.pagamento!);
+  const { error: eU } = await db.from('locacao_sublocacoes').update({
+    ...fin,
     fornecedor_id: d.fornecedor_id, data_retirada: d.data_retirada, data_devolucao: d.data_devolucao, valor_frete: arred(n(d.valor_frete)),
-    vencimento: d.vencimento || null, contato: d.contato?.trim() || null, condicoes: d.condicoes?.trim() || null, observacoes: d.observacoes?.trim() || null,
+    contato: d.contato?.trim() || null, condicoes: d.condicoes?.trim() || null, observacoes: d.observacoes?.trim() || null,
     atualizado_em: new Date().toISOString(),
   }).eq('id', id);
-  await db.from('locacao_sublocacao_itens').delete().eq('sublocacao_id', id);
-  const { error } = await db.from('locacao_sublocacao_itens').insert(await linhasItens(db, id, d.itens));
-  if (error) throw error;
-  await historicoOs(db, s.ficha_reserva_id, usuario, 'SUBLOCACAO', `${numeroSublocacao(id)} editada`);
-  return { aviso: s.status === 'CONFIRMADO' ? await rerreservarOs(db, s.ficha_reserva_id) : null };
+  if (eU) { if (faltaSqlSublocacao(eU)) throw new Error(MSG_SQL_SUBLOCACAO); throw eU; }
+  if (travarItens) {
+    // só o custo unitário muda, item a item (mesmo produto e quantidade)
+    const fila = [...(d.itens || [])].filter(i => i.produto_id && n(i.quantidade) > 0);
+    for (const it of atual.itens) {
+      const k = fila.findIndex(x => x.produto_id === it.produto_id && Math.abs(arred3(n(x.quantidade)) - it.quantidade) < 1e-9);
+      const novo = fila.splice(k, 1)[0];
+      const vu = arred(n(novo.valor_unitario));
+      if (Math.abs(vu - it.valor_unitario) > 0.001) await db.from('locacao_sublocacao_itens').update({ valor_unitario: vu, valor_total: arred(it.quantidade * vu) }).eq('id', it.id);
+    }
+  } else {
+    await db.from('locacao_sublocacao_itens').delete().eq('sublocacao_id', id);
+    const { error } = await db.from('locacao_sublocacao_itens').insert(await linhasItens(db, id, d.itens));
+    if (error) throw error;
+  }
+  await historicoOs(db, s.ficha_reserva_id, usuario, 'SUBLOCACAO', `${numeroSublocacao(id)} ${correcao ? 'corrigida' : 'editada'}`);
+  await registrarHistoricoSublocacao(db, id, correcao ? 'CORRIGIDA' : 'EDITADA', `${correcao ? 'Corrigida após a reprovação do Financeiro' : 'Editada'} — custo ${custoBase(d).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}, ${fin.parcelas.length} vencimento(s).${fin.alerta_vencimento ? ` ⚠ ${fin.alerta_vencimento}` : ''}`, usuario);
+  return { aviso: s.status === 'CONFIRMADO' && !travarItens ? await rerreservarOs(db, s.ficha_reserva_id) : null, alerta: fin.alerta_vencimento, eraCorrecao: correcao };
 }
 
 export async function confirmarSublocacao(db: Db, id: number, usuario: string): Promise<{ aviso: string | null }> {
@@ -196,6 +247,7 @@ export async function confirmarSublocacao(db: Db, id: number, usuario: string): 
   if (s.status !== 'SOLICITADO') throw new Error('Só sublocação solicitada pode ser confirmada.');
   await db.from('locacao_sublocacoes').update({ status: 'CONFIRMADO', confirmado_por: usuario, confirmado_em: new Date().toISOString(), atualizado_em: new Date().toISOString() }).eq('id', id);
   await historicoOs(db, s.ficha_reserva_id, usuario, 'SUBLOCACAO', `${numeroSublocacao(id)} confirmada pelo parceiro`);
+  await registrarHistoricoSublocacao(db, id, 'CONFIRMADA', 'Parceiro confirmou a sublocação.', usuario);
   return { aviso: await rerreservarOs(db, s.ficha_reserva_id) };
 }
 
@@ -210,6 +262,7 @@ export async function cancelarSublocacao(db: Db, id: number, motivo: string, usu
   if (aberta) throw new Error(`Existe a OP #${aberta.numero_op} (${aberta.status}) — reprove-a antes de cancelar.`);
   await db.from('locacao_sublocacoes').update({ status: 'CANCELADO', motivo_cancelamento: motivo.trim(), atualizado_em: new Date().toISOString() }).eq('id', id);
   await historicoOs(db, s.ficha_reserva_id, usuario, 'SUBLOCACAO', `${numeroSublocacao(id)} cancelada: ${motivo.trim()}`);
+  await registrarHistoricoSublocacao(db, id, 'CANCELADA', `Cancelada: ${motivo.trim()}`, usuario);
   return { aviso: s.status === 'CONFIRMADO' ? await rerreservarOs(db, s.ficha_reserva_id) : null };
 }
 

@@ -259,6 +259,8 @@ Módulo de gestão de pagamentos a fornecedores/terceiros:
 | `/admin/financeiro/ops` | Visão financeira das OPs (antes `/admin/op/financeiro`). |
 | `/admin/op/assinaturas` | Painel de assinatura digital do recibo via Autentique: envia o recibo em PDF para o favorecido assinar (CPF + celular obrigatórios, cadastrados na criação da OP), consulta status, reenvia e baixa o documento assinado. |
 
+**OP de sublocação (2026-12-16):** gerada sozinha ao confirmar a sublocação (`gerarOpsSublocacao`, uma OP por vencimento), nasce com `aguardando_cobranca = true` — não baixa e não entra no lote até o Financeiro clicar em **Cobrança conferida** (`conferirCobrancaOPAction`). Reprovar exige motivo e devolve a sublocação para correção (`correcao_pendente`), avisando a vendedora pela automação `sublocacao-correcao`. Enquanto houver pendência, o BV da OS fica travado (`app/lib/locacao/sublocacaoPendencia.ts`). A margem de segurança do vencimento fica em `financeiro_parametros.sublocacao_margem_dias` (Parâmetros do Financeiro → Sublocação).
+
 Fluxo típico: OP criada (com CPF e celular do signatário) → e-mail disparado ao responsável/pagador → pagador confirma pagamento pelo link em `/api/baixar-op` (seção 8) → recibo é enviado para assinatura via Autentique em `/admin/op/assinaturas`, que valida o signatário por CPF e envia o link automaticamente por WhatsApp.
 
 ### 7.11 RH — Recursos Humanos / Folha

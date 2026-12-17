@@ -6,6 +6,7 @@
 import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcesso } from '../../../lib/serverAuth';
 import { registrarLogAuditoria } from '../../../actions';
+import { listarVendedores } from '../../../lib/comercial/vendedores';
 import {
   cadastrosNoSistema, cadastroEditavel, salvarParceiro, consultarCnpj, consultarCep, parceiroComDocumento,
   type DadosParceiro,
@@ -22,10 +23,9 @@ async function contexto(accessToken: string) {
   return { perfil: v.perfil } as const;
 }
 
+// ativo = ficha do RH ativa marcada Vendedor; o resto é histórico (lib/comercial/vendedores)
 async function vendedores() {
-  const { data, error } = await supabaseAdmin().from('colaboradores').select('id, nome_exibicao, nome_completo, status_colaborador').eq('flag_vendedor_rep', true).order('nome_exibicao');
-  if (error) throw error;
-  return ((data || []) as { id: number; nome_exibicao: string | null; nome_completo: string | null; status_colaborador: string | null }[]).map(v => ({ id: v.id as number, nome: String(v.nome_exibicao || v.nome_completo || '').trim(), ativo: v.status_colaborador === 'A' }));
+  return (await listarVendedores(supabaseAdmin())).map(v => ({ id: v.id, nome: v.nome, ativo: v.ativo }));
 }
 
 /** Origem dos cadastros e lista de vendedores (para a carteira). */

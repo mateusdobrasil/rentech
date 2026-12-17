@@ -118,7 +118,7 @@ export default function CarteiraClientesPage() {
               <button onClick={() => { setFiltroVend('SEM'); setPagina(0); }} className={chip(filtroVend === 'SEM')}>Sem carteira · {semCarteira}</button>
               {vendedores.filter(v => v.ativo || porVendedor[v.id]).map(v => (
                 <button key={v.id} onClick={() => { setFiltroVend(v.id); setPagina(0); }} className={chip(filtroVend === v.id)}>
-                  {v.nome}{!v.ativo ? ' (inativo)' : ''} · {porVendedor[v.id] || 0}
+                  {v.nome}{!v.ativo ? ' (histórico)' : ''} · {porVendedor[v.id] || 0}
                 </button>
               ))}
             </div>
@@ -159,7 +159,7 @@ export default function CarteiraClientesPage() {
                         <select value={c.vendedor_id ?? ''} disabled={salvando} onChange={e => mover([c.id], e.target.value ? Number(e.target.value) : null)}
                           className={`border rounded-lg px-2 py-1 text-xs font-semibold ${c.vendedor_id ? 'border-line-strong text-navy' : 'border-amber-300 bg-amber-50 text-amber-700'}`}>
                           <option value="">— sem carteira —</option>
-                          {c.vendedor_id && !ativos.some(v => v.id === c.vendedor_id) && <option value={c.vendedor_id}>{nomeVend(c.vendedor_id)} (inativo)</option>}
+                          {c.vendedor_id && !ativos.some(v => v.id === c.vendedor_id) && <option value={c.vendedor_id}>{nomeVend(c.vendedor_id)} (histórico)</option>}
                           {ativos.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
                         </select>
                       </td>

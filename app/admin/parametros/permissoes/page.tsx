@@ -67,7 +67,7 @@ interface UsuarioAuth {
   funcionario_id?: string | null;
 }
 
-interface FichaColaborador { id: string; nome_completo: string; celular: string | null; ativo: boolean; }
+interface FichaColaborador { id: string; nome_completo: string; celular: string | null; ativo: boolean; eh_vendedor?: boolean | null; }
 
 interface PaginaPermissao {
   id?: number;
@@ -134,7 +134,6 @@ export default function GestaoPermissoes() {
   // Locação: acesso às fichas (locacao_acesso_usuarios)
   const [acessoLoc, setAcessoLoc] = useState<AcessoLocacaoForm | null>(null);
   const [acessoLocConfigurado, setAcessoLocConfigurado] = useState(true);
-  const [vendedoresLoc, setVendedoresLoc] = useState<{ id: number; nome: string }[]>([]);
   const [acessoLocErro, setAcessoLocErro] = useState('');
 
   // Estados da aba de Páginas
@@ -164,7 +163,7 @@ export default function GestaoPermissoes() {
       carregarSetores();
       carregarAcessosPortal();
       carregarEmpresasEVinculos();
-      supabase.from('folha_funcionarios').select('id, nome_completo, celular, ativo').order('nome_completo')
+      supabase.from('folha_funcionarios').select('id, nome_completo, celular, ativo, eh_vendedor').order('nome_completo')
         .then(({ data }) => setFichas((data || []) as FichaColaborador[]));
     }
   }, [authLoading, acessoNegado]);
@@ -215,7 +214,7 @@ export default function GestaoPermissoes() {
     setAcessoLoc(null); setAcessoLocErro('');
     carregarAcessoLocacaoAction(user.id, accessToken).then(r => {
       if (!r.ok || !r.info) { setAcessoLocErro(r.erro || 'Não carregou o acesso de locação.'); return; }
-      setAcessoLoc(r.info.acesso); setAcessoLocConfigurado(r.info.configurado); setVendedoresLoc(r.info.vendedores);
+      setAcessoLoc(r.info.acesso); setAcessoLocConfigurado(r.info.configurado);
     });
   };
 
@@ -648,7 +647,7 @@ export default function GestaoPermissoes() {
                             <span className="text-xs text-muted font-semibold">{user.email}</span>
                             {user.funcionario_id && fichaPorId[user.funcionario_id] ? (
                               <span className="block text-[11px] font-semibold text-emerald-700 mt-1">
-                                <Icone emoji="🔗" /> {fichaPorId[user.funcionario_id].nome_completo}{fichaPorId[user.funcionario_id].celular ? ` · 💬 ${mascararCelular(fichaPorId[user.funcionario_id].celular)}` : ' · sem celular na ficha'}
+                                <Icone emoji="🔗" /> {fichaPorId[user.funcionario_id].nome_completo}{fichaPorId[user.funcionario_id].celular ? ` · 💬 ${mascararCelular(fichaPorId[user.funcionario_id].celular)}` : ' · sem celular na ficha'}{fichaPorId[user.funcionario_id].eh_vendedor && fichaPorId[user.funcionario_id].ativo ? ' · 🧑‍💼 vendedor' : ''}
                               </span>
                             ) : (
                               <span className="block text-[12px] font-medium text-subtle mt-1">Sem colaborador vinculado</span>
@@ -1327,15 +1326,27 @@ export default function GestaoPermissoes() {
                 ) : (
                   <>
                     {!acessoLocConfigurado && <p className="text-[11px] text-amber-700 font-semibold leading-tight">Ainda não configurado — valendo o padrão de vendedor (só a carteira; sem vendedor ligado não vê fichas).</p>}
-                    <div>
-                      <span className="block text-[12px] font-medium text-muted mb-1">Vendedor deste usuário (marcado na Ficha do RH)</span>
-                      <select className="w-full p-2.5 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink"
-                        value={acessoLoc.vendedor_id ?? ''} onChange={e => setAcessoLoc({ ...acessoLoc, vendedor_id: e.target.value ? Number(e.target.value) : null })}>
-                        <option value="">— Nenhum —</option>
-                        {vendedoresLoc.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
-                      </select>
-                      <p className="text-[12px] text-subtle font-medium mt-1 leading-tight">Define a carteira e a comissão. Fichas novas saem com este vendedor.</p>
-                    </div>
+                    {(() => {
+                      // vendedor = ficha do RH ligada acima, se ativa e marcada Vendedor (2026-12-17)
+                      const fc = modalEdicao.user.funcionario_id ? fichaPorId[modalEdicao.user.funcionario_id] : null;
+                      return (
+                        <div>
+                          <span className="block text-[12px] font-medium text-muted mb-1">Vendedor deste usuário</span>
+                          {fc && fc.ativo && fc.eh_vendedor ? (
+                            <p className="text-sm font-semibold text-ink"><Icone emoji="🧑‍💼" /> {fc.nome_completo}</p>
+                          ) : (
+                            <p className="text-sm font-semibold text-muted">Não é vendedor</p>
+                          )}
+                          <p className="text-[12px] text-subtle font-medium mt-1 leading-tight">
+                            {fc && fc.ativo && fc.eh_vendedor
+                              ? 'Vem da ficha do RH ligada acima. Define a carteira e a comissão; fichas novas saem com este vendedor.'
+                              : fc
+                                ? 'A ficha do RH ligada acima não está marcada como Vendedor. Para ser vendedor, marque "Vendedor" na Ficha do Funcionário (RH).'
+                                : 'O vendedor vem da ficha do RH ligada a este usuário. Ligue a ficha acima e marque "Vendedor" na Ficha do Funcionário (RH).'}
+                          </p>
+                        </div>
+                      );
+                    })()}
                     <div>
                       <span className="block text-[12px] font-medium text-muted mb-1">Quais fichas vê</span>
                       <div className="grid grid-cols-2 gap-2">

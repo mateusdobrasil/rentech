@@ -7,6 +7,7 @@
 import { supabaseAdmin } from '../../lib/supabase';
 import { validarAcesso, validarAcessoAlgumaRota, obterEmpresasPermitidas } from '../../lib/serverAuth';
 import { acessoLocacao } from '../../lib/locacao/acessoFichas';
+import { listarVendedores } from '../../lib/comercial/vendedores';
 import { relatorioVendas, relatorioOrcamentos, relatorioFinanceiro, relatorioEquipamentos, type FiltrosRelatorio } from '../../lib/relatorios/consultas';
 import { gerarRelatorioPdf, type DadosRelatorioPdf } from '../../lib/relatorios/gerarRelatorioPdf';
 import {
@@ -48,9 +49,10 @@ async function contexto(accessToken: string, rota: string, ft: FiltrosTela, usaC
   return { db, filtros, empresas, soDoVendedor } as const;
 }
 
+// ativos primeiro; os do P2S sem ficha no RH aparecem como histórico (relatórios olham o passado)
 async function vendedoresDaLista(db: ReturnType<typeof supabaseAdmin>) {
-  const { data } = await db.from('colaboradores').select('id, nome_exibicao').eq('flag_vendedor_rep', true).order('nome_exibicao');
-  return ((data || []) as any[]).map(v => ({ id: v.id as number, nome: String(v.nome_exibicao || '').trim() }));
+  const todos = await listarVendedores(db);
+  return [...todos.filter(v => v.ativo), ...todos.filter(v => !v.ativo)].map(v => ({ id: v.id, nome: v.ativo ? v.nome : `${v.nome} (histórico)` }));
 }
 
 export async function relatorioVendasAction(ft: FiltrosTela, accessToken: string): Promise<Resultado> {

@@ -88,7 +88,7 @@ A integração foi feita para ser desligada empresa por empresa, sem perder dado
 
 Antes de a última empresa concluir, a migração das OS da outra empresa ainda usa a API, por isso o desligamento só acontece no fim.
 
-Vendedores passam a ser marcados na Ficha do RH. O cadastro de vendedor do ERP continua sendo o mesmo registro (ligado à ficha pelo CPF), então carteira, comissões e fichas não mudam.
+Vendedores passam a ser marcados na Ficha do RH. O cadastro de vendedor do ERP continua sendo o mesmo registro (ligado à ficha pelo CPF), então carteira, comissões e fichas não mudam. Desde 17/12/2026, vendedor do P2S sem ficha no RH fica só como histórico, e o vendedor de cada usuário vem da ficha do RH ligada a ele em Permissões.
 
 ## Monitoramento e ambientes
 

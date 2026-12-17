@@ -8,6 +8,9 @@
 //     ao colaborador do P2S, ou cria um (origem SISTEMA). O RH manda: depois de
 //     cada sync de colaboradores do P2S, aplicarVendedoresDoRh reaplica a marcação
 //     e a situação (funcionário desligado = vendedor inativo).
+//     Desde 2026-12-17 (vendedores unificados, lib/comercial/vendedores.ts):
+//     desmarcar NÃO tira o flag_vendedor_rep — ele vira "histórico" (mantém o nome
+//     nas fichas antigas, carteira e comissões). Ativo = ficha ativa + eh_vendedor.
 //   * CLIENTE / FORNECEDOR: cadastro de parceiro pelo CPF (folha_funcionarios.
 //     parceiro_id). Sem cadastro, cria um (origem SISTEMA) com os dados da ficha.
 //     Parceiro do P2S só muda lá enquanto o P2S for oficial (cadastroEditavel).
@@ -81,7 +84,8 @@ export async function definirVendedor(db: Db, funcionarioId: string, vendedor: b
     }
   }
   if (col) {
-    const { error } = await db.from('colaboradores').update({ flag_vendedor_rep: vendedor, status_colaborador: f.ativo ? 'A' : 'I', updated_at: new Date().toISOString() }).eq('id', col.id);
+    // desmarcar não apaga o flag: o vendedor vira histórico
+    const { error } = await db.from('colaboradores').update({ ...(vendedor ? { flag_vendedor_rep: true } : {}), status_colaborador: f.ativo ? 'A' : 'I', updated_at: new Date().toISOString() }).eq('id', col.id);
     if (error) throw new Error(error.message);
   }
   const { error } = await db.from('folha_funcionarios').update({ eh_vendedor: vendedor }).eq('id', f.id);
@@ -151,8 +155,10 @@ export async function aplicarVendedoresDoRh(db: Db): Promise<number> {
   for (const c of (data || []) as unknown as { id: number; flag_vendedor_rep: boolean; status_colaborador: string | null; funcionario: { eh_vendedor: boolean; ativo: boolean } | null }[]) {
     if (!c.funcionario) continue;
     const status = c.funcionario.ativo ? 'A' : 'I';
-    if (c.flag_vendedor_rep === c.funcionario.eh_vendedor && c.status_colaborador === status) continue;
-    await db.from('colaboradores').update({ flag_vendedor_rep: c.funcionario.eh_vendedor, status_colaborador: status }).eq('id', c.id);
+    // o flag só liga (quem deixou de ser vendedor vira histórico, não some)
+    const flag = c.flag_vendedor_rep || c.funcionario.eh_vendedor;
+    if (c.flag_vendedor_rep === flag && c.status_colaborador === status) continue;
+    await db.from('colaboradores').update({ flag_vendedor_rep: flag, status_colaborador: status }).eq('id', c.id);
     n++;
   }
   return n;

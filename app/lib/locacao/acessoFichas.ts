@@ -5,12 +5,17 @@
 //   - criar / editar / excluir (cancelar, perder, apagar orçamento);
 //   - desconto máximo e quem aprova acima dele.
 // Gravado em locacao_acesso_usuarios (Permissões → editar usuário → Locação).
+// O VENDEDOR do usuário não é escolhido aqui (desde 2026-12-17): é a ficha do RH
+// ligada ao usuário em Permissões, se ela for vendedora ativa (lib/comercial/vendedores).
 // Administrador global sempre tem tudo. Usuário sem linha = vendedor padrão
-// sem vendedor vinculado (não vê ficha nenhuma até o Administrador configurar).
+// (só a carteira dele; sem ficha vendedora ligada não vê ficha nenhuma).
 // SEM validação de sessão — quem chama já validou a rota.
 import type { supabaseAdmin } from '../supabase';
 import type { PerfilValidado } from '../serverAuth';
 import { ehAdministradorGlobal } from '../permissoes';
+import { vendedorDoPerfil, vendedoresAtivos as listarVendedoresAtivos, MSG_SEM_VENDEDOR } from '../comercial/vendedores';
+
+export { MSG_SEM_VENDEDOR };
 
 type Db = ReturnType<typeof supabaseAdmin>;
 
@@ -32,11 +37,13 @@ export const ACESSO_PADRAO_VENDEDOR: Omit<AcessoLocacao, 'admin' | 'vendedorId' 
 
 export async function acessoLocacao(db: Db, perfil: PerfilValidado): Promise<AcessoLocacao> {
   const admin = ehAdministradorGlobal(perfil.permissaoBruta);
-  const { data } = await db.from('locacao_acesso_usuarios')
-    .select('*, vendedor:colaboradores(nome_exibicao, nome_completo)').eq('perfil_id', perfil.id).maybeSingle();
+  const [{ data }, vendedor] = await Promise.all([
+    db.from('locacao_acesso_usuarios').select('*').eq('perfil_id', perfil.id).maybeSingle(),
+    vendedorDoPerfil(db, perfil.id),
+  ]);
   const r = data as any;
-  const vendedorId = r?.vendedor_id ?? null;
-  const vendedorNome = r?.vendedor ? (r.vendedor.nome_exibicao || r.vendedor.nome_completo || '').trim() : null;
+  const vendedorId = vendedor?.id ?? null;
+  const vendedorNome = vendedor?.nome ?? null;
   if (admin) {
     return { admin, vendedorId, vendedorNome, escopo: 'TODAS', podeCriar: true, podeEditar: true, podeExcluir: true, descontoMaxPct: 100, podeAprovarDesconto: true };
   }
@@ -94,19 +101,13 @@ export async function podeAtenderCliente(db: Db, acesso: AcessoLocacao, parceiro
   return { ok: true, dono };
 }
 
-export const MSG_SEM_VENDEDOR = 'Seu usuário não está ligado a um vendedor. Peça ao Administrador (Parâmetros → Permissões → seu usuário → Locação).';
 
 /** Desconto que já nasce aprovado: dentro do limite do usuário, ou quem salva pode aprovar. */
 export const descontoAutoAprovado = (acesso: AcessoLocacao, pct: number) =>
   pct <= acesso.descontoMaxPct + 0.005 || acesso.podeAprovarDesconto;
 
-/** Vendedores ativos (colaboradores do P2S marcados como vendedor). */
-export async function vendedoresAtivos(db: Db): Promise<{ id: number; nome: string }[]> {
-  const { data, error } = await db.from('colaboradores').select('id, nome_exibicao, nome_completo')
-    .eq('flag_vendedor_rep', true).eq('status_colaborador', 'A').order('nome_exibicao');
-  if (error) throw error;
-  return ((data || []) as any[]).map(v => ({ id: v.id as number, nome: String(v.nome_exibicao || v.nome_completo || '').trim() }));
-}
+/** Vendedores ativos: ficha do RH ativa marcada Vendedor (os do P2S sem ficha ficam só no histórico). */
+export const vendedoresAtivos = (db: Db) => listarVendedoresAtivos(db);
 
 /** O que a tela precisa saber das permissões (sem dados internos). */
 export const acessoParaTela = (a: AcessoLocacao) => ({

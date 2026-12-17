@@ -67,7 +67,10 @@ export default function PapeisComerciais({ funcionarioId, accessToken, cpfAltera
           </div>
           <div className="text-[11px] text-gray-500 space-y-0.5">
             {p.colaborador && (
-              <p>Vendedor: cadastro nº {p.colaborador.id} ({p.colaborador.origem === 'SISTEMA' ? 'criado no sistema' : 'do P2S'}){p.colaborador.status_colaborador === 'I' ? ' — inativo (funcionário desligado)' : ''}. Carteira, comissões e fichas usam este cadastro.</p>
+              <p>Vendedor: cadastro nº {p.colaborador.id} ({p.colaborador.origem === 'SISTEMA' ? 'criado no sistema' : 'do P2S'}){!p.vendedor ? ' — histórico (desmarcado: fica só nas fichas antigas, carteira e comissões)' : p.colaborador.status_colaborador === 'I' ? ' — histórico (funcionário desligado)' : ''}. Carteira, comissões e fichas usam este cadastro.</p>
+            )}
+            {p.vendedor && (
+              <p>O usuário do sistema ligado a esta ficha (Parâmetros → Permissões) é este vendedor: as fichas novas dele saem com este vendedor, e ele vê a carteira dele.</p>
             )}
             {!p.temCpf && <p className="text-amber-700 font-semibold">Cliente/fornecedor precisa de um CPF válido salvo na ficha — o CPF é a chave do cadastro (evita duplicado).</p>}
             {p.parceiro && (

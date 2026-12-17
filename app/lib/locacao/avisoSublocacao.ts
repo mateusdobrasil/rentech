@@ -14,6 +14,7 @@ import { transporteSmtp } from '../cofre/smtp';
 import { supabaseAdmin } from '../supabase';
 import { resolverProvedorAutomacao, enviarComJanela, type ProvedorAutomacao, type TemplateMeta } from '../whatsapp';
 import { notificarPushParaUsuario } from '../push';
+import { perfisDoVendedor } from '../comercial/vendedores';
 
 export const CHAVE_AVISO_CORRECAO = 'sublocacao-correcao';
 const baseUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
@@ -23,14 +24,13 @@ const paramMeta = (s: string) => s.replace(/\s*\n+\s*/g, ' · ').replace(/\t/g, 
 
 export interface AvisoCorrecao { sublocacaoId: number; numero: string; osNumero: string | null; motivo: string; responsavelPerfilId: string | null; fichaId?: number | null }
 
-/** Quem recebe: o responsável; sem ele, os usuários ligados ao vendedor da OS. */
+/** Quem recebe: o responsável; sem ele, os usuários ligados ao vendedor da OS (pela ficha do RH). */
 async function destinatarios(db: ReturnType<typeof supabaseAdmin>, a: AvisoCorrecao): Promise<string[]> {
   if (a.responsavelPerfilId) return [a.responsavelPerfilId];
   if (!a.fichaId) return [];
   const { data: f } = await db.from('locacao_fichas_reserva').select('vendedor_id').eq('id', a.fichaId).maybeSingle();
   if (!f?.vendedor_id) return [];
-  const { data } = await db.from('locacao_acesso_usuarios').select('perfil_id').eq('vendedor_id', f.vendedor_id);
-  return ((data || []) as any[]).map(x => x.perfil_id).filter(Boolean);
+  return perfisDoVendedor(db, f.vendedor_id);
 }
 
 export async function avisarCorrecaoSublocacao(a: AvisoCorrecao): Promise<{ enviados: number }> {

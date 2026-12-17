@@ -208,10 +208,14 @@ Antes da virada, centros e sub-centros continuam vindo do P2S. Crie aqui só o q
 
 Abaixo das caixas, o painel mostra o cadastro de vendedor ligado (número e origem) e o parceiro achado pelo CPF.
 
-**Vendedor.** Marcar liga a ficha ao cadastro de vendedor: o que já existe no P2S (pelo CPF, ou pelo nome quando não há CPF) ou um novo, criado pelo sistema. Carteira, comissões, fichas e o acesso usuário → vendedor usam esse cadastro.
+**Vendedor.** Marcar liga a ficha ao cadastro de vendedor: o que já existe no P2S (pelo CPF, ou pelo nome quando não há CPF) ou um novo, criado pelo sistema. Carteira, comissões e fichas usam esse cadastro.
 
-- O RH manda: se o P2S mudar a marcação, a sincronização volta a aplicar a da ficha.
-- Funcionário desligado vira vendedor inativo.
+Desde 17/12/2026 os vendedores são só os do sistema:
+
+- **Vendedor ativo** é a ficha do RH **ativa** com **Vendedor** marcado. Só ele aparece para escolher na ficha de locação, na Carteira e no cadastro do cliente.
+- **Histórico** é o vendedor que veio do P2S sem ficha no RH, ou cuja ficha foi desligada ou desmarcada. Ele continua com o nome nas fichas antigas, na Carteira, nas Comissões e nos Relatórios (com "(histórico)"), mas não recebe nada novo. Os clientes da carteira dele ficam com ele até a gestão passar para um vendedor ativo.
+- **Usuário do sistema:** o vendedor de um usuário é a ficha do RH ligada a ele em Parâmetros → Permissões (campo "Colaborador vinculado"). Não há mais escolha separada de vendedor no acesso de Locação. Para alguém vender, ligue o usuário à ficha dele e marque Vendedor no RH.
+- Desmarcar Vendedor não apaga o cadastro: ele vira histórico.
 - Quando o P2S tem o mesmo CPF duas vezes (readmissão), vale o cadastro do vendedor, depois o ativo, depois o mais recente.
 
 **Cliente e fornecedor.** O **CPF da ficha é a chave**, para nunca duplicar o cadastro.

@@ -33,6 +33,7 @@ import { periodoAlocacao, daterangeInclusivo, diasInclusivos, somarDias, ATE_A_B
 import { empresasCongeladas } from '../virada/estado';
 import { sincronizarParceirosPorOidsCore } from '../../admin/comercial/parceiros/parceirosCore';
 import { garantirEventosPorOid } from './eventosP2s';
+import { listarVendedores } from '../comercial/vendedores';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 
@@ -131,12 +132,16 @@ async function importarSemTrava(db: Db, opcoes: OpcoesImportacao): Promise<Resul
   const empresas = (empresasData || []) as LinhaEmpresa[];
   const agora = new Date().toISOString();
   // Ficha sem VendedorRep vem com o login de quem reservou: casa pelo login do P2S.
-  const { data: vendData } = await db.from('colaboradores').select('id, login_usuario_associado, status_colaborador').eq('flag_vendedor_rep', true);
+  // Carteira automática só para vendedor ATIVO = ficha do RH ativa marcada Vendedor
+  // (2026-12-17); vendedor do P2S sem ficha no RH fica só no histórico da ficha.
+  const [{ data: vendData }, listaVend] = await Promise.all([
+    db.from('colaboradores').select('id, login_usuario_associado').eq('flag_vendedor_rep', true),
+    listarVendedores(db),
+  ]);
   const vendedorPorLogin = new Map<string, number>();
-  const vendedoresAtivos = new Set<number>();
+  const vendedoresAtivos = new Set<number>(listaVend.filter(v => v.ativo).map(v => v.id));
   for (const v of (vendData || []) as any[]) {
     if (v.login_usuario_associado) vendedorPorLogin.set(String(v.login_usuario_associado).trim().toLowerCase(), v.id);
-    if (v.status_colaborador === 'A') vendedoresAtivos.add(v.id);
   }
 
   // Clientes que o espelho de parceiros não tem (a carga completa deixou

@@ -12,6 +12,7 @@
 import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcesso } from '../../../lib/serverAuth';
 import { normalizarPermissao } from '../../../lib/permissoes';
+import { vendedorDoPerfil } from '../../../lib/comercial/vendedores';
 import { registrarLogAuditoria } from '../../../actions';
 
 type Resultado = { ok: boolean; erro?: string };
@@ -218,8 +219,9 @@ export async function removerSetorPermissaoAction(payload: { id: number; usuario
 // LOCAÇÃO: acesso do usuário às fichas (escopo, criar/editar/excluir, desconto)
 // Tabela locacao_acesso_usuarios (.sql/Pendentes/comercial_carteira_comissoes.sql).
 // ---------------------------------------------------------------------------
+// O vendedor do usuário NÃO é escolhido aqui (2026-12-17): é a ficha do RH ligada
+// ao usuário (funcionario_id), se ela for vendedora ativa — lib/comercial/vendedores.
 export interface AcessoLocacaoForm {
-  vendedor_id: number | null;
   escopo_fichas: 'TODAS' | 'CARTEIRA';
   pode_criar: boolean;
   pode_editar: boolean;
@@ -228,28 +230,22 @@ export interface AcessoLocacaoForm {
   pode_aprovar_desconto: boolean;
 }
 
-export async function carregarAcessoLocacaoAction(perfilId: string, accessToken: string): Promise<Resultado & { info?: { acesso: AcessoLocacaoForm; configurado: boolean; vendedores: { id: number; nome: string }[] } }> {
+export async function carregarAcessoLocacaoAction(perfilId: string, accessToken: string): Promise<Resultado & { info?: { acesso: AcessoLocacaoForm; configurado: boolean } }> {
   const acesso = await validarAcesso(accessToken, ROTA);
   if (!acesso.ok) return { ok: false, erro: acesso.message };
   const db = supabaseAdmin();
   try {
-    const [{ data }, { data: vend, error: eV }] = await Promise.all([
-      db.from('locacao_acesso_usuarios').select('*').eq('perfil_id', perfilId).maybeSingle(),
-      db.from('colaboradores').select('id, nome_exibicao, nome_completo').eq('flag_vendedor_rep', true).eq('status_colaborador', 'A').order('nome_exibicao'),
-    ]);
-    if (eV) throw eV;
+    const { data } = await db.from('locacao_acesso_usuarios').select('*').eq('perfil_id', perfilId).maybeSingle();
     const r = data as any;
     return {
       ok: true,
       info: {
         configurado: !!r,
         acesso: {
-          vendedor_id: r?.vendedor_id ?? null,
           escopo_fichas: r?.escopo_fichas === 'TODAS' ? 'TODAS' : 'CARTEIRA',
           pode_criar: r ? !!r.pode_criar : true, pode_editar: r ? !!r.pode_editar : true, pode_excluir: r ? !!r.pode_excluir : false,
           desconto_max_pct: r ? Number(r.desconto_max_pct) || 0 : 0, pode_aprovar_desconto: r ? !!r.pode_aprovar_desconto : false,
         },
-        vendedores: ((vend || []) as any[]).map(v => ({ id: v.id, nome: String(v.nome_exibicao || v.nome_completo || '').trim() })),
       },
     };
   } catch (e: any) {
@@ -268,14 +264,11 @@ export async function salvarAcessoLocacaoAction(payload: { perfilId: string; usu
   try {
     const { data: perfil } = await db.from('perfis_usuarios').select('nome').eq('id', payload.perfilId).maybeSingle();
     if (!perfil) return { ok: false, erro: 'Usuário não encontrado.' };
-    let nomeVendedor: string | null = null;
-    if (a.vendedor_id) {
-      const { data: v } = await db.from('colaboradores').select('nome_exibicao, flag_vendedor_rep').eq('id', a.vendedor_id).maybeSingle();
-      if (!v?.flag_vendedor_rep) return { ok: false, erro: 'Vendedor inválido.' };
-      nomeVendedor = v.nome_exibicao;
-    }
+    // vendedor = ficha do RH ligada ao usuário (gravado só como referência)
+    const vendedor = await vendedorDoPerfil(db, payload.perfilId);
+    const nomeVendedor = vendedor?.nome ?? null;
     const linha = {
-      perfil_id: payload.perfilId, vendedor_id: a.vendedor_id || null, escopo_fichas: a.escopo_fichas,
+      perfil_id: payload.perfilId, vendedor_id: vendedor?.id ?? null, escopo_fichas: a.escopo_fichas,
       pode_criar: !!a.pode_criar, pode_editar: !!a.pode_editar, pode_excluir: !!a.pode_excluir,
       desconto_max_pct: Math.round(pct * 100) / 100, pode_aprovar_desconto: !!a.pode_aprovar_desconto,
       atualizado_por: payload.usuarioNome || acesso.perfil.nome, atualizado_em: new Date().toISOString(),

@@ -2,8 +2,8 @@
 // Contato do(a) vendedor(a) SEMPRE pela Ficha do Funcionário (folha_funcionarios),
 // pedido do usuário 2026-11-17 — o telefone do cadastro de vendedor do P2S
 // (colaboradores.telefone1) está desatualizado. Como achar a ficha:
-//   1) usuário do sistema ligado a este vendedor (Permissões → Locação) que
-//      tenha colaborador vinculado (perfis_usuarios.funcionario_id);
+//   1) a ficha do RH ligada ao vendedor (colaboradores.funcionario_id — é por ela
+//      que o vendedor existe desde 2026-12-17, lib/comercial/vendedores);
 //   2) mesmo CPF do cadastro do P2S;
 //   3) mesmo nome completo.
 // Sem ficha: sem telefone (não usa o do P2S) e e-mail do cadastro do P2S.
@@ -26,13 +26,12 @@ export interface ContatoVendedor { nome: string; celular: string | null; email: 
 
 export async function contatoVendedor(db: Db, vendedorId: number | null | undefined, nomeReserva?: string | null): Promise<ContatoVendedor | null> {
   if (!vendedorId) return nomeReserva ? { nome: nomeReserva, celular: null, email: null, daFicha: false } : null;
-  const { data: c } = await db.from('colaboradores').select('nome_exibicao, nome_completo, cpf, cpf_digitos, email1').eq('id', vendedorId).maybeSingle();
+  const { data: c } = await db.from('colaboradores').select('nome_exibicao, nome_completo, cpf, cpf_digitos, email1, funcionario_id').eq('id', vendedorId).maybeSingle();
   const nome = String(c?.nome_exibicao || c?.nome_completo || nomeReserva || '').trim();
 
   let ficha: any = null;
-  // 1) usuário ligado ao vendedor → colaborador vinculado
-  const { data: acessos } = await db.from('locacao_acesso_usuarios').select('perfil:perfis_usuarios(funcionario_id, ativo)').eq('vendedor_id', vendedorId);
-  const fid = ((acessos || []) as any[]).map(a => a.perfil).find(pf => pf?.funcionario_id && pf.ativo !== false)?.funcionario_id;
+  // 1) ficha do RH ligada ao vendedor
+  const fid = c?.funcionario_id;
   if (fid) ficha = (await db.from('folha_funcionarios').select('nome_completo, celular, email, ativo').eq('id', fid).maybeSingle()).data;
   // 2) CPF / 3) nome
   if (!ficha && c) {

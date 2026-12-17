@@ -10,6 +10,7 @@ import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcesso } from '../../../lib/serverAuth';
 import { registrarLogAuditoria } from '../../../actions';
 import { buscarTodasPaginas } from '../../../lib/paginacao';
+import { listarVendedores } from '../../../lib/comercial/vendedores';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTA = '/admin/comercial/carteira';
@@ -22,10 +23,9 @@ async function contexto(accessToken: string) {
   return { perfil: v.perfil } as const;
 }
 
+// ativo = ficha do RH ativa marcada Vendedor; o resto é histórico (lib/comercial/vendedores)
 async function vendedores() {
-  const { data, error } = await supabaseAdmin().from('colaboradores').select('id, nome_exibicao, nome_completo, status_colaborador').eq('flag_vendedor_rep', true).order('nome_exibicao');
-  if (error) throw error;
-  return ((data || []) as any[]).map(v => ({ id: v.id as number, nome: String(v.nome_exibicao || v.nome_completo || '').trim(), ativo: v.status_colaborador === 'A' }));
+  return (await listarVendedores(supabaseAdmin())).map(v => ({ id: v.id, nome: v.nome, ativo: v.ativo }));
 }
 
 export async function resumoCarteiraAction(accessToken: string): Promise<Resultado> {

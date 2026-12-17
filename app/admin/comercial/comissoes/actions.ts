@@ -12,6 +12,7 @@ import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcesso, validarAcessoAlgumaRota } from '../../../lib/serverAuth';
 import { registrarLogAuditoria } from '../../../actions';
 import { acessoLocacao, MSG_SEM_VENDEDOR } from '../../../lib/locacao/acessoFichas';
+import { listarVendedores } from '../../../lib/comercial/vendedores';
 import { calcularComissoesAbertas, primeiroDiaMes, ultimoDiaMes, type LinhaComissao } from '../../../lib/comercial/comissoes';
 import { autentiqueCriarDocumento, autentiqueCancelarDocumento } from '../../../lib/autentique';
 import {
@@ -35,9 +36,9 @@ async function contexto(accessToken: string) {
 }
 const SO_GESTAO = 'Só a gestão (quem vê todas as fichas) pode fazer isso.';
 
+// ativo = ficha do RH ativa marcada Vendedor; o resto é histórico (lib/comercial/vendedores)
 async function nomesVendedores() {
-  const { data } = await supabaseAdmin().from('colaboradores').select('id, nome_exibicao, nome_completo, status_colaborador').eq('flag_vendedor_rep', true);
-  return new Map(((data || []) as any[]).map(v => [v.id as number, { nome: String(v.nome_exibicao || v.nome_completo || '').trim(), ativo: v.status_colaborador === 'A' }]));
+  return new Map((await listarVendedores(supabaseAdmin())).map(v => [v.id, { nome: v.nome, ativo: v.ativo }]));
 }
 
 export async function painelComissoesAction(mes: string, accessToken: string): Promise<Resultado> {

@@ -10,6 +10,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { GpsCaptura } from './gps';
 import { lerFotoBase64 } from './fotoAvaria';
+import type { EscolhaRodizio } from './rodizio';
 
 const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL;
 const CHAVE_FILA = '@rentech/frota/fila';
@@ -49,6 +50,9 @@ export interface ChecklistLocalSaida extends ChecklistLocalBase {
   combustivelSaida: string;
   destino: string;
   observacoesSaida: string;
+  // Rodízio de SP: escolha do motorista quando o veículo estava no rodízio
+  // ao criar o checklist (ciente / responsabilidade / autorizado por gestor).
+  rodizio?: EscolhaRodizio | null;
   idRemoto?: string;
   numeroRemoto?: number;
 }
@@ -115,6 +119,7 @@ export async function criarRascunhoSaida(params: {
   kmInicial: number;
   combustivelSaida: string;
   destino: string;
+  rodizio?: EscolhaRodizio | null;
 }): Promise<ChecklistLocalSaida> {
   const registro: ChecklistLocalSaida = {
     tipo: 'SAIDA',
@@ -128,6 +133,7 @@ export async function criarRascunhoSaida(params: {
     kmInicial: params.kmInicial,
     combustivelSaida: params.combustivelSaida,
     destino: params.destino,
+    rodizio: params.rodizio ?? null,
     observacoesSaida: '',
     itens: [],
     gps: null,
@@ -214,6 +220,7 @@ async function sincronizarSaida(registro: ChecklistLocalSaida, accessToken: stri
         itens: registro.itens,
         gps: registro.gps ?? undefined,
         observacoesSaida: registro.observacoesSaida,
+        rodizio: registro.rodizio ?? undefined,
       }),
     });
     const json = await res.json();

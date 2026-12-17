@@ -22,6 +22,8 @@ Assim que o motorista escolhe o veículo, o sistema confere o **final da placa**
 
 Na lista do motorista, o veículo no rodízio aparece com **— RODÍZIO HOJE** ao lado do nome. Se o checklist estiver sendo aberto já dentro do horário proibido, o quadro avisa.
 
+**No app:** o mesmo quadro aparece na tela **Novo checklist**, logo abaixo da lista de veículos, e o botão **Criar e começar a vistoria** só libera depois da escolha. O app calcula o rodízio no próprio celular, então o aviso funciona **sem internet**: o calendário de feriados e suspensões (dos próximos 4 meses) é guardado toda vez que a tela **Frota** abre com rede.
+
 **Regra usada:**
 
 | Dia | Finais de placa |
@@ -41,7 +43,7 @@ Na lista do motorista, o veículo no rodízio aparece com **— RODÍZIO HOJE** 
 
 Na aba **Checklists** da Frota:
 
-- A coluna **Saída** mostra o selo **🚦** quando o veículo estava no rodízio: **ciente**, **responsab.** (motorista assumiu), **gestor** (com o nome ao passar o mouse) ou **sem ciência** (checklist aberto por uma versão antiga do app, que ainda não pergunta).
+- A coluna **Saída** mostra o selo **🚦** quando o veículo estava no rodízio: **ciente**, **responsab.** (motorista assumiu), **gestor** (com o nome ao passar o mouse) ou **sem ciência** (checklist aberto por uma versão antiga do app, que ainda não pergunta, ou feito offline num dia sem rodízio e sincronizado num dia com rodízio — o sistema confere o rodízio na hora em que o checklist chega).
 - Ao abrir o checklist, o quadro **Rodízio no dia da saída** mostra a escolha do motorista e o nome do gestor, quando houver.
 
 Use essa informação junto com **Multas e Débitos**: numa multa de rodízio, o checklist do dia mostra quem dirigia e quem assumiu ou autorizou.

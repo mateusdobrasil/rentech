@@ -9,6 +9,7 @@ import { colors } from '../../../constants/theme';
 import { estadoVeiculo } from '../../../lib/frota';
 import { salvarVeiculosCache, lerVeiculosCache, salvarItensModeloCache, type VeiculoCache } from '../../../lib/veiculosCache';
 import { listarPendentes, processarFila, type ChecklistLocal } from '../../../lib/filaFrota';
+import { salvarRegrasRodizioCache } from '../../../lib/rodizio';
 
 const SITE_URL = process.env.EXPO_PUBLIC_SITE_URL;
 
@@ -48,6 +49,7 @@ export default function Frota() {
           setChecklistAberto(json.info.checklistAberto);
           await salvarVeiculosCache(json.info.veiculos);
           await salvarItensModeloCache(json.info.itensModeloSaida, json.info.itensModeloRetorno);
+          await salvarRegrasRodizioCache(json.info.rodizioRegras); // feriados/suspensões p/ o aviso de rodízio offline
           setPendentes(await listarPendentes()); // pode ter mudado depois do processarFila
         }
       } catch {

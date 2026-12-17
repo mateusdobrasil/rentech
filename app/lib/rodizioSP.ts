@@ -84,20 +84,9 @@ export async function rodizioHojeParaVeiculos(
   db: Db, veiculos: { id: string; placa: string | null; tipo: string | null; empresa_id?: number | null }[],
 ): Promise<Record<string, AvaliacaoRodizio>> {
   const agora = agoraBrasilia();
-  const [{ data: feriados }, { data: suspensoes }, { data: empresas }] = await Promise.all([
-    db.from('folha_feriados').select('descricao, empresa_id').eq('data_feriado', agora.dataIso),
-    db.from('frota_rodizio_suspensoes').select('descricao, inclui_caminhoes')
-      .lte('data_inicio', agora.dataIso).gte('data_fim', agora.dataIso),
-    db.from('empresas').select('id, cidade'),
-  ]);
-  // O rodízio é da cidade de São Paulo: vale feriado nacional/estadual
-  // (empresa_id vazio) ou municipal de empresa sediada em SP — o municipal de
-  // Osasco (Alfa Light) não suspende o rodízio de SP.
-  const empresasSP = new Set(((empresas || []) as { id: number; cidade: string | null }[])
-    .filter(e => /^S[AÃ]O PAULO$/i.test((e.cidade || '').trim())).map(e => e.id));
-  const fers = ((feriados || []) as { descricao: string | null; empresa_id: number | null }[])
-    .filter(f => f.empresa_id == null || empresasSP.has(f.empresa_id));
-  const susps = (suspensoes || []) as { descricao: string | null; inclui_caminhoes: boolean | null }[];
+  const regras = await regrasRodizio(db, agora.dataIso, agora.dataIso);
+  const fers = regras.feriados;
+  const susps = regras.suspensoes;
   const saida: Record<string, AvaliacaoRodizio> = {};
   for (const v of veiculos) {
     const caminhao = ehCaminhao(v.tipo);
@@ -111,4 +100,40 @@ export async function rodizioHojeParaVeiculos(
     });
   }
   return saida;
+}
+
+// Feriados de São Paulo e suspensões do rodízio num intervalo. O rodízio é da
+// cidade de São Paulo: vale feriado nacional/estadual (empresa_id vazio) ou
+// municipal de empresa sediada em SP — o municipal de Osasco (Alfa Light) não
+// suspende o rodízio de SP. Tolerante: sem a tabela de suspensões, não há.
+export interface RegrasRodizio {
+  feriados: { data: string; descricao: string | null }[];
+  suspensoes: { data_inicio: string; data_fim: string; inclui_caminhoes: boolean; descricao: string | null }[];
+}
+
+export async function regrasRodizio(db: Db, de: string, ate: string): Promise<RegrasRodizio> {
+  const [{ data: feriados }, { data: suspensoes }, { data: empresas }] = await Promise.all([
+    db.from('folha_feriados').select('data_feriado, descricao, empresa_id').gte('data_feriado', de).lte('data_feriado', ate),
+    db.from('frota_rodizio_suspensoes').select('data_inicio, data_fim, descricao, inclui_caminhoes')
+      .lte('data_inicio', ate).gte('data_fim', de),
+    db.from('empresas').select('id, cidade'),
+  ]);
+  const empresasSP = new Set(((empresas || []) as { id: number; cidade: string | null }[])
+    .filter(e => /^S[AÃ]O PAULO$/i.test((e.cidade || '').trim())).map(e => e.id));
+  return {
+    feriados: ((feriados || []) as { data_feriado: string; descricao: string | null; empresa_id: number | null }[])
+      .filter(f => f.empresa_id == null || empresasSP.has(f.empresa_id))
+      .map(f => ({ data: String(f.data_feriado).slice(0, 10), descricao: f.descricao })),
+    suspensoes: ((suspensoes || []) as { data_inicio: string; data_fim: string; descricao: string | null; inclui_caminhoes: boolean | null }[])
+      .map(s => ({ data_inicio: s.data_inicio, data_fim: s.data_fim, descricao: s.descricao, inclui_caminhoes: !!s.inclui_caminhoes })),
+  };
+}
+
+// Regras para o app mobile calcular o rodízio no aparelho, inclusive offline
+// (o checklist pode ser feito sem rede dias depois da última carga): de 7 dias
+// atrás até 120 dias à frente.
+export async function regrasRodizioOffline(db: Db): Promise<RegrasRodizio & { de: string; ate: string }> {
+  const dia = (n: number) => new Date(Date.now() + n * 86400000 - 3 * 3600000).toISOString().slice(0, 10);
+  const de = dia(-7), ate = dia(120);
+  return { de, ate, ...(await regrasRodizio(db, de, ate)) };
 }

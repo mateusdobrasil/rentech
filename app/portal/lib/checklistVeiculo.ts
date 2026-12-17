@@ -12,7 +12,7 @@
 // actions-checklist-veiculo.ts (Portal) ou resolverMotorista.ts (mobile).
 import { supabaseAdmin } from '../../lib/supabase';
 import { filtrarFicha, type RefOuNome } from '../../lib/funcionarioRef';
-import { rodizioHojeParaVeiculos, OPCOES_RODIZIO, type OpcaoRodizio } from '../../lib/rodizioSP';
+import { rodizioHojeParaVeiculos, regrasRodizioOffline, OPCOES_RODIZIO, type OpcaoRodizio } from '../../lib/rodizioSP';
 
 export type Etapa = 'SAIDA' | 'RETORNO';
 const BUCKET_FROTA = 'frota';
@@ -84,10 +84,16 @@ export async function carregarChecklistVeiculoCore(db: ReturnType<typeof supabas
 
   // Rodízio de SP de hoje por veículo (aviso ao escolher o veículo na saída).
   const listaVeiculos = (veiculos || []) as { id: string; placa: string | null; tipo: string | null; empresa_id: number | null }[];
-  const rodizio = listaVeiculos.length ? await rodizioHojeParaVeiculos(db, listaVeiculos) : {};
+  const [rodizio, rodizioRegras] = await Promise.all([
+    listaVeiculos.length ? rodizioHojeParaVeiculos(db, listaVeiculos) : Promise.resolve({}),
+    // O app calcula o rodízio no aparelho (o checklist pode ser feito offline,
+    // dias depois desta carga) — vai junto o calendário de feriados/suspensões.
+    regrasRodizioOffline(db),
+  ]);
 
   return {
-    veiculos: listaVeiculos.map(v => ({ ...v, rodizioHoje: rodizio[v.id] || null })),
+    veiculos: listaVeiculos.map(v => ({ ...v, rodizioHoje: (rodizio as Record<string, unknown>)[v.id] || null })),
+    rodizioRegras,
     checklistAberto: checklistAberto || null,
     avariasAbertas: avariasAbertas || [],
     historico,

@@ -223,7 +223,7 @@ export const modulosEstoque: ModuloCard[] = [
   },
   {
     titulo: 'Equipamentos de Locação',
-    descricao: 'Controle por patrimônio ou quantidade, saldos por empresa, patrimônios com etiqueta QR, kits e carga de saldos do P2S.',
+    descricao: 'Controle por patrimônio ou quantidade, saldos por empresa, patrimônios com etiqueta QR e kits.',
     icone: '🎛️', link: '/admin/estoque/equipamentos',
     cor: 'bg-violet-50 border-violet-200 text-violet-700', hover: 'hover:border-violet-500'
   },

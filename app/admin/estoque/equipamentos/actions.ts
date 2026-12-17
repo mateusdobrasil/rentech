@@ -9,22 +9,13 @@
 // Tudo pelo servidor (tabelas locacao_* só têm grant pro service_role),
 // restrito às empresas do usuário.
 //
-// CARGA DO P2S (investigado em 2026-11-16):
-// - O espelho produtos.estoques NÃO tem quantidade. O saldo sai de
-//   TCustomMovimentacaoEstoque: QuantidadePosterior do último movimento de
-//   cada estoque. Saída para locação não mexe no estoque do P2S (só
-//   sublocação entra/sai), então o saldo = quantidade própria.
-// - Estoques usados: "LOCACAO - <EMPRESA>" (total) e "MANUTENCAO - <EMPRESA>"
-//   (em manutenção, somada ao total). ATIVO FIXO, SUCATA, VENDAS e
-//   "LOCAÇÃO - MRP" ficam de fora (MRP: empresa a confirmar com o usuário).
-// - Peça individual: TCustomItemEstoqueIndividual com StatusHistorico "A"
-//   (ativo); "H" é histórico. Quase não é usado no P2S (134 ativas).
+// Desvinculada do P2S em 2026-12-17: o inventário já foi feito, então saem a
+// "Carga de saldos do P2S" e o "Importar do P2S" das peças. Saldo e
+// patrimônio agora só pelo sistema (aqui, inventário e movimentos).
 import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../../lib/serverAuth';
 import { buscarTodasPaginas } from '../../../lib/paginacao';
 import { registrarLogAuditoria } from '../../../actions';
-import { consultarObjetos, criterioRef, type ObjetoP2s } from '../../../lib/p2s';
-import { empresasCongeladas } from '../../../lib/virada/estado';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -406,67 +397,6 @@ export async function excluirPatrimonioAction(id: number, accessToken: string): 
   }
 }
 
-// Estoque do P2S → empresa + papel (total ou manutenção). Nome do estoque
-// no formato "LOCACAO - RENTECH", "MANUTENCAO - ALFALIGHT".
-function papelDoEstoque(nomeEstoque: string): { tipo: 'LOCACAO' | 'MANUTENCAO'; empresaTexto: string } | null {
-  const n = (nomeEstoque || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().trim();
-  const m = n.match(/^(LOCACAO|MANUTENCAO)\s*-\s*(.+)$/);
-  if (!m) return null;
-  return { tipo: m[1] as 'LOCACAO' | 'MANUTENCAO', empresaTexto: m[2].replace(/\s+/g, '') };
-}
-
-function empresaDoTexto(empresaTexto: string, empresas: { id: number; nomeCompleto: string }[]) {
-  return empresas.find(e => e.nomeCompleto.toUpperCase().replace(/\s+/g, '').includes(empresaTexto)) || null;
-}
-
-async function nomesEstoquesP2s(): Promise<Map<string, string>> {
-  const r = await consultarObjetos('PRODUCAO', 'TCustomEstoque', []);
-  return new Map(r.objectlist.map(e => [e.oid, String(e.NomeEstoque || e.oid)]));
-}
-
-export async function importarPatrimoniosP2sAction(produtoId: number, accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
-  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
-  const db = supabaseAdmin();
-  try {
-    const { data: produto } = await db.from('produtos').select('id, p2s_oid, nome_item').eq('id', produtoId).maybeSingle();
-    if (!produto?.p2s_oid) return { ok: false, erro: 'Produto sem vínculo com o P2S.' };
-    const empresas = await empresasVisiveis(ctx.permitidas);
-    const nomesEst = await nomesEstoquesP2s();
-    const r = await consultarObjetos('PRODUCAO', 'TCustomItemEstoqueIndividual', [criterioRef('ItemEstoque', produto.p2s_oid)]);
-    const ativos = r.objectlist.filter((o: ObjetoP2s) => String(o.StatusHistorico) === 'A');
-
-    const linhas: any[] = [];
-    const ignorados: string[] = [];
-    for (const o of ativos) {
-      const nomeEst = nomesEst.get(String(o.Estoque)) || String(o.Estoque);
-      const papel = papelDoEstoque(nomeEst);
-      const empresa = papel ? empresaDoTexto(papel.empresaTexto, empresas) : null;
-      const numero = String(o.Identificador || '').trim().toUpperCase() || String(o.oid);
-      if (!empresa) { ignorados.push(`${numero} (${nomeEst})`); continue; }
-      linhas.push({
-        produto_id: produtoId, empresa_id: empresa.id, numero_patrimonio: numero,
-        numero_serie: String(o.NumeroSerie || '').trim() || null, tag_identificacao: String(o.TagIdentificacao || '').trim() || null,
-        situacao: papel!.tipo === 'MANUTENCAO' ? 'MANUTENCAO' : 'ATIVO',
-        custo_aquisicao: Number(o.ValorMercado) > 0 ? Number(o.ValorMercado) : null,
-        observacoes: String(o.Observacoes || '').trim() || null,
-        qr_code: qrDoPatrimonio(empresa.id, numero), p2s_oid: o.oid, criado_por: ctx.perfil.nome, updated_at: new Date().toISOString(),
-      });
-    }
-    if (linhas.length) {
-      const { error } = await db.from('locacao_patrimonios').upsert(linhas, { onConflict: 'p2s_oid' });
-      if (error) {
-        if (String(error.message).includes('duplicate key')) return { ok: false, erro: 'Algum número de patrimônio do P2S já existe aqui cadastrado à mão. Renomeie o existente e tente de novo.' };
-        throw error;
-      }
-    }
-    log(ctx.perfil.nome, 'IMPORTOU PATRIMÔNIOS DO P2S', `${produto.nome_item}: ${linhas.length} peça(s)`);
-    return { ok: true, info: { importados: linhas.length, ignorados, historico: r.objectlist.length - ativos.length } };
-  } catch (e: any) {
-    return { ok: false, erro: e.message };
-  }
-}
-
 // ============================================================================
 // KIT
 // ============================================================================
@@ -518,95 +448,6 @@ export async function buscarProdutosAction(texto: string, accessToken: string): 
       .order('nome_item').limit(30);
     if (error) throw error;
     return { ok: true, info: data || [] };
-  } catch (e: any) {
-    return { ok: false, erro: e.message };
-  }
-}
-
-// ============================================================================
-// CARGA INICIAL DE SALDOS DO P2S
-// ============================================================================
-// Para cada produto locável: lê as movimentações de estoque no P2S, pega o
-// saldo (QuantidadePosterior do último movimento) de cada estoque e grava em
-// locacao_saldos (local PRINCIPAL): total = LOCACAO + MANUTENCAO,
-// manutenção = MANUTENCAO. Sobrescreve o saldo do local PRINCIPAL das
-// empresas com movimento no P2S; outros locais e produtos sem movimento não
-// são tocados. ~370 produtos ≈ 10 s (6 consultas em paralelo).
-export async function cargaSaldosP2sAction(accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
-  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
-  const db = supabaseAdmin();
-  try {
-    // Empresa que já virou a chave: o saldo vem do inventário da virada — o P2S não
-    // sobrescreve mais nada (2026-11-23).
-    const congeladas = await empresasCongeladas(db);
-    const empresas = (await empresasVisiveis(ctx.permitidas)).filter(e => !congeladas.has(e.id));
-    if (!empresas.length) return { ok: false, erro: 'As empresas já viraram a chave: o saldo agora vem do inventário, não do P2S.' };
-    const nomesEst = await nomesEstoquesP2s();
-    const { data: produtos, error } = await buscarTodasPaginas<any>((de, ate) => db.from('produtos')
-      .select('id, p2s_oid, nome_item').eq('habilitado_para_locacao', true).eq('flag_em_desuso', false)
-      .not('p2s_oid', 'is', null).order('id').range(de, ate));
-    if (error) throw error;
-
-    const linhas: any[] = [];
-    const ignoradosPorEstoque: Record<string, number> = {};
-    const negativos: string[] = [];
-    const falhas: string[] = [];
-    let semMovimento = 0;
-    const agora = new Date().toISOString();
-
-    const fila = [...produtos];
-    const trabalhar = async () => {
-      while (fila.length) {
-        const p = fila.shift()!;
-        try {
-          const r = await consultarObjetos('PRODUCAO', 'TCustomMovimentacaoEstoque', [criterioRef('ItemEstoque', p.p2s_oid)]);
-          if (!r.objectlist.length) { semMovimento++; continue; }
-          // último movimento por estoque (data+hora; empate → maior oid)
-          const ultimo = new Map<string, { t: number; n: number; q: number }>();
-          for (const o of r.objectlist) {
-            const t = num(o.DataMovimentacao) + num(o.HoraMovimentacao);
-            const n = num(String(o.oid).split(',')[1]);
-            const prev = ultimo.get(String(o.Estoque));
-            if (!prev || t > prev.t || (t === prev.t && n > prev.n)) ultimo.set(String(o.Estoque), { t, n, q: num(o.QuantidadePosterior) });
-          }
-          const porEmpresa = new Map<number, { locacao: number; manutencao: number }>();
-          for (const [estOid, v] of ultimo) {
-            const nomeEst = nomesEst.get(estOid) || estOid;
-            const papel = papelDoEstoque(nomeEst);
-            const empresa = papel ? empresaDoTexto(papel.empresaTexto, empresas) : null;
-            if (!papel || !empresa) { if (v.q > 0) ignoradosPorEstoque[nomeEst] = (ignoradosPorEstoque[nomeEst] || 0) + v.q; continue; }
-            if (v.q < 0) negativos.push(`${p.nome_item} (${nomeEst}: ${v.q})`);
-            const atual = porEmpresa.get(empresa.id) || { locacao: 0, manutencao: 0 };
-            if (papel.tipo === 'LOCACAO') atual.locacao += Math.max(0, v.q); else atual.manutencao += Math.max(0, v.q);
-            porEmpresa.set(empresa.id, atual);
-          }
-          for (const [empresaId, s] of porEmpresa) {
-            linhas.push({
-              produto_id: p.id, empresa_id: empresaId, local: LOCAL_PADRAO,
-              quantidade_total: s.locacao + s.manutencao, quantidade_manutencao: s.manutencao,
-              observacoes: 'Carga do P2S', updated_at: agora,
-            });
-          }
-        } catch (e: any) {
-          falhas.push(`${p.nome_item}: ${String(e.message).slice(0, 120)}`);
-        }
-      }
-    };
-    await Promise.all(Array.from({ length: 6 }, trabalhar));
-
-    for (let i = 0; i < linhas.length; i += 500) {
-      const { error: eUp } = await db.from('locacao_saldos').upsert(linhas.slice(i, i + 500), { onConflict: 'produto_id,empresa_id,local' });
-      if (eUp) throw eUp;
-    }
-
-    const porEmpresa = empresas.map(e => {
-      const ls = linhas.filter(l => l.empresa_id === e.id);
-      return { empresa: e.nome, produtos: ls.filter(l => l.quantidade_total > 0).length, unidades: ls.reduce((s, l) => s + l.quantidade_total, 0), manutencao: ls.reduce((s, l) => s + l.quantidade_manutencao, 0) };
-    });
-    log(ctx.perfil.nome, 'CARGA DE SALDOS DE LOCAÇÃO DO P2S',
-      porEmpresa.map(x => `${x.empresa}: ${x.produtos} produtos/${x.unidades} un.`).join('; ') + (falhas.length ? `; ${falhas.length} falha(s)` : ''));
-    return { ok: true, info: { porEmpresa, ignoradosPorEstoque, negativos, falhas, semMovimento, totalProdutos: produtos.length } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }

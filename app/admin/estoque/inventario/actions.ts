@@ -10,8 +10,8 @@
 //    (QR ou nº). Código lido que não existe fica como "desconhecido".
 //  - Ao CONCLUIR: saldo novo = contado + em locação (só produtos contados);
 //    patrimônio não lido de produto sem nada em locação pode virar EXTRAVIADO.
-//  - Atenção na fase paralela: "Carregar saldos do P2S" sobrescreve o local
-//    PRINCIPAL — o inventário vale de verdade na virada.
+//  - A "Carregar saldos do P2S" saiu em 2026-12-17: o saldo agora só muda
+//    pelo inventário e pelos movimentos do sistema.
 import { supabaseAdmin } from '../../../lib/supabase';
 import { empresasCongeladas } from '../../../lib/virada/estado';
 import { validarAcesso, obterEmpresasPermitidas, empresaPermitida } from '../../../lib/serverAuth';

@@ -70,7 +70,7 @@ export const MAPA_TELAS: TelaMapa[] = [
   {
     "rota": "/admin/estoque/equipamentos",
     "caminho": "Painel → Estoque → Equipamentos de Locação",
-    "descricao": "Controle por patrimônio ou quantidade, saldos por empresa, patrimônios com etiqueta QR, kits e carga de saldos do P2S."
+    "descricao": "Controle por patrimônio ou quantidade, saldos por empresa, patrimônios com etiqueta QR e kits."
   },
   {
     "rota": "/admin/estoque/expedicao",

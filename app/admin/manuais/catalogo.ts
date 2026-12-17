@@ -54,12 +54,12 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/relatorios.md',
   },
   {
-    slug: 'inventario-estoque', titulo: 'Inventário de Estoque', grupo: 'SISTEMA', icone: '📦', atualizadoEm: '2026-12-14',
+    slug: 'inventario-estoque', titulo: 'Inventário de Estoque', grupo: 'SISTEMA', icone: '📦', atualizadoEm: '2026-12-17',
     descricao: 'Passo a passo da contagem do depósito: abrir o inventário, contar por quantidade, ler os patrimônios, conferir as divergências e aplicar — e como registrar itens parados em manutenção/avaria com "Não movimentar estoque".',
     fonte: 'docs/manuais/inventario-estoque.md',
   },
   {
-    slug: 'inventario-virada', titulo: 'Inventário da virada', grupo: 'SISTEMA', icone: '🔑', atualizadoEm: '2026-11-23',
+    slug: 'inventario-virada', titulo: 'Inventário da virada', grupo: 'SISTEMA', icone: '🔑', atualizadoEm: '2026-12-17',
     descricao: 'Roteiro do dia da virada: a ordem certa (depois de migrar as OS), a preparação, a contagem completa e o que muda no estoque depois.',
     fonte: 'docs/manuais/inventario-virada.md',
   },
@@ -109,7 +109,7 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/beneficios.md',
   },
   {
-    slug: 'roteiro-testes-locacao', titulo: 'Roteiro de testes da locação', grupo: 'TESTES', icone: '✅', atualizadoEm: '2026-12-16',
+    slug: 'roteiro-testes-locacao', titulo: 'Roteiro de testes da locação', grupo: 'TESTES', icone: '✅', atualizadoEm: '2026-12-17',
     descricao: 'As 12 partes que precisam estar aprovadas antes da virada da chave, com as regras da fase paralela.',
     fonte: 'docs/manuais/roteiro-testes-locacao.md',
   },

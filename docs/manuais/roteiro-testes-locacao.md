@@ -8,7 +8,7 @@ Regras da fase paralela:
 - **Propostas e contratos sempre em modo de teste (sandbox)**, enviados para o e-mail ou WhatsApp da própria equipe.
 - Use um cliente de teste ou um cliente real com o **seu** e-mail como contato da ficha.
 - **Nota de Débito só na série ENSAIO** e **nota fiscal só em homologação** (sem valor fiscal).
-- O inventário é ensaio: "Carregar saldos do P2S" volta os saldos ao do P2S depois.
+- Os saldos não vêm mais do P2S (carga retirada em 17/12/2026): o que o inventário aplica fica valendo.
 - **Nunca clicar:** Congelar, Migrar ou Concluir na Virada da Chave, nem "Virar a chave" em Títulos a Pagar. A virada é feita junto com o Claude, no dia combinado.
 - Ordem de pagamento de teste: conferir e **não salvar** (OP vai para o P2S e para o banco).
 
@@ -34,7 +34,7 @@ Faz uma vez, antes das outras partes.
 - [ ] **Permissões:** em Parâmetros → Permissões, liberar o hub `/admin/locacoes` para Comercial, Administrativo, Gerência, Diretoria, Estoque e Operacional (hoje só Administrador). Esperado: esses perfis veem o card Locações no painel.
 - [ ] **Dados das empresas:** em Parâmetros → Empresas, preencher endereço, telefone, e-mail e site de Rentech e Alfa Light. Esperado: esses dados aparecem no cabeçalho do PDF da proposta.
 - [ ] **Tabelas de preço:** Locações → Tabelas de Preço → Importar do P2S. Abrir a "Padrão Rentech" e simular 4 e 10 dias num produto. Esperado: total com a conta aberta (faixa × diária + diárias extras).
-- [ ] **Saldos:** Estoque → Equipamentos de Locação → Carregar saldos do P2S. Esperado: mensagem com produtos e unidades por empresa.
+- [ ] **Saldos:** Estoque → Equipamentos de Locação, abrir um produto e conferir o saldo por empresa (vindo do inventário). Esperado: não há mais botão de carga do P2S.
 - [ ] **Patrimônios:** escolher 2 ou 3 equipamentos caros, mudar para "Por patrimônio", gerar 3 peças em lote de cada e imprimir as etiquetas numa folha A4 3×8. Esperado: etiquetas com QR, número e nome legíveis.
 - [ ] **Kit (opcional):** montar um kit com 2 componentes na aba Kit de um produto.
 - [ ] **Acesso de locação por usuário:** em Parâmetros → Permissões, editar cada vendedor, seção Locação: vendedor (marcado na Ficha do RH), escopo Carteira ou Todas, limite de desconto e quem aprova desconto. Esperado: um vendedor de teste com escopo Carteira e desconto máximo de 5%.
@@ -132,7 +132,6 @@ Estoque → Inventário. Faça parcial: uma ou duas categorias pequenas.
 - [ ] **Código desconhecido:** ler ou digitar um código que não existe. Esperado: aparece em "códigos desconhecidos".
 - [ ] **Divergências:** conferir faltas, sobras e a diferença em valor. Exportar o Excel.
 - [ ] **Concluir:** concluir e aplicar com "marcar extraviados" desligado. Esperado: saldos ajustados = contado + em locação.
-- [ ] **Voltar ao P2S:** em Equipamentos de Locação, Carregar saldos do P2S de novo (fase paralela).
 
 ## 8. Faturamento e notas fiscais
 

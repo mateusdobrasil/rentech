@@ -51,7 +51,7 @@ Antes da migração, o que está com cliente pelo P2S **não aparece** como "em 
 ## O que muda depois
 
 - O saldo de cada produto passa a ser o contado no depósito mais o que está em locação.
-- **Carregar saldos do P2S** (Equipamentos de Locação) fica bloqueado para a empresa que virou: o P2S não sobrescreve mais o estoque.
+- O P2S não sobrescreve mais o estoque: a carga de saldos do P2S foi retirada de Equipamentos de Locação em 17/12/2026.
 - A agenda de disponibilidade passa a usar só o estoque e as reservas do sistema.
 
 ## Problemas comuns

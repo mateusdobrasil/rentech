@@ -8,7 +8,7 @@ O processo tem cinco passos: abrir, contar os produtos por quantidade, ler os pa
 - **Quando usar:** no inventário completo da virada do P2S e em contagens parciais (um local ou algumas categorias).
 - **O que está com cliente não é contado.** Na abertura, o sistema anota o que está em locação naquele momento. No depósito, espera-se encontrar o saldo menos o que está em locação.
 - **Dois tipos de produto:** os de **quantidade** (cabos, estruturas etc.), em que se digita quantos há, e os de **patrimônio** (cada peça tem QR ou número), em que se lê peça por peça.
-- **Fase paralela com o P2S:** enquanto o P2S for o sistema oficial, o que está com cliente pelo P2S não aparece como "em locação" e a carga "Carregar saldos do P2S" (em Equipamentos de Locação) sobrescreve o local PRINCIPAL. Inventário feito agora é ensaio.
+- **Fase paralela com o P2S:** enquanto o P2S for o sistema oficial, o que está com cliente pelo P2S não aparece como "em locação". Os saldos não vêm mais do P2S: a carga de saldos saiu de Equipamentos de Locação em 17/12/2026, e o saldo só muda pelo inventário e pelos movimentos do sistema.
 - **Inventário da virada:** tem roteiro próprio (Manuais → Inventário da virada). Ele é feito depois de migrar as OS, no Passo 4 da Virada da chave.
 - **Concluir não tem volta pela tela.** Faça os testes num inventário e **cancele** em vez de concluir.
 

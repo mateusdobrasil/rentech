@@ -482,7 +482,7 @@ export default function InventarioPage() {
           <span>Marcar como <strong>Extraviado</strong> os patrimônios <strong>ativos</strong> não lidos de produtos sem nada em locação (não são marcados os de produtos com peças em locação — podem estar com cliente — nem os em manutenção — podem estar no conserto).</span>
         </label>
         {inv && !empresas.find(e => e.id === inv.empresa_id)?.congelada && (
-          <p className="text-xs bg-red-50 border border-red-200 text-red-800 rounded-lg p-3"><strong>Fase paralela — isto é ensaio.</strong> Enquanto {nomeEmpresa(inv.empresa_id)} não virar a chave, o que está com cliente pelo P2S <strong>não aparece em &quot;em locação&quot;</strong>: concluir agora tira esses itens do saldo, e &quot;Carregar saldos do P2S&quot; sobrescreve o local PRINCIPAL depois. O inventário que vale é o da virada (Parâmetros › Virada da chave, Passo 4), aberto depois de migrar as OS.</p>
+          <p className="text-xs bg-red-50 border border-red-200 text-red-800 rounded-lg p-3"><strong>Fase paralela — isto é ensaio.</strong> Enquanto {nomeEmpresa(inv.empresa_id)} não virar a chave, o que está com cliente pelo P2S <strong>não aparece em &quot;em locação&quot;</strong>: concluir agora tira esses itens do saldo. O inventário que vale é o da virada (Parâmetros › Virada da chave, Passo 4), aberto depois de migrar as OS.</p>
         )}
       </Modal>
     </div>

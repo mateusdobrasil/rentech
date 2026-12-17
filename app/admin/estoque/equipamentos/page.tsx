@@ -5,7 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import {
   listarEquipamentosAction, carregarEquipamentoAction, salvarConfigEquipamentoAction, salvarEspecLedAction, definirControleEmMassaAction,
   salvarSaldoAction, excluirSaldoAction, salvarPatrimonioAction, gerarPatrimoniosLoteAction, excluirPatrimonioAction,
-  importarPatrimoniosP2sAction, salvarKitAction, buscarProdutosAction, cargaSaldosP2sAction,
+  salvarKitAction, buscarProdutosAction,
   type ControleLocacao, type SituacaoPatrimonio, type DadosPatrimonio,
 } from './actions';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
@@ -72,7 +72,6 @@ export default function EquipamentosLocacaoPage() {
 
   const [empresas, setEmpresas] = useState<EmpresaOpcao[]>([]);
   const [linhas, setLinhas] = useState<LinhaEquip[]>([]);
-  const [ultimaCarga, setUltimaCarga] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [busca, setBusca] = useState('');
   const [filtroCategoria, setFiltroCategoria] = useState('');
@@ -80,8 +79,6 @@ export default function EquipamentosLocacaoPage() {
   const [filtroEmpresa, setFiltroEmpresa] = useState<number | null>(null);
   const [soComSaldo, setSoComSaldo] = useState(false);
   const [selecionados, setSelecionados] = useState<Set<number>>(new Set());
-  const [carregandoP2s, setCarregandoP2s] = useState(false);
-  const [resultadoCarga, setResultadoCarga] = useState<any>(null);
 
   const [aberto, setAberto] = useState<number | null>(null);
 
@@ -89,7 +86,7 @@ export default function EquipamentosLocacaoPage() {
     setCarregando(true);
     const r = await listarEquipamentosAction(accessToken);
     if (r.ok) {
-      setEmpresas(r.info.empresas); setLinhas(r.info.linhas); setUltimaCarga(r.info.ultimaAtualizacaoSaldo);
+      setEmpresas(r.info.empresas); setLinhas(r.info.linhas);
     } else toast(r.erro || 'Erro ao carregar.', 'error');
     setCarregando(false);
   };
@@ -119,22 +116,6 @@ export default function EquipamentosLocacaoPage() {
     return true;
   });
 
-  const cargaP2s = async () => {
-    const ok = await confirmar({
-      title: 'Carregar saldos do P2S',
-      confirmLabel: 'Carregar',
-      message: 'Lê no PrimeStart o saldo de cada produto locável nos estoques "LOCAÇÃO" e "MANUTENÇÃO" de cada empresa e grava no local PRINCIPAL. Isso SOBRESCREVE os saldos do local PRINCIPAL que vierem do P2S (ajustes manuais nesse local se perdem). Leva cerca de 10 segundos.',
-    });
-    if (!ok) return;
-    setCarregandoP2s(true);
-    const r = await cargaSaldosP2sAction(accessToken);
-    setCarregandoP2s(false);
-    if (!r.ok) return toast(r.erro || 'Erro na carga.', 'error');
-    setResultadoCarga(r.info);
-    toast('Saldos carregados do P2S.', 'success');
-    carregar();
-  };
-
   const definirEmMassa = async (controle: ControleLocacao) => {
     const ids = [...selecionados];
     const ok = await confirmar({
@@ -163,7 +144,7 @@ export default function EquipamentosLocacaoPage() {
       <Analytics />
 
       <div className="px-4 pt-2 md:px-8">
-        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Equipamentos de Locação" descricao="Controle por patrimônio ou quantidade, saldos por empresa, patrimônios com etiqueta QR, kits e carga de saldos do P2S." /></div>
+        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Equipamentos de Locação" descricao="Controle por patrimônio ou quantidade, saldos por empresa, patrimônios com etiqueta QR e kits." /></div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
@@ -187,36 +168,6 @@ export default function EquipamentosLocacaoPage() {
                 </div>
               );
             })}
-          </div>
-
-          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-              <div>
-                <h2 className="text-base font-semibold text-navy mb-1">Carga de saldos do P2S</h2>
-                <p className="text-xs text-muted max-w-3xl">
-                  Traz do PrimeStart o saldo atual de cada produto nos estoques <strong>LOCAÇÃO</strong> e <strong>MANUTENÇÃO</strong> de cada empresa.
-                  Use para a carga inicial e, durante a transição, sempre que quiser realinhar com o P2S.
-                  {ultimaCarga && <> Último saldo gravado em {new Date(ultimaCarga).toLocaleString('pt-BR')}.</>}
-                </p>
-              </div>
-              <button onClick={cargaP2s} disabled={carregandoP2s}
-                className={botaoCls('sucesso', 'sm')}>
-                {carregandoP2s ? 'Carregando...' : <><Icone emoji="⬇" /> Carregar saldos do P2S</>}
-              </button>
-            </div>
-            {resultadoCarga && (
-              <div className="mt-4 bg-surface-alt border border-line rounded-lg p-4 text-xs space-y-1">
-                {(resultadoCarga.porEmpresa as any[]).map(x => (
-                  <p key={x.empresa}><strong>{x.empresa}:</strong> {x.produtos} produtos com saldo · {fmtQtd(x.unidades)} unidades ({fmtQtd(x.manutencao)} em manutenção)</p>
-                ))}
-                <p className="text-gray-500">{resultadoCarga.totalProdutos} produtos lidos · {resultadoCarga.semMovimento} sem nenhum movimento no P2S</p>
-                {Object.keys(resultadoCarga.ignoradosPorEstoque).length > 0 && (
-                  <p className="text-gray-500">Estoques ignorados: {Object.entries(resultadoCarga.ignoradosPorEstoque).map(([k, v]) => `${k} (${fmtQtd(v as number)} un.)`).join(' · ')}</p>
-                )}
-                {resultadoCarga.negativos.length > 0 && <p className="text-amber-700 font-semibold"><Icone emoji="⚠" /> Saldo negativo no P2S (gravado como 0): {resultadoCarga.negativos.join(' · ')}</p>}
-                {resultadoCarga.falhas.length > 0 && <p className="text-red-600 font-semibold"><Icone emoji="✖" /> {resultadoCarga.falhas.length} falha(s): {resultadoCarga.falhas.slice(0, 3).join(' · ')}</p>}
-              </div>
-            )}
           </div>
 
           <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
@@ -489,17 +440,6 @@ function DetalheEquipamento({ produtoId, accessToken, onFechar, toast, confirmar
     toast(`${r.info.gerados} patrimônio(s) gerados.`, 'success'); setLote(null); setMudou(true); carregar();
   };
 
-  const importarP2s = async () => {
-    if (!(await confirmar({ title: 'Importar peças do P2S', confirmLabel: 'Importar', message: 'Traz as peças individuais ATIVAS deste produto cadastradas no PrimeStart (identificador, série e tag). Peças já importadas antes são atualizadas, não duplicadas.' }))) return;
-    setSalvando(true);
-    const r = await importarPatrimoniosP2sAction(produtoId, accessToken);
-    setSalvando(false);
-    if (!r.ok) return toast(r.erro || 'Erro ao importar.', 'error');
-    toast(`${r.info.importados} peça(s) importadas do P2S${r.info.historico ? ` (${r.info.historico} antigas/histórico ignoradas)` : ''}.`, r.info.importados ? 'success' : 'info');
-    if (r.info.ignorados.length) toast(`Sem empresa correspondente: ${r.info.ignorados.slice(0, 5).join(', ')}`, 'info');
-    setMudou(true); carregar();
-  };
-
   const imprimirEtiquetas = async () => {
     if (!det) return;
     const alvo = det.patrimonios.filter(p => (selPat.size ? selPat.has(p.id) : p.situacao === 'ATIVO' || p.situacao === 'MANUTENCAO'));
@@ -667,7 +607,6 @@ const p = det?.produto;
               <div className="flex flex-wrap items-center gap-2">
                 <button onClick={novoPatrimonio} className={botaoCls('primario', 'sm')}>+ Patrimônio</button>
                 <button onClick={abrirLote} className={botaoCls('secundario', 'sm')}>Gerar em lote</button>
-                <button onClick={importarP2s} disabled={salvando || !p.p2s_oid} className={botaoCls('secundario', 'sm')}><Icone emoji="⬇" /> Importar do P2S</button>
                 <button onClick={imprimirEtiquetas} className={botaoCls('secundario', 'sm')}><Icone emoji="🏷" /> Etiquetas{selPat.size ? ` (${selPat.size})` : ''}</button>
                 <select value={filtroSituacao} onChange={e => setFiltroSituacao(e.target.value as any)} className="border border-line-strong rounded-lg px-3 py-2 text-xs font-semibold text-navy ml-auto">
                   <option value="">Todas as situações</option>

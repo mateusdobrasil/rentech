@@ -24,8 +24,8 @@ A rotina roda duas vezes por dia e também pelo botão manual. É incremental on
 
 | Domínio | Classe | Como |
 | --- | --- | --- |
-| Parceiros | TCustomParceiro | Clientes e fornecedores, paginado por código (a base inteira dava timeout numa chamada só) |
-| Colaboradores | TCustomColaborador | Equipe do ERP, com dados sensíveis protegidos |
+| Parceiros | TCustomParceiro | Desligada em 17/12/2026: clientes e fornecedores são cadastrados no sistema. Só o cliente que falte numa ficha importada do P2S é incluído (nunca sobrescreve) |
+| Colaboradores | TCustomColaborador | Desligada em 17/12/2026: os dados do colaborador ficam na Ficha do Funcionário (RH) |
 | Produtos e Estoque | TCustomProduto · TCustomEstoque | Catálogo e saldo, com sync incremental |
 | Fichas de Locação | TCustomFichaReservaLocacao | Reservas e locações, com sync incremental |
 | Eventos e Feiras | TCustomEvento | Desligada em 16/12/2026: histórico importado; eventos e locais de eventos agora são cadastrados só no sistema |

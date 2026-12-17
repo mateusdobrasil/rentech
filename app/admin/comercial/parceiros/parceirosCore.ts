@@ -249,15 +249,20 @@ export async function sincronizarParceirosPorOidsCore(oids: string[], ambiente: 
   return objetos.length ? gravarParceirosP2s(ambiente, objetos) : 0;
 }
 
+/** Página Parceiros desvinculada do P2S (decisão do usuário, 2026-12-17). */
+export const SYNC_PARCEIROS_DESLIGADA = true;
+
 export interface SincronizarParceirosOpcoes {
   ambiente?: AmbienteP2s;
 }
 
 export async function sincronizarParceirosCore(opcoes: SincronizarParceirosOpcoes = {}): Promise<Resultado> {
   const ambiente = opcoes.ambiente || 'PRODUCAO';
-  // Depois da virada (todas as empresas congeladas) o cadastro é do sistema.
-  if (await cadastrosNoSistema(supabaseAdmin())) {
-    return { ok: true, info: { processados: 0, totalEncontradas: 0, aviso: 'Os cadastros já são do sistema (virada da chave): a sincronização de parceiros com o P2S está desligada.' } };
+  // Desligada em 2026-12-17: clientes e fornecedores são cadastrados só no
+  // sistema. Sobra só sincronizarParceirosPorOidsCore (cliente que falte numa
+  // ficha importada do P2S — só insere, nunca sobrescreve).
+  if (SYNC_PARCEIROS_DESLIGADA || await cadastrosNoSistema(supabaseAdmin())) {
+    return { ok: true, info: { processados: 0, totalEncontradas: 0, aviso: 'A sincronização de parceiros com o P2S está desligada: clientes e fornecedores são cadastrados no sistema.' } };
   }
   const iniciadoEm = new Date();
   const cursorData = await obterCursorIncremental('parceiros', ambiente);
@@ -336,8 +341,9 @@ export interface SincronizarColaboradoresOpcoes {
 
 export async function sincronizarColaboradoresCore(opcoes: SincronizarColaboradoresOpcoes = {}): Promise<Resultado> {
   const ambiente = opcoes.ambiente || 'PRODUCAO';
-  // Depois da virada: vendedores vêm da Ficha do RH (papeisRh.ts) — nada a buscar no P2S.
-  if (await cadastrosNoSistema(supabaseAdmin())) {
+  // Desligada em 2026-12-17: os dados do colaborador ficam no RH (Ficha do
+  // Funcionário) e vendedores vêm de lá (papeisRh.ts).
+  if (SYNC_PARCEIROS_DESLIGADA || await cadastrosNoSistema(supabaseAdmin())) {
     return { ok: true, info: { processados: 0, totalEncontradas: 0, aviso: 'Os cadastros já são do sistema (virada da chave): vendedores vêm da Ficha do RH.' } };
   }
   const iniciadoEm = new Date();

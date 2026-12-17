@@ -1,8 +1,8 @@
 "use client";
 
-// Cadastro de cliente/fornecedor (2026-11-23). Novo, edição (cadastro do
-// sistema, ou qualquer um depois da virada) e só a carteira (cadastro do P2S
-// enquanto o P2S é oficial). Regras em app/lib/cadastros/parceiros.ts.
+// Cadastro de cliente/fornecedor (2026-11-23). Novo e edição — desde
+// 2026-12-17 a página não sincroniza com o P2S e todo cadastro é editável,
+// inclusive os que vieram de lá. Regras em app/lib/cadastros/parceiros.ts.
 import { useEffect, useRef, useState } from 'react';
 import Modal from '../../../components/ui/Modal';
 import { useToast } from '../../../components/ui/NotificationProvider';
@@ -184,7 +184,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
   return (
     <Modal open={aberto} onClose={onClose} title={titulo} maxWidthClassName="max-w-4xl"
       footer={<div className="flex flex-col md:flex-row justify-between gap-2 md:items-center">
-        <span className="text-[11px] text-gray-500">{parceiroId ? `Origem: ${info.origem === 'SISTEMA' ? 'cadastro do sistema' : 'P2S'}` : 'Cadastro feito no sistema (origem SISTEMA).'}</span>
+        <span className="text-[11px] text-gray-500">{parceiroId ? `Origem: ${info.origem === 'SISTEMA' ? 'cadastro do sistema' : 'veio do P2S (agora editado só aqui)'}` : 'Cadastro feito no sistema (origem SISTEMA).'}</span>
         <div className="flex gap-2 justify-end">
           <button onClick={onClose} className={botaoCls('secundario', 'sm')}>Cancelar</button>
           <button onClick={salvar} disabled={salvando || carregando || (editavel && !!duplicado)} className={botaoCls('primario', 'sm')}>{salvando ? 'Salvando…' : editavel ? 'Salvar' : (f.flag_cliente ? 'Salvar carteira e ramo' : 'Salvar ramo')}</button>

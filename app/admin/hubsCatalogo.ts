@@ -189,7 +189,7 @@ export const modulosComercial: ModuloCard[] = [
   },
   {
     titulo: 'Parceiros',
-    descricao: 'Cadastro de clientes, fornecedores e colaboradores sincronizado direto do PrimeStart (P2S).',
+    descricao: 'Cadastro de clientes e fornecedores, feito e editado só no sistema.',
     icone: '🤝', link: '/admin/comercial/parceiros',
     cor: 'bg-amber-50 border-amber-200 text-amber-700', hover: 'hover:border-amber-500'
   },

@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { listarOPs, atualizarStatus, dispararEmailOP, reprovarOPAction, reabrirOPAction, conferirCobrancaOPAction } from '../../op/actions';
 import { conciliarOpsComContasPagarAction, conciliarOpsComItauAction, enviarOpParaPrimeStartAction } from './actions';
 import { sincronizarContasPagarP2sAction } from '../contas-pagar/actions';
-import { sincronizarParceirosP2sAction, sincronizarColaboradoresP2sAction } from '../../comercial/parceiros/actions';
 import { registrarLogAuditoria } from '../../../actions';
 import { Analytics } from "@vercel/analytics/next";
 import logoColorido from '../../../../app/imgs/logo.png';
@@ -332,35 +331,20 @@ export default function PainelFinanceiro() {
   // /admin/financeiro/contas-pagar — trazida pra cá pra permitir atualizar
   // as contas a pagar sem sair da tela de OPs antes de conciliar. Usa a
   // mesma permissão daquela tela (checada dentro da action), não a de
-  // /admin/financeiro/ops. Dispara junto Parceiros e Colaboradores (mesmas
-  // actions de /admin/comercial/parceiros) — é a base que "Enviar pro
-  // PrimeStart" usa pra achar o CPF/CNPJ do favorecido e vincular a
-  // Entidade certa, então mantê-la atualizada aqui evita ter que ir em duas
-  // telas separadas antes de mandar uma OP. Cada sincronização usa sua
-  // própria permissão (checada dentro de cada action) — se o usuário não
-  // tiver acesso a Parceiros/Colaboradores, aquela parte falha sem impedir
-  // as demais.
+  // /admin/financeiro/ops. Parceiros e Colaboradores saíram daqui em
+  // 2026-12-17: a página Parceiros foi desvinculada do P2S (cadastro no
+  // sistema; colaborador no RH).
   const sincronizarContasPagar = async () => {
     if (!perfil) return;
     setSincronizandoContasPagar(true);
     try {
-      const [resContas, resParceiros, resColaboradores] = await Promise.all([
-        sincronizarContasPagarP2sAction({}, perfil.accessToken),
-        sincronizarParceirosP2sAction({}, perfil.accessToken),
-        sincronizarColaboradoresP2sAction({}, perfil.accessToken),
-      ]);
+      const resContas = await sincronizarContasPagarP2sAction({}, perfil.accessToken);
 
       const partes: string[] = [];
       const erros: string[] = [];
 
       if (resContas.ok) partes.push(`${resContas.info.processados} conta(s) a pagar`);
       else erros.push(`Contas a Pagar: ${resContas.erro}`);
-
-      if (resParceiros.ok) partes.push(`${resParceiros.info.processados} parceiro(s)`);
-      else erros.push(`Parceiros: ${resParceiros.erro}`);
-
-      if (resColaboradores.ok) partes.push(`${resColaboradores.info.processados} colaborador(es)`);
-      else erros.push(`Colaboradores: ${resColaboradores.erro}`);
 
       setDialog({
         open: true,

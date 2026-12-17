@@ -2,15 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { supabase } from '../../../lib/supabase';
-import { registrarLogAuditoria } from '../../../actions';
-import { sincronizarParceirosP2sAction, sincronizarColaboradoresP2sAction, buscarColaboradoresAction, buscarColaboradorDetalheAction, buscarUltimaSincronizacaoParceirosAction, buscarUltimaSincronizacaoColaboradoresAction } from './actions';
+import { buscarColaboradoresAction, buscarColaboradorDetalheAction } from './actions';
 import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
-import UltimaSincronizacaoInfo from '../../../components/ui/UltimaSincronizacaoInfo';
 import FormParceiro from './FormParceiro';
 import { contextoCadastroParceiroAction, listarRamosParceiroAction } from './actions-cadastro';
-import type { UltimaSincronizacao } from '../../../lib/syncLog';
 import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
 
@@ -74,15 +71,13 @@ const formatarValor = (v: unknown): string => {
 };
 
 export default function ParceirosPage() {
-  const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
+  const { authLoading, acessoNegado, erro, tentarNovamente, accessToken } = usePageAccess();
 
   const [abaAtiva, setAbaAtiva] = useState<'parceiros' | 'colaboradores'>('parceiros');
 
   // ---------------------------------------------------------------------
   // ABA PARCEIROS
   // ---------------------------------------------------------------------
-  const [sincronizando, setSincronizando] = useState(false);
-  const [feedback, setFeedback] = useState<{ show: boolean; msg: string; tipo: 'success' | 'error' }>({ show: false, msg: '', tipo: 'success' });
 
   const [parceirosGrid, setParceirosGrid] = useState<ParceiroGrid[]>([]);
   const [gridLoading, setGridLoading] = useState(false);
@@ -105,16 +100,6 @@ export default function ParceirosPage() {
   const [parceiroSelecionado, setParceiroSelecionado] = useState<ParceiroCompleto | null>(null);
   const [detalheLoading, setDetalheLoading] = useState(false);
 
-  const [ultimaSyncParceiros, setUltimaSyncParceiros] = useState<UltimaSincronizacao | null>(null);
-  const [ultimaSyncParceirosLoading, setUltimaSyncParceirosLoading] = useState(true);
-
-  const carregarUltimaSyncParceiros = async () => {
-    setUltimaSyncParceirosLoading(true);
-    const res = await buscarUltimaSincronizacaoParceirosAction(accessToken);
-    if (res.ok) setUltimaSyncParceiros(res.info);
-    setUltimaSyncParceirosLoading(false);
-  };
-
   useEffect(() => {
     if (authLoading || acessoNegado || !accessToken) return;
     let vivo = true;
@@ -122,11 +107,6 @@ export default function ParceirosPage() {
     listarRamosParceiroAction(accessToken).then(r => { if (vivo) setRamosCatalogo(r.ok ? r.info.ramos : null); });
     return () => { vivo = false; };
   }, [authLoading, acessoNegado, accessToken]);
-
-  useEffect(() => {
-    if (authLoading || acessoNegado || abaAtiva !== 'parceiros') return;
-    carregarUltimaSyncParceiros();
-  }, [authLoading, acessoNegado, abaAtiva]);
 
   useEffect(() => {
     if (authLoading || acessoNegado || abaAtiva !== 'parceiros') return;
@@ -169,30 +149,6 @@ export default function ParceirosPage() {
     return () => clearTimeout(handle);
   }, [authLoading, acessoNegado, abaAtiva, pagina, filtroTipo, filtroTexto, refreshGrid, ramosCatalogo, filtroRamo]);
 
-  const sincronizarViaApi = async () => {
-    setSincronizando(true);
-    setFeedback({ show: false, msg: '', tipo: 'success' });
-    try {
-      const res = await sincronizarParceirosP2sAction({}, accessToken);
-      if (!res.ok) {
-        setFeedback({ show: true, tipo: 'error', msg: `Falha ao sincronizar com o PrimeStart: ${res.erro}` });
-        return;
-      }
-      await registrarLogAuditoria({
-        usuario_nome: usuarioAtual,
-        acao: 'SINCRONIZOU PARCEIROS VIA API (P2S)',
-        setor: 'COMERCIAL',
-        equipamento_nome: `${res.info.processados} registro(s)`,
-      });
-      setFeedback({ show: true, tipo: 'success', msg: `${res.info.processados} parceiro(s) sincronizado(s) direto do PrimeStart.` });
-      setPagina(0);
-      setRefreshGrid(v => v + 1);
-      carregarUltimaSyncParceiros();
-    } finally {
-      setSincronizando(false);
-    }
-  };
-
   const abrirDetalhe = async (id: number) => {
     setDetalheLoading(true);
     setParceiroSelecionado(null);
@@ -207,8 +163,6 @@ export default function ParceirosPage() {
   // Action voltar erro (sem permissão ou outro problema), mostramos um
   // painel de restrição só dentro desta aba, sem afetar a de Parceiros.
   // ---------------------------------------------------------------------
-  const [colabSincronizando, setColabSincronizando] = useState(false);
-  const [colabFeedback, setColabFeedback] = useState<{ show: boolean; msg: string; tipo: 'success' | 'error' }>({ show: false, msg: '', tipo: 'success' });
 
   const [colaboradoresGrid, setColaboradoresGrid] = useState<ColaboradorGrid[]>([]);
   const [colabGridLoading, setColabGridLoading] = useState(false);
@@ -220,21 +174,6 @@ export default function ParceirosPage() {
 
   const [colaboradorSelecionado, setColaboradorSelecionado] = useState<Record<string, unknown> | null>(null);
   const [colabDetalheLoading, setColabDetalheLoading] = useState(false);
-
-  const [ultimaSyncColab, setUltimaSyncColab] = useState<UltimaSincronizacao | null>(null);
-  const [ultimaSyncColabLoading, setUltimaSyncColabLoading] = useState(true);
-
-  const carregarUltimaSyncColab = async () => {
-    setUltimaSyncColabLoading(true);
-    const res = await buscarUltimaSincronizacaoColaboradoresAction(accessToken);
-    if (res.ok) setUltimaSyncColab(res.info);
-    setUltimaSyncColabLoading(false);
-  };
-
-  useEffect(() => {
-    if (authLoading || acessoNegado || abaAtiva !== 'colaboradores') return;
-    carregarUltimaSyncColab();
-  }, [authLoading, acessoNegado, abaAtiva]);
 
   useEffect(() => {
     if (authLoading || acessoNegado || abaAtiva !== 'colaboradores') return;
@@ -258,30 +197,6 @@ export default function ParceirosPage() {
     return () => clearTimeout(handle);
   }, [authLoading, acessoNegado, abaAtiva, paginaColab, filtroTextoColab, refreshColabGrid, accessToken]);
 
-  const sincronizarColaboradoresViaApi = async () => {
-    setColabSincronizando(true);
-    setColabFeedback({ show: false, msg: '', tipo: 'success' });
-    try {
-      const res = await sincronizarColaboradoresP2sAction({}, accessToken);
-      if (!res.ok) {
-        setColabFeedback({ show: true, tipo: 'error', msg: `Falha ao sincronizar com o PrimeStart: ${res.erro}` });
-        return;
-      }
-      await registrarLogAuditoria({
-        usuario_nome: usuarioAtual,
-        acao: 'SINCRONIZOU COLABORADORES VIA API (P2S)',
-        setor: 'COMERCIAL',
-        equipamento_nome: `${res.info.processados} registro(s)`,
-      });
-      setColabFeedback({ show: true, tipo: 'success', msg: `${res.info.processados} colaborador(es) sincronizado(s) direto do PrimeStart.` });
-      setPaginaColab(0);
-      setRefreshColabGrid(v => v + 1);
-      carregarUltimaSyncColab();
-    } finally {
-      setColabSincronizando(false);
-    }
-  };
-
   const abrirDetalheColaborador = async (id: number) => {
     setColabDetalheLoading(true);
     setColaboradorSelecionado(null);
@@ -301,50 +216,20 @@ export default function ParceirosPage() {
       <Analytics />
 
       <div className="px-4 pt-2 md:px-8">
-        <div className="mx-auto max-w-6xl"><CabecalhoPagina titulo="Parceiros" descricao={cadCtx.sistemaOrigem
-            ? 'Os cadastros são do sistema: clientes e fornecedores novos são cadastrados aqui.'
-            : 'Clientes e fornecedores do PrimeStart (sincronizados às 11h e às 17h) e os cadastrados aqui (selo SISTEMA).'} /></div>
+        <div className="mx-auto max-w-6xl"><CabecalhoPagina titulo="Parceiros" descricao="Clientes e fornecedores são cadastrados e editados só aqui: desde 17/12/2026 não há sincronização com o P2S." /></div>
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-6xl mx-auto space-y-6">
 
-          <Abas abas={[{ id: 'parceiros', rotulo: '🤝 Parceiros' }, { id: 'colaboradores', rotulo: '🧑‍💼 Colaboradores' }]} ativa={abaAtiva} onChange={setAbaAtiva} />
+          <Abas abas={[{ id: 'parceiros', rotulo: '🤝 Cliente / Fornecedor' }, { id: 'colaboradores', rotulo: '🧑‍💼 Colaboradores (temporária)' }]} ativa={abaAtiva} onChange={setAbaAtiva} />
 
           {abaAtiva === 'parceiros' && (
             <>
-              <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-                <h2 className="text-base font-semibold text-navy mb-1">Sincronizar via API</h2>
-                {cadCtx.sistemaOrigem ? (
-                  <p className="text-xs text-muted mb-2">
-                    Desde a virada da chave os cadastros são do sistema: clientes e fornecedores novos são cadastrados aqui e a sincronização com o PrimeStart está desligada.
-                  </p>
-                ) : (
-                  <>
-                    <p className="text-xs text-muted mb-4">
-                      Puxa parceiros (clientes e fornecedores) direto do PrimeStart (produção) — dados cadastrais, contatos e endereços. Enquanto o P2S for oficial ele manda no cadastro; o que foi cadastrado aqui é unido ao do P2S pelo CPF/CNPJ quando chegar de lá.
-                    </p>
-                    <button
-                      onClick={sincronizarViaApi}
-                      disabled={sincronizando}
-                      className={botaoCls('sucesso', 'sm')}
-                    >
-                      {sincronizando ? 'Sincronizando...' : <><Icone emoji="🔄" /> Sincronizar agora</>}
-                    </button>
-                  </>
-                )}
-                <UltimaSincronizacaoInfo info={ultimaSyncParceiros} carregando={ultimaSyncParceirosLoading} />
-              </div>
-
-              {feedback.show && (
-                <div className={`p-4 rounded-lg border font-semibold text-sm ${feedback.tipo === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
-                  {feedback.tipo === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="⚠" /></>} {feedback.msg}
-                </div>
-              )}
 
               <div className="bg-white rounded-xl border border-line shadow-sm p-6">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-                  <h2 className="text-base font-semibold text-navy">Parceiros</h2>
+                  <h2 className="text-base font-semibold text-navy">Clientes e fornecedores</h2>
                   <div className="flex items-center gap-3">
                     <span className="text-xs font-medium text-muted">
                       {totalRegistros} registro(s)
@@ -471,34 +356,10 @@ export default function ParceirosPage() {
 
           {abaAtiva === 'colaboradores' && (
             <>
-              <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-                <h2 className="text-base font-semibold text-navy mb-1">Sincronizar via API</h2>
-                {cadCtx.sistemaOrigem ? (
-                  <p className="text-xs text-muted mb-2">
-                    Desde a virada da chave a sincronização com o PrimeStart está desligada. Quem é vendedor é marcado na Ficha do RH (Papéis comerciais).
-                  </p>
-                ) : (
-                  <>
-                    <p className="text-xs text-muted mb-4">
-                      Puxa colaboradores direto do PrimeStart (produção) — cadastro completo. Quem é vendedor é marcado na Ficha do RH (Papéis comerciais) e a marcação de lá prevalece sobre a do P2S. Dado sensível: acesso restrito a quem tem permissão própria pra esta aba.
-                    </p>
-                    <button
-                      onClick={sincronizarColaboradoresViaApi}
-                      disabled={colabSincronizando}
-                      className={botaoCls('sucesso', 'sm')}
-                    >
-                      {colabSincronizando ? 'Sincronizando...' : <><Icone emoji="🔄" /> Sincronizar agora</>}
-                    </button>
-                  </>
-                )}
-                <UltimaSincronizacaoInfo info={ultimaSyncColab} carregando={ultimaSyncColabLoading} />
+              <div className="rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-900">
+                <p className="font-semibold"><Icone emoji="⚠" /> Aba temporária, só para consulta</p>
+                <p className="mt-1 text-xs">É a cópia dos colaboradores que veio do P2S, sem sincronização desde 17/12/2026. Os dados do colaborador são controlados no RH, na Ficha do Funcionário, e é lá que se marca quem é vendedor (Papéis comerciais). Esta aba vai sair.</p>
               </div>
-
-              {colabFeedback.show && (
-                <div className={`p-4 rounded-lg border font-semibold text-sm ${colabFeedback.tipo === 'success' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
-                  {colabFeedback.tipo === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="⚠" /></>} {colabFeedback.msg}
-                </div>
-              )}
 
               {colabErroAcesso ? (
                 <div className="bg-white p-8 rounded-xl border border-red-200 shadow-sm text-center">

@@ -20,6 +20,8 @@ As telas deste manual são do sistema real, em 23/11/2026, com cadastros fictíc
 O P2S continua oficial até a virada da chave. Por isso a regra muda conforme a fase:
 
 > **Eventos e feiras já saíram dessa regra (16/12/2026):** o histórico todo foi importado, a sincronização de eventos com o P2S foi desligada e os eventos são criados e editados só aqui, mesmo os que vieram do P2S.
+>
+> **Clientes e fornecedores também (17/12/2026):** a página Parceiros não sincroniza mais com o P2S; todo cadastro é editado aqui, inclusive os que vieram de lá. Os colaboradores deixaram de vir do P2S: os dados ficam na Ficha do Funcionário (RH).
 
 - **Antes da virada:** já dá para cadastrar aqui. O cadastro nasce com origem **SISTEMA**. Se depois o mesmo cliente, produto ou evento for cadastrado no P2S, a sincronização **adota** o cadastro daqui (pela chave da tabela acima) em vez de criar outro. O cadastro mantém o mesmo número e passa a seguir o P2S.
 - **Cadastros que vieram do P2S** ficam só para leitura enquanto o P2S for oficial. Altere no P2S; a mudança chega aqui na sincronização das 11h e das 17h. A exceção é a carteira do vendedor, que pode mudar sempre.

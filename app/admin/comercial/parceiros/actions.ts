@@ -1,34 +1,16 @@
 'use server';
 
 // app/admin/comercial/parceiros/actions.ts
-// Wrapper fino: só checa permissão e delega pra parceirosCore.ts, que tem a
-// lógica de sync de verdade (e é reaproveitada também por
-// app/api/cron/sync-p2s/route.ts, que roda sem sessão de usuário — ver
-// comentário no topo de parceirosCore.ts).
+// Consulta da aba Colaboradores (temporária) e lista de colaboradores para a
+// OP. A sincronização de parceiros e colaboradores com o P2S foi DESLIGADA em
+// 2026-12-17: clientes e fornecedores são cadastrados só no sistema
+// (actions-cadastro.ts) e os dados do colaborador ficam no RH.
 import { supabaseAdmin } from '../../../lib/supabase';
 import { validarAcesso } from '../../../lib/serverAuth';
-import { obterUltimaSincronizacao } from '../../../lib/syncLog';
-import {
-  sincronizarParceirosCore, type SincronizarParceirosOpcoes,
-  sincronizarColaboradoresCore, type SincronizarColaboradoresOpcoes,
-} from './parceirosCore';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
 const ROTA = '/admin/comercial/parceiros';
-
-export async function sincronizarParceirosP2sAction(opcoes: SincronizarParceirosOpcoes, accessToken: string): Promise<Resultado> {
-  const acesso = await validarAcesso(accessToken, ROTA);
-  if (!acesso.ok) return { ok: false, erro: acesso.message };
-  return sincronizarParceirosCore(opcoes);
-}
-
-export async function buscarUltimaSincronizacaoParceirosAction(accessToken: string): Promise<Resultado> {
-  const acesso = await validarAcesso(accessToken, ROTA);
-  if (!acesso.ok) return { ok: false, erro: acesso.message };
-  const info = await obterUltimaSincronizacao('parceiros', 'PRODUCAO');
-  return { ok: true, info };
-}
 
 // ============================================================================
 // COLABORADORES (aba separada, mesma página) — TCustomColaborador
@@ -44,19 +26,6 @@ export async function buscarUltimaSincronizacaoParceirosAction(accessToken: stri
 //    ao contrário de produtos/parceiros, aqui a PÁGINA busca os dados via
 //    Server Action (supabaseAdmin, que ignora RLS) em vez de query direta.
 const ROTA_COLABORADORES = '/admin/comercial/parceiros/colaboradores';
-
-export async function sincronizarColaboradoresP2sAction(opcoes: SincronizarColaboradoresOpcoes, accessToken: string): Promise<Resultado> {
-  const acesso = await validarAcesso(accessToken, ROTA_COLABORADORES);
-  if (!acesso.ok) return { ok: false, erro: acesso.message };
-  return sincronizarColaboradoresCore(opcoes);
-}
-
-export async function buscarUltimaSincronizacaoColaboradoresAction(accessToken: string): Promise<Resultado> {
-  const acesso = await validarAcesso(accessToken, ROTA_COLABORADORES);
-  if (!acesso.ok) return { ok: false, erro: acesso.message };
-  const info = await obterUltimaSincronizacao('colaboradores', 'PRODUCAO');
-  return { ok: true, info };
-}
 
 export interface FiltroColaboradores {
   texto?: string;

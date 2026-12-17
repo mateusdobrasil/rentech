@@ -8,6 +8,9 @@
 //     passa a seguir o P2S, que ainda é o oficial) — sem duplicar;
 //   * cliente vindo do P2S é só leitura aqui até a virada; a carteira do
 //     vendedor (tabela própria) pode mudar sempre;
+//   * DESDE 2026-12-17 (página desvinculada do P2S): todo cadastro é editável
+//     aqui, inclusive os que vieram do P2S, e nada do P2S sobrescreve o
+//     cadastro — a importação de fichas só INSERE o cliente que faltar;
 //   * ajudas: dados pelo CNPJ (BrasilAPI, consulta pública) e endereço pelo CEP
 //     (ViaCEP). Só o CNPJ/CEP sai do sistema.
 import type { supabaseAdmin } from '../supabase';
@@ -65,7 +68,8 @@ type RegistroP2s = { p2s_oid: string; cnpj: string | null; cpf: string | null } 
  */
 export async function prepararGravacaoP2s<T extends RegistroP2s>(db: Db, registros: T[]): Promise<{ paraUpsert: T[]; adotados: number; ignorados: number }> {
   if (!registros.length) return { paraUpsert: [], adotados: 0, ignorados: 0 };
-  const sistema = await cadastrosNoSistema(db);
+  // Desvinculado do P2S (2026-12-17): sempre no modo "sistema" — só entra quem não existe aqui.
+  const sistema = true;
   const existentes = new Set<string>();
   const oids = registros.map(r => r.p2s_oid);
   for (let i = 0; i < oids.length; i += 300) {
@@ -139,10 +143,9 @@ const txt = (v: unknown, max = 300) => { const s = String(v ?? '').trim().replac
 const emailOk = (e: string) => e.split(/\s*[;,]\s*/).filter(Boolean).every(x => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x));
 
 /** Pode editar os dados do cadastro? (a carteira pode sempre) */
-export async function cadastroEditavel(db: Db, parceiro: { origem?: string | null; p2s_oid?: string | null }): Promise<{ editavel: boolean; motivo: string | null }> {
-  if (parceiro.origem === 'SISTEMA' && !parceiro.p2s_oid) return { editavel: true, motivo: null };
-  if (await cadastrosNoSistema(db)) return { editavel: true, motivo: null };
-  return { editavel: false, motivo: 'Cadastro do P2S: enquanto o P2S for oficial, altere lá; a mudança chega aqui na sincronização (11h e 17h). Aqui dá para mudar a carteira do vendedor e o ramo / serviço.' };
+export async function cadastroEditavel(_db: Db, _parceiro: { origem?: string | null; p2s_oid?: string | null }): Promise<{ editavel: boolean; motivo: string | null }> {
+  // Desvinculado do P2S (2026-12-17): todo cadastro é editável aqui.
+  return { editavel: true, motivo: null };
 }
 
 /** Outro parceiro com o mesmo CPF/CNPJ (para não duplicar). */

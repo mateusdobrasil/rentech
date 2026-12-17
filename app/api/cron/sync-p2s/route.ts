@@ -7,7 +7,6 @@ import { supabaseAdmin } from '../../../lib/supabase';
 // (protegida só por CRON_SECRET), então não pode passar pelas actions que
 // exigem accessToken de admin. Mesmo padrão de app/api/cron/consignado/route.ts.
 import { sincronizarProdutosCore } from '../../../admin/estoque/produtos/produtosCore';
-import { sincronizarParceirosCore, sincronizarColaboradoresCore } from '../../../admin/comercial/parceiros/parceirosCore';
 import { sincronizarFichasReservaCore } from '../../../admin/locacoes/fichas-reserva/fichasCore';
 import { importarFichasP2sCore } from '../../../lib/locacao/importarFichasP2s';
 import { estenderAtrasos } from '../../../lib/locacao/fichaLocacao';
@@ -56,8 +55,7 @@ export async function GET(request: Request) {
 
   const integracoes: { nome: string; p2s?: boolean; fn: () => Promise<any> }[] = [
     { nome: 'produtos', p2s: true, fn: () => sincronizarProdutosCore() },
-    { nome: 'parceiros', p2s: true, fn: () => sincronizarParceirosCore() },
-    { nome: 'colaboradores', p2s: true, fn: () => sincronizarColaboradoresCore() },
+    // Parceiros e colaboradores: sem sincronização desde 2026-12-17 (cadastro no sistema / RH).
     { nome: 'fichas_reserva', p2s: true, fn: () => sincronizarFichasReservaCore() },
     // Fichas do P2S → locacao_fichas_reserva (somente leitura) + agenda de
     // disponibilidade. Depois de parceiros/produtos, que ela usa pelo p2s_oid.

@@ -6,6 +6,8 @@
 
 O cadastro é **um só para a Rentech e a AlfaLight**, e o **CPF ou CNPJ é a chave**: não existem dois cadastros com o mesmo documento.
 
+Desde **17/12/2026** os clientes e fornecedores são cadastrados e editados **só aqui**: a página não sincroniza mais com o P2S.
+
 | Onde o cadastro é usado | Precisa estar marcado como |
 | --- | --- |
 | Reserva, proposta, contrato e nota fiscal (o endereço principal sai nos documentos) | Cliente |
@@ -18,7 +20,7 @@ As telas deste manual usam cadastros fictícios (GRÁFICA EXEMPLO, PAPELARIA EXE
 
 ## Onde fica e como achar um parceiro
 
-**Comercial → Parceiros**, aba **Parceiros**.
+**Comercial → Parceiros**, aba **Cliente / Fornecedor**.
 
 ![Comercial → Parceiros: busca, filtro e o botão + Novo cliente / fornecedor](img/cadastros/01-parceiros.png)
 
@@ -26,7 +28,7 @@ As telas deste manual usam cadastros fictícios (GRÁFICA EXEMPLO, PAPELARIA EXE
 - **Filtro de papel:** Todos, Clientes ou Fornecedores.
 - **Filtro de ramo:** ao lado do filtro de papel, "Todos os ramos" ou um ramo. Para achar as gráficas, escolha **Fornecedores** + **Gráfica**.
 - **Em cada linha:** código, nome (com as etiquetas de ramo embaixo), CNPJ/CPF, cidade, telefone e o **contato principal** (nome e telefone), além de se é cliente e se é fornecedor.
-- **Selo SISTEMA:** o cadastro foi feito aqui no sistema. Sem o selo, ele veio do P2S (ver "Cadastros que vieram do P2S").
+- **Selo SISTEMA:** o cadastro foi feito aqui no sistema. Sem o selo, ele veio do P2S (ver "Cadastros que vieram do P2S"), mas também é editado aqui.
 - **Clicar na linha** abre o cadastro. A lupa 🔍 mostra todos os campos guardados, inclusive os que vieram do P2S.
 
 ## Cadastrar um fornecedor
@@ -86,17 +88,15 @@ Em **Situação**, escolha **Bloqueado** e escreva o **motivo**, que é obrigat�
 
 ## Cadastros que vieram do P2S
 
-Os parceiros cadastrados no P2S chegam ao sistema pela sincronização das **11h e 17h**, ou na hora pelo botão **Sincronizar agora** da mesma tela.
+Os parceiros que já existiam no P2S foram importados e continuam aqui, com o código do P2S. Desde **17/12/2026**:
 
-**Enquanto o P2S for oficial:**
+- **Não há mais sincronização com o P2S:** saiu o botão **Sincronizar agora** e a rotina das 11h e 17h.
+- **Todo cadastro é editável aqui**, inclusive os que vieram do P2S: nome, documento, endereço, telefone, contatos, carteira e ramo. Alterar no P2S não muda mais nada aqui.
+- **Ficha importada do P2S com cliente que não existe aqui:** enquanto houver fichas vindas do P2S, o sistema só **inclui** o cliente que faltar. Ele nunca sobrescreve um cadastro que já existe (pelo código do P2S ou pelo CPF/CNPJ).
 
-- O cadastro do P2S fica **só para leitura**. Para mudar nome, documento, endereço, telefone ou contatos, altere no P2S. A mudança chega aqui na próxima sincronização.
-- Mesmo assim, aqui dá para mudar a **carteira do vendedor** (clientes) e o **Ramo / serviço** (fornecedores). Nesses cadastros, o botão de salvar vira "Salvar ramo" ou "Salvar carteira e ramo".
-- **Cadastrou aqui e depois alguém cadastrou o mesmo CPF/CNPJ no P2S?** A sincronização **adota** o cadastro daqui em vez de criar outro. Ele mantém o mesmo número e passa a seguir o P2S.
+## Aba Colaboradores (temporária)
 
-![Cadastro do P2S: tudo só leitura, menos o ramo (e a carteira, quando é cliente)](img/parceiros/04-cadastro-p2s.png)
-
-**Depois da virada da chave:** o sistema vira a origem de todos os cadastros, tudo pode ser editado aqui e a sincronização de parceiros para.
+A aba **Colaboradores (temporária)** mostra, só para consulta, a cópia dos colaboradores que veio do P2S, sem sincronização desde 17/12/2026. Os dados do colaborador são controlados no **RH → Ficha do Funcionário**, e é lá que se marca quem é **vendedor** (painel 💼 Papéis comerciais). A aba vai sair.
 
 ## Funcionário que é cliente ou fornecedor
 
@@ -105,7 +105,6 @@ Para marcar que um funcionário também é cliente ou fornecedor, use a **Ficha 
 ## Dúvidas comuns
 
 - **"Já existe um cadastro com este CNPJ/CPF".** O parceiro já está no sistema, com o nome e o código mostrados na mensagem. Feche, busque pelo documento na lista e edite o cadastro existente. Se ele for só cliente e agora também for fornecedor, marque **Fornecedor** nele.
-- **Não consigo editar os campos.** O cadastro veio do P2S e o P2S ainda é oficial. Altere no P2S, ou mude só o ramo e a carteira aqui.
 - **O cliente não aparece na reserva.** Confira se ele está marcado como **Cliente**.
 - **A Receita não preencheu.** O serviço de consulta pode estar fora do ar. Preencha à mão e tente "Buscar na Receita" mais tarde, se quiser conferir.
 - **O fornecedor não tem CNPJ** (autônomo). Cadastre como **Pessoa física**, com o CPF.

@@ -50,7 +50,7 @@ export const MAPA_TELAS: TelaMapa[] = [
   {
     "rota": "/admin/comercial/parceiros",
     "caminho": "Painel → Comercial → Parceiros",
-    "descricao": "Cadastro de clientes, fornecedores e colaboradores sincronizado direto do PrimeStart (P2S)."
+    "descricao": "Cadastro de clientes e fornecedores, feito e editado só no sistema."
   },
   {
     "rota": "/admin/diretoria",

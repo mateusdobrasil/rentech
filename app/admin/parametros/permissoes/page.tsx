@@ -541,7 +541,7 @@ export default function GestaoPermissoes() {
         <div className="mt-4">
           <Abas
             abas={[
-              { id: 'usuarios', rotulo: '👤 Colaboradores' },
+              { id: 'usuarios', rotulo: '👤 Usuários' },
               { id: 'paginas', rotulo: '🖥️ Páginas' },
               { id: 'hubs', rotulo: '↕️ Ordem dos Hubs' },
               { id: 'setores', rotulo: '🏷️ Setores' },

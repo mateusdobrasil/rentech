@@ -218,7 +218,7 @@ export default function AreasSuportePage() {
                 <span className="text-[12px] font-medium text-muted">Atendentes ({form.membros.length})</span>
                 <input value={buscaUsuario} onChange={e => setBuscaUsuario(e.target.value)} placeholder="Buscar usuário…" className="border border-line-strong rounded-lg px-3 py-1.5 text-xs w-48" />
               </div>
-              <p className="text-[11px] text-subtle mt-1">WhatsApp usa o celular da Ficha do Funcionário ligada ao usuário (Parâmetros → Permissões → Colaboradores). <Icone emoji="🔕" /> = atende, mas não recebe aviso de chamado novo.</p>
+              <p className="text-[11px] text-subtle mt-1">WhatsApp usa o celular da Ficha do Funcionário ligada ao usuário (Parâmetros → Permissões → Usuários). <Icone emoji="🔕" /> = atende, mas não recebe aviso de chamado novo.</p>
               <div className="mt-2 max-h-72 overflow-y-auto border border-line rounded-lg divide-y divide-surface-muted">
                 {usuariosFiltrados.map(u => {
                   const m = form.membros.find(x => x.perfil_id === u.id);

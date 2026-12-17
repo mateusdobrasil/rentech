@@ -97,7 +97,10 @@ export default function EquipamentosLocacaoPage() {
   }, [authLoading, acessoNegado, erro, accessToken]);
 
   const categorias = useMemo(() => [...new Set(linhas.map(l => l.categoria).filter(Boolean) as string[])].sort(), [linhas]);
-  const empresasMostradas = filtroEmpresa ? empresas.filter(e => e.id === filtroEmpresa) : empresas;
+  // Uma empresa por vez (sem "Todas", 2026-12-17); padrão = Rentech.
+  const empresaPadrao = empresas.find(e => /RENTECH/i.test(e.nome))?.id ?? empresas[0]?.id ?? null;
+  const empresaSel = filtroEmpresa !== null && empresas.some(e => e.id === filtroEmpresa) ? filtroEmpresa : empresaPadrao;
+  const empresasMostradas = empresas.filter(e => e.id === empresaSel);
 
   const qtdDisponivel = (l: LinhaEquip, empresaId: number) => {
     if (l.controle_locacao === 'INDIVIDUAL') return l.patrimonios[empresaId]?.ativos || 0;
@@ -159,7 +162,7 @@ export default function EquipamentosLocacaoPage() {
               <p className="text-2xl font-bold text-navy">{carregando ? '—' : totalIndividual}</p>
               <p className="text-[12px] font-medium text-gray-500 mt-1">Por patrimônio (individual)</p>
             </div>
-            {empresas.map(e => {
+            {empresasMostradas.map(e => {
               const un = linhas.reduce((s, l) => s + qtdDisponivel(l, e.id), 0);
               return (
                 <div key={e.id} className="bg-white p-4 rounded-xl border border-line shadow-sm">
@@ -185,11 +188,9 @@ export default function EquipamentosLocacaoPage() {
               </select>
               {empresas.length > 1 && (
                 <>
-                  <button onClick={() => setFiltroEmpresa(null)}
-                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-gray-500 border-line'}`}>Todas</button>
                   {empresas.map(e => (
                     <button key={e.id} onClick={() => setFiltroEmpresa(e.id)}
-                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-line'}`}>{e.nome}</button>
+                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaSel === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-line'}`}>{e.nome}</button>
                   ))}
                 </>
               )}

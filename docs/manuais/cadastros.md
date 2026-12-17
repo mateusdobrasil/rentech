@@ -115,6 +115,8 @@ As marcas têm cadastro próprio no sistema, sem depender do P2S. As que já est
 | Estoque → Equipamentos de Locação | Quanto existe de cada produto, por quantidade ou por patrimônio | Sim: a disponibilidade da reserva sai daqui |
 | Estoque → Controle de Estoque | Ficha técnica (peso, consumo, medidas), simulador de videowall e acessórios sugeridos na Expedição | Não |
 
+Em **Equipamentos de Locação** a lista mostra **uma empresa por vez**: abre na Rentech e troca nos botões de empresa ao lado dos filtros. O total de unidades disponíveis e a coluna de saldo são só da empresa escolhida (não há mais a opção "Todas").
+
 ### Ligar o Controle de Estoque a Produtos
 
 **Onde fica:** Estoque → Controle de Estoque, aba **🔗 Ligar a Produtos**.

@@ -2,10 +2,13 @@ import { NextResponse } from 'next/server';
 import { resolverMotorista } from '../../../../portal/lib/resolverMotorista';
 import { abrirChecklistCore, type ItemMarcado, type GpsCaptura } from '../../../../portal/lib/checklistVeiculo';
 import { supabaseAdmin } from '../../../../lib/supabase';
+import type { OpcaoRodizio } from '../../../../lib/rodizioSP';
 
 // POST /api/portal/checklist-veiculo/abrir
 // Authorization: Bearer <access_token>
-// Body: { veiculoId, kmInicial, combustivelSaida, destino, itens, gps?, observacoesSaida? }
+// Body: { veiculoId, kmInicial, combustivelSaida, destino, itens, gps?, observacoesSaida?, rodizio? }
+// rodizio = { opcao: 'FORA_HORARIO' | 'RESPONSABILIDADE' | 'AUTORIZADO_GESTOR', gestor? } quando
+// o veículo está no rodízio de SP hoje (veiculos[].rodizioHoje na carga).
 export async function POST(request: Request) {
   const authHeader = request.headers.get('authorization') || '';
   const accessToken = authHeader.replace(/^Bearer\s+/i, '');
@@ -23,6 +26,7 @@ export async function POST(request: Request) {
     itens: ItemMarcado[];
     gps?: GpsCaptura;
     observacoesSaida?: string;
+    rodizio?: { opcao?: OpcaoRodizio | null; gestor?: string | null } | null;
   };
   try {
     body = await request.json();

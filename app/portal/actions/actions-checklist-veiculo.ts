@@ -24,6 +24,7 @@ import {
   type Etapa,
   type ItemMarcado,
 } from '../lib/checklistVeiculo';
+import type { OpcaoRodizio } from '../../lib/rodizioSP';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -60,6 +61,7 @@ export async function abrirChecklistAction(accessToken: string, payload: {
   combustivelSaida: string;
   destino: string;
   itens: ItemMarcado[];
+  rodizio?: { opcao: OpcaoRodizio | null; gestor?: string | null } | null;
 }): Promise<Resultado> {
   const func = await resolverFuncionarioPortal(accessToken);
   if (!func) return { ok: false, erro: ERRO_SESSAO };

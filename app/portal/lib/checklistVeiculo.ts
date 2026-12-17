@@ -12,6 +12,7 @@
 // actions-checklist-veiculo.ts (Portal) ou resolverMotorista.ts (mobile).
 import { supabaseAdmin } from '../../lib/supabase';
 import { filtrarFicha, type RefOuNome } from '../../lib/funcionarioRef';
+import { rodizioHojeParaVeiculos, OPCOES_RODIZIO, type OpcaoRodizio } from '../../lib/rodizioSP';
 
 export type Etapa = 'SAIDA' | 'RETORNO';
 const BUCKET_FROTA = 'frota';
@@ -42,7 +43,7 @@ export async function exigirPermissaoDirigir(db: ReturnType<typeof supabaseAdmin
 export async function carregarChecklistVeiculoCore(db: ReturnType<typeof supabaseAdmin>, motoristaNome: string) {
   const [{ data: veiculos, error: erroVeiculos }, { data: checklistAberto, error: erroAberto }, { data: checklistsHistorico, error: erroHistorico }] = await Promise.all([
     db.from('frota_veiculos')
-      .select('id, apelido, tipo, placa, km_atual, status, crlv_vencimento, seguro_vigencia_fim')
+      .select('id, apelido, tipo, placa, km_atual, status, crlv_vencimento, seguro_vigencia_fim, empresa_id')
       .eq('status', 'ATIVO').eq('exibir_na_frota', true).order('apelido', { ascending: true }),
     db.from('frota_checklists').select('id, numero, veiculo_id, destino, km_inicial, combustivel_saida, saida_em')
       .eq('motorista_nome', motoristaNome).eq('status', 'EM_ANDAMENTO').order('saida_em', { ascending: false }).limit(1).maybeSingle(),
@@ -81,8 +82,12 @@ export async function carregarChecklistVeiculoCore(db: ReturnType<typeof supabas
 
   const itensPorEtapa = { SAIDA: itensModeloSaida || [], RETORNO: itensModeloRetorno || [] };
 
+  // Rodízio de SP de hoje por veículo (aviso ao escolher o veículo na saída).
+  const listaVeiculos = (veiculos || []) as { id: string; placa: string | null; tipo: string | null; empresa_id: number | null }[];
+  const rodizio = listaVeiculos.length ? await rodizioHojeParaVeiculos(db, listaVeiculos) : {};
+
   return {
-    veiculos: veiculos || [],
+    veiculos: listaVeiculos.map(v => ({ ...v, rodizioHoje: rodizio[v.id] || null })),
     checklistAberto: checklistAberto || null,
     avariasAbertas: avariasAbertas || [],
     historico,
@@ -106,8 +111,22 @@ export async function abrirChecklistCore(db: ReturnType<typeof supabaseAdmin>, p
   itens: ItemMarcado[];
   gps?: GpsCaptura;
   observacoesSaida?: string;
+  rodizio?: { opcao?: OpcaoRodizio | null; gestor?: string | null } | null;
 }): Promise<{ id: string; numero: number }> {
   if (!params.veiculoId) throw new Error('Selecione o veículo.');
+
+  // Rodízio de SP: recalculado aqui (nunca confia no cliente). No Portal a
+  // ciência é obrigatória; o app antigo (sem a pergunta) ainda abre, e o
+  // checklist fica marcado como "no rodízio, sem ciência".
+  const { data: veic } = await db.from('frota_veiculos').select('id, placa, tipo, empresa_id').eq('id', params.veiculoId).maybeSingle();
+  if (!veic) throw new Error('Veículo não encontrado.');
+  const rod = (await rodizioHojeParaVeiculos(db, [veic as { id: string; placa: string | null; tipo: string | null; empresa_id: number | null }]))[veic.id];
+  const opcao = params.rodizio?.opcao && OPCOES_RODIZIO.includes(params.rodizio.opcao) ? params.rodizio.opcao : null;
+  const gestor = (params.rodizio?.gestor || '').trim().toUpperCase();
+  if (rod?.aplica) {
+    if (!opcao && params.origem === 'PORTAL') throw new Error(`${rod.motivo} Informe se vai circular fora do horário ou quem autorizou.`);
+    if (opcao === 'AUTORIZADO_GESTOR' && gestor.length < 3) throw new Error('Informe o nome do gestor que autorizou circular no horário do rodízio.');
+  }
 
   const { data: aberto } = await db
     .from('frota_checklists')
@@ -133,6 +152,10 @@ export async function abrirChecklistCore(db: ReturnType<typeof supabaseAdmin>, p
       saida_gps_lng: params.gps?.lng ?? null,
       saida_gps_local: params.gps?.local ?? null,
       saida_gps_capturado_em: params.gps?.capturadoEm ?? null,
+      rodizio_aplica: !!rod?.aplica,
+      rodizio_final: rod?.aplica ? rod.final : null,
+      rodizio_opcao: rod?.aplica ? opcao : null,
+      rodizio_gestor: rod?.aplica && opcao === 'AUTORIZADO_GESTOR' ? gestor : null,
     }])
     .select('id, numero')
     .single();

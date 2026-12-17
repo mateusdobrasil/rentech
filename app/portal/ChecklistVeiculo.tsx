@@ -10,7 +10,9 @@ import {
 import { botaoCls } from '../components/ui/erp';
 import { Icone } from '../components/ui/Icone';
 
-interface Veiculo { id: string; apelido: string; tipo: string; placa: string; }
+interface RodizioHoje { aplica: boolean; final: number | null; diaSemana: string; caminhao: boolean; horarioProibidoAgora: boolean; motivo: string; }
+interface Veiculo { id: string; apelido: string; tipo: string; placa: string; rodizioHoje?: RodizioHoje | null; }
+type OpcaoRodizio = 'FORA_HORARIO' | 'RESPONSABILIDADE' | 'AUTORIZADO_GESTOR';
 interface ModeloItem { id: string; ordem: number; descricao: string; }
 interface ChecklistAberto { id: string; numero: number; veiculo_id: string; destino: string | null; km_inicial: number | null; combustivel_saida: string | null; saida_em: string; }
 interface ChecklistHistorico {
@@ -52,6 +54,8 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
   const [kmInicial, setKmInicial] = useState('');
   const [combustivelSaida, setCombustivelSaida] = useState('');
   const [destino, setDestino] = useState('');
+  const [rodizioOpcao, setRodizioOpcao] = useState<OpcaoRodizio | null>(null);
+  const [rodizioGestor, setRodizioGestor] = useState('');
 
   // Formulário de Retorno
   const [kmFinal, setKmFinal] = useState('');
@@ -104,8 +108,14 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
 
   const itensParaEnviar = () => itensModelo.map(i => ({ descricao: i.descricao, ordem: i.ordem, marcado: !!itensMarcados[i.id] }));
 
+  const veiculoSelecionado = veiculos.find(v => v.id === veiculoId);
+  const rodizio = veiculoSelecionado?.rodizioHoje?.aplica ? veiculoSelecionado.rodizioHoje : null;
+  const escolherVeiculo = (id: string) => { setVeiculoId(id); setRodizioOpcao(null); setRodizioGestor(''); };
+
   const enviarSaida = async () => {
     if (!veiculoId) { setMensagem({ tipo: 'erro', texto: 'Selecione o veículo.' }); return; }
+    if (rodizio && !rodizioOpcao) { setMensagem({ tipo: 'erro', texto: 'Este veículo está no rodízio hoje: marque se vai circular fora do horário ou no horário proibido.' }); return; }
+    if (rodizio && rodizioOpcao === 'AUTORIZADO_GESTOR' && rodizioGestor.trim().length < 3) { setMensagem({ tipo: 'erro', texto: 'Informe o nome do gestor que autorizou.' }); return; }
     if (!kmInicial) { setMensagem({ tipo: 'erro', texto: 'Informe o KM inicial.' }); return; }
 
     setEnviando(true);
@@ -113,6 +123,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
     const res = await abrirChecklistAction(accessToken, {
       veiculoId, kmInicial: parseFloat(kmInicial), combustivelSaida, destino: destino.trim(),
       itens: itensParaEnviar(),
+      rodizio: rodizio ? { opcao: rodizioOpcao, gestor: rodizioOpcao === 'AUTORIZADO_GESTOR' ? rodizioGestor.trim() : null } : null,
     });
     if (!res.ok) {
       setMensagem({ tipo: 'erro', texto: res.erro || 'Falha ao abrir o checklist.' });
@@ -125,7 +136,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
     setMensagem(falhasAvaria.length > 0
       ? { tipo: 'erro', texto: `Checklist de saída registrado, mas falhou ao salvar ${falhasAvaria.length === 1 ? 'a avaria' : 'as avarias'}: ${falhasAvaria.join(', ')}. Registre de novo ao voltar.` }
       : { tipo: 'sucesso', texto: `Checklist de saída registrado! Boa viagem.` });
-    setVeiculoId(''); setKmInicial(''); setCombustivelSaida(''); setDestino('');
+    setVeiculoId(''); setKmInicial(''); setCombustivelSaida(''); setDestino(''); setRodizioOpcao(null); setRodizioGestor('');
     await carregar();
   };
 
@@ -175,9 +186,9 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[12px] font-medium text-gray-500 mb-1">Veículo</label>
-                <select value={veiculoId} onChange={e => setVeiculoId(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
+                <select value={veiculoId} onChange={e => escolherVeiculo(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
                   <option value="">— Selecione —</option>
-                  {veiculos.map(v => <option key={v.id} value={v.id}>{v.apelido} ({v.placa})</option>)}
+                  {veiculos.map(v => <option key={v.id} value={v.id}>{v.apelido} ({v.placa}){v.rodizioHoje?.aplica ? ' — RODÍZIO HOJE' : ''}</option>)}
                 </select>
               </div>
               <div>
@@ -196,6 +207,34 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
                 </select>
               </div>
             </div>
+            {rodizio && (
+              <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-3 space-y-2">
+                <p className="text-[13px] font-bold text-amber-900"><Icone emoji="🚦" /> Rodízio hoje — placa final {rodizio.final}</p>
+                <p className="text-[12px] text-amber-900">
+                  {rodizio.motivo}
+                  {rodizio.horarioProibidoAgora && <b> Agora já é horário do rodízio.</b>}
+                  {rodizio.caminhao && ' Caminhão: confira também as restrições de caminhões (ZMRC).'}
+                </p>
+                <div className="space-y-1.5">
+                  <label className={`flex items-start gap-2 rounded-lg border px-3 py-2 cursor-pointer bg-white ${rodizioOpcao === 'FORA_HORARIO' ? 'border-emerald-500' : 'border-line'}`}>
+                    <input type="radio" name="rodizio" className="mt-0.5" checked={rodizioOpcao === 'FORA_HORARIO'} onChange={() => setRodizioOpcao('FORA_HORARIO')} />
+                    <span className="text-[12px] text-navy"><b>Estou ciente</b> — vou circular só fora do horário do rodízio (antes das 7h, entre 10h e 17h ou depois das 20h) ou fora do centro expandido.</span>
+                  </label>
+                  <label className={`flex items-start gap-2 rounded-lg border px-3 py-2 cursor-pointer bg-white ${rodizioOpcao === 'RESPONSABILIDADE' ? 'border-red-500' : 'border-line'}`}>
+                    <input type="radio" name="rodizio" className="mt-0.5" checked={rodizioOpcao === 'RESPONSABILIDADE'} onChange={() => setRodizioOpcao('RESPONSABILIDADE')} />
+                    <span className="text-[12px] text-navy"><b>Vou circular no horário proibido e assumo a responsabilidade</b> — uma eventual multa do rodízio fica sob minha responsabilidade.</span>
+                  </label>
+                  <label className={`flex items-start gap-2 rounded-lg border px-3 py-2 cursor-pointer bg-white ${rodizioOpcao === 'AUTORIZADO_GESTOR' ? 'border-blue-500' : 'border-line'}`}>
+                    <input type="radio" name="rodizio" className="mt-0.5" checked={rodizioOpcao === 'AUTORIZADO_GESTOR'} onChange={() => setRodizioOpcao('AUTORIZADO_GESTOR')} />
+                    <span className="text-[12px] text-navy"><b>Vou circular no horário proibido com autorização de um gestor</b></span>
+                  </label>
+                  {rodizioOpcao === 'AUTORIZADO_GESTOR' && (
+                    <input type="text" value={rodizioGestor} onChange={e => setRodizioGestor(e.target.value)} placeholder="Nome do gestor que autorizou"
+                      className="w-full p-2.5 border border-gray-300 rounded-lg text-sm bg-white" />
+                  )}
+                </div>
+              </div>
+            )}
           </>
         ) : (
           <>

@@ -11,6 +11,7 @@ import { HubErro } from '../../../../components/ui/HubStates';
 import { ehAdministradorGlobal } from '../../../../lib/permissoes';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../../components/ui/erp';
 import { Icone, comIcones } from '../../../../components/ui/Icone';
+import SuspensoesRodizio from './SuspensoesRodizio';
 
 // Listas fixas de apoio
 const TIPOS_VEICULO = ['CAMINHÃO', 'VAN', 'CARRO', 'UTILITÁRIO', 'CARRETA', 'MOTO', 'ÔNIBUS', 'OUTRO'];
@@ -121,7 +122,8 @@ const veiculoVazio: Partial<Veiculo> = {
 export default function PainelControleFrota() {
   const router = useRouter();
   const confirmar = useConfirm();
-  const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, permissaoBruta } = usePageAccess({ nomeFallback: 'Usuário' });
+  const { usuarioAtual, authLoading, acessoNegado, erro, tentarNovamente, permissaoBruta, accessToken } = usePageAccess({ nomeFallback: 'Usuário' });
+  const [modalRodizio, setModalRodizio] = useState(false);
 
   // Estados de Dados
   const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
@@ -418,7 +420,8 @@ export default function PainelControleFrota() {
 
       <div className="px-4 pt-2 md:px-8">
         <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Gerenciar Frota" descricao="Cadastro, documentos e seguros da frota."
-          acoes={<button onClick={() => router.push('/admin/operacional/frota')} className={botaoCls('secundario')}>← Voltar à frota</button>} /></div>
+          acoes={<div className="flex gap-2"><button onClick={() => setModalRodizio(true)} className={botaoCls('secundario')}><Icone emoji="🚦" /> Rodízio</button><button onClick={() => router.push('/admin/operacional/frota')} className={botaoCls('secundario')}>← Voltar à frota</button></div>} /></div>
+        {modalRodizio && accessToken && <SuspensoesRodizio accessToken={accessToken} onFechar={() => setModalRodizio(false)} />}
       </div>
 
       <div className="px-4 md:px-8 pt-6 flex-shrink-0">

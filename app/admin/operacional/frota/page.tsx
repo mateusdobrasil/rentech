@@ -64,7 +64,18 @@ interface ChecklistVeiculoRow {
   observacoes_retorno: string | null;
   saida_em: string;
   retorno_em: string | null;
+  rodizio_aplica?: boolean | null;
+  rodizio_final?: number | null;
+  rodizio_opcao?: 'FORA_HORARIO' | 'RESPONSABILIDADE' | 'AUTORIZADO_GESTOR' | null;
+  rodizio_gestor?: string | null;
 }
+
+// Rodízio de SP registrado na saída (Portal / app).
+const ROTULO_RODIZIO: Record<string, string> = {
+  FORA_HORARIO: 'Ciente — circula fora do horário do rodízio',
+  RESPONSABILIDADE: 'No horário proibido — motorista assumiu a responsabilidade',
+  AUTORIZADO_GESTOR: 'No horário proibido — autorizado por gestor',
+};
 
 interface ChecklistVeiculoItem {
   id: string;
@@ -340,7 +351,7 @@ export default function VisualizacaoFrota() {
 
       let query = supabase
         .from('frota_checklists')
-        .select('id, numero, veiculo_id, motorista_nome, status, destino, km_inicial, km_final, combustivel_saida, combustivel_retorno, observacoes_saida, observacoes_retorno, saida_em, retorno_em', { count: 'exact' })
+        .select('id, numero, veiculo_id, motorista_nome, status, destino, km_inicial, km_final, combustivel_saida, combustivel_retorno, observacoes_saida, observacoes_retorno, saida_em, retorno_em, rodizio_aplica, rodizio_final, rodizio_opcao, rodizio_gestor', { count: 'exact' })
         .order('saida_em', { ascending: false })
         .range(checklistPagina * TAMANHO_PAGINA_CHECKLIST, checklistPagina * TAMANHO_PAGINA_CHECKLIST + TAMANHO_PAGINA_CHECKLIST - 1);
 
@@ -840,7 +851,15 @@ export default function VisualizacaoFrota() {
                       <td className="p-4 font-bold text-navy">{gerarNumeroChecklist(c.numero)}</td>
                       <td className="p-4 font-semibold text-navy text-[11px] truncate max-w-[170px]" title={getVeiculoNome(c.veiculo_id)}>{getVeiculoNome(c.veiculo_id)}</td>
                       <td className="p-4 text-slate-600 font-semibold">{c.motorista_nome}</td>
-                      <td className="p-4 text-slate-600">{formatarDataHoraBR(c.saida_em)}</td>
+                      <td className="p-4 text-slate-600">
+                        {formatarDataHoraBR(c.saida_em)}
+                        {c.rodizio_aplica && (
+                          <span title={c.rodizio_opcao ? ROTULO_RODIZIO[c.rodizio_opcao] + (c.rodizio_gestor ? `: ${c.rodizio_gestor}` : '') : 'No rodízio, sem ciência registrada'}
+                            className={`ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded border ${c.rodizio_opcao === 'FORA_HORARIO' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
+                            🚦 {c.rodizio_opcao === 'FORA_HORARIO' ? 'ciente' : c.rodizio_opcao === 'RESPONSABILIDADE' ? 'responsab.' : c.rodizio_opcao === 'AUTORIZADO_GESTOR' ? 'gestor' : 'sem ciência'}
+                          </span>
+                        )}
+                      </td>
                       <td className="p-4 text-slate-600">{formatarDataHoraBR(c.retorno_em)}</td>
                       <td className="p-4 text-center text-muted font-medium">{c.km_inicial ?? '-'}{c.km_final ? ` → ${c.km_final}` : ''}</td>
                       <td className="p-4">
@@ -898,6 +917,13 @@ export default function VisualizacaoFrota() {
                       <Campo label="Combustível" valor={previewChecklist.combustivel_saida} />
                       <Campo label="Destino" valor={previewChecklist.destino} />
                     </div>
+                    {previewChecklist.rodizio_aplica && (
+                      <div className={`mb-3 rounded-lg border px-3 py-2 text-[12px] ${previewChecklist.rodizio_opcao === 'FORA_HORARIO' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-red-50 border-red-200 text-red-800'}`}>
+                        <Icone emoji="🚦" /> <b>Rodízio no dia da saída</b> (placa final {previewChecklist.rodizio_final ?? '?'}):{' '}
+                        {previewChecklist.rodizio_opcao ? ROTULO_RODIZIO[previewChecklist.rodizio_opcao] : 'sem ciência registrada (aberto por versão antiga do app)'}
+                        {previewChecklist.rodizio_gestor ? ` — ${previewChecklist.rodizio_gestor}` : ''}.
+                      </div>
+                    )}
                     <ul className="space-y-1">
                       {previewChecklistItens.filter(i => i.etapa === 'SAIDA').map(i => (
                         <li key={i.id} className="flex items-center gap-2 text-sm text-navy font-medium">

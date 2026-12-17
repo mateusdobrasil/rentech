@@ -9,6 +9,9 @@
 // Sem montagem informada, ela é 2 dias antes do início do evento; sem
 // desmontagem, ela é no fim do evento. Sem saída, sai na montagem; sem
 // retorno, volta na desmontagem. Data deduzida aparece como "estimada".
+// Desde 2026-12-16 o EVENTO traz inauguração e desmontagem com data e hora
+// (confirmadas no cadastro do evento): a desmontagem do evento vale para a OS
+// que não informou a dela, e o cartão mostra os horários.
 
 import { supabaseAdmin } from '../../lib/supabase';
 import { inauguracaoCurta, normalizarChecklist } from '../../lib/locacao/checklistCorporativo';
@@ -49,6 +52,9 @@ export interface EventoAgenda {
   nome: string;
   local: string | null;
   responsavel: string | null;
+  /** Do cadastro do evento: "18/03 09:00". */
+  inauguracao?: string;
+  desmontagem?: string;
   checklists: { numero: number; status: string }[];
 }
 
@@ -156,9 +162,20 @@ export async function agendaOperacaoAction(accessToken: string, args: { inicio: 
     // Eventos + checklists da Expedição ligados ao evento
     const eventoIds = [...new Set(brutas.map(f => f.evento_id).filter(Boolean))];
     const eventosBanco = new Map<string, any>();
+    const colsEv = 'id, nome, local, colaborador_responsavel, p2s_oid';
     for (let i = 0; i < eventoIds.length; i += 200) {
-      const { data } = await db.from('eventos_feiras').select('id, nome, local, colaborador_responsavel, p2s_oid').in('id', eventoIds.slice(i, i + 200));
-      for (const e of (data || []) as any[]) eventosBanco.set(e.id, e);
+      const lote = eventoIds.slice(i, i + 200);
+      let r: any = await db.from('eventos_feiras').select(`${colsEv}, data_inicial, hora_inauguracao, data_desmontagem, hora_desmontagem`).in('id', lote);
+      if (r.error) r = await db.from('eventos_feiras').select(colsEv).in('id', lote); // antes do SQL eventos_feiras_validacao
+      for (const e of (r.data || []) as any[]) eventosBanco.set(e.id, e);
+    }
+    // Desmontagem do evento para a OS que não informou a dela
+    for (const f of fichas) {
+      const b = porId.get(f.id);
+      const ev = b?.evento_id ? eventosBanco.get(b.evento_id) : null;
+      if (!ev || !dataValida(ev.data_desmontagem) || dataValida(b.data_desmontagem)) continue;
+      f.desmontagem = ev.data_desmontagem;
+      if (!dataValida(b.data_retorno)) f.retirada = ev.data_desmontagem;
     }
     const oids = [...eventosBanco.values()].map(e => e.p2s_oid).filter(Boolean);
     const checklistsPorOid = new Map<string, { numero: number; status: string }[]>();
@@ -178,6 +195,8 @@ export async function agendaOperacaoAction(accessToken: string, args: { inicio: 
       const ev = b?.evento_id ? eventosBanco.get(b.evento_id) : null;
       eventos[f.evento] = ev
         ? { chave: f.evento, nome: String(ev.nome || '').trim() || f.cliente, local: (ev.local || '').trim() || b.local_entrega || null, responsavel: ev.colaborador_responsavel || null,
+            inauguracao: ev.hora_inauguracao && dataValida(ev.data_inicial) ? `${ev.data_inicial.slice(8, 10)}/${ev.data_inicial.slice(5, 7)} ${String(ev.hora_inauguracao).slice(0, 5)}` : undefined,
+            desmontagem: ev.hora_desmontagem && dataValida(ev.data_desmontagem) ? `${ev.data_desmontagem.slice(8, 10)}/${ev.data_desmontagem.slice(5, 7)} ${String(ev.hora_desmontagem).slice(0, 5)}` : undefined,
             checklists: (ev.p2s_oid ? checklistsPorOid.get(ev.p2s_oid) || [] : []).sort((a, c) => a.numero - c.numero) }
         : { chave: f.evento, nome: f.cliente, local: b?.local_entrega || null, responsavel: null, checklists: [] };
     }

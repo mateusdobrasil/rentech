@@ -11,7 +11,6 @@ import PainelOsSeparar, { type OsSeparar } from './PainelOsSeparar';
 import PainelSublocacaoExpedicao from './PainelSublocacaoExpedicao';
 import ModalConferenciaMontagem from './ModalConferenciaMontagem';
 import { sincronizarFichasReservaP2sAction } from '../../locacoes/fichas-reserva/actions';
-import { sincronizarEventosFeirasP2sAction } from '../../comercial/eventos-feiras/actions';
 import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
@@ -661,15 +660,12 @@ export default function ChecklistCargaRetorno() {
     return () => clearTimeout(handle);
   }, [camposManuais.evento_feira, modalNovo, eventoSelecionado, nonceEvento]);
 
-  // Sincroniza Fichas de Reserva e Eventos/Feiras num clique só — são as duas
-  // fontes que alimentam esta tela (evento do checklist e "Importar das
-  // OS's"), reaproveita as mesmas Server Actions das telas de origem
-  // (app/admin/locacoes/fichas-reserva e app/admin/comercial/eventos-feiras).
-  // Sequencial, não em paralelo, pra não sobrecarregar o servidor
-  // on-premise da P2S com duas sincronizações simultâneas.
+  // Sincroniza as Fichas de Reserva do P2S (mesma Server Action de
+  // app/admin/locacoes/fichas-reserva). Eventos/Feiras saíram daqui em
+  // 2026-12-16: são criados só no sistema, sem sincronização.
   const sincronizarFichasEEventos = async () => {
     setSincronizandoP2s(true);
-    setDialog({ open: true, type: 'loading', title: 'Sincronizando...', msg: 'Buscando Fichas de Reserva e Eventos/Feiras direto do PrimeStart.' });
+    setDialog({ open: true, type: 'loading', title: 'Sincronizando...', msg: 'Buscando as Fichas de Reserva direto do PrimeStart.' });
     try {
       const resFichas = await sincronizarFichasReservaP2sAction({}, accessToken);
       if (!resFichas.ok) {
@@ -677,21 +673,16 @@ export default function ChecklistCargaRetorno() {
         return;
       }
 
-      const resEventos = await sincronizarEventosFeirasP2sAction({}, accessToken);
-      if (!resEventos.ok) {
-        setDialog({ open: true, type: 'error', title: 'Falha ao sincronizar Eventos/Feiras', msg: resEventos.erro || 'Erro desconhecido.' });
-        return;
-      }
 
       registrarLogAuditoria({
         usuario_nome: usuarioAtual,
-        acao: 'SINCRONIZOU FICHAS DE RESERVA + EVENTOS/FEIRAS VIA API (P2S) — EXPEDIÇÃO',
+        acao: 'SINCRONIZOU FICHAS DE RESERVA VIA API (P2S) — EXPEDIÇÃO',
         setor: 'OPERACIONAL',
-        equipamento_nome: `${resFichas.info.processados} ficha(s), ${resEventos.info.processados} evento(s)`,
+        equipamento_nome: `${resFichas.info.processados} ficha(s)`,
       });
       setDialog({
         open: true, type: 'success', title: 'Sincronizado',
-        msg: `${resFichas.info.processados} ficha(s) de reserva e ${resEventos.info.processados} evento(s)/feira(s) sincronizados direto do PrimeStart.`,
+        msg: `${resFichas.info.processados} ficha(s) de reserva sincronizada(s) direto do PrimeStart.`,
       });
     } finally {
       setSincronizandoP2s(false);
@@ -2021,7 +2012,7 @@ export default function ChecklistCargaRetorno() {
               <div className="mb-4">
                 <div className="flex flex-wrap justify-end gap-2 w-full">
                   <button onClick={sincronizarFichasEEventos} disabled={sincronizandoP2s} className="bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 text-emerald-700 px-4 py-2.5 rounded-lg font-bold text-xs transition-colors shadow-sm border border-emerald-200">
-                    {sincronizandoP2s ? <><Icone emoji="🔄" /> Sincronizando...</> : <><Icone emoji="🔄" /> Sincronizar Fichas/Eventos</>}
+                    {sincronizandoP2s ? <><Icone emoji="🔄" /> Sincronizando...</> : <><Icone emoji="🔄" /> Sincronizar Fichas</>}
                   </button>
                   <button onClick={() => setView('divergencias')} className="bg-orange-50 hover:bg-orange-100 text-orange-700 px-4 py-2.5 rounded-lg font-bold text-xs transition-colors shadow-sm border border-orange-200">
                     <Icone emoji="⚠️" /> Divergências{totalDivergenciasAbertas > 0 ? ` (${totalDivergenciasAbertas})` : ''}

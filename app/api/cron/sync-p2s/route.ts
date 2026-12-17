@@ -14,7 +14,6 @@ import { estenderAtrasos } from '../../../lib/locacao/fichaLocacao';
 import { importarPlanoContasP2s } from '../../../lib/financeiro/planoContas';
 import { sincronizarMovimentosP2s } from '../../../lib/financeiro/caixa';
 import { gerarRecorrencias, sincronizarOpsTitulos } from '../../../lib/financeiro/pagar';
-import { sincronizarEventosFeirasCore } from '../../../admin/comercial/eventos-feiras/eventosCore';
 import { sincronizarContasPagarCore } from '../../../admin/financeiro/contas-pagar/contasPagarCore';
 import { sincronizarContasReceberCore } from '../../../admin/financeiro/contas-receber/contasReceberCore';
 
@@ -63,7 +62,7 @@ export async function GET(request: Request) {
     // Fichas do P2S → locacao_fichas_reserva (somente leitura) + agenda de
     // disponibilidade. Depois de parceiros/produtos, que ela usa pelo p2s_oid.
     { nome: 'locacao_fichas_p2s', p2s: true, fn: () => importarFichasP2sCore(db) },
-    { nome: 'eventos_feiras', p2s: true, fn: () => sincronizarEventosFeirasCore() },
+    // Eventos/Feiras: sem sincronização desde 2026-12-16 — criados só no sistema.
     { nome: 'contas_pagar', p2s: true, fn: () => sincronizarContasPagarCore() },
     { nome: 'contas_receber', p2s: true, fn: () => sincronizarContasReceberCore() },
     // Ficha de Locação própria (sem P2S): o que não voltou no prazo segue

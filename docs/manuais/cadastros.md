@@ -11,12 +11,15 @@ As telas deste manual são do sistema real, em 23/11/2026, com cadastros fictíc
 | Clientes e fornecedores | Comercial → Parceiros | + Novo cliente / fornecedor | CPF ou CNPJ |
 | Produtos e equipamentos | Estoque → Produtos | + Novo produto | Código (categoria.subcategoria.sequência) ou nome |
 | Eventos e feiras | Comercial → Eventos e Feiras | + Novo evento | Nome + data inicial |
+| Locais de eventos | Comercial → Locais de Eventos | + Novo local | Nome + cidade |
 | Centros e sub-centros | OP → Natureza & Classificação Financeira | + Centro / + Sub-centro | Código do centro ou do sub-centro |
 | Vendedor, cliente e fornecedor do funcionário | RH → Ficha do Funcionário → Papéis comerciais | Marcar a caixa | CPF da ficha |
 
 ## Antes e depois da virada
 
 O P2S continua oficial até a virada da chave. Por isso a regra muda conforme a fase:
+
+> **Eventos e feiras já saíram dessa regra (16/12/2026):** o histórico todo foi importado, a sincronização de eventos com o P2S foi desligada e os eventos são criados e editados só aqui, mesmo os que vieram do P2S.
 
 - **Antes da virada:** já dá para cadastrar aqui. O cadastro nasce com origem **SISTEMA**. Se depois o mesmo cliente, produto ou evento for cadastrado no P2S, a sincronização **adota** o cadastro daqui (pela chave da tabela acima) em vez de criar outro. O cadastro mantém o mesmo número e passa a seguir o P2S.
 - **Cadastros que vieram do P2S** ficam só para leitura enquanto o P2S for oficial. Altere no P2S; a mudança chega aqui na sincronização das 11h e das 17h. A exceção é a carteira do vendedor, que pode mudar sempre.
@@ -90,13 +93,57 @@ A "qtd antiga" é a contagem que existia no Controle de Estoque. Serve só de re
 
 **Onde fica:** Comercial → Eventos e Feiras, botão **+ Novo evento**. Clicar num evento da lista abre para editar.
 
-- **Nome do evento** e **Data inicial** são obrigatórios. Nome + data inicial não pode repetir.
-- **Data final, local, montadora, promotor, tipo e responsável** completam o cadastro.
+Desde 16/12/2026 os eventos são criados **só no sistema**. Não há mais sincronização com o P2S (nem botão, nem planilha, nem rotina das 11h e 17h), e todo evento pode ser editado, inclusive os que vieram do P2S.
+
+- **Nome do evento** é obrigatório. Nome + data inicial não pode repetir.
+- **Datas e horários (vão para a agenda operacional):** inauguração (data e hora), último dia do evento e desmontagem (data e hora). Inauguração e desmontagem são obrigatórias, inclusive para salvar um evento antigo que ainda não as tinha. Datas invertidas (último dia antes da inauguração) e desmontagem antes do fim do evento são recusadas.
+- **Local do evento:** digite parte do nome, da cidade ou do bairro e escolha um local cadastrado. O quadro mostra endereço, contato e orientações de carga. **Editar** abre o cadastro do local; **Trocar** escolhe outro. Se o local ainda não existe, **+ Cadastrar local** abre o cadastro ali mesmo, e ao salvar ele já fica escolhido no evento.
+- **Evento antigo com local sem cadastro:** a lista marca o local com um asterisco laranja. Ao abrir o evento aparece "Local antigo sem cadastro"; escolha o local cadastrado e salve.
+- **Data final, montadora, promotor, tipo e responsável** completam o cadastro.
 - **Status:** Futuro, Em Execução ou Finalizado segue as datas sozinho e é recalculado todo dia.
+
+### Evento semelhante já cadastrado
+
+Ao salvar, o sistema procura eventos parecidos, para não duplicar a programação da operação. Ele compara:
+
+- **nome parecido**, ignorando acentos, artigos, ano e número da edição ("FEICON 2027" × "FEICON BATIMAT 2027");
+- **mesmo local**, **mesmo promotor** e **mesma montadora**;
+- **período sobreposto ou próximo** (até 7 dias de diferença), inclusive quando as datas de um dos cadastros estão **invertidas**.
+
+Se achar, aparece o alerta **Evento semelhante já cadastrado**, com cada evento parecido e o motivo (mesmo nome, mesmo local, período sobreposto…):
+
+- **Usar este cadastro** (recomendado): fecha o novo e abre o evento existente.
+- **Criar novo mesmo assim:** exige explicar por que é outro evento (por exemplo, outra edição, outro pavilhão ou evento paralelo). O motivo fica no histórico.
+
+### Confirmação das datas e dos horários
+
+Ao cadastrar, ou ao mudar qualquer data ou horário, o sistema mostra o resumo (inauguração, período e desmontagem) com a pergunta:
+
+> "Estas informações serão enviadas diretamente à agenda operacional e impactarão a programação logística. Confirma as datas e os horários informados?"
+
+Só salva com **Sim, confirmo**. **Não, revisar** volta ao formulário. Na Agenda da operação, o cartão do evento mostra a inauguração e a desmontagem com hora. A OS que não informou a própria desmontagem passa a usar a desmontagem do evento.
+
+### Quem cadastrou e quem alterou
+
+No rodapé do evento aparecem quem o cadastrou, a última alteração e quem confirmou as datas. **Ver histórico de alterações** lista cada mudança: quem fez, quando, o valor anterior e o novo de cada campo, e o motivo quando havia evento semelhante. O histórico começou em 16/12/2026; cadastros anteriores aparecem como "não registrado".
 
 ![Novo evento / feira](img/cadastros/05-novo-evento.png)
 
 O evento cadastrado aqui já aparece no orçamento da locação e na Expedição, que sugere endereço e datas pelas fichas do sistema.
+
+## Locais de eventos
+
+**Onde fica:** Comercial → Locais de Eventos (também pelo botão **Locais de Eventos** em Eventos e Feiras), botão **+ Novo local**. Clicar num local da lista abre para editar.
+
+- **Nome do local** é obrigatório. O mesmo nome na mesma cidade não pode repetir.
+- **Endereço:** ao digitar o CEP, logradouro, bairro, cidade e UF vêm sozinhos (ou pelo botão **Buscar**).
+- **Contato no local, telefone, e-mail e site.**
+- **Orientações de acesso e carga:** doca, portão de carga, horários de montagem e desmontagem, credenciamento, estacionamento de caminhão. Aparece no evento que usa o local.
+- **Ativo:** local inativo some da busca dentro do evento, mas continua nos eventos que já o usam.
+- **Excluir** só aparece para local sem nenhum evento. Com evento, inative.
+- **Renomear** um local atualiza o nome em todos os eventos que o usam.
+
+A lista começou com os **1.538 locais padrões de Eventos/Feiras do P2S**, importados uma vez em 16/12/2026 com nome e endereço. Na mesma carga, cada evento foi ligado ao local que tinha no P2S. Daqui em diante, os locais são cadastrados só aqui.
 
 ## Plano de contas: centros e sub-centros
 

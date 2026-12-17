@@ -28,7 +28,7 @@ A rotina roda duas vezes por dia e também pelo botão manual. É incremental on
 | Colaboradores | TCustomColaborador | Equipe do ERP, com dados sensíveis protegidos |
 | Produtos e Estoque | TCustomProduto · TCustomEstoque | Catálogo e saldo, com sync incremental |
 | Fichas de Locação | TCustomFichaReservaLocacao | Reservas e locações, com sync incremental |
-| Eventos e Feiras | TCustomEvento | Agenda comercial, com local e montadora |
+| Eventos e Feiras | TCustomEvento | Desligada em 16/12/2026: histórico importado; eventos e locais de eventos agora são cadastrados só no sistema |
 | Contas a Pagar | TCustomContaPagar | Consulta com proxy: de 62 MB para 1,9 MB nos mesmos registros |
 
 Produtos, Parceiros, Colaboradores e Fichas usam a `DataUltimaAlteracaoCadastro` para buscar só o que mudou.

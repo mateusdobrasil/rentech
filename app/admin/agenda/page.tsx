@@ -308,11 +308,14 @@ function CartaoEvento({ grupo, tipo, dia, hoje, nomeEmpresa }: { grupo: Grupo; t
         <p className="mt-0.5 line-clamp-2 text-sm text-ink">{clientes.slice(0, 3).join(' · ')}{clientes.length > 3 ? ` +${clientes.length - 3}` : ''}</p>
       )}
       <p className="mt-1 text-xs text-muted">Montagem {ddmm(montagem)} · Evento {inicioEvento === fimEvento ? ddmm(inicioEvento) : `${ddmm(inicioEvento)} a ${ddmm(fimEvento)}`} · Desmontagem {ddmm(desmontagem)}</p>
+      {(evento.inauguracao || evento.desmontagem) && (
+        <p className="mt-0.5 text-xs font-medium text-ink">{evento.inauguracao ? `🎉 Inauguração ${evento.inauguracao}` : ''}{evento.inauguracao && evento.desmontagem ? ' · ' : ''}{evento.desmontagem ? `🔧 Desmontagem ${evento.desmontagem}` : ''}</p>
+      )}
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
         {empresas.map(id => <span key={id} className={`rounded px-1.5 py-0.5 font-semibold ${corSeloEmpresa(id)}`}>{nomeEmpresa.get(id) || `Empresa ${id}`}</span>)}
         {corporativo && <span className="rounded bg-navy px-1.5 py-0.5 font-semibold text-white">🏢 Corporativo{inauguracao ? ` · Inauguração ${inauguracao}` : ''}</span>}
         <span className="text-muted">{total === 1 ? `OS ${fichas[0].numero}` : `${total} OS`}</span>
-        {estimada && <span className="rounded bg-warning-soft px-1.5 py-0.5 font-semibold text-warning" title={tipo === 'ENTREGA' ? 'Sem montagem informada na OS: 2 dias antes do início do evento' : 'Sem desmontagem informada na OS: no fim do evento'}>estimada</span>}
+        {estimada && <span className="rounded bg-warning-soft px-1.5 py-0.5 font-semibold text-warning" title={tipo === 'ENTREGA' ? 'Sem montagem informada na OS: 2 dias antes do início do evento' : 'Sem desmontagem informada na OS: pela desmontagem do evento ou no fim do evento'}>estimada</span>}
         {evento.responsavel && <span className="text-muted">· 👤 {evento.responsavel}</span>}
         {evento.checklists.length > 0 && (
           <span className="text-muted">· Expedição {evento.checklists.map(c => `#${c.numero} ${c.status === 'FINALIZADO' ? 'finalizado' : c.status === 'SAIDA_CONFERIDA' ? 'saída conferida' : 'rascunho'}`).join(', ')}</span>

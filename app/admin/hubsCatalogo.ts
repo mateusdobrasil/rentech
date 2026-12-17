@@ -177,8 +177,14 @@ export const modulosComercial: ModuloCard[] = [
   // em 2026-11-16 — ver .sql/Pendentes/locacao_fase1.sql.
   {
     titulo: 'Eventos/Feiras',
-    descricao: 'Cadastro de eventos e feiras com local padrão, usado para localizar o calendário operacional.',
-    icone: '📍', link: '/admin/comercial/eventos-feiras',
+    descricao: 'Cadastro de eventos e feiras, criados só no sistema, com o local escolhido de Locais de Eventos.',
+    icone: '🎪', link: '/admin/comercial/eventos-feiras',
+    cor: 'bg-cyan-50 border-cyan-200 text-cyan-700', hover: 'hover:border-cyan-500'
+  },
+  {
+    titulo: 'Locais de Eventos',
+    descricao: 'Pavilhões, hotéis e centros de convenções com endereço, contato e orientações de carga, usados nos eventos.',
+    icone: '📍', link: '/admin/comercial/locais-eventos',
     cor: 'bg-cyan-50 border-cyan-200 text-cyan-700', hover: 'hover:border-cyan-500'
   },
   {

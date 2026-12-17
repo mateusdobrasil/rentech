@@ -40,7 +40,12 @@ export const MAPA_TELAS: TelaMapa[] = [
   {
     "rota": "/admin/comercial/eventos-feiras",
     "caminho": "Painel → Comercial → Eventos/Feiras",
-    "descricao": "Cadastro de eventos e feiras com local padrão, usado para localizar o calendário operacional."
+    "descricao": "Cadastro de eventos e feiras, criados só no sistema, com o local escolhido de Locais de Eventos."
+  },
+  {
+    "rota": "/admin/comercial/locais-eventos",
+    "caminho": "Painel → Comercial → Locais de Eventos",
+    "descricao": "Pavilhões, hotéis e centros de convenções com endereço, contato e orientações de carga, usados nos eventos."
   },
   {
     "rota": "/admin/comercial/parceiros",

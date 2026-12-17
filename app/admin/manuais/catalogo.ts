@@ -39,8 +39,8 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/locacao.md',
   },
   {
-    slug: 'cadastros', titulo: 'Cadastros do sistema', grupo: 'SISTEMA', icone: '🗂️', atualizadoEm: '2026-12-16',
-    descricao: 'Clientes e fornecedores, produtos, eventos, plano de contas, os papéis comerciais na Ficha do RH e o religamento de colaborador (histórico de vínculos), com as regras antes e depois da virada.',
+    slug: 'cadastros', titulo: 'Cadastros do sistema', grupo: 'SISTEMA', icone: '🗂️', atualizadoEm: '2026-12-17',
+    descricao: 'Clientes e fornecedores, produtos, marcas, eventos, plano de contas, os papéis comerciais na Ficha do RH e o religamento de colaborador (histórico de vínculos), com as regras antes e depois da virada.',
     fonte: 'docs/manuais/cadastros.md',
   },
   {

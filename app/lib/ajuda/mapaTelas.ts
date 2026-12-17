@@ -85,7 +85,7 @@ export const MAPA_TELAS: TelaMapa[] = [
   {
     "rota": "/admin/estoque/marcas",
     "caminho": "Painel → Estoque → Marcas",
-    "descricao": "Marcas dos produtos sincronizados do PrimeStart, agrupadas com a contagem de itens de cada uma."
+    "descricao": "Cadastro próprio das marcas dos produtos (+ Nova marca), com a contagem de itens de cada uma."
   },
   {
     "rota": "/admin/estoque/produtos",

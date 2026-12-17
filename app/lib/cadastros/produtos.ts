@@ -15,6 +15,7 @@
 import type { supabaseAdmin } from '../supabase';
 import { cadastrosNoSistema } from './parceiros';
 import { buscarTodasPaginas } from '../paginacao';
+import { nomesMarcasAtivas, garantirMarca } from './marcas';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 
@@ -54,9 +55,11 @@ export async function categoriasDoCatalogo(db: Db): Promise<{ categorias: Arvore
     const m = txt(l.marca_nome); if (m) marcas.add(m);
   }
   const ordem = (a: string, b: string) => a.localeCompare(b, 'pt-BR', { numeric: true });
+  // marcas: cadastro próprio (produtos_marcas, 2026-12-17); sem a tabela, as dos produtos
+  const cadastradas = await nomesMarcasAtivas(db);
   return {
     categorias: [...mapa.entries()].map(([categoria, subs]) => ({ categoria, subcategorias: [...subs].sort(ordem) })).sort((a, b) => ordem(a.categoria, b.categoria)),
-    marcas: [...marcas].sort(ordem),
+    marcas: cadastradas ?? [...marcas].sort(ordem),
   };
 }
 
@@ -229,6 +232,9 @@ export async function salvarProduto(db: Db, d: DadosProduto, usuario: string): P
   };
   // categoria existente: herda a referência (oid) do P2S para agrupar igual
   if (!atual || mudouSub) Object.assign(linha, await referenciaCategoria(db, categoria, sub));
+
+  // marca digitada que não está no cadastro de marcas entra nele
+  if (linha.marca_nome) await garantirMarca(db, linha.marca_nome as string, usuario).catch(() => undefined);
 
   if (atual) {
     const { error } = await db.from('produtos').update(linha).eq('id', atual.id);

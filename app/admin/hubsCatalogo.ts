@@ -253,7 +253,7 @@ export const modulosEstoque: ModuloCard[] = [
   },
   {
     titulo: 'Marcas',
-    descricao: 'Marcas dos produtos sincronizados do PrimeStart, agrupadas com a contagem de itens de cada uma.',
+    descricao: 'Cadastro próprio das marcas dos produtos (+ Nova marca), com a contagem de itens de cada uma.',
     icone: '🏷️', link: '/admin/estoque/marcas',
     cor: 'bg-indigo-50 border-indigo-200 text-indigo-700', hover: 'hover:border-indigo-500'
   }

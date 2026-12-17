@@ -10,6 +10,7 @@ As telas deste manual são do sistema real, em 23/11/2026, com cadastros fictíc
 | --- | --- | --- | --- |
 | Clientes e fornecedores | Comercial → Parceiros | + Novo cliente / fornecedor | CPF ou CNPJ |
 | Produtos e equipamentos | Estoque → Produtos | + Novo produto | Código (categoria.subcategoria.sequência) ou nome |
+| Marcas | Estoque → Marcas | + Nova marca | Nome (sem acento, maiúsculas ou pontuação) |
 | Eventos e feiras | Comercial → Eventos e Feiras | + Novo evento | Nome + data inicial |
 | Locais de eventos | Comercial → Locais de Eventos | + Novo local | Nome + cidade |
 | Centros e sub-centros | OP → Natureza & Classificação Financeira | + Centro / + Sub-centro | Código do centro ou do sub-centro |
@@ -67,6 +68,20 @@ O P2S continua oficial até a virada da chave. Por isso a regra muda conforme a 
 ![Novo produto: o código 01.01.0026 foi gerado pela subcategoria](img/cadastros/04-novo-produto.png)
 
 Saldos, patrimônios e kits continuam em Estoque → Equipamentos de Locação; o preço, em Locações → Tabelas de Preço.
+
+### Marcas
+
+**Onde fica:** Estoque → Marcas, botão **+ Nova marca**.
+
+As marcas têm cadastro próprio no sistema, sem depender do P2S. As que já estavam nos produtos entraram na carga inicial com o selo **P2S**; as cadastradas aqui ganham o selo **SISTEMA**.
+
+1. Clique em **+ Nova marca** e digite o nome. Ele fica em maiúsculas.
+2. Se já existir uma marca igual (mesmo sem acento ou pontuação), a janela avisa e não deixa cadastrar de novo.
+3. Clique em **Cadastrar**. A marca passa a aparecer na lista do campo Marca em **+ Novo produto**.
+
+- **Abrir uma marca** mostra os produtos dela. Lá ficam **Inativar marca** e **Reativar marca**: a inativa sai da lista do cadastro de produto, mas os produtos não mudam.
+- **Marca digitada no produto** que ainda não existe entra sozinha no cadastro.
+- **Marcas usadas em produtos sem cadastro** (vindas de produtos que ainda chegam do P2S) aparecem num aviso no topo da tela, com o botão **Cadastrar todas**.
 
 ### Três telas, três papéis
 

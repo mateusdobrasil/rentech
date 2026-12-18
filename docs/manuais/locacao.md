@@ -80,7 +80,7 @@ Todo pedido vira uma Ficha de Reserva (FR), que é a OS da locação. Ela nasce 
 
 ### Montar o orçamento
 
-1. **Cliente e evento:** cliente (obrigatório; a busca acha pelo nome, razão social, CNPJ ou CPF com ou sem pontuação, código do cliente, e-mail, telefone ou cidade, e aceita várias palavras em qualquer ordem, como "gl events são paulo"), evento ou feira (opcional; evento novo é cadastrado em Comercial → Eventos e Feiras, botão + Novo evento), contato, telefone, e-mail, local de entrega e estande.
+1. **Cliente e evento:** cliente (obrigatório; a busca acha pelo nome fantasia, razão social, CNPJ ou CPF com ou sem pontuação, código do cliente, e-mail ou telefone, e aceita várias palavras em qualquer ordem, como "events gl". Os resultados vêm por relevância: primeiro o nome fantasia igual ou que começa com o que foi digitado, depois a palavra inteira no nome e por último a palavra dentro de outra; assim "informa" traz a INFORMA MARKETS antes de todo "INFORMATICA"), evento ou feira (opcional; evento novo é cadastrado em Comercial → Eventos e Feiras, botão + Novo evento), contato, telefone, e-mail, local de entrega e estande.
 2. **Comercial:** empresa (Rentech ou Alfa Light), modalidade, vendedor da comissão, validade, condição e forma de pagamento.
    - **Por diária:** preço pelas faixas de dias da tabela.
    - **Período fechado:** a tabela sugere e o vendedor ajusta o valor do evento.

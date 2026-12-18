@@ -235,6 +235,36 @@ async function acharTitulo(db: Db, empresaId: number, b: { idBoleto: string | nu
   return null;
 }
 
+// Baixa do título por pagamento confirmado pelo Itaú — usada pelo aviso (webhook)
+// e pela conferência ativa (financeiro/bolecodeConferencia.ts). Uma vez só: a
+// reserva ABERTO → PAGO em registrarBaixaTituloReceber barra a segunda.
+export type PagamentoItau = { valorPago: number; dataPagamento: string; pix: boolean; nossoNumero: string | null };
+export async function baixarTituloPagoNoItau(
+  db: Db, t: { id: number; empresa_id: number; parceiro_id: number | null; descricao: string; valor: number; observacoes: string | null; avaria_id?: number | null },
+  pg: PagamentoItau, usuario: string, origem: string,
+): Promise<{ resultado: 'BAIXADO' | 'JA_BAIXADO' | 'ERRO'; mensagem: string }> {
+  const valorTitulo = Number(t.valor) || 0;
+  const r = await registrarBaixaTituloReceber(db, t as any, {
+    data_pagamento: pg.dataPagamento,
+    valor_pago: pg.valorPago,
+    forma_pagamento: pg.pix ? 'PIX' : 'BOLETO',
+    juros_multa: Math.max(0, pg.valorPago - valorTitulo),
+    desconto: Math.max(0, valorTitulo - pg.valorPago),
+    observacoes: [t.observacoes, `Baixa automática ${origem} (${pg.pix ? 'PIX do BoleCode' : 'boleto'}, nosso número ${pg.nossoNumero ?? '—'}).`].filter(Boolean).join('\n'),
+    bancoPreferido: '341',
+  }, usuario);
+  if (r.ok) {
+    await db.from('financeiro_titulos_receber').update({ boleto_status: 'BAIXADO', atualizado_em: new Date().toISOString() }).eq('id', t.id);
+    registrarLogAuditoria({
+      usuario_nome: usuario, acao: `BAIXOU TÍTULO A RECEBER (${origem.toUpperCase()})`, setor: 'FINANCEIRO',
+      equipamento_nome: `#${t.id} ${t.descricao}: ${formatarMoeda(pg.valorPago)} em ${pg.dataPagamento} — nosso número ${pg.nossoNumero ?? '—'}`,
+    });
+    return { resultado: 'BAIXADO', mensagem: '' };
+  }
+  if (r.jaBaixado) return { resultado: 'JA_BAIXADO', mensagem: 'Título já estava pago.' };
+  return { resultado: 'ERRO', mensagem: r.erro };
+}
+
 export async function processarAvisoCobranca(empresaId: number, corpo: unknown): Promise<{ recebidos: number; baixados: number }> {
   const db = supabaseAdmin();
   const c = corpo as Record<string, unknown> | unknown[];
@@ -279,30 +309,12 @@ export async function processarAvisoCobranca(empresaId: number, corpo: unknown):
           else if (t.status === 'CANCELADO') { resultado = 'IGNORADO'; mensagem = 'Título CANCELADO, mas o banco avisou pagamento — conferir.'; }
           else if (!(aviso.valorPago > 0)) { resultado = 'ERRO'; mensagem = 'Aviso sem valor pago.'; }
           else {
-            const valorTitulo = Number(t.valor) || 0;
-            const pix = !!(aviso.txid || aviso.endToEndId);
-            const r = await registrarBaixaTituloReceber(db, t, {
-              data_pagamento: aviso.dataPagamento,
-              valor_pago: aviso.valorPago,
-              forma_pagamento: pix ? 'PIX' : 'BOLETO',
-              juros_multa: Math.max(0, aviso.valorPago - valorTitulo),
-              desconto: Math.max(0, valorTitulo - aviso.valorPago),
-              observacoes: [t.observacoes, `Baixa automática pelo aviso do Itaú (${pix ? 'PIX do BoleCode' : 'boleto'}, nosso número ${aviso.nossoNumero ?? '—'}).`].filter(Boolean).join('\n'),
-              bancoPreferido: '341',
-            }, USUARIO_WEBHOOK);
-            if (r.ok) {
-              resultado = 'BAIXADO';
-              baixados++;
-              await db.from('financeiro_titulos_receber').update({ boleto_status: 'BAIXADO', atualizado_em: new Date().toISOString() }).eq('id', t.id);
-              registrarLogAuditoria({
-                usuario_nome: USUARIO_WEBHOOK, acao: 'BAIXOU TÍTULO A RECEBER (AVISO DO ITAÚ)', setor: 'FINANCEIRO',
-                equipamento_nome: `#${t.id} ${t.descricao}: ${formatarMoeda(aviso.valorPago)} em ${aviso.dataPagamento} — nosso número ${aviso.nossoNumero ?? '—'}`,
-              });
-            } else if (r.jaBaixado) {
-              resultado = 'JA_BAIXADO'; mensagem = 'Título já estava pago (outro aviso chegou primeiro).';
-            } else {
-              resultado = 'ERRO'; mensagem = r.erro;
-            }
+            const b2 = await baixarTituloPagoNoItau(db, t as any, {
+              valorPago: aviso.valorPago, dataPagamento: aviso.dataPagamento, pix: !!(aviso.txid || aviso.endToEndId), nossoNumero: aviso.nossoNumero,
+            }, USUARIO_WEBHOOK, 'pelo aviso do Itaú');
+            resultado = b2.resultado;
+            mensagem = b2.resultado === 'JA_BAIXADO' ? 'Título já estava pago (outro aviso chegou primeiro).' : b2.mensagem;
+            if (b2.resultado === 'BAIXADO') baixados++;
           }
         }
       }

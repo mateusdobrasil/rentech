@@ -420,7 +420,7 @@ No exemplo ficaram três títulos: as duas parcelas de R$ 875,00 da ENS-0002 e a
 
 ### Boleto com PIX (BoleCode Itaú)
 
-O boleto sai registrado no Itaú com um QR Code de PIX. O cliente paga pelo boleto ou pelo PIX, e o título baixa sozinho quando o Itaú avisa o pagamento.
+O boleto sai registrado no Itaú com um QR Code de PIX. O cliente paga pelo boleto ou pelo PIX, e o título baixa sozinho (veja "Como o pagamento chega" abaixo).
 
 Só emite boleto a empresa com a integração do Itaú configurada (Integrações → Itaú). Hoje é só a Rentech; num título da Alfa Light, a tela avisa que a empresa não tem a integração.
 
@@ -436,9 +436,18 @@ Com o boleto emitido, a linha mostra o selo 🧾 Boleto emitido. O botão **🧾
 
 **Sem resposta do Itaú na emissão:** clique em **Emitir boleto** de novo. Antes de reenviar, o sistema confere no Itaú se aquele boleto chegou a ser registrado, então não sai boleto em dobro.
 
+**Como o pagamento chega:** o título é baixado sozinho, com a data, o valor e a forma (Boleto ou PIX) que o Itaú informa, de dois jeitos:
+
+- **Aviso do Itaú:** o banco avisa o sistema quando o boleto é pago.
+- **Conferência no Itaú:** de hora em hora, das 8h20 às 20h20, o sistema consulta no Itaú todos os boletos emitidos e baixa os que foram pagos. Isso cobre o pagamento pelo QR do PIX, que não gera aviso, e qualquer aviso perdido.
+
+Para conferir na hora, abra o **🧾 Boleto** e clique em **🔄 Conferir pagamento no Itaú**. A baixa automática aparece com "ITAÚ (CONFERÊNCIA AUTOMÁTICA)" ou "ITAÚ (AVISO DE PAGAMENTO)" no campo de quem baixou.
+
+**Pago depois de cancelado:** se o cliente pagar o boleto de um título já cancelado, o título ganha o selo ⚠ Pago depois de cancelado, com o valor e a data. Confira com o Financeiro se reativa a cobrança ou devolve o valor.
+
 **Regras do boleto:** multa de 2% e juros de 1% ao mês depois do vencimento, sem protesto e sem negativação. O banco não aceita valor diferente do calculado.
 
-**Cancelar título com boleto:** ao cancelar, o sistema primeiro dá baixa no boleto no Itaú, para o cliente não conseguir mais pagar. Isso vale também para as parcelas de uma Nota de Débito cancelada. Se o Itaú não aceitar a baixa, o título não é cancelado e a tela mostra o motivo. Você pode desistir ou clicar em **Cancelar mesmo assim**. Nesse caso o título fica com o selo ⚠ Boleto ativo — baixar no Itaú. Para resolver, use **Baixar no Itaú** no botão 🧾 Boleto ou dê baixa no Itaú Empresas.
+**Cancelar título com boleto:** ao cancelar, o sistema primeiro dá baixa no boleto no Itaú, para o cliente não conseguir mais pagar. Isso vale também para as parcelas de uma Nota de Débito cancelada. Se o Itaú não aceitar a baixa, o título não é cancelado e a tela mostra o motivo. Você pode desistir ou clicar em **Cancelar mesmo assim**. Nesse caso o título fica com o selo ⚠ Boleto ativo — baixar no Itaú. Para resolver, use **Baixar no Itaú** no botão 🧾 Boleto ou dê baixa no Itaú Empresas. Se a baixa for feita no Itaú Empresas, a conferência de hora em hora tira o selo sozinha.
 
 ### Dar baixa (registrar o recebimento)
 

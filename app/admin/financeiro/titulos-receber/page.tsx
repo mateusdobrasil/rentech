@@ -6,7 +6,7 @@ import { Analytics } from "@vercel/analytics/next";
 import * as XLSX from 'xlsx';
 import {
   listarTitulosAction, buscarClientesTituloAction, criarTituloAvulsoAction, baixarTituloAction, estornarBaixaAction, cancelarTituloAction,
-  previaBoletoAction, simularBoletoAction, emitirBoletoAction, pdfBoletoAction, baixarBoletoItauAction,
+  previaBoletoAction, simularBoletoAction, emitirBoletoAction, pdfBoletoAction, baixarBoletoItauAction, conferirPagamentoBoletoAction,
 } from './actions';
 import { formatarLinhaDigitavel } from '../../../lib/boletoMulta';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
@@ -32,6 +32,7 @@ interface Titulo {
   boleto_status: 'NAO_EMITIDO' | 'EMITIDO' | 'ERRO' | 'BAIXADO'; boleto_nosso_numero: string | null; boleto_linha_digitavel: string | null;
   boleto_pix_copia_cola: string | null; boleto_emitido_em: string | null; boleto_emitido_por: string | null; boleto_erro: string | null;
   boleto_baixa_pendente: string | null;
+  boleto_pago_apos_cancelar?: string | null;
   cliente_nome: string; ficha_numero: string | null; criado_por: string; baixado_por: string | null;
 }
 type Situacao = 'abertos' | 'vencidos' | 'a_vencer' | 'pagos' | 'cancelados' | 'todos';
@@ -45,7 +46,8 @@ interface DadosBoleto { nossoNumero: string; recuperado?: boolean; avisoPix?: st
 type ResultadoLote = { id: number; ok: boolean; msg: string };
 const temBoleto = (t: { boleto_status: string }) => t.boleto_status === 'EMITIDO' || t.boleto_status === 'BAIXADO';
 // BAIXADO = saiu do banco: pago (aviso do Itaú) ou baixado por nós no cancelamento
-function situacaoBoleto(t: { status: string; boleto_status: string }): { rotulo: string; tom: TomSelo } {
+function situacaoBoleto(t: { status: string; boleto_status: string; boleto_pago_apos_cancelar?: string | null }): { rotulo: string; tom: TomSelo } {
+  if (t.boleto_pago_apos_cancelar) return { rotulo: '⚠ Pago depois de cancelado', tom: 'perigo' };
   if (t.boleto_status === 'EMITIDO') return t.status === 'CANCELADO'
     ? { rotulo: '⚠ Boleto ativo — baixar no Itaú', tom: 'alerta' }
     : { rotulo: '🧾 Boleto emitido', tom: 'roxo' };
@@ -86,7 +88,7 @@ export default function TitulosReceberPage() {
   const [previa, setPrevia] = useState<PreviaBoleto | null>(null);
   const [vencBoleto, setVencBoleto] = useState('');
   const [resultadoBoleto, setResultadoBoleto] = useState<{ etapa: 'simulacao' | 'efetivacao'; info: DadosBoleto } | { erro: string } | null>(null);
-  const [processandoBoleto, setProcessandoBoleto] = useState<'' | 'previa' | 'simular' | 'emitir' | 'pdf' | 'baixa'>('');
+  const [processandoBoleto, setProcessandoBoleto] = useState<'' | 'previa' | 'simular' | 'emitir' | 'pdf' | 'baixa' | 'conferir'>('');
   const [selecionados, setSelecionados] = useState<Set<number>>(new Set());
   const [lote, setLote] = useState<{ etapa: 'simulacao' | 'efetivacao'; feitos: number; total: number; resultados: ResultadoLote[]; rodando: boolean } | null>(null);
 
@@ -165,6 +167,15 @@ export default function TitulosReceberPage() {
     if (!r.ok) return toast(r.erro || 'Erro.', 'error');
     if (r.info?.boletoBaixado) toast(`Título cancelado e boleto ${t.boleto_nosso_numero} baixado no Itaú.`, 'success');
     carregar();
+  };
+  const conferirNoItau = async (t: Titulo) => {
+    setProcessandoBoleto('conferir');
+    const r = await conferirPagamentoBoletoAction(t.id, accessToken);
+    setProcessandoBoleto('');
+    if (!r.ok) { toast(r.erro || 'Erro.', 'error'); return; }
+    const s = r.info.situacao as string;
+    toast(r.info.mensagem, s === 'BAIXADO' || s === 'JA_PAGO' ? 'success' : s === 'PAGO_APOS_CANCELAR' ? 'error' : 'info');
+    if (s !== 'EM_ABERTO') { setBoleto(null); carregar(); }
   };
   const baixarNoItau = async (t: Titulo) => {
     setProcessandoBoleto('baixa');
@@ -425,6 +436,11 @@ export default function TitulosReceberPage() {
       <Modal open={!!boleto} onClose={() => { if (!processandoBoleto) setBoleto(null); }} title={`Boleto (BoleCode Itaú) — título #${boleto?.id}`}
         footer={<div className="flex flex-wrap justify-end gap-2">
           <Botao onClick={() => setBoleto(null)} disabled={!!processandoBoleto}>Fechar</Botao>
+          {boleto && boleto.boleto_status === 'EMITIDO' && (
+            <button onClick={() => conferirNoItau(boleto)} disabled={!!processandoBoleto} className={botaoCls('secundario', 'sm')}
+              title="Consulta o boleto no Itaú agora e dá a baixa se já foi pago (boleto ou PIX). O sistema também confere sozinho de hora em hora.">
+              {processandoBoleto === 'conferir' ? 'Conferindo...' : <><Icone emoji="🔄" /> Conferir pagamento no Itaú</>}</button>
+          )}
           {boleto && boleto.status === 'CANCELADO' && boleto.boleto_status === 'EMITIDO' && (
             <button onClick={() => baixarNoItau(boleto)} disabled={!!processandoBoleto} className={botaoCls('alerta', 'sm')}>{processandoBoleto === 'baixa' ? 'Baixando...' : 'Baixar no Itaú'}</button>
           )}
@@ -446,6 +462,11 @@ export default function TitulosReceberPage() {
               {boleto.boleto_emitido_em ? ` · emitido em ${formatarDataBR(boleto.boleto_emitido_em.slice(0, 10))} por ${boleto.boleto_emitido_por || '—'}` : ''}
               {' · '}<strong>{situacaoBoleto(boleto).rotulo.replace(/^\S+ /, '')}</strong>
             </p>
+            {boleto.boleto_pago_apos_cancelar && (
+              <Aviso tom="perigo">
+                O título foi cancelado, mas o cliente <strong>pagou o boleto</strong>: {boleto.boleto_pago_apos_cancelar}. Confira com o Financeiro se reativa a cobrança ou devolve o valor.
+              </Aviso>
+            )}
             {boleto.status === 'CANCELADO' && boleto.boleto_status === 'EMITIDO' && (
               <Aviso tom="alerta">
                 O título foi cancelado, mas o boleto <strong>continua ativo no Itaú</strong> — o cliente ainda consegue pagar.

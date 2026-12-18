@@ -21,6 +21,7 @@ import { acessoLocacao, podeVerCliente, MSG_FICHA_FORA_CARTEIRA } from '../../..
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { prepararBolecode, simularBolecode, emitirBolecode, espiarProximoNossoNumero, baixarBoletoNoItau, marcarBaixaPendente } from '../../../lib/financeiro/bolecodeEmissao';
 import { gerarBoletoPdf } from '../../../lib/financeiro/gerarBoletoPdf';
+import { conferirPagamentoTitulo } from '../../../lib/financeiro/bolecodeConferencia';
 import { aoCancelarTituloDaOcorrencia, aoMudarPagamentoDaOcorrencia, formalizarCobrancaCliente } from '../../../lib/locacao/ocorrencias';
 import { formatarMoeda } from '../../../lib/formatadores';
 
@@ -72,6 +73,9 @@ export async function listarTitulosAction(accessToken: string): Promise<Resultad
           ...t, cliente: undefined, ficha: undefined, boleto_resposta: undefined,
           boleto_erro: t.boleto_status === 'ERRO' ? (t.boleto_resposta?.erro || null) : null,
           boleto_baixa_pendente: t.boleto_status === 'EMITIDO' ? (t.boleto_resposta?.baixa_pendente?.erro || null) : null,
+          boleto_pago_apos_cancelar: t.boleto_resposta?.pago_apos_cancelar
+            ? `Pago ${formatarMoeda(Number(t.boleto_resposta.pago_apos_cancelar.valor) || 0)}${t.boleto_resposta.pago_apos_cancelar.data ? ` em ${String(t.boleto_resposta.pago_apos_cancelar.data).split('-').reverse().join('/')}` : ''}${t.boleto_resposta.pago_apos_cancelar.formas ? ` (${t.boleto_resposta.pago_apos_cancelar.formas})` : ''}`
+            : null,
           cliente_nome: t.cliente?.nome_exibicao || t.cliente?.nome_completo || '—', ficha_numero: t.ficha ? numeroFicha(t.ficha) : null,
         })),
       },
@@ -307,6 +311,19 @@ export async function cancelarTituloAction(id: number, motivo: string, accessTok
   if (a.t.avaria_id) await aoCancelarTituloDaOcorrencia(db, a.t.avaria_id, id, motivo.trim(), ctx.perfil.nome);
   log(ctx.perfil.nome, 'CANCELOU TÍTULO A RECEBER', `#${id} ${a.t.descricao}: ${motivo.trim()}${notaBoleto}`);
   return { ok: true, info: { boletoBaixado: a.t.boleto_status === 'EMITIDO' && !cancelarSemBaixa } };
+}
+
+/** Consulta o boleto no Itaú agora e dá a baixa se já foi pago (boleto ou PIX). Também roda de hora em hora (cron conferir-boletos). */
+export async function conferirPagamentoBoletoAction(id: number, accessToken: string): Promise<Resultado> {
+  const ctx = await contexto(accessToken);
+  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
+  const a = await tituloDoUsuario(id, ctx.permitidas);
+  if ('erro' in a) return { ok: false, erro: a.erro };
+  const r = await conferirPagamentoTitulo(supabaseAdmin(), id, ctx.perfil.nome);
+  if ('erro' in r) return { ok: false, erro: r.erro };
+  if (r.situacao === 'ERRO' || r.situacao === 'NAO_ENCONTRADO') return { ok: false, erro: r.mensagem };
+  if (r.situacao === 'BAIXADO') log(ctx.perfil.nome, 'CONFERIU PAGAMENTO NO ITAÚ', `#${id} nosso número ${r.nossoNumero}: ${r.mensagem}`);
+  return { ok: true, info: r };
 }
 
 /** Tenta de novo a baixa no Itaú de um título CANCELADO cujo boleto ficou ativo. */

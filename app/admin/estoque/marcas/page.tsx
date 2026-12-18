@@ -213,7 +213,7 @@ export default function MarcasPage() {
                       onClick={() => abrirMarca(m)}
                       className={`text-left bg-surface-alt hover:bg-canvas border border-line hover:border-accent rounded-lg p-4 transition-colors ${m.ativo ? '' : 'opacity-60'}`}
                     >
-                      <p className="font-bold text-title text-sm truncate">{m.nome}</p>
+                      <p className="font-semibold text-title text-sm truncate">{m.nome}</p>
                       <p className="text-xs text-muted font-medium mt-1 flex items-center gap-1.5">{m.qtdProdutos} produto(s)
                         {m.origem === 'SISTEMA' ? <Selo tom="info">SISTEMA</Selo> : <Selo tom="neutro">P2S</Selo>}
                         {!m.ativo && <Selo tom="alerta">inativa</Selo>}</p>
@@ -304,7 +304,7 @@ export default function MarcasPage() {
                   {String(produtoSelecionado.codigo_formatado || produtoSelecionado.codigo || '—')} · {String(produtoSelecionado.categoria_nome || '—')} · {String(produtoSelecionado.marca_nome || '—')}
                 </p>
 
-                <h3 className="text-[11px] font-bold text-muted mb-2">Demais atributos</h3>
+                <h3 className="mb-2 text-[12px] font-semibold text-muted">Demais atributos</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                   {Object.entries(produtoSelecionado)
                     .filter(([campo, valor]) => !CAMPOS_JA_EXIBIDOS.has(campo) && valor !== null && valor !== '' && valor !== false)
@@ -316,7 +316,7 @@ export default function MarcasPage() {
                     ))}
                 </div>
 
-                <button onClick={() => setProdutoSelecionado(null)} className="w-full mt-5 bg-surface-muted hover:bg-line text-muted font-bold text-xs py-3 rounded-lg">
+                <button onClick={() => setProdutoSelecionado(null)} className={`${botaoCls('secundario', 'lg')} w-full mt-5`}>
                   Fechar
                 </button>
               </>

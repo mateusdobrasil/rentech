@@ -240,7 +240,7 @@ export default function InventarioPage() {
                     return (
                       <button key={i.id} onClick={() => abrir(i.id)} className="w-full text-left border border-line hover:border-accent rounded-lg p-3 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-title">#{i.id} · {i.nome}</p>
+                          <p className="font-semibold text-title">#{i.id} · {i.nome}</p>
                           <p className="text-[11px] text-muted">
                             <span className={`font-semibold px-1.5 py-0.5 rounded-full mr-1 ${corSeloEmpresa(i.empresa_id)}`}>{nomeEmpresa(i.empresa_id)}</span>
                             {i.local ? `local ${i.local} · ` : ''}{i.categorias?.length ? `${i.categorias.length} categoria(s) · ` : 'todas as categorias · '}
@@ -289,7 +289,7 @@ export default function InventarioPage() {
 
               <div className="flex rounded-lg border border-line-strong overflow-hidden bg-surface">
                 {([['contar', '🔢 Contar'], ['qr', '📷 Patrimônios'], ['divergencias', `⚠ Divergências (${comDif.length + naoLidos.length + desconhecidos.length})`]] as [Aba, string][]).map(([a, r]) => (
-                  <button key={a} onClick={() => setAba(a)} className={`flex-1 py-3 text-xs font-bold ${aba === a ? 'bg-navy text-white' : 'text-muted'}`}>{comIcones(r)}</button>
+                  <button key={a} onClick={() => setAba(a)} className={`flex-1 py-3 text-xs font-semibold ${aba === a ? 'bg-navy text-white' : 'text-muted'}`}>{comIcones(r)}</button>
                 ))}
               </div>
 
@@ -330,7 +330,7 @@ export default function InventarioPage() {
                               onChange={e => setEdicao(x => ({ ...x, [i.id]: e.target.value }))}
                               onKeyDown={e => { if (e.key === 'Enter') salvarContagem(i); }}
                               disabled={!aberto} inputMode="decimal" placeholder="qtd"
-                              className={`w-24 border-2 rounded-lg px-3 py-2 text-lg font-bold text-right ${i.contado !== null && edicao[i.id] === undefined ? 'border-emerald-300 bg-emerald-50' : 'border-line-strong'}`} />
+                              className={`w-24 border-2 rounded-lg px-3 py-2 text-lg font-semibold text-right ${i.contado !== null && edicao[i.id] === undefined ? 'border-emerald-300 bg-emerald-50' : 'border-line-strong'}`} />
                             {aberto && edicao[i.id] !== undefined && <button onClick={() => salvarContagem(i)} className={botaoCls('primario', 'sm')}>OK</button>}
                           </div>
                         )}
@@ -355,7 +355,7 @@ export default function InventarioPage() {
                           return (
                             <li key={i.id} className="flex justify-between px-3 py-2 gap-2">
                               <span className="truncate">{i.nome}</span>
-                              <span className={`font-bold whitespace-nowrap ${c === e ? 'text-emerald-700' : c > e ? 'text-blue-700' : 'text-title'}`}>{c} / {fmt(e)}</span>
+                              <span className={`font-semibold whitespace-nowrap ${c === e ? 'text-emerald-700' : c > e ? 'text-blue-700' : 'text-title'}`}>{c} / {fmt(e)}</span>
                             </li>
                           );
                         })}
@@ -382,10 +382,10 @@ export default function InventarioPage() {
               {aba === 'divergencias' && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <div className="bg-surface p-4 rounded-xl border border-line"><p className="text-xl font-bold text-title">{comDif.filter(l => l.diferenca < 0).length}</p><p className="text-[12px] font-medium text-muted">Produtos com falta</p></div>
-                    <div className="bg-surface p-4 rounded-xl border border-line"><p className="text-xl font-bold text-title">{comDif.filter(l => l.diferenca > 0).length}</p><p className="text-[12px] font-medium text-muted">Produtos com sobra</p></div>
-                    <div className="bg-surface p-4 rounded-xl border border-line"><p className={`text-xl font-bold ${valorDif < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(valorDif)}</p><p className="text-[12px] font-medium text-muted">Diferença em valor (reposição)</p></div>
-                    <div className="bg-surface p-4 rounded-xl border border-line"><p className="text-xl font-bold text-amber-600">{itens.length - contados.length}</p><p className="text-[12px] font-medium text-muted">Ainda não contados</p></div>
+                    <div className="bg-surface p-4 rounded-xl border border-line"><p className="text-xl font-semibold text-title">{comDif.filter(l => l.diferenca < 0).length}</p><p className="text-[12px] font-medium text-muted">Produtos com falta</p></div>
+                    <div className="bg-surface p-4 rounded-xl border border-line"><p className="text-xl font-semibold text-title">{comDif.filter(l => l.diferenca > 0).length}</p><p className="text-[12px] font-medium text-muted">Produtos com sobra</p></div>
+                    <div className="bg-surface p-4 rounded-xl border border-line"><p className={`text-xl font-semibold ${valorDif < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(valorDif)}</p><p className="text-[12px] font-medium text-muted">Diferença em valor (reposição)</p></div>
+                    <div className="bg-surface p-4 rounded-xl border border-line"><p className="text-xl font-semibold text-amber-600">{itens.length - contados.length}</p><p className="text-[12px] font-medium text-muted">Ainda não contados</p></div>
                   </div>
                   <div className="bg-surface rounded-xl border border-line shadow-sm p-3 md:p-5">
                     <label className="flex items-center gap-2 text-[12px] font-medium text-muted mb-2"><input type="checkbox" checked={soDiferenca} onChange={e => setSoDiferenca(e.target.checked)} />Só com diferença</label>
@@ -402,7 +402,7 @@ export default function InventarioPage() {
                               <td className="px-3 py-2 text-right text-muted">{fmt(l.em_locacao)}</td>
                               <td className="px-3 py-2 text-right">{fmt(l.esperado)}</td>
                               <td className="px-3 py-2 text-right font-semibold">{fmt(l.contado || 0)}</td>
-                              <td className={`p-2 text-right font-bold ${l.diferenca < 0 ? 'text-red-600' : l.diferenca > 0 ? 'text-blue-700' : 'text-subtle'}`}>{l.diferenca > 0 ? '+' : ''}{fmt(l.diferenca)}</td>
+                              <td className={`p-2 text-right font-semibold ${l.diferenca < 0 ? 'text-red-600' : l.diferenca > 0 ? 'text-blue-700' : 'text-subtle'}`}>{l.diferenca > 0 ? '+' : ''}{fmt(l.diferenca)}</td>
                               <td className="px-3 py-2 text-right whitespace-nowrap">{l.valor_unitario ? formatarMoeda(l.diferenca * l.valor_unitario) : '—'}</td>
                             </tr>
                           ))}

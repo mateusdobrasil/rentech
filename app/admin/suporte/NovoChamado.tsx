@@ -128,7 +128,7 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
               <div className="flex flex-wrap gap-2">
                 {empresas.map(e => (
                   <button key={e.id} type="button" onClick={() => setEmpresaId(empresaId === e.id ? null : e.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold border-2 transition-all ${corSeloEmpresa(e.id)} ${empresaId === e.id ? 'border-current' : 'border-transparent opacity-60 hover:opacity-100'}`}>
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border-2 transition-all ${corSeloEmpresa(e.id)} ${empresaId === e.id ? 'border-current' : 'border-transparent opacity-60 hover:opacity-100'}`}>
                     {e.nome}
                   </button>
                 ))}

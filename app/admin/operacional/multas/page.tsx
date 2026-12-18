@@ -528,7 +528,7 @@ export default function MultasDebitosPage() {
         {erroCarga && (
           <div className="mb-4 bg-red-50 border border-red-300 text-red-700 rounded-lg p-3 text-xs font-medium flex justify-between items-center gap-3">
             <span><Icone emoji="❌" /> {erroCarga}</span>
-            <button onClick={() => { setCarregando(true); carregar(); }} className="font-bold text-[11px] underline">Tentar de novo</button>
+            <button onClick={() => { setCarregando(true); carregar(); }} className="font-semibold text-[11px] underline">Tentar de novo</button>
           </div>
         )}
 
@@ -546,7 +546,7 @@ export default function MultasDebitosPage() {
         <div className="flex flex-wrap items-center gap-2 mb-4">
           {([['debitos', '📋 Débitos'], ['veiculos', '🚚 Veículos'], ['pedagios', '🛣️ Pedágios'], ['relatorios', '📊 Relatórios'], ['consultas', '🔎 Consultas']] as const).map(([k, l]) => (
             <button key={k} onClick={() => setAba(k)}
-              className={`px-4 py-2 rounded-lg text-xs font-bold border transition-colors ${aba === k ? 'bg-navy text-white border-navy' : 'bg-surface text-title border-line hover:border-accent'}`}>
+              className={`px-4 py-2 rounded-lg text-xs font-semibold border transition-colors ${aba === k ? 'bg-navy text-white border-navy' : 'bg-surface text-title border-line hover:border-accent'}`}>
               {comIcones(l)}
             </button>
           ))}
@@ -627,20 +627,20 @@ export default function MultasDebitosPage() {
                           </td>
                           <td className="px-3 py-2.5 whitespace-nowrap font-semibold">{comIcones(ICONE_TIPO[d.tipo])} {LABEL_TIPO[d.tipo]}</td>
                           <td className="px-3 py-2.5 whitespace-nowrap">
-                            <div className="font-semibold text-title">{v?.apelido || '—'}{v?.restrito && <span title="Veículo restrito — só quem acessa o controle vê" className="ml-1 text-[11px] font-bold text-amber-700"><Icone emoji="🔒" /></span>}</div>
+                            <div className="font-semibold text-title">{v?.apelido || '—'}{v?.restrito && <span title="Veículo restrito — só quem acessa o controle vê" className="ml-1 text-[11px] font-semibold text-amber-700"><Icone emoji="🔒" /></span>}</div>
                             <div className="text-[11px] text-subtle font-mono">{v?.placa}</div>
                           </td>
                           <td className="px-3 py-2.5 max-w-[260px]">
                             <div className="truncate" title={d.descricao || ''}>{d.descricao || '—'}</div>
                             <div className="text-[11px] text-subtle flex gap-2 flex-wrap">
                               {d.auto_infracao && <span className="font-mono">AIT {d.auto_infracao}</span>}
-                              {d.eh_nic && <span className="text-red-600 font-bold">Não ident. condutor</span>}
+                              {d.eh_nic && <span className="text-red-600 font-semibold">Não ident. condutor</span>}
                               {prazoIndicacaoPendente(d) && (() => {
                                 const dias = diasAte(d.prazo_indicacao_condutor!);
-                                return <span className={`font-bold ${dias <= 3 ? 'text-red-600' : dias <= 7 ? 'text-amber-600' : 'text-sky-700'}`}><Icone emoji="⏳" /> Indicar até {fmtData(d.prazo_indicacao_condutor)}{dias < 0 ? ' (Vencido)' : ''}</span>;
+                                return <span className={`font-semibold ${dias <= 3 ? 'text-red-600' : dias <= 7 ? 'text-amber-600' : 'text-sky-700'}`}><Icone emoji="⏳" /> Indicar até {fmtData(d.prazo_indicacao_condutor)}{dias < 0 ? ' (Vencido)' : ''}</span>;
                               })()}
                               {d.condutor_indicado_em && <span className="text-emerald-600 font-semibold"><Icone emoji="✔" /> Condutor indicado</span>}
-                              {d.recurso_status && <span className={`font-bold ${d.recurso_status === 'DEFERIDO' ? 'text-emerald-600' : d.recurso_status === 'INDEFERIDO' ? 'text-red-600' : 'text-violet-600'}`}><Icone emoji="⚖️" /> Recurso {d.recurso_status}</span>}
+                              {d.recurso_status && <span className={`font-semibold ${d.recurso_status === 'DEFERIDO' ? 'text-emerald-600' : d.recurso_status === 'INDEFERIDO' ? 'text-red-600' : 'text-violet-600'}`}><Icone emoji="⚖️" /> Recurso {d.recurso_status}</span>}
                               {d.origem === 'MANUAL' && <span className="text-violet-600 font-semibold">Manual</span>}
                               {d.fonte === 'RENAINF' && <span className="text-orange-600 font-semibold">RENAINF</span>}
                               {d.fonte === 'SENATRAN' && <span className="text-sky-700 font-semibold" title="Veio da Senatran — ainda não aparece no Detran (autuação em prazo de indicação)">SENATRAN</span>}
@@ -654,7 +654,7 @@ export default function MultasDebitosPage() {
                             {d.desconto_lancado_em && <div className="text-[11px] text-emerald-600 font-semibold"><Icone emoji="💸" /> desconto {d.desconto_parcelas}x</div>}
                             {d.condutor_avisado_em && <div className="text-[11px] text-sky-600 font-semibold"><Icone emoji="📲" /> avisado</div>}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap">{fmtBRL(d.valor)}</td>
+                          <td className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">{fmtBRL(d.valor)}</td>
                           <td className="px-3 py-2.5 whitespace-nowrap">{fmtData(d.data_vencimento)}</td>
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             <span className={`inline-block px-2 py-0.5 rounded-full border text-[11px] font-medium ${s.cls}`}>{s.label}</span>
@@ -710,7 +710,7 @@ export default function MultasDebitosPage() {
                   </div>
                   {alugado && <p className="text-[11px] text-indigo-600">Alugado: fora da consulta automática — lance as multas que a locadora repassar manualmente.</p>}
                   <div className="bg-surface-alt rounded-lg p-3 text-xs">
-                    <p className="font-bold text-title">{ab ? `${ab.qtd} débito(s) · ${fmtBRL(ab.valor)}` : 'Nada em aberto'}</p>
+                    <p className="font-semibold text-title">{ab ? `${ab.qtd} débito(s) · ${fmtBRL(ab.valor)}` : 'Nada em aberto'}</p>
                     {!alugado && (
                       <>
                         <p className="text-[11px] text-muted mt-1">
@@ -739,7 +739,7 @@ export default function MultasDebitosPage() {
                   {!alugado && (
                     <button onClick={() => buscarPrazos(v)} disabled={!provedorOk || !v.placa || consultando || prazoIds.has(v.id) || !!lote}
                       title="Busca na Senatran (SNE) as infrações em aberto e o prazo para indicar o condutor de cada uma"
-                      className="w-full px-3 py-2 rounded-lg text-[11px] font-bold border border-sky-300 text-sky-700 bg-sky-50 hover:bg-sky-100 disabled:opacity-50 disabled:cursor-not-allowed">
+                      className={`${botaoCls('secundario', 'sm')} w-full`}>
                       {prazoIds.has(v.id) ? 'Buscando na Senatran...' : <><Icone emoji="⏳" /> Prazos de indicação (Senatran)</>}
                     </button>
                   )}
@@ -780,7 +780,7 @@ export default function MultasDebitosPage() {
                       <td className="px-3 py-2.5 whitespace-nowrap"><span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${c.provedor === 'ANTHROPIC' ? 'bg-violet-50 text-violet-700 ring-violet-200' : 'bg-surface-alt text-muted ring-line'}`}>{rotuloServico(c)}</span></td>
                       <td className="px-3 py-2.5 whitespace-nowrap font-semibold">{v?.apelido || '—'} <span className="font-mono text-subtle font-normal">{v?.placa}</span></td>
                       <td className="px-3 py-2.5 max-w-[280px]">
-                        <span className={`font-bold ${c.status === 'OK' ? 'text-green-600' : 'text-red-600'}`}>{c.status}</span>
+                        <span className={`font-semibold ${c.status === 'OK' ? 'text-green-600' : 'text-red-600'}`}>{c.status}</span>
                         {c.mensagem && <span className="text-muted"> · <span title={c.mensagem}>{c.mensagem.length > 90 ? c.mensagem.slice(0, 90) + '…' : c.mensagem}</span></span>}
                       </td>
                       <td className="px-3 py-2.5 text-right">{c.encontrados}</td>
@@ -804,8 +804,8 @@ export default function MultasDebitosPage() {
       {selecionadosLista.length > 0 && (
         <div className="fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-indigo-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-4 py-3">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center gap-3">
-            <p className="text-sm font-bold text-title">{selecionadosLista.length} selecionado(s) · {fmtBRL(totalSelecionado)}</p>
-            <button onClick={() => setSelecionados(new Set())} className="text-[11px] font-bold text-muted underline">Limpar</button>
+            <p className="text-sm font-semibold text-title">{selecionadosLista.length} selecionado(s) · {fmtBRL(totalSelecionado)}</p>
+            <button onClick={() => setSelecionados(new Set())} className="text-[11px] font-semibold text-muted underline">Limpar</button>
             <span className="flex-1" />
             <button onClick={buscarBoletosSelecionados} disabled={!!boletosLote}
               className={botaoCls('primario', 'sm')}>
@@ -1032,7 +1032,7 @@ function AbaPedagios({ pedagios, disponivel, provedorOk, veiculoPorId, accessTok
 
       <div className="bg-surface rounded-xl border border-line shadow-sm p-3 flex flex-wrap items-center gap-2">
         {(['ABERTO', 'PAGO', 'TODOS'] as const).map(k => (
-          <button key={k} onClick={() => setFiltro(k)} className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border ${filtro === k ? 'bg-navy text-white border-navy' : 'bg-surface text-title border-line'}`}>
+          <button key={k} onClick={() => setFiltro(k)} className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border ${filtro === k ? 'bg-navy text-white border-navy' : 'bg-surface text-title border-line'}`}>
             {k === 'ABERTO' ? 'Em aberto' : k === 'PAGO' ? 'Pagos' : 'Todos'}
           </button>
         ))}
@@ -1061,26 +1061,26 @@ function AbaPedagios({ pedagios, disponivel, provedorOk, veiculoPorId, accessTok
               {lista.map(p => {
                 const v = p.veiculo_id ? veiculoPorId.get(p.veiculo_id) : undefined;
                 const dias = p.data_limite_pagamento ? diasAte(p.data_limite_pagamento) : null;
-                const corPrazo = p.status !== 'ABERTO' || dias === null ? 'text-muted' : dias < 0 ? 'text-red-600 font-bold' : dias <= 3 ? 'text-orange-600 font-bold' : 'text-title';
+                const corPrazo = p.status !== 'ABERTO' || dias === null ? 'text-muted' : dias < 0 ? 'text-red-600 font-semibold' : dias <= 3 ? 'text-orange-600 font-semibold' : 'text-title';
                 return (
                   <tr key={p.id} className="border-t border-surface-muted">
                     <td className="px-3 py-2.5 whitespace-nowrap"><div className="font-semibold text-title">{v?.apelido || '—'}</div><div className="text-[11px] font-mono text-subtle">{p.placa}</div></td>
                     <td className="px-3 py-2.5 whitespace-nowrap">{fmtDataHora(p.datahora)}</td>
                     <td className="px-3 py-2.5 max-w-[260px]"><div className="truncate" title={p.portico || ''}>{p.portico || '—'}</div><div className="text-[11px] text-subtle truncate">{p.concessionaria || ''}</div></td>
-                    <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap">{p.valor != null ? fmtBRL(p.valor) : <span className="text-subtle font-medium">em processamento</span>}</td>
+                    <td className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">{p.valor != null ? fmtBRL(p.valor) : <span className="text-subtle font-medium">em processamento</span>}</td>
                     <td className={`p-3 whitespace-nowrap ${corPrazo}`}>
                       {p.data_limite_pagamento ? fmtData(p.data_limite_pagamento) : '—'}
                       {p.status === 'ABERTO' && dias !== null && <div className="text-[11px]">{dias < 0 ? `vencido há ${-dias} dia(s)` : dias === 0 ? 'vence hoje' : `em ${dias} dia(s)`}</div>}
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       {p.status === 'PAGO'
-                        ? <><span className="inline-block px-2 py-0.5 rounded-full border text-[11px] font-medium bg-green-100 text-green-700 border-green-300">Pago</span><div className="text-[11px] text-subtle mt-0.5">{p.pago_por}</div></>
+                        ? <><span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-green-50 text-green-700 ring-green-200">Pago</span><div className="text-[11px] text-subtle mt-0.5">{p.pago_por}</div></>
                         : <span className="text-[11px] font-semibold text-muted">{p.situacao_origem || 'Pendente'}</span>}
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap text-right">
                       {p.status === 'ABERTO'
                         ? <button onClick={() => marcar(p, false)} disabled={salvandoId === p.id} className={botaoCls('sucesso', 'sm')}><Icone emoji="✔" /> Paguei</button>
-                        : !p.baixa_automatica && <button onClick={() => marcar(p, true)} disabled={salvandoId === p.id} className="text-[11px] font-bold text-muted underline">Reabrir</button>}
+                        : !p.baixa_automatica && <button onClick={() => marcar(p, true)} disabled={salvandoId === p.id} className="text-[11px] font-semibold text-muted underline">Reabrir</button>}
                     </td>
                   </tr>
                 );
@@ -1192,7 +1192,7 @@ function Relatorios({ debitos, veiculoPorId, empresaNome }: {
       <div className="bg-surface rounded-xl border border-line shadow-sm p-3 flex flex-wrap items-center gap-2">
         <span className="text-[12px] font-medium text-muted">Período (data da infração)</span>
         {([['12M', 'Últimos 12 meses'], ['ANO', 'Este ano'], ['TUDO', 'Tudo']] as const).map(([k, l]) => (
-          <button key={k} onClick={() => setPeriodo(k)} className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border ${periodo === k ? 'bg-navy text-white border-navy' : 'bg-surface text-title border-line'}`}>{comIcones(l)}</button>
+          <button key={k} onClick={() => setPeriodo(k)} className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border ${periodo === k ? 'bg-navy text-white border-navy' : 'bg-surface text-title border-line'}`}>{comIcones(l)}</button>
         ))}
         <span className="flex-1" />
         <button onClick={exportar} disabled={base.length === 0} className={botaoCls('sucesso', 'sm')}><Icone emoji="📥" /> Exportar Excel</button>
@@ -1236,9 +1236,9 @@ function TabelaRanking({ titulo, colNome, colQtd, linhas }: { titulo: string; co
                     <div className="h-1.5 mt-1 rounded-full bg-surface-muted"><div className="h-1.5 rounded-full bg-rose-400" style={{ width: `${(l.valor / max) * 100}%` }} /></div>
                   </td>
                   <td className="px-2 py-2 text-right">{l.qtd}</td>
-                  <td className={`px-2 py-2 text-right ${l.nic ? 'text-red-600 font-bold' : 'text-subtle'}`}>{l.nic || '—'}</td>
+                  <td className={`px-2 py-2 text-right ${l.nic ? 'text-red-600 font-semibold' : 'text-subtle'}`}>{l.nic || '—'}</td>
                   <td className="px-2 py-2 text-right whitespace-nowrap">{l.aberto ? fmtBRL(l.aberto) : '—'}</td>
-                  <td className="px-4 py-2 text-right font-bold whitespace-nowrap">{fmtBRL(l.valor)}</td>
+                  <td className="px-4 py-2 text-right font-semibold whitespace-nowrap">{fmtBRL(l.valor)}</td>
                 </tr>
               ))}
             </tbody>
@@ -1435,10 +1435,10 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
         <span className={`px-2 py-0.5 rounded-full border text-[11px] font-medium ${s.cls}`}>{s.label}</span>
         {d.baixa_automatica && <span className="text-[11px] text-green-700 font-semibold">baixado automaticamente (sumiu da consulta do Detran)</span>}
         <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${corSeloEmpresa(d.empresa_id)}`}>{d.empresa_id === null ? <><Icone emoji="🌐" /> Todas as empresas</> : empresaNome}</span>
-        {d.origem === 'MANUAL' && <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">Manual</span>}
-        {d.fonte === 'RENAINF' && <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">RENAINF (outro estado)</span>}
+        {d.origem === 'MANUAL' && <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-violet-50 text-violet-700 ring-violet-200">Manual</span>}
+        {d.fonte === 'RENAINF' && <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-orange-50 text-orange-700 ring-orange-200">RENAINF (outro estado)</span>}
         <span className="flex-1" />
-        <span className="text-2xl font-bold text-title">{fmtBRL(d.valor)}</span>
+        <span className="text-2xl font-semibold text-title">{fmtBRL(d.valor)}</span>
       </div>
 
       {/* NIC: ligação com a infração original */}
@@ -1486,7 +1486,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
             {d.notificacao_url && <a href={d.notificacao_url} target="_blank" rel="noreferrer" className="underline font-semibold"><Icone emoji="📎" /> Ver notificação</a>}
             {d.prazo_indicacao_condutor && d.status === 'ABERTO' && (
               d.condutor_indicado_em
-                ? <button onClick={() => marcarIndicacao(true)} disabled={!!salvando} className="text-[11px] font-bold underline">Desfazer</button>
+                ? <button onClick={() => marcarIndicacao(true)} disabled={!!salvando} className="text-[11px] font-semibold underline">Desfazer</button>
                 : <button onClick={() => marcarIndicacao(false)} disabled={!!salvando || !d.condutor_nome}
                     title={!d.condutor_nome ? 'Defina o condutor primeiro' : ''}
                     className={botaoCls('sucesso', 'sm')}><Icone emoji="✔" /> Indicação feita no órgão</button>
@@ -1516,17 +1516,17 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
           {d.condutor_nome ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="font-bold text-title">{d.condutor_nome}</p>
+                <p className="font-semibold text-title">{d.condutor_nome}</p>
                 <p className="text-[11px] text-muted">Confirmado por {d.condutor_confirmado_por} em {fmtDataHora(d.condutor_confirmado_em)}{d.condutor_checklist_id ? ' · pelo checklist' : ' · escolha manual'}</p>
                 {d.condutor_avisado_em && <p className="text-[11px] text-sky-700 font-semibold"><Icone emoji="📲" /> Avisado por WhatsApp em {fmtDataHora(d.condutor_avisado_em)} ({d.condutor_avisado_por})</p>}
                 {d.condutor_indicado_em && <p className="text-[11px] text-emerald-700 font-semibold"><Icone emoji="✔" /> Indicado ao órgão em {fmtDataHora(d.condutor_indicado_em)} ({d.condutor_indicado_por})</p>}
               </div>
               <div className="flex gap-3 items-center">
-                <button onClick={avisarCondutor} disabled={!!salvando} className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-50">
+                <button onClick={avisarCondutor} disabled={!!salvando} className={botaoCls('primario', 'sm')}>
                   {salvando === 'aviso' ? 'Enviando...' : d.condutor_avisado_em ? <><Icone emoji="📲" /> Avisar de novo</> : <><Icone emoji="📲" /> Avisar condutor</>}
                 </button>
                 {!d.desconto_lancado_em && (
-                  <button onClick={() => definirCondutor(null, null)} disabled={!!salvando} className="text-[11px] font-bold text-red-600 underline">Trocar</button>
+                  <button onClick={() => definirCondutor(null, null)} disabled={!!salvando} className="text-[11px] font-semibold text-red-600 underline">Trocar</button>
                 )}
               </div>
               {!d.eh_nic && !d.condutor_indicado_em && d.status === 'ABERTO' && (
@@ -1555,7 +1555,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
                     {candidatos.map((c, i) => (
                       <div key={`${c.checklist_id || 'origem'}-${i}`} className={`flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border ${c.precisao !== 'DIA' ? 'border-emerald-300 bg-emerald-50' : 'border-line bg-surface'}`}>
                         <div className="text-xs">
-                          <p className="font-bold text-title">
+                          <p className="font-semibold text-title">
                             {c.motorista_nome}{' '}
                             {c.precisao === 'ORIGEM' ? <span className="text-emerald-700 text-[11px]"><Icone emoji="✔" /> condutor já confirmado na infração original</span>
                               : c.precisao === 'HORARIO' ? <span className="text-emerald-700 text-[11px]"><Icone emoji="✔" /> estava com o veículo no horário</span>
@@ -1587,7 +1587,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
         <Secao titulo="💸 Desconto em folha">
           {d.desconto_lancado_em ? (
             <div className="text-xs">
-              <p className="font-bold text-emerald-700">{d.desconto_parcelas}x de {fmtBRL(d.desconto_valor_parcela)} a partir de {(d.desconto_mes_inicio || '').split('-').reverse().join('/')}</p>
+              <p className="font-semibold text-emerald-700">{d.desconto_parcelas}x de {fmtBRL(d.desconto_valor_parcela)} a partir de {(d.desconto_mes_inicio || '').split('-').reverse().join('/')}</p>
               <p className="text-[11px] text-muted">“{d.desconto_descricao}” · lançado por {d.desconto_lancado_por} em {fmtDataHora(d.desconto_lancado_em)}. Ajustes ou exclusão: RH › Holerite › Bônus e Descontos.</p>
             </div>
           ) : d.status === 'CANCELADO' ? (
@@ -1708,7 +1708,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
           </div>
         )}
         {opAtiva ? (
-          <p className="text-xs"><span className="font-bold text-indigo-700">OP #{opAtiva.numero_op}</span> · {opAtiva.status}{opAtiva.pago_em ? ` · paga em ${fmtDataHora(opAtiva.pago_em)}` : ''}. Acompanhe em Financeiro › OPs.</p>
+          <p className="text-xs"><span className="font-semibold text-indigo-700">OP #{opAtiva.numero_op}</span> · {opAtiva.status}{opAtiva.pago_em ? ` · paga em ${fmtDataHora(opAtiva.pago_em)}` : ''}. Acompanhe em Financeiro › OPs.</p>
         ) : d.status === 'ABERTO' ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-muted">{d.op?.status === 'REPROVADA' ? `A OP #${d.op.numero_op} foi reprovada. ` : ''}Gera a OP pré-preenchida (natureza Multas e Débitos Veiculares). Para pagar várias de uma vez, marque-as na lista e use “Gerar uma OP”.</p>
@@ -1753,7 +1753,7 @@ function Kpi({ titulo, valor, sub, destaque, onClick }: { titulo: string; valor:
   const Tag = onClick ? 'button' : 'div';
   return (
     <Tag onClick={onClick} className={`text-left bg-surface p-4 rounded-xl border shadow-sm ${destaque ? 'border-red-200' : 'border-line'} ${onClick ? 'hover:shadow-md hover:border-red-400 transition-all' : ''}`}>
-      <p className={`text-xl md:text-2xl font-bold leading-tight ${destaque ? 'text-red-600' : 'text-title'}`}>{valor}</p>
+      <p className={`text-xl md:text-2xl font-semibold leading-tight ${destaque ? 'text-red-600' : 'text-title'}`}>{valor}</p>
       <p className="text-[12px] font-medium text-muted leading-tight mt-1">{comIcones(titulo)}</p>
       {sub && <p className="text-[11px] text-subtle font-medium mt-1 truncate">{sub}</p>}
     </Tag>
@@ -1774,7 +1774,7 @@ function Modal({ titulo, onFechar, children, largo }: { titulo: string; onFechar
     <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-3 overflow-y-auto overscroll-contain" onClick={onFechar}>
       <div className={`bg-surface rounded-xl shadow-2xl w-full ${largo ? 'max-w-3xl' : 'max-w-xl'} my-auto`} onClick={e => e.stopPropagation()}>
         <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
-          <h3 className="font-bold text-title text-sm">{comIcones(titulo)}</h3>
+          <h3 className="font-semibold text-title text-sm">{comIcones(titulo)}</h3>
           <button onClick={onFechar} className="text-subtle hover:text-ink text-xl leading-none" aria-label="Fechar">×</button>
         </div>
         <div className="p-5">{children}</div>

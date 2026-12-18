@@ -196,21 +196,21 @@ export default function GestorDownloads() {
         {/* FORMULÁRIO MODULAR */}
         <div className="w-full lg:w-1/3">
           <form onSubmit={handleUpload} className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
-            <h3 className="font-bold text-title border-b border-line pb-2 mb-4">Novo Item</h3>
+            <h3 className="font-semibold text-title border-b border-line pb-2 mb-4">Novo Item</h3>
             
             {/* SELETOR INTELIGENTE DE ORIGEM */}
             <div className="bg-surface-alt p-1 rounded-lg border border-line grid grid-cols-2 gap-1">
               <button
                 type="button"
                 onClick={() => setTipoOrigem('ARQUIVO')}
-                className={`py-2 text-center text-xs font-bold rounded-lg transition-all ${tipoOrigem === 'ARQUIVO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}
+                className={`py-2 text-center text-xs font-semibold rounded-lg transition-all ${tipoOrigem === 'ARQUIVO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}
               >
                 <Icone emoji="📄" /> Arquivo Local
               </button>
               <button
                 type="button"
                 onClick={() => setTipoOrigem('LINK')}
-                className={`py-2 text-center text-xs font-bold rounded-lg transition-all ${tipoOrigem === 'LINK' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}
+                className={`py-2 text-center text-xs font-semibold rounded-lg transition-all ${tipoOrigem === 'LINK' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}
               >
                 <Icone emoji="🔗" /> Link Externo
               </button>
@@ -267,7 +267,7 @@ export default function GestorDownloads() {
         <div className="w-full lg:w-2/3">
           <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="p-4 border-b border-line bg-surface-alt">
-              <h3 className="font-bold text-title">Arquivos Disponíveis no Portal</h3>
+              <h3 className="font-semibold text-title">Arquivos Disponíveis no Portal</h3>
             </div>
             
             {loading ? (
@@ -300,7 +300,7 @@ export default function GestorDownloads() {
                         <a href={arq.file_url} target="_blank" rel="noreferrer" className="bg-sky-100 text-sky-700 hover:bg-sky-200 px-3 py-2 rounded-lg text-xs font-semibold transition-colors shadow-sm">
                           Testar
                         </a>
-                        <button onClick={() => handleDeletar(arq)} className="bg-surface-muted text-muted hover:bg-line px-3 py-2 rounded-lg text-xs font-bold transition-colors">
+                        <button onClick={() => handleDeletar(arq)} className={botaoCls('secundario', 'sm')}>
                           Remover
                         </button>
                       </div>

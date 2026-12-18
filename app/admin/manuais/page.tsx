@@ -10,7 +10,7 @@ import { usePageAccess } from '../../components/hooks/usePageAccess';
 import { HubErro } from '../../components/ui/HubStates';
 import { formatarDataBR } from '../../lib/formatadores';
 import { GRUPOS, MANUAIS, podeVerManual } from './catalogo';
-import { AcessoNegado, CabecalhoPagina, CarregandoPagina } from '../../components/ui/erp';
+import { AcessoNegado, CabecalhoPagina, CarregandoPagina, botaoCls } from '../../components/ui/erp';
 import { Icone } from '../../components/ui/Icone';
 
 const normalizar = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -46,7 +46,7 @@ export default function ManuaisHub() {
           if (!itens.length) return null;
           return (
             <section key={g.grupo}>
-              <h2 className="text-xs font-bold text-title">{g.titulo}</h2>
+              <h2 className="text-xs font-semibold text-title">{g.titulo}</h2>
               <p className="text-xs text-muted mb-3">{g.descricao}</p>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {itens.map(m => (
@@ -56,7 +56,7 @@ export default function ManuaisHub() {
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-accent text-[22px]"><Icone emoji={m?.icone} /></span>
                       <span className="flex flex-wrap justify-end gap-1">
                         {!m.fonte && m.pdf && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-muted text-muted">PDF</span>}
-                        {m.restrito && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Diretoria</span>}
+                        {m.restrito && <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200">Diretoria</span>}
                       </span>
                     </div>
                     <h3 className="text-sm font-semibold text-title">{m.titulo}</h3>

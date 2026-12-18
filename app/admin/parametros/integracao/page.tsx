@@ -288,7 +288,7 @@ export default function IntegracaoPage() {
                 <div className="flex items-center gap-3">
                   <span className="text-3xl">{comIcones(ICONE_TIPO[i.tipo] || <><Icone emoji="🔗" /></>)}</span>
                   <div>
-                    <h3 className="font-bold text-title text-sm">{i.nome_exibicao}</h3>
+                    <h3 className="font-semibold text-title text-sm">{i.nome_exibicao}</h3>
                     <p className="text-[12px] text-subtle font-medium">{i.tipo}</p>
                   </div>
                 </div>
@@ -298,7 +298,7 @@ export default function IntegracaoPage() {
                       {i.ativo ? '● Ativo' : '○ Inativo'}
                     </span>
                   )}
-                  <span className="text-[11px] font-medium px-2 py-1 rounded-full bg-blue-50 text-blue-700 whitespace-nowrap">
+                  <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-blue-50 text-blue-700 ring-blue-200">
                     <Icone emoji="🏭" /> {i.empresa_id ? (empresasCatalogo.find(e => e.id === i.empresa_id)?.nome || 'Empresa removida') : 'Todas as empresas'}
                   </span>
                 </div>
@@ -495,7 +495,7 @@ export default function IntegracaoPage() {
                     <label className="block text-[12px] font-medium text-muted mb-1">Ambiente</label>
                     <div className="grid grid-cols-2 gap-2">
                       {(['SANDBOX', 'PRODUCAO'] as const).map(amb => (
-                        <button key={amb} onClick={() => setEdAmbiente(amb)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edAmbiente === amb ? (amb === 'PRODUCAO' ? 'border-line-strong bg-surface-alt text-muted' : 'border-amber-400 bg-amber-50 text-amber-600') : 'border-line text-subtle'}`}>
+                        <button key={amb} onClick={() => setEdAmbiente(amb)} className={`p-2.5 rounded-lg text-[11px] font-semibold border-2 ${edAmbiente === amb ? (amb === 'PRODUCAO' ? 'border-line-strong bg-surface-alt text-muted' : 'border-amber-400 bg-amber-50 text-amber-600') : 'border-line text-subtle'}`}>
                           {amb === 'SANDBOX' ? <><Icone emoji="🟡" /> Sandbox</> : <><Icone emoji="🟢" /> Produção</>}
                         </button>
                       ))}
@@ -592,7 +592,7 @@ export default function IntegracaoPage() {
                     <label className="block text-[12px] font-medium text-muted mb-1">Modo</label>
                     <div className="grid grid-cols-2 gap-2">
                       {(['GLOBAL', 'INDEPENDENTE'] as const).map(modo => (
-                        <button key={modo} onClick={() => setEdModoRoteamento(modo)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edModoRoteamento === modo ? 'border-navy bg-blue-50 text-title' : 'border-line text-subtle'}`}>
+                        <button key={modo} onClick={() => setEdModoRoteamento(modo)} className={`p-2.5 rounded-lg text-[11px] font-semibold border-2 ${edModoRoteamento === modo ? 'border-navy bg-blue-50 text-title' : 'border-line text-subtle'}`}>
                           {modo === 'GLOBAL' ? 'Global' : 'Independente'}
                         </button>
                       ))}
@@ -609,7 +609,7 @@ export default function IntegracaoPage() {
                       <label className="block text-[12px] font-medium text-muted mb-1">Provedor (envio + recebimento)</label>
                       <div className="grid grid-cols-2 gap-2">
                         {(['ZAPI', 'META'] as const).map(p => (
-                          <button key={p} onClick={() => setEdProvedorGlobal(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorGlobal === p ? 'border-navy bg-blue-50 text-title' : 'border-line text-subtle'}`}>
+                          <button key={p} onClick={() => setEdProvedorGlobal(p)} className={`p-2.5 rounded-lg text-[11px] font-semibold border-2 ${edProvedorGlobal === p ? 'border-navy bg-blue-50 text-title' : 'border-line text-subtle'}`}>
                             {ROTULO_PROVEDOR[p]}
                           </button>
                         ))}
@@ -622,7 +622,7 @@ export default function IntegracaoPage() {
                         <p className="text-[11px] text-subtle font-semibold mb-1.5 leading-snug">Mensagens dos nós de agendadores e lembretes.</p>
                         <div className="grid grid-cols-2 gap-2">
                           {(['ZAPI', 'META'] as const).map(p => (
-                            <button key={p} onClick={() => setEdProvedorEnvio(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorEnvio === p ? 'border-navy bg-blue-50 text-title' : 'border-line text-subtle'}`}>
+                            <button key={p} onClick={() => setEdProvedorEnvio(p)} className={`p-2.5 rounded-lg text-[11px] font-semibold border-2 ${edProvedorEnvio === p ? 'border-navy bg-blue-50 text-title' : 'border-line text-subtle'}`}>
                               {ROTULO_PROVEDOR[p]}
                             </button>
                           ))}
@@ -633,7 +633,7 @@ export default function IntegracaoPage() {
                         <p className="text-[11px] text-subtle font-semibold mb-1.5 leading-snug">Mensagens recebidas dos colaboradores/funcionários (fluxo de Ponto via WhatsApp).</p>
                         <div className="grid grid-cols-2 gap-2">
                           {(['ZAPI', 'META'] as const).map(p => (
-                            <button key={p} onClick={() => setEdProvedorRecebimento(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorRecebimento === p ? 'border-navy bg-blue-50 text-title' : 'border-line text-subtle'}`}>
+                            <button key={p} onClick={() => setEdProvedorRecebimento(p)} className={`p-2.5 rounded-lg text-[11px] font-semibold border-2 ${edProvedorRecebimento === p ? 'border-navy bg-blue-50 text-title' : 'border-line text-subtle'}`}>
                               {ROTULO_PROVEDOR[p]}
                             </button>
                           ))}
@@ -663,19 +663,19 @@ export default function IntegracaoPage() {
                       <label className="block text-[12px] font-medium text-muted mb-2">Uso da integração</label>
                       <div className="grid grid-cols-2 gap-2">
                         <div className="p-3 bg-surface-alt rounded-lg text-center">
-                          <p className="text-xl font-bold text-title">{statsAutentique.total}</p>
+                          <p className="text-xl font-semibold text-title">{statsAutentique.total}</p>
                           <p className="text-[12px] font-medium text-subtle">Enviados</p>
                         </div>
                         <div className="p-3 bg-green-50 rounded-lg text-center">
-                          <p className="text-xl font-bold text-green-700">{statsAutentique.assinados}</p>
+                          <p className="text-xl font-semibold text-green-700">{statsAutentique.assinados}</p>
                           <p className="text-[11px] font-medium text-green-500">Assinados</p>
                         </div>
                         <div className="p-3 bg-amber-50 rounded-lg text-center">
-                          <p className="text-xl font-bold text-amber-700">{statsAutentique.pendentes}</p>
+                          <p className="text-xl font-semibold text-amber-700">{statsAutentique.pendentes}</p>
                           <p className="text-[11px] font-medium text-amber-500">Pendentes</p>
                         </div>
                         <div className="p-3 bg-red-50 rounded-lg text-center">
-                          <p className="text-xl font-bold text-red-700">{statsAutentique.rejeitados}</p>
+                          <p className="text-xl font-semibold text-red-700">{statsAutentique.rejeitados}</p>
                           <p className="text-[11px] font-medium text-red-400">Rejeitados</p>
                         </div>
                       </div>
@@ -738,11 +738,11 @@ export default function IntegracaoPage() {
                       <label className="block text-[12px] font-medium text-muted mb-2">Uso da integração</label>
                       <div className="grid grid-cols-2 gap-2">
                         <div className="p-3 bg-surface-alt rounded-lg text-center">
-                          <p className="text-xl font-bold text-title">{statsZapi.total}</p>
+                          <p className="text-xl font-semibold text-title">{statsZapi.total}</p>
                           <p className="text-[12px] font-medium text-subtle">Automações c/ WhatsApp</p>
                         </div>
                         <div className="p-3 bg-green-50 rounded-lg text-center">
-                          <p className="text-xl font-bold text-green-700">{statsZapi.ativas}</p>
+                          <p className="text-xl font-semibold text-green-700">{statsZapi.ativas}</p>
                           <p className="text-[11px] font-medium text-green-500">Ativas</p>
                         </div>
                       </div>
@@ -958,7 +958,7 @@ export default function IntegracaoPage() {
             </div>
 
             <div className="flex gap-2 mt-5">
-              <button onClick={() => setEditParceiro(null)} className="flex-1 bg-surface-muted hover:bg-line text-muted font-bold text-xs py-3 rounded-lg">Cancelar</button>
+              <button onClick={() => setEditParceiro(null)} className={`${botaoCls('secundario', 'lg')} flex-1`}>Cancelar</button>
               {editParceiro.parceiro === 'WHATSAPP_ROTEAMENTO' ? (
                 <button onClick={salvarRoteamento} disabled={salvandoRoteamento} className={`${botaoCls('primario', 'sm')} flex-1`}>
                   {salvandoRoteamento ? 'Salvando...' : 'Salvar'}

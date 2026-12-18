@@ -264,7 +264,7 @@ export default function ParceirosPage() {
                   <button
                     onClick={() => setPagina(p => Math.max(0, p - 1))}
                     disabled={pagina === 0 || gridLoading}
-                    className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
+                    className={botaoCls('secundario', 'sm')}
                   >
                     <Icone emoji="⬅" /> Anterior
                   </button>
@@ -274,7 +274,7 @@ export default function ParceirosPage() {
                   <button
                     onClick={() => setPagina(p => p + 1)}
                     disabled={(pagina + 1) * TAMANHO_PAGINA >= totalRegistros || gridLoading}
-                    className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
+                    className="text-xs font-semibold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
                   >
                     Próxima <Icone emoji="➡" />
                   </button>
@@ -302,7 +302,7 @@ export default function ParceirosPage() {
 
                 {Array.isArray(parceiroSelecionado.contatos) && parceiroSelecionado.contatos.length > 0 && (
                   <div className="mb-4">
-                    <h3 className="text-[11px] font-bold text-muted mb-2">Contatos ({parceiroSelecionado.contatos.length})</h3>
+                    <h3 className="mb-2 text-[12px] font-semibold text-muted">Contatos ({parceiroSelecionado.contatos.length})</h3>
                     <div className="border border-line rounded-lg overflow-hidden">
                       <table className={tab.tabela}>
                         <tbody>
@@ -322,7 +322,7 @@ export default function ParceirosPage() {
 
                 {Array.isArray(parceiroSelecionado.enderecos) && parceiroSelecionado.enderecos.length > 0 && (
                   <div className="mb-4">
-                    <h3 className="text-[11px] font-bold text-muted mb-2">Endereços ({parceiroSelecionado.enderecos.length})</h3>
+                    <h3 className="mb-2 text-[12px] font-semibold text-muted">Endereços ({parceiroSelecionado.enderecos.length})</h3>
                     <div className="border border-line rounded-lg overflow-hidden">
                       <table className={tab.tabela}>
                         <tbody>
@@ -339,7 +339,7 @@ export default function ParceirosPage() {
                   </div>
                 )}
 
-                <h3 className="text-[11px] font-bold text-muted mb-2">Demais atributos</h3>
+                <h3 className="mb-2 text-[12px] font-semibold text-muted">Demais atributos</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                   {Object.entries(parceiroSelecionado)
                     .filter(([campo, valor]) => !CAMPOS_JA_EXIBIDOS_PARCEIRO.has(campo) && valor !== null && valor !== '' && valor !== false)
@@ -351,7 +351,7 @@ export default function ParceirosPage() {
                     ))}
                 </div>
 
-                <button onClick={() => setParceiroSelecionado(null)} className="w-full mt-5 bg-surface-muted hover:bg-line text-muted font-bold text-xs py-3 rounded-lg">
+                <button onClick={() => setParceiroSelecionado(null)} className={`${botaoCls('secundario', 'lg')} w-full mt-5`}>
                   Fechar
                 </button>
               </>

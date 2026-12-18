@@ -93,7 +93,7 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
       <div className="flex flex-wrap gap-2">
         {HUBS.map(h => (
           <button key={h.rota} onClick={() => setHubSel(h.rota)}
-            className={`px-3 py-2 rounded-lg text-[11px] font-bold border transition-colors ${hubSel === h.rota ? 'bg-navy border-navy text-white' : 'bg-surface border-line text-ink hover:border-accent'}`}>
+            className={`px-3 py-2 rounded-lg text-[11px] font-semibold border transition-colors ${hubSel === h.rota ? 'bg-navy border-navy text-white' : 'bg-surface border-line text-ink hover:border-accent'}`}>
             {h.nome} <span className="opacity-60">({h.modulos.length})</span>
             {personalizada(h.rota) && <span title="Ordem personalizada" className="ml-1"><Icone emoji="✎" /></span>}
             {mudou(h.rota) && <span title="Alteração não salva" className="ml-1 text-amber-400">●</span>}
@@ -129,7 +129,7 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
                   onDragEnd={() => { setArrastando(null); setSobre(null); }}
                   className={`flex items-center gap-3 px-4 py-3 bg-surface cursor-grab active:cursor-grabbing select-none transition-colors ${arrastando === i ? 'opacity-40' : ''} ${sobre === i && arrastando !== i ? 'bg-blue-50 ring-2 ring-inset ring-accent' : 'hover:bg-surface-alt'}`}>
                   <span className="text-subtle text-lg leading-none" aria-hidden>⋮⋮</span>
-                  <span className="w-6 text-center text-xs font-bold text-subtle">{i + 1}</span>
+                  <span className="w-6 text-center text-xs font-semibold text-subtle">{i + 1}</span>
                   <span className="text-xl w-7 text-center"><Icone emoji={m?.icone} /></span>
                   <div className="min-w-0 flex-grow">
                     <strong className="block text-sm text-title truncate">{m.titulo}</strong>
@@ -158,7 +158,7 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
             {cartoes.map((m, i) => (
               <div key={m.link} className={`rounded-lg border-2 p-2.5 bg-surface ${m.cor || ''}`}>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-bold opacity-50">{i + 1}</span>
+                  <span className="text-[11px] font-semibold opacity-50">{i + 1}</span>
                   <span className="text-base"><Icone emoji={m?.icone} /></span>
                 </div>
                 <p className="text-[11px] font-medium leading-tight mt-1 line-clamp-2">{m.titulo}</p>

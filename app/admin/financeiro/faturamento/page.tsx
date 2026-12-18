@@ -15,7 +15,7 @@ import {
   painelFaturamentoAction, composicaoOsAction, emitirFaturaAction, emitirLoteAction, cancelarFaturaAction, pdfFaturaAction,
   enviarEmailFaturaAction, whatsappFaturaAction, marcarWhatsappAction,
 } from './actions';
-import { AcessoNegado, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { AcessoNegado, CabecalhoPagina, CarregandoPagina, tab, botaoCls } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
 
 // Faturamento — Nota de Débito (2026-11-20): fila "a faturar" (OS finalizadas),
@@ -194,9 +194,9 @@ function Conteudo() {
       <div className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
           <div className="grid grid-cols-3 gap-3">
-            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-amber-700">{info ? formatarMoeda(info.kpis.aFaturar.valor) : '—'}</p><p className="text-[12px] font-medium text-muted mt-1">A faturar · {info?.kpis.aFaturar.qtd ?? '—'} OS</p></div>
-            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-emerald-700">{info ? formatarMoeda(info.kpis.faturado.valor) : '—'}</p><p className="text-[12px] font-medium text-muted mt-1">Faturado no período · {info?.kpis.faturado.qtd ?? '—'}</p></div>
-            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-red-600">{info?.kpis.vencidas ?? '—'}</p><p className="text-[12px] font-medium text-muted mt-1">Notas com parcela vencida</p></div>
+            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-semibold text-amber-700">{info ? formatarMoeda(info.kpis.aFaturar.valor) : '—'}</p><p className="text-[12px] font-medium text-muted mt-1">A faturar · {info?.kpis.aFaturar.qtd ?? '—'} OS</p></div>
+            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-semibold text-emerald-700">{info ? formatarMoeda(info.kpis.faturado.valor) : '—'}</p><p className="text-[12px] font-medium text-muted mt-1">Faturado no período · {info?.kpis.faturado.qtd ?? '—'}</p></div>
+            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-semibold text-red-600">{info?.kpis.vencidas ?? '—'}</p><p className="text-[12px] font-medium text-muted mt-1">Notas com parcela vencida</p></div>
           </div>
           {empresas.some(e => e.fonte === 'P2S') && <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Transição: enquanto a fonte financeira da empresa for o P2S, as Notas de Débito daqui são de <strong>Ensaio</strong> (numeração ENS-, marca d’água, e-mail só para você) — a oficial continua sendo emitida no P2S. Na virada da chave, a numeração oficial continua do último nº do P2S.</p>}
 
@@ -230,14 +230,14 @@ function Conteudo() {
                   {fila.map(o => (
                     <tr key={o.id} className="border-t border-line">
                       <td className="px-3 py-2.5"><input type="checkbox" checked={sel.has(o.id)} onChange={e => setSel(prev => { const s = new Set(prev); if (e.target.checked) s.add(o.id); else s.delete(o.id); return s; })} /></td>
-                      <td className="px-3 py-2.5 whitespace-nowrap"><button onClick={() => router.push(`/admin/locacoes/reservas/${o.id}`)} className="font-bold text-title hover:underline">{o.numero}</button> <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(o.empresa_id)}`}>{nomeEmpresa(o.empresa_id)}</span>{o.status !== 'FINALIZADA' && <span className="block text-[11px] text-amber-700 font-semibold">{o.status === 'EM_LOCACAO' ? 'em locação' : 'reservada'}</span>}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap"><button onClick={() => router.push(`/admin/locacoes/reservas/${o.id}`)} className="font-semibold text-title hover:underline">{o.numero}</button> <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${corSeloEmpresa(o.empresa_id)}`}>{nomeEmpresa(o.empresa_id)}</span>{o.status !== 'FINALIZADA' && <span className="block text-[11px] text-amber-700 font-semibold">{o.status === 'EM_LOCACAO' ? 'em locação' : 'reservada'}</span>}</td>
                       <td className="px-3 py-2.5 min-w-[200px]"><p className="font-semibold">{o.cliente}</p>{o.evento && <p className="text-[11px] text-muted">{o.evento}</p>}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(o.inicio)} a {formatarDataBR(o.fim)}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(o.devolucao)}</td>
                       <td className="px-3 py-2.5 text-right whitespace-nowrap">{formatarMoeda(o.total)}</td>
                       <td className="px-3 py-2.5 text-right whitespace-nowrap text-muted">{o.ja_faturado ? formatarMoeda(o.ja_faturado) : '—'}</td>
-                      <td className="px-3 py-2.5 text-right whitespace-nowrap font-bold">{formatarMoeda(o.saldo)}</td>
-                      <td className="px-3 py-2.5"><button disabled={ocupado} onClick={() => abrirEmitir(o.id)} className="text-[11px] font-bold text-white bg-emerald-700 px-3 py-1.5 rounded-lg">Faturar</button></td>
+                      <td className="px-3 py-2.5 text-right whitespace-nowrap font-semibold">{formatarMoeda(o.saldo)}</td>
+                      <td className="px-3 py-2.5"><button disabled={ocupado} onClick={() => abrirEmitir(o.id)} className={botaoCls('sucesso', 'sm')}>Faturar</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -255,20 +255,20 @@ function Conteudo() {
                   {!carregando && !faturas.length && <tr><td colSpan={8} className="p-8 text-center text-subtle">Nenhuma Nota de Débito no período.</td></tr>}
                   {faturas.map(f => (
                     <tr key={f.id} className="border-t border-line">
-                      <td className="px-3 py-2.5 whitespace-nowrap"><strong>{f.numero}</strong> {f.serie === 'ENSAIO' && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">ensaio</span>}{f.antecipada && <span className="ml-1 text-[11px] text-muted">antecipada</span>}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap"><strong>{f.numero}</strong> {f.serie === 'ENSAIO' && <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">ensaio</span>}{f.antecipada && <span className="ml-1 text-[11px] text-muted">antecipada</span>}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(f.emissao)}</td>
-                      <td className="px-3 py-2.5 min-w-[180px] font-semibold">{f.cliente} <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(f.empresa_id)}`}>{nomeEmpresa(f.empresa_id)}</span></td>
+                      <td className="px-3 py-2.5 min-w-[180px] font-semibold">{f.cliente} <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${corSeloEmpresa(f.empresa_id)}`}>{nomeEmpresa(f.empresa_id)}</span></td>
                       <td className="px-3 py-2.5 whitespace-nowrap">{f.os ? <button onClick={() => router.push(`/admin/locacoes/reservas/${f.os_id}`)} className="text-accent font-semibold hover:underline">{f.os}</button> : '—'}</td>
-                      <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap">{formatarMoeda(f.valor)}</td>
+                      <td className="px-3 py-2.5 text-right font-semibold whitespace-nowrap">{formatarMoeda(f.valor)}</td>
                       <td className="px-3 py-2.5"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${SITUACAO[f.situacao]?.cls}`}>{SITUACAO[f.situacao]?.rot}</span></td>
                       <td className="px-3 py-2.5 text-[11px] text-muted whitespace-nowrap">{f.email_em ? <><Icone emoji="✉" />{` ${formatarDataBR(f.email_em)}`}</> : ''}{f.whatsapp_em ? ` · 💬 ${formatarDataBR(f.whatsapp_em)}` : ''}{!f.email_em && !f.whatsapp_em ? '—' : ''}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap text-right space-x-2">
-                        <button onClick={() => pdf(f)} className="text-[11px] font-bold text-accent">PDF</button>
-                        {f.status !== 'CANCELADA' && <button onClick={() => email(f)} className="text-[11px] font-bold text-accent">e-mail</button>}
-                        {f.status !== 'CANCELADA' && <button onClick={() => whatsapp(f)} className="text-[11px] font-bold text-emerald-700">WhatsApp</button>}
-                        {f.status !== 'CANCELADA' && <button onClick={() => copiarLink(f)} className="text-[11px] font-bold text-muted">link</button>}
-                        {f.status !== 'CANCELADA' && <button onClick={() => router.push(`/admin/fiscal/notas?fatura=${f.id}`)} className="text-[11px] font-bold text-muted" title="Emitir NFS-e (serviços ou locação) a partir desta Nota de Débito">NFS-e</button>}
-                        {f.status !== 'CANCELADA' && f.situacao !== 'PAGA' && <button onClick={() => cancelar(f)} className="text-[11px] font-bold text-subtle hover:text-red-500">cancelar</button>}
+                        <button onClick={() => pdf(f)} className="text-[11px] font-semibold text-accent">PDF</button>
+                        {f.status !== 'CANCELADA' && <button onClick={() => email(f)} className="text-[11px] font-semibold text-accent">e-mail</button>}
+                        {f.status !== 'CANCELADA' && <button onClick={() => whatsapp(f)} className="text-[11px] font-semibold text-emerald-700">WhatsApp</button>}
+                        {f.status !== 'CANCELADA' && <button onClick={() => copiarLink(f)} className="text-[11px] font-semibold text-muted">link</button>}
+                        {f.status !== 'CANCELADA' && <button onClick={() => router.push(`/admin/fiscal/notas?fatura=${f.id}`)} className="text-[11px] font-semibold text-muted" title="Emitir NFS-e (serviços ou locação) a partir desta Nota de Débito">NFS-e</button>}
+                        {f.status !== 'CANCELADA' && f.situacao !== 'PAGA' && <button onClick={() => cancelar(f)} className="text-[11px] font-semibold text-subtle hover:text-red-500">cancelar</button>}
                       </td>
                     </tr>
                   ))}
@@ -280,7 +280,7 @@ function Conteudo() {
       </div>
 
       <Modal open={!!emitir} onClose={() => { setEmitir(null); if (osParam) router.replace('/admin/financeiro/faturamento'); }} title={emitir ? `🧾 Faturar ${emitir.os.numero}` : ''} maxWidthClassName="max-w-3xl"
-        footer={<div className="flex flex-col md:flex-row justify-between gap-3 md:items-center"><span className="text-sm font-bold text-title">Nota de Débito {emitir?.serie === 'ENSAIO' ? '(ensaio)' : ''}: {formatarMoeda(totalEmitir)}</span><div className="flex gap-2 justify-end"><button onClick={() => setEmitir(null)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado || !emitir || emitir.saldo <= 0} onClick={confirmarEmissao} className={`${btn} bg-emerald-700 text-white`}>{ocupado ? 'Emitindo…' : 'Emitir Nota de Débito'}</button></div></div>}>
+        footer={<div className="flex flex-col md:flex-row justify-between gap-3 md:items-center"><span className="text-sm font-semibold text-title">Nota de Débito {emitir?.serie === 'ENSAIO' ? '(ensaio)' : ''}: {formatarMoeda(totalEmitir)}</span><div className="flex gap-2 justify-end"><button onClick={() => setEmitir(null)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado || !emitir || emitir.saldo <= 0} onClick={confirmarEmissao} className={`${btn} bg-emerald-700 text-white`}>{ocupado ? 'Emitindo…' : 'Emitir Nota de Débito'}</button></div></div>}>
         {emitir && (
           <>
             <p className="text-sm"><strong>{emitir.os.cliente}</strong>{emitir.os.evento ? ` · ${emitir.os.evento}` : ''} · {formatarDataBR(emitir.os.inicio)} a {formatarDataBR(emitir.os.fim)}{emitir.os.status !== 'FINALIZADA' ? <span className="ml-2 text-[11px] font-semibold text-amber-700 ">faturamento antecipado</span> : null}</p>
@@ -291,7 +291,7 @@ function Conteudo() {
                   {emitir.descontoOs > 0 && <tr className="text-muted"><td className="px-3 py-2">Desconto da OS</td><td className="px-3 py-2 text-right">−{formatarMoeda(emitir.descontoOs)}</td></tr>}
                   {emitir.prorrogacoes.map((p: any, k: number) => <tr key={`p${k}`} className="text-violet-700"><td className="px-3 py-2">{p.descricao}</td><td className="px-3 py-2 text-right">{formatarMoeda(p.valor_total)}</td></tr>)}
                   {emitir.jaGerado > 0 && <tr className="text-muted"><td className="px-3 py-2">Já faturado/cobrado antes</td><td className="px-3 py-2 text-right">−{formatarMoeda(emitir.jaGerado)}</td></tr>}
-                  <tr className="font-bold"><td className="px-3 py-2">Saldo a faturar</td><td className="px-3 py-2 text-right">{formatarMoeda(emitir.saldo)}</td></tr>
+                  <tr className="font-semibold"><td className="px-3 py-2">Saldo a faturar</td><td className="px-3 py-2 text-right">{formatarMoeda(emitir.saldo)}</td></tr>
                 </tbody>
               </table>
             </div>

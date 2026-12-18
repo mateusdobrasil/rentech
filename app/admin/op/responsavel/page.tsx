@@ -14,7 +14,8 @@ import { buscarColaboradoresParaOpAction, type ColaboradorParaOp } from '../../c
 import { formatarMoeda } from '../../../lib/formatadores';
 import { CampoMoeda } from '../../../components/ui/CampoMoeda';
 import VisualizarOP from '../VisualizarOP';
-import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { AcessoNegado, BarraFiltros, Botao, botaoCls, CabecalhoPagina, Card, Carregando, CarregandoPagina, cls, PaginaErp, Selo, tab, Vazio } from '../../../components/ui/erp';
+import Modal from '../../../components/ui/Modal';
 import { Icone } from '../../../components/ui/Icone';
 
 // Os itens em memória já chegam normalizados (ver normalizarItensOP) — não há
@@ -474,199 +475,121 @@ export default function PainelResponsavel() {
 
   if (acessoNegado || !perfil) return <AcessoNegado mensagem="Você não possui permissão para acessar as OPs." voltarPara="/admin/op" />;
 
+  const tomStatus = (s: string): 'roxo' | 'sucesso' | 'perigo' | 'alerta' =>
+    s.includes('ASSINADO') ? 'roxo' : s.includes('PAGO') ? 'sucesso' : s === 'REPROVADA' ? 'perigo' : 'alerta';
+  const rotuloStatus = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, ' ');
+
   return (
-    <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-4">
+    <PaginaErp larga>
       <Analytics />
+      <CabecalhoPagina titulo="Minhas OPs" descricao={perfil.altaGestao
+        ? 'Você tem visão administrativa sobre todas as OPs do sistema.'
+        : 'Acompanhe o status ou edite as Ordens de Pagamento sob sua responsabilidade.'} />
 
-      {/* HEADER */}
-      <div className="px-4 pt-2 md:px-8">
-        <div className="mx-auto max-w-7xl"><CabecalhoPagina titulo="Minhas OPs" descricao={perfil.altaGestao
-          ? 'Você tem visão administrativa sobre todas as OPs do sistema.'
-          : 'Acompanhe o status ou edite as Ordens de Pagamento sob sua responsabilidade.'} /></div>
-      </div>
-
-      {/* BARRA DE FILTROS */}
-      <div className="px-4 md:px-8 pt-5 pb-3 flex-shrink-0">
-        <div className="bg-surface rounded-lg border border-line shadow-sm px-4 py-4 flex flex-col md:flex-row md:flex-wrap gap-3 items-stretch md:items-center">
-          <div className="relative flex-1 min-w-[220px]">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-subtle">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
-              </svg>
-            </span>
+      <Card semPadding>
+        <div className="space-y-2 border-b border-line p-4">
+          <BarraFiltros acoes={filtrosAtivos ? <Botao variante="fantasma" tamanho="sm" onClick={limparFiltros}>✕ Limpar filtros</Botao> : undefined}>
             <input
               type="text"
-              placeholder="Buscar por Nº da OP, OS, cliente, evento, período, natureza..."
+              placeholder="Nº da OP, OS, cliente, evento, período, natureza…"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              className="w-full pl-9 text-sm h-9 pr-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+              className={`${cls.filtro} w-full min-w-0 sm:w-80`}
             />
-          </div>
-
-          <select
-            value={filtroEmpresa ?? ''}
-            onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
-            disabled={empresasCatalogoVisivel.length <= 1}
-            className="text-sm md:w-52 shrink-0 disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
-          >
-            {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
-            {empresasCatalogoVisivel.map((e) => (
-              <option key={e.id} value={e.id}>{e.nome}</option>
-            ))}
-          </select>
-
-          <select
-            value={filtroResponsavel}
-            onChange={(e) => setFiltroResponsavel(e.target.value)}
-            className="text-sm md:w-52 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
-          >
-            <option value="">Todos os responsáveis</option>
-            {responsaveisUnicos.map((r) => (
-              <option key={r} value={r}>{r}</option>
-            ))}
-          </select>
-
-          <select
-            value={filtroFavorecido}
-            onChange={(e) => setFiltroFavorecido(e.target.value)}
-            className="text-sm md:w-52 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
-          >
-            <option value="">Todos os favorecidos</option>
-            {favorecidosUnicos.map((f) => (
-              <option key={f} value={f}>{f}</option>
-            ))}
-          </select>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0 max-w-full">
-            <span className="text-[12px] font-medium text-muted whitespace-nowrap">Venc. de</span>
-            <input
-              type="date"
-              value={vencimentoDe}
-              max={vencimentoAte || undefined}
-              onChange={(e) => setVencimentoDe(e.target.value)}
-              className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
-            />
-            <span className="text-[12px] font-medium text-muted">até</span>
-            <input
-              type="date"
-              value={vencimentoAte}
-              min={vencimentoDe || undefined}
-              onChange={(e) => setVencimentoAte(e.target.value)}
-              className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
-            />
-          </div>
-
-          {filtrosAtivos && (
-            <button
-              onClick={limparFiltros}
-              className="shrink-0 py-2.5 px-4 bg-red-50 border border-red-200 text-red-500 font-semibold text-xs rounded-lg hover:bg-red-100 transition-colors"
+            <select
+              value={filtroEmpresa ?? ''}
+              onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
+              disabled={empresasCatalogoVisivel.length <= 1}
+              className={`${cls.filtro} disabled:opacity-70`}
             >
-              ✕ Limpar
-            </button>
-          )}
+              {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
+              {empresasCatalogoVisivel.map((e) => (
+                <option key={e.id} value={e.id}>{e.nome}</option>
+              ))}
+            </select>
+            <select value={filtroResponsavel} onChange={(e) => setFiltroResponsavel(e.target.value)} className={`${cls.filtro} max-w-52`}>
+              <option value="">Todos os responsáveis</option>
+              {responsaveisUnicos.map((r) => <option key={r} value={r}>{r}</option>)}
+            </select>
+            <select value={filtroFavorecido} onChange={(e) => setFiltroFavorecido(e.target.value)} className={`${cls.filtro} max-w-52`}>
+              <option value="">Todos os favorecidos</option>
+              {favorecidosUnicos.map((f) => <option key={f} value={f}>{f}</option>)}
+            </select>
+            <span className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-muted">
+              Vencimento de
+              <input type="date" value={vencimentoDe} max={vencimentoAte || undefined} onChange={(e) => setVencimentoDe(e.target.value)} className={cls.filtro} />
+              até
+              <input type="date" value={vencimentoAte} min={vencimentoDe || undefined} onChange={(e) => setVencimentoAte(e.target.value)} className={cls.filtro} />
+            </span>
+          </BarraFiltros>
+          <p className="text-[12px] text-muted">
+            {filtrosAtivos ? `${opsFiltradas.length} de ${ops.length} OPs encontradas` : `${ops.length} OPs no total`}
+          </p>
         </div>
-        <p className="text-[11px] text-subtle font-medium mt-2 ml-1">
-          {filtrosAtivos
-            ? `${opsFiltradas.length} de ${ops.length} OPs encontradas`
-            : `${ops.length} OPs no total`}
-        </p>
-      </div>
 
-      {/* TABELA RECALIBRADA */}
-      <div className="px-4 md:px-8 pb-6 flex-grow overflow-hidden flex flex-col">
-        <div className="bg-surface rounded-lg shadow-sm border border-line flex-grow overflow-auto">
-          <table className={`${tab.tabela} min-w-[1000px]`}>
-            <thead className="sticky top-0 z-10">
-              <tr className={tab.cabecalho}>
-                <th className={`${tab.th} border-b-2 border-line w-20`}>Data OP</th>
-                <th className={`${tab.th} border-b-2 border-line w-20`}>Vencimento</th>
-                <th className={`${tab.th} border-b-2 border-line w-16`}>Nº OP</th>
-                <th className={`${tab.th} border-b-2 border-line min-w-[120px] max-w-[135px]`}>OS / Evento / Período</th>
-                <th className={`${tab.th} border-b-2 border-line w-28`}>Responsável</th>
-                <th className={`${tab.th} border-b-2 border-line min-w-[100px] max-w-[120px]`}>Cliente</th>
-                <th className={`${tab.th} border-b-2 border-line min-w-[130px] max-w-[150px]`}>Natureza / Descrição</th>
-                <th className={`${tab.th} border-b-2 border-line min-w-[110px] max-w-[130px]`}>Favorecido</th>
-                <th className={`${tab.th} border-b-2 border-line w-24`}>Valor Total</th>
-                <th className={`${tab.th} border-b-2 border-line w-24`}>Status</th>
-                <th className={`${tab.th} border-b-2 border-line w-28 text-center`}>Ações</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line text-xs">
-              {loading ? (
-                <tr><td colSpan={11} className="text-center py-12 text-subtle font-semibold text-sm">Buscando as solicitações...</td></tr>
-              ) : opsFiltradas.length === 0 ? (
-                <tr>
-                  <td colSpan={11} className="text-center py-12">
-                    <p className="text-subtle font-semibold text-sm">Nenhuma OP encontrada.</p>
-                    {filtrosAtivos && (
-                      <button onClick={limparFiltros} className="mt-3 text-accent font-semibold text-xs underline">
-                        Limpar filtros
-                      </button>
-                    )}
-                  </td>
+        {loading ? <Carregando texto="Buscando as solicitações…" /> : opsFiltradas.length === 0 ? (
+          <Vazio icone="📭">
+            Nenhuma OP encontrada.
+            {filtrosAtivos && <div className="mt-3"><Botao tamanho="sm" onClick={limparFiltros}>Limpar filtros</Botao></div>}
+          </Vazio>
+        ) : (
+          <div className={`${tab.rolagem} max-h-[70vh]`}>
+            <table className={`${tab.tabela} min-w-[980px]`}>
+              <thead className="sticky top-0 z-10">
+                <tr className={tab.cabecalho}>
+                  <th className={tab.th}>OP / Data</th>
+                  <th className={tab.th}>Vencimento</th>
+                  <th className={tab.th}>OS / Cliente / Evento</th>
+                  <th className={tab.th}>Responsável</th>
+                  <th className={tab.th}>Natureza</th>
+                  <th className={tab.th}>Favorecido</th>
+                  <th className={`${tab.th} text-right`}>Valor total</th>
+                  <th className={tab.th}>Status</th>
+                  <th className={`${tab.th} text-center`}>Ações</th>
                 </tr>
-              ) : (
-                opsFiltradas.map((op) => {
+              </thead>
+              <tbody>
+                {opsFiltradas.map((op) => {
                   const isPago = op.status.includes('PAGO');
                   return (
-                    <tr key={op.id} className="hover:bg-surface-alt transition-colors">
-                      <td className="px-3 py-2.5 font-semibold text-subtle whitespace-nowrap">{formatarData(op.data_criacao)}</td>
-                      <td className="px-3 py-2.5 font-semibold text-title whitespace-nowrap">{formatarData(op.data_vencimento)}</td>
-                      <td className="px-3 py-2.5 font-bold text-title">#{op.numero_op}</td>
-                      <td className="px-3 py-2.5">
-                        <span className="bg-sky-100 text-sky-700 font-semibold px-2 py-1 rounded-md text-xs whitespace-nowrap inline-block mb-1">{op.os_numero || 'S/N'}</span>
-                        <div className="text-xs text-muted font-semibold truncate max-w-[120px]" title={op.os_evento}>{op.os_evento || '—'}</div>
-                        <div className="text-xs text-subtle truncate max-w-[120px]" title={op.os_periodo}>{op.os_periodo || '—'}</div>
+                    <tr key={op.id} className={tab.linha}>
+                      <td className={`${tab.td} whitespace-nowrap`}>
+                        <span className="block font-semibold text-title">#{op.numero_op}</span>
+                        <span className="block text-[12px] text-muted">{formatarData(op.data_criacao)}</span>
                       </td>
-                      <td className="px-3 py-2.5 font-semibold text-accent truncate max-w-[110px]" title={op.responsavel_nome}>{op.responsavel_nome}</td>
-                      <td className="px-3 py-2.5 font-semibold truncate max-w-[120px]" title={op.os_cliente}>{op.os_cliente}</td>
-                      <td className="px-3 py-2.5">
-                        <div className="font-semibold text-ink truncate max-w-[150px] mb-1">{op.natureza_pagamento}</div>
-                        <button onClick={() => setModalDetalhes({ open: true, op })} className="text-[12px] font-medium text-accent hover:underline"><Icone emoji="🔍" /> Ver OP completa</button>
+                      <td className={`${tab.td} whitespace-nowrap font-medium text-title`}>{formatarData(op.data_vencimento)}</td>
+                      <td className={`${tab.td} max-w-[180px]`}>
+                        <Selo tom="info" className="mb-1">{op.os_numero || 'S/N'}</Selo>
+                        {op.os_cliente && <div className="truncate font-medium text-ink" title={op.os_cliente}>{op.os_cliente}</div>}
+                        <div className="truncate text-[12px] text-muted" title={op.os_evento}>{op.os_evento || '—'}</div>
+                        <div className="truncate text-[12px] text-subtle" title={op.os_periodo}>{op.os_periodo || '—'}</div>
                       </td>
-                      <td className="px-3 py-2.5 font-semibold text-muted truncate max-w-[130px]" title={op.empresa_recebedora}>{op.empresa_recebedora}</td>
-                      <td className="px-3 py-2.5 font-bold text-title whitespace-nowrap">{formatarMoeda(op.total_geral)}</td>
-                      <td className="px-3 py-2.5">
-                        <span className={`px-2 py-1 rounded-full text-[11px] font-bold tracking-wider whitespace-nowrap ${op.status.includes('ASSINADO') ? 'bg-purple-100 text-purple-700 border border-purple-200' : isPago ? 'bg-green-100 text-green-700 border border-green-200' : op.status === 'REPROVADA' ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-orange-100 text-orange-700 border border-orange-200'}`}>
-                          {op.status}
-                        </span>
+                      <td className={`${tab.td} max-w-[120px] truncate font-medium text-accent`} title={op.responsavel_nome}>{op.responsavel_nome}</td>
+                      <td className={`${tab.td} max-w-[170px]`}>
+                        <div className="mb-0.5 truncate text-ink" title={op.natureza_pagamento}>{op.natureza_pagamento}</div>
+                        <Botao variante="link" onClick={() => setModalDetalhes({ open: true, op })}><Icone emoji="🔍" /> Ver OP completa</Botao>
                       </td>
-                      <td className="px-3 py-2.5">
-                        <div className="flex items-center justify-center gap-1 flex-wrap">
-                          <button
-                            onClick={() => abrirEdicao(op)}
-                            disabled={isPago}
-                            title="Editar"
-                            className="w-8 h-8 flex items-center justify-center bg-amber-100 border border-amber-300 text-amber-700 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:bg-amber-200 shrink-0"
-                          >
-                            <Icone emoji="✏️" />
-                          </button>
-
+                      <td className={`${tab.td} max-w-[140px] truncate`} title={op.empresa_recebedora}>{op.empresa_recebedora}</td>
+                      <td className={`${tab.td} ${tab.num} font-semibold text-title`}>{formatarMoeda(op.total_geral)}</td>
+                      <td className={tab.td}><Selo tom={tomStatus(op.status)}>{rotuloStatus(op.status)}</Selo></td>
+                      <td className={tab.td}>
+                        <div className="flex items-center justify-center gap-1">
+                          <Botao tamanho="icone" onClick={() => abrirEdicao(op)} disabled={isPago} title="Editar"><Icone emoji="✏️" /></Botao>
                           <BotaoLinkAssinatura opId={op.id} />
-
                           {op.recibo_url && (
-                            <a href={op.recibo_url} target="_blank" rel="noreferrer" title="Ver Assinatura" className="w-8 h-8 flex items-center justify-center bg-purple-100 hover:bg-purple-200 border border-purple-300 text-purple-700 rounded transition-colors shadow-sm shrink-0">
-                              <Icone emoji="👁️" />
-                            </a>
+                            <a href={op.recibo_url} target="_blank" rel="noreferrer" title="Ver assinatura" className={botaoCls('secundario', 'icone')}><Icone emoji="👁️" /></a>
                           )}
-
-                          <button
-                            onClick={() => solicitarCopia(op)}
-                            title="Receber Cópia"
-                            className="w-8 h-8 flex items-center justify-center bg-canvas border border-line-strong text-muted rounded transition-colors hover:bg-line shrink-0"
-                          >
-                            <Icone emoji="📩" />
-                          </button>
+                          <Botao tamanho="icone" onClick={() => solicitarCopia(op)} title="Receber cópia"><Icone emoji="📩" /></Botao>
                         </div>
                       </td>
                     </tr>
                   );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
 
       {/* OP COMPLETA (2026-12-07): todos os dados, anexos, assinatura, P2S, lote no banco e histórico */}
       {modalDetalhes.open && modalDetalhes.op && perfil && (
@@ -674,38 +597,32 @@ export default function PainelResponsavel() {
       )}
 
       {/* MODAL: Banco de Talentos (freelancers) — "puxar dados" dentro da EDIÇÃO */}
-      {modalFreelanceAberto && (
-        <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white">
-              <h3 className="font-bold text-sm"><Icone emoji="👷" /> Buscar no Banco de Talentos</h3>
-              <button onClick={() => setModalFreelanceAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
-            </div>
-            <div className="p-4 border-b border-line bg-surface-alt">
+      <Modal open={modalFreelanceAberto} onClose={() => setModalFreelanceAberto(false)} title="👷 Buscar no Banco de Talentos" zIndex={8000}>
+            <div>
               <input
                 type="text"
                 placeholder="Pesquisar por nome ou CPF..."
-                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className={cls.input}
                 value={termoBuscaFree}
                 onChange={(e) => setTermoBuscaFree(e.target.value)}
               />
             </div>
-            <div className="overflow-y-auto flex-grow p-4 bg-surface">
+            <div>
               {loadingFree ? (
-                <div className="text-center py-10 text-muted font-semibold text-sm">Carregando freelancers...</div>
+                <Carregando texto="Carregando freelancers…" />
               ) : freelancersFiltrados.length === 0 ? (
-                <div className="text-center py-10 text-muted font-semibold text-sm">Nenhum profissional encontrado.</div>
+                <Vazio>Nenhum profissional encontrado.</Vazio>
               ) : (
                 <div className="space-y-3">
                   {freelancersFiltrados.map((free) => (
-                    <div key={free.id} className="border border-line rounded-lg p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-accent transition-colors">
+                    <div key={free.id} className="flex flex-col items-start justify-between gap-3 rounded-lg border border-line p-3 transition-colors hover:border-accent sm:flex-row sm:items-center">
                       <div>
-                        <strong className="block text-sm font-bold text-title">{free.nome}</strong>
+                        <strong className="block text-sm font-semibold text-title">{free.nome}</strong>
                         <p className="text-xs text-muted mt-1">CPF: {free.cpf || 'Não info.'} | Cel: {free.telefone}</p>
                       </div>
                       <button
                         onClick={() => selecionarFreelancer(free)}
-                        className="w-full sm:w-auto bg-sky-100 text-sky-700 hover:bg-sky-200 font-semibold text-[11px] px-4 py-2 rounded-lg transition-colors flex-shrink-0"
+                        className={`${botaoCls('secundario', 'sm')} w-full sm:w-auto`}
                       >
                         Selecionar Dados
                       </button>
@@ -714,49 +631,41 @@ export default function PainelResponsavel() {
                 </div>
               )}
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
 
       {/* MODAL: Banco de Colaboradores (folha_funcionarios) — "puxar dados" dentro da EDIÇÃO */}
-      {modalColaboradorAberto && (
-        <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white">
-              <h3 className="font-bold text-sm"><Icone emoji="🪪" /> Buscar no Banco de Colaboradores</h3>
-              <button onClick={() => setModalColaboradorAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
-            </div>
-            <div className="p-4 border-b border-line bg-surface-alt">
+      <Modal open={modalColaboradorAberto} onClose={() => setModalColaboradorAberto(false)} title="🪪 Buscar no Banco de Colaboradores" zIndex={8000}>
+            <div>
               <input
                 type="text"
                 placeholder="Pesquisar por nome ou CPF..."
-                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className={cls.input}
                 value={termoBuscaColaborador}
                 onChange={(e) => setTermoBuscaColaborador(e.target.value)}
               />
-              <p className="text-[11px] text-subtle font-semibold mt-2">
+              <p className="mt-2 text-[12px] text-muted">
                 <Icone emoji="ℹ" /> Nome/CPF/endereço/celular vêm do PrimeStart e/ou da folha. PIX/conta bancária vêm da folha quando cadastrados.
               </p>
             </div>
-            <div className="overflow-y-auto flex-grow p-4 bg-surface">
+            <div>
               {loadingColaborador ? (
-                <div className="text-center py-10 text-muted font-semibold text-sm">Carregando colaboradores...</div>
+                <Carregando texto="Carregando colaboradores…" />
               ) : colaboradoresFiltrados.length === 0 ? (
-                <div className="text-center py-10 text-muted font-semibold text-sm">Nenhum colaborador encontrado.</div>
+                <Vazio>Nenhum colaborador encontrado.</Vazio>
               ) : (
                 <div className="space-y-3">
                   {colaboradoresFiltrados.map((col) => (
-                    <div key={col.chave} className="border border-line rounded-lg p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-accent transition-colors">
+                    <div key={col.chave} className="flex flex-col items-start justify-between gap-3 rounded-lg border border-line p-3 transition-colors hover:border-accent sm:flex-row sm:items-center">
                       <div>
-                        <strong className="block text-sm font-bold text-title">{col.nome}</strong>
+                        <strong className="block text-sm font-semibold text-title">{col.nome}</strong>
                         <p className="text-xs text-muted mt-1">CPF: {col.cpf || 'Não info.'} | Cel: {col.telefone || 'Não info.'}</p>
                         {(col.pix_chave || col.banco_conta) && (
-                          <p className="text-[11px] text-emerald-600 mt-1 font-semibold">✓ PIX/conta cadastrados (folha)</p>
+                          <p className="mt-1 text-[12px] font-medium text-success">✓ PIX/conta cadastrados (folha)</p>
                         )}
                       </div>
                       <button
                         onClick={() => selecionarColaborador(col)}
-                        className="w-full sm:w-auto bg-sky-100 text-sky-700 hover:bg-sky-200 font-semibold text-[11px] px-4 py-2 rounded-lg transition-colors flex-shrink-0"
+                        className={`${botaoCls('secundario', 'sm')} w-full sm:w-auto`}
                       >
                         Selecionar Dados
                       </button>
@@ -765,28 +674,26 @@ export default function PainelResponsavel() {
                 </div>
               )}
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
 
       {/* MODAL: EDIÇÃO */}
       {modalEdit.open && modalEdit.op && (
-        <div className="fixed inset-0 z-[200] flex items-start justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto py-10">
-          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden mb-10 relative">
-            <div className="bg-amber-500 p-5 flex justify-between items-center text-white sticky top-0 z-10">
-              <h3 className="font-bold text-sm"><Icone emoji="✏️" /> Editando OP #{modalEdit.op.numero_op} - OS: {modalEdit.op.os_numero}</h3>
-              <button onClick={() => setModalEdit({ open: false, op: null })} className="text-white hover:text-red-900 text-2xl leading-none">&times;</button>
+        <div className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-black/50 p-4 py-10 backdrop-blur-[2px]">
+          <div className="relative mb-10 w-full max-w-3xl overflow-hidden rounded-xl bg-surface text-ink shadow-2xl" style={{ borderTop: '3px solid #D97706' }}>
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4">
+              <h3 className="text-base font-semibold text-title"><Icone emoji="✏️" /> Editando OP #{modalEdit.op.numero_op} - OS: {modalEdit.op.os_numero}</h3>
+              <button onClick={() => setModalEdit({ open: false, op: null })} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
-            <div className="p-6 space-y-6">
+            <div className="space-y-6 p-5">
               <div>
-                <h4 className="text-[11px] font-bold text-white bg-ink inline-block px-3 py-1 rounded mb-3">Dados do Evento e Cliente</h4>
+                <h4 className="mb-3 border-b border-line pb-2 text-[14px] font-semibold text-title">Dados do Evento e Cliente</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Cliente</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.os_cliente || ''} onChange={e => updateEditField('os_cliente', e.target.value)} /></div>
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Evento</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.os_evento || ''} onChange={e => updateEditField('os_evento', e.target.value)} /></div>
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Período</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.os_periodo || ''} onChange={e => updateEditField('os_periodo', e.target.value)} /></div>
+                  <div><label className={cls.rotulo}>Cliente</label><input type="text" className={cls.input} value={modalEdit.op.os_cliente || ''} onChange={e => updateEditField('os_cliente', e.target.value)} /></div>
+                  <div><label className={cls.rotulo}>Evento</label><input type="text" className={cls.input} value={modalEdit.op.os_evento || ''} onChange={e => updateEditField('os_evento', e.target.value)} /></div>
+                  <div><label className={cls.rotulo}>Período</label><input type="text" className={cls.input} value={modalEdit.op.os_periodo || ''} onChange={e => updateEditField('os_periodo', e.target.value)} /></div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-muted mb-1">Natureza</label>
-                    <select className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.natureza_pagamento || ''} onChange={e => updateEditField('natureza_pagamento', e.target.value)}>
+                    <label className={cls.rotulo}>Natureza</label>
+                    <select className={cls.input} value={modalEdit.op.natureza_pagamento || ''} onChange={e => updateEditField('natureza_pagamento', e.target.value)}>
                       {/* A natureza atual da OP pode ter sido excluída do catálogo depois de
                           criada — inclui ela mesma na lista pra não sumir do select nesse caso. */}
                       {modalEdit.op.natureza_pagamento && !naturezasDisponiveis.includes(modalEdit.op.natureza_pagamento) && <option value={modalEdit.op.natureza_pagamento}>{modalEdit.op.natureza_pagamento}</option>}
@@ -803,7 +710,7 @@ export default function PainelResponsavel() {
               </div>
               <div>
                 <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
-                  <h4 className="text-[11px] font-bold text-white bg-ink inline-block px-3 py-1 rounded">Financeiro e Pagamento</h4>
+                  <h4 className="text-[14px] font-semibold text-title">Financeiro e Pagamento</h4>
                   <div className="flex flex-wrap gap-2">
                     <button type="button" onClick={abrirModalFreelance} className={botaoCls('primario', 'sm')}>
                       <Icone emoji="👷" /> Puxar do Banco de Talentos
@@ -814,19 +721,19 @@ export default function PainelResponsavel() {
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Favorecido</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.empresa_recebedora || ''} onChange={e => updateEditField('empresa_recebedora', e.target.value)} /></div>
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">CNPJ ou CPF</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.cnpj_cpf_recebedora || ''} onChange={e => updateEditField('cnpj_cpf_recebedora', mascaraCpfCnpj(e.target.value))} /></div>
-                  <div className="md:col-span-2"><label className="block text-[11px] font-semibold text-muted mb-1">Endereço (opcional)</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.endereco_recebedora || ''} onChange={e => updateEditField('endereco_recebedora', e.target.value)} /></div>
+                  <div><label className={cls.rotulo}>Favorecido</label><input type="text" className={cls.input} value={modalEdit.op.empresa_recebedora || ''} onChange={e => updateEditField('empresa_recebedora', e.target.value)} /></div>
+                  <div><label className={cls.rotulo}>CNPJ ou CPF</label><input type="text" className={cls.input} value={modalEdit.op.cnpj_cpf_recebedora || ''} onChange={e => updateEditField('cnpj_cpf_recebedora', mascaraCpfCnpj(e.target.value))} /></div>
+                  <div className="md:col-span-2"><label className={cls.rotulo}>Endereço (opcional)</label><input type="text" className={cls.input} value={modalEdit.op.endereco_recebedora || ''} onChange={e => updateEditField('endereco_recebedora', e.target.value)} /></div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-muted mb-1">Forma</label>
-                    <select className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.tipo_pagamento || 'PIX'} onChange={e => updateEditField('tipo_pagamento', e.target.value)}>
+                    <label className={cls.rotulo}>Forma</label>
+                    <select className={cls.input} value={modalEdit.op.tipo_pagamento || 'PIX'} onChange={e => updateEditField('tipo_pagamento', e.target.value)}>
                       <option value="PIX">PIX</option><option value="BOLETO">Boleto</option><option value="TRANSFERÊNCIA">Transferência</option><option value="DINHEIRO">Dinheiro</option>
                     </select>
                   </div>
                   {modalEdit.op.tipo_pagamento === 'PIX' && (
                     <div>
-                      <label className="block text-[11px] font-semibold text-muted mb-1">Tipo de chave</label>
-                      <select className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.chave_pix || 'CELULAR'} onChange={e => updateEditField('chave_pix', e.target.value)}>
+                      <label className={cls.rotulo}>Tipo de chave</label>
+                      <select className={cls.input} value={modalEdit.op.chave_pix || 'CELULAR'} onChange={e => updateEditField('chave_pix', e.target.value)}>
                         <option value="CELULAR">Celular</option>
                         <option value="EMAIL">E-mail</option>
                         <option value="CPF/CNPJ">CPF / CNPJ</option>
@@ -837,59 +744,59 @@ export default function PainelResponsavel() {
                   {modalEdit.op.tipo_pagamento === 'TRANSFERÊNCIA' ? (
                     <div className="md:col-span-2 grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div>
-                        <label className="block text-[11px] font-semibold text-muted mb-1">Tipo de conta</label>
-                        <select className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.banco_tipo || 'CORRENTE'} onChange={e => updateEditField('banco_tipo', e.target.value)}>
+                        <label className={cls.rotulo}>Tipo de conta</label>
+                        <select className={cls.input} value={modalEdit.op.banco_tipo || 'CORRENTE'} onChange={e => updateEditField('banco_tipo', e.target.value)}>
                           <option value="CORRENTE">Corrente</option>
                           <option value="POUPANCA">Poupança</option>
                         </select>
                       </div>
-                      <div><label className="block text-[11px] font-semibold text-muted mb-1">Banco (código)</label><input type="text" placeholder="341" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.banco_codigo || ''} onChange={e => updateEditField('banco_codigo', e.target.value)} /></div>
-                      <div><label className="block text-[11px] font-semibold text-muted mb-1">Agência</label><input type="text" placeholder="0000" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.banco_agencia || ''} onChange={e => updateEditField('banco_agencia', e.target.value)} /></div>
-                      <div><label className="block text-[11px] font-semibold text-muted mb-1">Conta</label><input type="text" placeholder="00000-0" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.banco_conta || ''} onChange={e => updateEditField('banco_conta', e.target.value)} /></div>
+                      <div><label className={cls.rotulo}>Banco (código)</label><input type="text" placeholder="341" className={cls.input} value={modalEdit.op.banco_codigo || ''} onChange={e => updateEditField('banco_codigo', e.target.value)} /></div>
+                      <div><label className={cls.rotulo}>Agência</label><input type="text" placeholder="0000" className={cls.input} value={modalEdit.op.banco_agencia || ''} onChange={e => updateEditField('banco_agencia', e.target.value)} /></div>
+                      <div><label className={cls.rotulo}>Conta</label><input type="text" placeholder="00000-0" className={cls.input} value={modalEdit.op.banco_conta || ''} onChange={e => updateEditField('banco_conta', e.target.value)} /></div>
                     </div>
                   ) : (
                     <div>
-                      <label className="block text-[11px] font-semibold text-muted mb-1">{modalEdit.op.tipo_pagamento === 'PIX' ? 'Chave PIX' : 'Dados bancários'}</label>
-                      <input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.dados_pagamento || ''} onChange={e => updateEditField('dados_pagamento', e.target.value)} />
+                      <label className={cls.rotulo}>{modalEdit.op.tipo_pagamento === 'PIX' ? 'Chave PIX' : 'Dados bancários'}</label>
+                      <input type="text" className={cls.input} value={modalEdit.op.dados_pagamento || ''} onChange={e => updateEditField('dados_pagamento', e.target.value)} />
                     </div>
                   )}
-                  <div><label className="block text-[11px] font-semibold text-red-500 mb-1">Vencimento</label><input type="date" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.data_vencimento || ''} onChange={e => updateEditField('data_vencimento', e.target.value)} /></div>
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">CPF do signatário (assinatura digital)</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.cpf_signatario || ''} onChange={e => updateEditField('cpf_signatario', e.target.value)} /></div>
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Celular do signatário (assinatura digital)</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.telefone_recebedora || ''} onChange={e => updateEditField('telefone_recebedora', e.target.value)} /></div>
+                  <div><label className="mb-1 block text-[12px] font-medium text-danger">Vencimento</label><input type="date" className={cls.input} value={modalEdit.op.data_vencimento || ''} onChange={e => updateEditField('data_vencimento', e.target.value)} /></div>
+                  <div><label className={cls.rotulo}>CPF do signatário (assinatura digital)</label><input type="text" className={cls.input} value={modalEdit.op.cpf_signatario || ''} onChange={e => updateEditField('cpf_signatario', e.target.value)} /></div>
+                  <div><label className={cls.rotulo}>Celular do signatário (assinatura digital)</label><input type="text" className={cls.input} value={modalEdit.op.telefone_recebedora || ''} onChange={e => updateEditField('telefone_recebedora', e.target.value)} /></div>
                 </div>
               </div>
               <div>
-                <h4 className="text-[11px] font-bold text-white bg-ink inline-block px-3 py-1 rounded mb-3">Detalhamento de Itens</h4>
+                <h4 className="mb-3 border-b border-line pb-2 text-[14px] font-semibold text-title">Detalhamento de Itens</h4>
                 <div className="border border-line rounded-lg overflow-hidden">
                   <table className={tab.tabela}>
                     <thead>
                       <tr className={tab.cabecalho}>
-                        <th className={`${tab.th} border-b border-line w-1/2`}>Descrição</th>
-                        <th className={`${tab.th} border-b border-line w-20 text-center`}>Qtd</th>
-                        <th className={`${tab.th} border-b border-line w-32`}>Unitário (R$)</th>
-                        <th className={`${tab.th} border-b border-line w-12 text-center`}>Ação</th>
+                        <th className={`${tab.th} w-1/2`}>Descrição</th>
+                        <th className={`${tab.th} w-20 text-center`}>Qtd</th>
+                        <th className={`${tab.th} w-32`}>Unitário (R$)</th>
+                        <th className={`${tab.th} w-12 text-center`}>Ação</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-line">
+                    <tbody>
                       {modalEdit.op.itens?.map((it, idx) => (
-                        <tr key={idx}>
-                          <td className="px-3 py-2"><input type="text" className="w-full uppercase text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={it.descricao} onChange={e => updateEditItem(idx, 'descricao', e.target.value)} /></td>
-                          <td className="px-3 py-2"><input type="number" min="0" className="w-full text-center text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={it.qtd || ''} onChange={e => updateEditItem(idx, 'qtd', parseFloat(e.target.value) || 0)} /></td>
-                          <td className="px-3 py-2"><CampoMoeda className="w-full p-2 border border-line-strong rounded outline-none font-semibold" valor={it.valor_unitario || null} onChange={v => updateEditItem(idx, 'valor_unitario', v || 0)} /></td>
-                          <td className="px-3 py-2 text-center"><button onClick={() => removeEditItem(idx)} className="text-red-500 font-semibold bg-red-100 p-2 rounded hover:bg-red-200">&times;</button></td>
+                        <tr key={idx} className={tab.linha}>
+                          <td className="px-3 py-2"><input type="text" className={`${cls.input} uppercase`} value={it.descricao} onChange={e => updateEditItem(idx, 'descricao', e.target.value)} /></td>
+                          <td className="px-3 py-2"><input type="number" min="0" className={`${cls.input} text-center`} value={it.qtd || ''} onChange={e => updateEditItem(idx, 'qtd', parseFloat(e.target.value) || 0)} /></td>
+                          <td className="px-3 py-2"><CampoMoeda className={cls.input} valor={it.valor_unitario || null} onChange={v => updateEditItem(idx, 'valor_unitario', v || 0)} /></td>
+                          <td className="px-3 py-2 text-center"><Botao variante="perigo" tamanho="icone" onClick={() => removeEditItem(idx)} title="Remover item">✕</Botao></td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-                <button onClick={addEditItem} className="mt-2 w-full py-2 bg-canvas border border-dashed border-subtle text-muted font-semibold text-[11px] rounded-lg hover:bg-line transition-colors"><Icone emoji="➕" /> Adicionar Item</button>
+                <Botao tamanho="sm" onClick={addEditItem} className="mt-2 w-full border-dashed"><Icone emoji="➕" /> Adicionar item</Botao>
               </div>
               <div className="flex justify-between items-center bg-surface-alt p-4 rounded-lg border border-line">
-                <span className="text-sm font-semibold text-muted">Total Calculado</span>
-                <span className="text-2xl font-bold text-accent">{formatarMoeda(totalEdit)}</span>
+                <span className="text-[13px] font-medium text-muted">Total calculado</span>
+                <span className="text-xl font-semibold tabular-nums text-title">{formatarMoeda(totalEdit)}</span>
               </div>
-              <div><label className="block text-[11px] font-semibold text-muted mb-1">Observações adicionais</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.observacao || ''} onChange={e => updateEditField('observacao', e.target.value)} /></div>
-              <button onClick={salvarEdicao} className={`${botaoCls('alerta', 'md')} w-full`}>
+              <div><label className={cls.rotulo}>Observações adicionais</label><input type="text" className={cls.input} value={modalEdit.op.observacao || ''} onChange={e => updateEditField('observacao', e.target.value)} /></div>
+              <button onClick={salvarEdicao} className={`${botaoCls('primario', 'lg')} w-full`}>
                 <Icone emoji="💾" /> Salvar alterações da OP
               </button>
             </div>
@@ -898,7 +805,6 @@ export default function PainelResponsavel() {
       )}
 
       <DialogOP dialog={dialog} onClose={() => setDialog({ ...dialog, open: false })} />
-
-    </div>
+    </PaginaErp>
   );
 }

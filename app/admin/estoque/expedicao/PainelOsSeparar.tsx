@@ -54,8 +54,8 @@ export default function PainelOsSeparar({ accessToken, onCriarChecklist }: { acc
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2 mb-3">
         <div>
           <h2 className="text-base font-semibold text-title"><Icone emoji="📦" /> OS para separar
-            <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full bg-orange-500 text-white align-middle">{os.length}</span>
-            {novas > 0 && <span className="ml-1 text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white align-middle">{novas} nova{novas > 1 ? 's' : ''}</span>}
+            <span className="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-orange-500 text-white align-middle">{os.length}</span>
+            {novas > 0 && <span className="ml-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-600 text-white align-middle">{novas} nova{novas > 1 ? 's' : ''}</span>}
           </h2>
           <p className="text-[11px] text-gray-500">Fichas aprovadas que ainda não estão em nenhum checklist. {urgentes.length ? `${urgentes.length} saem nos próximos 7 dias (ou estão atrasadas).` : 'Nenhuma sai nos próximos 7 dias.'}</p>
         </div>
@@ -72,9 +72,9 @@ export default function PainelOsSeparar({ accessToken, onCriarChecklist }: { acc
             {lista.map(o => (
               <tr key={o.ficha_id} className={`border-b border-surface-muted ${o.novo ? 'bg-emerald-50/50' : ''}`}>
                 <td className="px-3 py-2 whitespace-nowrap">
-                  <span className="font-bold text-title">{o.numero}</span>
-                  {o.origem === 'P2S' && <span className="ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">P2S</span>}
-                  {o.novo && <span className="ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">Nova</span>}
+                  <span className="font-semibold text-title">{o.numero}</span>
+                  {o.origem === 'P2S' && <span className="ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700">P2S</span>}
+                  {o.novo && <span className="ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded bg-emerald-600 text-white">Nova</span>}
                 </td>
                 <td className="px-3 py-2 min-w-[200px]">
                   <p className="font-semibold text-title">{o.cliente}</p>

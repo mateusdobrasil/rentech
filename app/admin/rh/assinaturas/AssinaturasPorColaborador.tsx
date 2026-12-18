@@ -203,7 +203,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
       {/* ===== lista de colaboradores ===== */}
       <aside className="w-full lg:w-80 flex-shrink-0 space-y-3">
         <div className="bg-navy p-4 rounded-xl shadow-sm text-white space-y-2">
-          <h2 className="font-bold text-sm">Colaboradores</h2>
+          <h2 className="font-semibold text-sm">Colaboradores</h2>
           <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar nome..." className="w-full p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold placeholder:text-blue-200" />
           {empresasVisiveis.length > 1 && (
             <select value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} className="w-full p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold cursor-pointer">
@@ -223,7 +223,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
               className={`w-full text-left p-3 border-b border-line transition-colors ${selecionado === c.id ? 'bg-blue-50 border-l-4 border-l-accent' : 'hover:bg-surface-alt'}`}>
               <div className="flex items-center justify-between gap-2">
                 <strong className={`block text-xs ${c.ativo ? 'text-title' : 'text-subtle line-through'}`}>{c.nome}</strong>
-                {c.pendentes > 0 && <span className="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full flex-shrink-0" title="Aguardando assinatura">{c.pendentes} pend.</span>}
+                {c.pendentes > 0 && <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-indigo-50 text-indigo-700 ring-indigo-200" title="Aguardando assinatura">{c.pendentes} pend.</span>}
               </div>
               <span className="text-[11px] text-muted font-medium">{c.cargo || 'Sem função'} • {c.assinados} assinado(s){c.rejeitados ? ` • ${c.rejeitados} rejeitado(s)` : ''}</span>
             </button>
@@ -269,7 +269,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
             ].map(k => (
               <div key={k.t} className="bg-surface rounded-xl shadow-sm border border-line p-3 text-center">
                 <p className="text-[12px] font-medium text-subtle mb-1">{k.t}</p>
-                <p className="text-2xl font-bold" style={{ color: k.v > 0 ? k.c : '#CBD5E1' }}>{k.v}</p>
+                <p className="text-2xl font-semibold" style={{ color: k.v > 0 ? k.c : '#CBD5E1' }}>{k.v}</p>
               </div>
             ))}
           </div>
@@ -290,7 +290,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
               <h3 className="text-sm font-semibold text-title"><Icone emoji="✍️" /> Enviados para assinatura ({dossie.assinaturas.length})</h3>
               <div className="flex bg-surface-muted p-1 rounded-lg">
                 {(['TODOS', 'HOLERITE', 'DECIMO_TERCEIRO', 'FERIAS', 'AVULSO', 'RESCISAO'] as const).map(t => (
-                  <button key={t} onClick={() => setFiltroTipo(t)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg ${filtroTipo === t ? 'bg-navy text-white' : 'text-muted'}`}>
+                  <button key={t} onClick={() => setFiltroTipo(t)} className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg ${filtroTipo === t ? 'bg-navy text-white' : 'text-muted'}`}>
                     {t === 'TODOS' ? 'Todos' : t === 'HOLERITE' ? 'Holerites' : t === 'DECIMO_TERCEIRO' ? '13º' : t === 'FERIAS' ? 'Férias' : t === 'AVULSO' ? 'Avulsos' : 'Rescisão'}
                   </button>
                 ))}

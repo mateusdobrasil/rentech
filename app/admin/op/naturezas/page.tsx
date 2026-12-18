@@ -202,22 +202,22 @@ export default function NaturezasPagamentoPage() {
             </thead>
             <tbody className="divide-y divide-line text-xs">
               {loading ? (
-                <tr><td colSpan={5} className="text-center py-10 text-subtle font-semibold text-sm">Carregando...</td></tr>
+                <tr><td colSpan={5} className="py-10 text-center text-sm text-muted">Carregando...</td></tr>
               ) : naturezas.length === 0 ? (
-                <tr><td colSpan={5} className="text-center py-10 text-subtle font-semibold text-sm">Nenhuma natureza cadastrada.</td></tr>
+                <tr><td colSpan={5} className="py-10 text-center text-sm text-muted">Nenhuma natureza cadastrada.</td></tr>
               ) : (
                 naturezas.filter(n => !busca.trim() || [n.natureza, n.centro_financeiro_nome, n.subcentro_financeiro_nome].some(x => (x || '').toLowerCase().includes(busca.trim().toLowerCase()))).map(n => (
                   <Fragment key={n.id}>
                     <tr className="hover:bg-surface-alt transition-colors">
-                      <td className="px-3 py-2.5 font-bold text-title">{n.natureza}</td>
+                      <td className="px-3 py-2.5 font-semibold text-title">{n.natureza}</td>
                       <td className="px-3 py-2.5 font-semibold text-ink">{TIPOS_CLASSIFICACAO.find(t => t.value === n.tipo_classificacao)?.label}</td>
                       <td className="px-3 py-2.5 font-semibold text-ink">{n.centro_financeiro_nome || <span className="text-amber-600 font-semibold">Não configurado</span>}</td>
                       <td className="px-3 py-2.5 font-semibold text-ink">{n.subcentro_financeiro_nome || '—'}</td>
                       <td className="px-3 py-2.5 text-center whitespace-nowrap">
-                        <button onClick={() => abrirEdicao(n)} className="text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg mr-2">
+                        <button onClick={() => abrirEdicao(n)} className={`${botaoCls('secundario', 'sm')} mr-2`}>
                           <Icone emoji="✏️" /> Classificar
                         </button>
-                        <button onClick={() => excluir(n)} disabled={excluindoId === n.id} className="text-[11px] font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg disabled:opacity-50">
+                        <button onClick={() => excluir(n)} disabled={excluindoId === n.id} className={botaoCls('perigo', 'sm')}>
                           {excluindoId === n.id ? '...' : <><Icone emoji="🗑" /></>}
                         </button>
                       </td>
@@ -259,7 +259,7 @@ export default function NaturezasPagamentoPage() {
                             </div>
                           </div>
                           <div className="flex justify-end gap-2 mt-3">
-                            <button onClick={() => setEdicao(null)} className="text-[11px] font-bold text-muted bg-surface-muted hover:bg-line px-4 py-2 rounded-lg">
+                            <button onClick={() => setEdicao(null)} className={botaoCls('secundario', 'sm')}>
                               Cancelar
                             </button>
                             <button onClick={salvarEdicao} disabled={salvandoEdicao || !edicao.centroOid} className={botaoCls('primario', 'sm')}>

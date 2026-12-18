@@ -123,9 +123,9 @@ export default function ComercialDocumentosPage() {
   const isPdf = (mime: string | null) => mime === 'application/pdf';
 
   const badgeValidade = (s: DocumentoEmpresa['statusValidade']) => {
-    if (s === 'VENCIDO') return <span className="text-[11px] font-medium bg-red-100 text-red-700 px-2 py-0.5 rounded-full"><Icone emoji="⚠" /> Vencido</span>;
-    if (s === 'VENCENDO') return <span className="text-[11px] font-medium bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full"><Icone emoji="⏳" /> Vencendo</span>;
-    if (s === 'OK') return <span className="text-[11px] font-medium bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">✓ Válido</span>;
+    if (s === 'VENCIDO') return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-red-50 text-red-700 ring-red-200"><Icone emoji="⚠" /> Vencido</span>;
+    if (s === 'VENCENDO') return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200"><Icone emoji="⏳" /> Vencendo</span>;
+    if (s === 'OK') return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200">✓ Válido</span>;
     return null;
   };
 
@@ -149,15 +149,15 @@ export default function ComercialDocumentosPage() {
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Total de documentos</p>
-            <p className="text-2xl font-bold text-accent">{totais.total}</p>
+            <p className="text-2xl font-semibold text-accent">{totais.total}</p>
           </div>
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Vencendo (30d)</p>
-            <p className={`text-2xl font-bold ${totais.vencendo > 0 ? 'text-amber-600' : 'text-subtle'}`}>{totais.vencendo}</p>
+            <p className={`text-2xl font-semibold ${totais.vencendo > 0 ? 'text-amber-600' : 'text-subtle'}`}>{totais.vencendo}</p>
           </div>
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Vencidos</p>
-            <p className={`text-2xl font-bold ${totais.vencidos > 0 ? 'text-red-600' : 'text-subtle'}`}>{totais.vencidos}</p>
+            <p className={`text-2xl font-semibold ${totais.vencidos > 0 ? 'text-red-600' : 'text-subtle'}`}>{totais.vencidos}</p>
           </div>
         </div>
 
@@ -180,7 +180,7 @@ export default function ComercialDocumentosPage() {
             </select>
             <div className="flex bg-surface-muted p-1 rounded-lg">
               {(['TODOS', 'PENDENCIAS'] as const).map(f => (
-                <button key={f} onClick={() => setFiltroStatus(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroStatus === f ? 'bg-navy text-white' : 'text-muted'}`}>
+                <button key={f} onClick={() => setFiltroStatus(f)} className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${filtroStatus === f ? 'bg-navy text-white' : 'text-muted'}`}>
                   {f === 'TODOS' ? 'Todos' : 'Vencimentos'}
                 </button>
               ))}
@@ -226,12 +226,12 @@ export default function ComercialDocumentosPage() {
           <div className="bg-surface rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center p-4 border-b border-line">
               <div>
-                <h3 className="font-bold text-title text-sm">{previewDoc.categoria}</h3>
+                <h3 className="font-semibold text-title text-sm">{previewDoc.categoria}</h3>
                 <p className="text-[11px] text-muted">{previewDoc.nome_arquivo}</p>
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => baixar(previewDoc)} className={botaoCls('sucesso', 'sm')}><Icone emoji="⬇" /> Baixar</button>
-                <button onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }} className="text-[11px] font-bold bg-surface-muted px-3 py-2 rounded-lg">Fechar</button>
+                <button onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }} className={botaoCls('secundario', 'sm')}>Fechar</button>
               </div>
             </div>
             <div className="flex-1 overflow-auto bg-surface-muted flex items-center justify-center">

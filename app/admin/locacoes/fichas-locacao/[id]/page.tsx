@@ -314,7 +314,7 @@ export default function FichaLocacaoPage() {
               <p className="text-[12px] font-medium text-subtle">Fichas desta OS</p>
               <div className="flex flex-wrap gap-1.5 mt-1">
                 {(info.irmas || []).map((i: any) => (
-                  <button key={i.id} onClick={() => router.push(`${ROTA}/${i.id}`)} className={`text-[11px] font-bold px-2 py-1 rounded-lg border ${i.id === f.id ? 'bg-navy text-white border-navy' : 'bg-surface border-line text-title'}`}>
+                  <button key={i.id} onClick={() => router.push(`${ROTA}/${i.id}`)} className={`text-[11px] font-semibold px-2 py-1 rounded-lg border ${i.id === f.id ? 'bg-navy text-white border-navy' : 'bg-surface border-line text-title'}`}>
                     {i.numero}{i.status === 'F' ? ' ✓' : ''}
                   </button>
                 ))}
@@ -373,16 +373,16 @@ export default function FichaLocacaoPage() {
                       })()}
                       <tr className="border-t border-line">
                         <td className="px-3 py-2.5">
-                          <p className="font-semibold">{s.descricao}{s.extra && <span className="ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Extra</span>}</p>
+                          <p className="font-semibold">{s.descricao}{s.extra && <span className="ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">Extra</span>}</p>
                           <p className="text-[11px] text-muted">{[s.codigo, s.controle === 'INDIVIDUAL' ? 'por patrimônio' : null].filter(Boolean).join(' · ')}</p>
                           {s.pecasFora.length > 0 && <p className="text-[11px] text-violet-700 mt-0.5">Com o cliente: {s.pecasFora.map(p => p.numero).join(', ')}</p>}
                         </td>
                         <td className="px-3 py-2.5 text-right">{q3(s.prevista)}</td>
                         <td className="px-3 py-2.5 text-right">{q3(s.saiu)}</td>
                         <td className="px-3 py-2.5 text-right">{q3(s.devolvido)}</td>
-                        <td className={`p-3 text-right ${s.extraviado > 0 ? 'text-red-600 font-bold' : ''}`}>{q3(s.extraviado)}</td>
-                        <td className={`p-3 text-right font-bold ${s.fora > 0 ? 'text-violet-700' : ''}`}>{q3(s.fora)}</td>
-                        <td className={`p-3 text-right ${s.pendenteSaida > 0 ? 'text-cyan-700 font-bold' : 'text-subtle'}`}>{q3(s.pendenteSaida)}</td>
+                        <td className={`p-3 text-right ${s.extraviado > 0 ? 'text-red-600 font-semibold' : ''}`}>{q3(s.extraviado)}</td>
+                        <td className={`p-3 text-right font-semibold ${s.fora > 0 ? 'text-violet-700' : ''}`}>{q3(s.fora)}</td>
+                        <td className={`p-3 text-right ${s.pendenteSaida > 0 ? 'text-cyan-700 font-semibold' : 'text-subtle'}`}>{q3(s.pendenteSaida)}</td>
                       </tr>
                       </Fragment>
                     ))}
@@ -502,7 +502,7 @@ export default function FichaLocacaoPage() {
                   <input inputMode="decimal" value={movQtd[s.id] || ''} onChange={e => setMovQtd(prev => ({ ...prev, [s.id]: e.target.value }))} placeholder="0"
                     className="w-24 text-sm text-right h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   {mov === 'DEVOLUCAO' && (
-                    <button onClick={() => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, ativo: !av.ativo } }))} className={`text-[11px] font-bold px-3 py-2 rounded-lg border ${av.ativo ? 'bg-red-600 text-white border-red-600' : 'bg-surface text-red-600 border-red-200'}`}><Icone emoji="⚠" /> avaria</button>
+                    <button onClick={() => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, ativo: !av.ativo } }))} className={`text-[11px] font-semibold px-3 py-2 rounded-lg border ${av.ativo ? 'bg-red-600 text-white border-red-600' : 'bg-surface text-red-600 border-red-200'}`}><Icone emoji="⚠" /> avaria</button>
                   )}
                 </div>
                 {mov === 'DEVOLUCAO' && av.ativo && (

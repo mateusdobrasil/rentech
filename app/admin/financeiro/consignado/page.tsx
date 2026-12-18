@@ -241,7 +241,7 @@ export default function GestaoDeConsignado() {
                 </p>
               )}
             </div>
-            <span className="text-lg font-bold text-title">{formatarMoeda(totalGeralParcelas)}</span>
+            <span className="text-lg font-semibold text-title">{formatarMoeda(totalGeralParcelas)}</span>
           </div>
         )}
 

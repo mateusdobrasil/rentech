@@ -252,7 +252,7 @@ function Conteudo() {
 
         <div className="flex gap-1 border-b border-line">
           {([['notas', 'Notas emitidas'], ['emitir', 'Emitir']] as [typeof aba, string][]).map(([k, r]) => (
-            <button key={k} onClick={() => setAba(k)} className={`px-4 py-2 text-xs font-bold rounded-t-lg ${aba === k ? 'bg-surface border border-b-white border-line text-title -mb-px' : 'text-muted hover:text-title'}`}>{r}</button>
+            <button key={k} onClick={() => setAba(k)} className={`px-4 py-2 text-xs font-semibold rounded-t-lg ${aba === k ? 'bg-surface border border-b-white border-line text-title -mb-px' : 'text-muted hover:text-title'}`}>{r}</button>
           ))}
         </div>
 
@@ -390,11 +390,11 @@ function Conteudo() {
                               <td className="p-1"><input value={i.quantidade} onChange={e => setItem(k, 'quantidade', e.target.value)} inputMode="decimal" className="w-full border border-line rounded px-2 py-1 text-right" /></td>
                               <td className="p-1"><input placeholder="0,00" value={i.valor_unitario} onChange={e => setItem(k, 'valor_unitario', mascaraMoedaBR(e.target.value))} inputMode="numeric" className={`w-full border rounded px-2 py-1 text-right ${num(i.valor_unitario) > 0 ? 'border-line' : 'border-red-400 bg-red-50'}`} /></td>
                               <td className="px-3 py-2 text-right font-semibold">{formatarMoeda(Math.round(num(i.quantidade) * num(i.valor_unitario) * 100) / 100)}</td>
-                              <td className="p-1 text-center"><button onClick={() => setItens(p => p.filter((_, j) => j !== k))} className="text-red-600 font-bold" title="Remover">×</button></td>
+                              <td className="p-1 text-center"><button onClick={() => setItens(p => p.filter((_, j) => j !== k))} className="text-red-600 font-semibold" title="Remover">×</button></td>
                             </tr>
                           ))}
                           {!itens.length && <tr><td colSpan={7} className="p-3 text-subtle">Sem itens.</td></tr>}
-                          {itens.length > 0 && <tr className="font-bold"><td colSpan={5} className="p-2 text-right">Total da nota</td><td className="px-3 py-2 text-right">{formatarMoeda(totalItens)}</td><td /></tr>}
+                          {itens.length > 0 && <tr className="font-semibold"><td colSpan={5} className="p-2 text-right">Total da nota</td><td className="px-3 py-2 text-right">{formatarMoeda(totalItens)}</td><td /></tr>}
                         </tbody>
                       </table>
                     </div>

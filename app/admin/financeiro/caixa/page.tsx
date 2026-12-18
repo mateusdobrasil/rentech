@@ -182,7 +182,7 @@ export default function CaixaPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {totalPorEmpresa.map(e => (
               <div key={e.id} className="bg-surface p-4 rounded-xl border border-line shadow-sm">
-                <p className={`text-xl font-bold ${e.saldo < 0 ? 'text-red-600' : 'text-title'}`}>{carregando ? '—' : formatarMoeda(e.saldo)}</p>
+                <p className={`text-xl font-semibold ${e.saldo < 0 ? 'text-red-600' : 'text-title'}`}>{carregando ? '—' : formatarMoeda(e.saldo)}</p>
                 <p className="text-[12px] font-medium text-muted mt-1">Saldo {e.nome} <span className="text-subtle">· fonte {e.fonte === 'SISTEMA' ? 'sistema' : 'P2S'}</span></p>
               </div>
             ))}
@@ -194,12 +194,12 @@ export default function CaixaPage() {
               <div key={c.id} onClick={() => { setContaSel(c.id); setExtrato(null); }} className={`bg-surface rounded-xl border shadow-sm p-4 cursor-pointer hover:shadow-md transition ${contaSel === c.id ? 'border-emerald-700 ring-1 ring-emerald-700' : 'border-line'} ${c.ativa ? '' : 'opacity-50'}`}>
                 <div className="flex justify-between items-start gap-2">
                   <div>
-                    <p className="font-bold text-title">{c.nome}</p>
-                    <p className="text-[11px] text-muted"><span className={`font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(c.empresa_id)}`}>{nomeEmpresa(c.empresa_id)}</span> · {TIPOS[c.tipo]}{c.agencia ? ` · ag ${c.agencia}` : ''}{c.numero_conta ? ` cc ${c.numero_conta}` : ''}{c.ativa ? '' : ' · inativa'}</p>
+                    <p className="font-semibold text-title">{c.nome}</p>
+                    <p className="text-[11px] text-muted"><span className={`font-semibold px-1.5 py-0.5 rounded ${corSeloEmpresa(c.empresa_id)}`}>{nomeEmpresa(c.empresa_id)}</span> · {TIPOS[c.tipo]}{c.agencia ? ` · ag ${c.agencia}` : ''}{c.numero_conta ? ` cc ${c.numero_conta}` : ''}{c.ativa ? '' : ' · inativa'}</p>
                   </div>
                   <button onClick={e => { e.stopPropagation(); abrirConta(c); }} className="text-[12px] font-medium text-accent hover:underline">editar</button>
                 </div>
-                <p className={`text-2xl font-bold mt-3 ${c.saldo < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(c.saldo)}</p>
+                <p className={`text-2xl font-semibold mt-3 ${c.saldo < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(c.saldo)}</p>
                 <p className="text-[11px] text-muted">saldo inicial {formatarMoeda(c.saldo_inicial)} em {formatarDataBR(c.data_saldo_inicial)} · último movimento {formatarDataBR(c.ultimo_movimento)}</p>
                 {c.pendentes_conciliar > 0 && <p className="text-[11px] font-semibold text-amber-700 mt-1">{c.pendentes_conciliar} lançamento(s) do extrato a conciliar</p>}
                 {!(c.nomes_p2s || []).length && empresas.find(e => e.id === c.empresa_id)?.fonte === 'P2S' && <p className="text-[11px] font-semibold text-amber-700 mt-1">Sem conta do P2S ligada — os pagamentos do P2S não entram aqui.</p>}
@@ -235,8 +235,8 @@ export default function CaixaPage() {
                         <td className="px-3 py-2.5 whitespace-nowrap text-muted">{ORIGEM[l.origem] || l.origem}{l.conciliado ? <> · <Icone emoji="✔" /> conciliado</> : ''}</td>
                         <td className="px-3 py-2.5 text-right text-emerald-700 font-semibold whitespace-nowrap">{l.tipo === 'ENTRADA' ? formatarMoeda(l.valor) : ''}</td>
                         <td className="px-3 py-2.5 text-right text-red-600 font-semibold whitespace-nowrap">{l.tipo === 'SAIDA' ? formatarMoeda(l.valor) : ''}</td>
-                        <td className={`p-3 text-right font-bold whitespace-nowrap ${l.saldo < 0 ? 'text-red-600' : ''}`}>{formatarMoeda(l.saldo)}</td>
-                        <td className="px-3 py-2.5">{['MANUAL', 'AJUSTE', 'TRANSFERENCIA', 'EXTRATO'].includes(l.origem) && <button onClick={() => excluir(l)} className="text-red-500 text-[11px] font-bold">excluir</button>}</td>
+                        <td className={`p-3 text-right font-semibold whitespace-nowrap ${l.saldo < 0 ? 'text-red-600' : ''}`}>{formatarMoeda(l.saldo)}</td>
+                        <td className="px-3 py-2.5">{['MANUAL', 'AJUSTE', 'TRANSFERENCIA', 'EXTRATO'].includes(l.origem) && <button onClick={() => excluir(l)} className="text-red-500 text-[11px] font-semibold">excluir</button>}</td>
                       </tr>
                     ))}
                   </tbody>

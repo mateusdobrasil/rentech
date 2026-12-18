@@ -2547,9 +2547,9 @@ export default function ChecklistCargaRetorno() {
       {modalNovo && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-bold text-sm"><Icone emoji="➕" /> Novo Checklist</h3>
-              <button onClick={() => setModalNovo(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
+              <h3 className="text-base font-semibold text-title"><Icone emoji="➕" /> Novo Checklist</h3>
+              <button onClick={() => setModalNovo(false)} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-5">
@@ -2656,9 +2656,9 @@ export default function ChecklistCargaRetorno() {
       {modalAddItem.open && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-bold text-sm">+ Adicionar Item</h3>
-              <button onClick={() => setModalAddItem(prev => ({ ...prev, open: false }))} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
+              <h3 className="text-base font-semibold text-title">+ Adicionar Item</h3>
+              <button onClick={() => setModalAddItem(prev => ({ ...prev, open: false }))} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-4">
@@ -2786,12 +2786,12 @@ export default function ChecklistCargaRetorno() {
       {modalImportarOS && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
               <div>
-                <h3 className="font-bold text-sm"><Icone emoji="📦" /> Importar Itens das OS&apos;s</h3>
-                <p className="text-[10px] text-blue-100 mt-0.5">Evento: {checklistAtual.evento_feira || '—'}</p>
+                <h3 className="text-base font-semibold text-title"><Icone emoji="📦" /> Importar Itens das OS&apos;s</h3>
+                <p className="text-[10px] text-muted mt-0.5">Evento: {checklistAtual.evento_feira || '—'}</p>
               </div>
-              <button onClick={() => setModalImportarOS(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+              <button onClick={() => setModalImportarOS(false)} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-4 bg-surface-alt">
@@ -2902,12 +2902,12 @@ export default function ChecklistCargaRetorno() {
       {modalModelo && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
               <div>
-                <h3 className="font-bold text-sm"><Icone emoji="🛠️" /> Modelo Padrão de Itens</h3>
-                <p className="text-[10px] text-blue-200 mt-0.5">Usado para pré-carregar todo checklist novo.</p>
+                <h3 className="text-base font-semibold text-title"><Icone emoji="🛠️" /> Modelo Padrão de Itens</h3>
+                <p className="text-[10px] text-muted mt-0.5">Usado para pré-carregar todo checklist novo.</p>
               </div>
-              <button onClick={() => setModalModelo(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+              <button onClick={() => setModalModelo(false)} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto bg-surface-alt">

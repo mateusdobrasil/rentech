@@ -103,7 +103,7 @@ export default function ControleMultasPage() {
         {erroCarga && (
           <div className="bg-red-50 border border-red-300 text-red-700 rounded-lg p-3 text-xs font-medium flex justify-between items-center gap-3">
             <span><Icone emoji="❌" /> {erroCarga}</span>
-            <button onClick={() => { setCarregando(true); carregar(); }} className="font-bold text-[11px] underline">Tentar de novo</button>
+            <button onClick={() => { setCarregando(true); carregar(); }} className="font-semibold text-[11px] underline">Tentar de novo</button>
           </div>
         )}
 
@@ -138,12 +138,12 @@ export default function ControleMultasPage() {
                       <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${v.propriedade === 'ALUGADO' ? 'bg-indigo-100 text-indigo-700 border-indigo-300' : 'bg-surface-muted text-muted border-line-strong'}`}>{v.propriedade || '—'}</span>
                     </td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                      {v.multas_abertas ? <span className="font-bold">{v.multas_abertas} · {formatarMoeda(v.valor_aberto)}</span> : <span className="text-subtle">—</span>}
+                      {v.multas_abertas ? <span className="font-semibold">{v.multas_abertas} · {formatarMoeda(v.valor_aberto)}</span> : <span className="text-subtle">—</span>}
                       {v.pedagios_abertos ? <div className="text-[11px] text-orange-600 font-semibold">{v.pedagios_abertos} pedágio(s)</div> : null}
                     </td>
                     <td className="px-3 py-2.5">
                       <button onClick={() => alternar(v)} disabled={salvandoId === v.id}
-                        className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border transition-colors disabled:opacity-50 ${v.exibir_em_multas ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100' : 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200'}`}>
+                        className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors disabled:opacity-50 ${v.exibir_em_multas ? 'bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100' : 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200'}`}>
                         {salvandoId === v.id ? 'Salvando...' : v.exibir_em_multas ? <><Icone emoji="👁️" /> Visível para a equipe</> : <><Icone emoji="🔒" /> Restrito</>}
                       </button>
                     </td>

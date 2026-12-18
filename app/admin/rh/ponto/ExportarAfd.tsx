@@ -111,7 +111,7 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
                   <div className="flex flex-wrap gap-2">
                     {dados.empresas.map(e => (
                       <button key={e.id} onClick={() => { setEmpresaId(e.id); setResultado(null); }}
-                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 transition-all ${corSeloEmpresa(e.id)} ${empresaId === e.id ? 'border-navy shadow-sm' : 'border-transparent opacity-60 hover:opacity-100'}`}>
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border-2 transition-all ${corSeloEmpresa(e.id)} ${empresaId === e.id ? 'border-navy shadow-sm' : 'border-transparent opacity-60 hover:opacity-100'}`}>
                         {e.nome}
                       </button>
                     ))}
@@ -159,9 +159,9 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
                   {resultado.primeiroNsr !== null && <> · NSR {resultado.primeiroNsr} a {resultado.ultimoNsr}</>}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <button onClick={() => baixar(resultado.nomeTxt, resultado.txtBase64, 'text/plain')} className="text-[11px] font-bold text-accent underline">{resultado.nomeTxt}</button>
+                  <button onClick={() => baixar(resultado.nomeTxt, resultado.txtBase64, 'text/plain')} className="text-[11px] font-semibold text-accent underline">{resultado.nomeTxt}</button>
                   {resultado.nomeP7s && resultado.p7sBase64 && (
-                    <button onClick={() => baixar(resultado.nomeP7s!, resultado.p7sBase64!, 'application/pkcs7-signature')} className="text-[11px] font-bold text-accent underline">{resultado.nomeP7s}</button>
+                    <button onClick={() => baixar(resultado.nomeP7s!, resultado.p7sBase64!, 'application/pkcs7-signature')} className="text-[11px] font-semibold text-accent underline">{resultado.nomeP7s}</button>
                   )}
                 </div>
                 {resultado.avisos.map(a => <p key={a} className="text-[11px] font-semibold text-amber-700"><Icone emoji="⚠" /> {a}</p>)}
@@ -171,7 +171,7 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
             <div className="border-t border-line pt-4">
               <div className="flex items-center justify-between mb-2">
                 <p className="text-[12px] font-medium text-muted">Dados do REP-P</p>
-                {!editando && <button onClick={() => setEditando(true)} disabled={!!p?.semSql} className="text-[11px] font-bold text-accent disabled:opacity-40">Editar</button>}
+                {!editando && <button onClick={() => setEditando(true)} disabled={!!p?.semSql} className="text-[11px] font-semibold text-accent disabled:opacity-40">Editar</button>}
               </div>
               {editando ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

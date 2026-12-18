@@ -221,12 +221,12 @@ export default function FeriasAfastamentosPage() {
 
   const badgeFerias = (p: PeriodoFerias) => {
     if (p.statusExibicao === 'CANCELADA') return null;
-    if (p.vencida) return <span className="text-[11px] font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded-full "><Icone emoji="⚠" /> Vencida</span>;
-    if (p.statusExibicao === 'EM_GOZO') return <span className="text-[11px] font-semibold bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full "><Icone emoji="🏖" /> Em gozo</span>;
-    if (p.statusExibicao === 'CONCLUIDA') return <span className="text-[11px] font-semibold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full ">✓ Concluída</span>;
-    if (p.statusExibicao === 'AGENDADA') return <span className="text-[11px] font-semibold bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full "><Icone emoji="📅" /> Agendada</span>;
-    if (p.vencendo) return <span className="text-[11px] font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full "><Icone emoji="⏳" /> Vencendo</span>;
-    if (p.emAquisicao) return <span title="Período ainda em curso — dá para agendar férias proporcionais (ex.: férias coletivas)" className="text-[11px] font-semibold bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full "><Icone emoji="🌱" /> Em aquisição · {p.avos ?? 0}/12</span>;
+    if (p.vencida) return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-red-50 text-red-700 ring-red-200"><Icone emoji="⚠" /> Vencida</span>;
+    if (p.statusExibicao === 'EM_GOZO') return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-blue-50 text-blue-700 ring-blue-200"><Icone emoji="🏖" /> Em gozo</span>;
+    if (p.statusExibicao === 'CONCLUIDA') return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200">✓ Concluída</span>;
+    if (p.statusExibicao === 'AGENDADA') return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-indigo-50 text-indigo-700 ring-indigo-200"><Icone emoji="📅" /> Agendada</span>;
+    if (p.vencendo) return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200"><Icone emoji="⏳" /> Vencendo</span>;
+    if (p.emAquisicao) return <span title="Período ainda em curso — dá para agendar férias proporcionais (ex.: férias coletivas)" className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-sky-50 text-sky-700 ring-sky-200"><Icone emoji="🌱" /> Em aquisição · {p.avos ?? 0}/12</span>;
     return <span className="text-[11px] font-semibold bg-surface-muted text-muted px-2 py-0.5 rounded-full ">Disponível</span>;
   };
 
@@ -380,19 +380,19 @@ export default function FeriasAfastamentosPage() {
         <div className="flex gap-2">
         <button
           onClick={() => setAba('ferias')}
-          className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'ferias' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
+          className={`px-5 py-3 text-xs font-semibold rounded-t-lg transition-colors ${aba === 'ferias' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
         >
           <Icone emoji="🏖" /> Férias {totaisFeriasEmpresa.vencidas > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{totaisFeriasEmpresa.vencidas}</span>}
         </button>
         <button
           onClick={() => setAba('pagamento')}
-          className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'pagamento' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
+          className={`px-5 py-3 text-xs font-semibold rounded-t-lg transition-colors ${aba === 'pagamento' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
         >
           <Icone emoji="💰" /> Pagamento
         </button>
         <button
           onClick={() => setAba('afastamentos')}
-          className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'afastamentos' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
+          className={`px-5 py-3 text-xs font-semibold rounded-t-lg transition-colors ${aba === 'afastamentos' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
         >
           <Icone emoji="🩺" /> Afastamentos {totaisAfast.ativos > 0 && <span className="ml-1 bg-amber-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{totaisAfast.ativos}</span>}
         </button>
@@ -415,31 +415,31 @@ export default function FeriasAfastamentosPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
             <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Funcionários</p>
-              <p className="text-2xl font-bold text-title">{totaisFeriasEmpresa.funcionarios}</p>
+              <p className="text-2xl font-semibold text-title">{totaisFeriasEmpresa.funcionarios}</p>
             </div>
             <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Vencidas</p>
-              <p className={`text-2xl font-bold ${totaisFeriasEmpresa.vencidas > 0 ? 'text-red-600' : 'text-emerald-600'}`}>{totaisFeriasEmpresa.vencidas}</p>
+              <p className={`text-2xl font-semibold ${totaisFeriasEmpresa.vencidas > 0 ? 'text-red-600' : 'text-emerald-600'}`}>{totaisFeriasEmpresa.vencidas}</p>
             </div>
             <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Vencendo (60d)</p>
-              <p className={`text-2xl font-bold ${totaisFeriasEmpresa.vencendo > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisFeriasEmpresa.vencendo}</p>
+              <p className={`text-2xl font-semibold ${totaisFeriasEmpresa.vencendo > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisFeriasEmpresa.vencendo}</p>
             </div>
             <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Agendadas/Em gozo</p>
-              <p className="text-2xl font-bold text-indigo-600">{totaisFeriasEmpresa.agendadas}</p>
+              <p className="text-2xl font-semibold text-indigo-600">{totaisFeriasEmpresa.agendadas}</p>
             </div>
           </div>
 
           <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
             <input type="text" placeholder="Buscar funcionário..." value={buscaFerias} onChange={e => setBuscaFerias(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <div className="flex bg-surface-muted p-1 rounded-lg flex-wrap">
-              <button onClick={() => setFiltrosFerias(new Set())} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtrosFerias.size === 0 ? 'bg-navy text-white' : 'text-muted'}`}>
+              <button onClick={() => setFiltrosFerias(new Set())} className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${filtrosFerias.size === 0 ? 'bg-navy text-white' : 'text-muted'}`}>
                 Todos
               </button>
               {(['DISPONIVEL', 'EM_AQUISICAO', 'VENCIDAS', 'VENCENDO', 'AGENDADAS'] as const).map(f => (
                 <button key={f} onClick={() => alternarFiltroFerias(f)} aria-pressed={filtrosFerias.has(f)}
-                  className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtrosFerias.has(f) ? 'bg-navy text-white' : 'text-muted'}`}>
+                  className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${filtrosFerias.has(f) ? 'bg-navy text-white' : 'text-muted'}`}>
                   {filtrosFerias.has(f) ? '✓ ' : ''}{f === 'DISPONIVEL' ? 'Disponível' : f === 'EM_AQUISICAO' ? 'Em aquisição' : f === 'VENCIDAS' ? 'Vencidas' : f === 'VENCENDO' ? 'Vencendo' : 'Agendadas'}
                 </button>
               ))}
@@ -471,7 +471,7 @@ export default function FeriasAfastamentosPage() {
                       const zebra = idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface';
                       return periodos.length === 0 ? (
                         <tr key={l.nome} className={`${zebra} border-b border-line`}>
-                          <td className="px-3 py-2.5"><span className="font-bold text-title block">{l.nome}</span><span className="text-[12px] text-subtle font-medium">{l.cargo || '—'}</span>
+                          <td className="px-3 py-2.5"><span className="font-semibold text-title block">{l.nome}</span><span className="text-[12px] text-subtle font-medium">{l.cargo || '—'}</span>
                           {empresasCatalogoVisivel.length > 1 && (
                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block ml-1 ${corSeloEmpresa(l.empresaId)}`}>
                               <Icone emoji="🏭" /> {nomeEmpresa(l.empresaId)}
@@ -484,7 +484,7 @@ export default function FeriasAfastamentosPage() {
                           <tr key={`${l.nome}-${p.id}`} className={`${zebra} ${pi === linhas - 1 ? 'border-b border-line' : ''}`}>
                             {pi === 0 && (
                               <td className="px-3 py-2.5 align-top" rowSpan={linhas}>
-                                <span className="font-bold text-title block">{l.nome}</span>
+                                <span className="font-semibold text-title block">{l.nome}</span>
                                 <span className="text-[12px] text-subtle font-medium">{l.cargo || '—'}</span>
                           {empresasCatalogoVisivel.length > 1 && (
                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block ml-1 ${corSeloEmpresa(l.empresaId)}`}>
@@ -494,7 +494,7 @@ export default function FeriasAfastamentosPage() {
                               </td>
                             )}
                             <td className="px-3 py-2.5 text-[11px] font-semibold text-muted whitespace-nowrap">{fmtData(p.periodo_aquisitivo_inicio)} — {fmtData(p.periodo_aquisitivo_fim)}</td>
-                            <td className={`p-3 text-[11px] font-bold whitespace-nowrap ${p.vencida ? 'text-red-600' : p.vencendo ? 'text-amber-600' : 'text-muted'}`}>{fmtData(p.periodo_concessivo_fim)}</td>
+                            <td className={`p-3 text-[11px] font-semibold whitespace-nowrap ${p.vencida ? 'text-red-600' : p.vencendo ? 'text-amber-600' : 'text-muted'}`}>{fmtData(p.periodo_concessivo_fim)}</td>
                             <td className="px-3 py-2.5 text-[11px] font-semibold text-muted whitespace-nowrap">
                               {p.data_inicio_gozo ? (
                                 <>
@@ -544,15 +544,15 @@ export default function FeriasAfastamentosPage() {
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
             <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Ativos agora</p>
-              <p className={`text-2xl font-bold ${totaisAfast.ativos > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisAfast.ativos}</p>
+              <p className={`text-2xl font-semibold ${totaisAfast.ativos > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisAfast.ativos}</p>
             </div>
             <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Encerrados no mês</p>
-              <p className="text-2xl font-bold text-title">{totaisAfast.encerradosNoMes}</p>
+              <p className="text-2xl font-semibold text-title">{totaisAfast.encerradosNoMes}</p>
             </div>
             <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Total no histórico</p>
-              <p className="text-2xl font-bold text-title">{totaisAfast.total}</p>
+              <p className="text-2xl font-semibold text-title">{totaisAfast.total}</p>
             </div>
           </div>
 
@@ -561,7 +561,7 @@ export default function FeriasAfastamentosPage() {
               <input type="text" placeholder="Buscar funcionário ou tipo..." value={buscaAfast} onChange={e => setBuscaAfast(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <div className="flex bg-surface-muted p-1 rounded-lg">
                 {(['ATIVO', 'ENCERRADO', 'TODOS'] as const).map(f => (
-                  <button key={f} onClick={() => setFiltroAfast(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroAfast === f ? 'bg-navy text-white' : 'text-muted'}`}>
+                  <button key={f} onClick={() => setFiltroAfast(f)} className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${filtroAfast === f ? 'bg-navy text-white' : 'text-muted'}`}>
                     {f === 'ATIVO' ? 'Ativos' : f === 'ENCERRADO' ? 'Encerrados' : 'Todos'}
                   </button>
                 ))}
@@ -595,7 +595,7 @@ export default function FeriasAfastamentosPage() {
                     {afastamentosFiltrados.map((a, idx) => (
                       <tr key={a.id} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface'} border-b border-line`}>
                         <td className="px-3 py-2.5">
-                          <span className="font-bold text-title block">{a.funcionario_nome}</span>
+                          <span className="font-semibold text-title block">{a.funcionario_nome}</span>
                           <span className="text-[12px] text-subtle font-medium">{a.cargo || '—'}</span>
                           {empresasCatalogoVisivel.length > 1 && (
                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(a.empresa_id)}`}>
@@ -606,10 +606,10 @@ export default function FeriasAfastamentosPage() {
                         <td className="px-3 py-2.5 text-[11px] font-semibold text-indigo-700 whitespace-nowrap">{a.tipo}</td>
                         <td className="px-3 py-2.5 text-[11px] font-semibold text-muted whitespace-nowrap">{fmtData(a.data_inicio)}</td>
                         <td className="px-3 py-2.5 text-[11px] font-semibold text-muted whitespace-nowrap">{a.data_fim ? fmtData(a.data_fim) : <span className="text-amber-600">em aberto</span>}</td>
-                        <td className="px-3 py-2.5 text-right tabular-nums font-bold text-title">{a.dias}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-title">{a.dias}</td>
                         <td className="px-3 py-2.5 text-center whitespace-nowrap">
                           {a.status === 'ATIVO'
-                            ? <span className="text-[11px] font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full ">Ativo</span>
+                            ? <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200">Ativo</span>
                             : <span className="text-[11px] font-semibold bg-surface-muted text-muted px-2 py-0.5 rounded-full ">Encerrado</span>}
                         </td>
                         <td className="px-3 py-2.5 text-center whitespace-nowrap">
@@ -673,7 +673,7 @@ export default function FeriasAfastamentosPage() {
               </div>
             </div>
             <div className="flex gap-2 mt-5">
-              <button onClick={() => setModalPeriodo(null)} className="flex-1 bg-surface-muted hover:bg-line text-muted font-bold text-xs py-3 rounded-lg">Cancelar</button>
+              <button onClick={() => setModalPeriodo(null)} className={`${botaoCls('secundario', 'lg')} flex-1`}>Cancelar</button>
               <button onClick={salvarAgendamento} disabled={salvandoFerias} className={`${botaoCls('primario', 'sm')} flex-1`}>
                 {salvandoFerias ? 'Salvando...' : 'Agendar'}
               </button>
@@ -698,7 +698,7 @@ export default function FeriasAfastamentosPage() {
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <label className="block text-[12px] font-medium text-muted">Tipo</label>
-                  <button type="button" onClick={() => setMostrarNovoTipo(!mostrarNovoTipo)} className="text-[11px] font-bold text-indigo-600">+ Novo tipo</button>
+                  <button type="button" onClick={() => setMostrarNovoTipo(!mostrarNovoTipo)} className="text-[11px] font-semibold text-indigo-600">+ Novo tipo</button>
                 </div>
                 <select value={aTipo} onChange={e => setATipo(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">— Selecione —</option>
@@ -735,7 +735,7 @@ export default function FeriasAfastamentosPage() {
               </div>
             </div>
             <div className="flex gap-2 mt-5">
-              <button onClick={() => setModalAfast(false)} className="flex-1 bg-surface-muted hover:bg-line text-muted font-bold text-xs py-3 rounded-lg">Cancelar</button>
+              <button onClick={() => setModalAfast(false)} className={`${botaoCls('secundario', 'lg')} flex-1`}>Cancelar</button>
               <button onClick={salvarAfastamento} disabled={salvandoAfast} className={`${botaoCls('primario', 'sm')} flex-1`}>
                 {salvandoAfast ? 'Salvando...' : editAfastId ? 'Salvar' : 'Lançar'}
               </button>

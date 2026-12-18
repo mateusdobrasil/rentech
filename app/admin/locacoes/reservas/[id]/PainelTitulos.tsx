@@ -97,7 +97,7 @@ export default function PainelTitulos({ fichaId, accessToken, statusFicha, alter
           <p className="text-[12px] font-medium text-muted">Parcelas sugeridas pela condição de pagamento — ajuste se precisar</p>
           {editando.map((p, i) => (
             <div key={i} className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold w-10">{i + 1}ª</span>
+              <span className="text-xs font-semibold w-10">{i + 1}ª</span>
               <input placeholder="0,00" value={p.valor} onChange={e => setEditando(l => l!.map((x, j) => j === i ? { ...x, valor: mascaraMoedaBR(e.target.value) } : x))} inputMode="numeric" className="w-32 border border-line-strong rounded-lg px-2 py-1.5 text-sm text-right tabular-nums" />
               <input type="date" value={p.vencimento} onChange={e => setEditando(l => l!.map((x, j) => j === i ? { ...x, vencimento: e.target.value } : x))} className="border border-line-strong rounded-lg px-2 py-1.5 text-sm" />
               <span className="text-[11px] text-subtle">{p.descricao}</span>
@@ -105,8 +105,8 @@ export default function PainelTitulos({ fichaId, accessToken, statusFicha, alter
             </div>
           ))}
           <div className="flex flex-wrap justify-between items-center gap-2 pt-1">
-            <button onClick={() => setEditando(l => [...l!, { valor: '', vencimento: somarDias(l![l!.length - 1]?.vencimento || hoje, 30), descricao: '' }])} className="text-[11px] font-bold text-accent">+ parcela</button>
-            <span className={`text-xs font-bold ${Math.abs(totalEdit - info.saldo) < 0.01 ? 'text-emerald-700' : 'text-amber-700'}`}>Total {formatarMoeda(totalEdit)} de {formatarMoeda(info.saldo)}</span>
+            <button onClick={() => setEditando(l => [...l!, { valor: '', vencimento: somarDias(l![l!.length - 1]?.vencimento || hoje, 30), descricao: '' }])} className="text-[11px] font-semibold text-accent">+ parcela</button>
+            <span className={`text-xs font-semibold ${Math.abs(totalEdit - info.saldo) < 0.01 ? 'text-emerald-700' : 'text-amber-700'}`}>Total {formatarMoeda(totalEdit)} de {formatarMoeda(info.saldo)}</span>
             <div className="flex gap-2">
               <button onClick={() => setEditando(null)} className={botaoCls('secundario', 'sm')}>Cancelar</button>
               <button onClick={gerar} disabled={gerando} className={botaoCls('sucesso', 'sm')}>{gerando ? 'Gerando...' : 'Gerar títulos'}</button>

@@ -287,15 +287,15 @@ export default function PainelAuditoria() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
           <div className="bg-surface p-4 rounded-lg shadow-sm border-l-4 border-navy">
             <p className="text-[12px] font-medium text-muted">Total de Registos</p>
-            <p className="text-2xl font-bold text-title mt-1">{totalCount.toLocaleString('pt-BR')}</p>
+            <p className="text-2xl font-semibold text-title mt-1">{totalCount.toLocaleString('pt-BR')}</p>
           </div>
           <div className="bg-surface p-4 rounded-lg shadow-sm border-l-4 border-purple-500">
             <p className="text-[12px] font-medium text-muted">Carregados</p>
-            <p className="text-2xl font-bold text-purple-600 mt-1">{logs.length.toLocaleString('pt-BR')}</p>
+            <p className="text-2xl font-semibold text-purple-600 mt-1">{logs.length.toLocaleString('pt-BR')}</p>
           </div>
           <div className="bg-surface p-4 rounded-lg shadow-sm border-l-4 border-accent md:col-span-2">
             <p className="text-[12px] font-medium text-muted">Filtros Activos</p>
-            <p className="text-sm font-bold text-accent mt-1 truncate">
+            <p className="text-sm font-semibold text-accent mt-1 truncate">
               {temFiltro
                 ? [
                     filtroSetor && `Setor: ${filtroSetor}`,
@@ -361,7 +361,7 @@ export default function PainelAuditoria() {
           {temFiltro && (
             <button
               onClick={limparFiltros}
-              className="px-4 py-2.5 bg-red-50 border border-red-200 text-red-500 font-semibold text-xs rounded-lg hover:bg-red-100 transition-colors shrink-0"
+              className={`${botaoCls('perigo', 'sm')} shrink-0`}
             >
               ✕ Limpar
             </button>
@@ -406,7 +406,7 @@ export default function PainelAuditoria() {
 
                     <td className="p-4 text-center">
                       {log.setor ? (
-                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold tracking-wider border whitespace-nowrap ${SETOR_STYLE[log.setor] ?? 'bg-surface-muted text-muted border-line'}`}>
+                        <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold tracking-wider border whitespace-nowrap ${SETOR_STYLE[log.setor] ?? 'bg-surface-muted text-muted border-line'}`}>
                           {comIcones(SETOR_ICON[log.setor] ?? '•')} {log.setor}
                         </span>
                       ) : (
@@ -476,15 +476,15 @@ export default function PainelAuditoria() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
           <div className="bg-surface p-4 rounded-lg shadow-sm border-l-4 border-navy">
             <p className="text-[12px] font-medium text-muted">Total de Chamadas</p>
-            <p className="text-2xl font-bold text-title mt-1">{totalCountIntegracao.toLocaleString('pt-BR')}</p>
+            <p className="text-2xl font-semibold text-title mt-1">{totalCountIntegracao.toLocaleString('pt-BR')}</p>
           </div>
           <div className="bg-surface p-4 rounded-lg shadow-sm border-l-4 border-purple-500">
             <p className="text-[12px] font-medium text-muted">Carregadas</p>
-            <p className="text-2xl font-bold text-purple-600 mt-1">{logsIntegracao.length.toLocaleString('pt-BR')}</p>
+            <p className="text-2xl font-semibold text-purple-600 mt-1">{logsIntegracao.length.toLocaleString('pt-BR')}</p>
           </div>
           <div className="bg-surface p-4 rounded-lg shadow-sm border-l-4 border-accent md:col-span-2">
             <p className="text-[12px] font-medium text-muted">Filtros Activos</p>
-            <p className="text-sm font-bold text-accent mt-1 truncate">
+            <p className="text-sm font-semibold text-accent mt-1 truncate">
               {temFiltroIntegracao
                 ? [
                     filtroIntegracao && `Integração: ${INTEGRACAO_LABEL[filtroIntegracao] || filtroIntegracao}`,
@@ -540,7 +540,7 @@ export default function PainelAuditoria() {
           {temFiltroIntegracao && (
             <button
               onClick={limparFiltrosIntegracao}
-              className="px-4 py-2.5 bg-red-50 border border-red-200 text-red-500 font-semibold text-xs rounded-lg hover:bg-red-100 transition-colors shrink-0"
+              className={`${botaoCls('perigo', 'sm')} shrink-0`}
             >
               ✕ Limpar
             </button>
@@ -587,13 +587,13 @@ export default function PainelAuditoria() {
                     </td>
 
                     <td className="p-4">
-                      <span className="font-bold text-title block">
+                      <span className="font-semibold text-title block">
                         {comIcones(INTEGRACAO_LABEL[log.integracao] || log.integracao)}
                       </span>
                     </td>
 
                     <td className="p-4 text-center">
-                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-[11px] font-bold tracking-wider border whitespace-nowrap ${log.ambiente === 'PRODUCAO' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-surface-muted text-muted border-line'}`}>
+                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-[11px] font-semibold tracking-wider border whitespace-nowrap ${log.ambiente === 'PRODUCAO' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-surface-muted text-muted border-line'}`}>
                         {log.ambiente}
                       </span>
                     </td>
@@ -603,7 +603,7 @@ export default function PainelAuditoria() {
                     </td>
 
                     <td className="p-4 text-center">
-                      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold tracking-wider border whitespace-nowrap ${log.status === 'sucesso' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200'}`}>
+                      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold tracking-wider border whitespace-nowrap ${log.status === 'sucesso' ? 'bg-green-100 text-green-700 border-green-200' : 'bg-red-100 text-red-700 border-red-200'}`}>
                         {log.status === 'sucesso' ? <><Icone emoji="✅" /></> : <><Icone emoji="❌" /></>} {log.status}
                       </span>
                     </td>

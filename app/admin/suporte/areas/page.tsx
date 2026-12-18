@@ -126,7 +126,7 @@ export default function AreasSuportePage() {
 
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {semAtendente
-                    ? <span className="text-[11px] font-bold text-red-600 bg-red-50 px-2 py-1 rounded-lg"><Icone emoji="⚠" /> Sem atendentes — chamados ficam sem aviso</span>
+                    ? <span className="text-[11px] font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-lg"><Icone emoji="⚠" /> Sem atendentes — chamados ficam sem aviso</span>
                     : a.membros.map(m => <span key={m.perfil_id} className="text-[11px] font-semibold bg-surface-muted text-muted px-2 py-0.5 rounded-full">{usuarioPor.get(m.perfil_id)?.nome?.split(' ').slice(0, 2).join(' ') || '—'}{!m.receber_avisos && <> <Icone emoji="🔕" /></>}</span>)}
                 </div>
 
@@ -235,7 +235,7 @@ export default function AreasSuportePage() {
                       </div>
                       {m && (
                         <button onClick={() => setForm({ ...form, membros: form.membros.map(x => x.perfil_id === u.id ? { ...x, receber_avisos: !x.receber_avisos } : x) })}
-                          className={`text-[11px] font-bold px-2 py-1 rounded-lg shrink-0 ${m.receber_avisos ? 'bg-accent text-white' : 'bg-surface-muted text-subtle'}`}>
+                          className={`text-[11px] font-semibold px-2 py-1 rounded-lg shrink-0 ${m.receber_avisos ? 'bg-accent text-white' : 'bg-surface-muted text-subtle'}`}>
                           {m.receber_avisos ? <><Icone emoji="🔔" /> Avisos</> : <><Icone emoji="🔕" /> Sem aviso</>}
                         </button>
                       )}
@@ -254,7 +254,7 @@ export default function AreasSuportePage() {
 function Mini({ rotulo, valor, alerta }: { rotulo: string; valor: React.ReactNode; alerta?: boolean }) {
   return (
     <div className={`rounded-lg py-2 ${alerta ? 'bg-red-50 text-red-600' : 'bg-surface-alt text-title'}`}>
-      <div className="text-sm font-bold">{comIcones(valor)}</div>
+      <div className="text-sm font-semibold">{comIcones(valor)}</div>
       <div className="text-[12px] font-medium text-subtle mt-0.5">{rotulo}</div>
     </div>
   );

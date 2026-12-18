@@ -14,6 +14,7 @@
 // "Sair" da Navbar) — ver deslogarPorInatividade. Isso vale pra TODA página do
 // admin, não só pras que exigem 2FA, já que ExigirMFA está montado em todas
 // via app/admin/layout.tsx.
+import { botaoCls } from '../components/ui/erp';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../lib/supabase';
@@ -184,9 +185,9 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="bg-surface p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
           <div className="text-5xl mb-4"><Icone emoji="🔐" /></div>
-          <h2 className="text-xl font-bold text-title mb-2">Autenticação em Duas Etapas Obrigatória</h2>
+          <h2 className="text-xl font-semibold text-title mb-2">Autenticação em Duas Etapas Obrigatória</h2>
           <p className="text-sm text-muted mb-6">Esta área exige autenticação em duas etapas (2FA) ativa. Ative em Minha Conta antes de continuar.</p>
-          <button onClick={() => router.push('/admin/conta')} className="bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs w-full hover:bg-navy-hover transition-colors">
+          <button onClick={() => router.push('/admin/conta')} className={`${botaoCls('primario', 'lg')} w-full`}>
             Ir para Minha Conta
           </button>
         </div>
@@ -208,14 +209,14 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="bg-surface p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-line">
           <div className="text-5xl mb-4">{modoEmail ? <><Icone emoji="📧" /></> : <><Icone emoji="🔐" /></>}</div>
-          <h2 className="text-xl font-bold text-title mb-2">Confirme sua identidade</h2>
+          <h2 className="text-xl font-semibold text-title mb-2">Confirme sua identidade</h2>
 
           {!modoEmail ? (
             <>
               <p className="text-sm text-muted mb-6">Digite o código do seu aplicativo autenticador para continuar.</p>
               {campoCodigo(confirmar)}
               {erro && <p className="text-xs text-red-600 font-semibold mb-3">{erro}</p>}
-              <button onClick={confirmar} disabled={verificando || codigo.length !== 6} className="w-full bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs hover:bg-navy-hover transition-colors disabled:opacity-50">
+              <button onClick={confirmar} disabled={verificando || codigo.length !== 6} className={`${botaoCls('primario', 'lg')} w-full`}>
                 {verificando ? 'Verificando...' : 'Confirmar'}
               </button>
               <button onClick={() => trocarModo(true)} className="mt-4 text-xs font-semibold text-accent hover:underline">
@@ -228,13 +229,13 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
                 Enviamos um código de 6 dígitos para o e-mail do seu login. Ele vale por 10 minutos e libera <strong>só este acesso</strong>, neste navegador.
               </p>
               {!emailEnviadoPara ? (
-                <button onClick={pedirCodigoEmail} disabled={enviandoEmail} className="w-full bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs hover:bg-navy-hover transition-colors disabled:opacity-50 mb-3">
+                <button onClick={pedirCodigoEmail} disabled={enviandoEmail} className={`${botaoCls('primario', 'lg')} w-full mb-3`}>
                   {enviandoEmail ? 'Enviando...' : <><Icone emoji="📧" /> Enviar código por e-mail</>}
                 </button>
               ) : (
                 <>
                   {campoCodigo(confirmarCodigoEmail)}
-                  <button onClick={confirmarCodigoEmail} disabled={verificando || codigo.length !== 6} className="w-full bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs hover:bg-navy-hover transition-colors disabled:opacity-50 mb-2">
+                  <button onClick={confirmarCodigoEmail} disabled={verificando || codigo.length !== 6} className={`${botaoCls('primario', 'lg')} w-full mb-2`}>
                     {verificando ? 'Verificando...' : 'Confirmar código do e-mail'}
                   </button>
                   <button onClick={pedirCodigoEmail} disabled={enviandoEmail} className="text-[11px] font-semibold text-muted hover:text-accent disabled:opacity-50">

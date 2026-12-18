@@ -56,7 +56,7 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
         {p.horizontes.map(h => (
           <div key={h.dias} className="bg-surface p-4 rounded-xl border border-line shadow-sm">
             <p className="text-[12px] font-medium text-muted">Próximos {h.dias} dias · até {dm(h.ate)}</p>
-            <p className={`text-xl font-bold mt-1 ${h.saldo < 0 ? 'text-red-600' : 'text-title'}`}>{h.saldo < 0 ? '−' : '+'}{BRL(Math.abs(h.saldo))}</p>
+            <p className={`text-xl font-semibold mt-1 ${h.saldo < 0 ? 'text-red-600' : 'text-title'}`}>{h.saldo < 0 ? '−' : '+'}{BRL(Math.abs(h.saldo))}</p>
             <p className="text-[11px] text-muted mt-1">
               <span className="inline-block w-2 h-2 rounded-sm mr-1 align-middle" style={{ background: COR_ENTRADA }} />entradas {BRL(h.entradas)}
               <span className="inline-block w-2 h-2 rounded-sm ml-3 mr-1 align-middle" style={{ background: COR_SAIDA }} />saídas {BRL(h.saidas)}
@@ -67,7 +67,7 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
 
       <section className="bg-surface rounded-xl border border-line shadow-sm p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <p className="text-xs font-bold text-title">Entradas e saídas previstas por semana</p>
+          <p className="text-xs font-semibold text-title">Entradas e saídas previstas por semana</p>
           <div className="flex items-center gap-4 text-[11px] text-muted">
             <span><span className="inline-block w-2.5 h-2.5 rounded-sm mr-1 align-middle" style={{ background: COR_ENTRADA }} />Entradas (a receber)</span>
             <span><span className="inline-block w-2.5 h-2.5 rounded-sm mr-1 align-middle" style={{ background: COR_SAIDA }} />Saídas (a pagar + OPs)</span>
@@ -77,7 +77,7 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
         {verTabela ? <TabelaSemanas semanas={p.semanas} /> : (
           <>
             <GraficoEntradasSaidas semanas={p.semanas} />
-            <p className="text-xs font-bold text-title mt-5 mb-1">Saldo acumulado previsto (variação a partir de hoje)</p>
+            <p className="text-xs font-semibold text-title mt-5 mb-1">Saldo acumulado previsto (variação a partir de hoje)</p>
             <GraficoSaldo semanas={p.semanas} />
           </>
         )}
@@ -162,7 +162,7 @@ function Tooltip({ x, y, linhas }: { x: number; y: number; linhas: string[] }) {
   return (
     <div className="pointer-events-none absolute z-10 bg-navy text-white text-[11px] rounded-lg px-2.5 py-1.5 shadow-lg whitespace-nowrap"
       style={{ left: `${(x / L) * 100}%`, top: y, transform: 'translate(-50%, -110%)' }}>
-      {linhas.map((l, i) => <div key={i} className={i === 0 ? 'font-bold' : ''}>{l}</div>)}
+      {linhas.map((l, i) => <div key={i} className={i === 0 ? 'font-semibold' : ''}>{l}</div>)}
     </div>
   );
 }

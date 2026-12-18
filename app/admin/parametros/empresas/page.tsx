@@ -103,7 +103,7 @@ export default function EmpresasPage() {
             </div>
 
             {!dados ? (
-              <p className="text-center py-12 text-subtle font-semibold text-xs">Carregando...</p>
+              <p className="py-12 text-center text-sm text-muted">Carregando...</p>
             ) : (
               <div className="divide-y divide-line">
                 {dados.podeCredenciais && (
@@ -115,7 +115,7 @@ export default function EmpresasPage() {
                     <span className="text-[11px] font-medium text-accent"><Icone emoji="🔐" /> Credenciais ›</span>
                   </button>
                 )}
-                {filtradas.length === 0 && <p className="text-center py-12 text-subtle font-semibold text-xs">Nenhuma empresa encontrada.</p>}
+                {filtradas.length === 0 && <p className="py-12 text-center text-sm text-muted">Nenhuma empresa encontrada.</p>}
                 {filtradas.map(e => (
                   <div key={e.id} className={`flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-surface-alt ${e.ativo === false ? 'opacity-50' : ''}`}>
                     <button onClick={() => setAberta({ tipo: 'empresa', id: e.id })} className="flex-1 min-w-0 text-left">
@@ -133,8 +133,8 @@ export default function EmpresasPage() {
                     </button>
                     <div className="flex items-center gap-3">
                       <span className="text-[11px] font-semibold text-muted whitespace-nowrap">{dados.funcionarios[e.id] || 0} funcionário(s)</span>
-                      <button onClick={() => setAberta({ tipo: 'empresa', id: e.id })} className="bg-blue-50 border border-blue-200 text-sky-700 font-semibold text-[11px] px-3 py-1.5 rounded-md hover:bg-blue-100">Abrir</button>
-                      <button onClick={() => excluir(e)} className="bg-red-50 border border-red-200 text-red-600 font-semibold text-[11px] px-3 py-1.5 rounded-md hover:bg-red-100">Excluir</button>
+                      <button onClick={() => setAberta({ tipo: 'empresa', id: e.id })} className={botaoCls('secundario', 'sm')}>Abrir</button>
+                      <button onClick={() => excluir(e)} className={botaoCls('perigo', 'sm')}>Excluir</button>
                     </div>
                   </div>
                 ))}

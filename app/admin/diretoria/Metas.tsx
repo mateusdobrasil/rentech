@@ -71,7 +71,7 @@ export default function Metas({ accessToken, empresaId, empresaNome }: { accessT
     <section className="bg-surface rounded-xl border border-line shadow-sm p-5">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
-          <p className="text-sm font-bold text-title">Metas mensais — {empresaNome}</p>
+          <p className="text-sm font-semibold text-title">Metas mensais — {empresaNome}</p>
           <p className="text-xs text-muted">Em reais. Deixe em branco o que não tiver meta. Tetos: o Diretor avisa ao passar de 80% e de 100% (OPs) ou do teto (inadimplência).</p>
         </div>
         <div className="flex items-center gap-2">
@@ -90,7 +90,7 @@ export default function Metas({ accessToken, empresaId, empresaNome }: { accessT
           {(progresso.metas as any[]).filter(m => m.meta).map(m => (
             <div key={m.tipo} className="bg-canvas rounded-lg p-3">
               <p className="text-[12px] font-medium text-muted">{TIPOS.find(t => t.tipo === m.tipo)?.rotulo} · mês atual</p>
-              <p className="text-sm font-bold text-title mt-0.5">{m.realizado == null ? 'sem dado' : `${String(m.pct_da_meta).replace('.', ',')}%`}</p>
+              <p className="text-sm font-semibold text-title mt-0.5">{m.realizado == null ? 'sem dado' : `${String(m.pct_da_meta).replace('.', ',')}%`}</p>
               <p className="text-[11px] text-muted">{m.realizado == null ? '' : `${formatarMoeda(m.realizado)} de ${formatarMoeda(m.meta)}`}</p>
             </div>
           ))}

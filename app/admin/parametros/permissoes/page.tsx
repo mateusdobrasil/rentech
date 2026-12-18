@@ -607,7 +607,7 @@ export default function GestaoPermissoes() {
                         </div>
                       </div>
                       <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className={`px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest ${getBadgeColor(user.permissao)}`}>
+                        <span className={`px-3 py-1 border rounded-full text-[11px] font-semibold tracking-widest ${getBadgeColor(user.permissao)}`}>
                           {user.permissao}
                         </span>
                         <button onClick={() => abrirModalEdicao(user)} className={`${botaoCls('secundario', 'sm')} shrink-0`}>
@@ -654,7 +654,7 @@ export default function GestaoPermissoes() {
                             )}
                           </td>
                           <td className="p-4">
-                            <span className={`px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest ${getBadgeColor(user.permissao)}`}>
+                            <span className={`px-3 py-1 border rounded-full text-[11px] font-semibold tracking-widest ${getBadgeColor(user.permissao)}`}>
                               {user.permissao}
                             </span>
                             <span className="block text-[12px] text-muted font-medium mt-1"><Icone emoji="🏢" /> {descricaoEmpresasDe(user)}</span>
@@ -731,7 +731,7 @@ export default function GestaoPermissoes() {
 
               <div className="pt-2 flex gap-2">
                 {editandoPaginaId && (
-                  <button onClick={() => { setFormPagina(formPaginaPadrao); setEditandoPaginaId(null); }} className="bg-surface-muted text-muted font-bold text-[11px] px-4 py-3 rounded-lg hover:bg-line transition-colors">
+                  <button onClick={() => { setFormPagina(formPaginaPadrao); setEditandoPaginaId(null); }} className={botaoCls('secundario', 'lg')}>
                     Limpar
                   </button>
                 )}
@@ -777,7 +777,7 @@ export default function GestaoPermissoes() {
             
             <div className="overflow-auto flex-grow">
               {paginasFiltradas.length === 0 ? (
-                <p className="text-center py-12 text-subtle font-semibold text-xs">Nenhuma rota configurada nesta visualização.</p>
+                <p className="py-12 text-center text-sm text-muted">Nenhuma rota configurada nesta visualização.</p>
               ) : (
                 <>
                   {/* Mobile: cartões empilhados */}
@@ -788,7 +788,7 @@ export default function GestaoPermissoes() {
                         <code className="text-xs text-accent font-mono bg-blue-50/70 border border-blue-100 rounded px-1.5 py-0.5 mt-1 inline-block">{p.endereco_route}</code>
                         <div className="flex flex-wrap gap-1 mt-2">
                           {p.permissoes_permitidas.map(perm => (
-                            <span key={perm} className={`px-2 py-0.5 border rounded-full text-[11px] font-bold tracking-wider ${getBadgeColor(perm)}`}>
+                            <span key={perm} className={`px-2 py-0.5 border rounded-full text-[11px] font-semibold tracking-wider ${getBadgeColor(perm)}`}>
                               {perm}
                             </span>
                           ))}
@@ -797,10 +797,10 @@ export default function GestaoPermissoes() {
                           )}
                         </div>
                         <div className="flex items-center gap-2 mt-3">
-                          <button onClick={() => prepararEdicaoPagina(p)} className="flex-1 bg-blue-50 border border-blue-200 text-sky-700 font-semibold text-[11px] px-3 py-2 rounded-md hover:bg-blue-100 transition-colors">
+                          <button onClick={() => prepararEdicaoPagina(p)} className={`${botaoCls('secundario', 'sm')} flex-1`}>
                             Editar
                           </button>
-                          <button onClick={() => deletarMapeamentoPagina(p.id!, p.nome_pagina)} className="flex-1 bg-red-50 border border-red-200 text-red-600 font-semibold text-[11px] px-3 py-2 rounded-md hover:bg-red-100 transition-colors">
+                          <button onClick={() => deletarMapeamentoPagina(p.id!, p.nome_pagina)} className={`${botaoCls('perigo', 'sm')} flex-1`}>
                             Excluir
                           </button>
                         </div>
@@ -827,7 +827,7 @@ export default function GestaoPermissoes() {
                           <td className="p-4">
                             <div className="flex flex-wrap gap-1 max-w-[400px]">
                               {p.permissoes_permitidas.map(perm => (
-                                <span key={perm} className={`px-2 py-0.5 border rounded-full text-[11px] font-bold tracking-wider ${getBadgeColor(perm)}`}>
+                                <span key={perm} className={`px-2 py-0.5 border rounded-full text-[11px] font-semibold tracking-wider ${getBadgeColor(perm)}`}>
                                   {perm}
                                 </span>
                               ))}
@@ -838,10 +838,10 @@ export default function GestaoPermissoes() {
                           </td>
                           <td className="p-4 text-center">
                             <div className="flex justify-center items-center gap-2">
-                              <button onClick={() => prepararEdicaoPagina(p)} className="bg-blue-50 border border-blue-200 text-sky-700 font-semibold text-[11px] px-3 py-1.5 rounded-md hover:bg-blue-100 transition-colors">
+                              <button onClick={() => prepararEdicaoPagina(p)} className={botaoCls('secundario', 'sm')}>
                                 Editar
                               </button>
-                              <button onClick={() => deletarMapeamentoPagina(p.id!, p.nome_pagina)} className="bg-red-50 border border-red-200 text-red-600 font-semibold text-[11px] px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors">
+                              <button onClick={() => deletarMapeamentoPagina(p.id!, p.nome_pagina)} className={botaoCls('perigo', 'sm')}>
                                 Excluir
                               </button>
                             </div>
@@ -897,7 +897,7 @@ export default function GestaoPermissoes() {
           <div className="flex-grow bg-surface rounded-xl shadow-sm border border-line overflow-hidden flex flex-col h-full">
             <div className="overflow-auto flex-grow">
               {setores.length === 0 ? (
-                <p className="text-center py-12 text-subtle font-semibold text-xs">Nenhum setor cadastrado.</p>
+                <p className="py-12 text-center text-sm text-muted">Nenhum setor cadastrado.</p>
               ) : (
                 <>
                   {/* Mobile: cartões empilhados */}
@@ -908,14 +908,14 @@ export default function GestaoPermissoes() {
                       return (
                         <div key={s.id} className="bg-surface-alt rounded-lg border border-line p-3 flex items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <span className={`inline-block px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest ${getBadgeColor(s.nome)}`}>
+                            <span className={`inline-block px-3 py-1 border rounded-full text-[11px] font-semibold tracking-widest ${getBadgeColor(s.nome)}`}>
                               {s.nome}
                             </span>
                             <p className="text-[11px] text-muted font-semibold mt-1.5">
                               {paginasComUso} página(s) · {usuariosComUso} colaborador(es)
                             </p>
                           </div>
-                          <button onClick={() => removerSetor(s)} className="shrink-0 bg-red-50 border border-red-200 text-red-600 font-semibold text-[11px] px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors">
+                          <button onClick={() => removerSetor(s)} className={`${botaoCls('perigo', 'sm')} shrink-0`}>
                             Excluir
                           </button>
                         </div>
@@ -939,7 +939,7 @@ export default function GestaoPermissoes() {
                         return (
                           <tr key={s.id} className="hover:bg-surface-alt transition-colors">
                             <td className="p-4">
-                              <span className={`px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest ${getBadgeColor(s.nome)}`}>
+                              <span className={`px-3 py-1 border rounded-full text-[11px] font-semibold tracking-widest ${getBadgeColor(s.nome)}`}>
                                 {s.nome}
                               </span>
                             </td>
@@ -947,7 +947,7 @@ export default function GestaoPermissoes() {
                               {paginasComUso} página(s) · {usuariosComUso} colaborador(es)
                             </td>
                             <td className="p-4 text-center">
-                              <button onClick={() => removerSetor(s)} className="bg-red-50 border border-red-200 text-red-600 font-semibold text-[11px] px-3 py-1.5 rounded-md hover:bg-red-100 transition-colors">
+                              <button onClick={() => removerSetor(s)} className={botaoCls('perigo', 'sm')}>
                                 Excluir
                               </button>
                             </td>
@@ -1145,9 +1145,9 @@ export default function GestaoPermissoes() {
       {modalNovoUsuario && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[calc(100dvh-2rem)]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white shrink-0">
-              <h3 className="font-bold text-sm">Registrar Novo Usuário</h3>
-              <button onClick={() => setModalNovoUsuario(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
+              <h3 className="text-base font-semibold text-title">Registrar Novo Usuário</h3>
+              <button onClick={() => setModalNovoUsuario(false)} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
 
             <div className="p-6 space-y-4 overflow-y-auto">
@@ -1185,7 +1185,7 @@ export default function GestaoPermissoes() {
                   <button
                     type="button"
                     onClick={() => setNovoUsuario({ ...novoUsuario, senha: gerarSenhaAleatoria() })}
-                    className="shrink-0 bg-surface-muted hover:bg-line text-muted font-bold text-[11px] px-3 rounded-lg transition-colors"
+                    className={`${botaoCls('secundario', 'sm')} shrink-0`}
                   >
                     <Icone emoji="🎲" /> Gerar
                   </button>
@@ -1231,7 +1231,7 @@ export default function GestaoPermissoes() {
             </div>
             {/* Botões fora da área que rola: sempre visíveis, mesmo em tela baixa */}
             <div className="shrink-0 px-6 pb-6 pt-4 border-t border-line bg-surface flex gap-3">
-              <button onClick={() => setModalNovoUsuario(false)} className="flex-1 py-3.5 bg-surface-muted text-muted font-bold text-[11px] rounded-lg hover:bg-line transition-colors">Cancelar</button>
+              <button onClick={() => setModalNovoUsuario(false)} className={`${botaoCls('secundario', 'lg')} flex-1`}>Cancelar</button>
               <button onClick={criarNovoUsuario} disabled={criandoUsuario} className={`${botaoCls('primario', 'sm')} flex-1`}>{criandoUsuario ? '...' : 'Registrar Usuário'}</button>
             </div>
           </div>
@@ -1242,14 +1242,14 @@ export default function GestaoPermissoes() {
       {modalEdicao.open && modalEdicao.user && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[calc(100dvh-2rem)]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white shrink-0">
-              <h3 className="font-bold text-sm">Privilégios de Acesso</h3>
-              <button onClick={() => setModalEdicao({ open: false, user: null })} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
+              <h3 className="text-base font-semibold text-title">Privilégios de Acesso</h3>
+              <button onClick={() => setModalEdicao({ open: false, user: null })} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
             
             <div className="p-6 space-y-6 overflow-y-auto">
               <div className="bg-surface-alt border border-line p-4 rounded-lg text-center shadow-inner">
-                <div className="w-14 h-16 bg-accent text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-2">
+                <div className="w-14 h-16 bg-accent text-white rounded-full flex items-center justify-center text-xl font-semibold mx-auto mb-2">
                   {modalEdicao.user.nome.charAt(0)}
                 </div>
                 <strong className="block text-base text-title font-semibold">{modalEdicao.user.nome}</strong>
@@ -1414,7 +1414,7 @@ export default function GestaoPermissoes() {
             </div>
             {/* Botões fora da área que rola: sempre visíveis, mesmo em tela baixa */}
             <div className="shrink-0 px-6 pb-6 pt-4 border-t border-line bg-surface flex gap-3">
-              <button onClick={() => setModalEdicao({ open: false, user: null })} className="flex-1 py-3.5 bg-surface-muted text-muted font-bold text-[11px] rounded-lg hover:bg-line transition-colors">Cancelar</button>
+              <button onClick={() => setModalEdicao({ open: false, user: null })} className={`${botaoCls('secundario', 'lg')} flex-1`}>Cancelar</button>
               <button onClick={salvarPermissao} disabled={loading} className={`${botaoCls('primario', 'sm')} flex-1`}>{loading ? '...' : 'Salvar Regras'}</button>
             </div>
           </div>

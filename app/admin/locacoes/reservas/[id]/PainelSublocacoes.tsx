@@ -50,10 +50,10 @@ export default function PainelSublocacoes({ fichaId, accessToken, versao, podeSu
                     {s.correcao && <p className="text-[11px] text-red-600">↩ {s.correcao}</p>}</td>
                   <td className="px-3 py-2 text-right">{formatarMoeda(s.receita)}</td>
                   <td className="px-3 py-2 text-right">{formatarMoeda(s.custo)}</td>
-                  <td className={`p-2 text-right font-bold ${s.margem < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(s.margem)}</td>
+                  <td className={`p-2 text-right font-semibold ${s.margem < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(s.margem)}</td>
                 </tr>
               ))}
-              <tr className="font-bold">
+              <tr className="font-semibold">
                 <td className="px-3 py-2" colSpan={2}>Total</td><td className="px-3 py-2 text-right">{formatarMoeda(m.receita)}</td><td className="px-3 py-2 text-right">{formatarMoeda(m.custo)}</td>
                 <td className={`p-2 text-right ${m.margem < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(m.margem)}{m.receita > 0 ? ` (${Math.round((m.margem / m.receita) * 100)}%)` : ''}</td>
               </tr>

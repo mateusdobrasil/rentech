@@ -178,7 +178,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
       <div className="flex flex-wrap gap-2 mb-6">
         <button
           onClick={() => setFiltroStatus('TODOS')}
-          className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
+          className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-all ${
             filtroStatus === 'TODOS'
               ? 'bg-navy text-white border-navy ring-2 ring-offset-1 ring-navy'
               : 'bg-surface text-title border-line-strong hover:bg-surface-alt'
@@ -190,7 +190,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
           <button
             key={s}
             onClick={() => setFiltroStatus(filtroStatus === s ? 'TODOS' : s)}
-            className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${COR_STATUS[s]} ${
+            className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-all ${COR_STATUS[s]} ${
               filtroStatus === s ? 'ring-2 ring-offset-1 ring-current' : filtroStatus !== 'TODOS' ? 'opacity-40' : ''
             }`}
           >
@@ -207,9 +207,9 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
           >
             <span className="text-xs font-medium text-muted flex items-center gap-2">
               <Icone emoji="🚫" /> Desabilitados para WhatsApp
-              <span className="text-[11px] bg-surface-muted text-muted px-2 py-0.5 rounded-full font-bold">{desabilitados.length}</span>
+              <span className="text-[11px] bg-surface-muted text-muted px-2 py-0.5 rounded-full font-semibold">{desabilitados.length}</span>
             </span>
-            <span className="text-xs font-bold text-accent">{desabilitadosAberto ? '▲ Ocultar' : '▼ Ver'}</span>
+            <span className="text-xs font-semibold text-accent">{desabilitadosAberto ? '▲ Ocultar' : '▼ Ver'}</span>
           </button>
           {desabilitadosAberto && (
             <div className="border-t border-line p-4 flex flex-wrap gap-2">
@@ -263,7 +263,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
 
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span className="text-[11px] font-semibold text-muted">{l.origem ? comIcones((ROTULO_ORIGEM[l.origem] || l.origem)) : '—'}</span>
-                  {l.funcionario.ponto_whatsapp_ativo && <span className="text-[11px] bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded-full font-medium">WhatsApp habilitado</span>}
+                  {l.funcionario.ponto_whatsapp_ativo && <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200">WhatsApp habilitado</span>}
                 </div>
               </div>
             ))}
@@ -291,7 +291,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
                         <div className="font-semibold text-title">{l.funcionario.nome_completo}</div>
                         <div className="text-[11px] text-subtle font-medium flex items-center gap-1.5">
                           {l.funcionario.cargo || 'Sem função'}
-                          {l.funcionario.ponto_whatsapp_ativo && <span className="text-[11px] bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded-full font-medium">WhatsApp habilitado</span>}
+                          {l.funcionario.ponto_whatsapp_ativo && <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200">WhatsApp habilitado</span>}
                         </div>
                       </td>
                       <td className="px-3 py-2.5 font-medium">{l.e1 || '--:--'}</td>

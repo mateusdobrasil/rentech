@@ -94,7 +94,7 @@ function CalendarioFolgas({ solicitacoes }: { solicitacoes: SolicitacaoHistorico
               <div key={di} className={`min-h-[64px] p-1.5 border-r border-line last:border-r-0 ${!iso ? 'bg-surface-alt' : ehHoje ? 'bg-cyan-50' : ''}`}>
                 {iso && (
                   <>
-                    <span className={`block text-[11px] font-bold mb-1 ${ehHoje ? 'text-cyan-700' : 'text-subtle'}`}>{iso.split('-')[2]}</span>
+                    <span className={`block text-[11px] font-semibold mb-1 ${ehHoje ? 'text-cyan-700' : 'text-subtle'}`}>{iso.split('-')[2]}</span>
                     <div className="space-y-0.5">
                       {nomes.map((nome, ni) => (
                         <span key={ni} className="block text-[11px] font-semibold text-cyan-800 bg-cyan-50 border border-cyan-200 rounded px-1 py-0.5 truncate" title={nome}>
@@ -210,7 +210,7 @@ export default function SolicitacoesFolga({ usuarioAtual, accessToken, onCountCh
               ) : (
                 solicitacoesFiltradas.map((s) => (
                   <tr key={s.id} className="hover:bg-surface-alt transition-colors">
-                    <td className="p-4 font-bold text-title">{s.funcionario_nome}</td>
+                    <td className="p-4 font-semibold text-title">{s.funcionario_nome}</td>
                     <td className="p-4 font-semibold">{formatarPeriodo(s)}</td>
                     <td className="p-4 text-xs text-muted">{s.motivo}</td>
                     <td className="p-4">
@@ -225,7 +225,7 @@ export default function SolicitacoesFolga({ usuarioAtual, accessToken, onCountCh
                       {s.status === 'PENDENTE' ? (
                         <div className="flex gap-2 justify-end">
                           <button disabled={processandoId !== null} onClick={() => aprovar(s.id)} className={botaoCls('sucesso', 'sm')}>{processandoId === s.id ? '...' : '✓ Aprovar'}</button>
-                          <button disabled={processandoId !== null} onClick={() => rejeitar(s.id)} className="bg-red-50 hover:bg-red-100 disabled:opacity-50 text-red-600 px-3 py-2 rounded-lg text-[11px] font-bold transition-colors">{processandoId === s.id ? '...' : '✕ Rejeitar'}</button>
+                          <button disabled={processandoId !== null} onClick={() => rejeitar(s.id)} className={botaoCls('perigo', 'sm')}>{processandoId === s.id ? '...' : '✕ Rejeitar'}</button>
                         </div>
                       ) : s.status === 'REJEITADA' ? (
                         <button onClick={() => setRespostaAberta(s)} className="text-accent hover:underline font-semibold text-[11px]"><Icone emoji="👁" /> Ver resposta</button>

@@ -110,12 +110,12 @@ export default function AssistenteManuais() {
     <div className="fixed z-40 inset-0 sm:inset-auto sm:bottom-5 sm:right-5 sm:w-[420px] sm:h-[min(640px,calc(100vh-110px))] bg-surface sm:rounded-xl shadow-2xl border border-line flex flex-col overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-4 py-3 bg-navy text-white">
         <div className="min-w-0">
-          <p className="text-sm font-bold truncate"><Icone emoji="💬" /> Pergunte sobre o sistema</p>
+          <p className="text-sm font-semibold truncate"><Icone emoji="💬" /> Pergunte sobre o sistema</p>
           <p className="text-[11px] text-white/70 truncate">Onde fica uma tela, um botão, um relatório, como fazer algo.</p>
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <button onClick={abrirLista} title="Minhas conversas" className={`text-[11px] font-bold px-2 py-1 rounded ${verConversas ? 'bg-white/20' : 'hover:bg-white/10'}`}>Conversas</button>
-          <button onClick={nova} title="Nova conversa" className="text-[11px] font-bold px-2 py-1 rounded hover:bg-white/10">+ Nova</button>
+          <button onClick={abrirLista} title="Minhas conversas" className={`text-[11px] font-semibold px-2 py-1 rounded ${verConversas ? 'bg-white/20' : 'hover:bg-white/10'}`}>Conversas</button>
+          <button onClick={nova} title="Nova conversa" className="text-[11px] font-semibold px-2 py-1 rounded hover:bg-white/10">+ Nova</button>
           <button onClick={() => setAberto(false)} title="Fechar" className="text-lg leading-none px-2 hover:text-white/70">✕</button>
         </div>
       </div>

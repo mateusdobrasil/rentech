@@ -219,7 +219,7 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
             <button onClick={() => marcarVisiveis(true)} className={botaoCls('secundario', 'sm')}><Icone emoji="☑" /> Marcar {busca ? 'os filtrados' : 'todos'}</button>
             <button onClick={() => marcarVisiveis(false)} className={botaoCls('secundario', 'sm')}><Icone emoji="☐" /> Desmarcar {busca ? 'os filtrados' : 'todos'}</button>
             <button onClick={aplicarDatasPadraoNosMarcados} title="Volta as datas de todos os marcados para as datas padrão"
-              className="text-[11px] font-bold text-amber-700 px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100">↺ Datas padrão nos marcados</button>
+              className={botaoCls('secundario', 'sm')}>↺ Datas padrão nos marcados</button>
             <span className="ml-auto text-[11px] font-semibold text-title ">{marcados} marcado(s)</span>
           </div>
 
@@ -246,7 +246,7 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
                         <input type="checkbox" checked={l.marcado} onChange={e => mudarLinha(nome, { marcado: e.target.checked })} className="w-4 h-4 accent-navy cursor-pointer" />
                       </td>
                       <td className="px-3 py-2.5">
-                        <span className="font-bold text-title block">{nome}</span>
+                        <span className="font-semibold text-title block">{nome}</span>
                         <span className="text-[12px] text-subtle font-medium">{f ? [f.cargo, f.departamento].filter(Boolean).join(' · ') || '—' : 'Fora da lista de ativos'}</span>
                         {ferias.length > 0 && (
                           <span className="block text-[11px] font-semibold text-sky-700 mt-0.5">
@@ -299,7 +299,7 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
               <div key={r.id} className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
                 <div className="p-4 flex flex-wrap items-center gap-3">
                   <button onClick={() => alternarAberto(r.id)} className="flex-1 min-w-[220px] text-left">
-                    <span className="font-bold text-title block"><Icone emoji="🎄" /> {r.descricao}</span>
+                    <span className="font-semibold text-title block"><Icone emoji="🎄" /> {r.descricao}</span>
                     <span className="text-xs text-muted font-semibold">
                       {periodo(r.dataInicio, r.dataFim)} · {r.colaboradores.length} colaborador(es)
                       {fora > 0 && <> · {fora} com datas próprias</>}

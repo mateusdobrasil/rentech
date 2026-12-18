@@ -8,7 +8,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { relatorioCustoFolhaAction } from '../actions-custo-folha';
 import { formatarMoeda, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
-import { tab } from '../../../components/ui/erp';
+import { tab, botaoCls } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
 
 const BRL = formatarMoeda;
@@ -141,7 +141,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
         <div><label className={`${rotulo} block mb-1`}>Visão</label>
           <div className="flex bg-surface-muted p-1 rounded-lg">
             {([['competencia', 'Competência'], ['caixa', 'Caixa']] as const).map(([v, r]) => (
-              <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg ${visao === v ? 'bg-navy text-white' : 'text-muted'}`}>{r}</button>
+              <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg ${visao === v ? 'bg-navy text-white' : 'text-muted'}`}>{r}</button>
             ))}
           </div></div>
         <div><label className={`${rotulo} block mb-1`}>Encargos</label>
@@ -179,7 +179,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
           <input type="checkbox" checked={beneficioNovas} onChange={e => setBeneficioNovas(e.target.checked)} />
           Com benefícios (média {BRL(dados?.simulacaoBase.beneficioMedio || 0)}/mês)
         </label>
-        {simulando && <button onClick={() => { setReajuste('0'); setNovas('0'); }} className="text-[11px] font-bold text-amber-700 underline pb-2">Limpar simulação</button>}
+        {simulando && <button onClick={() => { setReajuste('0'); setNovas('0'); }} className="text-[11px] font-semibold text-amber-700 underline pb-2">Limpar simulação</button>}
       </div>
 
       {loading ? (
@@ -198,7 +198,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
           ].map(([l, v, s]) => (
             <div key={l} className="bg-surface rounded-xl shadow-sm border border-line p-4">
               <p className="text-[12px] font-medium text-subtle mb-1">{l}</p>
-              <p className="text-xl font-bold text-title tabular-nums">{v}</p>
+              <p className="text-xl font-semibold text-title tabular-nums">{v}</p>
               <p className="text-[11px] font-semibold text-subtle mt-0.5">{s}</p>
             </div>
           ))}
@@ -208,7 +208,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
         <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
           <div className="flex items-center justify-between p-4 border-b border-line">
             <h3 className="text-sm font-semibold text-title">Mês a mês — {visao === 'competencia' ? 'Competência' : 'Caixa'}</h3>
-            <button onClick={exportarMeses} className="text-[11px] font-bold bg-surface-muted hover:bg-line text-muted px-3 py-2 rounded-lg"><Icone emoji="⬇" /> CSV</button>
+            <button onClick={exportarMeses} className={botaoCls('secundario', 'sm')}><Icone emoji="⬇" /> CSV</button>
           </div>
           <div className="overflow-x-auto">
             <table className={tab.tabela}>
@@ -221,16 +221,16 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
               <tbody className="divide-y divide-line">
                 {linhas.map((l, i) => (
                   <tr key={l.mes} className={l.realizado ? '' : 'bg-sky-50/40'}>
-                    <td className="px-3 py-2.5 font-bold text-title whitespace-nowrap">
+                    <td className="px-3 py-2.5 font-semibold text-title whitespace-nowrap">
                       {MESES_CURTOS[i]}
                       <span className={`ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded ${l.realizado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-sky-50 text-sky-700 ring-sky-200'}`}>{l.realizado ? 'Realizado' : 'Projetado'}</span>
                     </td>
                     {[l.salarios, l.beneficios, l.decimo, l.ferias, l.encargos, l.rescisoes].map((v, j) => <td key={j} className="p-3 text-right tabular-nums text-ink">{v ? BRL(v) : '—'}</td>)}
-                    <td className="px-3 py-2.5 text-right tabular-nums font-bold text-title">{BRL(l.total)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-title">{BRL(l.total)}</td>
                   </tr>
                 ))}
               </tbody>
-              <tfoot className="bg-surface-alt border-t-2 border-line font-bold">
+              <tfoot className="bg-surface-alt border-t-2 border-line font-semibold">
                 <tr>
                   <td className="px-3 py-2.5 text-title text-xs">Total {ano}</td>
                   {(['salarios', 'beneficios', 'decimo', 'ferias', 'encargos', 'rescisoes'] as const).map(k => <td key={k} className="p-3 text-right tabular-nums">{BRL(soma(k))}</td>)}
@@ -253,7 +253,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
             {porDepartamento.map(([dep, g]) => (
               <div key={dep} className="bg-surface-alt border border-line rounded-lg px-3 py-2">
                 <p className="text-[12px] font-medium text-muted">{dep} · {g.qtd}</p>
-                <p className="text-sm font-bold text-title tabular-nums">{BRL(g.total)}</p>
+                <p className="text-sm font-semibold text-title tabular-nums">{BRL(g.total)}</p>
               </div>
             ))}
           </div>
@@ -265,7 +265,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
             <h3 className="text-sm font-semibold text-title">Por colaborador — custo anual (cadastro de hoje, competência)</h3>
             <div className="flex gap-2">
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar..." className={`${campo} w-48`} />
-              <button onClick={exportarPessoas} className="text-[11px] font-bold bg-surface-muted hover:bg-line text-muted px-3 py-2 rounded-lg"><Icone emoji="⬇" /> CSV</button>
+              <button onClick={exportarPessoas} className={botaoCls('secundario', 'sm')}><Icone emoji="⬇" /> CSV</button>
             </div>
           </div>
           <div className="overflow-x-auto max-h-[600px]">
@@ -286,7 +286,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
                     </td>
                     <td className="px-3 py-2.5 text-right tabular-nums">{BRL(p.salarioMensal)}</td>
                     {[p.anual.salarios, p.anual.beneficios, p.anual.decimo, p.anual.ferias, p.encargos].map((v, j) => <td key={j} className="p-3 text-right tabular-nums text-ink">{v ? BRL(v) : '—'}</td>)}
-                    <td className="px-3 py-2.5 text-right tabular-nums font-bold text-title">{BRL(p.total)}</td>
+                    <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-title">{BRL(p.total)}</td>
                   </tr>
                 ))}
               </tbody>

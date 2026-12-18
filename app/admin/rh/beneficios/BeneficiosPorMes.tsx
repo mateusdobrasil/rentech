@@ -114,7 +114,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
 
   const celulaParte = (valor: number, s: Situacao, cor: string) => valor > 0 ? (
     <div className="flex flex-col items-start gap-1">
-      <span className={`font-bold tabular-nums ${cor}`}>{BRL(valor)}</span>
+      <span className={`font-semibold tabular-nums ${cor}`}>{BRL(valor)}</span>
       <ChipSituacao s={s} />
     </div>
   ) : <span className="text-subtle">—</span>;
@@ -124,13 +124,13 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
       {/* Barra: competência + filtros + ações */}
       <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3">
         <label className="text-[12px] font-medium text-muted">Competência</label>
-        <button onClick={() => mudarMes(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-bold">‹</button>
+        <button onClick={() => mudarMes(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-semibold">‹</button>
         <input type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
-        <button onClick={() => mudarMes(1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-bold">›</button>
+        <button onClick={() => mudarMes(1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-semibold">›</button>
         <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar funcionário..." className="text-sm w-full sm:w-56 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
         <div className="flex bg-surface-muted p-1 rounded-lg">
           {([['TODOS', 'Todos'], ['RECEBIDO', '✓ Recebeu'], ['PENDENTE', '⏳ Pendente']] as const).map(([v, r]) => (
-            <button key={v} onClick={() => setFiltroSituacao(v)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroSituacao === v ? 'bg-navy text-white' : 'text-muted'}`}>{comIcones(r)}</button>
+            <button key={v} onClick={() => setFiltroSituacao(v)} className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${filtroSituacao === v ? 'bg-navy text-white' : 'text-muted'}`}>{comIcones(r)}</button>
           ))}
         </div>
         <select value={empresaId ?? ''} onChange={e => onEmpresa(Number(e.target.value))} disabled={empresas.length <= 1}
@@ -139,7 +139,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
         </select>
         <div className="ml-auto flex gap-2">
           <button onClick={() => setRegistrando(true)} title="Competência paga fora do sistema (ex.: pago adiantado no mês anterior): grava o histórico já como pago — sem arquivo Flash e sem lote"
-            className="text-[11px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-300 px-4 py-2.5 rounded-lg">
+            className={botaoCls('secundario', 'sm')}>
             <Icone emoji="📝" /> Registrar mês pago por fora
           </button>
           <button onClick={exportarCSV} disabled={filtradas.length === 0} className={botaoCls('sucesso', 'sm')}>
@@ -159,7 +159,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
           ].map(([titulo, valor, sub]) => (
             <div key={titulo} className="bg-surface rounded-xl shadow-sm border border-line p-4 min-w-0">
               <p className="text-[12px] font-medium text-subtle mb-1">{comIcones(titulo)}</p>
-              <p className="text-xl font-bold text-title truncate">{valor}</p>
+              <p className="text-xl font-semibold text-title truncate">{valor}</p>
               <p className="text-[11px] font-semibold text-subtle truncate">{comIcones(sub)}</p>
             </div>
           ))}
@@ -196,7 +196,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                   <tr><td colSpan={5} className="p-10 text-center text-subtle font-semibold text-xs ">Ninguém neste filtro.</td></tr>
                 ) : filtradas.map((l, idx) => (
                   <tr key={l.funcionario_nome} className={`${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-alt'} border-b border-line`}>
-                    <td className="px-3 py-2.5 font-bold text-title">
+                    <td className="px-3 py-2.5 font-semibold text-title">
                       <span className="mr-1.5">{recebeuTudo(l) ? <><Icone emoji="✅" /></> : <><Icone emoji="⏳" /></>}</span>{l.funcionario_nome}
                       {empresas.length > 1 && (
                         <span className={`ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded ${corSeloEmpresa(l.empresaId)}`}>{nomeEmpresa(l.empresaId)}</span>
@@ -204,7 +204,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                     </td>
                     <td className="px-3 py-2.5">{celulaParte(l.totalFlash, l.flash, 'text-[#E85A28]')}</td>
                     <td className="px-3 py-2.5">{celulaParte(l.totalLote, l.lote, 'text-emerald-700')}</td>
-                    <td className="px-3 py-2.5 text-right font-bold text-indigo-700 tabular-nums whitespace-nowrap">{BRL(l.total)}</td>
+                    <td className="px-3 py-2.5 text-right font-semibold text-indigo-700 tabular-nums whitespace-nowrap">{BRL(l.total)}</td>
                     <td className="px-3 py-2.5 text-center">
                       <button onClick={() => setDetalhe(l)} title="Ver os benefícios desta pessoa" className="w-8 h-8 rounded-lg hover:bg-indigo-50 text-base"><Icone emoji="🔍" /></button>
                     </td>
@@ -215,9 +215,9 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                 <tfoot>
                   <tr className="bg-surface-alt border-t-2 border-navy">
                     <td className="px-3 py-2.5 font-semibold text-title text-[11px]">Total ({filtradas.length})</td>
-                    <td className="px-3 py-2.5 font-bold text-[#E85A28] tabular-nums whitespace-nowrap">{BRL(totais.flash)}</td>
-                    <td className="px-3 py-2.5 font-bold text-emerald-700 tabular-nums whitespace-nowrap">{BRL(totais.lote)}</td>
-                    <td className="px-3 py-2.5 text-right font-bold text-indigo-700 tabular-nums whitespace-nowrap">{BRL(totais.total)}</td>
+                    <td className="px-3 py-2.5 font-semibold text-[#E85A28] tabular-nums whitespace-nowrap">{BRL(totais.flash)}</td>
+                    <td className="px-3 py-2.5 font-semibold text-emerald-700 tabular-nums whitespace-nowrap">{BRL(totais.lote)}</td>
+                    <td className="px-3 py-2.5 text-right font-semibold text-indigo-700 tabular-nums whitespace-nowrap">{BRL(totais.total)}</td>
                     <td />
                   </tr>
                 </tfoot>
@@ -242,7 +242,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                   Gerado em {new Date(detalhe.geradoEm).toLocaleDateString('pt-BR')}{detalhe.geradoPor ? ` por ${detalhe.geradoPor}` : ''}
                 </p>
               </div>
-              <button onClick={() => setDetalhe(null)} className="text-[11px] font-bold bg-surface-muted px-3 py-1.5 rounded-lg shrink-0">Fechar</button>
+              <button onClick={() => setDetalhe(null)} className={`${botaoCls('secundario', 'sm')} shrink-0`}>Fechar</button>
             </div>
             <div className="overflow-auto p-5 space-y-4">
               {([['⚡ Cartão Flash', true, detalhe.flash, 'text-[#E85A28]'], ['🏦 Lote (transferência)', false, detalhe.lote, 'text-emerald-700']] as const).map(([titulo, flash, sit, cor]) => {
@@ -251,7 +251,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                 return (
                   <div key={titulo}>
                     <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-[11px] font-bold text-title">{comIcones(titulo)}</h3>
+                      <h3 className="text-[11px] font-semibold text-title">{comIcones(titulo)}</h3>
                       <ChipSituacao s={sit} />
                     </div>
                     <div className="border border-line rounded-lg divide-y divide-line">
@@ -261,7 +261,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                             <p className="text-[11px] font-semibold text-title ">{i.tipo}</p>
                             {i.detalhe && <p className="text-[11px] text-subtle font-semibold">{i.detalhe}</p>}
                           </div>
-                          <span className={`font-bold tabular-nums whitespace-nowrap ${cor}`}>{BRL(i.valor)}</span>
+                          <span className={`font-semibold tabular-nums whitespace-nowrap ${cor}`}>{BRL(i.valor)}</span>
                         </div>
                       ))}
                     </div>
@@ -271,7 +271,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
             </div>
             <div className="flex justify-between items-center p-5 border-t border-line bg-surface-alt rounded-b-2xl">
               <span className="text-[11px] font-semibold text-title ">Total</span>
-              <span className="text-lg font-bold text-indigo-700 tabular-nums">{BRL(detalhe.total)}</span>
+              <span className="text-lg font-semibold text-indigo-700 tabular-nums">{BRL(detalhe.total)}</span>
             </div>
           </div>
         </div>

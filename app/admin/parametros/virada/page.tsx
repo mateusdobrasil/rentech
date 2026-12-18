@@ -11,7 +11,7 @@ import { useToast, useConfirm } from '../../../components/ui/NotificationProvide
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import { formatarMoeda } from '../../../lib/formatadores';
 import { painelViradaAction, salvarConferenciaAction, lerP2sAgoraAction, simularViradaAction, executarViradaAction, previaEnsaioAction, limparEnsaioAction, liberarInventarioSemContagemAction } from './actions';
-import { AcessoNegado, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { AcessoNegado, CabecalhoPagina, CarregandoPagina, tab, botaoCls } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
 
 const ROTA = '/admin/parametros/virada';
@@ -30,7 +30,7 @@ function Passo({ n, titulo, feito, ativo, children }: { n: number; titulo: strin
   return (
     <div className={`${card} ${ativo ? 'ring-2 ring-accent/30' : ''} ${!ativo && !feito ? 'opacity-70' : ''}`}>
       <div className="flex items-center gap-3 mb-3">
-        <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${feito ? 'bg-emerald-600 text-white' : ativo ? 'bg-navy text-white' : 'bg-line text-muted'}`}>{feito ? '✓' : n}</span>
+        <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${feito ? 'bg-emerald-600 text-white' : ativo ? 'bg-navy text-white' : 'bg-line text-muted'}`}>{feito ? '✓' : n}</span>
         <h2 className="text-sm font-semibold text-title">{titulo}</h2>
       </div>
       {children}
@@ -308,7 +308,7 @@ export default function ViradaPage() {
                   {info?.inventario?.semContagem && (
                     <div className="mt-2 space-y-2">
                       <p className="text-xs text-red-700 font-semibold"><Icone emoji="⚠" /> {info.inventario.semContagem.nome} (concluído em {quando(info.inventario.semContagem.concluido_em)}) não tem nenhuma quantidade contada — não mudou o estoque. Abra outro, lance as contagens e conclua — ou, se a contagem fica para depois, libere sem contagem (o estoque segue o saldo do P2S).</p>
-                      {etapa === 'CONGELADA' && <button onClick={liberarSemContagem} disabled={!!ocupado} className="text-[11px] font-bold px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 disabled:opacity-50">{ocupado === 'inv-liberar' ? 'Liberando…' : 'Liberar sem contagem'}</button>}
+                      {etapa === 'CONGELADA' && <button onClick={liberarSemContagem} disabled={!!ocupado} className={botaoCls('secundario', 'sm')}>{ocupado === 'inv-liberar' ? 'Liberando…' : 'Liberar sem contagem'}</button>}
                     </div>
                   )}
                   {info?.inventario?.abertoAntesDaMigracao && <p className="text-xs mt-2 text-red-700 font-semibold"><Icone emoji="⚠" /> Há um inventário completo aberto ANTES da migração das OS: ele não enxerga o que está com cliente. Cancele e abra outro.</p>}

@@ -135,7 +135,7 @@ export default function ManutencaoPage() {
 
   const cartao = (titulo: string, valor: string, sub: string, cor?: string, onClick?: () => void) => (
     <button onClick={onClick} className={`text-left bg-surface p-4 rounded-xl border shadow-sm min-w-0 ${onClick ? 'hover:shadow-md' : 'cursor-default'} border-line`}>
-      <p className={`text-xl font-bold truncate ${cor || 'text-title'}`}>{carregando ? '—' : valor}</p>
+      <p className={`text-xl font-semibold truncate ${cor || 'text-title'}`}>{carregando ? '—' : valor}</p>
       <p className="text-[12px] font-medium text-muted mt-1">{titulo}</p>
       <p className="text-[11px] text-subtle mt-1 truncate">{carregando ? '' : sub}</p>
     </button>
@@ -161,8 +161,8 @@ export default function ManutencaoPage() {
           <div className="bg-surface rounded-xl border border-line shadow-sm p-3 md:p-5">
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
               <div className="flex rounded-lg border border-line-strong overflow-hidden">
-                <button onClick={() => setAba('os')} className={`px-4 py-2 text-xs font-bold ${aba === 'os' ? 'bg-navy text-white' : 'text-muted'}`}><Icone emoji="🔧" /> OS de manutenção</button>
-                <button onClick={() => setAba('avarias')} className={`px-4 py-2 text-xs font-bold ${aba === 'avarias' ? 'bg-navy text-white' : 'text-muted'}`}><Icone emoji="⚠" /> Ocorrências</button>
+                <button onClick={() => setAba('os')} className={`px-4 py-2 text-xs font-semibold ${aba === 'os' ? 'bg-navy text-white' : 'text-muted'}`}><Icone emoji="🔧" /> OS de manutenção</button>
+                <button onClick={() => setAba('avarias')} className={`px-4 py-2 text-xs font-semibold ${aba === 'avarias' ? 'bg-navy text-white' : 'text-muted'}`}><Icone emoji="⚠" /> Ocorrências</button>
               </div>
               <div className="flex flex-wrap gap-2 items-center">
                 {empresas.length > 1 && (
@@ -187,8 +187,8 @@ export default function ManutencaoPage() {
               )}
               {empresas.length > 1 && (
                 <>
-                  <button onClick={() => setFiltroEmpresa(null)} className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-surface text-muted border-line'}`}>Todas</button>
-                  {empresas.map(e => <button key={e.id} onClick={() => setFiltroEmpresa(e.id)} className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>)}
+                  <button onClick={() => setFiltroEmpresa(null)} className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-surface text-muted border-line'}`}>Todas</button>
+                  {empresas.map(e => <button key={e.id} onClick={() => setFiltroEmpresa(e.id)} className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>)}
                 </>
               )}
             </div>
@@ -203,12 +203,12 @@ export default function ManutencaoPage() {
                     <tbody>
                       {osVis.map(o => (
                         <tr key={o.id} onClick={() => setOsEdit(o)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer align-top">
-                          <td className="px-3 py-2 font-bold text-title whitespace-nowrap">#{o.id}<span className="block text-[11px] text-subtle font-semibold">{formatarDataBR(o.aberta_em?.slice(0, 10))}</span></td>
+                          <td className="px-3 py-2 font-semibold text-title whitespace-nowrap">#{o.id}<span className="block text-[11px] text-subtle font-semibold">{formatarDataBR(o.aberta_em?.slice(0, 10))}</span></td>
                           <td className="px-3 py-2 min-w-[200px]"><p className="font-semibold">{o.patrimonio_numero ? `${o.patrimonio_numero} · ` : `${qtd(o.quantidade)}× `}{o.produto_nome}{o.sem_movimento_estoque && <SeloSemMovimento />}</p>
                             <p className="text-[11px] text-subtle">{o.origem === 'AVARIA' ? 'avaria' : o.origem.toLowerCase()} · <span className={`px-1 rounded ${corSeloEmpresa(o.empresa_id)}`}>{nomeEmpresa(o.empresa_id)}</span></p></td>
                           <td className="px-3 py-2 max-w-[260px]"><p className="line-clamp-2">{o.problema}</p></td>
                           <td className="px-3 py-2 whitespace-nowrap">{o.tipo === 'TERCEIRO' ? (o.fornecedor_nome || 'Fornecedor') : 'Interna'}{o.responsavel && <span className="block text-[11px] text-subtle">{o.responsavel}</span>}</td>
-                          <td className={`p-2 whitespace-nowrap ${ABERTOS.includes(o.status) && o.previsao && o.previsao < hoje ? 'text-red-600 font-bold' : ''}`}>{o.previsao ? formatarDataBR(o.previsao) : '—'}</td>
+                          <td className={`p-2 whitespace-nowrap ${ABERTOS.includes(o.status) && o.previsao && o.previsao < hoje ? 'text-red-600 font-semibold' : ''}`}>{o.previsao ? formatarDataBR(o.previsao) : '—'}</td>
                           <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap ${STATUS_OS[o.status as StatusOS]?.cls}`}>{STATUS_OS[o.status as StatusOS]?.r}</span></td>
                           <td className="px-3 py-2 text-right whitespace-nowrap">{Number(o.custo_pecas) + Number(o.custo_mao_obra) > 0 ? formatarMoeda(Number(o.custo_pecas) + Number(o.custo_mao_obra)) : '—'}</td>
                         </tr>
@@ -227,7 +227,7 @@ export default function ManutencaoPage() {
                     <tbody>
                       {avVis.map(a => (
                         <tr key={a.id} onClick={() => setOcAberta(a.id)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer align-top">
-                          <td className="px-3 py-2 whitespace-nowrap"><span className="font-bold text-title">#{a.id}</span> {formatarDataBR(a.registrada_em?.slice(0, 10))}<span className="block text-[11px] text-subtle">{a.registrada_por}</span></td>
+                          <td className="px-3 py-2 whitespace-nowrap"><span className="font-semibold text-title">#{a.id}</span> {formatarDataBR(a.registrada_em?.slice(0, 10))}<span className="block text-[11px] text-subtle">{a.registrada_por}</span></td>
                           <td className="px-3 py-2 min-w-[200px] font-semibold">{a.patrimonio_numero ? `${a.patrimonio_numero} · ` : `${qtd(a.quantidade)}× `}{a.produto_nome}{a.sem_movimento_estoque && <SeloSemMovimento />}</td>
                           <td className="px-3 py-2 max-w-[260px]"><span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded mr-1 ${a.tipo === 'EXTRAVIO' || a.gravidade === 'PERDA_TOTAL' || a.gravidade === 'GRAVE' ? 'bg-red-50 text-red-600 ring-red-200' : 'bg-amber-50 text-amber-700 ring-amber-200'}`}>{a.tipo === 'EXTRAVIO' ? 'Extravio' : GRAV[a.gravidade]}</span><span className="line-clamp-2">{a.descricao}</span></td>
                           <td className="px-3 py-2"><span className="font-semibold">{RESP[a.responsabilidade] || a.responsabilidade}</span>{a.responsabilidade === 'CLIENTE' && <span className="block text-[11px] text-muted">{a.cliente_nome || 'sem cliente'}{a.ficha_numero ? ` · ${a.ficha_numero}` : ''}</span>}</td>
@@ -366,7 +366,7 @@ function ModalOS({ os, accessToken, onFechar, onSalvo }: { os: any; accessToken:
         <button onClick={salvar} disabled={salvando} className={botaoCls('primario', 'sm')}>{salvando ? 'Salvando...' : 'Salvar'}</button>
       </div>}>
       <div className="text-sm">
-        <p className="font-bold text-title">{os.patrimonio_numero ? `${os.patrimonio_numero} · ` : `${qtd(os.quantidade)}× `}{os.produto_nome}</p>
+        <p className="font-semibold text-title">{os.patrimonio_numero ? `${os.patrimonio_numero} · ` : `${qtd(os.quantidade)}× `}{os.produto_nome}</p>
         <p className="text-xs text-muted">Aberta em {new Date(os.aberta_em).toLocaleString('pt-BR')} por {os.aberta_por} · {os.tipo === 'TERCEIRO' ? `em ${os.fornecedor_nome || 'fornecedor'}` : 'interna'} · origem {os.origem.toLowerCase()}</p>
         <p className="mt-2"><strong>Problema:</strong> {os.problema}</p>
         {!aberta && <p className="text-xs text-muted mt-1">Encerrada em {new Date(os.concluida_em).toLocaleString('pt-BR')} por {os.concluida_por} — ainda dá para completar serviço, custos e NF.</p>}

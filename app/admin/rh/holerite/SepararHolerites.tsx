@@ -265,7 +265,7 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
             <h2 className="text-base font-semibold text-title">Separar Holerites da Contabilidade</h2>
             <p className="text-sm text-muted">Importa o PDF, separa por página e associa a cada funcionário.</p>
           </div>
-          {onFechar && <button onClick={onFechar} className="text-[11px] font-bold bg-surface-muted hover:bg-line text-muted px-4 py-2 rounded-lg"><Icone emoji="⬅" /> Voltar</button>}
+          {onFechar && <button onClick={onFechar} className={botaoCls('secundario', 'sm')}><Icone emoji="⬅" /> Voltar</button>}
         </div>
 
         {/* Tipo de documento primeiro — decide se competência é mês ou ano */}
@@ -323,10 +323,10 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
           )}
           {!anoApenas && (
             <>
-              <div className="hidden sm:flex items-center pb-3 text-blue-400 font-bold">→</div>
+              <div className="hidden sm:flex items-center pb-3 text-blue-400 font-semibold">→</div>
               <div className="flex-1">
                 <label className="block text-[11px] font-semibold text-blue-700 mb-1">Mês de pagamento (automático)</label>
-                <div className="w-full p-2.5 border border-blue-200 rounded-lg text-sm font-bold bg-blue-100 text-blue-800">
+                <div className="w-full p-2.5 border border-blue-200 rounded-lg text-sm font-semibold bg-blue-100 text-blue-800">
                   {competencia ? mesPagamento(competencia) : '—'}
                 </div>
               </div>

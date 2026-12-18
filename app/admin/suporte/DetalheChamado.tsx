@@ -203,7 +203,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                 <div className="flex flex-wrap items-end justify-between gap-2 mt-1">
                   <SeletorAnexos anexos={anexos} onChange={setAnexos} accessToken={accessToken} onErro={m => toast(m, 'error')} compacto />
                   <button onClick={responder} disabled={enviando || (!texto.trim() && !anexos.length)} title="Ctrl+Enter"
-                    className={`${interna ? 'bg-amber-500 hover:bg-amber-600' : 'bg-navy hover:bg-navy-hover'} disabled:opacity-40 text-white px-5 py-2 rounded-lg text-xs font-bold`}>
+                    className={`${interna ? 'bg-amber-500 hover:bg-amber-600' : 'bg-navy hover:bg-navy-hover'} disabled:opacity-40 text-white px-5 py-2 rounded-lg text-xs font-semibold`}>
                     {enviando ? 'Enviando…' : interna ? 'Salvar nota' : 'Enviar'}
                   </button>
                 </div>
@@ -268,7 +268,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                 </div>
 
                 {transferir === null ? (
-                  <button onClick={() => setTransferir({ areaId: '', motivo: '' })} className="w-full text-[11px] font-bold text-muted hover:text-title pt-1"><Icone emoji="↪" /> Transferir para outra área</button>
+                  <button onClick={() => setTransferir({ areaId: '', motivo: '' })} className="w-full text-[11px] font-semibold text-muted hover:text-title pt-1"><Icone emoji="↪" /> Transferir para outra área</button>
                 ) : (
                   <div className="border-t border-line pt-3 space-y-2">
                     <select value={transferir.areaId} onChange={e => setTransferir({ ...transferir, areaId: e.target.value ? Number(e.target.value) : '' })}
@@ -294,7 +294,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                 if (!(await confirm({ title: 'Cancelar chamado', message: 'Cancelar este chamado? A área deixa de tratá-lo.', confirmLabel: 'Cancelar chamado', cancelLabel: 'Voltar', danger: true }))) return;
                 const motivo = await prompt({ title: 'Motivo (opcional)', message: 'Por que está cancelando?', placeholder: 'Ex.: Resolvi sozinho' });
                 executar({ acao: 'CANCELAR', motivo: motivo || '' }, 'Chamado cancelado.');
-              }} className="w-full text-[11px] font-bold text-subtle hover:text-red-600">✕ Cancelar meu chamado</button>
+              }} className="w-full text-[11px] font-semibold text-subtle hover:text-red-600">✕ Cancelar meu chamado</button>
             )}
 
             <p className="text-[11px] text-subtle leading-relaxed">Prioridade {rotuloPrioridade(c.prioridade).toLowerCase()} · prazo contado em horas corridas desde a abertura.</p>

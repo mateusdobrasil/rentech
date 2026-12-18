@@ -228,19 +228,19 @@ export default function RescisaoPage() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Em andamento</p>
-            <p className={`text-2xl font-bold ${totais.emAndamento > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totais.emAndamento}</p>
+            <p className={`text-2xl font-semibold ${totais.emAndamento > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totais.emAndamento}</p>
           </div>
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Homologadas no mês</p>
-            <p className="text-2xl font-bold text-title">{totais.homologadasNoMes}</p>
+            <p className="text-2xl font-semibold text-title">{totais.homologadasNoMes}</p>
           </div>
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Folha própria</p>
-            <p className="text-2xl font-bold text-indigo-600">{totais.proprio}</p>
+            <p className="text-2xl font-semibold text-indigo-600">{totais.proprio}</p>
           </div>
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Folha contabilidade</p>
-            <p className="text-2xl font-bold text-muted">{totais.contabilidade}</p>
+            <p className="text-2xl font-semibold text-muted">{totais.contabilidade}</p>
           </div>
         </div>
 
@@ -249,7 +249,7 @@ export default function RescisaoPage() {
             <input type="text" placeholder="Buscar funcionário..." value={busca} onChange={e => setBusca(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <div className="flex bg-surface-muted p-1 rounded-lg flex-wrap">
               {(['TODOS', 'EM_ANDAMENTO', 'HOMOLOGADAS', 'CANCELADAS'] as const).map(f => (
-                <button key={f} onClick={() => setFiltro(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white' : 'text-muted'}`}>
+                <button key={f} onClick={() => setFiltro(f)} className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white' : 'text-muted'}`}>
                   {f === 'TODOS' ? 'Todos' : f === 'EM_ANDAMENTO' ? 'Em andamento' : f === 'HOMOLOGADAS' ? 'Homologadas' : f === 'CANCELADAS' ? 'Canceladas' : ''}
                 </button>
               ))}
@@ -265,7 +265,7 @@ export default function RescisaoPage() {
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={abrirSepararRecibos} className={`text-[11px] font-bold px-4 py-2.5 rounded-lg border-2 ${elegiveisSeparar ? 'bg-navy border-navy text-white' : 'bg-surface border-navy text-title hover:bg-surface-alt'}`}>
+            <button onClick={abrirSepararRecibos} className={`text-[11px] font-semibold px-4 py-2.5 rounded-lg border-2 ${elegiveisSeparar ? 'bg-navy border-navy text-white' : 'bg-surface border-navy text-title hover:bg-surface-alt'}`}>
               <Icone emoji="📄" /> Separar Recibos da Contabilidade
             </button>
             <button onClick={abrirModal} className={botaoCls('primario', 'sm')}>
@@ -311,7 +311,7 @@ export default function RescisaoPage() {
                   {linhasFiltradas.map((r, idx) => (
                     <tr key={r.id} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface'} border-b border-line`}>
                       <td className="px-3 py-2.5">
-                        <span className="font-bold text-title block">{r.funcionario_nome}</span>
+                        <span className="font-semibold text-title block">{r.funcionario_nome}</span>
                         {empresasCatalogoVisivel.length > 1 && (
                           <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(r.empresa_id)}`}>
                             <Icone emoji="🏭" /> {nomeEmpresa(r.empresa_id)}
@@ -333,7 +333,7 @@ export default function RescisaoPage() {
                           <span className="block mt-1 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-100 text-emerald-700"><Icone emoji="💰" /> Paga</span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums font-bold text-title">{r.tipo_folha === 'PROPRIO' ? fmtMoeda(r.valor_total_liquido) : '—'}</td>
+                      <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-title">{r.tipo_folha === 'PROPRIO' ? fmtMoeda(r.valor_total_liquido) : '—'}</td>
                       <td className="px-3 py-2.5 text-center">
                         <button onClick={() => router.push(`/admin/rh/rescisao/${r.id}`)} className={botaoCls('primario', 'sm')}>Abrir →</button>
                       </td>
@@ -396,7 +396,7 @@ export default function RescisaoPage() {
               )}
             </div>
             <div className="flex gap-2 mt-5">
-              <button onClick={() => setModalAberto(false)} className="flex-1 bg-surface-muted hover:bg-line text-muted font-bold text-xs py-3 rounded-lg">Cancelar</button>
+              <button onClick={() => setModalAberto(false)} className={`${botaoCls('secundario', 'lg')} flex-1`}>Cancelar</button>
               <button onClick={salvarNovaRescisao} disabled={salvando} className={`${botaoCls('perigo', 'sm')} flex-1`}>
                 {salvando ? 'Salvando...' : 'Criar e abrir'}
               </button>

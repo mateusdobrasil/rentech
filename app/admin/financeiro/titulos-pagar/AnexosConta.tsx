@@ -69,7 +69,7 @@ export default function AnexosConta({ titulo, accessToken, onClose, onMudou }: P
               {dados.anexos.map(a => (
                 <li key={a.caminho} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
                   {a.url ? <a href={a.url} target="_blank" rel="noreferrer" className="text-accent font-semibold hover:underline truncate">{a.nome}</a> : <span className="truncate">{a.nome}</span>}
-                  <button onClick={() => remover(a.caminho, a.nome)} className="text-[11px] font-bold text-subtle hover:text-red-500 shrink-0">remover</button>
+                  <button onClick={() => remover(a.caminho, a.nome)} className="text-[11px] font-semibold text-subtle hover:text-red-500 shrink-0">remover</button>
                 </li>
               ))}
             </ul>

@@ -118,9 +118,9 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 backdrop-blur-sm p-2 md:p-4" onClick={onFechar}>
       <div className="bg-surface rounded-xl shadow-2xl w-full max-w-3xl max-h-[95vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
-        <div className="p-4 flex justify-between items-center text-white bg-navy flex-shrink-0">
-          <h3 className="font-bold text-sm"><Icone emoji="📷" /> Conferir peças por QR</h3>
-          <button onClick={onFechar} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+        <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
+          <h3 className="text-base font-semibold text-title"><Icone emoji="📷" /> Conferir peças por QR</h3>
+          <button onClick={onFechar} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
         </div>
         <div className="p-4 md:p-6 overflow-y-auto space-y-4">
           {itensNaoSalvos && (
@@ -129,7 +129,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
           <div className="grid grid-cols-2 gap-2">
             {(['SAIDA', 'RETORNO'] as const).map(t => (
               <button key={t} onClick={() => setTipo(t)}
-                className={`py-3 rounded-lg text-sm font-bold border-2 ${tipo === t ? (t === 'SAIDA' ? 'border-blue-600 bg-blue-50 text-blue-800' : 'border-emerald-600 bg-emerald-50 text-emerald-800') : 'border-line text-gray-400'}`}>
+                className={`py-3 rounded-lg text-sm font-semibold border-2 ${tipo === t ? (t === 'SAIDA' ? 'border-blue-600 bg-blue-50 text-blue-800' : 'border-emerald-600 bg-emerald-50 text-emerald-800') : 'border-line text-gray-400'}`}>
                 {t === 'SAIDA' ? <><Icone emoji="⬆" /> Saída (separação)</> : <><Icone emoji="⬇" /> Retorno (volta)</>}
               </button>
             ))}
@@ -139,7 +139,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
               placeholder="Aponte o leitor para a etiqueta (ou digite o nº do patrimônio e Enter)"
               className="flex-1 text-base h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             {temCamera && (
-              <button type="button" onClick={() => setCamera(c => !c)} className={`px-4 rounded-lg font-bold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-surface border-line-strong text-title'}`}>
+              <button type="button" onClick={() => setCamera(c => !c)} className={`px-4 rounded-lg font-semibold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-surface border-line-strong text-title'}`}>
                 {camera ? 'Fechar câmera' : <><Icone emoji="📷" /> Câmera</>}
               </button>
             )}
@@ -160,7 +160,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
                   return (
                     <li key={i.id} className="flex justify-between px-3 py-2">
                       <span className="truncate pr-2">{i.descricao}</span>
-                      <span className={`font-bold whitespace-nowrap ${alvo !== null && c === alvo ? 'text-emerald-700' : alvo !== null && c > alvo ? 'text-red-600' : 'text-title'}`}>{c}{alvo !== null ? ` / ${alvo}` : ''}</span>
+                      <span className={`font-semibold whitespace-nowrap ${alvo !== null && c === alvo ? 'text-emerald-700' : alvo !== null && c > alvo ? 'text-red-600' : 'text-title'}`}>{c}{alvo !== null ? ` / ${alvo}` : ''}</span>
                     </li>
                   );
                 })}
@@ -177,7 +177,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
                     <span><strong className="text-title">{p.numero}</strong> <span className="text-gray-500">{p.produto}</span></span>
                     <span className="flex items-center gap-3 text-gray-400 whitespace-nowrap">
                       {new Date(p.lido_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · {p.lido_por}
-                      {p.tipo === 'RETORNO' && <button onClick={() => setAvariaDe(p)} className="text-amber-600 hover:text-amber-800 font-bold"><Icone emoji="⚠" /> avaria</button>}
+                      {p.tipo === 'RETORNO' && <button onClick={() => setAvariaDe(p)} className="text-amber-600 hover:text-amber-800 font-semibold"><Icone emoji="⚠" /> avaria</button>}
                       <button onClick={() => remover(p)} className="text-red-400 hover:text-red-600 font-semibold">desfazer</button>
                     </span>
                   </li>

@@ -497,10 +497,10 @@ return (
                   {empresas.length > 1 && (
                     <>
                       <button onClick={() => setFiltroEmpresa(null)}
-                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-surface text-muted border-line'}`}>Todas</button>
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-surface text-muted border-line'}`}>Todas</button>
                       {empresas.map(e => (
                         <button key={e.id} onClick={() => setFiltroEmpresa(e.id)}
-                          className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>
+                          className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>
                       ))}
                     </>
                   )}
@@ -720,7 +720,7 @@ return (
                                 <td className="px-3 py-2 text-right bg-emerald-50/60 whitespace-nowrap">
                                   {sim ? (
                                     <>
-                                      <p className="font-bold text-emerald-700">{formatarMoeda(sim.total)}</p>
+                                      <p className="font-semibold text-emerald-700">{formatarMoeda(sim.total)}</p>
                                       <p className="text-[11px] text-muted">
                                         {sim.faixaDias} × {formatarMoeda(sim.valorDiariaFaixa)}
                                         {sim.diasExtra > 0 && ` + ${sim.diasExtra} × ${formatarMoeda(sim.valorDiariaExtra)}${sim.extraPelaFaixa ? ' (faixa)' : ''}`}
@@ -765,7 +765,7 @@ return (
           <div className="grid grid-cols-3 gap-2">
             {(['PADRAO', 'CLIENTE', 'EVENTO'] as TipoTabelaPreco[]).map(tp => (
               <button key={tp} type="button" onClick={() => setForm({ ...form, tipo: tp })}
-                className={`py-2 rounded-lg text-xs font-bold border-2 ${form.tipo === tp ? 'border-accent bg-blue-50 text-title' : 'border-line text-muted'}`}>
+                className={`py-2 rounded-lg text-xs font-semibold border-2 ${form.tipo === tp ? 'border-accent bg-blue-50 text-title' : 'border-line text-muted'}`}>
                 {ROTULO_TIPO[tp]}
               </button>
             ))}
@@ -892,7 +892,7 @@ return (
                     <td className="py-1 pr-2 text-ink truncate max-w-[220px]">{p.nome} <span className="text-subtle">· {p.dias} dia(s)</span></td>
                     <td className="py-1 text-right text-muted whitespace-nowrap">{formatarMoeda(p.antes)}</td>
                     <td className="py-1 px-2 text-subtle">→</td>
-                    <td className="py-1 text-right font-bold text-title whitespace-nowrap">{formatarMoeda(p.depois)}</td>
+                    <td className="py-1 text-right font-semibold text-title whitespace-nowrap">{formatarMoeda(p.depois)}</td>
                   </tr>
                 ))}
               </tbody>

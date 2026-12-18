@@ -147,7 +147,7 @@ export default function IndicadoresPage() {
 
   const cartao = (titulo: string, valor: string, sub: string, destaque?: 'vermelho' | 'verde' | 'ambar', onClick?: () => void) => (
     <button onClick={onClick} disabled={!onClick} className={`text-left bg-surface p-4 rounded-xl border shadow-sm min-w-0 ${onClick ? 'hover:shadow-md' : 'cursor-default'} ${destaque === 'vermelho' ? 'border-red-200' : destaque === 'ambar' ? 'border-amber-200' : destaque === 'verde' ? 'border-emerald-200' : 'border-line'}`}>
-      <p className={`text-xl font-bold truncate ${destaque === 'vermelho' ? 'text-red-600' : destaque === 'ambar' ? 'text-amber-600' : destaque === 'verde' ? 'text-emerald-700' : 'text-title'}`}>{carregando ? '—' : valor}</p>
+      <p className={`text-xl font-semibold truncate ${destaque === 'vermelho' ? 'text-red-600' : destaque === 'ambar' ? 'text-amber-600' : destaque === 'verde' ? 'text-emerald-700' : 'text-title'}`}>{carregando ? '—' : valor}</p>
       <p className="text-[12px] font-medium text-muted mt-1">{titulo}</p>
       <p className="text-[11px] text-subtle mt-1 truncate">{carregando ? '' : sub}</p>
     </button>
@@ -166,12 +166,12 @@ export default function IndicadoresPage() {
           <div className="bg-surface rounded-xl border border-line shadow-sm p-4 flex flex-wrap items-center gap-2">
             {empresas.length > 1 && empresas.map(e => (
               <button key={e.id} onClick={() => setEmpresaId(e.id)}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>
+                className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>
             ))}
             <div className="flex rounded-lg border border-line-strong overflow-hidden ml-1">
               {PRESETS.map(p => {
                 const ini = somarDias(hoje, -(p.dias - 1));
-                return <button key={p.dias} onClick={() => { setInicio(ini); setFim(hoje); }} className={`px-2.5 py-1.5 text-[11px] font-bold ${inicio === ini && fim === hoje ? 'bg-navy text-white' : 'bg-surface text-muted'}`}>{p.rotulo}</button>;
+                return <button key={p.dias} onClick={() => { setInicio(ini); setFim(hoje); }} className={`px-2.5 py-1.5 text-[11px] font-semibold ${inicio === ini && fim === hoje ? 'bg-navy text-white' : 'bg-surface text-muted'}`}>{p.rotulo}</button>;
               })}
             </div>
             <input type="date" value={inicio} onChange={e => e.target.value && setInicio(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
@@ -203,7 +203,7 @@ export default function IndicadoresPage() {
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <div className="flex rounded-lg border border-line-strong overflow-hidden">
                 {([['todos', 'Todos'], ['alta', 'Alta demanda'], ['ociosos', 'Ociosos'], ['semEstoque', 'Sem estoque']] as [Visao, string][]).map(([v, r]) => (
-                  <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[11px] font-bold ${visao === v ? 'bg-navy text-white' : 'bg-surface text-muted'}`}>{r}</button>
+                  <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[11px] font-semibold ${visao === v ? 'bg-navy text-white' : 'bg-surface text-muted'}`}>{r}</button>
                 ))}
               </div>
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar equipamento..." className="border border-line-strong rounded-lg px-3 py-1.5 text-xs w-52" />
@@ -245,7 +245,7 @@ export default function IndicadoresPage() {
                           <td className="px-3 py-2">
                             <div className="flex items-center gap-2">
                               <div className="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden"><div className={`h-full ${cor}`} style={{ width: `${Math.min(100, (u || 0) * 100)}%` }} /></div>
-                              <span className={`w-14 text-right font-bold ${u !== null && u > 1 ? 'text-red-600' : 'text-title'}`}>{pct(u)}</span>
+                              <span className={`w-14 text-right font-semibold ${u !== null && u > 1 ? 'text-red-600' : 'text-title'}`}>{pct(u)}</span>
                             </div>
                           </td>
                           <td className="px-3 py-2 text-right font-semibold whitespace-nowrap">{formatarMoeda(l.receita)}</td>

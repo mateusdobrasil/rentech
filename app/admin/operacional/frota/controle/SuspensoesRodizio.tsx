@@ -54,12 +54,12 @@ export default function SuspensoesRodizio({ accessToken, onFechar }: { accessTok
   return (
     <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
       <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
+        <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
           <div>
-            <h3 className="font-bold text-sm"><Icone emoji="🚦" /> Rodízio de São Paulo — suspensões</h3>
-            <p className="text-[11px] text-blue-200 mt-0.5">Nos dias suspensos o checklist de saída não pede ciência do rodízio.</p>
+            <h3 className="text-base font-semibold text-title"><Icone emoji="🚦" /> Rodízio de São Paulo — suspensões</h3>
+            <p className="text-[11px] text-muted mt-0.5">Nos dias suspensos o checklist de saída não pede ciência do rodízio.</p>
           </div>
-          <button onClick={onFechar} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+          <button onClick={onFechar} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
         </div>
         <div className="p-6 overflow-y-auto space-y-5">
           <p className="text-[12px] text-muted">
@@ -69,7 +69,7 @@ export default function SuspensoesRodizio({ accessToken, onFechar }: { accessTok
           {erro && <div className="text-xs font-semibold px-3 py-2 rounded-lg border bg-red-50 border-red-200 text-red-700">{erro}</div>}
 
           <div className="rounded-lg border border-line p-4 space-y-3">
-            <h4 className="text-[11px] font-bold text-ink">Nova suspensão</h4>
+            <h4 className="text-[11px] font-semibold text-ink">Nova suspensão</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">De</label>
@@ -92,7 +92,7 @@ export default function SuspensoesRodizio({ accessToken, onFechar }: { accessTok
           </div>
 
           <div>
-            <h4 className="text-[11px] font-bold text-ink mb-2">Cadastradas</h4>
+            <h4 className="mb-2 text-[12px] font-semibold text-title">Cadastradas</h4>
             {carregando ? <p className="text-xs text-subtle">Carregando...</p> : lista.length === 0 ? (
               <p className="text-xs text-subtle">Nenhuma suspensão cadastrada.</p>
             ) : (
@@ -106,7 +106,7 @@ export default function SuspensoesRodizio({ accessToken, onFechar }: { accessTok
                         {s.inclui_caminhoes ? 'todos os veículos' : 'só carros — caminhões seguem no rodízio'}
                       </span>
                     </div>
-                    <button onClick={() => excluir(s)} className="text-red-600 text-[11px] font-bold">Excluir</button>
+                    <button onClick={() => excluir(s)} className="text-red-600 text-[11px] font-semibold">Excluir</button>
                   </li>
                 ))}
               </ul>

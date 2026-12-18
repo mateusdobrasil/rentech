@@ -142,9 +142,9 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
       {/* LISTA */}
       <aside className="w-full lg:w-1/3 flex-shrink-0 space-y-4">
         <div className="bg-navy p-5 rounded-xl shadow-sm text-white">
-          <h2 className="font-bold mb-2">Convenções Coletivas</h2>
+          <h2 className="font-semibold mb-2">Convenções Coletivas</h2>
           <p className="text-xs text-blue-200 mb-4">Uma por vigência. O sistema usa a convenção que vale na data de cada fato (agendamento, rescisão…).</p>
-          <button onClick={() => { setLeitura(null); setForm(formVazio(convencoes[0] || null)); }} className="w-full bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs py-3 rounded-lg transition-all shadow-sm">
+          <button onClick={() => { setLeitura(null); setForm(formVazio(convencoes[0] || null)); }} className="w-full bg-blue-500 hover:bg-blue-400 text-white font-semibold text-xs py-3 rounded-lg transition-all shadow-sm">
             + Nova convenção
           </button>
         </div>
@@ -179,8 +179,8 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
               </div>
               {vigente.observacoes && <p className="text-xs text-muted whitespace-pre-line">{vigente.observacoes}</p>}
               <div className="flex gap-4">
-                <button onClick={() => { setLeitura(null); setForm({ ...vigente }); }} className="text-xs font-bold text-accent hover:underline"><Icone emoji="✏️" /> Editar</button>
-                {vigente.arquivo_path && <button onClick={() => verPdf(vigente.arquivo_path!)} className="text-xs font-bold text-accent hover:underline"><Icone emoji="📄" /> Ver PDF</button>}
+                <button onClick={() => { setLeitura(null); setForm({ ...vigente }); }} className="text-xs font-semibold text-accent hover:underline"><Icone emoji="✏️" /> Editar</button>
+                {vigente.arquivo_path && <button onClick={() => verPdf(vigente.arquivo_path!)} className="text-xs font-semibold text-accent hover:underline"><Icone emoji="📄" /> Ver PDF</button>}
               </div>
             </div>
           ) : (
@@ -235,7 +235,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
             </div>
 
             <div className="border p-5 rounded-lg space-y-3 border-line bg-surface-alt/50">
-              <h3 className="font-bold text-title text-xs">Horas extras — mínimo da convenção</h3>
+              <h3 className="font-semibold text-title text-xs">Horas extras — mínimo da convenção</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {numInput('extra_semana_pct', 'Semana (%)', { step: '0.01' })}
                 {numInput('extra_sabado_pct', 'Sábado (%)', { step: '0.01' })}
@@ -245,7 +245,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
             </div>
 
             <div className="border p-5 rounded-lg space-y-3 border-teal-200 bg-teal-50/40">
-              <h3 className="font-bold text-teal-800 text-xs">Férias</h3>
+              <h3 className="font-semibold text-teal-800 text-xs">Férias</h3>
               <label className="flex items-center gap-3 font-semibold text-sm text-title cursor-pointer">
                 <input type="checkbox" checked={form.ferias_inicio_restrito !== false} onChange={e => setForm(f => ({ ...(f as Form), ferias_inicio_restrito: e.target.checked }))} className="w-4 h-4 accent-teal-600" />
                 Início das férias não pode cair em sexta, sábado, domingo ou feriado
@@ -254,7 +254,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
             </div>
 
             <div className="border p-5 rounded-lg space-y-3 border-line bg-surface-alt/50">
-              <h3 className="font-bold text-title text-xs">Salário e benefícios</h3>
+              <h3 className="font-semibold text-title text-xs">Salário e benefícios</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {numInput('piso_salarial', 'Piso salarial (R$)', { step: '0.01', dica: 'Aviso na Ficha quando o salário registrado for menor' })}
                 {numInput('piso_horas_mes', 'Jornada do piso (h/mês)')}
@@ -265,7 +265,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
             </div>
 
             <div className="border p-5 rounded-lg space-y-3 border-line bg-surface-alt/50">
-              <h3 className="font-bold text-title text-xs">Aviso prévio (Rescisão)</h3>
+              <h3 className="font-semibold text-title text-xs">Aviso prévio (Rescisão)</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {numInput('aviso_dias_base', 'Dias base')}
                 {numInput('aviso_dias_por_ano', 'Dias por ano completo')}

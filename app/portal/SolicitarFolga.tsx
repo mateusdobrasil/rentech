@@ -119,7 +119,7 @@ export default function SolicitarFolga({ accessToken, onClose }: { accessToken: 
               {folgas.map(f => (
                 <li key={f.id} className="p-3 rounded-lg border border-line bg-surface-alt">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-navy">{periodoBR(f.data_referencia, f.data_referencia_fim)}</span>
+                    <span className="text-xs font-semibold text-navy">{periodoBR(f.data_referencia, f.data_referencia_fim)}</span>
                     <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${STATUS_COR[f.status]}`}>{STATUS_LABEL[f.status]}</span>
                   </div>
                   <p className="text-[11px] text-muted mt-1 break-words">{f.motivo}</p>

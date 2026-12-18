@@ -71,7 +71,7 @@ export default function ConferenciaCatalogo({ accessToken }: { accessToken: stri
   };
 
   if (erro) return <div className="mx-4 md:mx-8 my-6 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-3 rounded-lg">{erro}</div>;
-  if (!dados) return <p className="text-center py-12 text-subtle font-semibold text-sm">Carregando a conferência...</p>;
+  if (!dados) return <p className="py-12 text-center text-sm text-muted">Carregando a conferência...</p>;
 
   return (
     <div className="px-4 md:px-8 py-6 space-y-4">
@@ -82,7 +82,7 @@ export default function ConferenciaCatalogo({ accessToken }: { accessToken: stri
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {([['PENDENTES', `Pendentes (${contagem.pendentes})`], ['LIGADOS', `Ligados (${contagem.ligados})`], ['FORA', `Não é de locação (${contagem.fora})`], ['TODOS', `Todos (${contagem.total})`]] as [Filtro, string][]).map(([f, r]) => (
-            <button key={f} onClick={() => setFiltro(f)} className={`text-[11px] font-bold px-3 py-1.5 rounded-full border ${filtro === f ? 'bg-navy text-white border-navy' : 'bg-surface text-muted border-line hover:border-accent'}`}>{r}</button>
+            <button key={f} onClick={() => setFiltro(f)} className={`text-[11px] font-semibold px-3 py-1.5 rounded-full border ${filtro === f ? 'bg-navy text-white border-navy' : 'bg-surface text-muted border-line hover:border-accent'}`}>{r}</button>
           ))}
           <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar..." className="ml-auto w-full sm:w-56 text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           {contagem.fortes > 0 && (
@@ -92,7 +92,7 @@ export default function ConferenciaCatalogo({ accessToken }: { accessToken: stri
       </div>
 
       <div className="bg-surface rounded-lg border border-line divide-y divide-surface-muted">
-        {visiveis.length === 0 && <p className="text-center py-10 text-subtle font-semibold text-xs ">Nada aqui.</p>}
+        {visiveis.length === 0 && <p className="py-10 text-center text-sm text-muted ">Nada aqui.</p>}
         {visiveis.map(l => (
           <Linha key={l.id} l={l} dados={dados} produtoPorId={produtoPorId} accessToken={accessToken} ocupado={ocupado}
             gravar={gravar} criado={() => setVersao(v => v + 1)} />
@@ -142,18 +142,18 @@ function Linha({ l, dados, produtoPorId, accessToken, ocupado, gravar, criado }:
     <div className={`p-4 space-y-2 ${l.ativo ? '' : 'opacity-60'}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-bold text-title">{l.nome}</p>
+          <p className="text-sm font-semibold text-title">{l.nome}</p>
           <p className="text-[12px] font-medium text-subtle">{l.categoriaNome}{l.qtdAntiga ? ` · qtd antiga ${l.qtdAntiga}` : ''}{l.ativo ? '' : ' · inativo'}</p>
         </div>
         {ligado ? (
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1"><Icone emoji="✅" /> {rotuloProduto(ligado)}</span>
-            <button onClick={() => gravar([{ equipamentoId: l.id, produtoId: null, fora: false }], 'Ligação desfeita.')} disabled={ocupado} className="text-[11px] font-bold text-muted hover:text-red-600">Desfazer</button>
+            <button onClick={() => gravar([{ equipamentoId: l.id, produtoId: null, fora: false }], 'Ligação desfeita.')} disabled={ocupado} className="text-[11px] font-semibold text-muted hover:text-red-600">Desfazer</button>
           </div>
         ) : l.foraDoCatalogo ? (
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-semibold text-muted bg-surface-muted rounded-full px-3 py-1"><Icone emoji="🚫" /> Não é item de locação</span>
-            <button onClick={() => gravar([{ equipamentoId: l.id, produtoId: null, fora: false }], 'Voltou para pendentes.')} disabled={ocupado} className="text-[11px] font-bold text-muted hover:text-red-600">Desfazer</button>
+            <button onClick={() => gravar([{ equipamentoId: l.id, produtoId: null, fora: false }], 'Voltou para pendentes.')} disabled={ocupado} className="text-[11px] font-semibold text-muted hover:text-red-600">Desfazer</button>
           </div>
         ) : null}
       </div>
@@ -167,7 +167,7 @@ function Linha({ l, dados, produtoPorId, accessToken, ocupado, gravar, criado }:
               return (
                 <button key={s.produtoId} onClick={() => gravar([{ equipamentoId: l.id, produtoId: p.id, fora: false }], `Ligado a ${p.nome}.`)} disabled={ocupado}
                   className={`text-left text-[11px] font-semibold rounded-lg border px-3 py-1.5 hover:border-accent disabled:opacity-40 ${s.nota >= 0.8 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : s.nota >= 0.5 ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-surface-alt border-line text-muted'}`}>
-                  <Icone emoji="🔗" /> {rotuloProduto(p)} <span className="font-bold">· {pct(s.nota)}</span>
+                  <Icone emoji="🔗" /> {rotuloProduto(p)} <span className="font-semibold">· {pct(s.nota)}</span>
                 </button>
               );
             })}

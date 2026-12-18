@@ -224,7 +224,7 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
                         </td>
                         <td className="px-3 py-2.5">
                           <select value={l.tipo || ''} onChange={e => alterar(l.chave, { tipo: (e.target.value || null) as Linha['tipo'] })}
-                            className={`p-1.5 border rounded-lg text-xs font-bold outline-none ${l.tipo ? 'border-line-strong bg-surface' : 'border-red-300 bg-red-50 text-red-700'}`}>
+                            className={`p-1.5 border rounded-lg text-xs font-semibold outline-none ${l.tipo ? 'border-line-strong bg-surface' : 'border-red-300 bg-red-50 text-red-700'}`}>
                             <option value="">Escolha</option>
                             <option value="AVISO">Aviso</option>
                             <option value="RECIBO">Recibo</option>

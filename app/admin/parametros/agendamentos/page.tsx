@@ -357,23 +357,23 @@ export default function GestaoAgendamentos() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-surface p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-navy">
             <p className="text-[12px] font-medium text-subtle mb-1">Rotinas Ativas</p>
-            <p className="text-2xl font-bold text-title">{rotinasVisiveis.filter(r => r.ativo).length}</p>
+            <p className="text-2xl font-semibold text-title">{rotinasVisiveis.filter(r => r.ativo).length}</p>
           </div>
           <div className="bg-surface p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-green-600">
             <p className="text-[12px] font-medium text-subtle mb-1">WhatsApp Enviados</p>
-            <p className="text-2xl font-bold text-green-600">{enviosMes === null ? '…' : enviosMes.whatsapp} <span className="text-[11px] text-subtle font-medium">este mês</span></p>
+            <p className="text-2xl font-semibold text-green-600">{enviosMes === null ? '…' : enviosMes.whatsapp} <span className="text-[11px] text-subtle font-medium">este mês</span></p>
           </div>
           <div className="bg-surface p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-accent">
             <p className="text-[12px] font-medium text-subtle mb-1">E-mails Enviados</p>
-            <p className="text-2xl font-bold text-accent">{enviosMes === null ? '…' : enviosMes.email} <span className="text-[11px] text-subtle font-medium">este mês</span></p>
+            <p className="text-2xl font-semibold text-accent">{enviosMes === null ? '…' : enviosMes.email} <span className="text-[11px] text-subtle font-medium">este mês</span></p>
           </div>
           <div className="bg-surface p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-[#7C3AED]">
             <p className="text-[12px] font-medium text-subtle mb-1">Próximo Disparo</p>
             {proximoDisparo === null ? (
-              <p className="text-sm font-bold text-subtle mt-2">Nenhum agendado</p>
+              <p className="text-sm font-semibold text-subtle mt-2">Nenhum agendado</p>
             ) : (
               <>
-                <p className="text-2xl font-bold text-[#7C3AED]">
+                <p className="text-2xl font-semibold text-[#7C3AED]">
                   {proximoDisparo.horario} <span className="text-[11px] text-subtle font-medium">{proximoDisparo.quando}</span>
                 </p>
                 <p className="text-[11px] text-muted font-semibold truncate" title={proximoDisparo.nome}>{proximoDisparo.nome}</p>
@@ -410,7 +410,7 @@ export default function GestaoAgendamentos() {
                   </label>
                 </div>
 
-                <h3 className={`text-lg font-bold tracking-tight mb-2 ${rotina.ativo ? 'text-title' : 'text-subtle'}`}>
+                <h3 className={`text-lg font-semibold tracking-tight mb-2 ${rotina.ativo ? 'text-title' : 'text-subtle'}`}>
                   {rotina.nome}
                 </h3>
                 <p className="text-sm text-muted font-medium leading-relaxed mb-6">
@@ -481,11 +481,11 @@ export default function GestaoAgendamentos() {
       {modalAutomacao?.open && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-bold text-sm">
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
+              <h3 className="text-base font-semibold text-title">
                 {modalAutomacao.isNew ? <><Icone emoji="➕" /> Nova Automação</> : <><Icone emoji="⚙️" /> Configurar Automação</>}
               </h3>
-              <button onClick={() => setModalAutomacao(null)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+              <button onClick={() => setModalAutomacao(null)} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-4">
@@ -556,7 +556,7 @@ export default function GestaoAgendamentos() {
                         type="button"
                         key={dia}
                         onClick={() => alternarDiaSemana(dia)}
-                        className={`w-11 h-9 rounded-lg text-[11px] font-bold transition-colors ${modalAutomacao.form.dias_semana.includes(dia) ? 'bg-accent text-white' : 'bg-surface-muted text-muted border border-line-strong'}`}
+                        className={`w-11 h-9 rounded-lg text-[11px] font-semibold transition-colors ${modalAutomacao.form.dias_semana.includes(dia) ? 'bg-accent text-white' : 'bg-surface-muted text-muted border border-line-strong'}`}
                       >
                         {label}
                       </button>
@@ -680,7 +680,7 @@ export default function GestaoAgendamentos() {
                           key={p}
                           type="button"
                           onClick={() => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, provedor_whatsapp: p } })}
-                          className={`p-2 rounded-lg text-[11px] font-bold border-2 ${modalAutomacao.form.provedor_whatsapp === p ? 'border-accent bg-blue-50 text-accent' : 'border-line text-subtle'}`}
+                          className={`p-2 rounded-lg text-[11px] font-semibold border-2 ${modalAutomacao.form.provedor_whatsapp === p ? 'border-accent bg-blue-50 text-accent' : 'border-line text-subtle'}`}
                         >
                           {p === 'PADRAO' ? 'Padrão do sistema' : p === 'ZAPI' ? 'Z-API' : 'Meta'}
                         </button>
@@ -884,7 +884,7 @@ export default function GestaoAgendamentos() {
                 <button
                   onClick={() => setModalAutomacao(null)}
                   disabled={salvandoAutomacao}
-                  className="px-5 py-2.5 rounded-lg font-bold text-xs text-muted hover:bg-surface-muted transition-colors disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-lg font-semibold text-xs text-muted hover:bg-surface-muted transition-colors disabled:opacity-50"
                 >
                   Cancelar
                 </button>

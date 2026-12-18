@@ -262,7 +262,7 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-title">Novo MDF-e</h2>
             <div className="flex gap-1 bg-surface-muted rounded-lg p-1">
-              {(['IDA', 'VOLTA'] as const).map(s => <button key={s} onClick={() => setSentido(s)} className={`px-3 py-1.5 text-[11px] font-bold rounded-md ${sentido === s ? 'bg-surface shadow text-title' : 'text-muted'}`}>{s === 'IDA' ? 'Ida (remessa / venda)' : 'Volta (retorno)'}{marcadas(s) > 0 ? ` · ${marcadas(s)}` : ''}</button>)}
+              {(['IDA', 'VOLTA'] as const).map(s => <button key={s} onClick={() => setSentido(s)} className={`px-3 py-1.5 text-[11px] font-semibold rounded-md ${sentido === s ? 'bg-surface shadow text-title' : 'text-muted'}`}>{s === 'IDA' ? 'Ida (remessa / venda)' : 'Volta (retorno)'}{marcadas(s) > 0 ? ` · ${marcadas(s)}` : ''}</button>)}
             </div>
           </div>
 
@@ -318,7 +318,7 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
             <div className="space-y-2">
               <span className={lbl}>Motorista(s) <span className="normal-case font-normal">— nome e CPF da Ficha do Funcionário</span></span>
               <div className="flex flex-wrap gap-1">
-                {motoristas.map(id => { const c = (info.condutores || []).find((x: any) => x.id === id); return <span key={id} className="text-xs bg-info-soft border border-blue-200 rounded-full px-2 py-1">{c?.nome || id} <button onClick={() => setMotoristas(p => p.filter(x => x !== id))} className="text-red-600 font-bold ml-1">×</button></span>; })}
+                {motoristas.map(id => { const c = (info.condutores || []).find((x: any) => x.id === id); return <span key={id} className="text-xs bg-info-soft border border-blue-200 rounded-full px-2 py-1">{c?.nome || id} <button onClick={() => setMotoristas(p => p.filter(x => x !== id))} className="text-red-600 font-semibold ml-1">×</button></span>; })}
               </div>
               <select value="" onChange={e => { const id = e.target.value; if (id && !motoristas.includes(id)) setMotoristas(p => [...p, id].slice(0, 10)); }} className={inp}>
                 <option value="">+ adicionar motorista</option>

@@ -76,10 +76,10 @@ export default function RegistroDePontoOperacional() {
 
       <div className="px-4 md:px-8 pt-6 flex-shrink-0 flex flex-wrap items-center justify-between gap-3">
         <div className="flex bg-surface p-1 rounded-lg border border-line w-fit shadow-sm gap-1">
-          <button onClick={() => setAba('consulta')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${aba === 'consulta' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
+          <button onClick={() => setAba('consulta')} className={`px-5 py-2.5 text-xs font-semibold rounded-lg transition-all ${aba === 'consulta' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
             <Icone emoji="🕒" /> Consulta
           </button>
-          <button onClick={() => setAba('folga')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${aba === 'folga' ? 'bg-cyan-600 text-white shadow-sm' : 'text-muted hover:text-cyan-700'}`}>
+          <button onClick={() => setAba('folga')} className={`px-5 py-2.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 ${aba === 'folga' ? 'bg-cyan-600 text-white shadow-sm' : 'text-muted hover:text-cyan-700'}`}>
             <Icone emoji="🏖️" /> Solicitação Folga
             {folgasPendentes > 0 && <span className="bg-white/25 px-1.5 py-0.5 rounded-full text-[11px]">{folgasPendentes}</span>}
           </button>

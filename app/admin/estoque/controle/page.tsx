@@ -534,13 +534,13 @@ export default function PainelEstoque() {
         <div className="flex flex-wrap gap-2 border-b-2 border-line">
           <button
             onClick={() => setAbaAtiva('equipamentos')}
-            className={`px-5 py-3 font-bold text-xs transition-colors border-b-2 -mb-0.5 ${abaAtiva === 'equipamentos' ? 'border-accent text-accent' : 'border-transparent text-subtle hover:text-muted'}`}
+            className={`px-5 py-3 font-semibold text-xs transition-colors border-b-2 -mb-0.5 ${abaAtiva === 'equipamentos' ? 'border-accent text-accent' : 'border-transparent text-subtle hover:text-muted'}`}
           >
             <Icone emoji="🔧" /> Equipamentos/Periféricos
           </button>
           <button
             onClick={() => setAbaAtiva('catalogo')}
-            className={`px-5 py-3 font-bold text-xs transition-colors border-b-2 -mb-0.5 ${abaAtiva === 'catalogo' ? 'border-accent text-accent' : 'border-transparent text-subtle hover:text-muted'}`}
+            className={`px-5 py-3 font-semibold text-xs transition-colors border-b-2 -mb-0.5 ${abaAtiva === 'catalogo' ? 'border-accent text-accent' : 'border-transparent text-subtle hover:text-muted'}`}
           >
             <Icone emoji="🔗" /> Ligar a Produtos
           </button>
@@ -580,13 +580,13 @@ export default function PainelEstoque() {
 
           {abaAtiva === 'equipamentos' && (
             <div className="flex flex-wrap w-full md:w-auto gap-2">
-              <button onClick={() => setModalCategorias(true)} className="flex-1 md:flex-none bg-line hover:bg-line-strong text-title px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong">
+              <button onClick={() => setModalCategorias(true)} className="flex-1 md:flex-none bg-line hover:bg-line-strong text-title px-4 py-3 rounded-lg font-semibold text-xs transition-colors shadow-sm border border-line-strong">
                 <Icone emoji="🏷️" /> Categorias
               </button>
-              <button onClick={abrirModalAcessoriosCategoria} className="flex-1 md:flex-none bg-line hover:bg-line-strong text-title px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong">
+              <button onClick={abrirModalAcessoriosCategoria} className="flex-1 md:flex-none bg-line hover:bg-line-strong text-title px-4 py-3 rounded-lg font-semibold text-xs transition-colors shadow-sm border border-line-strong">
                 <Icone emoji="🔗" /> Acessórios/Categoria
               </button>
-              <button onClick={abrirModalTrocarCategoria} className="flex-1 md:flex-none bg-line hover:bg-line-strong text-title px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong">
+              <button onClick={abrirModalTrocarCategoria} className="flex-1 md:flex-none bg-line hover:bg-line-strong text-title px-4 py-3 rounded-lg font-semibold text-xs transition-colors shadow-sm border border-line-strong">
                 <Icone emoji="🔄" /> Trocar Categoria
               </button>
               <button onClick={abrirModalNovo} className={`${botaoCls('primario', 'sm')} flex-1`}>
@@ -618,9 +618,9 @@ export default function PainelEstoque() {
             </thead>
             <tbody className="divide-y divide-line text-xs">
               {loading ? (
-                <tr><td colSpan={8} className="text-center py-12 text-subtle font-semibold text-sm">Carregando catálogo...</td></tr>
+                <tr><td colSpan={8} className="py-12 text-center text-sm text-muted">Carregando catálogo...</td></tr>
               ) : equipamentosFiltrados.length === 0 ? (
-                <tr><td colSpan={8} className="text-center py-12 text-subtle font-semibold text-sm">Nenhum equipamento encontrado.</td></tr>
+                <tr><td colSpan={8} className="py-12 text-center text-sm text-muted">Nenhum equipamento encontrado.</td></tr>
               ) : (
                 equipamentosFiltrados.map((eq) => (
                   <tr key={eq.id} className={`transition-colors ${!eq.ativo ? 'bg-surface-alt opacity-60' : 'hover:bg-surface-alt'}`}>
@@ -659,10 +659,10 @@ export default function PainelEstoque() {
                     <td className="p-4 text-center font-semibold text-ink">{eq.peso ? `${eq.peso} kg` : '-'}</td>
                     <td className="p-4 text-center font-semibold text-[#D97706]">{eq.consumo_watts ? `${eq.consumo_watts} W` : '-'}</td>
                     <td className="p-4 text-center space-x-2">
-                      <button onClick={() => abrirModalEditar(eq)} className="bg-amber-100 text-amber-700 hover:bg-amber-200 font-semibold text-[11px] px-3 py-2 rounded transition-colors">
+                      <button onClick={() => abrirModalEditar(eq)} className={botaoCls('secundario', 'sm')}>
                         <Icone emoji="✏️" /> Editar
                       </button>
-                      <button onClick={() => abrirModalAcessorios(eq)} className="bg-blue-50 text-accent hover:bg-blue-100 border border-blue-200 font-semibold text-[11px] px-3 py-2 rounded transition-colors">
+                      <button onClick={() => abrirModalAcessorios(eq)} className={botaoCls('secundario', 'sm')}>
                         <Icone emoji="🔗" /> Acessórios
                       </button>
                     </td>
@@ -684,9 +684,9 @@ export default function PainelEstoque() {
       {modalEdit.open && modalEdit.eq && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-accent p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-bold text-sm">{modalEdit.isNew ? <><Icone emoji="➕" /> Novo Equipamento</> : <><Icone emoji="✏️" /> Editar Equipamento</>}</h3>
-              <button onClick={() => setModalEdit({ open: false, isNew: false, eq: null })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
+              <h3 className="text-base font-semibold text-title">{modalEdit.isNew ? <><Icone emoji="➕" /> Novo Equipamento</> : <><Icone emoji="✏️" /> Editar Equipamento</>}</h3>
+              <button onClick={() => setModalEdit({ open: false, isNew: false, eq: null })} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
             
             <div className="p-6 overflow-y-auto space-y-5">
@@ -788,15 +788,15 @@ export default function PainelEstoque() {
       {modalCategorias && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-bold text-sm"><Icone emoji="🏷️" /> Gerenciar Categorias</h3>
-              <button onClick={() => setModalCategorias(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
+              <h3 className="text-base font-semibold text-title"><Icone emoji="🏷️" /> Gerenciar Categorias</h3>
+              <button onClick={() => setModalCategorias(false)} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
             
             <div className="p-6 overflow-y-auto bg-surface-alt">
               {/* Add New Category */}
               <div className="bg-surface p-4 rounded-lg border border-line shadow-sm mb-6">
-                <h4 className="text-[11px] font-bold text-muted mb-3">Adicionar Nova Categoria</h4>
+                <h4 className="mb-3 text-[12px] font-semibold text-muted">Adicionar Nova Categoria</h4>
                 <div className="flex flex-col md:flex-row gap-3">
                   <input 
                     type="text" 
@@ -822,7 +822,7 @@ export default function PainelEstoque() {
                 </div>
               </div>
 
-              <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Categorias Existentes</h4>
+              <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Categorias Existentes</h4>
               <div className="space-y-2">
                 {categorias.map(cat => (
                   <div key={cat.id} className="flex justify-between items-center bg-surface p-3 border border-line rounded-lg shadow-sm">
@@ -837,7 +837,7 @@ export default function PainelEstoque() {
                           autoFocus
                         />
                         <button onClick={confirmarEdicaoCategoria} className={botaoCls('primario', 'sm')}>OK</button>
-                        <button onClick={() => setEditandoCategoriaId(null)} className="bg-line text-muted px-3 rounded text-xs font-semibold">X</button>
+                        <button onClick={() => setEditandoCategoriaId(null)} className={botaoCls('secundario', 'sm')}>X</button>
                       </div>
                     ) : (
                       <div className="flex justify-between w-full items-center">
@@ -847,7 +847,7 @@ export default function PainelEstoque() {
                         </div>
                         <button 
                           onClick={() => iniciarEdicaoCategoria(cat)}
-                          className="text-amber-600 hover:bg-amber-50 px-2 py-1 rounded text-xs font-bold transition-colors"
+                          className="text-amber-600 hover:bg-amber-50 px-2 py-1 rounded text-xs font-semibold transition-colors"
                         >
                           Editar Nome
                         </button>
@@ -867,12 +867,12 @@ export default function PainelEstoque() {
       {modalAcessorios.open && modalAcessorios.eq && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[80vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
               <div>
-                <h3 className="font-bold text-sm"><Icone emoji="🔗" /> Gerenciar Gatilhos / Acessórios</h3>
-                <p className="text-[11px] text-blue-200 mt-0.5">Equipamento: {modalAcessorios.eq.nome}</p>
+                <h3 className="text-base font-semibold text-title"><Icone emoji="🔗" /> Gerenciar Gatilhos / Acessórios</h3>
+                <p className="text-[11px] text-muted mt-0.5">Equipamento: {modalAcessorios.eq.nome}</p>
               </div>
-              <button onClick={() => setModalAcessorios({ open: false, eq: null, gatilhos: [] })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+              <button onClick={() => setModalAcessorios({ open: false, eq: null, gatilhos: [] })} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
             
             <div className="p-6 overflow-y-auto bg-surface-alt">
@@ -908,7 +908,7 @@ export default function PainelEstoque() {
                 </div>
               </div>
 
-              <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Acessórios Vinculados Atualmente</h4>
+              <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Acessórios Vinculados Atualmente</h4>
               
               <div className="space-y-2">
                 {modalAcessorios.gatilhos.length === 0 ? (
@@ -919,7 +919,7 @@ export default function PainelEstoque() {
                       <span className="text-sm font-semibold text-title">{g.acessorio_nome}</span>
                       <button 
                         onClick={() => desvincularAcessorio(g.id)}
-                        className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold transition-colors"
+                        className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-semibold transition-colors"
                         title="Remover Vínculo"
                       >
                         Remover
@@ -940,12 +940,12 @@ export default function PainelEstoque() {
       {modalAcessoriosCategoria.open && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[80vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
               <div>
-                <h3 className="font-bold text-sm"><Icone emoji="🔗" /> Acessórios por Categoria</h3>
-                <p className="text-[11px] text-blue-200 mt-0.5">Vincula automaticamente o acessório a todos os itens de uma categoria</p>
+                <h3 className="text-base font-semibold text-title"><Icone emoji="🔗" /> Acessórios por Categoria</h3>
+                <p className="text-[11px] text-muted mt-0.5">Vincula automaticamente o acessório a todos os itens de uma categoria</p>
               </div>
-              <button onClick={() => setModalAcessoriosCategoria({ open: false, gatilhos: [] })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+              <button onClick={() => setModalAcessoriosCategoria({ open: false, gatilhos: [] })} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto bg-surface-alt">
@@ -965,13 +965,13 @@ export default function PainelEstoque() {
                 <div className="flex gap-1 mb-2 bg-canvas p-1 rounded-lg w-fit">
                   <button
                     onClick={() => setModoAcessorioCategoria('item')}
-                    className={`px-3 py-1.5 rounded-md text-[11px] font-bold transition-colors ${modoAcessorioCategoria === 'item' ? 'bg-surface text-accent shadow-sm' : 'text-muted'}`}
+                    className={`px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors ${modoAcessorioCategoria === 'item' ? 'bg-surface text-accent shadow-sm' : 'text-muted'}`}
                   >
                     Item Específico
                   </button>
                   <button
                     onClick={() => setModoAcessorioCategoria('categoria')}
-                    className={`px-3 py-1.5 rounded-md text-[11px] font-bold transition-colors ${modoAcessorioCategoria === 'categoria' ? 'bg-surface text-accent shadow-sm' : 'text-muted'}`}
+                    className={`px-3 py-1.5 rounded-md text-[11px] font-semibold transition-colors ${modoAcessorioCategoria === 'categoria' ? 'bg-surface text-accent shadow-sm' : 'text-muted'}`}
                   >
                     Categoria Inteira
                   </button>
@@ -1013,7 +1013,7 @@ export default function PainelEstoque() {
                 )}
               </div>
 
-              <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Vínculos por Categoria Ativos</h4>
+              <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Vínculos por Categoria Ativos</h4>
 
               <div className="space-y-2">
                 {modalAcessoriosCategoria.gatilhos.length === 0 ? (
@@ -1024,7 +1024,7 @@ export default function PainelEstoque() {
                       <span className="text-sm font-semibold text-title">{g.categoria_nome} <span className="text-subtle font-normal">→</span> {g.acessorio_nome}</span>
                       <button
                         onClick={() => desvincularAcessorioCategoria(g.id)}
-                        className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold transition-colors"
+                        className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-semibold transition-colors"
                         title="Remover Vínculo"
                       >
                         Remover
@@ -1045,12 +1045,12 @@ export default function PainelEstoque() {
       {modalTrocarCategoria && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
               <div>
-                <h3 className="font-bold text-sm"><Icone emoji="🔄" /> Trocar Categoria</h3>
-                <p className="text-[11px] text-blue-200 mt-0.5">Selecione itens de uma categoria e transfira para outra</p>
+                <h3 className="text-base font-semibold text-title"><Icone emoji="🔄" /> Trocar Categoria</h3>
+                <p className="text-[11px] text-muted mt-0.5">Selecione itens de uma categoria e transfira para outra</p>
               </div>
-              <button onClick={() => setModalTrocarCategoria(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+              <button onClick={() => setModalTrocarCategoria(false)} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto bg-surface-alt flex-grow">
@@ -1125,7 +1125,7 @@ export default function PainelEstoque() {
             <div className="text-5xl mb-4">
               {dialog.type === 'loading' ? <><Icone emoji="⏳" /></> : dialog.type === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="❌" /></>}
             </div>
-            <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-title'}`}>
+            <h3 className={`text-xl font-semibold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-title'}`}>
               {dialog.title}
             </h3>
             <p className="text-sm text-muted font-medium mb-6">{dialog.msg}</p>

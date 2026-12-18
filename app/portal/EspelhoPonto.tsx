@@ -234,7 +234,7 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
                 className={`bg-surface-alt rounded-lg border p-3 ${l.clicavel ? 'border-amber-300 cursor-pointer active:bg-amber-50' : 'border-line'}`}
               >
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="font-bold text-navy text-[13px]">
+                  <span className="font-semibold text-navy text-[13px]">
                     {l.dataIso.split('-').reverse().slice(0, 2).join('/')} · {DIAS_SEMANA[l.diaSemana]}
                   </span>
                   <span className="text-xs font-semibold text-navy">{l.reg?.minutosTrabalhados ? hhmm(l.reg.minutosTrabalhados) : '-'}</span>
@@ -315,9 +315,9 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
           </div>
 
           <div className="flex flex-wrap gap-3 pt-2 border-t border-line">
-            <span className="text-xs font-bold text-navy">Total trabalhado: <span className="text-accent">{hhmm(totais.trabalhado)}</span></span>
-            <span className="text-xs font-bold text-navy">Total abonado: <span className="text-accent">{hhmm(totais.abonado)}</span></span>
-            <span className={`text-xs font-bold ${totais.faltas > 0 ? 'text-red-600' : 'text-navy'}`}>Faltas: {totais.faltas}</span>
+            <span className="text-xs font-semibold text-navy">Total trabalhado: <span className="text-accent">{hhmm(totais.trabalhado)}</span></span>
+            <span className="text-xs font-semibold text-navy">Total abonado: <span className="text-accent">{hhmm(totais.abonado)}</span></span>
+            <span className={`text-xs font-semibold ${totais.faltas > 0 ? 'text-red-600' : 'text-navy'}`}>Faltas: {totais.faltas}</span>
           </div>
         </>
       )}

@@ -29,14 +29,14 @@ export function DialogOP({ dialog, onClose }: DialogOPProps) {
         <div className="text-5xl mb-4">
           {dialog.type === 'loading' ? <><Icone emoji="⏳" /></> : dialog.type === 'success' ? <><Icone emoji="✅" /></> : dialog.type === 'error' ? <><Icone emoji="❌" /></> : <><Icone emoji="❓" /></>}
         </div>
-        <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-title'}`}>
+        <h3 className={`text-xl font-semibold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-title'}`}>
           {dialog.title}
         </h3>
         <p className="text-sm text-muted mb-8 font-medium">{dialog.msg}</p>
         <div className="flex gap-3 justify-center">
           {dialog.type === 'confirm' ? (
             <>
-              <button onClick={onClose} className="flex-1 py-3 bg-canvas text-muted font-semibold text-xs rounded-lg hover:bg-line">Voltar</button>
+              <button onClick={onClose} className={`${botaoCls('secundario', 'lg')} flex-1`}>Voltar</button>
               <button onClick={dialog.onConfirm} className={`${botaoCls('primario', 'sm')} flex-1`}>Sim, Confirmar</button>
             </>
           ) : dialog.type !== 'loading' ? (

@@ -84,7 +84,7 @@ export default function AssinaturaTela({ onChange, altura = 180 }: { onChange: (
         {vazio && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-semibold text-subtle">Assine aqui com o dedo</span>}
         <div className="pointer-events-none absolute left-6 right-6 bottom-8 border-b border-line-strong" />
       </div>
-      <button type="button" onClick={limpar} className="mt-2 text-[11px] font-bold text-muted hover:text-red-600">↺ Limpar assinatura</button>
+      <button type="button" onClick={limpar} className="mt-2 text-[11px] font-semibold text-muted hover:text-red-600">↺ Limpar assinatura</button>
     </div>
   );
 }

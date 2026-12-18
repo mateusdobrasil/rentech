@@ -44,7 +44,7 @@ function PortalLoginForm() {
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-8 border border-line">
         <div className="text-center mb-8">
           <div className="text-4xl mb-2"><Icone emoji="👤" /></div>
-          <h1 className="text-xl font-bold text-navy">Portal do Funcionário</h1>
+          <h1 className="text-xl font-semibold text-navy">Portal do Funcionário</h1>
           <p className="text-xs text-muted font-medium mt-1">Entrar</p>
         </div>
 

@@ -74,7 +74,7 @@ export default function LeitorQR({ onLer, desabilitado, placeholder }: {
           className="flex-1 min-w-0 text-base h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
         {temCamera && (
           <button type="button" onClick={() => setCamera(c => !c)} disabled={desabilitado}
-            className={`px-4 rounded-lg font-bold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-surface border-line-strong text-title'}`}>
+            className={`px-4 rounded-lg font-semibold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-surface border-line-strong text-title'}`}>
             {camera ? 'Fechar' : <><Icone emoji="📷" /> Câmera</>}
           </button>
         )}

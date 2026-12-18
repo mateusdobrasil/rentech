@@ -662,13 +662,13 @@ export default function DecimoTerceiroPage() {
                         <td className="p-4 text-center">
                           {!l.fechamento ? (
                             !temAdmissao(l)
-                              ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700" title="Preencha a data de admissão na ficha do funcionário para poder fechar"><Icone emoji="⛔" /> Sem data de admissão</span>
+                              ? <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-red-50 text-red-700 ring-red-200" title="Preencha a data de admissão na ficha do funcionário para poder fechar"><Icone emoji="⛔" /> Sem data de admissão</span>
                               : temValor(l)
-                                ? <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-700"><Icone emoji="⚠" /> Em aberto</span>
-                                : <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-red-100 text-red-700" title="Não entra no fechamento enquanto a 1ª ou a 2ª parcela estiver zerada"><Icone emoji="⛔" /> Valor zerado</span>
+                                ? <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200"><Icone emoji="⚠" /> Em aberto</span>
+                                : <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-red-50 text-red-700 ring-red-200" title="Não entra no fechamento enquanto a 1ª ou a 2ª parcela estiver zerada"><Icone emoji="⛔" /> Valor zerado</span>
                           ) : (
                             <div className="flex flex-col gap-1 items-center">
-                              <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-700"><Icone emoji="🔒" /> Fechado</span>
+                              <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200"><Icone emoji="🔒" /> Fechado</span>
                               <span className="text-[11px] font-semibold text-muted">1ª: {[seloPagamento(l.fechamento.parcela1PagoEm, l.fechamento.parcela1PagoLoteId, l.fechamento.parcela1EnviadoLoteId), SELO_ASSINATURA[l.statusAssinaturaP1 || '']?.label].filter(Boolean).join(' · ') || '— Pendente'}</span>
                               <span className="text-[11px] font-semibold text-muted">2ª: {[seloPagamento(l.fechamento.parcela2PagoEm, l.fechamento.parcela2PagoLoteId, l.fechamento.parcela2EnviadoLoteId), SELO_ASSINATURA[l.statusAssinaturaP2 || '']?.label].filter(Boolean).join(' · ') || '— Pendente'}</span>
                             </div>

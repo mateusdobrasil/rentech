@@ -172,7 +172,7 @@ export default function SublocacaoPage() {
               <p className="flex justify-between"><span>Equipamentos</span><strong>{formatarMoeda(v.custoItens)}</strong></p>
               <p className="flex justify-between"><span>Frete</span><strong>{formatarMoeda(v.frete)}</strong></p>
               <p className="flex justify-between"><span>Avarias (cobradas pelo parceiro)</span><strong>{formatarMoeda(v.custoAvarias)}</strong></p>
-              <p className="flex justify-between border-t border-line pt-1.5 text-title"><span className="font-bold">Total</span><strong>{formatarMoeda(v.custoTotal)}</strong></p>
+              <p className="flex justify-between border-t border-line pt-1.5 text-title"><span className="font-semibold">Total</span><strong>{formatarMoeda(v.custoTotal)}</strong></p>
               <p className="flex justify-between text-xs text-muted"><span>Em OP</span><span>{formatarMoeda(v.emOp)}</span></p>
               <p className="flex justify-between text-xs text-emerald-700"><span>Pago</span><span>{formatarMoeda(v.pago)}</span></p>
               {v.aGerarOp > 0.009 && <p className="flex justify-between text-xs text-red-600 font-semibold"><span>Falta gerar OP</span><span>{formatarMoeda(v.aGerarOp)}</span></p>}
@@ -202,7 +202,7 @@ export default function SublocacaoPage() {
                   <tr key={i.id} className="border-t border-line">
                     <td className="px-3 py-2.5"><p className="font-semibold">{i.descricao}</p><p className="text-[11px] text-muted">{[i.codigo, i.categoria].filter(Boolean).join(' · ')}</p></td>
                     <td className="px-3 py-2.5 text-right font-semibold">{q3(i.quantidade)}</td><td className="px-3 py-2.5 text-right">{formatarMoeda(i.valor_unitario)}</td><td className="px-3 py-2.5 text-right font-semibold">{formatarMoeda(i.valor_total)}</td>
-                    <td className="px-3 py-2.5 text-right">{q3(i.recebido)}</td><td className={`p-3 text-right font-bold ${i.comAgente > 0 ? 'text-violet-700' : ''}`}>{q3(i.comAgente)}</td><td className="px-3 py-2.5 text-right">{q3(i.devolvido)}</td>
+                    <td className="px-3 py-2.5 text-right">{q3(i.recebido)}</td><td className={`p-3 text-right font-semibold ${i.comAgente > 0 ? 'text-violet-700' : ''}`}>{q3(i.comAgente)}</td><td className="px-3 py-2.5 text-right">{q3(i.devolvido)}</td>
                   </tr>
                 ))}
               </tbody>

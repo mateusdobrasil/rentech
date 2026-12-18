@@ -223,7 +223,7 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
               {atestado ? (
                 <div className="flex items-center justify-between gap-2 p-3 border border-line rounded-lg bg-surface-alt">
                   <span className="text-xs font-semibold text-navy truncate"><Icone emoji="📎" /> {atestado.name}</span>
-                  <button type="button" onClick={() => setAtestado(null)} className="text-[11px] font-bold text-red-600 shrink-0">Remover</button>
+                  <button type="button" onClick={() => setAtestado(null)} className="text-[11px] font-semibold text-red-600 shrink-0">Remover</button>
                 </div>
               ) : (
                 <label className="flex items-center justify-center gap-2 p-3 border-2 border-dashed border-line-strong rounded-lg text-xs font-semibold text-accent cursor-pointer hover:border-accent hover:bg-surface-alt transition-colors">

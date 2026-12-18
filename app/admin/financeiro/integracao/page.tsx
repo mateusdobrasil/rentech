@@ -411,7 +411,7 @@ export default function IntegracaoFinanceiraPage() {
         <div className="flex bg-surface p-1 rounded-lg border border-line w-fit shadow-sm mb-4">
           {INSTITUICOES.map(inst => (
             <button key={inst.chave} onClick={() => setInstituicaoAtiva(inst.chave)}
-              className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${instituicaoAtiva === inst.chave ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
+              className={`px-5 py-2.5 text-xs font-semibold rounded-lg transition-all ${instituicaoAtiva === inst.chave ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
               {comIcones(inst.rotulo)}
             </button>
           ))}
@@ -421,7 +421,7 @@ export default function IntegracaoFinanceiraPage() {
           {/* Status da integração — espelha o que está configurado em Integrações, sem duplicar o cadastro */}
           <div className="bg-surface p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-wrap items-center gap-4">
             <div>
-              <h3 className="text-xs font-bold text-title mb-1"><Icone emoji="🏦" /> API SISPAG (Cash Management)</h3>
+              <h3 className="text-xs font-semibold text-title mb-1"><Icone emoji="🏦" /> API SISPAG (Cash Management)</h3>
               <p className="text-[11px] text-muted">Consulta de pagamentos já lançados no SISPAG — via API ou arquivo CNAB manual.</p>
             </div>
             <div className="flex items-center gap-2 ml-auto">
@@ -437,7 +437,7 @@ export default function IntegracaoFinanceiraPage() {
               <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${credenciaisAmbiente?.clientIdConfigurado && credenciaisAmbiente?.clientSecretConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200'}`}>
                 {!statusItauApi ? '…' : credenciaisAmbiente?.clientIdConfigurado && credenciaisAmbiente?.clientSecretConfigurado ? '✓ Credenciais OK' : '✕ Credenciais incompletas'}
               </span>
-              <button onClick={() => router.push('/admin/parametros/integracao')} className="text-[11px] font-bold bg-surface-alt border border-line-strong text-muted hover:bg-surface-muted px-3 py-1.5 rounded-lg transition-colors">
+              <button onClick={() => router.push('/admin/parametros/integracao')} className={botaoCls('secundario', 'sm')}>
                 <Icone emoji="⚙" /> Configurar
               </button>
             </div>
@@ -448,7 +448,7 @@ export default function IntegracaoFinanceiraPage() {
               ainda não confirmados como efetivados) */}
           <div className="bg-surface p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-wrap items-center gap-4">
             <div>
-              <h3 className="text-xs font-bold text-title mb-1"><Icone emoji="🔗" /> Conciliação de Pagamentos</h3>
+              <h3 className="text-xs font-semibold text-title mb-1"><Icone emoji="🔗" /> Conciliação de Pagamentos</h3>
               <p className="text-[11px] text-muted">Confere OPs pagas no PrimeStart (contas com "OP: número" na descrição) e no Itaú (reconsulta pagamentos aceitos pela API) — baixa pra PAGO e quita a Conta a Pagar no PrimeStart automaticamente.</p>
             </div>
             <button onClick={conciliarContas} disabled={conciliando} className={`${botaoCls('sucesso', 'sm')} ml-auto`}>
@@ -462,7 +462,7 @@ export default function IntegracaoFinanceiraPage() {
               + nome do favorecido; baixa sempre manual, mediante confirmação. */}
           <div className="bg-surface p-4 rounded-xl shadow-sm border border-line mb-4">
             <div className="mb-3">
-              <h3 className="text-xs font-bold text-title mb-1"><Icone emoji="🔍" /> Conciliar P2S x Itaú</h3>
+              <h3 className="text-xs font-semibold text-title mb-1"><Icone emoji="🔍" /> Conciliar P2S x Itaú</h3>
               <p className="text-[11px] text-muted max-w-lg">Para contas lançadas direto no PrimeStart e pagas direto no banco (sem passar por uma OP). Casa contas em aberto por valor e nome do favorecido com pagamentos já Efetuados no Itaú — você confere e confirma a baixa.</p>
             </div>
 
@@ -566,7 +566,7 @@ export default function IntegracaoFinanceiraPage() {
                               <button
                                 onClick={() => setConfirmacaoP2s([cand])}
                                 disabled={baixandoP2s.has(cand.p2sOid)}
-                                className="text-[11px] font-bold bg-surface-alt border border-line-strong hover:bg-surface-muted disabled:opacity-40 text-ink px-3 py-1.5 rounded-lg"
+                                className={botaoCls('secundario', 'sm')}
                               >
                                 {baixandoP2s.has(cand.p2sOid) ? <><Icone emoji="⏳" /></> : 'Dar baixa'}
                               </button>
@@ -608,7 +608,7 @@ export default function IntegracaoFinanceiraPage() {
 
           {/* Consulta de pagamentos — GET /pagamentos_sispag */}
           <div className="bg-surface p-4 rounded-xl shadow-sm border border-line mb-4">
-            <h3 className="text-xs font-bold text-title mb-3"><Icone emoji="🔎" /> Consulta de Pagamentos</h3>
+            <h3 className="text-xs font-semibold text-title mb-3"><Icone emoji="🔎" /> Consulta de Pagamentos</h3>
             <div className="flex flex-wrap items-end gap-3 mb-2">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Data inicial</label>
@@ -729,7 +729,7 @@ export default function IntegracaoFinanceiraPage() {
                         <button
                           onClick={() => irParaPagina(paginaAtual - 1)}
                           disabled={consultando || paginaAtual <= 0}
-                          className="text-[11px] font-bold bg-surface-alt border border-line-strong text-muted hover:bg-surface-muted px-3 py-1.5 rounded-lg disabled:opacity-40"
+                          className="text-[11px] font-semibold bg-surface-alt border border-line-strong text-muted hover:bg-surface-muted px-3 py-1.5 rounded-lg disabled:opacity-40"
                         >
                           ← Anterior
                         </button>
@@ -739,7 +739,7 @@ export default function IntegracaoFinanceiraPage() {
                         <button
                           onClick={() => irParaPagina(paginaAtual + 1)}
                           disabled={consultando || paginaAtual + 1 >= totalPaginas}
-                          className="text-[11px] font-bold bg-surface-alt border border-line-strong text-muted hover:bg-surface-muted px-3 py-1.5 rounded-lg disabled:opacity-40"
+                          className="text-[11px] font-semibold bg-surface-alt border border-line-strong text-muted hover:bg-surface-muted px-3 py-1.5 rounded-lg disabled:opacity-40"
                         >
                           Próxima →
                         </button>
@@ -761,7 +761,7 @@ export default function IntegracaoFinanceiraPage() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setConfirmacaoP2s(null)}>
           <div className="bg-surface rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-3">
-              <h3 className="text-xs font-bold text-title">Confirmar Baixa no PrimeStart</h3>
+              <h3 className="text-xs font-semibold text-title">Confirmar Baixa no PrimeStart</h3>
               <button onClick={() => setConfirmacaoP2s(null)} className="text-subtle hover:text-muted text-lg leading-none">✕</button>
             </div>
             <p className="text-[11px] text-muted mb-3">
@@ -779,7 +779,7 @@ export default function IntegracaoFinanceiraPage() {
               ))}
             </div>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setConfirmacaoP2s(null)} className="text-xs font-bold bg-surface-alt border border-line-strong text-muted hover:bg-surface-muted px-4 py-2 rounded-lg">
+              <button onClick={() => setConfirmacaoP2s(null)} className={botaoCls('secundario', 'sm')}>
                 Cancelar
               </button>
               <button onClick={() => executarBaixasP2s(confirmacaoP2s)} className={botaoCls('sucesso', 'sm')}>
@@ -795,7 +795,7 @@ export default function IntegracaoFinanceiraPage() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setDetalheId(null)}>
           <div className="bg-surface rounded-xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-3">
-              <h3 className="text-xs font-bold text-title">Detalhe do Pagamento</h3>
+              <h3 className="text-xs font-semibold text-title">Detalhe do Pagamento</h3>
               <button onClick={() => setDetalheId(null)} className="text-subtle hover:text-muted text-lg leading-none">✕</button>
             </div>
 

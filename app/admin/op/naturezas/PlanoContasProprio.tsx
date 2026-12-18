@@ -41,7 +41,7 @@ export default function PlanoContasProprio({ accessToken, onMudou }: { accessTok
   const btn = 'text-xs font-medium text-white bg-navy hover:bg-navy-hover px-4 py-2.5 rounded-lg disabled:opacity-50 shrink-0';
   return (
     <div className="bg-surface rounded-lg shadow-sm border border-line p-4 mb-4">
-      <button onClick={abrir} className="text-xs font-bold text-title">{aberto ? '▾' : '▸'} Centros e sub-centros (plano de contas)</button>
+      <button onClick={abrir} className="text-xs font-semibold text-title">{aberto ? '▾' : '▸'} Centros e sub-centros (plano de contas)</button>
       {aberto && (
         <div className="mt-3 space-y-4">
           <p className="text-[11px] text-muted">Depois da virada o plano de contas não vem mais do P2S: crie aqui o centro ou sub-centro que faltar. Cada sub-centro novo vira uma natureza da OP já classificada.</p>

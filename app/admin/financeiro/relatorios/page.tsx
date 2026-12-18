@@ -69,7 +69,7 @@ function Kpi({ label, value, sub, corValor }: { label: string; value: string; su
   return (
     <div className="bg-surface rounded-xl shadow-sm border border-line p-4">
       <p className="text-[12px] font-medium text-subtle mb-1.5">{label}</p>
-      <p className="text-2xl font-bold tabular-nums" style={{ color: corValor || '#0C1D4D' }}>{value}</p>
+      <p className="text-2xl font-semibold tabular-nums" style={{ color: corValor || '#0C1D4D' }}>{value}</p>
       {sub && <p className="text-[11px] font-semibold text-subtle mt-1">{sub}</p>}
     </div>
   );
@@ -89,7 +89,7 @@ function BarraRanking({ itens, formatarValor }: { itens: ItemRanking[]; formatar
         <div key={it.label} title={`${it.label}: ${formatarValor(it.valor)} (${it.qtd})`}>
           <div className="flex justify-between items-baseline mb-1">
             <span className="text-[11px] font-semibold text-title truncate pr-2">{it.label}</span>
-            <span className="text-[11px] font-bold text-muted tabular-nums shrink-0">{formatarValor(it.valor)}</span>
+            <span className="text-[11px] font-semibold text-muted tabular-nums shrink-0">{formatarValor(it.valor)}</span>
           </div>
           <div className="h-2.5 rounded-full bg-surface-muted overflow-hidden">
             <div
@@ -265,7 +265,7 @@ export default function RelatoriosFinanceiroPage() {
         <div className="bg-surface p-1.5 rounded-lg shadow-sm border border-line mb-4 inline-flex gap-1">
           {([['GERAL', '📊 Visão geral do mês'], ['LOTE', '🧾 Relatório de Lote'], ['CUSTO', '💼 Custo da Folha']] as const).map(([valor, rotulo]) => (
             <button key={valor} onClick={() => setAba(valor)}
-              className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-colors ${aba === valor ? 'bg-navy text-white' : 'text-muted hover:text-title'}`}>
+              className={`px-4 py-2 text-[11px] font-semibold rounded-lg transition-colors ${aba === valor ? 'bg-navy text-white' : 'text-muted hover:text-title'}`}>
               {comIcones(rotulo)}
             </button>
           ))}
@@ -287,9 +287,9 @@ export default function RelatoriosFinanceiroPage() {
           </select>
           {aba === 'GERAL' && (<>
           <label className="text-[12px] font-medium text-muted">Competência</label>
-          <button onClick={() => mudarMes(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-bold">‹</button>
+          <button onClick={() => mudarMes(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-semibold">‹</button>
           <input type="month" value={mesReferencia} onChange={e => setMesReferencia(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
-          <button onClick={() => mudarMes(1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-bold">›</button>
+          <button onClick={() => mudarMes(1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-semibold">›</button>
           {!ehMesAtual && (
             <button onClick={() => setMesReferencia(`${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`)} className="text-[12px] font-medium text-accent hover:underline">Voltar para o mês atual</button>
           )}
@@ -324,7 +324,7 @@ export default function RelatoriosFinanceiroPage() {
             {dados.ops.vencidas.qtd > 0 && (
               <div className="bg-surface rounded-xl shadow-sm border border-red-200 overflow-hidden mb-6">
                 <div className="px-5 py-3.5 bg-red-50 border-b border-red-200 flex items-center justify-between flex-wrap gap-2">
-                  <h3 className="text-xs font-bold text-red-700"><Icone emoji="⚠" /> Ordens de Pagamento vencidas e não pagas</h3>
+                  <h3 className="text-xs font-semibold text-red-700"><Icone emoji="⚠" /> Ordens de Pagamento vencidas e não pagas</h3>
                   <span className="text-[11px] font-semibold text-red-600">{dados.ops.vencidas.qtd} OP(s) · {BRL(dados.ops.vencidas.valor)}</span>
                 </div>
                 <div className="overflow-x-auto">
@@ -342,14 +342,14 @@ export default function RelatoriosFinanceiroPage() {
                     <tbody>
                       {dados.ops.vencidas.lista.map((op, idx) => (
                         <tr key={op.id} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface'} border-b border-line`}>
-                          <td className="px-3 py-2.5 font-bold text-title">{op.os_numero}</td>
+                          <td className="px-3 py-2.5 font-semibold text-title">{op.os_numero}</td>
                           <td className="px-3 py-2.5">{op.favorecido}</td>
                           <td className="px-3 py-2.5 text-muted">{op.responsavel}</td>
                           <td className="px-3 py-2.5 text-center">{fmtDataBR(op.vencimento)}</td>
                           <td className="px-3 py-2.5 text-center">
                             <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-red-100 text-red-700">{op.dias}d</span>
                           </td>
-                          <td className="px-3 py-2.5 text-right font-bold tabular-nums">{BRL(op.valor)}</td>
+                          <td className="px-3 py-2.5 text-right font-semibold tabular-nums">{BRL(op.valor)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -366,11 +366,11 @@ export default function RelatoriosFinanceiroPage() {
             {/* OPs: status x natureza */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
-                <h3 className="text-xs font-bold text-title mb-4">OPs por status — {fmtMesBR(mesReferencia)}</h3>
+                <h3 className="text-xs font-semibold text-title mb-4">OPs por status — {fmtMesBR(mesReferencia)}</h3>
                 <BarraProporcao pago={dados.ops.pagoValor} pendente={dados.ops.pendenteValor} />
               </div>
               <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
-                <h3 className="text-xs font-bold text-title mb-4">OPs por natureza de pagamento — {fmtMesBR(mesReferencia)}</h3>
+                <h3 className="text-xs font-semibold text-title mb-4">OPs por natureza de pagamento — {fmtMesBR(mesReferencia)}</h3>
                 <BarraRanking itens={dados.ops.natureza} formatarValor={BRL} />
               </div>
             </div>
@@ -378,7 +378,7 @@ export default function RelatoriosFinanceiroPage() {
             {/* Tendência 6 meses */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
-                <h3 className="text-xs font-bold text-title mb-1">Ordens de Pagamento — últimos 6 meses</h3>
+                <h3 className="text-xs font-semibold text-title mb-1">Ordens de Pagamento — últimos 6 meses</h3>
                 <p className="text-[11px] text-subtle font-semibold mb-4">Valor total por mês de criação</p>
                 <GraficoMensal dados={dados.ops.trend} mesAtual={mesReferencia} corPrincipal={COR_PAGO} corExtra={COR_PENDENTE} campoPrincipal="pago" campoExtra="pendente" />
                 <div className="flex gap-4 mt-3 text-[11px] font-semibold text-muted">
@@ -387,7 +387,7 @@ export default function RelatoriosFinanceiroPage() {
                 </div>
               </div>
               <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
-                <h3 className="text-xs font-bold text-title mb-1">Lotes de Pagamento — últimos 6 meses</h3>
+                <h3 className="text-xs font-semibold text-title mb-1">Lotes de Pagamento — últimos 6 meses</h3>
                 <p className="text-[11px] text-subtle font-semibold mb-4">Valor total por mês de competência</p>
                 <GraficoMensal dados={dados.lotes.trend} mesAtual={mesReferencia} corPrincipal="#2a78d6" campoPrincipal="valor" />
               </div>
@@ -396,13 +396,13 @@ export default function RelatoriosFinanceiroPage() {
             {/* Responsáveis x Consignado */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
-                <h3 className="text-xs font-bold text-title mb-4">Top responsáveis por valor solicitado — {fmtMesBR(mesReferencia)}</h3>
+                <h3 className="text-xs font-semibold text-title mb-4">Top responsáveis por valor solicitado — {fmtMesBR(mesReferencia)}</h3>
                 <BarraRanking itens={dados.ops.topResponsaveis} formatarValor={BRL} />
               </div>
 
               <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-xs font-bold text-title">Crédito Consignado — situação atual</h3>
+                  <h3 className="text-xs font-semibold text-title">Crédito Consignado — situação atual</h3>
                   {dados.consignado.atualizadoEm && (
                     <span className="text-[11px] font-semibold text-subtle">atualizado {fmtDataHora(dados.consignado.atualizadoEm)}</span>
                   )}
@@ -410,11 +410,11 @@ export default function RelatoriosFinanceiroPage() {
                 <div className="grid grid-cols-2 gap-3 mb-4">
                   <div className="bg-surface-alt rounded-lg p-3 text-center">
                     <p className="text-[12px] font-medium text-subtle mb-1">Colaboradores com consignação</p>
-                    <p className="text-xl font-bold text-title tabular-nums">{dados.consignado.funcionariosComConsignado}<span className="text-sm text-subtle">/{dados.consignado.funcionariosAtivos}</span></p>
+                    <p className="text-xl font-semibold text-title tabular-nums">{dados.consignado.funcionariosComConsignado}<span className="text-sm text-subtle">/{dados.consignado.funcionariosAtivos}</span></p>
                   </div>
                   <div className="bg-surface-alt rounded-lg p-3 text-center">
                     <p className="text-[12px] font-medium text-subtle mb-1">Desconto mensal total</p>
-                    <p className="text-xl font-bold text-title tabular-nums">{BRL(dados.consignado.valorMensalTotal)}</p>
+                    <p className="text-xl font-semibold text-title tabular-nums">{BRL(dados.consignado.valorMensalTotal)}</p>
                   </div>
                 </div>
                 <p className="text-[12px] font-medium text-subtle mb-2">Por instituição concessora</p>
@@ -425,7 +425,7 @@ export default function RelatoriosFinanceiroPage() {
             {/* Lotes recentes */}
             <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
               <div className="px-5 py-3.5 border-b border-line flex items-center justify-between">
-                <h3 className="text-xs font-bold text-title">Lotes de pagamento recentes</h3>
+                <h3 className="text-xs font-semibold text-title">Lotes de pagamento recentes</h3>
                 <button onClick={() => router.push('/admin/financeiro/rh')} className="text-[12px] font-medium text-accent hover:underline">Ver todos ➔</button>
               </div>
               {dados.lotes.recentes.length === 0 ? (
@@ -446,13 +446,13 @@ export default function RelatoriosFinanceiroPage() {
                       {dados.lotes.recentes.map((l, idx) => (
                         <tr key={idx} onClick={() => abrirLote(l.id)} title="Abrir o relatório deste lote"
                           className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface'} border-b border-line cursor-pointer hover:bg-blue-50`}>
-                          <td className="px-3 py-2.5 font-bold text-title">{l.nome}</td>
+                          <td className="px-3 py-2.5 font-semibold text-title">{l.nome}</td>
                           <td className="px-3 py-2.5 font-semibold">{fmtMesBR(l.mes)}</td>
-                          <td className="px-3 py-2.5 text-center font-bold">{l.qtd}</td>
+                          <td className="px-3 py-2.5 text-center font-semibold">{l.qtd}</td>
                           <td className="px-3 py-2.5 text-center">
                             <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-blue-100 text-blue-700">{l.status}</span>
                           </td>
-                          <td className="px-3 py-2.5 text-right font-bold tabular-nums">{BRL(l.valor)}</td>
+                          <td className="px-3 py-2.5 text-right font-semibold tabular-nums">{BRL(l.valor)}</td>
                         </tr>
                       ))}
                     </tbody>

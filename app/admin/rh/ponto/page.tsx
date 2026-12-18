@@ -1124,7 +1124,7 @@ export default function GestaoDePonto() {
                   <button onClick={abrirSolicitacoesPendentes} className={BOTAO_CARD_WHATSAPP}>
                     <Icone emoji="🔔" /> Solicitações pendentes
                     {!!estatisticasWhatsapp?.solicitacoesPendentes && (
-                      <span className="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-[10px]">{estatisticasWhatsapp.solicitacoesPendentes}</span>
+                      <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200">{estatisticasWhatsapp.solicitacoesPendentes}</span>
                     )}
                   </button>
                   <button onClick={abrirHistoricoSolicitacoes} className={BOTAO_CARD_WHATSAPP}>
@@ -1133,7 +1133,7 @@ export default function GestaoDePonto() {
                   <button onClick={abrirFolga} className={BOTAO_CARD_WHATSAPP}>
                     <Icone emoji="🏖️" /> Solicitação folga
                     {!!estatisticasWhatsapp?.folgasPendentes && (
-                      <span className="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-[10px]">{estatisticasWhatsapp.folgasPendentes}</span>
+                      <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200">{estatisticasWhatsapp.folgasPendentes}</span>
                     )}
                   </button>
                   <button onClick={() => setAfdAberto(true)} className={BOTAO_CARD_WHATSAPP}>

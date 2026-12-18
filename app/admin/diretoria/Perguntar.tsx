@@ -111,7 +111,7 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
           {itens.length === 0 && !enviando && (
             <div className="h-full flex flex-col items-center justify-center text-center py-10">
               <div className="text-4xl mb-3"><Icone emoji="🧭" /></div>
-              <p className="text-sm font-bold text-title">Pergunte ao Diretor</p>
+              <p className="text-sm font-semibold text-title">Pergunte ao Diretor</p>
               <p className="text-xs text-muted max-w-md mt-1">Ele consulta recebimentos, pagamentos, OPs, locações, expedição, frota, RH e os próprios relatórios antes de responder. Só lê — não altera nada.</p>
               <div className="flex flex-wrap justify-center gap-2 mt-5 max-w-xl">
                 {SUGESTOES.map(s => (

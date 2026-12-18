@@ -469,16 +469,16 @@ export default function ParametrosRH() {
 
       <div className="p-4 md:px-8 pt-6 max-w-[1200px] mx-auto w-full">
         <div className="flex bg-surface p-1 rounded-lg border border-line w-fit shadow-sm mb-6">
-          <button onClick={() => setAbaAtiva('regras')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'regras' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
+          <button onClick={() => setAbaAtiva('regras')} className={`px-5 py-2.5 text-xs font-semibold rounded-lg transition-all ${abaAtiva === 'regras' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
             <Icone emoji="⚙️" /> Motor de Regras
           </button>
-          <button onClick={() => setAbaAtiva('padroes')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'padroes' ? 'bg-accent text-white shadow-sm' : 'text-muted hover:text-accent'}`}>
+          <button onClick={() => setAbaAtiva('padroes')} className={`px-5 py-2.5 text-xs font-semibold rounded-lg transition-all ${abaAtiva === 'padroes' ? 'bg-accent text-white shadow-sm' : 'text-muted hover:text-accent'}`}>
             <Icone emoji="📋" /> Cargos e Tipos de Contrato
           </button>
-          <button onClick={() => setAbaAtiva('feriados')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'feriados' ? 'bg-amber-600 text-white shadow-sm' : 'text-muted hover:text-amber-600'}`}>
+          <button onClick={() => setAbaAtiva('feriados')} className={`px-5 py-2.5 text-xs font-semibold rounded-lg transition-all ${abaAtiva === 'feriados' ? 'bg-amber-600 text-white shadow-sm' : 'text-muted hover:text-amber-600'}`}>
             <Icone emoji="📅" /> Feriados
           </button>
-          <button onClick={() => setAbaAtiva('convencao')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'convencao' ? 'bg-teal-700 text-white shadow-sm' : 'text-muted hover:text-teal-700'}`}>
+          <button onClick={() => setAbaAtiva('convencao')} className={`px-5 py-2.5 text-xs font-semibold rounded-lg transition-all ${abaAtiva === 'convencao' ? 'bg-teal-700 text-white shadow-sm' : 'text-muted hover:text-teal-700'}`}>
             <Icone emoji="📜" /> Convenção Coletiva
           </button>
         </div>
@@ -565,13 +565,13 @@ export default function ParametrosRH() {
                     </select>
                     <div className="flex gap-2">
                       <button onClick={salvarEdicaoFeriado} disabled={salvandoFeriado} className={botaoCls('sucesso', 'sm')}>Salvar</button>
-                      <button onClick={() => setFeriadoEditando(null)} className="bg-line text-muted font-bold text-[11px] px-4 py-2 rounded-lg hover:bg-line-strong">Cancelar</button>
+                      <button onClick={() => setFeriadoEditando(null)} className={botaoCls('secundario', 'sm')}>Cancelar</button>
                     </div>
                   </div>
                 ) : (
                   <div key={f.id} className="p-3 border-b border-line flex justify-between items-center hover:bg-surface-alt transition-colors">
                     <div className="flex items-center gap-3">
-                      <span className="font-bold text-title text-sm">{formatarDataBR(f.data_feriado)}</span>
+                      <span className="font-semibold text-title text-sm">{formatarDataBR(f.data_feriado)}</span>
                       <span className="text-[11px] bg-surface-muted text-muted px-2 py-0.5 rounded font-semibold ">{diaSemanaFeriado(f.data_feriado)}</span>
                       <span className="text-xs font-semibold text-muted ">{f.descricao || '—'}</span>
                       <span className={`text-[11px] px-2 py-0.5 rounded font-semibold ${corSeloEmpresa(f.empresa_id)}`}>
@@ -714,9 +714,9 @@ export default function ParametrosRH() {
         {/* LISTA DE REGRAS */}
         <aside className="w-full lg:w-1/3 flex-shrink-0 space-y-4">
           <div className="bg-navy p-5 rounded-xl shadow-sm text-white">
-            <h2 className="font-bold mb-2">Contratos Ativos</h2>
+            <h2 className="font-semibold mb-2">Contratos Ativos</h2>
             <p className="text-xs text-blue-200 mb-4">Clique para editar ou crie um novo.</p>
-            <button onClick={prepararNovo} className="w-full bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs py-3 rounded-lg transition-all shadow-sm">
+            <button onClick={prepararNovo} className="w-full bg-blue-500 hover:bg-blue-400 text-white font-semibold text-xs py-3 rounded-lg transition-all shadow-sm">
               + Novo modelo
             </button>
           </div>
@@ -724,10 +724,10 @@ export default function ParametrosRH() {
           <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
             {regras.map((r) => (
               <div key={r.nome_regra} className="p-4 border-b border-line hover:bg-surface-alt flex justify-between items-center transition-colors">
-                <button onClick={() => abrirParaEdicao(r)} className="text-left font-bold text-title text-sm w-full">
+                <button onClick={() => abrirParaEdicao(r)} className="text-left font-semibold text-title text-sm w-full">
                   {r.nome_regra}
                   {extrasAbaixoDaConvencao(r, convencaoAtual).length > 0 && (
-                    <span title={`Abaixo da convenção: ${extrasAbaixoDaConvencao(r, convencaoAtual).join(', ')}`} className="ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 normal-case"><Icone emoji="⚠" /> extras abaixo da convenção</span>
+                    <span title={`Abaixo da convenção: ${extrasAbaixoDaConvencao(r, convencaoAtual).join(', ')}`} className="ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 normal-case"><Icone emoji="⚠" /> extras abaixo da convenção</span>
                   )}
                 </button>
                 <button
@@ -858,7 +858,7 @@ export default function ParametrosRH() {
                           return (
                             <button key={b.valor} type="button" disabled={bloqueado} title={bloqueado ? 'Só com "Recebe holerite (contabilidade)?" marcado' : b.descricao}
                               onClick={() => setForm({ ...form, ferias_base: b.valor })}
-                              className={`text-[11px] font-bold px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${ativo ? 'bg-teal-600 border-teal-600 text-white' : 'bg-surface border-teal-200 text-teal-700 hover:bg-teal-50'}`}>
+                              className={`text-[11px] font-semibold px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${ativo ? 'bg-teal-600 border-teal-600 text-white' : 'bg-surface border-teal-200 text-teal-700 hover:bg-teal-50'}`}>
                               {b.rotulo}
                             </button>
                           );
@@ -922,7 +922,7 @@ export default function ParametrosRH() {
 
             {/* BENEFÍCIOS VR / VT */}
             <div className="border border-teal-200 bg-teal-50/40 p-5 rounded-lg">
-              <h3 className="font-bold text-teal-800 text-sm mb-3">Benefícios — Vale Refeição e Transporte</h3>
+              <h3 className="font-semibold text-teal-800 text-sm mb-3">Benefícios — Vale Refeição e Transporte</h3>
               <div className="bg-surface border border-teal-200 rounded-lg overflow-hidden divide-y divide-teal-100 mb-4">
                 <label className="flex items-center gap-3 font-semibold text-sm text-title cursor-pointer px-3 py-2.5">
                   <input type="checkbox" checked={form.direito_vr} onChange={e => setForm({...form, direito_vr: e.target.checked})} className="w-4 h-4 flex-shrink-0 accent-teal-600" />
@@ -962,7 +962,7 @@ export default function ParametrosRH() {
             {/* CONFIGURAÇÃO DE HORAS EXTRAS: SEMANA, SÁBADO E DOMINGO/FERIADO */}
             <div className={`border p-5 rounded-lg space-y-4 ${form.tipo_pagamento_fds === 'VALOR_DIARIA' ? 'border-line bg-surface-muted/70' : 'border-line bg-surface-alt/50'}`}>
               <div className="flex justify-between items-center border-b border-line pb-2 flex-wrap gap-2">
-                <h3 className="font-bold text-title text-xs">Horas Extras Padrão</h3>
+                <h3 className="font-semibold text-title text-xs">Horas Extras Padrão</h3>
                 {form.tipo_pagamento_fds === 'VALOR_DIARIA' && (
                   <span className="text-[11px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-semibold ">Inativo: modelo por diária não paga hora extra</span>
                 )}
@@ -994,7 +994,7 @@ export default function ParametrosRH() {
 
             {/* TIPO DE REMUNERAÇÃO PARA DOMINGOS E FERIADOS */}
             <div className="border border-amber-200 p-5 rounded-lg bg-amber-50">
-              <h3 className="font-bold text-amber-700 text-xs mb-3">Remuneração de Domingos e Feriados</h3>
+              <h3 className="font-semibold text-amber-700 text-xs mb-3">Remuneração de Domingos e Feriados</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[11px] font-semibold text-amber-700 mb-1">Tipo de Remuneração</label>
@@ -1013,7 +1013,7 @@ export default function ParametrosRH() {
                 ) : (
                   <div>
                     <label className="block text-[11px] font-semibold text-amber-700 mb-1">Valor da Diária Fechada (R$)</label>
-                    <CampoMoeda valor={form.valor_diaria_fds ?? null} onChange={v => setForm({...form, valor_diaria_fds: v ?? 0})} className="w-full p-2.5 border border-amber-300 rounded-lg text-sm font-bold text-amber-700 bg-surface" />
+                    <CampoMoeda valor={form.valor_diaria_fds ?? null} onChange={v => setForm({...form, valor_diaria_fds: v ?? 0})} className="w-full p-2.5 border border-amber-300 rounded-lg text-sm font-semibold text-amber-700 bg-surface" />
                     <p className="text-[11px] font-semibold text-amber-600 mt-1 ">Cada dia trabalhado em dom/fer/sáb paga uma diária deste valor.</p>
                   </div>
                 )}

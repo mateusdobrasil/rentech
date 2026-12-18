@@ -112,9 +112,9 @@ export default function QuadroPensaoAlimenticia({
   return (
     <div className="bg-surface p-5 rounded-xl shadow-sm border border-purple-200">
       <div className="flex justify-between items-center border-b border-purple-100 pb-2 mb-3">
-        <h3 className="font-bold text-purple-700"><Icone emoji="⚖️" /> Pensão Alimentícia</h3>
+        <h3 className="font-semibold text-purple-700"><Icone emoji="⚖️" /> Pensão Alimentícia</h3>
         <button onClick={() => onChange([...pensoes, novaPensao(mesReferencia)])} disabled={semTabela}
-          className="text-[11px] bg-purple-100 text-purple-700 font-bold px-3 py-1.5 rounded disabled:opacity-50">+ Adicionar</button>
+          className={botaoCls('secundario', 'sm')}>+ Adicionar</button>
       </div>
       <p className="text-[11px] font-semibold text-purple-800 bg-purple-50 border border-purple-200 rounded-lg px-3 py-2 mb-3 leading-relaxed">
         <Icone emoji="ℹ️" /> Desconta no holerite do mês e, ao fechar a folha, gera uma OP para o beneficiário com vencimento no 5º dia útil (mesma data do pagamento).
@@ -177,7 +177,7 @@ export default function QuadroPensaoAlimenticia({
                   <label className={lbl}>Competência final (opcional)</label>
                   <div className="flex gap-1">
                     <input type="month" value={p.mes_fim || ''} min={p.mes_inicio || undefined} onChange={e => alterar(idx, { mes_fim: e.target.value || null })} className={inp} />
-                    {p.mes_fim && <button onClick={() => alterar(idx, { mes_fim: null })} title="Sem fim" className="text-[11px] font-bold text-muted px-1">✕</button>}
+                    {p.mes_fim && <button onClick={() => alterar(idx, { mes_fim: null })} title="Sem fim" className="text-[11px] font-semibold text-muted px-1">✕</button>}
                   </div>
                 </div>
                 <div className="col-span-2 md:col-span-4">

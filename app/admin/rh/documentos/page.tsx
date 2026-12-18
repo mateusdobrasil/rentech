@@ -382,9 +382,9 @@ export default function DocumentosPage() {
   const isPdf = (mime: string | null) => mime === 'application/pdf';
 
   const badgeValidade = (s: Documento['statusValidade']) => {
-    if (s === 'VENCIDO') return <span className="text-[11px] font-semibold bg-red-100 text-red-700 px-2 py-0.5 rounded-full "><Icone emoji="⚠" /> Vencido</span>;
-    if (s === 'VENCENDO') return <span className="text-[11px] font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full "><Icone emoji="⏳" /> Vencendo</span>;
-    if (s === 'OK') return <span className="text-[11px] font-semibold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full ">✓ Válido</span>;
+    if (s === 'VENCIDO') return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-red-50 text-red-700 ring-red-200"><Icone emoji="⚠" /> Vencido</span>;
+    if (s === 'VENCENDO') return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200"><Icone emoji="⏳" /> Vencendo</span>;
+    if (s === 'OK') return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200">✓ Válido</span>;
     return null;
   };
 
@@ -406,13 +406,13 @@ export default function DocumentosPage() {
       <div className="px-4 md:px-8 pt-4 flex-shrink-0 flex gap-2 border-b border-line bg-surface">
         <button
           onClick={() => setAba('funcionarios')}
-          className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'funcionarios' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
+          className={`px-5 py-3 text-xs font-semibold rounded-t-lg transition-colors ${aba === 'funcionarios' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
         >
           <Icone emoji="👤" /> Funcionários
         </button>
         <button
           onClick={() => setAba('empresa')}
-          className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'empresa' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
+          className={`px-5 py-3 text-xs font-semibold rounded-t-lg transition-colors ${aba === 'empresa' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
         >
           <Icone emoji="🏢" /> Empresa {(totaisEmpresa.vencidos + totaisEmpresa.vencendo) > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{totaisEmpresa.vencidos + totaisEmpresa.vencendo}</span>}
         </button>
@@ -428,23 +428,23 @@ export default function DocumentosPage() {
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Funcionários</p>
-            <p className="text-2xl font-bold text-title">{totaisEscopo.funcionarios}</p>
+            <p className="text-2xl font-semibold text-title">{totaisEscopo.funcionarios}</p>
           </div>
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Total de documentos</p>
-            <p className="text-2xl font-bold text-accent">{totaisEscopo.totalDocs}</p>
+            <p className="text-2xl font-semibold text-accent">{totaisEscopo.totalDocs}</p>
           </div>
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Sem documentos</p>
-            <p className={`text-2xl font-bold ${totaisEscopo.semDocumentos > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisEscopo.semDocumentos}</p>
+            <p className={`text-2xl font-semibold ${totaisEscopo.semDocumentos > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisEscopo.semDocumentos}</p>
           </div>
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Vencendo (30d)</p>
-            <p className={`text-2xl font-bold ${totaisEscopo.vencendo > 0 ? 'text-amber-600' : 'text-subtle'}`}>{totaisEscopo.vencendo}</p>
+            <p className={`text-2xl font-semibold ${totaisEscopo.vencendo > 0 ? 'text-amber-600' : 'text-subtle'}`}>{totaisEscopo.vencendo}</p>
           </div>
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Vencidos</p>
-            <p className={`text-2xl font-bold ${totaisEscopo.vencidos > 0 ? 'text-red-600' : 'text-subtle'}`}>{totaisEscopo.vencidos}</p>
+            <p className={`text-2xl font-semibold ${totaisEscopo.vencidos > 0 ? 'text-red-600' : 'text-subtle'}`}>{totaisEscopo.vencidos}</p>
           </div>
         </div>
 
@@ -454,7 +454,7 @@ export default function DocumentosPage() {
             <input type="text" placeholder="Buscar funcionário..." value={busca} onChange={e => setBusca(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <div className="flex bg-surface-muted p-1 rounded-lg">
               {(['TODOS', 'SEM', 'PENDENCIAS'] as const).map(f => (
-                <button key={f} onClick={() => setFiltro(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white' : 'text-muted'}`}>
+                <button key={f} onClick={() => setFiltro(f)} className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white' : 'text-muted'}`}>
                   {f === 'TODOS' ? 'Todos' : f === 'SEM' ? 'Sem docs' : 'Vencimentos'}
                 </button>
               ))}
@@ -468,14 +468,14 @@ export default function DocumentosPage() {
           </div>
           <div className="flex items-center gap-2">
             <ExportarDocumentos accessToken={accessToken} nomesLista={filtradas.map(l => l.nome)} categorias={categorias} />
-            <button onClick={() => setMostrarCats(!mostrarCats)} className="text-[11px] font-bold bg-surface-muted hover:bg-line text-muted px-4 py-2.5 rounded-lg"><Icone emoji="⚙" /> Categorias</button>
+            <button onClick={() => setMostrarCats(!mostrarCats)} className={botaoCls('secundario', 'sm')}><Icone emoji="⚙" /> Categorias</button>
           </div>
         </div>
 
         {/* Painel de categorias */}
         {mostrarCats && (
           <div className="bg-surface p-5 rounded-xl shadow-sm border border-blue-200 mb-6">
-            <h3 className="text-xs font-bold text-title mb-3">Categorias de documento</h3>
+            <h3 className="text-xs font-semibold text-title mb-3">Categorias de documento</h3>
             <div className="flex flex-wrap gap-2 items-end mb-4">
               <input type="text" value={novaCat} onChange={e => setNovaCat(e.target.value)} placeholder="Nova categoria..." className="text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <label className="flex items-center gap-2 text-[12px] font-medium text-muted cursor-pointer">
@@ -514,7 +514,7 @@ export default function DocumentosPage() {
                   {filtradas.map((l, idx) => (
                     <tr key={l.nome} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface'} border-b border-line hover:bg-blue-50/40 cursor-pointer`} onClick={() => abrirFuncionario(l.nome)}>
                       <td className="px-3 py-2.5">
-                        <span className="font-bold text-title block">{l.nome}</span>
+                        <span className="font-semibold text-title block">{l.nome}</span>
                         <span className="text-[12px] text-subtle font-medium">{l.cargo || '—'}</span>
                         {empresasCatalogoVisivel.length > 1 && (
                           <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>
@@ -522,7 +522,7 @@ export default function DocumentosPage() {
                           </span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-center font-bold text-accent">{l.totalDocs}</td>
+                      <td className="px-3 py-2.5 text-center font-semibold text-accent">{l.totalDocs}</td>
                       <td className="px-3 py-2.5 text-center">
                         {l.semDocumentos ? <span className="text-[11px] font-semibold text-amber-500 "><Icone emoji="⚠" /> Sem documentos</span>
                           : l.vencidos > 0 ? <span className="text-[11px] font-semibold text-red-600 ">{l.vencidos} vencido(s)</span>
@@ -555,15 +555,15 @@ export default function DocumentosPage() {
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Total de documentos</p>
-            <p className="text-2xl font-bold text-accent">{totaisEmpresa.total}</p>
+            <p className="text-2xl font-semibold text-accent">{totaisEmpresa.total}</p>
           </div>
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Vencendo (30d)</p>
-            <p className={`text-2xl font-bold ${totaisEmpresa.vencendo > 0 ? 'text-amber-600' : 'text-subtle'}`}>{totaisEmpresa.vencendo}</p>
+            <p className={`text-2xl font-semibold ${totaisEmpresa.vencendo > 0 ? 'text-amber-600' : 'text-subtle'}`}>{totaisEmpresa.vencendo}</p>
           </div>
           <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Vencidos</p>
-            <p className={`text-2xl font-bold ${totaisEmpresa.vencidos > 0 ? 'text-red-600' : 'text-subtle'}`}>{totaisEmpresa.vencidos}</p>
+            <p className={`text-2xl font-semibold ${totaisEmpresa.vencidos > 0 ? 'text-red-600' : 'text-subtle'}`}>{totaisEmpresa.vencidos}</p>
           </div>
         </div>
 
@@ -577,15 +577,15 @@ export default function DocumentosPage() {
             </select>
             <div className="flex bg-surface-muted p-1 rounded-lg">
               {(['TODOS', 'PENDENCIAS'] as const).map(f => (
-                <button key={f} onClick={() => setFiltroEmpresa(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroEmpresa === f ? 'bg-navy text-white' : 'text-muted'}`}>
+                <button key={f} onClick={() => setFiltroEmpresa(f)} className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-all ${filtroEmpresa === f ? 'bg-navy text-white' : 'text-muted'}`}>
                   {f === 'TODOS' ? 'Todos' : 'Vencimentos'}
                 </button>
               ))}
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => setMostrarCatsEmpresa(!mostrarCatsEmpresa)} className="text-[11px] font-bold bg-surface-muted hover:bg-line text-muted px-4 py-2.5 rounded-lg"><Icone emoji="⚙" /> Categorias</button>
-            <button onClick={() => setMostrarUploadEmpresa(!mostrarUploadEmpresa)} className={`text-[11px] font-bold px-4 py-2.5 rounded-lg transition-colors ${mostrarUploadEmpresa ? 'bg-line text-ink' : 'bg-green-600 text-white hover:bg-green-700'}`}>
+            <button onClick={() => setMostrarCatsEmpresa(!mostrarCatsEmpresa)} className={botaoCls('secundario', 'sm')}><Icone emoji="⚙" /> Categorias</button>
+            <button onClick={() => setMostrarUploadEmpresa(!mostrarUploadEmpresa)} className={`text-[11px] font-semibold px-4 py-2.5 rounded-lg transition-colors ${mostrarUploadEmpresa ? 'bg-line text-ink' : 'bg-green-600 text-white hover:bg-green-700'}`}>
               {mostrarUploadEmpresa ? '✕ Fechar envio' : '＋ Enviar documento'}
             </button>
           </div>
@@ -594,7 +594,7 @@ export default function DocumentosPage() {
         {/* Painel de categorias */}
         {mostrarCatsEmpresa && (
           <div className="bg-surface p-5 rounded-xl shadow-sm border border-blue-200 mb-6">
-            <h3 className="text-xs font-bold text-title mb-3">Categorias de documento da empresa</h3>
+            <h3 className="text-xs font-semibold text-title mb-3">Categorias de documento da empresa</h3>
             <div className="flex flex-wrap gap-2 items-end mb-4">
               <input type="text" value={novaCatEmpresa} onChange={e => setNovaCatEmpresa(e.target.value)} placeholder="Nova categoria..." className="text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <label className="flex items-center gap-2 text-[12px] font-medium text-muted cursor-pointer">
@@ -615,7 +615,7 @@ export default function DocumentosPage() {
         {/* Formulário de upload */}
         {mostrarUploadEmpresa && (
           <div className="bg-surface p-5 rounded-xl shadow-sm border border-line mb-6 space-y-3">
-            <h3 className="text-xs font-bold text-title mb-1">Enviar documento da empresa</h3>
+            <h3 className="text-xs font-semibold text-title mb-1">Enviar documento da empresa</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Empresa (CNPJ)</label>
@@ -690,16 +690,16 @@ export default function DocumentosPage() {
       {funcSel && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-end z-40" onClick={() => setFuncSel(null)}>
           <div className="bg-canvas h-full w-full max-w-2xl shadow-2xl flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="bg-navy text-white p-5 flex justify-between items-center">
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4">
               <div>
-                <h2 className="font-bold">{funcSel}</h2>
-                <p className="text-[11px] text-blue-200">{docsFunc.length} documento(s)</p>
+                <h2 className="text-base font-semibold text-title">{funcSel}</h2>
+                <p className="text-[12px] text-muted">{docsFunc.length} documento(s)</p>
               </div>
               <div className="flex items-center gap-2">
-                <button onClick={() => setMostrarUpload(!mostrarUpload)} className={`font-bold text-[11px] px-4 py-2 rounded-lg transition-colors ${mostrarUpload ? 'bg-white/20 text-white' : 'bg-green-600 text-white hover:bg-green-700'}`}>
+                <button onClick={() => setMostrarUpload(!mostrarUpload)} className={botaoCls(mostrarUpload ? 'secundario' : 'sucesso', 'sm')}>
                   {mostrarUpload ? '✕ Fechar envio' : '＋ Enviar documento'}
                 </button>
-                <button onClick={() => setFuncSel(null)} className="text-white/70 hover:text-white text-xl px-2">✕</button>
+                <button onClick={() => setFuncSel(null)} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
               </div>
             </div>
 
@@ -784,12 +784,12 @@ export default function DocumentosPage() {
           <div className="bg-surface rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center p-4 border-b border-line">
               <div>
-                <h3 className="font-bold text-title text-sm">{previewDoc.categoria}</h3>
+                <h3 className="font-semibold text-title text-sm">{previewDoc.categoria}</h3>
                 <p className="text-[11px] text-muted">{previewDoc.nome_arquivo}</p>
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => baixar(previewDoc)} className={botaoCls('sucesso', 'sm')}><Icone emoji="⬇" /> Baixar</button>
-                <button onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }} className="text-[11px] font-bold bg-surface-muted px-3 py-2 rounded-lg">Fechar</button>
+                <button onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }} className={botaoCls('secundario', 'sm')}>Fechar</button>
               </div>
             </div>
             <div className="flex-1 overflow-auto bg-surface-muted flex items-center justify-center">
@@ -814,12 +814,12 @@ export default function DocumentosPage() {
           <div className="bg-surface rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center p-4 border-b border-line">
               <div>
-                <h3 className="font-bold text-title text-sm">{previewDocEmpresa.categoria}</h3>
+                <h3 className="font-semibold text-title text-sm">{previewDocEmpresa.categoria}</h3>
                 <p className="text-[11px] text-muted">{previewDocEmpresa.nome_arquivo}</p>
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => baixarEmpresa(previewDocEmpresa)} className={botaoCls('sucesso', 'sm')}><Icone emoji="⬇" /> Baixar</button>
-                <button onClick={() => { setPreviewUrlEmpresa(null); setPreviewDocEmpresa(null); }} className="text-[11px] font-bold bg-surface-muted px-3 py-2 rounded-lg">Fechar</button>
+                <button onClick={() => { setPreviewUrlEmpresa(null); setPreviewDocEmpresa(null); }} className={botaoCls('secundario', 'sm')}>Fechar</button>
               </div>
             </div>
             <div className="flex-1 overflow-auto bg-surface-muted flex items-center justify-center">

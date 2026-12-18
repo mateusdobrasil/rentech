@@ -592,19 +592,19 @@ export default function DetalheRescisaoPage() {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
             <div>
-              <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Admissão</p>
+              <p className="text-[12px] font-medium text-muted">Admissão</p>
               <p className="text-sm font-semibold text-ink">{fmtData(rescisao.data_admissao)}</p>
             </div>
             <div>
-              <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Desligamento</p>
+              <p className="text-[12px] font-medium text-muted">Desligamento</p>
               <p className="text-sm font-semibold text-ink">{fmtData(rescisao.data_desligamento)}</p>
             </div>
             <div>
-              <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Motivo</p>
+              <p className="text-[12px] font-medium text-muted">Motivo</p>
               <p className="text-sm font-semibold text-ink">{MOTIVO_LABEL[rescisao.motivo] || rescisao.motivo}</p>
             </div>
             <div>
-              <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Aviso prévio</p>
+              <p className="text-[12px] font-medium text-muted">Aviso prévio</p>
               <p className="text-sm font-semibold text-ink">{AVISO_LABEL[rescisao.tipo_aviso_previo || ''] || '—'} {rescisao.dias_aviso_previo ? `(${rescisao.dias_aviso_previo}d)` : ''}</p>
             </div>
           </div>
@@ -808,15 +808,15 @@ export default function DetalheRescisaoPage() {
 
               <div className="bg-surface-alt p-4 grid grid-cols-3 gap-3 text-center">
                 <div>
-                  <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Proventos</p>
+                  <p className="text-[12px] font-medium text-muted">Proventos</p>
                   <p className="text-lg font-bold text-emerald-700">{fmtMoeda(totaisLocais.totalProventos)}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Descontos</p>
+                  <p className="text-[12px] font-medium text-muted">Descontos</p>
                   <p className="text-lg font-bold text-red-700">{fmtMoeda(totaisLocais.totalDescontos)}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Valor líquido</p>
+                  <p className="text-[12px] font-medium text-muted">Valor líquido</p>
                   <p className="text-lg font-bold text-title">{fmtMoeda(totaisLocais.valorLiquido)}</p>
                 </div>
               </div>

@@ -172,7 +172,7 @@ export default function GestaoConteudo() {
         {/* SEÇÃO 1: TEXTOS E CONFIGURAÇÕES */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
-            <h2 className="text-title font-bold text-sm mb-4 border-b border-line pb-2">
+            <h2 className="text-title font-semibold text-sm mb-4 border-b border-line pb-2">
               <Icone emoji="📞" /> Canais de Atendimento
             </h2>
             <div className="space-y-4">
@@ -198,7 +198,7 @@ export default function GestaoConteudo() {
           </div>
 
           <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
-            <h2 className="text-title font-bold text-sm mb-4 border-b border-line pb-2">
+            <h2 className="text-title font-semibold text-sm mb-4 border-b border-line pb-2">
               <Icone emoji="🖥️" /> Textos do Banner Principal (Hero)
             </h2>
             <div className="space-y-4">
@@ -226,7 +226,7 @@ export default function GestaoConteudo() {
 
         {/* SEÇÃO 2: GERENCIAMENTO DE IMAGENS DAS ESPECIALIDADES */}
         <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
-          <h2 className="text-title font-bold text-sm mb-6 border-b border-line pb-2">
+          <h2 className="text-title font-semibold text-sm mb-6 border-b border-line pb-2">
             <Icone emoji="📸" /> Imagens da Seção de Especialidades
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -274,7 +274,7 @@ export default function GestaoConteudo() {
 
         {/* SEÇÃO 3: GERENCIAMENTO DE IMAGENS DO PORTFÓLIO / CASES */}
         <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
-          <h2 className="text-title font-bold text-sm mb-6 border-b border-line pb-2">
+          <h2 className="text-title font-semibold text-sm mb-6 border-b border-line pb-2">
             <Icone emoji="💼" /> Imagens da Seção Cases de Sucesso
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -322,7 +322,7 @@ export default function GestaoConteudo() {
 
         {/* SEÇÃO 4: CARROSSEL DE VÍDEOS */}
         <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
-          <h2 className="text-title font-bold text-sm mb-4 border-b border-line pb-2">
+          <h2 className="text-title font-semibold text-sm mb-4 border-b border-line pb-2">
             <Icone emoji="🎬" /> Carrossel de Vídeos (Página Inicial)
           </h2>
           <div className="space-y-4">
@@ -362,7 +362,7 @@ export default function GestaoConteudo() {
                       newVideos.splice(index, 1);
                       setConfig({...config, videos_carrossel: newVideos});
                     }}
-                    className="w-full md:w-auto bg-red-50 text-red-500 font-semibold px-4 py-3 rounded-lg hover:bg-red-100 transition-colors border border-red-100"
+                    className={`${botaoCls('perigo', 'lg')} w-full md:w-auto`}
                     title="Remover Vídeo"
                   >
                     ✕
@@ -374,7 +374,7 @@ export default function GestaoConteudo() {
               onClick={() => {
                 setConfig({...config, videos_carrossel: [...(config.videos_carrossel || []), 'horizontal|']});
               }}
-              className="w-full md:w-auto px-6 py-3 bg-canvas border border-line-strong text-accent font-bold text-[11px] rounded-lg hover:bg-line transition-colors"
+              className={`${botaoCls('secundario', 'lg')} w-full md:w-auto`}
             >
               <Icone emoji="➕" /> Adicionar Novo Vídeo
             </button>

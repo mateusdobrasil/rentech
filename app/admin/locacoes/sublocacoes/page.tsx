@@ -105,7 +105,7 @@ export default function SublocacoesPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {kpis.map(k => (
                   <div key={k.rotulo} className="bg-surface p-4 rounded-xl border border-line shadow-sm">
-                    <p className="text-xl font-bold text-title">{carregando ? '—' : k.valor}</p>
+                    <p className="text-xl font-semibold text-title">{carregando ? '—' : k.valor}</p>
                     <p className="text-[12px] font-medium text-muted mt-1">{k.rotulo}</p>
                   </div>
                 ))}
@@ -129,13 +129,13 @@ export default function SublocacoesPage() {
                     {!carregando && !visiveis.length && <tr><td colSpan={8} className="p-8 text-center text-subtle font-semibold text-xs ">Nenhuma sublocação. Elas nascem da falta na OS (“Sublocar o que falta”) ou em “+ Nova sublocação”, sempre vinculadas a uma OS.</td></tr>}
                     {visiveis.map(l => (
                       <tr key={l.id} onClick={() => router.push(`/admin/locacoes/sublocacoes/${l.id}`)} className="border-t border-line hover:bg-surface-alt cursor-pointer">
-                        <td className="px-3 py-2.5 whitespace-nowrap"><span className="font-bold text-title">{l.numero}</span><span className={`ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(l.empresa_id)}`}>●</span></td>
+                        <td className="px-3 py-2.5 whitespace-nowrap"><span className="font-semibold text-title">{l.numero}</span><span className={`ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded ${corSeloEmpresa(l.empresa_id)}`}>●</span></td>
                         <td className="px-3 py-2.5 font-semibold min-w-[160px]">{l.fornecedor}</td>
                         <td className="px-3 py-2.5 min-w-[180px]">{l.os ? <><p className="font-semibold">{l.os}</p><p className="text-[11px] text-muted">{[l.cliente, l.evento].filter(Boolean).join(' · ')}</p></> : <span className="text-subtle">sem OS</span>}</td>
                         <td className="px-3 py-2.5 min-w-[200px] text-muted">{l.itens}</td>
                         <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(l.retirada)} a {formatarDataBR(l.devolucao)}</td>
                         <td className="px-3 py-2.5 text-right whitespace-nowrap">{q3(l.recebido)} / {q3(l.devolvido)} <span className="text-subtle">de {q3(l.quantidade)}</span></td>
-                        <td className="px-3 py-2.5 text-right whitespace-nowrap"><p className="font-bold">{formatarMoeda(l.custo)}</p><p className={`text-[11px] font-semibold ${PAGTO[l.pagamento]?.cls}`}>{PAGTO[l.pagamento]?.rotulo}</p></td>
+                        <td className="px-3 py-2.5 text-right whitespace-nowrap"><p className="font-semibold">{formatarMoeda(l.custo)}</p><p className={`text-[11px] font-semibold ${PAGTO[l.pagamento]?.cls}`}>{PAGTO[l.pagamento]?.rotulo}</p></td>
                         <td className="px-3 py-2.5 min-w-[150px]"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS[l.status]?.cls}`}>{STATUS[l.status]?.rotulo}</span>
                           {l.financeiro && SIT_FIN[l.financeiro.codigo] && <p className={`mt-1 text-[11px] font-semibold ${SIT_FIN[l.financeiro.codigo]}`}>💳 {l.financeiro.rotulo}</p>}
                           {l.correcao && <p className="mt-1 text-[11px] text-red-600" title={l.correcao}>↩ {String(l.correcao).slice(0, 60)}{String(l.correcao).length > 60 ? '…' : ''}</p>}

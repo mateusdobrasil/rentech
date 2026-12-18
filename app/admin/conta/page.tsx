@@ -215,14 +215,14 @@ export default function MinhaConta() {
         <div className="w-full max-w-lg space-y-6">
 
           <div className="bg-surface p-5 rounded-xl shadow-sm border border-line">
-            <div className="w-14 h-14 bg-accent text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-3">
+            <div className="w-14 h-14 bg-accent text-white rounded-full flex items-center justify-center text-xl font-semibold mx-auto mb-3">
               {perfil?.nome.charAt(0)}
             </div>
             <div className="text-center">
               <strong className="block text-base text-title font-semibold">{perfil?.nome}</strong>
               <span className="text-xs text-muted font-semibold block">{perfil?.email}</span>
               {perfil?.permissao && (
-                <span className="inline-block mt-2 px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest bg-blue-100 text-blue-700 border-blue-300">
+                <span className="inline-block mt-2 px-3 py-1 border rounded-full text-[11px] font-semibold tracking-widest bg-blue-100 text-blue-700 border-blue-300">
                   {perfil.permissao}
                 </span>
               )}
@@ -311,7 +311,7 @@ export default function MinhaConta() {
                 <p className="text-[12px] text-subtle font-medium mt-0.5">Obrigatória para acessar a área Financeira</p>
               </div>
               {!carregandoMfa && fatorMfa && !ativacaoMfa && (
-                <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 shrink-0">✓ Ativado</span>
+                <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200 shrink-0">✓ Ativado</span>
               )}
             </div>
 

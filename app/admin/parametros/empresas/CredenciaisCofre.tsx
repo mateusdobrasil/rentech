@@ -23,8 +23,8 @@ async function arquivoBase64(f: File): Promise<string> {
 }
 
 function Selo({ s }: { s: SituacaoCampo | undefined }) {
-  if (s?.origem === 'COFRE') return <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700"><Icone emoji="🔒" /> No cofre</span>;
-  if (s?.origem === 'VERCEL') return <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700"><Icone emoji="☁" /> Na Vercel</span>;
+  if (s?.origem === 'COFRE') return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-50 text-emerald-700 ring-emerald-200"><Icone emoji="🔒" /> No cofre</span>;
+  if (s?.origem === 'VERCEL') return <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-sky-50 text-sky-700 ring-sky-200"><Icone emoji="☁" /> Na Vercel</span>;
   return <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface-muted text-muted">Não configurado</span>;
 }
 
@@ -88,7 +88,7 @@ function CartaoServico({ servico, situacao, empresaId, accessToken, podeGravar, 
     <div className="bg-surface border border-line rounded-lg overflow-hidden">
       <button onClick={() => setAberto(a => !a)} className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-surface-alt">
         <div>
-          <p className="text-sm font-bold text-title"><Icone emoji={servico?.icone} /> {servico.titulo}</p>
+          <p className="text-sm font-semibold text-title"><Icone emoji={servico?.icone} /> {servico.titulo}</p>
           <p className="text-[11px] text-muted">{servico.usadoEm}</p>
         </div>
         <span className={`text-[11px] font-semibold whitespace-nowrap ${configurados === servico.campos.length ? 'text-emerald-600' : configurados ? 'text-amber-600' : 'text-subtle'}`}>
@@ -135,7 +135,7 @@ function LinhaCampo({ campo, s, empresaId, accessToken, podeGravar, onMudou }: {
     <div className="p-4 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-bold text-title">{campo.rotulo} <Selo s={s} /></p>
+          <p className="text-xs font-semibold text-title">{campo.rotulo} <Selo s={s} /></p>
           {s?.origem === 'COFRE' && (
             <p className="text-[11px] text-muted break-all"><span className="font-mono">{s.dica}</span> · {s.atualizadoPor || '—'} em {dataBR(s.atualizadoEm)}</p>
           )}
@@ -206,7 +206,7 @@ function CartaoCertificado({ servico, situacao, empresaId, accessToken, podeGrav
     <div className="bg-surface border border-line rounded-lg p-4 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-bold text-title"><Icone emoji={servico?.icone} /> {servico.titulo} <Selo s={pfx} /></p>
+          <p className="text-sm font-semibold text-title"><Icone emoji={servico?.icone} /> {servico.titulo} <Selo s={pfx} /></p>
           <p className="text-[11px] text-muted">{servico.usadoEm}</p>
           {pfx?.origem === 'COFRE' && meta.titular && (
             <p className={`text-xs font-semibold mt-1 ${dias !== null && dias < 30 ? 'text-red-600' : 'text-ink'}`}>

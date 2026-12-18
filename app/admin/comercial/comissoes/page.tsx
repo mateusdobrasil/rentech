@@ -66,7 +66,7 @@ function EditorRegra({ t, salvando, onSalvar, onMudar }: { t: any; salvando: boo
               <button onClick={() => setFd(fd.filter((_, j) => j !== k))} className="text-subtle hover:text-red-500 text-base px-1">×</button>
             </div>
           ))}
-          <button onClick={() => setFd([...fd, { ate_pct: '', pct: '' }])} className="text-[11px] font-bold text-accent mt-1">+ faixa</button>
+          <button onClick={() => setFd([...fd, { ate_pct: '', pct: '' }])} className="text-[11px] font-semibold text-accent mt-1">+ faixa</button>
           {!fd.length && <p className="text-[11px] text-amber-600 mt-1">Sem faixas: desconto não muda a comissão.</p>}
         </div>
         <div className="bg-surface-alt rounded-lg p-3">
@@ -79,7 +79,7 @@ function EditorRegra({ t, salvando, onSalvar, onMudar }: { t: any; salvando: boo
               <button onClick={() => setFp(fp.filter((_, j) => j !== k))} className="text-subtle hover:text-red-500 text-base px-1">×</button>
             </div>
           ))}
-          <button onClick={() => setFp([...fp, { ate_dias: '', reducao: '' }])} className="text-[11px] font-bold text-accent mt-1">+ faixa</button>
+          <button onClick={() => setFp([...fp, { ate_dias: '', reducao: '' }])} className="text-[11px] font-semibold text-accent mt-1">+ faixa</button>
           {!fp.length && <p className="text-[11px] text-amber-600 mt-1">Sem faixas: cobrar menos dias não muda a comissão.</p>}
         </div>
       </div>
@@ -110,15 +110,15 @@ function TabelaLinhas({ linhas }: { linhas: any[] }) {
               <td className="p-1.5 whitespace-nowrap">{formatarDataBR(l.recebido_em)}</td>
               <td className="p-1.5 whitespace-nowrap font-semibold text-title">
                 {l.ficha_id ? <Link href={`/admin/locacoes/reservas/${l.ficha_id}`} className="hover:underline">{l.ficha_numero}</Link> : l.ficha_numero}
-                {l.rateio && <span className="ml-1 text-[11px] font-bold px-1 py-0.5 rounded bg-surface-muted text-muted" title="Título com mais de uma ficha: rateado pelo valor das fichas">rateio</span>}
-                {Number(l.valor_sublocacao) > 0 && <span className="ml-1 text-[11px] font-bold px-1 py-0.5 rounded bg-violet-100 text-violet-700 whitespace-nowrap" title={`Consta sublocação na ficha (${l.sublocacoes || ''}): comissão sobre o valor cobrado menos o custo de ${formatarMoeda(Number(l.valor_sublocacao))}`}><Icone emoji="🤝" /> sublocação</span>}
+                {l.rateio && <span className="ml-1 text-[11px] font-semibold px-1 py-0.5 rounded bg-surface-muted text-muted" title="Título com mais de uma ficha: rateado pelo valor das fichas">rateio</span>}
+                {Number(l.valor_sublocacao) > 0 && <span className="ml-1 text-[11px] font-semibold px-1 py-0.5 rounded bg-violet-100 text-violet-700 whitespace-nowrap" title={`Consta sublocação na ficha (${l.sublocacoes || ''}): comissão sobre o valor cobrado menos o custo de ${formatarMoeda(Number(l.valor_sublocacao))}`}><Icone emoji="🤝" /> sublocação</span>}
               </td>
               <td className="p-1.5 min-w-[160px]">{l.cliente}</td>
               <td className="p-1.5"><span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${l.fonte === 'P2S' ? 'bg-orange-50 text-orange-700 ring-orange-200' : 'bg-blue-50 text-blue-700'}`}>{l.fonte === 'P2S' ? 'P2S' : 'sistema'}</span></td>
               <td className="p-1.5 text-right whitespace-nowrap">{formatarMoeda(Number(l.valor_recebido))}</td>
               <td className="p-1.5 text-[11px] text-muted min-w-[180px]">{l.pct_locacao_aplicada !== null && l.pct_locacao_aplicada !== undefined ? <><strong className="text-title">{pct(Number(l.pct_locacao_aplicada))}</strong> · {l.regra_motivo}</> : '—'}</td>
               <td className="p-1.5 text-right whitespace-nowrap">{pct(Number(l.pct_efetivo))}</td>
-              <td className="p-1.5 text-right whitespace-nowrap font-bold text-title">{formatarMoeda(Number(l.valor_comissao))}</td>
+              <td className="p-1.5 text-right whitespace-nowrap font-semibold text-title">{formatarMoeda(Number(l.valor_comissao))}</td>
             </tr>
           ))}
         </tbody>
@@ -287,9 +287,9 @@ export default function ComissoesPage() {
           {!carregando && painel && aba === 'mes' && (
             <>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className={card}><p className="text-[12px] font-medium text-muted">Em aberto até {nomeMes(mes)}</p><p className="text-2xl font-bold text-title mt-1">{formatarMoeda(totalAberto)}</p><p className="text-[11px] text-subtle mt-1">{emAberto.reduce((s, g) => s + g.linhas.length, 0)} recebimento(s)</p></div>
-                <div className={card}><p className="text-[12px] font-medium text-muted">Fechado em {nomeMes(mes)}</p><p className="text-2xl font-bold text-emerald-700 mt-1">{formatarMoeda(totalFechado)}</p><p className="text-[11px] text-subtle mt-1">{fechamentos.filter(f => f.status === 'PAGO').length} de {fechamentos.length} pago(s)</p></div>
-                <div className={card}><p className="text-[12px] font-medium text-muted">Comissões contam a partir de</p><p className="text-2xl font-bold text-title mt-1">{formatarDataBR(painel.inicio)}</p><p className="text-[11px] text-subtle mt-1">recebimentos anteriores ficam fora</p></div>
+                <div className={card}><p className="text-[12px] font-medium text-muted">Em aberto até {nomeMes(mes)}</p><p className="text-2xl font-semibold text-title mt-1">{formatarMoeda(totalAberto)}</p><p className="text-[11px] text-subtle mt-1">{emAberto.reduce((s, g) => s + g.linhas.length, 0)} recebimento(s)</p></div>
+                <div className={card}><p className="text-[12px] font-medium text-muted">Fechado em {nomeMes(mes)}</p><p className="text-2xl font-semibold text-emerald-700 mt-1">{formatarMoeda(totalFechado)}</p><p className="text-[11px] text-subtle mt-1">{fechamentos.filter(f => f.status === 'PAGO').length} de {fechamentos.length} pago(s)</p></div>
+                <div className={card}><p className="text-[12px] font-medium text-muted">Comissões contam a partir de</p><p className="text-2xl font-semibold text-title mt-1">{formatarDataBR(painel.inicio)}</p><p className="text-[11px] text-subtle mt-1">recebimentos anteriores ficam fora</p></div>
               </div>
 
               {mes < String(painel.inicio).slice(0, 7) && <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 text-xs">Este mês é anterior ao início das comissões ({formatarDataBR(painel.inicio)}).</div>}
@@ -338,7 +338,7 @@ export default function ComissoesPage() {
                     return (
                       <div key={chave} className="border border-line rounded-lg p-3">
                         <div className="flex flex-wrap justify-between items-center gap-2">
-                          <button onClick={() => setAberto(aberto === chave ? null : chave)} className="text-left font-bold text-title text-sm">
+                          <button onClick={() => setAberto(aberto === chave ? null : chave)} className="text-left font-semibold text-title text-sm">
                             {aberto === chave ? '▾' : '▸'} {f.vendedor}
                             <span className={`ml-2 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${f.status === 'PAGO' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-blue-50 text-blue-700 ring-blue-200'}`}>{f.status === 'PAGO' ? `pago${f.pago_em ? ` em ${new Date(f.pago_em).toLocaleDateString('pt-BR')}` : ''}` : 'fechado'}</span>
                             {f.assinatura_status && <span className={`ml-2 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset normal-case ${ASSIN[f.assinatura_status]?.cor || ''}`}><Icone emoji="✍️" /> {ASSIN[f.assinatura_status]?.rotulo || f.assinatura_status}{f.assinatura_sandbox ? ' (teste)' : ''}</span>}
@@ -406,7 +406,7 @@ export default function ComissoesPage() {
                                 <tr key={l0.ficha_chave} className={tab.linha}>
                                   <td className="p-1.5 whitespace-nowrap font-semibold text-title">
                                     {l0.ficha_id ? <Link href={`/admin/locacoes/reservas/${l0.ficha_id}`} className="hover:underline">{l0.ficha_numero}</Link> : l0.ficha_numero}
-                                    {Number(l0.valor_sublocacao) > 0 && <span className="ml-1 text-[11px] font-bold px-1 py-0.5 rounded bg-violet-100 text-violet-700" title={`Sublocação ${l0.sublocacoes || ''}: custo ${formatarMoeda(Number(l0.valor_sublocacao))} abatido`}><Icone emoji="🤝" /></span>}
+                                    {Number(l0.valor_sublocacao) > 0 && <span className="ml-1 text-[11px] font-semibold px-1 py-0.5 rounded bg-violet-100 text-violet-700" title={`Sublocação ${l0.sublocacoes || ''}: custo ${formatarMoeda(Number(l0.valor_sublocacao))} abatido`}><Icone emoji="🤝" /></span>}
                                   </td>
                                   <td className="p-1.5 min-w-[150px]">{l0.cliente}</td>
                                   <td className="p-1.5 whitespace-nowrap">{l0.vendedor}</td>
@@ -414,7 +414,7 @@ export default function ComissoesPage() {
                                   <td className="p-1.5 text-right whitespace-nowrap">{formatarMoeda(Number(l0.os_faturado))}</td>
                                   <td className="p-1.5 text-right whitespace-nowrap">{formatarMoeda(Number(l0.os_pago))}</td>
                                   <td className="p-1.5 text-sky-700 font-semibold whitespace-nowrap">{l0.motivo_espera}</td>
-                                  <td className="p-1.5 text-right whitespace-nowrap font-bold text-title">{formatarMoeda(ls.reduce((s, l) => s + Number(l.valor_comissao), 0))}</td>
+                                  <td className="p-1.5 text-right whitespace-nowrap font-semibold text-title">{formatarMoeda(ls.reduce((s, l) => s + Number(l.valor_comissao), 0))}</td>
                                 </tr>
                               );
                             })}

@@ -260,7 +260,7 @@ export default function GestaoAcademy() {
         <form onSubmit={handleSalvar} className="p-4 md:p-8 max-w-4xl mx-auto w-full space-y-6">
 
           <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
-            <h3 className="font-bold text-title border-b border-line pb-2 mb-2">Dados Gerais</h3>
+            <h3 className="font-semibold text-title border-b border-line pb-2 mb-2">Dados Gerais</h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
@@ -332,8 +332,8 @@ export default function GestaoAcademy() {
 
           <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-5">
             <div className="flex items-center justify-between border-b border-line pb-2">
-              <h3 className="font-bold text-title">Seções do Artigo</h3>
-              <button type="button" onClick={addSecao} className="text-[11px] font-bold bg-blue-50 text-accent hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors">
+              <h3 className="font-semibold text-title">Seções do Artigo</h3>
+              <button type="button" onClick={addSecao} className={botaoCls('secundario', 'sm')}>
                 + Adicionar Seção
               </button>
             </div>
@@ -349,7 +349,7 @@ export default function GestaoAcademy() {
                     className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   />
                   {form.secoes.length > 1 && (
-                    <button type="button" onClick={() => removeSecao(i)} className="text-[11px] font-bold text-red-500 hover:text-red-700 px-2">
+                    <button type="button" onClick={() => removeSecao(i)} className="text-[11px] font-semibold text-red-500 hover:text-red-700 px-2">
                       Remover
                     </button>
                   )}
@@ -371,7 +371,7 @@ export default function GestaoAcademy() {
           </div>
 
           <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-3">
-            <h3 className="font-bold text-title border-b border-line pb-2 mb-2">Checklist Rápido (opcional)</h3>
+            <h3 className="font-semibold text-title border-b border-line pb-2 mb-2">Checklist Rápido (opcional)</h3>
             <label className="block text-[12px] font-medium text-muted mb-1">Um item por linha</label>
             <textarea
               value={form.checklistTexto}
@@ -410,7 +410,7 @@ export default function GestaoAcademy() {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setFiltroCategoria('todos')}
-              className={`px-4 py-2 rounded-lg text-xs font-bold border transition-colors ${filtroCategoria === 'todos' ? 'bg-navy text-white border-navy' : 'bg-surface text-muted border-line-strong hover:border-accent'}`}
+              className={`px-4 py-2 rounded-lg text-xs font-semibold border transition-colors ${filtroCategoria === 'todos' ? 'bg-navy text-white border-navy' : 'bg-surface text-muted border-line-strong hover:border-accent'}`}
             >
               Todos ({artigos.length})
             </button>
@@ -418,7 +418,7 @@ export default function GestaoAcademy() {
               <button
                 key={c.id}
                 onClick={() => setFiltroCategoria(c.id)}
-                className={`px-4 py-2 rounded-lg text-xs font-bold border transition-colors ${filtroCategoria === c.id ? 'bg-navy text-white border-navy' : 'bg-surface text-muted border-line-strong hover:border-accent'}`}
+                className={`px-4 py-2 rounded-lg text-xs font-semibold border transition-colors ${filtroCategoria === c.id ? 'bg-navy text-white border-navy' : 'bg-surface text-muted border-line-strong hover:border-accent'}`}
               >
                 <Icone emoji={c?.icone} /> {c.label}
               </button>
@@ -466,13 +466,13 @@ export default function GestaoAcademy() {
                       <span className="text-[11px] text-subtle font-semibold mt-1 block font-mono">/academy/{artigo.slug}</span>
                     </div>
                     <div className="flex gap-2 flex-shrink-0">
-                      <button onClick={() => handleToggleAtivo(artigo)} className="bg-surface-muted text-muted hover:bg-line px-3 py-2 rounded-lg text-xs font-bold transition-colors">
+                      <button onClick={() => handleToggleAtivo(artigo)} className={botaoCls('secundario', 'sm')}>
                         {artigo.ativo ? 'Despublicar' : 'Publicar'}
                       </button>
-                      <button onClick={() => abrirEdicao(artigo)} className="bg-sky-100 text-sky-700 hover:bg-sky-200 px-3 py-2 rounded-lg text-xs font-bold transition-colors">
+                      <button onClick={() => abrirEdicao(artigo)} className={botaoCls('secundario', 'sm')}>
                         Editar
                       </button>
-                      <button onClick={() => handleDeletar(artigo)} className="bg-red-50 text-red-600 hover:bg-red-100 px-3 py-2 rounded-lg text-xs font-bold transition-colors">
+                      <button onClick={() => handleDeletar(artigo)} className={botaoCls('perigo', 'sm')}>
                         Excluir
                       </button>
                     </div>

@@ -116,7 +116,7 @@ export default function WebhookCobrancaItau({ empresaId, accessToken }: { empres
                             {c.data_criacao ? <span className="block text-subtle">desde {String(c.data_criacao)}</span> : null}
                           </span>
                           {idCadastro ? (
-                            <button type="button" onClick={() => remover(idCadastro)} disabled={carregando} className="text-red-600 font-bold hover:underline shrink-0">Remover</button>
+                            <button type="button" onClick={() => remover(idCadastro)} disabled={carregando} className="text-red-600 font-semibold hover:underline shrink-0">Remover</button>
                           ) : null}
                         </li>
                       );

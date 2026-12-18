@@ -85,7 +85,7 @@ function FuncionarioCard({ dragId, nome, cargo, arrastando, confirmado, notifica
         <p className="text-sm font-semibold text-title truncate">{nome}</p>
         <div className="flex items-center gap-1 shrink-0">
           {!!turnos && turnos > 0 && (
-            <span title={`Já tem ${turnos} turno(s) hoje`} className="text-[11px] font-bold text-amber-700 bg-amber-100 rounded-full px-1.5 py-0.5">{turnos}×</span>
+            <span title={`Já tem ${turnos} turno(s) hoje`} className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200">{turnos}×</span>
           )}
           {/* Sem notificação ainda: sem ícone (evita poluir antes do 1º envio).
               Notificado mas sem confirmar: 📨. Confirmou: ✅. */}
@@ -118,7 +118,7 @@ function Pool({ funcionarios, turnosPorNome, selecionados, onSelecionar, onColoc
       className={`rounded-xl border-2 p-3 mb-6 transition-colors ${isOver || algumTurnoSelecionado ? 'border-accent bg-blue-50' : 'border-dashed border-line-strong bg-surface'}`}
     >
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-xs font-bold text-title">Colaboradores do departamento</h3>
+        <h3 className="text-xs font-semibold text-title">Colaboradores do departamento</h3>
         <div className="flex items-center gap-2 shrink-0">
           {funcionarios.length > 0 && (
             <button type="button" onClick={onAlternarTodos} className="text-[12px] font-medium text-accent hover:underline">
@@ -182,10 +182,10 @@ function LocalColuna({
       className={`rounded-xl border-2 p-3 min-h-[140px] transition-colors ${isOver || mostrarColocarAqui ? 'border-accent bg-blue-50' : 'border-dashed border-line-strong bg-surface-alt'}`}
     >
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-xs font-bold text-title truncate">
+        <h3 className="text-xs font-semibold text-title truncate">
           <Icone emoji="📍" /> {local.nome}
           {contexto?.vai_para_local_nome && (
-            <span className="ml-1.5 text-[11px] font-semibold text-amber-700 bg-amber-100 rounded-full px-1.5 py-0.5 normal-case tracking-normal align-middle">
+            <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-50 text-amber-700 ring-amber-200 ml-1.5">
               <Icone emoji="🚚" /> depois: {contexto.vai_para_local_nome}
             </span>
           )}
@@ -199,7 +199,7 @@ function LocalColuna({
           {itens.length === 0 && (
             <button
               onClick={() => onRemoverLocalDia(local.id)} title="Tirar esse local da escala de hoje"
-              className="text-subtle hover:text-red-500 text-xs font-bold"
+              className="text-subtle hover:text-red-500 text-xs font-semibold"
             >✕</button>
           )}
         </div>
@@ -299,7 +299,7 @@ function LocalColuna({
               />
               <button
                 onClick={() => onRemover(a)} title="Remover da escala"
-                className="text-red-400 hover:text-red-600 text-sm font-bold px-2 shrink-0"
+                className="text-red-400 hover:text-red-600 text-sm font-semibold px-2 shrink-0"
               >✕</button>
             </div>
           </div>
@@ -341,7 +341,7 @@ function CalendarioEscalasMontadas({
   return (
     <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
       <div className="flex items-center justify-between mb-4">
-        <button type="button" onClick={() => mudarMes(-1)} className="w-9 h-9 rounded-lg border border-line text-muted hover:bg-surface-alt font-bold shrink-0">‹</button>
+        <button type="button" onClick={() => mudarMes(-1)} className="w-9 h-9 rounded-lg border border-line text-muted hover:bg-surface-alt font-semibold shrink-0">‹</button>
         <div className="text-center">
           <h2 className="text-base md:text-base font-semibold text-title">
             {new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
@@ -350,7 +350,7 @@ function CalendarioEscalasMontadas({
             {totalDias} dia(s) com escala · {totalAlocacoes} alocação(ões) no mês
           </p>
         </div>
-        <button type="button" onClick={() => mudarMes(1)} className="w-9 h-9 rounded-lg border border-line text-muted hover:bg-surface-alt font-bold shrink-0">›</button>
+        <button type="button" onClick={() => mudarMes(1)} className="w-9 h-9 rounded-lg border border-line text-muted hover:bg-surface-alt font-semibold shrink-0">›</button>
       </div>
 
       <div className="grid grid-cols-7 gap-1.5 text-center mb-1.5">
@@ -375,9 +375,9 @@ function CalendarioEscalasMontadas({
                     : 'border-transparent text-muted hover:bg-surface-alt'
               } ${ehHoje && !selecionado ? 'ring-2 ring-accent/40' : ''}`}
             >
-              <span className="text-sm font-bold">{dia}</span>
+              <span className="text-sm font-semibold">{dia}</span>
               {temEscala && (
-                <span className={`text-[11px] font-bold px-1.5 rounded-full ${selecionado ? 'bg-white/20' : 'bg-emerald-500 text-white'}`}>
+                <span className={`text-[11px] font-semibold px-1.5 rounded-full ${selecionado ? 'bg-white/20' : 'bg-emerald-500 text-white'}`}>
                   {quantidade}
                 </span>
               )}
@@ -1061,19 +1061,19 @@ export default function EscalaPage() {
         <div className="flex gap-2 mb-4">
           <button
             onClick={() => setAba('montar')}
-            className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors ${aba === 'montar' ? 'bg-navy text-white' : 'bg-surface text-muted border border-line hover:bg-surface-alt'}`}
+            className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-colors ${aba === 'montar' ? 'bg-navy text-white' : 'bg-surface text-muted border border-line hover:bg-surface-alt'}`}
           >
             <Icone emoji="📋" /> Montar Escala
           </button>
           <button
             onClick={abrirAbaCalendario} disabled={!empresaId}
-            className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-40 ${aba === 'calendario' ? 'bg-navy text-white' : 'bg-surface text-muted border border-line hover:bg-surface-alt'}`}
+            className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-40 ${aba === 'calendario' ? 'bg-navy text-white' : 'bg-surface text-muted border border-line hover:bg-surface-alt'}`}
           >
             <Icone emoji="📅" /> Escalas Montadas
           </button>
           <button
             onClick={() => setAba('folgas')} disabled={!empresaId}
-            className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-40 ${aba === 'folgas' ? 'bg-navy text-white' : 'bg-surface text-muted border border-line hover:bg-surface-alt'}`}
+            className={`px-4 py-2.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-40 ${aba === 'folgas' ? 'bg-navy text-white' : 'bg-surface text-muted border border-line hover:bg-surface-alt'}`}
           >
             <Icone emoji="🌴" /> Folga por Funcionário
           </button>
@@ -1132,7 +1132,7 @@ export default function EscalaPage() {
                 </button>
                 <button
                   onClick={notificarColaboradores} disabled={!empresaId || notificando}
-                  className="flex-1 min-w-[160px] p-2.5 rounded-lg text-xs font-bold bg-[#25D366] text-white hover:bg-[#1ebe5a] disabled:opacity-40 transition-colors"
+                  className="flex-1 min-w-[160px] p-2.5 rounded-lg text-xs font-semibold bg-[#25D366] text-white hover:bg-[#1ebe5a] disabled:opacity-40 transition-colors"
                 >
                   {notificando ? 'Enviando...' : <><Icone emoji="📣" /> Notificar Colaboradores</>}
                 </button>
@@ -1206,7 +1206,7 @@ export default function EscalaPage() {
                         >Criar</button>
                         <button
                           onClick={() => { setNovoLocalAberto(false); setNovoLocalNome(''); }}
-                          className="px-3 text-xs font-bold text-subtle hover:text-muted"
+                          className="px-3 text-xs font-semibold text-subtle hover:text-muted"
                         >Cancelar</button>
                       </div>
                     </div>
@@ -1238,7 +1238,7 @@ export default function EscalaPage() {
           <span className="text-xs font-semibold truncate">
             <Icone emoji="👤" /> {nomesSelecionados.length === 1 ? nomesSelecionados[0] : `${nomesSelecionados.length} selecionados`} — toque em &quot;Colocar aqui&quot; no destino
           </span>
-          <button onClick={() => setSelecionados(new Set())} title="Cancelar seleção" className="text-white/70 hover:text-white text-xs font-bold shrink-0">✕</button>
+          <button onClick={() => setSelecionados(new Set())} title="Cancelar seleção" className="text-white/70 hover:text-white text-xs font-semibold shrink-0">✕</button>
         </div>
       )}
     </div>

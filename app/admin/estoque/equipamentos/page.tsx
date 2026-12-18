@@ -155,18 +155,18 @@ export default function EquipamentosLocacaoPage() {
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div className="bg-surface p-4 rounded-xl border border-line shadow-sm">
-              <p className="text-2xl font-bold text-title">{carregando ? '—' : linhas.length}</p>
+              <p className="text-2xl font-semibold text-title">{carregando ? '—' : linhas.length}</p>
               <p className="text-[12px] font-medium text-muted mt-1">Produtos locáveis</p>
             </div>
             <div className="bg-surface p-4 rounded-xl border border-line shadow-sm">
-              <p className="text-2xl font-bold text-title">{carregando ? '—' : totalIndividual}</p>
+              <p className="text-2xl font-semibold text-title">{carregando ? '—' : totalIndividual}</p>
               <p className="text-[12px] font-medium text-muted mt-1">Por patrimônio (individual)</p>
             </div>
             {empresasMostradas.map(e => {
               const un = linhas.reduce((s, l) => s + qtdDisponivel(l, e.id), 0);
               return (
                 <div key={e.id} className="bg-surface p-4 rounded-xl border border-line shadow-sm">
-                  <p className="text-2xl font-bold text-title">{carregando ? '—' : fmtQtd(un)}</p>
+                  <p className="text-2xl font-semibold text-title">{carregando ? '—' : fmtQtd(un)}</p>
                   <p className="text-[12px] font-medium text-muted mt-1">Unidades disponíveis · {e.nome}</p>
                 </div>
               );
@@ -190,7 +190,7 @@ export default function EquipamentosLocacaoPage() {
                 <>
                   {empresas.map(e => (
                     <button key={e.id} onClick={() => setFiltroEmpresa(e.id)}
-                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaSel === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>
+                      className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border-2 ${empresaSel === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>
                   ))}
                 </>
               )}
@@ -255,7 +255,7 @@ export default function EquipamentosLocacaoPage() {
                           const d = qtdDisponivel(l, e.id), m = qtdManutencao(l, e.id);
                           return (
                             <td key={e.id} className="p-2 text-right whitespace-nowrap">
-                              <span className={`font-bold ${d > 0 ? 'text-title' : 'text-subtle'}`}>{fmtQtd(d)}</span>
+                              <span className={`font-semibold ${d > 0 ? 'text-title' : 'text-subtle'}`}>{fmtQtd(d)}</span>
                               {m > 0 && <span className="text-amber-600 font-semibold"> / {fmtQtd(m)}</span>}
                             </td>
                           );
@@ -488,7 +488,7 @@ const p = det?.produto;
           <div className="flex flex-wrap gap-1 border-b border-line -mt-2">
             {([['config', 'Configuração'], ['saldos', `Saldos${controle === 'QUANTIDADE' ? '' : ' (não usado)'}`], ['patrimonios', `Patrimônios (${det.patrimonios.length})`], ['kit', `Kit${det.kit.length ? ` (${det.kit.length})` : ''}`]] as [Aba, string][]).map(([k, rot]) => (
               <button key={k} onClick={() => setAba(k)}
-                className={`px-4 py-2 text-[11px] font-bold border-b-2 -mb-px ${aba === k ? 'border-accent text-title' : 'border-transparent text-subtle hover:text-muted'}`}>{rot}</button>
+                className={`px-4 py-2 text-[11px] font-semibold border-b-2 -mb-px ${aba === k ? 'border-accent text-title' : 'border-transparent text-subtle hover:text-muted'}`}>{rot}</button>
             ))}
           </div>
 
@@ -506,7 +506,7 @@ const p = det?.produto;
                   ] as [ControleLocacao, string, string][]).map(([v, t, d]) => (
                     <button key={v} type="button" onClick={() => setControle(v)}
                       className={`text-left p-4 rounded-lg border-2 ${controle === v ? 'border-accent bg-blue-50' : 'border-line'}`}>
-                      <p className="text-sm font-bold text-title">{t}</p>
+                      <p className="text-sm font-semibold text-title">{t}</p>
                       <p className="text-[11px] text-muted mt-1">{d}</p>
                     </button>
                   ))}
@@ -698,7 +698,7 @@ const p = det?.produto;
                     {patsVisiveis.map(x => (
                       <tr key={x.id} className={tab.linha}>
                         <td className="px-3 py-2"><input type="checkbox" checked={selPat.has(x.id)} onChange={e => setSelPat(prev => { const s = new Set(prev); if (e.target.checked) s.add(x.id); else s.delete(x.id); return s; })} /></td>
-                        <td className="px-3 py-2 font-bold text-title">{x.numero_patrimonio}{x.p2s_oid && <span className="block text-[12px] text-subtle font-medium">do P2S</span>}</td>
+                        <td className="px-3 py-2 font-semibold text-title">{x.numero_patrimonio}{x.p2s_oid && <span className="block text-[12px] text-subtle font-medium">do P2S</span>}</td>
                         <td className="px-3 py-2">{x.numero_serie || '—'}</td>
                         <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corSeloEmpresa(x.empresa_id)}`}>{nomeEmpresa(x.empresa_id)}</span></td>
                         <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corSituacao(x.situacao)}`}>{rotSituacao(x.situacao)}</span></td>

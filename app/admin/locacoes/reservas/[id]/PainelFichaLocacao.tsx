@@ -5,6 +5,7 @@
 // OS assinada). A saída também pode nascer da conferência da Expedição.
 // Prorrogação e complemento ficam AQUI, com o Comercial (envolvem custo —
 // decisão do usuário 2026-11-20); a tela da operação só mostra.
+import { botaoCls } from '../../../../components/ui/erp';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -118,8 +119,8 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
         <div className="flex flex-wrap gap-2 mt-4">
           {fls!.map(f => (
             <button key={f.id} onClick={() => router.push(`/admin/locacoes/fichas-locacao/${f.id}`)}
-              className="text-left bg-surface border border-line hover:border-accent rounded-lg px-4 py-2.5 shadow-sm transition-all">
-              <p className="text-sm font-bold text-title">{f.numero} <span className={`ml-1 text-[11px] px-2 py-0.5 rounded-full ${f.status === 'F' ? 'bg-line text-muted' : f.data_saida ? 'bg-violet-50 text-violet-700 ring-violet-200' : 'bg-cyan-50 text-cyan-700 ring-cyan-200'}`}>{f.status === 'F' ? 'finalizada' : f.data_saida ? 'em locação' : 'aguardando saída'}</span></p>
+              className={botaoCls('secundario', 'md')}>
+              <p className="text-sm font-semibold text-title">{f.numero} <span className={`ml-1 text-[11px] px-2 py-0.5 rounded-full ${f.status === 'F' ? 'bg-line text-muted' : f.data_saida ? 'bg-violet-50 text-violet-700 ring-violet-200' : 'bg-cyan-50 text-cyan-700 ring-cyan-200'}`}>{f.status === 'F' ? 'finalizada' : f.data_saida ? 'em locação' : 'aguardando saída'}</span></p>
               <p className="text-[11px] text-muted">saída {formatarDataBR(f.data_saida)} · devolução {formatarDataBR(f.data_devolucao)}</p>
             </button>
           ))}
@@ -153,7 +154,7 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
             <span className="flex-1 font-semibold">{it.nome} <span className="text-subtle font-normal">{it.codigo}</span></span>
             <input value={it.quantidade} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, quantidade: e.target.value } : x))} className="w-20 border rounded-lg px-2 py-1.5 text-right" placeholder="Qtd" />
             <input inputMode="numeric" value={it.valor} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, valor: mascaraMoedaBR(e.target.value) } : x))} className="w-32 border rounded-lg px-2 py-1.5 text-right tabular-nums" placeholder="R$ unit. (tabela)" />
-            <button onClick={() => setItens(prev => prev.filter((_, j) => j !== k))} className="text-red-500 font-bold px-2">✕</button>
+            <button onClick={() => setItens(prev => prev.filter((_, j) => j !== k))} className="text-red-500 font-semibold px-2">✕</button>
           </div>
         ))}
         <ListaFaltas faltas={faltas} />

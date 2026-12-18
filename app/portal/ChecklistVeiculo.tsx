@@ -182,7 +182,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
       <div className="bg-white rounded-xl shadow-sm border border-line p-4 md:p-5 space-y-4">
         {etapaAtual === 'SAIDA' ? (
           <>
-            <h3 className="font-bold text-navy text-sm"><Icone emoji="🚚" /> Iniciar Checklist de Saída</h3>
+            <h3 className="font-semibold text-navy text-sm"><Icone emoji="🚚" /> Iniciar Checklist de Saída</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Veículo</label>
@@ -209,7 +209,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
             </div>
             {rodizio && (
               <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 space-y-2">
-                <p className="text-[13px] font-bold text-amber-900"><Icone emoji="🚦" /> Rodízio hoje — placa final {rodizio.final}</p>
+                <p className="text-[13px] font-semibold text-amber-900"><Icone emoji="🚦" /> Rodízio hoje — placa final {rodizio.final}</p>
                 <p className="text-[12px] text-amber-900">
                   {rodizio.motivo}
                   {rodizio.horarioProibidoAgora && <b> Agora já é horário do rodízio.</b>}
@@ -238,7 +238,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
           </>
         ) : (
           <>
-            <h3 className="font-bold text-navy text-sm"><Icone emoji="🔁" /> Finalizar Checklist de Retorno</h3>
+            <h3 className="font-semibold text-navy text-sm"><Icone emoji="🔁" /> Finalizar Checklist de Retorno</h3>
             <p className="text-xs text-muted -mt-2">
               {veiculoDoChecklistAberto ? `${veiculoDoChecklistAberto.apelido} (${veiculoDoChecklistAberto.placa})` : 'Veículo'}
               {checklistAberto?.destino ? ` · Destino: ${checklistAberto.destino}` : ''} · Saída em {fmtDataHora(checklistAberto?.saida_em)}
@@ -260,7 +260,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
         )}
 
         <div>
-          <h4 className="text-[11px] font-bold text-muted mb-2">Checklist</h4>
+          <h4 className="mb-2 text-[12px] font-semibold text-muted">Checklist</h4>
           <div className="space-y-1.5">
             {itensModelo.map(item => (
               <label key={item.id} className="flex items-center gap-2 bg-surface-alt rounded-lg border border-line px-3 py-2 cursor-pointer">
@@ -273,8 +273,8 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
 
         <div>
           <div className="flex justify-between items-center mb-2">
-            <h4 className="text-[11px] font-bold text-muted">Avarias (opcional)</h4>
-            <button onClick={adicionarAvaria} className="text-[11px] font-bold text-accent"><Icone emoji="➕" /> Adicionar</button>
+            <h4 className="text-[11px] font-semibold text-muted">Avarias (opcional)</h4>
+            <button onClick={adicionarAvaria} className="text-[11px] font-semibold text-accent"><Icone emoji="➕" /> Adicionar</button>
           </div>
           {avarias.length === 0 ? (
             <p className="text-[11px] text-subtle">Nenhuma avaria reportada.</p>
@@ -288,7 +288,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
                       onChange={e => atualizarAvaria(idx, { descricao: e.target.value })}
                       className="flex-1 text-[13px] h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     />
-                    <button onClick={() => removerAvaria(idx)} className="text-red-500 text-xs font-bold px-2">✕</button>
+                    <button onClick={() => removerAvaria(idx)} className="text-red-500 text-xs font-semibold px-2">✕</button>
                   </div>
                   <input type="file" accept="image/*" capture="environment" onChange={e => atualizarAvaria(idx, { arquivo: e.target.files?.[0] || null })} className="text-[11px] w-full" />
                 </div>
@@ -307,7 +307,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-line p-4 md:p-5">
-        <h4 className="text-[11px] font-bold text-muted mb-3">Meu Histórico</h4>
+        <h4 className="mb-3 text-[12px] font-semibold text-muted">Meu Histórico</h4>
         {historico.length === 0 ? (
           <p className="text-[11px] text-subtle">Nenhum checklist registrado ainda.</p>
         ) : (
@@ -315,7 +315,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
             {historico.map(c => (
               <div key={c.id} className="flex items-center justify-between bg-surface-alt rounded-lg border border-line px-3 py-2.5">
                 <div>
-                  <p className="text-[13px] font-bold text-navy">{c.veiculo ? `${c.veiculo.apelido} (${c.veiculo.placa})` : 'Veículo'}</p>
+                  <p className="text-[13px] font-semibold text-navy">{c.veiculo ? `${c.veiculo.apelido} (${c.veiculo.placa})` : 'Veículo'}</p>
                   <p className="text-[11px] text-subtle">{fmtDataHora(c.saida_em)} → {fmtDataHora(c.retorno_em)}</p>
                 </div>
                 <span className={`text-[11px] font-semibold px-2 py-1 rounded-full border ${c.status === 'FINALIZADO' ? 'bg-green-100 text-green-700 border-green-300' : 'bg-blue-100 text-blue-700 border-blue-300'}`}>

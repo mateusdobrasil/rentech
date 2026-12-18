@@ -207,7 +207,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
   return (
     <Modal open={aberto} onClose={onClose} title={titulo || (editando ? (inicial.correcaoMotivo ? '✏️ Corrigir sublocação' : '✏️ Editar sublocação') : '🤝 Nova sublocação')} maxWidthClassName="max-w-4xl"
       footer={<div className="flex flex-col md:flex-row justify-between gap-3 md:items-center">
-        <span className="text-sm font-bold text-title">Custo: {formatarMoeda(total)}</span>
+        <span className="text-sm font-semibold text-title">Custo: {formatarMoeda(total)}</span>
         <div className="flex gap-2 justify-end">
           <button onClick={onClose} className={`${btn} bg-surface border border-line`}>Cancelar</button>
           <button disabled={ocupado} onClick={salvar} className={`${btn} bg-navy text-white`}>{ocupado ? 'Salvando…' : editando ? (inicial.correcaoMotivo ? 'Salvar correção e reenviar ao Financeiro' : 'Salvar') : confirmado ? 'Salvar confirmada' : 'Salvar como solicitada'}</button>
@@ -263,7 +263,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
               <label className="flex items-center gap-1">Qtd<input value={it.quantidade} disabled={travado} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, quantidade: e.target.value } : x))} className="w-20 border rounded-lg px-2 py-1.5 text-right disabled:bg-surface-alt" /></label>
               <label className="flex items-center gap-1">Custo unit. (período)<input inputMode="numeric" value={it.valor_unitario} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, valor_unitario: mascaraMoedaBR(e.target.value) } : x))} placeholder="0,00" className="w-28 border rounded-lg px-2 py-1.5 text-right tabular-nums" /></label>
               <span className="w-28 text-right font-semibold">{formatarMoeda(numSimples(it.quantidade) * num(it.valor_unitario))}</span>
-              {!travado && <button onClick={() => setItens(prev => prev.filter((_, j) => j !== k))} className="text-red-500 font-bold px-2">✕</button>}
+              {!travado && <button onClick={() => setItens(prev => prev.filter((_, j) => j !== k))} className="text-red-500 font-semibold px-2">✕</button>}
             </div>
           ))}
         </div>
@@ -333,7 +333,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
                 <span className="w-8 font-semibold text-muted">{i + 1}ª</span>
                 <input type="date" value={p.vencimento} onChange={e => setParcelas(prev => prev.map((x, j) => j === i ? { ...x, vencimento: e.target.value } : x))} className={`border rounded-lg px-2 py-1.5 ${antesDoLimite(p.vencimento) ? 'border-red-400 bg-red-50' : 'border-line'}`} />
                 <input inputMode="numeric" value={p.valor} onChange={e => setParcelas(prev => prev.map((x, j) => j === i ? { ...x, valor: mascaraMoedaBR(e.target.value) } : x))} placeholder="0,00" className="w-28 border border-line rounded-lg px-2 py-1.5 text-right tabular-nums" />
-                <button type="button" onClick={() => setParcelas(prev => prev.filter((_, j) => j !== i))} className="text-red-500 font-bold px-2">✕</button>
+                <button type="button" onClick={() => setParcelas(prev => prev.filter((_, j) => j !== i))} className="text-red-500 font-semibold px-2">✕</button>
                 {antesDoLimite(p.vencimento) && <span className="font-semibold text-red-600">⚠ antes do recebimento previsto + margem</span>}
               </div>
             ))}

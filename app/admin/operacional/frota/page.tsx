@@ -598,9 +598,9 @@ export default function VisualizacaoFrota() {
           )}
 
           {loading ? (
-            <div className="text-center py-12 text-subtle font-semibold text-sm">Carregando frota...</div>
+            <div className="py-12 text-center text-sm text-muted">Carregando frota...</div>
           ) : veiculos.length === 0 ? (
-            <div className="text-center py-12 text-subtle font-semibold text-sm bg-surface rounded-lg border border-dashed border-line-strong">Nenhum veículo disponível para visualização no momento.</div>
+            <div className="py-12 text-center text-sm text-muted bg-surface rounded-lg border border-dashed border-line-strong">Nenhum veículo disponível para visualização no momento.</div>
           ) : (
             <div className="flex flex-col md:flex-row gap-5 flex-grow min-h-0">
               {/* SIDEBAR: busca, filtros e lista de veículos */}
@@ -716,7 +716,7 @@ export default function VisualizacaoFrota() {
             <div className="flex gap-2 w-full md:w-auto">
               <button
                 onClick={() => setModalTipos(true)}
-                className="flex-1 md:flex-none bg-line hover:bg-line-strong text-title px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong"
+                className="flex-1 md:flex-none bg-line hover:bg-line-strong text-title px-4 py-3 rounded-lg font-semibold text-xs transition-colors shadow-sm border border-line-strong"
               >
                 <Icone emoji="🏷️" /> Tipos
               </button>
@@ -732,7 +732,7 @@ export default function VisualizacaoFrota() {
           </div>
 
           {loading ? (
-            <div className="text-center py-12 text-subtle font-semibold text-sm">Carregando manutenções...</div>
+            <div className="py-12 text-center text-sm text-muted">Carregando manutenções...</div>
           ) : (
             <div className="bg-surface rounded-lg shadow-sm border border-line flex-grow overflow-auto">
               <table className={`${tab.tabela} min-w-[1000px]`}>
@@ -752,7 +752,7 @@ export default function VisualizacaoFrota() {
                 </thead>
                 <tbody className="divide-y divide-line text-xs">
                   {manutencoesExibidas.length === 0 ? (
-                    <tr><td colSpan={10} className="text-center py-12 text-subtle font-semibold text-sm">{filtroManutencaoVeiculoId ? 'Nenhuma manutenção registrada para este veículo.' : 'Nenhuma manutenção registrada.'}</td></tr>
+                    <tr><td colSpan={10} className="py-12 text-center text-sm text-muted">{filtroManutencaoVeiculoId ? 'Nenhuma manutenção registrada para este veículo.' : 'Nenhuma manutenção registrada.'}</td></tr>
                   ) : (
                     manutencoesExibidas.map(m => {
                       const proxima = getStatusVencimento(m.proxima_data);
@@ -778,7 +778,7 @@ export default function VisualizacaoFrota() {
                           </td>
                           <td className="p-4 text-center">
                             {podeGerenciar ? (
-                              <button onClick={e => { e.stopPropagation(); abrirModalEditarManutencao(m); }} className="text-amber-600 hover:bg-amber-50 px-2 py-1 rounded text-xs font-bold transition-colors" title="Editar manutenção"><Icone emoji="✏️" /></button>
+                              <button onClick={e => { e.stopPropagation(); abrirModalEditarManutencao(m); }} className="text-amber-600 hover:bg-amber-50 px-2 py-1 rounded text-xs font-semibold transition-colors" title="Editar manutenção"><Icone emoji="✏️" /></button>
                             ) : '-'}
                           </td>
                         </tr>
@@ -845,11 +845,11 @@ export default function VisualizacaoFrota() {
               </thead>
               <tbody className="divide-y divide-line text-xs">
                 {checklistsVeiculo.length === 0 && !checklistLoading ? (
-                  <tr><td colSpan={7} className="text-center py-12 text-subtle font-semibold text-sm">Nenhum checklist registrado.</td></tr>
+                  <tr><td colSpan={7} className="py-12 text-center text-sm text-muted">Nenhum checklist registrado.</td></tr>
                 ) : (
                   checklistsVeiculo.map(c => (
                     <tr key={c.id} onClick={() => abrirPreviewChecklist(c)} className="cursor-pointer transition-colors hover:bg-surface-alt" title="Clique para ver os detalhes">
-                      <td className="p-4 font-bold text-title">{gerarNumeroChecklist(c.numero)}</td>
+                      <td className="p-4 font-semibold text-title">{gerarNumeroChecklist(c.numero)}</td>
                       <td className="p-4 font-semibold text-title text-[11px] truncate max-w-[170px]" title={getVeiculoNome(c.veiculo_id)}>{getVeiculoNome(c.veiculo_id)}</td>
                       <td className="p-4 text-muted font-semibold">{c.motorista_nome}</td>
                       <td className="p-4 text-muted">
@@ -874,13 +874,13 @@ export default function VisualizacaoFrota() {
           </div>
 
           <div className="flex justify-between items-center mt-4">
-            <button onClick={() => setChecklistPagina(p => Math.max(0, p - 1))} disabled={checklistPagina === 0 || checklistLoading} className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
+            <button onClick={() => setChecklistPagina(p => Math.max(0, p - 1))} disabled={checklistPagina === 0 || checklistLoading} className={botaoCls('secundario', 'sm')}>
               <Icone emoji="⬅" /> Anterior
             </button>
             <span className="text-xs font-semibold text-muted">
               Página {checklistTotal === 0 ? 0 : checklistPagina + 1} de {Math.max(1, Math.ceil(checklistTotal / TAMANHO_PAGINA_CHECKLIST))}
             </span>
-            <button onClick={() => setChecklistPagina(p => p + 1)} disabled={(checklistPagina + 1) * TAMANHO_PAGINA_CHECKLIST >= checklistTotal || checklistLoading} className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
+            <button onClick={() => setChecklistPagina(p => p + 1)} disabled={(checklistPagina + 1) * TAMANHO_PAGINA_CHECKLIST >= checklistTotal || checklistLoading} className="text-xs font-semibold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
               Próxima <Icone emoji="➡" />
             </button>
           </div>
@@ -893,12 +893,12 @@ export default function VisualizacaoFrota() {
       {previewChecklist && (
         <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
               <div>
-                <h3 className="font-bold text-sm"><Icone emoji="✅" /> {gerarNumeroChecklist(previewChecklist.numero)}</h3>
-                <p className="text-[11px] text-blue-200 mt-0.5">{getVeiculoNome(previewChecklist.veiculo_id)} · {previewChecklist.motorista_nome}</p>
+                <h3 className="text-base font-semibold text-title"><Icone emoji="✅" /> {gerarNumeroChecklist(previewChecklist.numero)}</h3>
+                <p className="text-[11px] text-muted mt-0.5">{getVeiculoNome(previewChecklist.veiculo_id)} · {previewChecklist.motorista_nome}</p>
               </div>
-              <button onClick={() => setPreviewChecklist(null)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+              <button onClick={() => setPreviewChecklist(null)} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-6">
@@ -907,11 +907,11 @@ export default function VisualizacaoFrota() {
               </div>
 
               {previewChecklistLoading ? (
-                <div className="text-center py-8 text-subtle font-semibold text-sm">Carregando detalhes...</div>
+                <div className="py-8 text-center text-sm text-muted">Carregando detalhes...</div>
               ) : (
                 <>
                   <div>
-                    <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3"><Icone emoji="🚚" /> Saída</h4>
+                    <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title"><Icone emoji="🚚" /> Saída</h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
                       <Campo label="Data/Hora" valor={formatarDataHoraBR(previewChecklist.saida_em)} />
                       <Campo label="KM Inicial" valor={previewChecklist.km_inicial} />
@@ -936,7 +936,7 @@ export default function VisualizacaoFrota() {
                   </div>
 
                   <div>
-                    <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3"><Icone emoji="🔁" /> Retorno</h4>
+                    <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title"><Icone emoji="🔁" /> Retorno</h4>
                     {previewChecklist.status === 'EM_ANDAMENTO' ? (
                       <p className="text-xs text-subtle font-semibold">Ainda não finalizado.</p>
                     ) : (
@@ -960,7 +960,7 @@ export default function VisualizacaoFrota() {
 
                   {previewChecklistAvarias.length > 0 && (
                     <div>
-                      <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3"><Icone emoji="⚠️" /> Avarias Reportadas</h4>
+                      <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title"><Icone emoji="⚠️" /> Avarias Reportadas</h4>
                       <div className="space-y-3">
                         {previewChecklistAvarias.map(a => (
                           <div key={a.id} className="bg-surface-alt border border-line rounded-lg p-3">
@@ -981,7 +981,7 @@ export default function VisualizacaoFrota() {
             </div>
 
             <div className="p-5 border-t border-line bg-surface flex-shrink-0">
-              <button onClick={() => setPreviewChecklist(null)} className="w-full py-3 bg-line text-title font-semibold text-xs rounded-lg hover:bg-line-strong transition-colors">
+              <button onClick={() => setPreviewChecklist(null)} className={`${botaoCls('secundario', 'lg')} w-full`}>
                 Fechar
               </button>
             </div>
@@ -995,12 +995,12 @@ export default function VisualizacaoFrota() {
       {modalManutencao.open && modalManutencao.m && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
               <div>
-                <h3 className="font-bold text-sm">{modalManutencao.isNew ? <><Icone emoji="🔧" /> Nova Manutenção</> : <><Icone emoji="✏️" /> Editar Manutenção</>}</h3>
-                <p className="text-[11px] text-blue-200 mt-0.5">Veículo: {getVeiculoNome(modalManutencao.m.veiculo_id || '')}</p>
+                <h3 className="text-base font-semibold text-title">{modalManutencao.isNew ? <><Icone emoji="🔧" /> Nova Manutenção</> : <><Icone emoji="✏️" /> Editar Manutenção</>}</h3>
+                <p className="text-[11px] text-muted mt-0.5">Veículo: {getVeiculoNome(modalManutencao.m.veiculo_id || '')}</p>
               </div>
-              <button onClick={() => setModalManutencao({ open: false, isNew: true, m: null })} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+              <button onClick={() => setModalManutencao({ open: false, isNew: true, m: null })} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-4 bg-surface-alt">
@@ -1074,12 +1074,12 @@ export default function VisualizacaoFrota() {
       {previewManutencao && (
         <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
               <div>
-                <h3 className="font-bold text-sm"><Icone emoji="🔧" /> {previewManutencao.tipo}</h3>
-                <p className="text-[11px] text-blue-200 mt-0.5">{getVeiculoNome(previewManutencao.veiculo_id)}</p>
+                <h3 className="text-base font-semibold text-title"><Icone emoji="🔧" /> {previewManutencao.tipo}</h3>
+                <p className="text-[11px] text-muted mt-0.5">{getVeiculoNome(previewManutencao.veiculo_id)}</p>
               </div>
-              <button onClick={() => setPreviewManutencao(null)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+              <button onClick={() => setPreviewManutencao(null)} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-4">
@@ -1110,7 +1110,7 @@ export default function VisualizacaoFrota() {
             </div>
 
             <div className="p-5 border-t border-line bg-surface flex-shrink-0 flex gap-3">
-              <button onClick={() => setPreviewManutencao(null)} className="flex-1 py-3 bg-line text-title font-semibold text-xs rounded-lg hover:bg-line-strong transition-colors">
+              <button onClick={() => setPreviewManutencao(null)} className={`${botaoCls('secundario', 'lg')} flex-1`}>
                 Fechar
               </button>
               {podeGerenciar && (
@@ -1132,14 +1132,14 @@ export default function VisualizacaoFrota() {
       {modalTipos && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[85vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-bold text-sm"><Icone emoji="🏷️" /> Tipos de Manutenção</h3>
-              <button onClick={() => setModalTipos(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
+              <h3 className="text-base font-semibold text-title"><Icone emoji="🏷️" /> Tipos de Manutenção</h3>
+              <button onClick={() => setModalTipos(false)} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto bg-surface-alt">
               <div className="bg-surface p-4 rounded-lg border border-line shadow-sm mb-6">
-                <h4 className="text-[11px] font-bold text-muted mb-3">Adicionar Novo Tipo</h4>
+                <h4 className="mb-3 text-[12px] font-semibold text-muted">Adicionar Novo Tipo</h4>
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -1159,7 +1159,7 @@ export default function VisualizacaoFrota() {
                 </div>
               </div>
 
-              <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Tipos Cadastrados</h4>
+              <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Tipos Cadastrados</h4>
               <div className="space-y-2">
                 {tiposManutencao.length === 0 ? (
                   <p className="text-xs text-center text-subtle py-4 bg-surface border border-dashed border-line-strong rounded-lg">Nenhum tipo cadastrado ainda.</p>
@@ -1169,7 +1169,7 @@ export default function VisualizacaoFrota() {
                       <span className="text-sm font-semibold text-title">{tipo.nome}</span>
                       <button
                         onClick={() => excluirTipoManutencao(tipo)}
-                        className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold transition-colors"
+                        className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-semibold transition-colors"
                         title="Remover tipo"
                       >
                         Remover
@@ -1190,7 +1190,7 @@ export default function VisualizacaoFrota() {
             <div className="text-5xl mb-4">
               {dialog.type === 'loading' ? <><Icone emoji="⏳" /></> : dialog.type === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="❌" /></>}
             </div>
-            <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-title'}`}>
+            <h3 className={`text-xl font-semibold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-title'}`}>
               {dialog.title}
             </h3>
             <p className="text-sm text-muted font-medium mb-6">{dialog.msg}</p>
@@ -1229,7 +1229,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
         <div className="flex items-center gap-3">
           <span className="text-4xl">{comIcones(ICONE_TIPO[veiculo.tipo] || <><Icone emoji="🚙" /></>)}</span>
           <div>
-            <h2 className="font-bold text-title text-lg">{veiculo.apelido}</h2>
+            <h2 className="font-semibold text-title text-lg">{veiculo.apelido}</h2>
             <p className="text-xs text-muted font-semibold">{veiculo.placa} · {veiculo.tipo}</p>
           </div>
         </div>
@@ -1243,7 +1243,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
       </div>
 
       <div>
-        <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Dados do Veículo</h4>
+        <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Dados do Veículo</h4>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Campo label="Marca" valor={veiculo.marca} />
           <Campo label="Modelo" valor={veiculo.modelo} />
@@ -1259,7 +1259,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
 
       {veiculo.propriedade === 'ALUGADO' ? (
         <div>
-          <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Dados da Locação</h4>
+          <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Dados da Locação</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Campo label="Locadora" valor={veiculo.locacao_locadora} />
             <Campo label="Apólice da Locadora" valor={veiculo.locacao_apolice} />
@@ -1273,7 +1273,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
         </div>
       ) : (
         <div>
-          <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Dados do Seguro</h4>
+          <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Dados do Seguro</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Campo label="Apólice" valor={veiculo.apolice_numero} />
             <Campo label="Seguradora" valor={veiculo.seguradora} />
@@ -1290,7 +1290,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
       )}
 
       <div>
-        <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Documentação</h4>
+        <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Documentação</h4>
         <div className="flex items-center gap-3 flex-wrap mb-3">
           <span className="text-[12px] text-subtle font-medium">Licenciamento</span>
           <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${crlv.cor}`}>{crlv.texto}</span>
@@ -1314,13 +1314,13 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
 
       {veiculo.observacoes && (
         <div>
-          <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Observações</h4>
+          <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Observações</h4>
           <p className="text-sm text-muted font-medium whitespace-pre-wrap">{veiculo.observacoes}</p>
         </div>
       )}
 
       <div className="pt-2">
-        <button onClick={onVerManutencoes} className="bg-blue-50 text-accent hover:bg-blue-100 border border-blue-200 font-semibold text-[11px] px-4 py-2.5 rounded transition-colors">
+        <button onClick={onVerManutencoes} className={botaoCls('secundario', 'sm')}>
           <Icone emoji="🔧" /> Ver Manutenções deste Veículo
         </button>
       </div>

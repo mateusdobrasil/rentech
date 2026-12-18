@@ -62,7 +62,7 @@ export default function RelatorioComissaoPage() {
         {r.falha && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm">{r.falha}</div>}
         {d && (
           <div className="bg-info-soft border border-blue-200 text-title rounded-xl px-4 py-3 text-xs">
-            Comissão calculada a partir de <strong>{dataBR(d.kpis.inicio)}</strong> (início configurado em Comissões). Regras, fechamento e conferência ficam em <Link href="/admin/comercial/comissoes" className="font-bold underline">Comercial › Comissões</Link>.
+            Comissão calculada a partir de <strong>{dataBR(d.kpis.inicio)}</strong> (início configurado em Comissões). Regras, fechamento e conferência ficam em <Link href="/admin/comercial/comissoes" className="font-semibold underline">Comercial › Comissões</Link>.
             {d.kpis.antesDoInicio && <> O período escolhido é anterior a essa data — não há comissão a mostrar.</>}
           </div>
         )}

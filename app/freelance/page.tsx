@@ -253,7 +253,7 @@ export default function CadastroFreelance() {
               </button>
               <button 
                 onClick={() => setMostrarRecusa(true)} 
-                className="w-full py-3 bg-canvas text-muted font-semibold text-xs rounded-lg hover:bg-line transition-colors"
+                className={`${botaoCls('secundario', 'lg')} w-full`}
               >
                 Não Concordo
               </button>

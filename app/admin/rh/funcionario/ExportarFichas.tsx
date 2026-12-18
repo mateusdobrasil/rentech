@@ -154,7 +154,7 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
         <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-3 overflow-y-auto overscroll-contain text-ink" onClick={() => !gerando && setMostrar(false)}>
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
-              <h3 className="font-bold text-title text-sm"><Icone emoji="📗" /> Exportar fichas para Excel</h3>
+              <h3 className="font-semibold text-title text-sm"><Icone emoji="📗" /> Exportar fichas para Excel</h3>
               <button onClick={() => !gerando && setMostrar(false)} className="text-subtle hover:text-ink text-xl leading-none" aria-label="Fechar">×</button>
             </div>
 

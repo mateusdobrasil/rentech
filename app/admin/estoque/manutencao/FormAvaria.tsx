@@ -154,7 +154,7 @@ return (
           {([['AVARIA', 'Avaria', 'Voltou danificado / com defeito'], ['EXTRAVIO', 'Extravio', 'Não voltou / sumiu — dá baixa']] as const).map(([v, r, d]) => (
             <button key={v} type="button" onClick={() => escolherTipo(v)}
               className={`text-left p-2 rounded-lg border-2 ${tipo === v ? (v === 'EXTRAVIO' ? 'border-red-500 bg-red-50' : 'border-accent bg-blue-50') : 'border-line'}`}>
-              <p className="text-xs font-bold text-title">{r}</p><p className="text-[11px] text-muted leading-tight">{d}</p>
+              <p className="text-xs font-semibold text-title">{r}</p><p className="text-[11px] text-muted leading-tight">{d}</p>
             </button>
           ))}
         </div>
@@ -165,7 +165,7 @@ return (
           {GRAVIDADES.map(g => (
             <button key={g.v} type="button" onClick={() => escolherGravidade(g.v)}
               className={`text-left p-2 rounded-lg border-2 ${gravidade === g.v ? (g.v === 'PERDA_TOTAL' ? 'border-red-500 bg-red-50' : 'border-accent bg-blue-50') : 'border-line'}`}>
-              <p className="text-xs font-bold text-title">{g.r}</p><p className="text-[11px] text-muted leading-tight">{g.d}</p>
+              <p className="text-xs font-semibold text-title">{g.r}</p><p className="text-[11px] text-muted leading-tight">{g.d}</p>
             </button>
           ))}
         </div>
@@ -182,7 +182,7 @@ return (
           {([['CLIENTE', 'Cliente', 'Gera a cobrança: Comercial/Financeiro definem valor e parcelas'], ['OPERACIONAL', 'Operacional (equipe)', 'Funcionário(s) da empresa — o RH apura e define o desconto'], ['A_DEFINIR', 'Não sei — apurar', 'Vai para a apuração do RH']] as const).map(([v, r, d]) => (
             <button key={v} type="button" onClick={() => setResp(v)}
               className={`text-left p-2 rounded-lg border-2 ${resp === v ? 'border-accent bg-blue-50' : 'border-line'}`}>
-              <p className="text-xs font-bold text-title">{r}</p><p className="text-[11px] text-muted leading-tight">{d}</p>
+              <p className="text-xs font-semibold text-title">{r}</p><p className="text-[11px] text-muted leading-tight">{d}</p>
             </button>
           ))}
         </div>
@@ -224,7 +224,7 @@ return (
           </label>
           {semMovimento ? (
             <div role="alert" className="mt-2 text-xs text-amber-900 space-y-1">
-              <p className="font-bold"><Icone emoji="⚠" /> Atenção: este lançamento NÃO vai mexer no estoque.</p>
+              <p className="font-semibold"><Icone emoji="⚠" /> Atenção: este lançamento NÃO vai mexer no estoque.</p>
               <p>Use só para registrar o que já está em manutenção/avaria sem controle. {item?.patrimonio_id ? 'O patrimônio não muda de situação' : 'O saldo não muda'}{gravidade === 'PERDA_TOTAL' ? ' e não há baixa' : ''}, a disponibilidade continua a mesma e, se abrir OS, concluir ou encerrar essa OS também não devolve nem baixa nada.</p>
               <p>Se a peça ainda conta como disponível no estoque, acerte o saldo/situação pela contagem (inventário) — não por aqui.</p>
             </div>

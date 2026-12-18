@@ -1385,13 +1385,13 @@ export default function FinanceiroPage() {
       {viewMode === 'resumo' && (
       <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full">
         <div className="flex bg-surface p-1 rounded-lg border border-line w-fit shadow-sm mb-4">
-          <button onClick={() => setAbaAtiva('lotes')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'lotes' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
+          <button onClick={() => setAbaAtiva('lotes')} className={`px-5 py-2.5 text-xs font-semibold rounded-lg transition-all ${abaAtiva === 'lotes' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
             <Icone emoji="💰" /> Lotes de Pagamento
           </button>
-          <button onClick={() => setAbaAtiva('retorno_itau')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'retorno_itau' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
+          <button onClick={() => setAbaAtiva('retorno_itau')} className={`px-5 py-2.5 text-xs font-semibold rounded-lg transition-all ${abaAtiva === 'retorno_itau' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
             <Icone emoji="🔌" /> Retorno API Itaú
           </button>
-          <button onClick={() => setAbaAtiva('retorno_arquivo')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${abaAtiva === 'retorno_arquivo' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
+          <button onClick={() => setAbaAtiva('retorno_arquivo')} className={`px-5 py-2.5 text-xs font-semibold rounded-lg transition-all ${abaAtiva === 'retorno_arquivo' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
             <Icone emoji="📥" /> Retorno de Arquivo
           </button>
         </div>
@@ -1401,7 +1401,7 @@ export default function FinanceiroPage() {
         {abaAtiva === 'lotes' && (<>
         <div className="bg-surface p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h3 className="text-xs font-bold text-title mb-1"><Icone emoji="📄" /> Holerites da Contabilidade</h3>
+            <h3 className="text-xs font-semibold text-title mb-1"><Icone emoji="📄" /> Holerites da Contabilidade</h3>
             <p className="text-[11px] text-muted">Importar e separar por funcionário os PDFs de adiantamento e pagamento mensal, para anexar à assinatura. 13º, rescisão e férias são importados nas páginas deles (RH).</p>
           </div>
           <button onClick={() => setViewMode('separar_holerites')} className={`${botaoCls('primario', 'sm')} justify-center shrink-0`}>
@@ -1485,7 +1485,7 @@ export default function FinanceiroPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   {fontesSel.includes('ADIANTAMENTO') && (
                     <>
-                      <button onClick={() => rodarOcrTipo('ADIANTAMENTO', 'Adiantamento')} disabled={ocrRodando} className="text-[11px] font-bold bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('ADIANTAMENTO', 'Adiantamento')} disabled={ocrRodando} className={botaoCls('primario', 'sm')}>
                         <Icone emoji="🔍" /> OCR Adiantamento
                       </button>
                       <button onClick={() => rodarOcrTipo('ADIANTAMENTO', 'Adiantamento', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
@@ -1495,7 +1495,7 @@ export default function FinanceiroPage() {
                   )}
                   {fontesSel.includes('PAGAMENTO') && (
                     <>
-                      <button onClick={() => rodarOcrTipo('HOLERITE_MENSAL', 'Pagamento')} disabled={ocrRodando} className="text-[11px] font-bold bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('HOLERITE_MENSAL', 'Pagamento')} disabled={ocrRodando} className={botaoCls('primario', 'sm')}>
                         <Icone emoji="🔍" /> OCR Pagamento
                       </button>
                       <button onClick={() => rodarOcrTipo('HOLERITE_MENSAL', 'Pagamento', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
@@ -1515,7 +1515,7 @@ export default function FinanceiroPage() {
                   )}
                   {fontesSel.includes('FERIAS') && (
                     <>
-                      <button onClick={() => rodarOcrTipo('FERIAS', 'Férias')} disabled={ocrRodando} className="text-[11px] font-bold bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('FERIAS', 'Férias')} disabled={ocrRodando} className="text-[11px] font-semibold bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
                         <Icone emoji="🔍" /> OCR Férias
                       </button>
                       <button onClick={() => rodarOcrTipo('FERIAS', 'Férias', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
@@ -1525,7 +1525,7 @@ export default function FinanceiroPage() {
                   )}
                   {fontesSel.includes('RESCISAO_CONTABILIDADE') && (
                     <>
-                      <button onClick={() => rodarOcrTipo('RESCISAO_CONTABILIDADE', 'Rescisão (contabilidade)')} disabled={ocrRodando} className="text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-lg disabled:opacity-50">
+                      <button onClick={() => rodarOcrTipo('RESCISAO_CONTABILIDADE', 'Rescisão (contabilidade)')} disabled={ocrRodando} className={botaoCls('perigo', 'sm')}>
                         <Icone emoji="🔍" /> OCR Rescisão (contabilidade)
                       </button>
                       <button onClick={() => rodarOcrTipo('RESCISAO_CONTABILIDADE', 'Rescisão (contabilidade)', true)} disabled={ocrRodando} title="Ignora o valor já salvo e lê os comprovantes de novo" className={botaoCls('secundario', 'sm')}>
@@ -1569,8 +1569,8 @@ export default function FinanceiroPage() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <button onClick={exportarCnabItauPix} className="text-xs font-bold bg-[#ec7000] hover:bg-[#c95f00] text-white px-4 py-2.5 rounded-lg"><Icone emoji="📄" /> SISPAG Itaú (PIX)</button>
-                  <button onClick={exportarCnabContaCorrenteTed} className="text-xs font-bold bg-sky-700 hover:bg-[#025688] text-white px-4 py-2.5 rounded-lg"><Icone emoji="📄" /> SISPAG Itaú (Conta/TED)</button>
+                  <button onClick={exportarCnabItauPix} className="text-xs font-semibold bg-[#ec7000] hover:bg-[#c95f00] text-white px-4 py-2.5 rounded-lg"><Icone emoji="📄" /> SISPAG Itaú (PIX)</button>
+                  <button onClick={exportarCnabContaCorrenteTed} className={botaoCls('primario', 'sm')}><Icone emoji="📄" /> SISPAG Itaú (Conta/TED)</button>
                   <button onClick={exportarCnabBoletos} className={botaoCls('alerta', 'sm')}><Icone emoji="📄" /> SISPAG Itaú (Boletos)</button>
                 </div>
               </div>
@@ -1582,7 +1582,7 @@ export default function FinanceiroPage() {
           <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 mb-4">
             <div className="flex justify-between items-center mb-2">
               <span className="text-xs font-semibold text-purple-800 ">Lendo {ocrProgresso.tipo} na AWS: {ocrProgresso.nome}</span>
-              <span className="text-xs font-bold text-purple-800">{ocrProgresso.atual}/{ocrProgresso.total}</span>
+              <span className="text-xs font-semibold text-purple-800">{ocrProgresso.atual}/{ocrProgresso.total}</span>
             </div>
             <div className="w-full bg-purple-100 rounded-full h-2 overflow-hidden">
               <div className="bg-purple-600 h-2 transition-all" style={{ width: `${(ocrProgresso.atual / ocrProgresso.total) * 100}%` }} />
@@ -1609,15 +1609,15 @@ export default function FinanceiroPage() {
             <div className="grid grid-cols-3 gap-3 mb-4">
               <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
                 <p className="text-[12px] font-medium text-subtle mb-1">Linhas prontas</p>
-                <p className="text-2xl font-bold text-title">{prontos.length}<span className="text-sm text-subtle">/{itensExibidos.length}</span></p>
+                <p className="text-2xl font-semibold text-title">{prontos.length}<span className="text-sm text-subtle">/{itensExibidos.length}</span></p>
               </div>
               <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
                 <p className="text-[12px] font-medium text-subtle mb-1">Sem dados / OCR</p>
-                <p className={`text-2xl font-bold ${(resumoLote.semDados + resumoLote.semOcr) > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{resumoLote.semDados + resumoLote.semOcr}</p>
+                <p className={`text-2xl font-semibold ${(resumoLote.semDados + resumoLote.semOcr) > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{resumoLote.semDados + resumoLote.semOcr}</p>
               </div>
               <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
                 <p className="text-[12px] font-medium text-subtle mb-1">Total do lote</p>
-                <p className="text-2xl font-bold text-title">{BRL(totalSelecionado)}</p>
+                <p className="text-2xl font-semibold text-title">{BRL(totalSelecionado)}</p>
               </div>
             </div>
 
@@ -1628,10 +1628,10 @@ export default function FinanceiroPage() {
                 </span>
               ) : <span />}
               <div className="flex gap-2">
-                <button onClick={() => marcarTodos(true)} className="text-[11px] font-bold bg-sky-100 text-sky-700 border border-sky-200 px-4 py-2 rounded-lg hover:bg-sky-200 transition-colors">
+                <button onClick={() => marcarTodos(true)} className={botaoCls('secundario', 'sm')}>
                   ✓ Marcar Todos
                 </button>
-                <button onClick={() => marcarTodos(false)} className="text-[11px] font-bold bg-surface-muted text-muted border border-line-strong px-4 py-2 rounded-lg hover:bg-line transition-colors">
+                <button onClick={() => marcarTodos(false)} className={botaoCls('secundario', 'sm')}>
                   ✕ Desmarcar Todos
                 </button>
               </div>
@@ -1663,7 +1663,7 @@ export default function FinanceiroPage() {
                               {ROTULO_FONTE[fonte]}
                               <span className="font-semibold normal-case text-[11px] opacity-70">({prontosGrupo}/{itensGrupo.length} prontos)</span>
                             </span>
-                            <span className="text-[11px] font-bold tabular-nums">{BRL(subtotalGrupo)}</span>
+                            <span className="text-[11px] font-semibold tabular-nums">{BRL(subtotalGrupo)}</span>
                           </button>
                         </td>
                       </tr>
@@ -1678,16 +1678,16 @@ export default function FinanceiroPage() {
                             <input type="checkbox" checked={it.pronto} disabled={it.metodo === 'SEM_DADOS' || semValor || !!it.alerta} onChange={() => alternarItemFonte(it.funcionario_nome, it.fonte)} className="w-4 h-4" />
                           </td>
                           <td className="px-3 py-2.5">
-                            <span className="font-bold text-title block">{it.funcionario_nome}</span>
+                            <span className="font-semibold text-title block">{it.funcionario_nome}</span>
                             <span className="text-[11px] text-subtle">
                               {it.alerta
-                                ? <span className="text-red-600 font-bold" title={it.alerta}><Icone emoji="⛔" /> {it.alerta}</span>
+                                ? <span className="text-red-600 font-semibold" title={it.alerta}><Icone emoji="⛔" /> {it.alerta}</span>
                                 : it.metodo === 'SEM_DADOS'
                                 ? (it.fonte === 'CONTAS_PAGAR'
-                                    ? <button type="button" onClick={() => abrirEdicaoPagamentoCP(it)} className="text-amber-600 font-bold underline hover:text-amber-700"><Icone emoji="✏" /> Adicionar dados de pagamento</button>
+                                    ? <button type="button" onClick={() => abrirEdicaoPagamentoCP(it)} className="text-amber-600 font-semibold underline hover:text-amber-700"><Icone emoji="✏" /> Adicionar dados de pagamento</button>
                                     : it.fonte === 'OP' && it.nota
-                                    ? <span className="text-amber-600 font-bold"><Icone emoji="⚠" /> Pagar manualmente: {it.nota}</span>
-                                    : <span className="text-amber-600 font-bold"><Icone emoji="⚠" /> Sem dados bancários na ficha</span>)
+                                    ? <span className="text-amber-600 font-semibold"><Icone emoji="⚠" /> Pagar manualmente: {it.nota}</span>
+                                    : <span className="text-amber-600 font-semibold"><Icone emoji="⚠" /> Sem dados bancários na ficha</span>)
                                 : it.metodo === 'PIX' ? `PIX ${it.pix_tipo}: ${it.pix_chave}`
                                 : it.metodo === 'BOLETO'
                                 ? <span className="font-mono" title={(it.boletos || []).map(b => `${b.rotulo ? b.rotulo + ': ' : ''}${formatarLinhaDigitavel(b.linha)}`).join('\n')}>
@@ -1701,10 +1701,10 @@ export default function FinanceiroPage() {
                               )}
                             </span>
                             {it.avisoLoteExistente && (
-                              <span className="block text-[11px] text-amber-600 font-bold mt-0.5" title={it.avisoLoteExistente}><Icone emoji="⚠" /> {it.avisoLoteExistente}</span>
+                              <span className="block text-[11px] text-amber-600 font-semibold mt-0.5" title={it.avisoLoteExistente}><Icone emoji="⚠" /> {it.avisoLoteExistente}</span>
                             )}
                             {it.avisoLancamentosInternos && (
-                              <span className="block text-[11px] text-orange-700 bg-orange-50 border border-orange-200 rounded px-1.5 py-0.5 font-bold mt-1" title={it.avisoLancamentosInternos}><Icone emoji="💡" /> {it.avisoLancamentosInternos}</span>
+                              <span className="block text-[11px] text-orange-700 bg-orange-50 border border-orange-200 rounded px-1.5 py-0.5 font-semibold mt-1" title={it.avisoLancamentosInternos}><Icone emoji="💡" /> {it.avisoLancamentosInternos}</span>
                             )}
 
                             {editandoPagamentoCP?.chaveEdit === chaveEdit && (
@@ -1779,7 +1779,7 @@ export default function FinanceiroPage() {
                             {it.origem && <span className="ml-1 text-[12px] font-medium text-subtle">{it.origem === 'FICHA' ? <><Icone emoji="📋" /> ficha</> : <><Icone emoji="🔍" /> ocr</>}</span>}
                             {it.obs && <span className="block mt-0.5 text-[11px] font-semibold text-cyan-700">{it.obs}</span>}
                             {it.fonte === 'RESCISAO' && it.rescisaoId && (
-                              <button type="button" onClick={() => router.push(`/admin/rh/rescisao/${it.rescisaoId}`)} className="ml-1 text-[11px] font-bold text-subtle hover:text-red-600 underline">
+                              <button type="button" onClick={() => router.push(`/admin/rh/rescisao/${it.rescisaoId}`)} className="ml-1 text-[11px] font-semibold text-subtle hover:text-red-600 underline">
                                 <Icone emoji="↗" /> ver
                               </button>
                             )}
@@ -1789,7 +1789,7 @@ export default function FinanceiroPage() {
                               </span>
                             )}
                             {it.fonte === 'OP' && it.opId && (
-                              <button type="button" onClick={() => abrirDetalhesOP(it.opId!)} className="ml-1 text-[11px] font-bold text-subtle hover:text-indigo-600 underline">
+                              <button type="button" onClick={() => abrirDetalhesOP(it.opId!)} className="ml-1 text-[11px] font-semibold text-subtle hover:text-indigo-600 underline">
                                 <Icone emoji="↗" /> ver
                               </button>
                             )}
@@ -1812,18 +1812,18 @@ export default function FinanceiroPage() {
                                   onChange={e => setTextoEdicao(mascaraMoedaBR(e.target.value))}
                                   onBlur={() => { ajustarValorLinha(it.funcionario_nome, it.fonte, parseBRL(textoEdicao) || 0); setEditandoValor(null); setTextoEdicao(''); }}
                                   onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { setEditandoValor(null); setTextoEdicao(''); } }}
-                                  className="w-32 p-1.5 border border-purple-400 rounded text-right font-bold text-purple-700 tabular-nums bg-surface"
+                                  className="w-32 p-1.5 border border-purple-400 rounded text-right font-semibold text-purple-700 tabular-nums bg-surface"
                                 />
                               ) : (
                                 <button
                                   onClick={() => { setEditandoValor(chaveEdit); setTextoEdicao(numeroParaMoedaBR(it.valor)); }}
-                                  className={`w-32 p-1.5 border rounded text-right font-bold tabular-nums bg-surface hover:bg-purple-50 ${semValor ? 'border-amber-300 text-amber-600 border-dashed' : 'border-purple-200 text-purple-700'}`}
+                                  className={`w-32 p-1.5 border rounded text-right font-semibold tabular-nums bg-surface hover:bg-purple-50 ${semValor ? 'border-amber-300 text-amber-600 border-dashed' : 'border-purple-200 text-purple-700'}`}
                                 >
                                   {semValor ? 'Digitar' : BRL(it.valor)}
                                 </button>
                               )
                             ) : (
-                              <span className="font-bold text-title tabular-nums">{BRL(it.valor)}</span>
+                              <span className="font-semibold text-title tabular-nums">{BRL(it.valor)}</span>
                             )}
                           </td>
                         </tr>
@@ -1833,7 +1833,7 @@ export default function FinanceiroPage() {
                     );
                   })}
                   <tfoot>
-                    <tr className="bg-surface-alt border-t-2 border-navy font-bold">
+                    <tr className="bg-surface-alt border-t-2 border-navy font-semibold">
                       <td colSpan={4} className="p-3 text-title text-[11px]">Total do lote</td>
                       <td className="px-3 py-2.5 text-right tabular-nums text-title text-base bg-blue-50">{BRL(totalSelecionado)}</td>
                     </tr>
@@ -1844,7 +1844,7 @@ export default function FinanceiroPage() {
           </>
         )}
 
-        <h3 className="text-xs font-bold text-title mb-3">Histórico de lotes</h3>
+        <h3 className="text-xs font-semibold text-title mb-3">Histórico de lotes</h3>
         <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
           {lotesVisiveis.length === 0 ? (
             <div className="p-12 text-center text-subtle font-semibold">Nenhum lote gerado ainda.</div>
@@ -1869,12 +1869,12 @@ export default function FinanceiroPage() {
                       <td className="px-3 py-2.5 text-[11px] text-muted">{fmtDataHora(l.criado_em)}</td>
                       <td className="px-3 py-2.5 text-[11px] font-semibold text-ink">{fmtData(l.data_pagamento)}</td>
                       <td className="px-3 py-2.5">
-                        <span className="font-bold text-title block">{l.nome_lote || l.tipo_lote}</span>
+                        <span className="font-semibold text-title block">{l.nome_lote || l.tipo_lote}</span>
                         <span className="text-[12px] font-medium text-subtle">{l.parceiro}</span>
                       </td>
                       <td className="px-3 py-2.5 font-semibold">{fmtMesBR(l.mes_referencia)}</td>
-                      <td className="px-3 py-2.5 text-center font-bold text-title">{l.qtd_pagamentos}</td>
-                      <td className="px-3 py-2.5 text-right font-bold text-title tabular-nums">{BRL(l.valor_total)}</td>
+                      <td className="px-3 py-2.5 text-center font-semibold text-title">{l.qtd_pagamentos}</td>
+                      <td className="px-3 py-2.5 text-right font-semibold text-title tabular-nums">{BRL(l.valor_total)}</td>
                       <td className="px-3 py-2.5 text-center">
                         {badgeStatus(l.status)}
                         {l.ativo === false && <span className="block mt-1 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-red-100 text-red-600">Inativo</span>}
@@ -1909,7 +1909,7 @@ export default function FinanceiroPage() {
 
         {abaAtiva === 'retorno_itau' && (
           <div className="bg-surface p-4 rounded-xl shadow-sm border border-line">
-            <h3 className="text-xs font-bold text-title mb-1"><Icone emoji="🔌" /> Retorno da API Itaú (SISPAG)</h3>
+            <h3 className="text-xs font-semibold text-title mb-1"><Icone emoji="🔌" /> Retorno da API Itaú (SISPAG)</h3>
             <p className="text-[11px] text-muted mb-4">Status devolvido pelo Itaú, item a item, para cada pagamento enviado via API — por chave PIX ou, quando não há chave cadastrada, por dados bancários (agência/conta). Itens sem chave PIX nem conta bancária, ou com banco não reconhecido, continuam só no arquivo CNAB.</p>
 
             <div className="mb-4 max-w-md flex items-end gap-3">
@@ -2015,7 +2015,7 @@ export default function FinanceiroPage() {
                     {itensRetorno.filter(i => !filtroSituacao || situacaoRetorno(i) === filtroSituacao).map((item, idx) => (
                       <tr key={`${item.funcionario_nome}-${idx}`} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface'} border-b border-line`}>
                         <td className="px-3 py-2.5">
-                          <span className="font-bold text-title block">{item.funcionario_nome}</span>
+                          <span className="font-semibold text-title block">{item.funcionario_nome}</span>
                           <span className="text-[12px] font-medium text-subtle">{item.fonte_rotulo}</span>
                         </td>
                         <td className="px-3 py-2.5 text-[11px] text-muted">
@@ -2023,7 +2023,7 @@ export default function FinanceiroPage() {
                             ? `${item.pix_tipo}: ${item.pix_chave}`
                             : `Ag ${item.banco_agencia || '—'} C/C ${item.banco_conta || '—'} (${item.banco_codigo || '—'})`}
                         </td>
-                        <td className="px-3 py-2.5 text-right font-bold text-title tabular-nums">{BRL(item.valor)}</td>
+                        <td className="px-3 py-2.5 text-right font-semibold text-title tabular-nums">{BRL(item.valor)}</td>
                         <td className="px-3 py-2.5 text-center">{badgeApiStatus(item)}</td>
                         <td className="px-3 py-2.5 text-[11px] text-muted font-mono">
                           {item.api_cod_pagamento && <span className="block break-all">{item.api_cod_pagamento}</span>}
@@ -2072,7 +2072,7 @@ export default function FinanceiroPage() {
           <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setDetalheBrutoItem(null)}>
             <div className="bg-surface rounded-xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-3">
-                <h3 className="text-xs font-bold text-title">
+                <h3 className="text-xs font-semibold text-title">
                   Resposta bruta da API — {detalheBrutoItem.funcionario_nome}
                 </h3>
                 <button onClick={() => setDetalheBrutoItem(null)} className="text-subtle hover:text-muted text-lg leading-none">✕</button>
@@ -2088,7 +2088,7 @@ export default function FinanceiroPage() {
           <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setStatusAtual(null)}>
             <div className="bg-surface rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-3">
-                <h3 className="text-xs font-bold text-title">
+                <h3 className="text-xs font-semibold text-title">
                   Status atual no Itaú — {statusAtual.item.funcionario_nome}
                 </h3>
                 <button onClick={() => setStatusAtual(null)} className="text-subtle hover:text-muted text-lg leading-none">✕</button>
@@ -2101,7 +2101,7 @@ export default function FinanceiroPage() {
                 const p = statusAtual.pagamento.dados_pagamento;
                 return (
                   <div className="bg-surface-alt rounded-lg p-3 text-xs space-y-1.5 mb-3">
-                    <p><span className="text-subtle">Status:</span> <span className="font-bold text-title">{p.status || '—'}</span></p>
+                    <p><span className="text-subtle">Status:</span> <span className="font-semibold text-title">{p.status || '—'}</span></p>
                     <p><span className="text-subtle">Nº do lote / lançamento:</span> <strong>{p.numero_lote || '—'} / {p.numero_lancamento || '—'}</strong></p>
                     <p><span className="text-subtle">Favorecido:</span> <strong>{p.nome_favorecido || '—'}</strong></p>
                     <p><span className="text-subtle">Banco favorecido:</span> {p.nome_banco_favorecido || '—'} · Ag {p.numero_agencia_favorecido || '—'} · C/C {p.numero_conta_favorecido || '—'}</p>
@@ -2140,7 +2140,7 @@ export default function FinanceiroPage() {
           <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setModalOP({ open: false, carregando: false, op: null, erro: null })}>
             <div className="bg-surface rounded-xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
               <div className="flex justify-between items-center mb-3">
-                <h3 className="text-xs font-bold text-title">
+                <h3 className="text-xs font-semibold text-title">
                   <Icone emoji="🧾" /> Ordem de Pagamento {modalOP.op ? `#${modalOP.op.numero_op}` : ''}
                 </h3>
                 <button onClick={() => setModalOP({ open: false, carregando: false, op: null, erro: null })} className="text-subtle hover:text-muted text-lg leading-none">✕</button>
@@ -2185,7 +2185,7 @@ export default function FinanceiroPage() {
 
                     {op.status === 'PENDENTE' && op.pago_em && (
                       <div className="mb-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
-                        <p className="text-[11px] font-bold text-blue-700">
+                        <p className="text-[11px] font-semibold text-blue-700">
                           <Icone emoji="📡" /> Enviado via Pix pelo lote do Financeiro em {fmtDataHora(op.pago_em)}{op.pago_lote_id ? ` (lote #${op.pago_lote_id})` : ''} — aguardando confirmação bancária. A API só aceitou o pedido; pagamentos SISPAG passam por aprovação manual no Itaú Empresas antes de serem efetivados. Confirme no banco antes de baixar como paga em /admin/financeiro/ops.
                         </p>
                       </div>
@@ -2193,7 +2193,7 @@ export default function FinanceiroPage() {
 
                     {itensOp.length > 0 && (
                       <>
-                        <h4 className="text-xs font-bold text-title mb-2 border-b border-line pb-2">Itens Solicitados</h4>
+                        <h4 className="text-xs font-semibold text-title mb-2 border-b border-line pb-2">Itens Solicitados</h4>
                         <div className="space-y-2 mb-4">
                           {itensOp.map((it, idx) => (
                             <div key={idx} className="flex justify-between items-center bg-surface border border-line p-3 rounded-lg text-xs">
@@ -2224,7 +2224,7 @@ export default function FinanceiroPage() {
 
                     <div className="bg-surface-alt rounded-lg p-3 flex justify-between items-center border-t border-line">
                       <span className="text-xs font-semibold text-muted ">Valor Total</span>
-                      <span className="text-xl font-bold text-title">{BRL(op.total_geral)}</span>
+                      <span className="text-xl font-semibold text-title">{BRL(op.total_geral)}</span>
                     </div>
                   </>
                 );

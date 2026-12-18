@@ -612,7 +612,7 @@ export default function ImportadorFichasReserva() {
               type="file"
               accept=".csv,.xls,.xlsx"
               onChange={handleArquivo}
-              className="block w-full text-sm text-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:uppercase file:tracking-wider file:bg-accent file:text-white hover:file:bg-navy-hover file:cursor-pointer cursor-pointer"
+              className="block w-full text-sm text-muted file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:uppercase file:tracking-wider file:bg-accent file:text-white hover:file:bg-navy-hover file:cursor-pointer cursor-pointer"
             />
             {erroArquivo && (
               <p className="mt-3 text-sm font-semibold text-red-600"><Icone emoji="⚠" /> {erroArquivo}</p>
@@ -695,7 +695,7 @@ export default function ImportadorFichasReserva() {
                 </span>
                 <button
                   onClick={abrirModalLimpar}
-                  className="text-xs font-bold bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded-lg hover:bg-red-100 transition-colors"
+                  className={botaoCls('perigo', 'sm')}
                 >
                   <Icone emoji="🗑️" /> Limpar Fichas
                 </button>
@@ -774,7 +774,7 @@ export default function ImportadorFichasReserva() {
               <button
                 onClick={() => setPagina(p => Math.max(0, p - 1))}
                 disabled={pagina === 0 || gridLoading}
-                className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
+                className={botaoCls('secundario', 'sm')}
               >
                 <Icone emoji="⬅" /> Anterior
               </button>
@@ -784,7 +784,7 @@ export default function ImportadorFichasReserva() {
               <button
                 onClick={() => setPagina(p => p + 1)}
                 disabled={(pagina + 1) * TAMANHO_PAGINA >= totalRegistros || gridLoading}
-                className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
+                className="text-xs font-semibold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
                 Próxima <Icone emoji="➡" />
               </button>
@@ -796,12 +796,12 @@ export default function ImportadorFichasReserva() {
       {modalLimpar.open && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="bg-red-600 p-5 flex justify-between items-center text-white">
-              <h3 className="font-bold text-sm"><Icone emoji="🗑️" /> Limpar Fichas</h3>
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4" style={{ borderTop: '3px solid #DC2626' }}>
+              <h3 className="text-base font-semibold text-title"><Icone emoji="🗑️" /> Limpar Fichas</h3>
               <button
                 onClick={() => setModalLimpar({ open: false, contando: false, total: null, excluindo: false })}
                 disabled={modalLimpar.excluindo}
-                className="text-white hover:text-red-200 text-2xl leading-none disabled:opacity-50"
+                aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink disabled:opacity-50"
               >
                 &times;
               </button>
@@ -821,7 +821,7 @@ export default function ImportadorFichasReserva() {
                   <ul className="text-xs font-semibold text-muted mb-4 space-y-1">
                     {STATUS_P2S_ENCERRADOS.map(s => <li key={s}>• {STATUS_RESERVA_P2S[s]}</li>)}
                   </ul>
-                  <p className="text-sm font-bold text-red-600">
+                  <p className="text-sm font-semibold text-red-600">
                     {modalLimpar.total} ficha(s) serão excluída(s).
                   </p>
                 </>
@@ -832,7 +832,7 @@ export default function ImportadorFichasReserva() {
               <button
                 onClick={() => setModalLimpar({ open: false, contando: false, total: null, excluindo: false })}
                 disabled={modalLimpar.excluindo}
-                className="px-4 py-2 rounded-lg font-semibold text-xs bg-canvas text-title hover:bg-line transition-colors disabled:opacity-50"
+                className={botaoCls('secundario', 'sm')}
               >
                 Cancelar
               </button>

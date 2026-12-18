@@ -307,7 +307,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
                     <input value={c.telefone} disabled={ro} onChange={e => mudaC({ telefone: e.target.value })} placeholder="Telefone" className={`${inp} md:col-span-2`} />
                     <input value={c.email} disabled={ro} onChange={e => mudaC({ email: e.target.value })} placeholder="E-mail" className={`${inp} md:col-span-3`} />
                     <label className="md:col-span-1 flex items-center gap-1 text-[11px] font-semibold"><input type="checkbox" checked={c.principal} disabled={ro} onChange={e => mudaC({ principal: e.target.checked })} /> principal</label>
-                    {!ro && <button type="button" onClick={() => muda({ contatos: f.contatos.filter((_, j) => j !== i) })} className="md:col-span-1 text-[11px] font-bold text-red-500">remover</button>}
+                    {!ro && <button type="button" onClick={() => muda({ contatos: f.contatos.filter((_, j) => j !== i) })} className="md:col-span-1 text-[11px] font-semibold text-red-500">remover</button>}
                   </div>
                 );
               })}
@@ -330,7 +330,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
                     <input value={e.cidade} disabled={ro} onChange={ev => mudaE({ cidade: ev.target.value })} placeholder="Cidade" className={`${inp} md:col-span-2`} />
                     <input value={e.estado} disabled={ro} maxLength={2} onChange={ev => mudaE({ estado: ev.target.value.toUpperCase() })} placeholder="UF" className={`${inp} md:col-span-1`} />
                     <input value={e.cep} disabled={ro} onChange={ev => mudaE({ cep: ev.target.value })} placeholder="CEP" className={`${inp} md:col-span-1`} />
-                    {!ro && <button type="button" onClick={() => muda({ enderecos: f.enderecos.filter((_, j) => j !== i) })} className="md:col-span-1 text-[11px] font-bold text-red-500">remover</button>}
+                    {!ro && <button type="button" onClick={() => muda({ enderecos: f.enderecos.filter((_, j) => j !== i) })} className="md:col-span-1 text-[11px] font-semibold text-red-500">remover</button>}
                   </div>
                 );
               })}

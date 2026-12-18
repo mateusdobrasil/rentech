@@ -105,7 +105,7 @@ if (carregando) {
               <p className="text-sm">Código enviado para <strong>{email}</strong>.</p>
               <div><label className={labelCls}>Código de 6 dígitos</label>
                 <input value={codigo} onChange={e => setCodigo(e.target.value.replace(/\D/g, '').slice(0, 6))} autoFocus inputMode="numeric" autoComplete="one-time-code" placeholder="000000"
-                  className={`${inputCls} text-center text-3xl font-bold tracking-[0.5em]`} /></div>
+                  className={`${inputCls} text-center text-3xl font-semibold tracking-[0.5em]`} /></div>
               <button disabled={enviando || codigo.length !== 6} className={`${botaoCls('primario', 'lg')} w-full`}>{enviando ? 'Entrando...' : 'Entrar'}</button>
               <button type="button" onClick={() => { setEtapa('email'); setMsg(null); }} className={`${botaoCls('link')} w-full justify-center`}>Usar outro e-mail / reenviar código</button>
             </form>
@@ -153,13 +153,13 @@ if (carregando) {
                 <div key={f.id} className="bg-white rounded-xl border border-line shadow-sm p-4 space-y-2">
                   <div className="flex justify-between items-start gap-2">
                     <div>
-                      <p className="font-bold">{f.evento || 'Locação'} <span className="text-xs text-subtle font-semibold">{f.numero}</span></p>
+                      <p className="font-semibold">{f.evento || 'Locação'} <span className="text-xs text-subtle font-semibold">{f.numero}</span></p>
                       <p className="text-xs text-muted">{dataBR(f.data_inicio)} a {dataBR(f.data_fim)}{f.local ? ` · ${f.local}` : ''}</p>
                       <p className="text-[11px] text-subtle">{f.empresa}</p>
                     </div>
                     <span className={`text-[11px] font-semibold px-2 py-1 rounded-full whitespace-nowrap ${STATUS[f.status]?.cls}`}>{STATUS[f.status]?.r}</span>
                   </div>
-                  <p className="text-lg font-bold">{BRL(f.valor_total)}</p>
+                  <p className="text-lg font-semibold">{BRL(f.valor_total)}</p>
                   {f.status === 'ENVIADO' && f.validade && <p className="text-[11px] text-amber-700">Proposta válida até {dataBR(f.validade)}</p>}
                   <div className="flex flex-wrap gap-2 pt-1">
                     {f.proposta_para_assinar && <a href={f.proposta_para_assinar} target="_blank" rel="noreferrer" className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-semibold "><Icone emoji="✍" /> Ver e assinar proposta</a>}
@@ -179,7 +179,7 @@ if (carregando) {
               <tbody>{painel.faturas.map((f: any) => (
                 <tr key={f.id} className={tab.linha}>
                   <td className="px-3 py-2 font-semibold">{f.numero}</td><td className="px-3 py-2">{dataBR(f.emissao)}</td><td className="px-3 py-2 text-right font-semibold">{BRL(Number(f.valor))}</td>
-                  <td className="px-3 py-2 text-right"><a href={f.link} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-accent hover:underline">Ver PDF</a></td>
+                  <td className="px-3 py-2 text-right"><a href={f.link} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-accent hover:underline">Ver PDF</a></td>
                 </tr>
               ))}</tbody>
             </table>
@@ -262,7 +262,7 @@ if (carregando) {
             </div>
             <div className="text-right text-sm space-y-0.5">
               {ficha.valores.desconto > 0 && <p className="text-muted">Desconto: − {BRL(ficha.valores.desconto)}</p>}
-              <p className="text-xl font-bold">Total {BRL(ficha.valores.total)}</p>
+              <p className="text-xl font-semibold">Total {BRL(ficha.valores.total)}</p>
               {ficha.condicao_pagamento && <p className="text-xs text-muted">Pagamento: {ficha.condicao_pagamento}</p>}
             </div>
             {ficha.observacoes && <p className="text-sm bg-surface-alt rounded-lg p-3 whitespace-pre-line">{ficha.observacoes}</p>}

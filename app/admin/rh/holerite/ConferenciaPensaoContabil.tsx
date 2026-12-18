@@ -7,7 +7,7 @@
 // (contrato só documental; 13º/férias Via Contabilidade). Servidor em
 // app/lib/pensaoContabil.ts.
 import { formatarMoeda } from '../../../lib/formatadores';
-import { tab } from '../../../components/ui/erp';
+import { tab, botaoCls } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
 
 export interface LinhaConferenciaPensaoUI {
@@ -38,7 +38,7 @@ export default function ConferenciaPensaoContabil({ linhas, carregando, msgSql, 
 }) {
   return (
     <div className="mt-4 border-t border-purple-100 pt-3">
-      <h4 className="text-[11px] font-bold text-purple-700 mb-1"><Icone emoji="🔍" /> Conferência com a contabilidade</h4>
+      <h4 className="text-[11px] font-semibold text-purple-700 mb-1"><Icone emoji="🔍" /> Conferência com a contabilidade</h4>
       <p className="text-[12px] font-medium text-muted mb-2 leading-relaxed">
         Pensão lida nos PDFs importados (holerite mensal, 13º e recibo de férias) × o nosso pagamento. Quem recebe pela nossa folha tem o desconto aqui e a OP sai com o nosso valor;
         quando quem paga é a contabilidade, ela desconta e a OP sai com o valor lido.
@@ -91,7 +91,7 @@ export default function ConferenciaPensaoContabil({ linhas, carregando, msgSql, 
                     </td>
                     <td className="py-1.5 px-2 text-right">{contab}</td>
                     <td className="py-1.5 px-2 text-right">{nosso}</td>
-                    <td className="py-1.5 px-2 text-right font-bold">
+                    <td className="py-1.5 px-2 text-right font-semibold">
                       {dif == null ? <span className="text-subtle">—</span>
                         : Math.abs(dif) < 0.01 ? <span className="text-emerald-600">✓ bate</span>
                         : <span className="text-red-600" title="Contabilidade − nosso"><Icone emoji="⚠" /> {dif > 0 ? '+' : '−'}{formatarMoeda(Math.abs(dif))}</span>}
@@ -99,12 +99,12 @@ export default function ConferenciaPensaoContabil({ linhas, carregando, msgSql, 
                     <td className="py-1.5 pl-2 text-right whitespace-nowrap">
                       {l.podeGerarOp && (
                         <button onClick={() => onGerarOp(l)} disabled={!!ocupado}
-                          className="text-[11px] font-bold bg-purple-600 text-white px-2 py-1 rounded mr-1 disabled:opacity-50">
+                          className={`${botaoCls('primario', 'sm')} mr-1`}>
                           {ocupado === l.chave ? '…' : 'Gerar OP'}
                         </button>
                       )}
                       <button onClick={() => onReler(l)} disabled={!!ocupado} title="Ler de novo o PDF da contabilidade"
-                        className="text-[11px] font-bold bg-purple-100 text-purple-700 px-2 py-1 rounded disabled:opacity-50">
+                        className={botaoCls('secundario', 'sm')}>
                         {ocupado === l.chave ? '…' : '↻ Reler'}
                       </button>
                     </td>

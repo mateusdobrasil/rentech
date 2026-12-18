@@ -138,13 +138,13 @@ export default function ConciliacaoPage() {
           {painel && (
             <>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-amber-700">{painel.resumo.pendentes}</p><p className="text-[12px] font-medium text-muted mt-1">Do banco a conciliar</p></div>
-                <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-emerald-700">{painel.resumo.conciliadas}</p><p className="text-[12px] font-medium text-muted mt-1">Conciliados</p></div>
-                <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-title">{painel.soNoSistema.length}</p><p className="text-[12px] font-medium text-muted mt-1">Só no sistema</p></div>
+                <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-semibold text-amber-700">{painel.resumo.pendentes}</p><p className="text-[12px] font-medium text-muted mt-1">Do banco a conciliar</p></div>
+                <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-semibold text-emerald-700">{painel.resumo.conciliadas}</p><p className="text-[12px] font-medium text-muted mt-1">Conciliados</p></div>
+                <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-semibold text-title">{painel.soNoSistema.length}</p><p className="text-[12px] font-medium text-muted mt-1">Só no sistema</p></div>
                 <div className="md:col-span-2 bg-surface p-4 rounded-xl border border-line shadow-sm">
                   {painel.comparacao ? (
                     <>
-                      <p className={`text-xl font-bold ${Math.abs(painel.comparacao.diferenca) < 0.01 ? 'text-emerald-700' : 'text-red-600'}`}>{Math.abs(painel.comparacao.diferenca) < 0.01 ? <><Icone emoji="✔" /> Saldo bate</> : `Diferença ${formatarMoeda(painel.comparacao.diferenca)}`}</p>
+                      <p className={`text-xl font-semibold ${Math.abs(painel.comparacao.diferenca) < 0.01 ? 'text-emerald-700' : 'text-red-600'}`}>{Math.abs(painel.comparacao.diferenca) < 0.01 ? <><Icone emoji="✔" /> Saldo bate</> : `Diferença ${formatarMoeda(painel.comparacao.diferenca)}`}</p>
                       <p className="text-[11px] text-muted mt-1">Em {formatarDataBR(painel.comparacao.data)}: banco {formatarMoeda(painel.comparacao.banco)} · sistema {formatarMoeda(painel.comparacao.sistema)}</p>
                     </>
                   ) : <p className="text-xs text-muted">Importe um OFX com saldo (depois da data do saldo inicial) para comparar banco × sistema.</p>}
@@ -166,11 +166,11 @@ export default function ConciliacaoPage() {
                           <tr key={l.id} className="border-t border-line">
                             <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(l.data)}</td>
                             <td className="px-3 py-2.5 min-w-[220px]"><p className="font-semibold">{l.descricao}</p>{l.movimento && <p className="text-[11px] text-emerald-700"><Icone emoji="↔" /> {l.movimento}</p>}{l.documento && <p className="text-[11px] text-subtle">doc {l.documento}</p>}</td>
-                            <td className={`p-3 text-right font-bold whitespace-nowrap ${l.valor < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(l.valor)}</td>
+                            <td className={`p-3 text-right font-semibold whitespace-nowrap ${l.valor < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(l.valor)}</td>
                             <td className="px-3 py-2.5"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS[l.status]}`}>{ROT[l.status]}</span></td>
                             <td className="px-3 py-2.5 whitespace-nowrap">{l.status === 'PENDENTE'
                               ? <button onClick={() => abrirResolver(l)} className="text-[12px] font-medium text-accent hover:underline">resolver</button>
-                              : <button onClick={() => acao(() => desfazerLinhaAction(l.id, tok), 'Desfeito.')} className="text-[11px] font-bold text-subtle hover:text-red-500">desfazer</button>}</td>
+                              : <button onClick={() => acao(() => desfazerLinhaAction(l.id, tok), 'Desfeito.')} className="text-[11px] font-semibold text-subtle hover:text-red-500">desfazer</button>}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -193,7 +193,7 @@ export default function ConciliacaoPage() {
 
               {painel.extratos.length > 0 && (
                 <div className="bg-surface rounded-xl border border-line shadow-sm p-5 text-xs">
-                  <h3 className="font-bold text-title mb-2">Extratos importados · {conta?.nome}</h3>
+                  <h3 className="font-semibold text-title mb-2">Extratos importados · {conta?.nome}</h3>
                   <ul className="space-y-1">{painel.extratos.map((e: any) => <li key={e.id}>{new Date(e.importado_em).toLocaleString('pt-BR')} · {e.arquivo_nome} · {formatarDataBR(e.inicio)} a {formatarDataBR(e.fim)} · {e.linhas} novo(s){e.saldo_final != null ? ` · saldo ${formatarMoeda(Number(e.saldo_final))} em ${formatarDataBR(e.saldo_final_data)}` : ''} · {e.importado_por}</li>)}</ul>
                 </div>
               )}

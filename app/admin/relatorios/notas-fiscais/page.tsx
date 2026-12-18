@@ -48,7 +48,7 @@ export default function RelatorioNotasFiscaisPage() {
       <div className="px-4 md:px-8 pb-8 space-y-4">
         <BarraFiltros filtros={r.filtros} mudar={r.setFiltros} empresas={empresas} carregando={r.carregando} />
         {r.falha && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm">{r.falha}</div>}
-        <div className="bg-blue-50 border border-blue-200 text-blue-900 rounded-lg px-4 py-3 text-[13px]">Contam só as notas de <strong>produção</strong> emitidas pelo sistema (Focus NFe); as do P2S não entram. Emissão, DANFE e cancelamento ficam em <Link href="/admin/fiscal/notas" className="font-bold underline">Fiscal › Notas Fiscais</Link>.</div>
+        <div className="bg-blue-50 border border-blue-200 text-blue-900 rounded-lg px-4 py-3 text-[13px]">Contam só as notas de <strong>produção</strong> emitidas pelo sistema (Focus NFe); as do P2S não entram. Emissão, DANFE e cancelamento ficam em <Link href="/admin/fiscal/notas" className="font-semibold underline">Fiscal › Notas Fiscais</Link>.</div>
         {d && (
           <>
             <Indicadores itens={kpis} />

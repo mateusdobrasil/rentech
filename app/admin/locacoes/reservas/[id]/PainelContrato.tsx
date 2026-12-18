@@ -176,7 +176,7 @@ const mudarPessoa = (chave: number, parcial: Partial<Pessoa>) => setPessoas(l =>
         <div className="flex gap-1">
           {(['WHATSAPP', 'EMAIL'] as const).map(c => (
             <button key={c} type="button" onClick={() => mudarPessoa(p.chave, { canal: c })}
-              className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border-2 ${p.canal === c ? 'border-accent bg-blue-50 text-title' : 'border-line text-muted'}`}>{c === 'WHATSAPP' ? 'WhatsApp' : 'E-mail'}</button>
+              className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border-2 ${p.canal === c ? 'border-accent bg-blue-50 text-title' : 'border-line text-muted'}`}>{c === 'WHATSAPP' ? 'WhatsApp' : 'E-mail'}</button>
           ))}
         </div>
         {p.canal === 'WHATSAPP'
@@ -220,7 +220,7 @@ const mudarPessoa = (chave: number, parcial: Partial<Pessoa>) => setPessoas(l =>
             <tbody>
               {contratos.map(c => (
                 <tr key={c.id} className={`border-b border-surface-muted align-top ${c.status === 'CANCELADO' ? 'opacity-60' : ''}`}>
-                  <td className="px-3 py-2 font-bold text-title">v{c.versao}{c.sandbox && <span className="block text-[11px] text-amber-600 font-semibold">Teste</span>}
+                  <td className="px-3 py-2 font-semibold text-title">v{c.versao}{c.sandbox && <span className="block text-[11px] text-amber-600 font-semibold">Teste</span>}
                     <span className="block text-[11px] text-subtle font-normal">{dataHora(c.enviado_em)}{c.enviado_por ? ` · ${c.enviado_por}` : ''}</span></td>
                   <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${COR[c.status]}`}>{ROTULO[c.status]}</span>
                     {c.motivo_cancelamento && <span className="block text-[11px] text-subtle mt-0.5">{c.motivo_cancelamento}</span>}</td>
@@ -233,7 +233,7 @@ const mudarPessoa = (chave: number, parcial: Partial<Pessoa>) => setPessoas(l =>
                           : s.rejeitado_em ? <span className="text-red-600 font-semibold">recusou</span>
                           : s.visualizado_em ? <span className="text-cyan-700">viu {dataHora(s.visualizado_em)}</span>
                           : <span className="text-subtle">aguardando</span>}
-                        {!s.assinado_em && ABERTOS.includes(c.status) && s.link && <button onClick={() => copiar(s.link!)} className="ml-2 font-bold text-muted hover:underline">link</button>}
+                        {!s.assinado_em && ABERTOS.includes(c.status) && s.link && <button onClick={() => copiar(s.link!)} className="ml-2 font-semibold text-muted hover:underline">link</button>}
                       </div>
                     ))}
                   </td>
@@ -261,9 +261,9 @@ const mudarPessoa = (chave: number, parcial: Partial<Pessoa>) => setPessoas(l =>
         <p className="text-xs text-muted">A Autentique manda o link para cada pessoa. O contrato só conta como assinado quando todas assinarem. {contratos.some(c => ABERTOS.includes(c.status)) && <strong>O contrato anterior ainda aberto será cancelado.</strong>}</p>
         <div className="space-y-2">{pessoas.map(linhaPessoa)}</div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => incluir('TESTEMUNHA')} className="px-3 py-1.5 rounded-lg text-[11px] font-bold border border-amber-300 text-amber-700 bg-amber-50">+ Testemunha</button>
-          <button type="button" onClick={() => incluir('LOCATARIA')} className="px-3 py-1.5 rounded-lg text-[11px] font-bold border border-emerald-300 text-emerald-700 bg-emerald-50">+ Cliente</button>
-          {!temRepresentante && <button type="button" onClick={() => incluir('REPRESENTANTE')} className="px-3 py-1.5 rounded-lg text-[11px] font-bold border border-violet-300 text-violet-700 bg-violet-50">+ Representante</button>}
+          <button type="button" onClick={() => incluir('TESTEMUNHA')} className={botaoCls('secundario', 'sm')}>+ Testemunha</button>
+          <button type="button" onClick={() => incluir('LOCATARIA')} className={botaoCls('secundario', 'sm')}>+ Cliente</button>
+          {!temRepresentante && <button type="button" onClick={() => incluir('REPRESENTANTE')} className={botaoCls('secundario', 'sm')}>+ Representante</button>}
           <button type="button" onClick={() => incluir('OUTRO')} className={botaoCls('secundario', 'sm')}>+ Outra pessoa</button>
         </div>
         {temRepresentante && !padroes.representante.nome && <p className="text-[11px] text-subtle">Dica: cadastre o representante padrão em Parâmetros → Empresas para ele vir preenchido.</p>}

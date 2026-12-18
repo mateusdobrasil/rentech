@@ -76,7 +76,7 @@ export default function FluxoPage() {
 
   const sel = 'border border-line rounded-lg px-3 py-2 text-sm bg-surface';
   const kpi = (rotulo: string, valor: string, tom = 'text-title', detalhe?: string) => (
-    <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className={`text-xl font-bold ${tom}`}>{valor}</p><p className="text-[12px] font-medium text-muted mt-1">{rotulo}</p>{detalhe && <p className="text-[11px] text-subtle mt-0.5">{detalhe}</p>}</div>
+    <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className={`text-xl font-semibold ${tom}`}>{valor}</p><p className="text-[12px] font-medium text-muted mt-1">{rotulo}</p>{detalhe && <p className="text-[11px] text-subtle mt-0.5">{detalhe}</p>}</div>
   );
 
   return (
@@ -138,7 +138,7 @@ export default function FluxoPage() {
                         <td className="px-3 py-2.5 text-right">{l.saidas_realizadas ? formatarMoeda(l.saidas_realizadas) : '—'}</td>
                         <td className="px-3 py-2.5 text-right text-muted">{l.entradas_previstas ? formatarMoeda(l.entradas_previstas) : '—'}</td>
                         <td className="px-3 py-2.5 text-right text-muted">{l.saidas_previstas ? formatarMoeda(l.saidas_previstas) : '—'}</td>
-                        <td className={`p-3 text-right font-bold ${l.saldo < 0 ? 'text-red-600' : ''}`}>{formatarMoeda(l.saldo)}</td>
+                        <td className={`p-3 text-right font-semibold ${l.saldo < 0 ? 'text-red-600' : ''}`}>{formatarMoeda(l.saldo)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -147,7 +147,7 @@ export default function FluxoPage() {
               <div className="grid lg:grid-cols-2 gap-4">
                 {([['Maiores entradas previstas', fluxo.maiores_entradas], ['Maiores saídas previstas', fluxo.maiores_saidas]] as const).map(([t, lista]) => (
                   <div key={t} className="bg-surface rounded-xl border border-line shadow-sm p-4">
-                    <h3 className="text-xs font-bold text-title mb-2">{t}</h3>
+                    <h3 className="text-xs font-semibold text-title mb-2">{t}</h3>
                     {!(lista as any[]).length && <p className="text-xs text-subtle">Nada previsto.</p>}
                     <ul className="space-y-1 text-xs">{(lista as any[]).map((p, i) => <li key={i} className="flex justify-between gap-3"><span className="truncate"><strong>{formatarDataBR(p.data)}</strong> · {p.nome}{p.descricao ? <span className="text-subtle"> · {p.descricao}</span> : null}</span><strong className="whitespace-nowrap">{formatarMoeda(p.valor)}</strong></li>)}</ul>
                   </div>

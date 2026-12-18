@@ -112,7 +112,7 @@ function PainelCatalogo({
                   {item.nome}
                 </span>
               )}
-              <button onClick={() => onAlternarAtivo(item)} className={`shrink-0 text-[11px] font-bold px-2 py-1 rounded-full border ${item.ativo ? 'bg-green-50 text-green-700 border-green-200' : 'bg-surface-muted text-muted border-line-strong'}`}>
+              <button onClick={() => onAlternarAtivo(item)} className={`shrink-0 text-[11px] font-semibold px-2 py-1 rounded-full border ${item.ativo ? 'bg-green-50 text-green-700 border-green-200' : 'bg-surface-muted text-muted border-line-strong'}`}>
                 {item.ativo ? 'Ativo' : 'Inativo'}
               </button>
             </div>
@@ -459,12 +459,12 @@ export default function GestaoFreelancers() {
             <div className={`grid grid-cols-2 md:grid-cols-3 gap-4 mb-6 ${COLUNAS_KPI[Math.min(setoresParaKpi.length + 1, 6)]}`}>
               <div className="bg-surface p-5 rounded-lg shadow-sm border-l-4 border-accent">
                 <h3 className="text-[11px] font-semibold text-muted">Total Cadastrados</h3>
-                <p className="text-2xl font-bold text-title mt-1">{freelancers.length}</p>
+                <p className="text-2xl font-semibold text-title mt-1">{freelancers.length}</p>
               </div>
               {setoresParaKpi.map((s, i) => (
                 <div key={s.id} className={`bg-surface p-5 rounded-lg shadow-sm border-l-4 ${CORES_KPI[i % CORES_KPI.length]}`}>
                   <h3 className="text-[11px] font-semibold text-muted truncate" title={s.nome}>Espec. em {s.nome}</h3>
-                  <p className="text-2xl font-bold text-title mt-1">
+                  <p className="text-2xl font-semibold text-title mt-1">
                     {freelancers.filter(f => (setorNivelPorFreelancer[f.id] || []).some(sn => sn.setor_id === s.id)).length}
                   </p>
                 </div>
@@ -535,12 +535,12 @@ export default function GestaoFreelancers() {
                 </thead>
                 <tbody className="divide-y divide-line text-xs">
                   {filtrados.length === 0 ? (
-                    <tr><td colSpan={6} className="text-center py-12 text-subtle font-semibold text-sm">Nenhum freelancer encontrado para os filtros selecionados.</td></tr>
+                    <tr><td colSpan={6} className="py-12 text-center text-sm text-muted">Nenhum freelancer encontrado para os filtros selecionados.</td></tr>
                   ) : (
                     filtrados.map((free) => (
                       <tr key={free.id} className="hover:bg-surface-alt transition-colors">
                         <td className="p-4">
-                          <strong className="block text-sm text-title font-bold">{free.nome}</strong>
+                          <strong className="block text-sm text-title font-semibold">{free.nome}</strong>
                           <span className="text-muted font-semibold"><Icone emoji="📱" /> {free.telefone}</span>
                           <span className="block text-[12px] text-subtle font-medium mt-0.5"><Icone emoji="🏭" /> {nomeEmpresa(free.empresa_id)}</span>
                         </td>
@@ -564,7 +564,7 @@ export default function GestaoFreelancers() {
                         <td className="p-4 font-semibold text-muted">
                           {new Date(free.created_at).toLocaleDateString('pt-BR')}
                         </td>
-                        <td className="p-4 font-bold text-green-600 whitespace-nowrap">
+                        <td className="p-4 font-semibold text-green-600 whitespace-nowrap">
                           {free.valor_diaria ? formatarMoeda(free.valor_diaria) : <span className="text-subtle text-xs font-normal">N/I</span>}
                         </td>
                         <td className="p-4 text-center">
@@ -637,17 +637,17 @@ export default function GestaoFreelancers() {
       {modalOpen.open && modalOpen.free && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-surface rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[95vh]">
-            <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
-              <h3 className="font-bold text-sm">
+            <div className="flex items-center justify-between gap-4 border-b border-line bg-surface px-5 py-4 shrink-0">
+              <h3 className="text-base font-semibold text-title">
                 {isEditing ? <><Icone emoji="✏️" /> Editar Ficha Técnica</> : 'Ficha Técnica do Freelancer'}
               </h3>
               <div className="flex items-center gap-3">
                 {!isEditing && (
-                  <button onClick={iniciarEdicao} className="text-[11px] font-semibold bg-white/20 hover:bg-white/30 px-3 py-1.5 rounded-lg transition-colors">
+                  <button onClick={iniciarEdicao} className={botaoCls('secundario', 'sm')}>
                     Editar Dados
                   </button>
                 )}
-                <button onClick={() => { setModalOpen({ open: false, free: null }); setIsEditing(false); }} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
+                <button onClick={() => { setModalOpen({ open: false, free: null }); setIsEditing(false); }} aria-label="Fechar" className="-mr-1 flex h-8 w-8 items-center justify-center rounded-md text-xl leading-none text-subtle transition-colors hover:bg-surface-muted hover:text-ink">&times;</button>
               </div>
             </div>
 
@@ -660,7 +660,7 @@ export default function GestaoFreelancers() {
                 <>
                   <div className="flex flex-col md:flex-row justify-between items-start border-b border-line pb-4 gap-4">
                     <div>
-                      <h2 className="text-2xl font-bold text-title">{modalOpen.free.nome}</h2>
+                      <h2 className="text-2xl font-semibold text-title">{modalOpen.free.nome}</h2>
                       <p className="text-sm font-semibold text-muted"><Icone emoji="📱" /> WhatsApp: <a href={`https://wa.me/${modalOpen.free.telefone.replace(/\D/g,'')}`} target="_blank" className="text-accent hover:underline">{modalOpen.free.telefone}</a></p>
 
                       <div className="bg-sky-100 border border-sky-200 p-2 rounded-lg mt-3 inline-block">
@@ -675,7 +675,7 @@ export default function GestaoFreelancers() {
                   </div>
 
                   <div>
-                    <h4 className="text-[11px] font-bold text-muted mb-3">Dados Pessoais e Endereço</h4>
+                    <h4 className="mb-3 text-[12px] font-semibold text-muted">Dados Pessoais e Endereço</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                       <div className="bg-surface-alt p-3 border border-line rounded-lg">
                         <span className="block text-[12px] font-medium text-subtle">Empresa de Cadastro</span>
@@ -701,7 +701,7 @@ export default function GestaoFreelancers() {
                   </div>
 
                   <div>
-                    <h4 className="text-[11px] font-bold text-muted mb-3">Avaliação Técnica do Profissional</h4>
+                    <h4 className="mb-3 text-[12px] font-semibold text-muted">Avaliação Técnica do Profissional</h4>
                     <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                       {setoresCatalogo.filter(s => s.empresa_id === modalOpen.free!.empresa_id && s.ativo).map(s => {
                         const entrada = (setorNivelPorFreelancer[modalOpen.free!.id] || []).find(sn => sn.setor_id === s.id);
@@ -717,7 +717,7 @@ export default function GestaoFreelancers() {
 
                   {modalOpen.free.comentarios && (
                     <div>
-                      <h4 className="text-[11px] font-bold text-muted mb-2">Comentários e Experiência</h4>
+                      <h4 className="mb-2 text-[12px] font-semibold text-muted">Comentários e Experiência</h4>
                       <p className="bg-canvas p-4 rounded-lg text-sm text-ink font-medium leading-relaxed whitespace-pre-line">
                         {modalOpen.free.comentarios}
                       </p>
@@ -781,7 +781,7 @@ export default function GestaoFreelancers() {
 
                   {/* Nível Técnico */}
                   <div className="border-t border-line pt-4">
-                    <h4 className="text-[11px] font-bold text-muted mb-3">Nível Técnico</h4>
+                    <h4 className="mb-3 text-[12px] font-semibold text-muted">Nível Técnico</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                       {setoresCatalogo.filter(s => s.empresa_id === modalOpen.free!.empresa_id && s.ativo).map(s => (
                         <div key={s.id}>

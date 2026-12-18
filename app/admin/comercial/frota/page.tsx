@@ -238,9 +238,9 @@ export default function ComercialFrotaPage() {
         )}
 
         {loading ? (
-          <div className="text-center py-12 text-subtle font-semibold text-sm">Carregando frota...</div>
+          <div className="py-12 text-center text-sm text-muted">Carregando frota...</div>
         ) : veiculos.length === 0 ? (
-          <div className="text-center py-12 text-subtle font-semibold text-sm bg-surface rounded-lg border border-dashed border-line-strong">Nenhum veículo disponível para visualização no momento.</div>
+          <div className="py-12 text-center text-sm text-muted bg-surface rounded-lg border border-dashed border-line-strong">Nenhum veículo disponível para visualização no momento.</div>
         ) : (
           <div className="flex flex-col md:flex-row gap-5 flex-grow min-h-0">
             {/* SIDEBAR: busca, filtros e lista de veículos */}
@@ -353,7 +353,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
         <div className="flex items-center gap-3">
           <span className="text-4xl">{comIcones(ICONE_TIPO[veiculo.tipo] || <><Icone emoji="🚙" /></>)}</span>
           <div>
-            <h2 className="font-bold text-title text-lg">{veiculo.apelido}</h2>
+            <h2 className="font-semibold text-title text-lg">{veiculo.apelido}</h2>
             <p className="text-xs text-muted font-semibold">{veiculo.placa} · {veiculo.tipo}</p>
           </div>
         </div>
@@ -367,7 +367,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
       </div>
 
       <div>
-        <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Dados do Veículo</h4>
+        <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Dados do Veículo</h4>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <Campo label="Marca" valor={veiculo.marca} />
           <Campo label="Modelo" valor={veiculo.modelo} />
@@ -383,7 +383,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
 
       {veiculo.propriedade === 'ALUGADO' ? (
         <div>
-          <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Dados da Locação</h4>
+          <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Dados da Locação</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Campo label="Locadora" valor={veiculo.locacao_locadora} />
             <Campo label="Apólice da Locadora" valor={veiculo.locacao_apolice} />
@@ -397,7 +397,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
         </div>
       ) : (
         <div>
-          <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Dados do Seguro</h4>
+          <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Dados do Seguro</h4>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <Campo label="Apólice" valor={veiculo.apolice_numero} />
             <Campo label="Seguradora" valor={veiculo.seguradora} />
@@ -414,7 +414,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
       )}
 
       <div>
-        <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Documentação</h4>
+        <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Documentação</h4>
         <div className="flex items-center gap-3 flex-wrap mb-3">
           <span className="text-[12px] text-subtle font-medium">Licenciamento</span>
           <span className={`text-[11px] font-medium px-2 py-0.5 rounded border ${crlv.cor}`}>{crlv.texto}</span>
@@ -438,7 +438,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
 
       {veiculo.observacoes && (
         <div>
-          <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Observações</h4>
+          <h4 className="mb-3 border-b border-line pb-2 text-[13px] font-semibold text-title">Observações</h4>
           <p className="text-sm text-muted font-medium whitespace-pre-wrap">{veiculo.observacoes}</p>
         </div>
       )}

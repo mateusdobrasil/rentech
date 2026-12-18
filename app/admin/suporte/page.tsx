@@ -205,7 +205,7 @@ export default function SuportePage() {
               <p className="text-sm font-semibold text-muted">
                 {aba === 'MEUS' && chamados.filter(c => c.sou_solicitante).length === 0 ? 'Você ainda não abriu nenhum chamado.' : 'Nada por aqui com esses filtros.'}
               </p>
-              {aba === 'MEUS' && <button onClick={() => setNovo(true)} className="mt-4 text-xs font-bold text-accent hover:text-title">+ Abrir chamado</button>}
+              {aba === 'MEUS' && <button onClick={() => setNovo(true)} className="mt-4 text-xs font-semibold text-accent hover:text-title">+ Abrir chamado</button>}
             </div>
           ) : (
             <ul className="divide-y divide-surface-muted">
@@ -221,8 +221,8 @@ export default function SuportePage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 min-w-0">
                           {c.nao_lido && <span className="w-2 h-2 rounded-full bg-accent shrink-0" title="Novidade" />}
-                          <span className="text-[11px] font-bold text-subtle shrink-0">#{c.id}</span>
-                          <span className={`truncate text-sm ${c.nao_lido ? 'font-bold text-title' : 'font-semibold text-ink'}`}>{c.titulo}</span>
+                          <span className="text-[11px] font-semibold text-subtle shrink-0">#{c.id}</span>
+                          <span className={`truncate text-sm ${c.nao_lido ? 'font-semibold text-title' : 'font-semibold text-ink'}`}>{c.titulo}</span>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-muted">
                           <span className="font-semibold"><Icone emoji={area?.icone} /> {area?.nome || '—'}{c.categoria ? ` · ${c.categoria}` : ''}</span>

@@ -86,7 +86,7 @@ export default function RetornoArquivoSispag({ accessToken }: { accessToken: str
 
   return (
     <div className="bg-surface p-4 rounded-xl shadow-sm border border-line">
-      <h3 className="text-xs font-bold text-title mb-1"><Icone emoji="📥" /> Retorno de arquivo SISPAG (boletos)</h3>
+      <h3 className="text-xs font-semibold text-title mb-1"><Icone emoji="📥" /> Retorno de arquivo SISPAG (boletos)</h3>
       <p className="text-[11px] text-muted mb-4">
         Arquivo baixado no Itaú Empresas em Transmissão de Arquivo → Transmissão (Produção) → Retorno. Cada pagamento é ligado à OP ou conta a pagar
         pelo &quot;seu número&quot; (OP622, CP45). Só ocorrência <strong>00 — Pagamento efetuado</strong> dá baixa; agendados e recusados aparecem só para conferência.
@@ -117,7 +117,7 @@ export default function RetornoArquivoSispag({ accessToken }: { accessToken: str
               <tbody>
                 {linhas.map((l, i) => (
                   <tr key={`${l.seuNumero}-${i}`} className={`border-b border-line ${i % 2 ? 'bg-surface-alt' : ''}`}>
-                    <td className="px-3 py-2 font-bold text-title whitespace-nowrap">{l.seuNumero || '—'}</td>
+                    <td className="px-3 py-2 font-semibold text-title whitespace-nowrap">{l.seuNumero || '—'}</td>
                     <td className="px-3 py-2">{l.favorecido}</td>
                     <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">
                       {BRL(l.valorPago)}
@@ -130,7 +130,7 @@ export default function RetornoArquivoSispag({ accessToken }: { accessToken: str
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${SELO_SITUACAO[l.situacao].cor}`}>{SELO_SITUACAO[l.situacao].rotulo}</span>
                       <span className="block text-[11px] text-muted mt-0.5">{l.descricao}</span>
                     </td>
-                    <td className={`p-2 font-bold whitespace-nowrap ${ROTULO_ACAO[l.acao].cor}`}>{ROTULO_ACAO[l.acao].rotulo}</td>
+                    <td className={`p-2 font-semibold whitespace-nowrap ${ROTULO_ACAO[l.acao].cor}`}>{ROTULO_ACAO[l.acao].rotulo}</td>
                     <td className="px-3 py-2 text-[11px] text-amber-700">{l.aviso || ''}</td>
                   </tr>
                 ))}

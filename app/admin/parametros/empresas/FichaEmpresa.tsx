@@ -46,7 +46,7 @@ function Texto({ rotulo, k, linhas, padrao, ajuda }: { rotulo: string; k: string
     <div className="sm:col-span-3">
       <div className="flex justify-between items-end mb-1">
         <label className="block text-[12px] font-medium text-muted">{comIcones(rotulo)}</label>
-        {padrao && !s(k).trim() && <button type="button" onClick={() => set(k, padrao)} className="text-[11px] font-bold text-accent">carregar padrão</button>}
+        {padrao && !s(k).trim() && <button type="button" onClick={() => set(k, padrao)} className="text-[11px] font-semibold text-accent">carregar padrão</button>}
       </div>
       <textarea rows={linhas} value={s(k)} onChange={e => set(k, e.target.value)} className={`${CAMPO} font-mono`} />
       {ajuda && <p className="text-[11px] text-subtle mt-1">{ajuda}</p>}
@@ -139,7 +139,7 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
     <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 p-5 border-b border-line">
         <div className="flex items-center gap-3 min-w-0">
-          <button onClick={onFechar} className="text-xs font-bold text-accent whitespace-nowrap">← Lista</button>
+          <button onClick={onFechar} className="text-xs font-semibold text-accent whitespace-nowrap">← Lista</button>
           <h2 className="text-base font-semibold text-title truncate">{titulo}</h2>
           {empresa && <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${corSeloEmpresa(empresa.id)}`}>{empresa.nome_curto ? String(empresa.nome_curto) : empresa.nome}</span>}
         </div>
@@ -152,7 +152,7 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
 
       <div className="flex gap-1 overflow-x-auto px-3 border-b border-line bg-surface-alt">
         {abas.map(a => (
-          <button key={a.id} onClick={() => setAba(a.id)} className={`px-4 py-3 text-[11px] font-bold whitespace-nowrap border-b-2 ${aba === a.id ? 'border-accent text-title' : 'border-transparent text-subtle hover:text-muted'}`}>{comIcones(a.rotulo)}</button>
+          <button key={a.id} onClick={() => setAba(a.id)} className={`px-4 py-3 text-[11px] font-semibold whitespace-nowrap border-b-2 ${aba === a.id ? 'border-accent text-title' : 'border-transparent text-subtle hover:text-muted'}`}>{comIcones(a.rotulo)}</button>
         ))}
       </div>
 

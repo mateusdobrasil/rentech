@@ -423,7 +423,7 @@ O boleto sai registrado no Itaú com um QR Code de PIX. O cliente paga pelo bole
 1. Clique em **Boleto** na linha do título.
 2. Confira o pagador. O nome, o CPF/CNPJ e o endereço vêm do cadastro do cliente. Se faltar algum dado, corrija em Comercial → Parceiros e abra o boleto de novo.
 3. Confira o vencimento. Ele não pode ser no passado. Se você mudar a data, o vencimento do título muda junto na emissão.
-4. Clique em **Simular** para o Itaú validar os dados. Nada é registrado.
+4. Clique em **Simular** para o Itaú validar os dados. Nada é registrado. A simulação mostra a linha digitável, mas não o PIX: o QR de verdade só é gerado na emissão.
 5. Clique em **Emitir boleto** para registrar o boleto no Itaú. Esse botão é só do Administrador.
 
 Com o boleto emitido, a linha mostra o selo 🧾 Boleto emitido. O botão **🧾 Boleto** mostra a linha digitável e o PIX copia e cola, com botões para copiar, e baixa o **PDF do boleto** (recibo do pagador, QR Code do PIX e ficha de compensação).

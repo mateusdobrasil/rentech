@@ -49,7 +49,9 @@ export async function gerarBoletoPdf(d: { titulo: any; empresa: any; parceiro: a
   const linha = formatarLinhaDigitavel(t.boleto_linha_digitavel);
   const resposta = t.boleto_resposta?.data ?? t.boleto_resposta ?? {};
   const individual = resposta?.dado_boleto?.dados_individuais_boleto?.[0] || {};
-  const dac = limpo(individual.dac_titulo);
+  // DAC do nosso número: da resposta; senão do código de barras (campo livre Itaú = carteira 3 + NN 8 + DAC 1 a partir da posição 20)
+  const barras = soDigitos(t.boleto_codigo_barras);
+  const dac = limpo(individual.dac_titulo) || (barras.length === 44 && barras.slice(19, 22) === REGRAS_BOLECODE.carteira ? barras[30] : '');
   const nossoNumero = `${REGRAS_BOLECODE.carteira}/${String(t.boleto_nosso_numero || '').padStart(8, '0')}${dac ? `-${dac}` : ''}`;
   const idb = soDigitos(d.idBeneficiario); // agência 4 + "00" + conta 5 + DAC
   const agenciaCodigo = idb.length === 12 ? `${idb.slice(0, 4)} / ${idb.slice(6, 11)}-${idb.slice(11)}` : idb;
@@ -80,8 +82,11 @@ export async function gerarBoletoPdf(d: { titulo: any; empresa: any; parceiro: a
   // campo: rótulo pequeno em cima, valor embaixo
   const campo = (rotulo: string, valorTx: string, x: number, yTopo: number, w: number, alinharDireita = false, negrito = false) => {
     texto(rotulo, x + 3, yTopo - 7, 5.5, fr, CINZA);
-    const tam = 8.5;
-    const v = quebrar(s(valorTx), negrito ? fb : fr, tam, w - 6)[0] || '';
+    // diminui a letra até caber (razão social longa + CNPJ); só corta abaixo de 6 pt
+    const f = negrito ? fb : fr;
+    let tam = 8.5;
+    while (tam > 6 && larguraReal(f, s(valorTx), tam) > w - 6) tam -= 0.25;
+    const v = quebrar(s(valorTx), f, tam, w - 6)[0] || '';
     if (alinharDireita) direita(v, x + w - 3, yTopo - 18, tam, negrito ? fb : fr);
     else texto(v, x + 3, yTopo - 18, tam, negrito ? fb : fr);
   };

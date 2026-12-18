@@ -93,8 +93,14 @@ export async function prepararBolecode(db: Db, tituloId: number) {
   return { t, parceiro, empresa, pagador, faltas, chavePix, conta } as const;
 }
 
+// PIX de HOMOLOGAÇÃO do Itaú (spi-h.itau.com.br). A SIMULAÇÃO sempre devolve o mesmo
+// QR de exemplo desse ambiente (mesmo location, sem valor, recebedor de outra pessoa —
+// visto em 18/12/2026). Na emissão real isso nunca pode ir para o cliente.
+export const ehPixDeTeste = (emv: unknown) => /spi-h\.itau\.com\.br/i.test(String(emv ?? ''));
+export const AVISO_PIX_DE_TESTE = 'O Itaú devolveu o PIX do ambiente de TESTE (spi-h). O boleto foi registrado e vale pela linha digitável, mas o QR do PIX foi descartado — avise o suporte/Itaú.';
+
 type ResultadoBolecode =
-  | { ok: true; etapa: EtapaBolecode; nossoNumero: string; dados: ReturnType<typeof lerRespostaBolecode>; recuperado?: boolean }
+  | { ok: true; etapa: EtapaBolecode; nossoNumero: string; dados: ReturnType<typeof lerRespostaBolecode>; recuperado?: boolean; avisoPix?: string }
   | { ok: false; erro: string };
 
 function corpoDoTitulo(prep: Extract<Awaited<ReturnType<typeof prepararBolecode>>, { t: any }>, etapa: EtapaBolecode, nossoNumero: number, vencimento: string, idBeneficiario: string) {
@@ -172,14 +178,20 @@ export async function emitirBolecode(db: Db, tituloId: number, vencimento: strin
 
   const agora = () => new Date().toISOString();
   const gravarEmitido = async (nn: string, dados: ReturnType<typeof lerRespostaBolecode>, bruto: any) => {
+    // QR do ambiente de teste nunca vai para o título (nem para o PDF)
+    const pixDeTeste = ehPixDeTeste(dados.pixCopiaECola);
+    if (pixDeTeste) { dados.pixCopiaECola = null; dados.qrCodeBase64 = null; }
+    const resposta = semImagens(bruto);
+    if (pixDeTeste && resposta && typeof resposta === 'object') resposta.pix_descartado = 'PIX de homologação (spi-h) devolvido na emissão real';
     const { error } = await db.from('financeiro_titulos_receber').update({
       boleto_status: 'EMITIDO', boleto_ambiente: ambiente, boleto_nosso_numero: nn,
       boleto_id_boleto: dados.idBoleto, boleto_txid: dados.txid,
       boleto_linha_digitavel: dados.linhaDigitavel, boleto_codigo_barras: dados.codigoBarras, boleto_pix_copia_cola: dados.pixCopiaECola,
-      boleto_resposta: semImagens(bruto), boleto_emitido_em: agora(), boleto_emitido_por: usuario,
+      boleto_resposta: resposta, boleto_emitido_em: agora(), boleto_emitido_por: usuario,
       vencimento, atualizado_em: agora(),
     }).eq('id', t.id);
     if (error) throw new Error(`Boleto REGISTRADO no Itaú (nosso número ${nn}), mas não foi possível gravar no título: ${error.message}. Avise o suporte — não emita de novo.`);
+    return pixDeTeste ? AVISO_PIX_DE_TESTE : undefined;
   };
 
   // 1) Tentativa anterior sem resposta: o nosso número já está no título. Consulta antes de reenviar.
@@ -188,8 +200,8 @@ export async function emitirBolecode(db: Db, tituloId: number, vencimento: strin
     try {
       const achado = await consultarNoItau(ambiente, idBeneficiario, nossoNumero);
       if (achado) {
-        await gravarEmitido(nossoNumero, achado.dados, achado.bruto);
-        return { ok: true, etapa: 'efetivacao', nossoNumero, dados: achado.dados, recuperado: true };
+        const avisoPix = await gravarEmitido(nossoNumero, achado.dados, achado.bruto);
+        return { ok: true, etapa: 'efetivacao', nossoNumero, dados: achado.dados, recuperado: true, avisoPix };
       }
     } catch (e: any) {
       return { ok: false, erro: `Não deu para confirmar no Itaú se o boleto do nosso número ${nossoNumero} já foi registrado: ${e.message}. Tente de novo em instantes.` };
@@ -218,8 +230,8 @@ export async function emitirBolecode(db: Db, tituloId: number, vencimento: strin
   }
   if (r.ok) {
     const dados = lerRespostaBolecode(r.data);
-    await gravarEmitido(nossoNumero, dados, r.data);
-    return { ok: true, etapa: 'efetivacao', nossoNumero, dados };
+    const avisoPix = await gravarEmitido(nossoNumero, dados, r.data);
+    return { ok: true, etapa: 'efetivacao', nossoNumero, dados, avisoPix };
   }
   const erro = mensagemErroItau(r.status, r.data);
   // 4xx = recusado, nada registrado: solta o nosso número (fica pulado). 5xx = incerto: mantém para consultar.

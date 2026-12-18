@@ -20,8 +20,6 @@ export const REGRAS_BOLECODE = {
   especie: '01',          // DM — Duplicata Mercantil
   multaPercentual: 2,     // % sobre o valor, após o vencimento
   jurosPercentualMes: 1,  // % ao mês
-  protesto: 4,            // 4 = não protestar
-  negativacao: 5,         // 5 = não negativar
 } as const;
 
 export type PagadorBolecode = {
@@ -109,8 +107,9 @@ export function montarCorpoBolecode(d: DadosBolecode) {
       multa: { codigo_tipo_multa: '02', percentual_multa: percentual12(REGRAS_BOLECODE.multaPercentual) },
       juros: { codigo_tipo_juros: '90', percentual_juros: percentual12(REGRAS_BOLECODE.jurosPercentualMes) },
       recebimento_divergente: { codigo_tipo_autorizacao: '03' }, // não aceita valor diferente do calculado
-      protesto: { protesto: REGRAS_BOLECODE.protesto },
-      negativacao: { negativacao: REGRAS_BOLECODE.negativacao },
+      // Sem protesto e sem negativação = NÃO mandar os blocos. Testado em 18/12/2026: `protesto: { protesto: 4 }`
+      // ("não protestar" do manual) dá 400 "quantidade_dias_protesto deve ser maior que zero"; sem o bloco a
+      // simulação passa e o Itaú não protesta nem negativa (só com instrução).
       ...(mensagem ? { lista_mensagem_cobranca: [{ mensagem }] } : {}),
     },
     dados_qrcode: { chave: soDigitos(d.chavePix) || d.chavePix },

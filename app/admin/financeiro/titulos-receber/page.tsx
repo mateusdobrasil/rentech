@@ -41,7 +41,7 @@ interface PreviaBoleto {
   faltas: string[]; erroConta: string | null; idBeneficiario: string | null; chavePix: string; proximoNossoNumero: string;
   pendenteConfirmacao: boolean; vencimentoSugerido: string; podeEmitir: boolean; ultimoErro: string | null;
 }
-interface DadosBoleto { nossoNumero: string; recuperado?: boolean; dados: { linhaDigitavel: string | null; pixCopiaECola: string | null; idBoleto: string | null; txid: string | null } }
+interface DadosBoleto { nossoNumero: string; recuperado?: boolean; avisoPix?: string; dados: { linhaDigitavel: string | null; pixCopiaECola: string | null; idBoleto: string | null; txid: string | null } }
 type ResultadoLote = { id: number; ok: boolean; msg: string };
 const temBoleto = (t: { boleto_status: string }) => t.boleto_status === 'EMITIDO' || t.boleto_status === 'BAIXADO';
 // BAIXADO = saiu do banco: pago (aviso do Itaú) ou baixado por nós no cancelamento
@@ -518,9 +518,12 @@ export default function TitulosReceberPage() {
             </p>
             <p>Nosso número {resultadoBoleto.info.nossoNumero}</p>
             {resultadoBoleto.info.dados.linhaDigitavel && <p className="font-mono break-all">{formatarLinhaDigitavel(resultadoBoleto.info.dados.linhaDigitavel)}</p>}
-            {resultadoBoleto.info.dados.pixCopiaECola && <p className="font-mono break-all text-[11px] text-emerald-800">{resultadoBoleto.info.dados.pixCopiaECola}</p>}
+            {resultadoBoleto.etapa === 'simulacao'
+              ? <p className="text-[12px] text-emerald-800">O PIX não aparece na simulação: o Itaú devolve um QR de exemplo do ambiente de teste. O PIX de verdade sai na emissão.</p>
+              : resultadoBoleto.info.dados.pixCopiaECola && <p className="font-mono break-all text-[11px] text-emerald-800">{resultadoBoleto.info.dados.pixCopiaECola}</p>}
           </div>
         )}
+        {resultadoBoleto && 'etapa' in resultadoBoleto && resultadoBoleto.info.avisoPix && <Aviso tom="perigo">{resultadoBoleto.info.avisoPix}</Aviso>}
       </Modal>
 
       <Modal open={modalNovo} onClose={() => setModalNovo(false)} title="Título a receber avulso"

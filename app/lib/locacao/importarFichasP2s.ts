@@ -211,6 +211,8 @@ async function importarSemTrava(db: Db, opcoes: OpcoesImportacao): Promise<Resul
       vendedor_id: vend?.id ?? vendedorPorLogin.get(String(f.ResponsavelReserva || '').trim().toLowerCase()) ?? null,
       contato_telefone: String(f.TelefoneContato || '').trim() || null, contato_email: String(f.EMailContato || '').trim() || null,
       local_entrega: endereco || null,
+      // Estande: no P2S fica no campo TextoSeguro da ficha (rótulo de tela "campo adicional 3"; ficha 028781 = "GSP").
+      endereco_estande: String(f.TextoSeguro || '').trim() || null,
       data_inicio: inicio, data_fim: fim, dias_cobrados: diasInclusivos(inicio, fim),
       validade_orcamento: emissao && n(f.NumDiasValidade) ? somarDias(emissao, n(f.NumDiasValidade)) : null,
       observacoes: [obsP2s, avisoInvalido].filter(Boolean).join('\n') || null,

@@ -48,6 +48,8 @@ Todo pedido vira uma Ficha de Reserva (FR), que é a OS da locação. Ela nasce 
 
 **Onde fica:** Locações → Orçamentos e Reservas.
 
+**A lista:** escolha a situação na caixa ao lado da busca (Todas as fichas, Orçamentos abertos, Reservadas, Em locação, Finalizadas, Perdidas / canceladas) e use os filtros de datas do evento, origem e empresa. A lista mostra 300 fichas por vez; **Mostrar mais** traz as próximas. A busca (cliente, evento, vendedor, nº da ficha ou do P2S) procura em todas as situações. O rodapé mostra quantas fichas há no filtro e a soma das exibidas.
+
 ### Como o pedido chega
 
 - **Pelo Portal do Cliente:** o cliente preenche evento, local, datas e o que precisa, e clica em Enviar pedido de orçamento. Na lista de fichas aparece a faixa verde "pedido(s) de orçamento do Portal do Cliente". Em **Ver pedidos**, escolha a empresa e clique em **Converter em orçamento**. A ficha já nasce com cliente, contato, local e datas, e o texto do pedido fica nas Observações internas.
@@ -527,7 +529,7 @@ Para cada equipamento, mostra estoque, número de locações, utilização, rece
 
 ## 9. Dúvidas frequentes e cuidados
 
-**O que vale hoje, o sistema ou o P2S?** O P2S continua oficial até a virada da chave. O que é feito aqui é ensaio. As fichas do P2S chegam às 11h e às 17h (ou no botão Importar do P2S agora), aparecem com o selo P2S, só para leitura, e as aprovadas ou em locação ocupam a agenda.
+**O que vale hoje, o sistema ou o P2S?** O P2S continua oficial até a virada da chave. O que é feito aqui é ensaio. As fichas do P2S chegam sozinhas às 11h e às 17h até a virada da chave da empresa, aparecem com o selo P2S, só para leitura, e as aprovadas ou em locação ocupam a agenda. O botão Importar do P2S agora saiu da tela em 18/12/2026, depois da última importação manual.
 
 **O que acontece com os testes antes da virada?** Antes de congelar o P2S, o Administrador usa **Limpar o ensaio** (Parâmetros → Virada da chave, Passo 1). Ele cancela as fichas, títulos, notas, avarias e OS de manutenção de teste, para não sujarem a agenda nem o financeiro.
 

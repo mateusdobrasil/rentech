@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import type { AcessoTela } from '../../../lib/locacao/acessoFichas';
-import { listarFichasAction, importarFichasP2sAction, listarSolicitacoesPortalAction, atualizarSolicitacaoPortalAction, converterSolicitacaoPortalAction, type StatusFicha } from './actions';
+import { listarFichasAction, listarSolicitacoesPortalAction, atualizarSolicitacaoPortalAction, converterSolicitacaoPortalAction, type StatusFicha } from './actions';
 import Modal from '../../../components/ui/Modal';
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
@@ -18,6 +18,8 @@ import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '
 import { Icone } from '../../../components/ui/Icone';
 
 // Orçamentos e Reservas — lista das Fichas de Reserva próprias (2026-11-16).
+// 2026-12-18: sem os cartões de contagem e sem o botão "Importar do P2S"; o
+// servidor filtra (situação, origem, empresa, datas, busca) e manda 300 por vez.
 
 interface FichaLista {
   id: number; empresa_id: number; status: StatusFicha; modalidade: string; data_inicio: string; data_fim: string;
@@ -53,8 +55,8 @@ export default function ReservasPage() {
   const [de, setDe] = useState('');
   const [ate, setAte] = useState('');
   const [origem, setOrigem] = useState<'' | 'SISTEMA' | 'P2S'>('');
-  const [ultimaImportacao, setUltimaImportacao] = useState<string | null>(null);
-  const [importando, setImportando] = useState(false);
+  const [buscaAplicada, setBuscaAplicada] = useState('');
+  const [total, setTotal] = useState(0);
   const [recarregar, setRecarregar] = useState(0);
   const [acesso, setAcesso] = useState<AcessoTela | null>(null);
   const [clientesCarteira, setClientesCarteira] = useState<number | null>(null);
@@ -63,20 +65,35 @@ export default function ReservasPage() {
   const [modalPedidos, setModalPedidos] = useState(false);
   const [empresaConversao, setEmpresaConversao] = useState<number>(0);
 
+  // busca: espera a pessoa parar de digitar
+  useEffect(() => {
+    const t = setTimeout(() => { setBuscaAplicada(busca.trim()); setMostrando(POR_VEZ); }, 400);
+    return () => clearTimeout(t);
+  }, [busca]);
+
   useEffect(() => {
     if (authLoading || acessoNegado || erro || !accessToken) return;
+    let vivo = true;
     (async () => {
       setCarregando(true);
-      const r = await listarFichasAction(accessToken);
+      const r = await listarFichasAction(accessToken, {
+        status: GRUPOS.find(g => g.chave === grupo)?.status || [], origem, empresaId: filtroEmpresa, de, ate, busca: buscaAplicada, limite: mostrando,
+      });
+      if (!vivo) return;
       if (r.ok) {
-        setEmpresas(r.info.empresas); setFichas(r.info.fichas); setUltimaImportacao(r.info.ultimaImportacaoP2s || null); setEmpresaConversao(e => e || r.info.empresas[0]?.id || 0);
+        setEmpresas(r.info.empresas); setFichas(r.info.fichas); setTotal(r.info.total ?? r.info.fichas.length); setEmpresaConversao(e => e || r.info.empresas[0]?.id || 0);
         setAcesso(r.info.acesso || null); setClientesCarteira(r.info.clientesCarteira ?? null);
       } else toast(r.erro || 'Erro ao carregar.', 'error');
-      const rp = await listarSolicitacoesPortalAction(accessToken);
-      if (rp.ok) setPedidos(rp.info);
       setCarregando(false);
     })();
+    return () => { vivo = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authLoading, acessoNegado, erro, accessToken, recarregar, grupo, origem, filtroEmpresa, de, ate, buscaAplicada, mostrando]);
+
+  // pedidos do Portal do Cliente: só na abertura e depois de atender um
+  useEffect(() => {
+    if (authLoading || acessoNegado || erro || !accessToken) return;
+    listarSolicitacoesPortalAction(accessToken).then(rp => { if (rp.ok) setPedidos(rp.info); });
   }, [authLoading, acessoNegado, erro, accessToken, recarregar]);
 
   if (authLoading) return <CarregandoPagina />;
@@ -84,19 +101,9 @@ export default function ReservasPage() {
   if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar Orçamentos e Reservas." voltarPara="/admin/locacoes" />;
 
   const hoje = hojeISO();
-  const daEmpresa = fichas.filter(f => filtroEmpresa === null || f.empresa_id === filtroEmpresa);
-  const statusDoGrupo = GRUPOS.find(g => g.chave === grupo)?.status || [];
-  // com texto na busca, procura em TODAS as situações (a ficha some do grupo quando muda de status)
-  const buscando = busca.trim().length > 0;
-  const visiveis = daEmpresa.filter(f => {
-    if (!buscando && !statusDoGrupo.includes(f.status)) return false;
-    if (origem && f.origem !== origem) return false;
-    if (de && f.data_fim < de) return false;
-    if (ate && f.data_inicio > ate) return false;
-    const t = busca.trim().toLowerCase();
-    if (t && ![f.cliente, f.evento_nome, numeroFicha(f.id), String(f.id), f.vendedor_nome, f.p2s_numero].some(x => (x || '').toLowerCase().includes(t))) return false;
-    return true;
-  });
+  // com texto na busca, o servidor procura em TODAS as situações
+  const buscando = buscaAplicada.length > 0;
+  const visiveis = fichas;
   const somaVisiveis = visiveis.reduce((s, f) => s + Number(f.valor_total || 0), 0);
   const nomeEmpresa = (id: number) => empresas.find(e => e.id === id)?.nome || '';
 
@@ -109,21 +116,6 @@ export default function ReservasPage() {
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-            {GRUPOS.map(g => {
-              const doGrupo = daEmpresa.filter(f => g.status.includes(f.status));
-              const soma = doGrupo.reduce((s, f) => s + Number(f.valor_total || 0), 0);
-              return (
-                <button key={g.chave} onClick={() => { setGrupo(g.chave); setMostrando(POR_VEZ); }}
-                  className={`text-left bg-white p-4 rounded-xl border shadow-sm hover:shadow-md transition-all min-w-0 ${grupo === g.chave ? 'border-accent ring-1 ring-accent' : 'border-line'}`}>
-                  <p className="text-2xl font-bold text-navy">{carregando ? '—' : doGrupo.length}</p>
-                  <p className="text-[12px] font-medium text-gray-500 mt-1">{g.rotulo}</p>
-                  <p className="text-[11px] text-gray-400 font-medium mt-1 truncate">{carregando ? '' : formatarMoeda(soma)}</p>
-                </button>
-              );
-            })}
-          </div>
-
           {acesso?.escopo === 'CARTEIRA' && (
             <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 text-xs text-violet-900">
               {acesso.vendedorId
@@ -139,24 +131,6 @@ export default function ReservasPage() {
             </button>
           )}
 
-          <div className="bg-orange-50/60 rounded-xl border border-orange-200 shadow-sm p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-            <p className="text-xs text-orange-900">
-              <strong>Fase paralela:</strong> o P2S segue oficial. As fichas de lá são importadas aqui <strong>só para leitura</strong> (selo P2S) e as aprovadas/em locação ocupam a agenda de disponibilidade. Importa sozinho às 11h e 17h.
-              {ultimaImportacao && <> Última importação: {new Date(ultimaImportacao).toLocaleString('pt-BR')}.</>}
-            </p>
-            {acesso?.escopo === 'TODAS' && <button disabled={importando} onClick={async () => {
-              setImportando(true);
-              const r = await importarFichasP2sAction(accessToken);
-              setImportando(false);
-              if (!r.ok) return toast(r.erro || 'Erro ao importar.', 'error');
-              toast(`${r.info.gravadas} ficha(s) do P2S importadas — ${r.info.ocupandoAgenda} ocupando a agenda.${r.info.puladas.length ? ` ${r.info.puladas.length} pulada(s).` : ''}`, 'success');
-              if (r.info.puladas.length) toast(`Puladas: ${r.info.puladas.slice(0, 5).map((p: any) => `${p.numero} (${p.motivo})`).join(' · ')}`, 'info');
-              setRecarregar(x => x + 1);
-            }} className={botaoCls('alerta', 'sm')}>
-              {importando ? 'Importando...' : <><Icone emoji="⬇" /> Importar do P2S agora</>}
-            </button>}
-          </div>
-
           <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
               <h2 className="text-base font-semibold text-navy">{buscando ? 'Busca em todas as situações' : GRUPOS.find(g => g.chave === grupo)?.rotulo}</h2>
@@ -165,35 +139,39 @@ export default function ReservasPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 mb-4">
+              <select value={grupo} onChange={e => { setGrupo(e.target.value); setMostrando(POR_VEZ); }} disabled={buscando} title={buscando ? 'Com busca, procura em todas as situações' : ''}
+                className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold text-navy disabled:opacity-50">
+                {GRUPOS.map(g => <option key={g.chave} value={g.chave}>{g.rotulo}</option>)}
+              </select>
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Cliente, evento, nº da ficha, vendedor..."
                 className="border border-line-strong rounded-lg px-3 py-2 text-xs w-72 focus:outline-none focus:border-accent" />
               <label className="text-[12px] font-medium text-gray-500">Evento entre</label>
-              <input type="date" value={de} onChange={e => setDe(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
+              <input type="date" value={de} onChange={e => { setDe(e.target.value); setMostrando(POR_VEZ); }} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
               <span className="text-xs text-gray-400">e</span>
-              <input type="date" value={ate} onChange={e => setAte(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
-              <select value={origem} onChange={e => setOrigem(e.target.value as any)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs font-semibold text-navy">
+              <input type="date" value={ate} onChange={e => { setAte(e.target.value); setMostrando(POR_VEZ); }} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
+              <select value={origem} onChange={e => { setOrigem(e.target.value as any); setMostrando(POR_VEZ); }} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs font-semibold text-navy">
                 <option value="">Todas as origens</option>
                 <option value="SISTEMA">Criadas aqui</option>
                 <option value="P2S">Do P2S</option>
               </select>
               {empresas.length > 1 && (
                 <>
-                  <button onClick={() => setFiltroEmpresa(null)}
+                  <button onClick={() => { setFiltroEmpresa(null); setMostrando(POR_VEZ); }}
                     className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-gray-500 border-line'}`}>Todas</button>
                   {empresas.map(e => (
-                    <button key={e.id} onClick={() => setFiltroEmpresa(e.id)}
+                    <button key={e.id} onClick={() => { setFiltroEmpresa(e.id); setMostrando(POR_VEZ); }}
                       className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-line'}`}>{e.nome}</button>
                   ))}
                 </>
               )}
             </div>
 
-            {carregando ? (
+            {carregando && !visiveis.length ? (
               <p className="text-sm text-gray-400 py-6 text-center">Carregando...</p>
             ) : visiveis.length === 0 ? (
               <div className="text-center py-10">
                 <p className="text-sm text-gray-500 font-medium">Nenhuma ficha aqui.</p>
-                {fichas.length === 0 && <p className="text-xs text-gray-400 mt-1">Comece com <strong>+ Novo orçamento</strong>.</p>}
+                {!buscando && grupo === 'todas' && !origem && !de && !ate && <p className="text-xs text-gray-400 mt-1">Comece com <strong>+ Novo orçamento</strong>.</p>}
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -205,7 +183,7 @@ export default function ReservasPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {visiveis.slice(0, mostrando).map(f => {
+                    {visiveis.map(f => {
                       const vencido = (f.status === 'ORCAMENTO' || f.status === 'ENVIADO') && f.validade_orcamento && f.validade_orcamento < hoje;
                       return (
                         <tr key={f.id} onClick={() => router.push(`/admin/locacoes/reservas/${f.id}`)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer">
@@ -230,14 +208,14 @@ export default function ReservasPage() {
                     })}
                   </tbody>
                 </table>
-                {visiveis.length > mostrando && (
+                {total > visiveis.length && (
                   <div className="text-center mt-3">
-                    <button onClick={() => setMostrando(n => n + POR_VEZ)} className={botaoCls('secundario', 'sm')}>
-                      Mostrar mais ({visiveis.length - mostrando} restantes)
+                    <button disabled={carregando} onClick={() => setMostrando(n => n + POR_VEZ)} className={botaoCls('secundario', 'sm')}>
+                      {carregando ? 'Carregando...' : `Mostrar mais (${total - visiveis.length} restantes)`}
                     </button>
                   </div>
                 )}
-                <p className="text-[11px] text-gray-400 mt-3">{visiveis.length} ficha(s){visiveis.length > mostrando ? ` · mostrando ${mostrando}` : ''} · {formatarMoeda(somaVisiveis)}</p>
+                <p className="text-[11px] text-gray-400 mt-3">{total} ficha(s){total > visiveis.length ? ` · mostrando ${visiveis.length}` : ''} · {formatarMoeda(somaVisiveis)}{total > visiveis.length ? ' nas exibidas' : ''} · selo P2S = ficha importada do P2S, só leitura</p>
               </div>
             )}
           </div>

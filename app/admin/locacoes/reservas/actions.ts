@@ -18,7 +18,6 @@ import { buscarClientes, buscarEventos, buscarProdutosLocaveis } from '../../../
 import { precificarItens, type Modalidade } from '../../../lib/locacao/precificacao';
 import { verificarDisponibilidade, reservarFicha, liberarReservaFicha, type ItemDemanda } from '../../../lib/locacao/disponibilidade';
 import { dataValida, diasInclusivos, type DatasFicha } from '../../../lib/locacao/datas';
-import { importarFichasP2sCore, ultimaImportacaoFichasP2s } from '../../../lib/locacao/importarFichasP2s';
 import {
   acessoLocacao, acessoParaTela, clientesDaCarteira, donosCarteira, podeVerCliente, podeAtenderCliente, assumirClienteSemCarteira,
   descontoAutoAprovado, vendedoresAtivos, MSG_FICHA_FORA_CARTEIRA, type AcessoLocacao,
@@ -133,30 +132,77 @@ const semCorporativo = <T extends Record<string, unknown>>(c: T) => { const { ev
 // ============================================================================
 // LISTA
 // ============================================================================
-export async function listarFichasAction(accessToken: string): Promise<Resultado> {
+export interface FiltrosListaFichas {
+  /** Situações do grupo escolhido; ignorado quando há busca (procura em todas). */
+  status?: string[];
+  origem?: '' | 'SISTEMA' | 'P2S';
+  empresaId?: number | null;
+  /** Evento entre (data_fim ≥ de, data_inicio ≤ ate). */
+  de?: string; ate?: string;
+  busca?: string;
+  /** Quantas fichas trazer (300 por vez na tela). */
+  limite?: number;
+}
+
+/**
+ * Lista das fichas (2026-12-18): o servidor filtra e devolve só uma página —
+ * antes vinham até 8 mil fichas para contar os grupos no navegador, e a tela
+ * demorava a abrir. A busca procura em todas as situações (cliente, evento,
+ * vendedor, nº da ficha ou do P2S).
+ */
+export async function listarFichasAction(accessToken: string, filtros: FiltrosListaFichas = {}): Promise<Resultado> {
   const ctx = await contexto(accessToken);
   if ('erro' in ctx) return { ok: false, erro: ctx.erro };
   const db = supabaseAdmin();
   try {
     const empresas = await empresasVisiveis(ctx.permitidas);
     const acesso = acessoParaTela(ctx.acesso);
-    if (!empresas.length) return { ok: true, info: { empresas, fichas: [], acesso } };
+    const vazio = (extra: Record<string, unknown> = {}) => ({ ok: true, info: { empresas, fichas: [], total: 0, acesso, ...extra } });
+    if (!empresas.length) return vazio();
     // vendedor padrão: só os clientes da carteira dele
-    const carteira = ctx.acesso.escopo === 'CARTEIRA' ? new Set(await clientesDaCarteira(db, ctx.acesso.vendedorId)) : null;
-    if (carteira && !carteira.size) return { ok: true, info: { empresas, fichas: [], acesso, clientesCarteira: 0 } };
-    const { data, error } = await buscarTodasPaginas<any>((de, ate) => db.from('locacao_fichas_reserva')
-      .select('id, empresa_id, status, modalidade, data_inicio, data_fim, valor_total, vendedor_nome, validade_orcamento, updated_at, created_at, p2s_numero, p2s_status, origem, motivo_perda, desconto_pct, desconto_aprovado_pct, parceiro_id, parceiro:parceiros(id, nome_exibicao, nome_completo), evento:eventos_feiras(id, nome)')
-      .in('empresa_id', empresas.map(e => e.id))
-      .order('data_inicio', { ascending: false }).order('id', { ascending: false }).range(de, ate), 1000, 8000);
+    const carteira = ctx.acesso.escopo === 'CARTEIRA' ? await clientesDaCarteira(db, ctx.acesso.vendedorId) : null;
+    if (carteira && !carteira.length) return vazio({ clientesCarteira: 0 });
+    const idsEmpresas = filtros.empresaId && empresas.some(e => e.id === filtros.empresaId) ? [filtros.empresaId] : empresas.map(e => e.id);
+    const limite = Math.min(3000, Math.max(50, Math.trunc(Number(filtros.limite) || 300)));
+    const busca = String(filtros.busca || '').trim();
+
+    let q = db.from('locacao_fichas_reserva')
+      .select('id, empresa_id, status, modalidade, data_inicio, data_fim, valor_total, vendedor_nome, validade_orcamento, updated_at, created_at, p2s_numero, p2s_status, origem, motivo_perda, desconto_pct, desconto_aprovado_pct, parceiro_id, parceiro:parceiros(id, nome_exibicao, nome_completo), evento:eventos_feiras(id, nome)', { count: 'exact' })
+      .in('empresa_id', idsEmpresas);
+    if (!busca && filtros.status?.length) q = q.in('status', filtros.status);
+    if (filtros.origem) q = q.eq('origem', filtros.origem);
+    if (filtros.de && dataValida(filtros.de)) q = q.gte('data_fim', filtros.de);
+    if (filtros.ate && dataValida(filtros.ate)) q = q.lte('data_inicio', filtros.ate);
+    if (carteira && carteira.length <= 2000) q = q.in('parceiro_id', carteira);
+    if (busca) {
+      const t = busca.replace(/[,()*%\\]/g, ' ').replace(/\s+/g, ' ').trim();
+      const partes: string[] = [];
+      const digitos = t.replace(/\D/g, '');
+      if (digitos && digitos.length <= 9) partes.push(`id.eq.${Number(digitos)}`, `p2s_numero.ilike.%${digitos}%`);
+      if (t.length >= 2 && /[a-zA-ZÀ-ÿ]/.test(t)) {
+        const [rP, rE] = await Promise.all([
+          db.from('parceiros').select('id').or(`nome_exibicao.ilike.%${t}%,nome_completo.ilike.%${t}%`).limit(1000),
+          db.from('eventos_feiras').select('id').ilike('nome', `%${t}%`).limit(1000),
+        ]);
+        const idsP = ((rP.data || []) as any[]).map(r => r.id), idsE = ((rE.data || []) as any[]).map(r => r.id);
+        if (idsP.length) partes.push(`parceiro_id.in.(${idsP.join(',')})`);
+        if (idsE.length) partes.push(`evento_id.in.(${idsE.join(',')})`);
+        partes.push(`vendedor_nome.ilike.%${t}%`);
+      }
+      if (!partes.length) return vazio({ clientesCarteira: carteira ? carteira.length : null });
+      q = q.or(partes.join(','));
+    }
+    const { data, error, count } = await q.order('data_inicio', { ascending: false }).order('id', { ascending: false }).range(0, limite - 1);
     if (error) throw error;
-    const fichas = data.filter(f => !carteira || carteira.has(f.parceiro_id)).map(f => ({
+    const naCarteira = carteira && carteira.length > 2000 ? new Set(carteira) : null;
+    const fichas = ((data || []) as any[]).filter(f => !naCarteira || naCarteira.has(f.parceiro_id)).map(f => ({
       ...f,
       cliente: f.parceiro ? (f.parceiro.nome_exibicao || f.parceiro.nome_completo) : '—',
       evento_nome: f.evento?.nome || null,
       desconto_pendente: descontoPendente(f),
       parceiro: undefined, evento: undefined,
     }));
-    return { ok: true, info: { empresas, fichas, acesso, clientesCarteira: carteira ? carteira.size : null, ultimaImportacaoP2s: await ultimaImportacaoFichasP2s(db) } };
+    return { ok: true, info: { empresas, fichas, total: count ?? fichas.length, acesso, clientesCarteira: carteira ? carteira.length : null } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }
@@ -862,22 +908,6 @@ export async function excluirFichaAction(id: number, accessToken: string): Promi
     if (error) throw error;
     log(ctx.perfil.nome, 'EXCLUIU FICHA DE RESERVA', `#${id} (${f.status}) · ${formatarMoeda(Number(f.valor_total) || 0)}`);
     return { ok: true };
-  } catch (e: any) {
-    return { ok: false, erro: e.message };
-  }
-}
-
-// ============================================================================
-// IMPORTAR FICHAS DO P2S (somente leitura aqui; ocupam a agenda)
-// ============================================================================
-export async function importarFichasP2sAction(accessToken: string): Promise<Resultado> {
-  const ctx = await contexto(accessToken);
-  if ('erro' in ctx) return { ok: false, erro: ctx.erro };
-  if (ctx.acesso.escopo !== 'TODAS') return { ok: false, erro: 'Só quem vê todas as fichas pode importar do P2S.' };
-  try {
-    const r = await importarFichasP2sCore(supabaseAdmin());
-    log(ctx.perfil.nome, 'IMPORTOU FICHAS DE RESERVA DO P2S', `${r.gravadas} fichas (${r.ocupandoAgenda} ocupando agenda), ${r.itens} itens, ${r.alocacoes} alocações${r.puladas.length ? `, ${r.puladas.length} puladas` : ''}`);
-    return { ok: true, info: r };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }

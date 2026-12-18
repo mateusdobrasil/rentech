@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, type ReactNode } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import {
@@ -192,6 +192,21 @@ export default function EditorFichaPage() {
   const podeAlterarDatasOp = !ehNova && !editavel && !!acesso?.podeEditar && ['RESERVADA', 'EM_LOCACAO'].includes(status);
   const diasEvento = dataValida(cab.data_inicio) && dataValida(cab.data_fim) && cab.data_fim >= cab.data_inicio ? diasInclusivos(cab.data_inicio, cab.data_fim) : null;
   const diasCobrados = Math.max(1, Number(cab.dias_cobrados) || diasEvento || 1);
+  // Bloco de Datas: valor em tela (inclui a alteração pós-aprovação), dia da semana e conferência da ordem
+  const valorData = (k: keyof Cabecalho): string => String((datasOp && k in datasOp ? datasOp[k as keyof typeof datasOp] : cab[k]) || '');
+  const diaSemana = (iso: string) => dataValida(iso) ? new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long' }) : '';
+  const avisosDatas = (() => {
+    const [sa, mo, ini, fim, de, re] = (['data_saida', 'data_montagem', 'data_inicio', 'data_fim', 'data_desmontagem', 'data_retorno'] as (keyof Cabecalho)[]).map(valorData);
+    const v = dataValida, a: string[] = [];
+    if (v(sa) && v(mo) && sa > mo) a.push('A saída precisa ser na montagem ou antes.');
+    if (v(mo) && v(ini) && mo > ini) a.push('A montagem precisa ser no início do evento ou antes.');
+    if (v(ini) && v(fim) && fim < ini) a.push('O fim do evento precisa ser no início ou depois.');
+    if (v(de) && v(fim) && de < fim) a.push('A desmontagem precisa ser no fim do evento ou depois.');
+    if (v(re) && v(de) && re < de) a.push('O retorno precisa ser na desmontagem ou depois.');
+    const prim = [sa, mo, ini].find(v), ult = [re, de, fim].find(v);
+    const agenda = prim && ult && ult >= prim ? { de: prim, ate: ult, dias: diasInclusivos(prim, ult) } : null;
+    return { avisos: a, agenda };
+  })();
 
   // ---------------- carregar ----------------
   const aplicarFicha = (info: any) => {
@@ -988,30 +1003,54 @@ const cardCls = 'bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6';
                   className={botaoCls('secundario', 'sm')} title="Montagem, desmontagem e retorno podem mudar depois da aprovação">✏️ Alterar montagem, desmontagem e retorno</button>
               ))}
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 items-end">
-              {([
-                ['data_saida', 'Saída'], ['data_montagem', 'Montagem'], ['data_inicio', 'Início do evento *'], ['data_fim', 'Fim do evento *'],
-                ['data_desmontagem', 'Desmontagem'], ['data_retorno', 'Retorno'],
-              ] as [keyof Cabecalho, string][]).map(([k, rot]) => (
-                <div key={k}>
+            {(() => {
+              const campoData = (k: keyof Cabecalho, rot: string) => (
+                <div key={k} className="min-w-0">
                   <label className={labelCls}>{rot}</label>
                   {datasOp && k in datasOp
                     ? <input type="date" value={datasOp[k as keyof typeof datasOp]} onChange={e => setDatasOp({ ...datasOp, [k]: e.target.value })} className={`${inputCls} ring-2 ring-accent/40`} />
                     : <input type="date" value={cab[k] as string} onChange={e => mudarCab({ [k]: e.target.value } as Partial<Cabecalho>)} disabled={!editavel} className={inputCls} />}
+                  <p className="mt-1 h-4 text-[11px] capitalize text-subtle">{diaSemana(valorData(k))}</p>
                 </div>
-              ))}
-              <div>
-                <label className={labelCls}>Dias cobrados</label>
-                <div className="flex items-center gap-1">
-                  <input value={cab.dias_cobrados} onChange={e => { setDiasManual(true); mudarCab({ dias_cobrados: e.target.value.replace(/\D/g, '') }); }} disabled={!editavel} className={inputCls} />
-                  {diasManual && diasEvento && editavel && (
-                    <button onClick={() => { setDiasManual(false); mudarCab({ dias_cobrados: String(diasEvento) }); }} title={`Voltar para ${diasEvento} dias do evento`} className="text-xs text-accent font-semibold px-1">↺</button>
-                  )}
+              );
+              const grupo = (titulo: string, dica: string, destaque: boolean, colunas: string, conteudo: ReactNode) => (
+                <div className={`rounded-lg border p-3 ${destaque ? 'border-accent/30 bg-accent/5' : 'border-line bg-surface-alt'}`}>
+                  <p className="text-[12px] font-semibold text-title">{titulo} <span className="font-normal text-subtle">· {dica}</span></p>
+                  <div className={`mt-2 grid gap-3 ${colunas}`}>{conteudo}</div>
                 </div>
+              );
+              return (
+                <div className="grid grid-cols-1 xl:grid-cols-[1fr_1.4fr_1fr] gap-3">
+                  {grupo('🚚 Ida', 'prende a agenda', false, 'grid-cols-2', <>{campoData('data_saida', 'Saída')}{campoData('data_montagem', 'Montagem')}</>)}
+                  {grupo('📅 Evento', diasEvento ? `${diasEvento} dia(s)` : 'informe início e fim', true, 'grid-cols-[1fr_1fr_6.5rem]', <>
+                    {campoData('data_inicio', 'Início *')}{campoData('data_fim', 'Fim *')}
+                    <div className="min-w-0">
+                      <label className={labelCls}>Dias cobrados</label>
+                      <div className="flex items-center gap-1">
+                        <input value={cab.dias_cobrados} onChange={e => { setDiasManual(true); mudarCab({ dias_cobrados: e.target.value.replace(/\D/g, '') }); }} disabled={!editavel} className={`${inputCls} text-center`} />
+                        {diasManual && diasEvento && editavel && (
+                          <button onClick={() => { setDiasManual(false); mudarCab({ dias_cobrados: String(diasEvento) }); }} title={`Voltar para ${diasEvento} dias do evento`} className="text-xs text-accent font-semibold px-1">↺</button>
+                        )}
+                      </div>
+                      <p className="mt-1 h-4 text-[11px] text-subtle">{diasManual ? 'ajustado à mão' : ''}</p>
+                    </div>
+                  </>)}
+                  {grupo('↩ Volta', 'prende a agenda', false, 'grid-cols-2', <>{campoData('data_desmontagem', 'Desmontagem')}{campoData('data_retorno', 'Retorno')}</>)}
+                </div>
+              );
+            })()}
+            {avisosDatas.avisos.length > 0 && (
+              <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">
+                {avisosDatas.avisos.map(a => <p key={a}>⚠️ {a}</p>)}
               </div>
-            </div>
-            <p className="text-[11px] text-subtle mt-3">
-              {diasEvento ? `Evento de ${diasEvento} dia(s).` : 'Informe início e fim do evento.'} O preço conta os dias cobrados; saída/montagem e desmontagem/retorno (mais os dias de preparo/retorno de cada equipamento) só prendem a agenda.
+            )}
+            {avisosDatas.agenda && (
+              <p className="mt-3 text-[12px] text-muted">
+                Agenda presa de <b className="text-ink">{formatarDataBR(avisosDatas.agenda.de)}</b> a <b className="text-ink">{formatarDataBR(avisosDatas.agenda.ate)}</b> ({avisosDatas.agenda.dias} dia(s), sem contar o preparo e o retorno de cada equipamento).
+              </p>
+            )}
+            <p className="text-[11px] text-subtle mt-1">
+              O preço conta os dias cobrados; Ida e Volta só prendem a agenda.
             </p>
           </div>
 

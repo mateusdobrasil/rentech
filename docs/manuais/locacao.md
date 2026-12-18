@@ -85,7 +85,7 @@ Todo pedido vira uma Ficha de Reserva (FR), que é a OS da locação. Ela nasce 
    - **Por diária:** preço pelas faixas de dias da tabela.
    - **Período fechado:** a tabela sugere e o vendedor ajusta o valor do evento.
    - **Mensal:** valor mensal da tabela vezes os meses (cada 30 dias ou fração).
-3. **Datas:** início e fim do evento são obrigatórios e definem os dias cobrados. Saída, montagem, desmontagem e retorno não entram no preço, mas prendem a agenda, junto com os dias de preparo e de retorno de cada equipamento.
+3. **Datas:** o quadro vem em três grupos: **🚚 Ida** (saída e montagem), **📅 Evento** (início, fim e dias cobrados) e **↩ Volta** (desmontagem e retorno). Início e fim do evento são obrigatórios e definem os dias cobrados. Ida e Volta não entram no preço, mas prendem a agenda, junto com os dias de preparo e de retorno de cada equipamento. Embaixo de cada data aparece o dia da semana; se a ordem estiver errada (por exemplo, montagem depois do início), o aviso em vermelho aparece na hora, antes de salvar. A última linha mostra o período em que a agenda fica presa.
 4. **Equipamentos:** busque por nome, código ou categoria (kits também). O preço vem da tabela e a ficha mostra a conta, por exemplo "2 × R$ 150,00 + 1 × R$ 150,00 (diária da faixa)". Quantidade, valor e desconto podem ser editados em cada linha.
 5. **Serviços e extras:** **+ Serviço**, **+ Frete** ou **+ Outro**, com descrição e valor.
 6. **Verificar disponibilidade:** a tabela mostra, por equipamento, o período na agenda, quanto precisa, o estoque, o já reservado, o livre e a falta.

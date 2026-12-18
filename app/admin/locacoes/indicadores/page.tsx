@@ -148,8 +148,8 @@ export default function IndicadoresPage() {
   const cartao = (titulo: string, valor: string, sub: string, destaque?: 'vermelho' | 'verde' | 'ambar', onClick?: () => void) => (
     <button onClick={onClick} disabled={!onClick} className={`text-left bg-white p-4 rounded-xl border shadow-sm min-w-0 ${onClick ? 'hover:shadow-md' : 'cursor-default'} ${destaque === 'vermelho' ? 'border-red-200' : destaque === 'ambar' ? 'border-amber-200' : destaque === 'verde' ? 'border-emerald-200' : 'border-line'}`}>
       <p className={`text-xl font-bold truncate ${destaque === 'vermelho' ? 'text-red-600' : destaque === 'ambar' ? 'text-amber-600' : destaque === 'verde' ? 'text-emerald-700' : 'text-navy'}`}>{carregando ? '—' : valor}</p>
-      <p className="text-[12px] font-medium text-gray-500 mt-1">{titulo}</p>
-      <p className="text-[11px] text-gray-400 mt-1 truncate">{carregando ? '' : sub}</p>
+      <p className="text-[12px] font-medium text-muted mt-1">{titulo}</p>
+      <p className="text-[11px] text-subtle mt-1 truncate">{carregando ? '' : sub}</p>
     </button>
   );
 
@@ -166,18 +166,18 @@ export default function IndicadoresPage() {
           <div className="bg-white rounded-xl border border-line shadow-sm p-4 flex flex-wrap items-center gap-2">
             {empresas.length > 1 && empresas.map(e => (
               <button key={e.id} onClick={() => setEmpresaId(e.id)}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-line'}`}>{e.nome}</button>
+                className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-muted border-line'}`}>{e.nome}</button>
             ))}
             <div className="flex rounded-lg border border-line-strong overflow-hidden ml-1">
               {PRESETS.map(p => {
                 const ini = somarDias(hoje, -(p.dias - 1));
-                return <button key={p.dias} onClick={() => { setInicio(ini); setFim(hoje); }} className={`px-2.5 py-1.5 text-[11px] font-bold ${inicio === ini && fim === hoje ? 'bg-navy text-white' : 'bg-white text-gray-500'}`}>{p.rotulo}</button>;
+                return <button key={p.dias} onClick={() => { setInicio(ini); setFim(hoje); }} className={`px-2.5 py-1.5 text-[11px] font-bold ${inicio === ini && fim === hoje ? 'bg-navy text-white' : 'bg-white text-muted'}`}>{p.rotulo}</button>;
               })}
             </div>
             <input type="date" value={inicio} onChange={e => e.target.value && setInicio(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
-            <span className="text-xs text-gray-400">a</span>
+            <span className="text-xs text-subtle">a</span>
             <input type="date" value={fim} onChange={e => e.target.value && setFim(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
-            <span className="text-[11px] text-gray-400 ml-1">{dados ? `${dados.diasPeriodo} dias · ${dados.fichasNoPeriodo} fichas confirmadas` : ''}</span>
+            <span className="text-[11px] text-subtle ml-1">{dados ? `${dados.diasPeriodo} dias · ${dados.fichasNoPeriodo} fichas confirmadas` : ''}</span>
           </div>
 
           {(historicoIncompleto || importando) && (
@@ -203,7 +203,7 @@ export default function IndicadoresPage() {
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <div className="flex rounded-lg border border-line-strong overflow-hidden">
                 {([['todos', 'Todos'], ['alta', 'Alta demanda'], ['ociosos', 'Ociosos'], ['semEstoque', 'Sem estoque']] as [Visao, string][]).map(([v, r]) => (
-                  <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[11px] font-bold ${visao === v ? 'bg-navy text-white' : 'bg-white text-gray-500'}`}>{r}</button>
+                  <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[11px] font-bold ${visao === v ? 'bg-navy text-white' : 'bg-white text-muted'}`}>{r}</button>
                 ))}
               </div>
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar equipamento..." className="border border-line-strong rounded-lg px-3 py-1.5 text-xs w-52" />
@@ -221,8 +221,8 @@ export default function IndicadoresPage() {
               <button onClick={exportar} disabled={!visiveis.length} className={`${botaoCls('secundario', 'sm')} ml-auto`}><Icone emoji="⬇" /> Excel</button>
             </div>
 
-            {carregando ? <p className="text-sm text-gray-400 py-8 text-center">Calculando...</p> : visiveis.length === 0 ? (
-              <p className="text-sm text-gray-400 py-8 text-center">Nada nesta visão.</p>
+            {carregando ? <p className="text-sm text-subtle py-8 text-center">Calculando...</p> : visiveis.length === 0 ? (
+              <p className="text-sm text-subtle py-8 text-center">Nada nesta visão.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className={tab.tabela}>
@@ -236,27 +236,27 @@ export default function IndicadoresPage() {
                   <tbody>
                     {visiveis.map(l => {
                       const u = l.utilizacao;
-                      const cor = u === null ? 'bg-gray-300' : u >= 0.8 ? 'bg-emerald-500' : u >= 0.4 ? 'bg-amber-400' : u > 0 ? 'bg-amber-200' : 'bg-gray-200';
+                      const cor = u === null ? 'bg-line-strong' : u >= 0.8 ? 'bg-emerald-500' : u >= 0.4 ? 'bg-amber-400' : u > 0 ? 'bg-amber-200' : 'bg-line';
                       return (
                         <tr key={l.produto_id} className={tab.linha}>
-                          <td className="px-3 py-2 min-w-[240px]"><p className="font-semibold text-navy">{l.nome}</p><p className="text-[11px] text-gray-400">{[l.codigo, l.categoria].filter(Boolean).join(' · ')}</p></td>
+                          <td className="px-3 py-2 min-w-[240px]"><p className="font-semibold text-navy">{l.nome}</p><p className="text-[11px] text-subtle">{[l.codigo, l.categoria].filter(Boolean).join(' · ')}</p></td>
                           <td className={`p-2 text-right font-semibold ${l.estoque === 0 ? 'text-red-500' : ''}`}>{l.estoque.toLocaleString('pt-BR')}</td>
                           <td className="px-3 py-2 text-right">{l.locacoes}</td>
                           <td className="px-3 py-2">
                             <div className="flex items-center gap-2">
-                              <div className="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden"><div className={`h-full ${cor}`} style={{ width: `${Math.min(100, (u || 0) * 100)}%` }} /></div>
+                              <div className="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden"><div className={`h-full ${cor}`} style={{ width: `${Math.min(100, (u || 0) * 100)}%` }} /></div>
                               <span className={`w-14 text-right font-bold ${u !== null && u > 1 ? 'text-red-600' : 'text-navy'}`}>{pct(u)}</span>
                             </div>
                           </td>
                           <td className="px-3 py-2 text-right font-semibold whitespace-nowrap">{formatarMoeda(l.receita)}</td>
-                          <td className="px-3 py-2 text-right whitespace-nowrap text-gray-500">{l.receitaPorUnidade === null ? '—' : formatarMoeda(l.receitaPorUnidade)}</td>
+                          <td className="px-3 py-2 text-right whitespace-nowrap text-muted">{l.receitaPorUnidade === null ? '—' : formatarMoeda(l.receitaPorUnidade)}</td>
                           <td className="px-3 py-2 text-right whitespace-nowrap">{pct(l.retornoSobreEstoque)}</td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
-                <p className="text-[11px] text-gray-400 mt-3">
+                <p className="text-[11px] text-subtle mt-3">
                   {visiveis.length} equipamento(s). Utilização acima de 100% = alugou mais do que o estoque (sublocação ou saldo desatualizado). Estoque e custo de reposição são os atuais; o período das fichas do P2S é o da ficha (não o de cada item).
                 </p>
               </div>

@@ -104,14 +104,14 @@ export default function BuscarFeriados({ accessToken, nomeEmpresa, onImportado }
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl my-auto" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
               <h3 className="font-bold text-navy text-sm"><Icone emoji="🔎" /> Buscar feriados do ano</h3>
-              <button onClick={() => !buscando && !gravando && setMostrar(false)} className="text-gray-400 hover:text-gray-700 text-xl leading-none" aria-label="Fechar">×</button>
+              <button onClick={() => !buscando && !gravando && setMostrar(false)} className="text-subtle hover:text-ink text-xl leading-none" aria-label="Fechar">×</button>
             </div>
 
             <div className="p-5 space-y-4">
               <div className="flex flex-wrap items-end gap-4">
                 <div>
-                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Ano</label>
-                  <select value={ano} onChange={e => { setAno(Number(e.target.value)); setResultado(null); }} disabled={buscando} className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-white">
+                  <label className="block text-[12px] font-medium text-muted mb-1">Ano</label>
+                  <select value={ano} onChange={e => { setAno(Number(e.target.value)); setResultado(null); }} disabled={buscando} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                     {[anoPadrao - 1, anoPadrao, anoPadrao + 1].map(a => <option key={a} value={a}>{a}</option>)}
                   </select>
                 </div>
@@ -123,7 +123,7 @@ export default function BuscarFeriados({ accessToken, nomeEmpresa, onImportado }
                   {buscando ? 'Buscando…' : 'Buscar'}
                 </button>
               </div>
-              <p className="text-[11px] text-gray-500">Nacionais: BrasilAPI (oficial). Nada é gravado até você conferir e clicar em Cadastrar.</p>
+              <p className="text-[11px] text-muted">Nacionais: BrasilAPI (oficial). Nada é gravado até você conferir e clicar em Cadastrar.</p>
 
               {buscando && (
                 <div className="border-2 border-dashed border-amber-200 rounded-xl p-10 text-center text-sm font-semibold text-amber-700">
@@ -138,32 +138,32 @@ export default function BuscarFeriados({ accessToken, nomeEmpresa, onImportado }
                   </div>
                 )}
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-gray-600">
+                  <p className="text-xs font-semibold text-muted">
                     {linhas.length} feriado(s) em {resultado.ano}: {contagem.novos} novo(s), {contagem.cadastrados} já cadastrado(s){resultado.ia ? ` • IA fez ${resultado.ia.buscas} busca(s) na web` : ''}
                   </p>
                   <div className="flex gap-3 text-[11px] font-semibold">
                     <button onClick={() => setMarcadas(new Set(linhas.filter(l => l.situacao === 'NOVO').map(l => l.chave)))} className="text-accent hover:underline">Marcar novos</button>
-                    <button onClick={() => setMarcadas(new Set())} className="text-gray-500 hover:underline">Desmarcar</button>
+                    <button onClick={() => setMarcadas(new Set())} className="text-muted hover:underline">Desmarcar</button>
                   </div>
                 </div>
 
                 <div className="border border-line rounded-lg overflow-hidden divide-y divide-surface-muted">
-                  {linhas.length === 0 && <p className="p-8 text-center text-xs font-semibold text-gray-400 ">Nada encontrado.</p>}
+                  {linhas.length === 0 && <p className="p-8 text-center text-xs font-semibold text-subtle ">Nada encontrado.</p>}
                   {linhas.map(l => {
                     const cadastrado = l.situacao === 'JA_CADASTRADO';
                     const domingo = new Date(l.data + 'T12:00:00').getDay() === 0;
                     return (
-                      <label key={l.chave} className={`flex items-start gap-3 p-3 ${cadastrado ? 'bg-gray-50 opacity-70' : 'cursor-pointer hover:bg-amber-50/40'}`}>
+                      <label key={l.chave} className={`flex items-start gap-3 p-3 ${cadastrado ? 'bg-surface-alt opacity-70' : 'cursor-pointer hover:bg-amber-50/40'}`}>
                         <input type="checkbox" className="mt-1" disabled={cadastrado} checked={!cadastrado && marcadas.has(l.chave)} onChange={() => alternar(l.chave)} />
                         <div className="w-24 flex-shrink-0">
                           <strong className="block text-sm text-navy">{dataBR(l.data)}</strong>
-                          <span className={`text-[11px] font-semibold ${domingo ? 'text-gray-400' : 'text-gray-500'}`}>{diaSemana(l.data)}</span>
+                          <span className={`text-[11px] font-semibold ${domingo ? 'text-subtle' : 'text-muted'}`}>{diaSemana(l.data)}</span>
                         </div>
                         <div className="min-w-0 flex-grow">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <strong className="text-sm text-navy">{l.descricao}</strong>
                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded border ${ESFERA[l.esfera]}`}>{l.esfera === 'NACIONAL' ? 'Nacional' : l.esfera === 'ESTADUAL' ? `Estadual ${l.local}` : `Municipal ${l.local}`}</span>
-                            <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${l.empresa_id === null ? 'bg-gray-50 text-gray-600 ring-gray-200' : corSeloEmpresa(l.empresa_id)}`}>{l.empresa_id === null ? 'Todas as empresas' : nomeEmpresa(l.empresa_id)}</span>
+                            <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${l.empresa_id === null ? 'bg-surface-alt text-muted ring-line' : corSeloEmpresa(l.empresa_id)}`}>{l.empresa_id === null ? 'Todas as empresas' : nomeEmpresa(l.empresa_id)}</span>
                             {l.esfera !== 'NACIONAL' && l.confianca && (
                               <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${l.confianca === 'ALTA' ? 'bg-green-50 text-green-700 ring-green-200' : l.confianca === 'MEDIA' ? 'bg-yellow-50 text-yellow-800 ring-yellow-200' : 'bg-red-50 text-red-700 ring-red-200'}`}>Confiança {l.confianca.toLowerCase()}</span>
                             )}
@@ -172,7 +172,7 @@ export default function BuscarFeriados({ accessToken, nomeEmpresa, onImportado }
                             {l.situacao === 'COBERTO_POR_TODAS' && <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 ">Já existe para todas{l.cadastradoComo ? `: ${l.cadastradoComo}` : ''}</span>}
                           </div>
                           {(l.base_legal || l.observacao || (l.fonte_url && l.esfera !== 'NACIONAL')) && (
-                            <p className="text-[11px] text-gray-500 mt-0.5">
+                            <p className="text-[11px] text-muted mt-0.5">
                               {l.base_legal && <>{l.base_legal}</>}
                               {l.observacao && <>{l.base_legal ? ' • ' : ''}{l.observacao}</>}
                               {l.fonte_url && l.esfera !== 'NACIONAL' && /^https?:\/\//.test(l.fonte_url) && (
@@ -185,7 +185,7 @@ export default function BuscarFeriados({ accessToken, nomeEmpresa, onImportado }
                     );
                   })}
                 </div>
-                <p className="text-[11px] text-gray-500">Nascem desmarcados: o que já está cadastrado, o que cai no domingo, o municipal que repete uma data nacional da lista e o que a IA não conseguiu confirmar (confiança baixa). Confira a fonte antes de cadastrar um municipal.</p>
+                <p className="text-[11px] text-muted">Nascem desmarcados: o que já está cadastrado, o que cai no domingo, o municipal que repete uma data nacional da lista e o que a IA não conseguiu confirmar (confiança baixa). Confira a fonte antes de cadastrar um municipal.</p>
               </>)}
             </div>
 

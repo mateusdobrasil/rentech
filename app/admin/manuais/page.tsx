@@ -39,7 +39,7 @@ export default function ManuaisHub() {
       <Analytics />
       <div className="w-full max-w-6xl mx-auto px-4 md:px-8 pt-2 pb-8 space-y-8">
         <CabecalhoPagina titulo="Manuais" descricao="Como usar o sistema, passo a passo, com as telas reais."
-          acoes={<input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar manual…" className="w-full md:w-80 h-9 border border-line-strong rounded-lg px-3 text-sm bg-white text-ink" />} />
+          acoes={<input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar manual…" className="w-full md:w-80 h-9 text-sm px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />} />
 
         {GRUPOS.map(g => {
           const itens = visiveis.filter(m => m.grupo === g.grupo);
@@ -47,7 +47,7 @@ export default function ManuaisHub() {
           return (
             <section key={g.grupo}>
               <h2 className="text-xs font-bold text-navy">{g.titulo}</h2>
-              <p className="text-xs text-gray-500 mb-3">{g.descricao}</p>
+              <p className="text-xs text-muted mb-3">{g.descricao}</p>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {itens.map(m => (
                   <button key={m.slug} onClick={() => router.push(`/admin/manuais/${m.slug}`)}
@@ -55,20 +55,20 @@ export default function ManuaisHub() {
                     <div className="flex items-start justify-between gap-2">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-accent text-[22px]"><Icone emoji={m?.icone} /></span>
                       <span className="flex flex-wrap justify-end gap-1">
-                        {!m.fonte && m.pdf && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">PDF</span>}
+                        {!m.fonte && m.pdf && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-surface-muted text-muted">PDF</span>}
                         {m.restrito && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Diretoria</span>}
                       </span>
                     </div>
                     <h3 className="text-sm font-semibold text-navy">{m.titulo}</h3>
-                    <p className="text-xs text-gray-600 leading-relaxed flex-1">{m.descricao}</p>
-                    <p className="text-[11px] font-semibold text-gray-400">Atualizado em {formatarDataBR(m.atualizadoEm)}</p>
+                    <p className="text-xs text-muted leading-relaxed flex-1">{m.descricao}</p>
+                    <p className="text-[11px] font-semibold text-subtle">Atualizado em {formatarDataBR(m.atualizadoEm)}</p>
                   </button>
                 ))}
               </div>
             </section>
           );
         })}
-        {!visiveis.length && <p className="text-sm text-gray-500">Nenhum manual encontrado para “{busca}”.</p>}
+        {!visiveis.length && <p className="text-sm text-muted">Nenhum manual encontrado para “{busca}”.</p>}
       </div>
     </div>
   );

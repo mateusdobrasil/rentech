@@ -18,7 +18,7 @@ const STATUS: Record<string, { r: string; cls: string }> = {
   APROVADO: { r: 'Aprovada', cls: 'bg-cyan-100 text-cyan-700' },
   RESERVADA: { r: 'Reservada', cls: 'bg-emerald-100 text-emerald-700' },
   EM_LOCACAO: { r: 'Em andamento', cls: 'bg-violet-100 text-violet-700' },
-  FINALIZADA: { r: 'Concluída', cls: 'bg-gray-100 text-gray-600' },
+  FINALIZADA: { r: 'Concluída', cls: 'bg-surface-muted text-muted' },
 };
 
 export default function PortalClientePage() {
@@ -111,7 +111,7 @@ if (carregando) {
             </form>
           )}
           {msg && <p className={`text-sm rounded-lg p-3 border ${msg.tipo === 'ok' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-700'}`}>{msg.texto}</p>}
-          <p className="text-[11px] text-gray-400">Não recebeu? Seu e-mail precisa estar no cadastro da sua empresa conosco — fale com o seu vendedor.</p>
+          <p className="text-[11px] text-subtle">Não recebeu? Seu e-mail precisa estar no cadastro da sua empresa conosco — fale com o seu vendedor.</p>
         </div>
       </div>
     );
@@ -144,7 +144,7 @@ if (carregando) {
 
         {aba !== 'titulos' && aba !== 'solicitar' && (
           grupos[aba].length === 0 ? (
-            <div className="bg-white rounded-xl border border-line p-8 text-center text-gray-500 text-sm">
+            <div className="bg-white rounded-xl border border-line p-8 text-center text-muted text-sm">
               {aba === 'propostas' ? 'Nenhuma proposta aguardando seu aceite.' : aba === 'reservas' ? 'Nenhuma reserva em aberto.' : 'Nada no histórico ainda.'}
             </div>
           ) : (
@@ -153,9 +153,9 @@ if (carregando) {
                 <div key={f.id} className="bg-white rounded-xl border border-line shadow-sm p-4 space-y-2">
                   <div className="flex justify-between items-start gap-2">
                     <div>
-                      <p className="font-bold">{f.evento || 'Locação'} <span className="text-xs text-gray-400 font-semibold">{f.numero}</span></p>
-                      <p className="text-xs text-gray-500">{dataBR(f.data_inicio)} a {dataBR(f.data_fim)}{f.local ? ` · ${f.local}` : ''}</p>
-                      <p className="text-[11px] text-gray-400">{f.empresa}</p>
+                      <p className="font-bold">{f.evento || 'Locação'} <span className="text-xs text-subtle font-semibold">{f.numero}</span></p>
+                      <p className="text-xs text-muted">{dataBR(f.data_inicio)} a {dataBR(f.data_fim)}{f.local ? ` · ${f.local}` : ''}</p>
+                      <p className="text-[11px] text-subtle">{f.empresa}</p>
                     </div>
                     <span className={`text-[11px] font-semibold px-2 py-1 rounded-full whitespace-nowrap ${STATUS[f.status]?.cls}`}>{STATUS[f.status]?.r}</span>
                   </div>
@@ -173,7 +173,7 @@ if (carregando) {
 
         {aba === 'titulos' && (painel.faturas || []).length > 0 && (
           <div className="bg-white rounded-xl border border-line shadow-sm p-4 overflow-x-auto">
-            <p className="text-xs font-semibold text-gray-500 mb-2">Notas de Débito</p>
+            <p className="text-xs font-semibold text-muted mb-2">Notas de Débito</p>
             <table className={tab.tabela}>
               <thead><tr className={tab.cabecalho}><th className={tab.th}>Nº</th><th className={tab.th}>Emissão</th><th className={`${tab.th} text-right`}>Valor</th><th className={tab.th}></th></tr></thead>
               <tbody>{painel.faturas.map((f: any) => (
@@ -202,7 +202,7 @@ if (carregando) {
 
         {aba === 'solicitar' && (
           <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6 space-y-3">
-            <p className="text-sm text-gray-600">Conte o que você precisa — nossa equipe monta o orçamento e envia por aqui e por e-mail.</p>
+            <p className="text-sm text-muted">Conte o que você precisa — nossa equipe monta o orçamento e envia por aqui e por e-mail.</p>
             {painel.clientes.length > 1 && (
               <div><label className={labelCls}>Empresa</label>
                 <select value={form.parceiro_id} onChange={e => setForm({ ...form, parceiro_id: Number(e.target.value) })} className={inputCls}>{painel.clientes.map((c: any) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></div>
@@ -225,7 +225,7 @@ if (carregando) {
                 <ul className="text-sm divide-y divide-surface-muted">{painel.solicitacoes.map((s: any) => (
                   <li key={s.id} className="py-2 flex justify-between gap-2">
                     <span>{s.evento || 'Pedido'} · {dataBR(s.data_inicio)}{s.data_fim ? ` a ${dataBR(s.data_fim)}` : ''}</span>
-                    <span className="text-xs font-semibold text-gray-500">{s.status === 'NOVA' ? 'Recebido' : s.status === 'EM_ATENDIMENTO' ? 'Em atendimento' : s.status === 'ORCADA' ? 'Orçamento preparado' : 'Encerrado'} · {dataBR(s.criado_em)}</span>
+                    <span className="text-xs font-semibold text-muted">{s.status === 'NOVA' ? 'Recebido' : s.status === 'EM_ATENDIMENTO' ? 'Em atendimento' : s.status === 'ORCADA' ? 'Orçamento preparado' : 'Encerrado'} · {dataBR(s.criado_em)}</span>
                   </li>
                 ))}</ul>
               </div>
@@ -240,10 +240,10 @@ if (carregando) {
           <div className="bg-white rounded-xl w-full max-w-3xl max-h-[92vh] overflow-y-auto p-5 md:p-6 space-y-4 text-navy" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-start gap-3">
               <div>
-                <h2 className="text-lg font-semibold">{ficha.evento || 'Locação'} <span className="text-sm text-gray-400">{ficha.numero}</span></h2>
-                <p className="text-sm text-gray-500">{ficha.cliente} · {ficha.empresa.nome}</p>
+                <h2 className="text-lg font-semibold">{ficha.evento || 'Locação'} <span className="text-sm text-subtle">{ficha.numero}</span></h2>
+                <p className="text-sm text-muted">{ficha.cliente} · {ficha.empresa.nome}</p>
               </div>
-              <button onClick={() => setFicha(null)} className="text-2xl leading-none text-gray-400">&times;</button>
+              <button onClick={() => setFicha(null)} className="text-2xl leading-none text-subtle">&times;</button>
             </div>
             <span className={`inline-block text-[11px] font-semibold px-2.5 py-1 rounded-full ${STATUS[ficha.status]?.cls}`}>{STATUS[ficha.status]?.r}</span>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
@@ -256,14 +256,14 @@ if (carregando) {
             <table className={tab.tabela}>
               <thead><tr className={tab.cabecalho}><th className={tab.th}>Item</th><th className={`${tab.th} text-right`}>Qtd</th><th className={`${tab.th} text-right`}>Dias</th><th className={`${tab.th} text-right`}>Total</th></tr></thead>
               <tbody>{ficha.itens.map((i: any, k: number) => (
-                <tr key={k} className={tab.linha}><td className="px-3 py-2">{i.local && <span className="block text-[11px] font-semibold text-gray-500">{i.local}</span>}{i.descricao}</td><td className="px-3 py-2 text-right">{i.quantidade.toLocaleString('pt-BR')}</td><td className="px-3 py-2 text-right">{i.dias || '—'}</td><td className="px-3 py-2 text-right font-semibold">{BRL(i.valor_total)}</td></tr>
+                <tr key={k} className={tab.linha}><td className="px-3 py-2">{i.local && <span className="block text-[11px] font-semibold text-muted">{i.local}</span>}{i.descricao}</td><td className="px-3 py-2 text-right">{i.quantidade.toLocaleString('pt-BR')}</td><td className="px-3 py-2 text-right">{i.dias || '—'}</td><td className="px-3 py-2 text-right font-semibold">{BRL(i.valor_total)}</td></tr>
               ))}</tbody>
             </table>
             </div>
             <div className="text-right text-sm space-y-0.5">
-              {ficha.valores.desconto > 0 && <p className="text-gray-500">Desconto: − {BRL(ficha.valores.desconto)}</p>}
+              {ficha.valores.desconto > 0 && <p className="text-muted">Desconto: − {BRL(ficha.valores.desconto)}</p>}
               <p className="text-xl font-bold">Total {BRL(ficha.valores.total)}</p>
-              {ficha.condicao_pagamento && <p className="text-xs text-gray-500">Pagamento: {ficha.condicao_pagamento}</p>}
+              {ficha.condicao_pagamento && <p className="text-xs text-muted">Pagamento: {ficha.condicao_pagamento}</p>}
             </div>
             {ficha.observacoes && <p className="text-sm bg-surface-alt rounded-lg p-3 whitespace-pre-line">{ficha.observacoes}</p>}
             {ficha.propostas.length > 0 && (
@@ -281,7 +281,7 @@ if (carregando) {
                 ))}</ul>
               </div>
             )}
-            <p className="text-xs text-gray-500">Dúvidas? Fale com {ficha.vendedor || 'seu vendedor'}{ficha.empresa.telefone ? ` · ${ficha.empresa.telefone}` : ''}{ficha.empresa.email ? ` · ${ficha.empresa.email}` : ''}.</p>
+            <p className="text-xs text-muted">Dúvidas? Fale com {ficha.vendedor || 'seu vendedor'}{ficha.empresa.telefone ? ` · ${ficha.empresa.telefone}` : ''}{ficha.empresa.email ? ` · ${ficha.empresa.email}` : ''}.</p>
           </div>
         </div>
       )}

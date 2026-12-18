@@ -35,10 +35,10 @@ interface DetalheLote {
 function ChipEnvio({ item }: { item: ItemLote }) {
   if (item.envio === 'Erro') return <span title={item.envioErro || ''} className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-red-100 text-red-700 cursor-help">Recusado</span>;
   if (item.envio) return <span title={item.enviadoEm ? `Enviado em ${fmtDataHora(item.enviadoEm)}` : ''} className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-blue-100 text-blue-700">Enviado</span>;
-  return <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-gray-100 text-gray-500">Não enviado</span>;
+  return <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-surface-muted text-muted">Não enviado</span>;
 }
 function ChipBanco({ item }: { item: ItemLote }) {
-  if (!item.banco) return <span title="Situação ainda não consultada no Itaú — use Atualizar situação no Itaú" className="text-[11px] font-semibold text-gray-300 cursor-help">não consultado</span>;
+  if (!item.banco) return <span title="Situação ainda não consultada no Itaú — use Atualizar situação no Itaú" className="text-[11px] font-semibold text-subtle cursor-help">não consultado</span>;
   const falhou = ['NAO EFETUADO', 'REJEITADO', 'CANCELADO', 'ESTORNADO'].includes(semAcento(item.banco));
   return (
     <>
@@ -47,7 +47,7 @@ function ChipBanco({ item }: { item: ItemLote }) {
         {item.banco}
       </span>
       {item.bancoMotivo && <span className="block mt-0.5 text-[11px] font-semibold text-red-600">{item.bancoMotivo}</span>}
-      {!item.bancoMotivo && falhou && <span className="block mt-0.5 text-[11px] text-gray-400">sem motivo gravado — atualize a situação</span>}
+      {!item.bancoMotivo && falhou && <span className="block mt-0.5 text-[11px] text-subtle">sem motivo gravado — atualize a situação</span>}
     </>
   );
 }
@@ -153,9 +153,9 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
       {/* Escolha do lote */}
       <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row sm:items-end gap-3">
         <div className="flex-1 min-w-0">
-          <label className="block text-[12px] font-medium text-gray-500 mb-1">Lote gerado</label>
+          <label className="block text-[12px] font-medium text-muted mb-1">Lote gerado</label>
           <select value={loteId ?? ''} onChange={e => setLoteId(e.target.value ? Number(e.target.value) : null)} disabled={carregandoLista || lotes.length === 0}
-            className="w-full min-w-0 p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt truncate">
+            className="w-full min-w-0 text-sm truncate h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
             {carregandoLista && <option>Carregando lotes...</option>}
             {!carregandoLista && lotes.length === 0 && <option value="">Nenhum lote gerado</option>}
             {lotes.map(l => (
@@ -172,7 +172,7 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
       </div>
 
       {erro && <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center text-red-600 font-semibold">{erro}</div>}
-      {carregando && <div className="bg-white rounded-xl shadow-sm border border-line p-16 text-center text-gray-400 font-semibold">Carregando lote...</div>}
+      {carregando && <div className="bg-white rounded-xl shadow-sm border border-line p-16 text-center text-subtle font-semibold">Carregando lote...</div>}
 
       {!carregando && detalhe && (
         <>
@@ -180,7 +180,7 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
           <div className={`bg-white rounded-xl shadow-sm border p-5 ${detalhe.lote.ativo ? 'border-line' : 'border-red-300'}`}>
             <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
               <div className="min-w-0">
-                <p className="text-[12px] font-medium text-gray-400">Lote #{detalhe.lote.id} · {detalhe.lote.parceiro}</p>
+                <p className="text-[12px] font-medium text-subtle">Lote #{detalhe.lote.id} · {detalhe.lote.parceiro}</p>
                 <h3 className="text-base font-semibold text-navy leading-tight">{detalhe.lote.nome}</h3>
               </div>
               <div className="flex gap-2">
@@ -198,7 +198,7 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
                 ['Total', `${BRL(detalhe.lote.valor)} · ${detalhe.lote.qtd} pgto(s)`],
               ].map(([rotulo, valor]) => (
                 <div key={rotulo} className="bg-surface-alt rounded-lg p-3 min-w-0">
-                  <p className="text-[12px] font-medium text-gray-400 mb-0.5">{rotulo}</p>
+                  <p className="text-[12px] font-medium text-subtle mb-0.5">{rotulo}</p>
                   <p className="text-sm font-bold text-navy truncate" title={valor}>{valor}</p>
                 </div>
               ))}
@@ -212,7 +212,7 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
               <div className="space-y-1.5">
                 {resumo.porFonte.map(([fonte, v]) => (
                   <button key={fonte} onClick={() => setFiltroFonte(filtroFonte === fonte ? 'TODAS' : fonte)}
-                    className={`w-full flex justify-between items-center text-left px-3 py-2 rounded-lg text-[11px] font-semibold transition-colors ${filtroFonte === fonte ? 'bg-navy text-white' : 'bg-surface-alt hover:bg-gray-100 text-navy'}`}>
+                    className={`w-full flex justify-between items-center text-left px-3 py-2 rounded-lg text-[11px] font-semibold transition-colors ${filtroFonte === fonte ? 'bg-navy text-white' : 'bg-surface-alt hover:bg-surface-muted text-navy'}`}>
                     <span className="truncate pr-2">{fonte} <span className="opacity-60">({v.qtd})</span></span>
                     <span className="font-bold tabular-nums shrink-0">{BRL(v.valor)}</span>
                   </button>
@@ -226,7 +226,7 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
                   ['Efetuado no banco', resumo.sit.efetuado, 'text-emerald-700 bg-emerald-50'],
                   ['Enviado (aguardando)', resumo.sit.enviado, 'text-blue-700 bg-blue-50'],
                   ['Recusado', resumo.sit.recusado, 'text-red-700 bg-red-50'],
-                  ['Não enviado', resumo.sit.naoEnviado, 'text-gray-600 bg-gray-50'],
+                  ['Não enviado', resumo.sit.naoEnviado, 'text-muted bg-surface-alt'],
                 ] as const).map(([rotulo, v, cor]) => (
                   <div key={rotulo} className={`rounded-lg p-3 ${cor}`}>
                     <p className="text-[11px] font-semibold opacity-80">{rotulo}</p>
@@ -246,7 +246,7 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
                         : pendentes === 0 ? '✓ Situação no Itaú em dia' : <><Icone emoji="🔄" />{` Atualizar situação no Itaú (${pendentes})`}</>}
                     </button>
                     {avisoAtualizacao && <p className="text-[11px] font-semibold text-red-600">{avisoAtualizacao}</p>}
-                    <p className="text-[11px] font-semibold text-gray-400">"Efetuado" só aparece depois de consultar o Itaú. A consulta grava a situação no lote — não dá baixa em OP/Conta a Pagar (isso continua em Lotes de Pagamento).</p>
+                    <p className="text-[11px] font-semibold text-subtle">"Efetuado" só aparece depois de consultar o Itaú. A consulta grava a situação no lote — não dá baixa em OP/Conta a Pagar (isso continua em Lotes de Pagamento).</p>
                   </div>
                 );
               })()}
@@ -261,7 +261,7 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
               </h3>
               <div className="flex gap-2 items-center">
                 <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar favorecido ou OP..."
-                  className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-surface-alt w-full sm:w-64" />
+                  className="text-[13px] w-full sm:w-64 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 {(busca || filtroFonte !== 'TODAS') && (
                   <button onClick={() => { setBusca(''); setFiltroFonte('TODAS'); }} className="text-[11px] font-bold text-red-500 shrink-0">✕ Limpar</button>
                 )}
@@ -278,19 +278,19 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
                 </thead>
                 <tbody>
                   {itensFiltrados.length === 0 ? (
-                    <tr><td colSpan={8} className="p-10 text-center text-gray-400 font-semibold text-xs ">Nenhum pagamento neste filtro.</td></tr>
+                    <tr><td colSpan={8} className="p-10 text-center text-subtle font-semibold text-xs ">Nenhum pagamento neste filtro.</td></tr>
                   ) : itensFiltrados.map((i, idx) => (
                     <tr key={i.seq} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-white'} border-b border-line`}>
-                      <td className="px-3 py-2.5 text-[11px] font-semibold text-gray-400 tabular-nums">{i.seq}</td>
+                      <td className="px-3 py-2.5 text-[11px] font-semibold text-subtle tabular-nums">{i.seq}</td>
                       <td className="px-3 py-2.5 font-bold text-navy">{i.favorecido}</td>
-                      <td className="px-3 py-2.5 text-[12px] font-medium text-gray-600 whitespace-nowrap">
+                      <td className="px-3 py-2.5 text-[12px] font-medium text-muted whitespace-nowrap">
                         {i.fonte}{i.referencia && <span className="block text-[11px] text-accent normal-case">{i.referencia}</span>}
                       </td>
-                      <td className="px-3 py-2.5 text-[11px] text-gray-600 whitespace-nowrap"><span className="font-bold">{i.metodo}</span><span className="block text-[11px] text-gray-400">{i.destino}</span></td>
+                      <td className="px-3 py-2.5 text-[11px] text-muted whitespace-nowrap"><span className="font-bold">{i.metodo}</span><span className="block text-[11px] text-subtle">{i.destino}</span></td>
                       <td className="px-3 py-2.5 text-right font-bold tabular-nums whitespace-nowrap">{BRL(i.valor)}</td>
                       <td className="px-3 py-2.5 text-center"><ChipEnvio item={i} /></td>
                       <td className="px-3 py-2.5 text-center whitespace-nowrap"><ChipBanco item={i} /></td>
-                      <td className="px-3 py-2.5 text-[11px] text-gray-500 max-w-[220px]">{i.envio === 'Erro' && i.envioErro ? <span className="text-red-600 font-semibold">{i.envioErro}</span> : (i.observacao || '')}</td>
+                      <td className="px-3 py-2.5 text-[11px] text-muted max-w-[220px]">{i.envio === 'Erro' && i.envioErro ? <span className="text-red-600 font-semibold">{i.envioErro}</span> : (i.observacao || '')}</td>
                     </tr>
                   ))}
                 </tbody>

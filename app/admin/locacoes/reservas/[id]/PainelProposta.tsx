@@ -24,7 +24,7 @@ interface Proposta {
 
 const COR: Record<Proposta['status'], string> = {
   ENVIADO: 'bg-blue-50 text-blue-700 ring-blue-200', VISUALIZADO: 'bg-cyan-50 text-cyan-700 ring-cyan-200', ASSINADO: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  REJEITADO: 'bg-red-50 text-red-600 ring-red-200', CANCELADO: 'bg-gray-50 text-gray-500 ring-gray-200',
+  REJEITADO: 'bg-red-50 text-red-600 ring-red-200', CANCELADO: 'bg-surface-alt text-muted ring-line',
 };
 const ROTULO: Record<Proposta['status'], string> = { ENVIADO: 'Enviada', VISUALIZADO: 'Visualizada', ASSINADO: 'Assinada', REJEITADO: 'Recusada', CANCELADO: 'Cancelada' };
 const dataHora = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '');
@@ -143,10 +143,10 @@ return (
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
         <div>
           <h2 className="text-sm font-semibold text-navy">Proposta ao cliente</h2>
-          <p className="text-[11px] text-gray-500 mt-0.5">PDF com os itens, valores e condições. O cliente assina pela Autentique; ao assinar, a ficha é aprovada e os equipamentos são reservados automaticamente.</p>
+          <p className="text-[11px] text-muted mt-0.5">PDF com os itens, valores e condições. O cliente assina pela Autentique; ao assinar, a ficha é aprovada e os equipamentos são reservados automaticamente.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-2 text-[12px] font-medium text-gray-500">
+          <label className="flex items-center gap-2 text-[12px] font-medium text-muted">
             <input type="checkbox" checked={mostrarValores} onChange={e => setMostrarValores(e.target.checked)} />
             Valor por item
           </label>
@@ -162,7 +162,7 @@ return (
         </p>
       )}
 
-      {!carregando && !indisponivel && propostas.length === 0 && <p className="text-xs text-gray-400">Nenhuma proposta enviada ainda.</p>}
+      {!carregando && !indisponivel && propostas.length === 0 && <p className="text-xs text-subtle">Nenhuma proposta enviada ainda.</p>}
       {propostas.length > 0 && (
         <div className="overflow-x-auto">
           <table className={tab.tabela}>
@@ -176,9 +176,9 @@ return (
                 <tr key={p.id} className={`border-b border-surface-muted align-top ${p.status === 'CANCELADO' ? 'opacity-60' : ''}`}>
                   <td className="px-3 py-2 font-bold text-navy">v{p.versao}{p.sandbox && <span className="block text-[11px] text-amber-600 font-semibold">Teste</span>}</td>
                   <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${COR[p.status]}`}>{ROTULO[p.status]}</span>
-                    {p.motivo_cancelamento && <span className="block text-[11px] text-gray-400 mt-0.5">{p.motivo_cancelamento}</span>}</td>
-                  <td className="px-3 py-2"><p className="font-semibold">{p.signatario_nome}</p><p className="text-[11px] text-gray-400">{p.signatario_celular || p.signatario_email}</p></td>
-                  <td className="px-3 py-2 text-[11px] text-gray-500 whitespace-nowrap">
+                    {p.motivo_cancelamento && <span className="block text-[11px] text-subtle mt-0.5">{p.motivo_cancelamento}</span>}</td>
+                  <td className="px-3 py-2"><p className="font-semibold">{p.signatario_nome}</p><p className="text-[11px] text-subtle">{p.signatario_celular || p.signatario_email}</p></td>
+                  <td className="px-3 py-2 text-[11px] text-muted whitespace-nowrap">
                     <p>Enviada {dataHora(p.enviado_em)}{p.enviado_por ? ` · ${p.enviado_por}` : ''}</p>
                     {p.visualizado_em && <p>Vista {dataHora(p.visualizado_em)}</p>}
                     {p.assinado_em && <p className="text-emerald-700 font-semibold">Assinada {dataHora(p.assinado_em)}</p>}
@@ -189,8 +189,8 @@ return (
                     {['ENVIADO', 'VISUALIZADO'].includes(p.status) && <button onClick={() => atualizar(p)} disabled={ocupado === p.id} className="text-[12px] font-medium text-accent hover:underline">Atualizar</button>}
                     {p.status === 'ASSINADO' && <button onClick={() => baixar(p, 'ASSINADO')} disabled={ocupado === p.id} className="text-[12px] font-medium text-emerald-700 hover:underline">PDF assinado</button>}
                     {p.status === 'ASSINADO' && !p.pdf_assinado_path && <button onClick={() => atualizar(p)} disabled={ocupado === p.id} className="text-[12px] font-medium text-accent hover:underline">Buscar assinado</button>}
-                    <button onClick={() => baixar(p, 'ORIGINAL')} disabled={ocupado === p.id} className="text-[12px] font-medium text-gray-500 hover:underline">Original</button>
-                    {['ENVIADO', 'VISUALIZADO'].includes(p.status) && p.link_assinatura && <button onClick={() => copiarLink(p)} className="text-[12px] font-medium text-gray-500 hover:underline">Link</button>}
+                    <button onClick={() => baixar(p, 'ORIGINAL')} disabled={ocupado === p.id} className="text-[12px] font-medium text-muted hover:underline">Original</button>
+                    {['ENVIADO', 'VISUALIZADO'].includes(p.status) && p.link_assinatura && <button onClick={() => copiarLink(p)} className="text-[12px] font-medium text-muted hover:underline">Link</button>}
                     {['ENVIADO', 'VISUALIZADO'].includes(p.status) && <button onClick={() => cancelar(p)} disabled={ocupado === p.id} className="text-[12px] font-medium text-red-500 hover:underline">Cancelar</button>}
                   </td>
                 </tr>
@@ -214,14 +214,14 @@ return (
           <div className="grid grid-cols-2 gap-2">
             {(['WHATSAPP', 'EMAIL'] as const).map(c => (
               <button key={c} type="button" onClick={() => setForm({ ...form, canal: c })}
-                className={`py-2 rounded-lg text-xs font-bold border-2 ${form.canal === c ? 'border-accent bg-blue-50 text-navy' : 'border-line text-gray-500'}`}>{c === 'WHATSAPP' ? 'WhatsApp' : 'E-mail'}</button>
+                className={`py-2 rounded-lg text-xs font-bold border-2 ${form.canal === c ? 'border-accent bg-blue-50 text-navy' : 'border-line text-muted'}`}>{c === 'WHATSAPP' ? 'WhatsApp' : 'E-mail'}</button>
             ))}
           </div>
         </div>
         {form.canal === 'WHATSAPP'
           ? <div><label className={labelCls}>Celular (WhatsApp)</label><input value={form.celular} onChange={e => setForm({ ...form, celular: e.target.value })} placeholder="(11) 99999-0000" className={inputCls} /></div>
           : <div><label className={labelCls}>E-mail</label><input value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="cliente@empresa.com.br" className={inputCls} /></div>}
-        <p className="text-[11px] text-gray-400 -mt-2">PDF {mostrarValores ? 'com' : 'sem'} valor por item (altere em “Valor por item” no painel). O total sempre aparece.</p>
+        <p className="text-[11px] text-subtle -mt-2">PDF {mostrarValores ? 'com' : 'sem'} valor por item (altere em “Valor por item” no painel). O total sempre aparece.</p>
         <label className="flex items-center gap-2 text-xs font-semibold text-amber-700">
           <input type="checkbox" checked={form.sandbox} onChange={e => setForm({ ...form, sandbox: e.target.checked })} />
           Envio de teste (sandbox da Autentique — não gasta crédito, sem validade jurídica)

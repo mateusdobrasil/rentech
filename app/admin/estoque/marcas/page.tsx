@@ -187,7 +187,7 @@ export default function MarcasPage() {
                 value={buscaMarca}
                 onChange={(e) => setBuscaMarca(e.target.value)}
                 placeholder="Buscar marca..."
-                className="w-full border border-line rounded-lg px-3 py-2 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-accent"
+                className="w-full text-sm mb-4 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
 
               {listaErro && <p className="mb-3 text-sm font-semibold text-red-600"><Icone emoji="⚠" /> {listaErro}</p>}
@@ -286,7 +286,7 @@ export default function MarcasPage() {
           <div>
             <label className={cls.rotulo}>Nome da marca</label>
             <input autoFocus value={novoNome} onChange={e => setNovoNome(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && novoNome.trim().length >= 2 && !parecida) criar(); }} maxLength={80} placeholder="Ex.: SAMSUNG" className={cls.input} />
-            <p className="text-[11px] text-gray-500 mt-1">Fica em maiúsculas. Depois aparece na lista de marcas do cadastro de produto.</p>
+            <p className="text-[11px] text-muted mt-1">Fica em maiúsculas. Depois aparece na lista de marcas do cadastro de produto.</p>
             {parecida && <p className="text-xs text-red-600 font-semibold mt-2">Já existe a marca &quot;{parecida.nome}&quot;{parecida.ativo ? '' : ' (inativa — reative em vez de cadastrar de novo)'}.</p>}
           </div>
         </Modal>
@@ -300,23 +300,23 @@ export default function MarcasPage() {
             ) : produtoSelecionado && (
               <>
                 <h2 className="text-base font-semibold text-navy mb-1">{String(produtoSelecionado.nome_item || '—')}</h2>
-                <p className="text-[12px] text-gray-400 font-medium mb-4">
+                <p className="text-[12px] text-subtle font-medium mb-4">
                   {String(produtoSelecionado.codigo_formatado || produtoSelecionado.codigo || '—')} · {String(produtoSelecionado.categoria_nome || '—')} · {String(produtoSelecionado.marca_nome || '—')}
                 </p>
 
-                <h3 className="text-[11px] font-bold text-gray-500 mb-2">Demais atributos</h3>
+                <h3 className="text-[11px] font-bold text-muted mb-2">Demais atributos</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                   {Object.entries(produtoSelecionado)
                     .filter(([campo, valor]) => !CAMPOS_JA_EXIBIDOS.has(campo) && valor !== null && valor !== '' && valor !== false)
                     .map(([campo, valor]) => (
-                      <div key={campo} className="flex justify-between gap-2 border-b border-gray-100 py-1">
-                        <span className="text-gray-400 font-semibold">{humanizar(campo)}</span>
+                      <div key={campo} className="flex justify-between gap-2 border-b border-line py-1">
+                        <span className="text-subtle font-semibold">{humanizar(campo)}</span>
                         <span className="text-right font-medium">{formatarValor(valor)}</span>
                       </div>
                     ))}
                 </div>
 
-                <button onClick={() => setProdutoSelecionado(null)} className="w-full mt-5 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs py-3 rounded-lg">
+                <button onClick={() => setProdutoSelecionado(null)} className="w-full mt-5 bg-surface-muted hover:bg-line text-muted font-bold text-xs py-3 rounded-lg">
                   Fechar
                 </button>
               </>

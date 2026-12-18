@@ -145,14 +145,14 @@ export default function ReservasPage() {
 
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <select value={grupo} onChange={e => { setGrupo(e.target.value); setMostrando(POR_VEZ); }} disabled={buscando} title={buscando ? 'Com busca, procura em todas as situações' : ''}
-                className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold text-navy disabled:opacity-50">
+                className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 {GRUPOS.map(g => <option key={g.chave} value={g.chave}>{g.rotulo}</option>)}
               </select>
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Cliente, evento, estande, local, nº da ficha, vendedor..."
-                className="border border-line-strong rounded-lg px-3 py-2 text-xs w-72 focus:outline-none focus:border-accent" />
-              <label className="text-[12px] font-medium text-gray-500">Evento entre</label>
+                className="text-[13px] w-72 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <label className="text-[12px] font-medium text-muted">Evento entre</label>
               <input type="date" value={de} onChange={e => { setDe(e.target.value); setMostrando(POR_VEZ); }} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
-              <span className="text-xs text-gray-400">e</span>
+              <span className="text-xs text-subtle">e</span>
               <input type="date" value={ate} onChange={e => { setAte(e.target.value); setMostrando(POR_VEZ); }} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
               {empresas.length > 1 ? (
                 <select value={filtroEmpresa ?? ''} onChange={e => { setFiltroEmpresa(Number(e.target.value)); setMostrando(POR_VEZ); }}
@@ -164,11 +164,11 @@ export default function ReservasPage() {
             </div>
 
             {carregando && !visiveis.length ? (
-              <p className="text-sm text-gray-400 py-6 text-center">Carregando...</p>
+              <p className="text-sm text-subtle py-6 text-center">Carregando...</p>
             ) : visiveis.length === 0 ? (
               <div className="text-center py-10">
-                <p className="text-sm text-gray-500 font-medium">Nenhuma ficha aqui.</p>
-                {!buscando && grupo === 'todas' && !de && !ate && <p className="text-xs text-gray-400 mt-1">Comece com <strong>+ Novo orçamento</strong>.</p>}
+                <p className="text-sm text-muted font-medium">Nenhuma ficha aqui.</p>
+                {!buscando && grupo === 'todas' && !de && !ate && <p className="text-xs text-subtle mt-1">Comece com <strong>+ Novo orçamento</strong>.</p>}
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -184,10 +184,10 @@ export default function ReservasPage() {
                       const vencido = (f.status === 'ORCAMENTO' || f.status === 'ENVIADO') && f.validade_orcamento && f.validade_orcamento < hoje;
                       return (
                         <tr key={f.id} onClick={() => router.push(`/admin/locacoes/reservas/${f.id}`)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer">
-                          <td className="px-3 py-2 font-bold text-navy whitespace-nowrap">{f.origem === 'P2S' ? <><span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 mr-1">P2S</span>{f.p2s_numero}</> : numeroFicha(f.id)}{f.origem === 'P2S' && <span className="block text-[11px] text-gray-400 font-semibold">{numeroFicha(f.id)}</span>}</td>
+                          <td className="px-3 py-2 font-bold text-navy whitespace-nowrap">{f.origem === 'P2S' ? <><span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 mr-1">P2S</span>{f.p2s_numero}</> : numeroFicha(f.id)}{f.origem === 'P2S' && <span className="block text-[11px] text-subtle font-semibold">{numeroFicha(f.id)}</span>}</td>
                           <td className="px-3 py-2 min-w-[220px]">
                             <p className="font-semibold text-navy">{f.cliente}</p>
-                            {f.evento_nome && <p className="text-[11px] text-gray-500">{f.evento_nome}</p>}
+                            {f.evento_nome && <p className="text-[11px] text-muted">{f.evento_nome}</p>}
                             {f.motivo_perda && <p className="text-[11px] text-red-500">{f.motivo_perda}</p>}
                           </td>
                           <td className="px-3 py-2 whitespace-nowrap">{formatarDataBR(f.data_inicio)} a {formatarDataBR(f.data_fim)}</td>
@@ -199,10 +199,10 @@ export default function ReservasPage() {
                           </td>
                           <td className="px-3 py-2 min-w-[160px]">
                             {f.endereco_estande ? <p className="font-semibold text-navy">{f.endereco_estande}</p> : null}
-                            {f.local_entrega ? <p className="text-[11px] text-gray-500">{f.local_entrega}</p> : null}
-                            {!f.endereco_estande && !f.local_entrega ? <span className="text-gray-400">—</span> : null}
+                            {f.local_entrega ? <p className="text-[11px] text-muted">{f.local_entrega}</p> : null}
+                            {!f.endereco_estande && !f.local_entrega ? <span className="text-subtle">—</span> : null}
                           </td>
-                          <td className="px-3 py-2 text-gray-500">{f.vendedor_nome || '—'}</td>
+                          <td className="px-3 py-2 text-muted">{f.vendedor_nome || '—'}</td>
                           <td className="px-3 py-2 text-right font-bold text-navy whitespace-nowrap">{formatarMoeda(Number(f.valor_total || 0))}</td>
                         </tr>
                       );
@@ -216,7 +216,7 @@ export default function ReservasPage() {
                     </button>
                   </div>
                 )}
-                <p className="text-[11px] text-gray-400 mt-3">{total} ficha(s){total > visiveis.length ? ` · mostrando ${visiveis.length}` : ''} · {formatarMoeda(somaVisiveis)}{total > visiveis.length ? ' nas exibidas' : ''} · selo P2S = ficha importada do P2S, só leitura</p>
+                <p className="text-[11px] text-subtle mt-3">{total} ficha(s){total > visiveis.length ? ` · mostrando ${visiveis.length}` : ''} · {formatarMoeda(somaVisiveis)}{total > visiveis.length ? ' nas exibidas' : ''} · selo P2S = ficha importada do P2S, só leitura</p>
               </div>
             )}
           </div>
@@ -225,24 +225,24 @@ export default function ReservasPage() {
 
       <Modal open={modalPedidos} onClose={() => setModalPedidos(false)} title="Pedidos do Portal do Cliente" maxWidthClassName="max-w-3xl">
         {empresas.length > 1 && (
-          <label className="flex items-center gap-2 text-xs font-semibold text-gray-600">Converter na empresa:
+          <label className="flex items-center gap-2 text-xs font-semibold text-muted">Converter na empresa:
             <select value={empresaConversao} onChange={e => setEmpresaConversao(Number(e.target.value))} className="border border-line-strong rounded-lg px-2 py-1 text-xs">{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</select>
           </label>
         )}
-        {pedidos.length === 0 && <p className="text-sm text-gray-400">Nenhum pedido pendente.</p>}
+        {pedidos.length === 0 && <p className="text-sm text-subtle">Nenhum pedido pendente.</p>}
         <div className="space-y-3">
           {pedidos.map(p => (
             <div key={p.id} className="border border-line rounded-lg p-3 space-y-1">
               <div className="flex justify-between items-start gap-2">
                 <div>
-                  <p className="font-bold text-navy">{p.cliente_nome} <span className="text-[11px] text-gray-400">#{p.id} · {new Date(p.criado_em).toLocaleString('pt-BR')}</span></p>
-                  <p className="text-xs text-gray-500">{[p.contato_nome, p.email, p.contato_telefone].filter(Boolean).join(' · ')}</p>
+                  <p className="font-bold text-navy">{p.cliente_nome} <span className="text-[11px] text-subtle">#{p.id} · {new Date(p.criado_em).toLocaleString('pt-BR')}</span></p>
+                  <p className="text-xs text-muted">{[p.contato_nome, p.email, p.contato_telefone].filter(Boolean).join(' · ')}</p>
                 </div>
                 <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${p.status === 'NOVA' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-blue-50 text-blue-700 ring-blue-200'}`}>{p.status === 'NOVA' ? 'Novo' : 'Em atendimento'}</span>
               </div>
               <p className="text-xs"><strong>{p.evento || 'Evento não informado'}</strong>{p.local ? ` · ${p.local}` : ''} · {p.data_inicio ? formatarDataBR(p.data_inicio) : '?'} a {p.data_fim ? formatarDataBR(p.data_fim) : '?'}</p>
               <p className="text-xs whitespace-pre-line bg-surface-alt rounded-lg p-2">{p.itens}</p>
-              {p.observacoes && <p className="text-xs text-gray-500 whitespace-pre-line">{p.observacoes}</p>}
+              {p.observacoes && <p className="text-xs text-muted whitespace-pre-line">{p.observacoes}</p>}
               <div className="flex flex-wrap gap-2 pt-1">
                 <button onClick={async () => { const r = await converterSolicitacaoPortalAction(p.id, empresaConversao, accessToken); if (!r.ok) return toast(r.erro || 'Erro.', 'error'); router.push(`/admin/locacoes/reservas/${r.info.id}`); }}
                   className={botaoCls('primario', 'sm')}>Converter em orçamento</button>

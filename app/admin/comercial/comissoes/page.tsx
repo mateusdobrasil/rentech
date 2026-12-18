@@ -21,7 +21,7 @@ const ASSIN: Record<string, { rotulo: string; cor: string }> = {
   VISUALIZADO: { rotulo: 'visualizado pelo vendedor', cor: 'bg-amber-50 text-amber-700 ring-amber-200' },
   ASSINADO: { rotulo: 'demonstrativo assinado', cor: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
   REJEITADO: { rotulo: 'assinatura recusada', cor: 'bg-red-50 text-red-700 ring-red-200' },
-  CANCELADO: { rotulo: 'envio cancelado', cor: 'bg-slate-50 text-slate-600 ring-slate-200' },
+  CANCELADO: { rotulo: 'envio cancelado', cor: 'bg-surface-alt text-muted ring-line' },
 };
 
 // Comissões de Vendas (2026-11-17): % por vendedor sobre o valor líquido
@@ -42,41 +42,41 @@ function EditorRegra({ t, salvando, onSalvar, onMudar }: { t: any; salvando: boo
   const setFd = (lista: any[]) => onMudar({ faixas_desconto: lista });
   const setFp = (lista: any[]) => onMudar({ faixas_prazo: lista });
   return (
-    <div className={`border rounded-lg p-4 ${t.ativo ? 'border-line' : 'border-dashed border-gray-300 opacity-70'}`}>
+    <div className={`border rounded-lg p-4 ${t.ativo ? 'border-line' : 'border-dashed border-line-strong opacity-70'}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-semibold text-navy text-sm">{t.vendedor}</p>
-          {t.atualizado_por && <p className="text-[11px] text-gray-400">alterado por {t.atualizado_por}</p>}
+          {t.atualizado_por && <p className="text-[11px] text-subtle">alterado por {t.atualizado_por}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <label className="flex items-center gap-1 font-semibold text-gray-600">% cheia locação <input value={t.pct_locacao} inputMode="decimal" onChange={e => onMudar({ pct_locacao: e.target.value })} className={inp} /></label>
-          <label className="flex items-center gap-1 font-semibold text-gray-600">% serviços <input value={t.pct_servicos} inputMode="decimal" onChange={e => onMudar({ pct_servicos: e.target.value })} className={inp} /></label>
-          <label className="flex items-center gap-1 font-semibold text-gray-600"><input type="checkbox" checked={t.ativo} onChange={e => onMudar({ ativo: e.target.checked })} className="w-4 h-4" /> comissiona</label>
+          <label className="flex items-center gap-1 font-semibold text-muted">% cheia locação <input value={t.pct_locacao} inputMode="decimal" onChange={e => onMudar({ pct_locacao: e.target.value })} className={inp} /></label>
+          <label className="flex items-center gap-1 font-semibold text-muted">% serviços <input value={t.pct_servicos} inputMode="decimal" onChange={e => onMudar({ pct_servicos: e.target.value })} className={inp} /></label>
+          <label className="flex items-center gap-1 font-semibold text-muted"><input type="checkbox" checked={t.ativo} onChange={e => onMudar({ ativo: e.target.checked })} className="w-4 h-4" /> comissiona</label>
           <button onClick={onSalvar} disabled={salvando} className={botaoCls('primario', 'sm')}>Salvar</button>
         </div>
       </div>
       <div className="grid md:grid-cols-2 gap-4 mt-3">
         <div className="bg-surface-alt rounded-lg p-3">
-          <p className="text-[12px] font-medium text-gray-500 mb-2">Faixas de desconto sobre a tabela</p>
-          <p className="text-[11px] text-gray-500 mb-1">Sem desconto → <strong>{t.pct_locacao || 0}%</strong> (cheia)</p>
+          <p className="text-[12px] font-medium text-muted mb-2">Faixas de desconto sobre a tabela</p>
+          <p className="text-[11px] text-muted mb-1">Sem desconto → <strong>{t.pct_locacao || 0}%</strong> (cheia)</p>
           {fd.map((f, k) => (
-            <div key={k} className="flex items-center gap-1 text-[11px] text-gray-600 mb-1">
+            <div key={k} className="flex items-center gap-1 text-[11px] text-muted mb-1">
               desconto até <input value={f.ate_pct} inputMode="decimal" onChange={e => setFd(fd.map((x, j) => j === k ? { ...x, ate_pct: e.target.value } : x))} className={inp} />%
               → comissão <input value={f.pct} inputMode="decimal" onChange={e => setFd(fd.map((x, j) => j === k ? { ...x, pct: e.target.value } : x))} className={inp} />%
-              <button onClick={() => setFd(fd.filter((_, j) => j !== k))} className="text-gray-300 hover:text-red-500 text-base px-1">×</button>
+              <button onClick={() => setFd(fd.filter((_, j) => j !== k))} className="text-subtle hover:text-red-500 text-base px-1">×</button>
             </div>
           ))}
           <button onClick={() => setFd([...fd, { ate_pct: '', pct: '' }])} className="text-[11px] font-bold text-accent mt-1">+ faixa</button>
           {!fd.length && <p className="text-[11px] text-amber-600 mt-1">Sem faixas: desconto não muda a comissão.</p>}
         </div>
         <div className="bg-surface-alt rounded-lg p-3">
-          <p className="text-[12px] font-medium text-gray-500 mb-2">Faixas de prazo (dias do evento não cobrados)</p>
-          <p className="text-[11px] text-gray-500 mb-1">Todos os dias cobrados → sem redução</p>
+          <p className="text-[12px] font-medium text-muted mb-2">Faixas de prazo (dias do evento não cobrados)</p>
+          <p className="text-[11px] text-muted mb-1">Todos os dias cobrados → sem redução</p>
           {fp.map((f, k) => (
-            <div key={k} className="flex items-center gap-1 text-[11px] text-gray-600 mb-1">
+            <div key={k} className="flex items-center gap-1 text-[11px] text-muted mb-1">
               até <input value={f.ate_dias} inputMode="numeric" onChange={e => setFp(fp.map((x, j) => j === k ? { ...x, ate_dias: e.target.value } : x))} className={inp} /> dia(s) a menos
               → −<input value={f.reducao} inputMode="decimal" onChange={e => setFp(fp.map((x, j) => j === k ? { ...x, reducao: e.target.value } : x))} className={inp} /> ponto(s)
-              <button onClick={() => setFp(fp.filter((_, j) => j !== k))} className="text-gray-300 hover:text-red-500 text-base px-1">×</button>
+              <button onClick={() => setFp(fp.filter((_, j) => j !== k))} className="text-subtle hover:text-red-500 text-base px-1">×</button>
             </div>
           ))}
           <button onClick={() => setFp([...fp, { ate_dias: '', reducao: '' }])} className="text-[11px] font-bold text-accent mt-1">+ faixa</button>
@@ -110,13 +110,13 @@ function TabelaLinhas({ linhas }: { linhas: any[] }) {
               <td className="p-1.5 whitespace-nowrap">{formatarDataBR(l.recebido_em)}</td>
               <td className="p-1.5 whitespace-nowrap font-semibold text-navy">
                 {l.ficha_id ? <Link href={`/admin/locacoes/reservas/${l.ficha_id}`} className="hover:underline">{l.ficha_numero}</Link> : l.ficha_numero}
-                {l.rateio && <span className="ml-1 text-[11px] font-bold px-1 py-0.5 rounded bg-slate-100 text-slate-600" title="Título com mais de uma ficha: rateado pelo valor das fichas">rateio</span>}
+                {l.rateio && <span className="ml-1 text-[11px] font-bold px-1 py-0.5 rounded bg-surface-muted text-muted" title="Título com mais de uma ficha: rateado pelo valor das fichas">rateio</span>}
                 {Number(l.valor_sublocacao) > 0 && <span className="ml-1 text-[11px] font-bold px-1 py-0.5 rounded bg-violet-100 text-violet-700 whitespace-nowrap" title={`Consta sublocação na ficha (${l.sublocacoes || ''}): comissão sobre o valor cobrado menos o custo de ${formatarMoeda(Number(l.valor_sublocacao))}`}><Icone emoji="🤝" /> sublocação</span>}
               </td>
               <td className="p-1.5 min-w-[160px]">{l.cliente}</td>
               <td className="p-1.5"><span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${l.fonte === 'P2S' ? 'bg-orange-50 text-orange-700 ring-orange-200' : 'bg-blue-50 text-blue-700'}`}>{l.fonte === 'P2S' ? 'P2S' : 'sistema'}</span></td>
               <td className="p-1.5 text-right whitespace-nowrap">{formatarMoeda(Number(l.valor_recebido))}</td>
-              <td className="p-1.5 text-[11px] text-gray-500 min-w-[180px]">{l.pct_locacao_aplicada !== null && l.pct_locacao_aplicada !== undefined ? <><strong className="text-navy">{pct(Number(l.pct_locacao_aplicada))}</strong> · {l.regra_motivo}</> : '—'}</td>
+              <td className="p-1.5 text-[11px] text-muted min-w-[180px]">{l.pct_locacao_aplicada !== null && l.pct_locacao_aplicada !== undefined ? <><strong className="text-navy">{pct(Number(l.pct_locacao_aplicada))}</strong> · {l.regra_motivo}</> : '—'}</td>
               <td className="p-1.5 text-right whitespace-nowrap">{pct(Number(l.pct_efetivo))}</td>
               <td className="p-1.5 text-right whitespace-nowrap font-bold text-navy">{formatarMoeda(Number(l.valor_comissao))}</td>
             </tr>
@@ -270,7 +270,7 @@ export default function ComissoesPage() {
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => setMes(m => somarMes(m, -1))} className={botaoCls('secundario', 'md')}>‹</button>
-                <input type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} className="border border-line-strong rounded-lg px-3 py-2 text-sm font-medium text-ink" />
+                <input type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 <button onClick={() => setMes(m => somarMes(m, 1))} className={botaoCls('secundario', 'md')}>›</button>
               </div>
             </div>
@@ -282,14 +282,14 @@ export default function ComissoesPage() {
           </div>
 
           {erroPainel && <div className="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm">{erroPainel}</div>}
-          {carregando && <p className="text-sm text-gray-400 text-center py-6">Calculando...</p>}
+          {carregando && <p className="text-sm text-subtle text-center py-6">Calculando...</p>}
 
           {!carregando && painel && aba === 'mes' && (
             <>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className={card}><p className="text-[12px] font-medium text-gray-500">Em aberto até {nomeMes(mes)}</p><p className="text-2xl font-bold text-navy mt-1">{formatarMoeda(totalAberto)}</p><p className="text-[11px] text-gray-400 mt-1">{emAberto.reduce((s, g) => s + g.linhas.length, 0)} recebimento(s)</p></div>
-                <div className={card}><p className="text-[12px] font-medium text-gray-500">Fechado em {nomeMes(mes)}</p><p className="text-2xl font-bold text-emerald-700 mt-1">{formatarMoeda(totalFechado)}</p><p className="text-[11px] text-gray-400 mt-1">{fechamentos.filter(f => f.status === 'PAGO').length} de {fechamentos.length} pago(s)</p></div>
-                <div className={card}><p className="text-[12px] font-medium text-gray-500">Comissões contam a partir de</p><p className="text-2xl font-bold text-navy mt-1">{formatarDataBR(painel.inicio)}</p><p className="text-[11px] text-gray-400 mt-1">recebimentos anteriores ficam fora</p></div>
+                <div className={card}><p className="text-[12px] font-medium text-muted">Em aberto até {nomeMes(mes)}</p><p className="text-2xl font-bold text-navy mt-1">{formatarMoeda(totalAberto)}</p><p className="text-[11px] text-subtle mt-1">{emAberto.reduce((s, g) => s + g.linhas.length, 0)} recebimento(s)</p></div>
+                <div className={card}><p className="text-[12px] font-medium text-muted">Fechado em {nomeMes(mes)}</p><p className="text-2xl font-bold text-emerald-700 mt-1">{formatarMoeda(totalFechado)}</p><p className="text-[11px] text-subtle mt-1">{fechamentos.filter(f => f.status === 'PAGO').length} de {fechamentos.length} pago(s)</p></div>
+                <div className={card}><p className="text-[12px] font-medium text-muted">Comissões contam a partir de</p><p className="text-2xl font-bold text-navy mt-1">{formatarDataBR(painel.inicio)}</p><p className="text-[11px] text-subtle mt-1">recebimentos anteriores ficam fora</p></div>
               </div>
 
               {mes < String(painel.inicio).slice(0, 7) && <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 text-xs">Este mês é anterior ao início das comissões ({formatarDataBR(painel.inicio)}).</div>}
@@ -299,8 +299,8 @@ export default function ComissoesPage() {
                   <h2 className="text-sm font-semibold text-navy">Em aberto</h2>
                   {gestao && <button onClick={fechar} disabled={salvando || !fechaveis.length || mesFuturo} className={botaoCls('sucesso', 'sm')}><Icone emoji="🔒" /> Fechar {nomeMes(mes)}</button>}
                 </div>
-                <p className="text-[11px] text-gray-400 mb-3">Recebimentos até o fim do mês ainda não fechados (inclui sobras de meses anteriores). Muda se a ficha, o recebimento ou a % mudar — o fechamento congela.</p>
-                {emAberto.length === 0 && <p className="text-sm text-gray-400 py-4 text-center">Nada em aberto.</p>}
+                <p className="text-[11px] text-subtle mb-3">Recebimentos até o fim do mês ainda não fechados (inclui sobras de meses anteriores). Muda se a ficha, o recebimento ou a % mudar — o fechamento congela.</p>
+                {emAberto.length === 0 && <p className="text-sm text-subtle py-4 text-center">Nada em aberto.</p>}
                 <div className="space-y-2">
                   {emAberto.map(g => {
                     const chave = `a${g.vendedor_id}`;
@@ -308,11 +308,11 @@ export default function ComissoesPage() {
                       <div key={chave} className="border border-line rounded-lg p-3">
                         <button onClick={() => setAberto(aberto === chave ? null : chave)} className="w-full flex flex-wrap justify-between items-center gap-2 text-left">
                           <span className="font-semibold text-navy text-sm">{aberto === chave ? '▾' : '▸'} {g.vendedor}
-                            {g.jaFechadoNoMes && <span className="ml-2 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-slate-100 text-slate-600 normal-case">já fechado neste mês — entra no próximo</span>}
+                            {g.jaFechadoNoMes && <span className="ml-2 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-surface-muted text-muted normal-case">já fechado neste mês — entra no próximo</span>}
                             {g.deMesesAnteriores > 0 && <span className="ml-2 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-100 text-amber-700 normal-case">{g.deMesesAnteriores} de mês anterior</span>}
                             <SeloSublocacao linhas={g.linhas} />
                           </span>
-                          <span className="text-xs text-gray-500">{g.linhas.length} receb. · {formatarMoeda(g.recebido)} → <strong className="text-navy text-sm">{formatarMoeda(g.comissao)}</strong></span>
+                          <span className="text-xs text-muted">{g.linhas.length} receb. · {formatarMoeda(g.recebido)} → <strong className="text-navy text-sm">{formatarMoeda(g.comissao)}</strong></span>
                         </button>
                         {aberto === chave && <TabelaLinhas linhas={g.linhas} />}
                       </div>
@@ -325,13 +325,13 @@ export default function ComissoesPage() {
                 <div className="flex flex-col md:flex-row justify-between md:items-center gap-2 mb-3">
                   <h2 className="text-sm font-semibold text-navy">Fechamentos de {nomeMes(mes)}</h2>
                   {gestao && fechamentos.length > 0 && (
-                    <label className="flex items-center gap-2 text-[12px] font-medium text-gray-500" title="Assinatura em modo teste (sandbox da Autentique): nada é enviado ao vendedor, você recebe o link">
+                    <label className="flex items-center gap-2 text-[12px] font-medium text-muted" title="Assinatura em modo teste (sandbox da Autentique): nada é enviado ao vendedor, você recebe o link">
                       <input type="checkbox" checked={modoTeste} onChange={e => setModoTeste(e.target.checked)} className="w-4 h-4" /> Assinatura em modo teste
                     </label>
                   )}
                 </div>
-                <p className="text-[11px] text-gray-400 mb-3">Fluxo do BV: <Icone emoji="📄" /> conferir o demonstrativo → <Icone emoji="✍️" /> enviar para o vendedor assinar → <Icone emoji="💸" /> gerar a OP (RH — 3.20 BV), liberada só depois da assinatura. A OP paga marca o BV como pago.</p>
-                {fechamentos.length === 0 && <p className="text-sm text-gray-400 py-4 text-center">Nenhum fechamento neste mês.</p>}
+                <p className="text-[11px] text-subtle mb-3">Fluxo do BV: <Icone emoji="📄" /> conferir o demonstrativo → <Icone emoji="✍️" /> enviar para o vendedor assinar → <Icone emoji="💸" /> gerar a OP (RH — 3.20 BV), liberada só depois da assinatura. A OP paga marca o BV como pago.</p>
+                {fechamentos.length === 0 && <p className="text-sm text-subtle py-4 text-center">Nenhum fechamento neste mês.</p>}
                 <div className="space-y-2">
                   {fechamentos.map(f => {
                     const chave = `f${f.id}`;
@@ -346,7 +346,7 @@ export default function ComissoesPage() {
                             <SeloSublocacao linhas={f.lancamentos} />
                           </button>
                           <div className="flex flex-wrap items-center justify-end gap-2">
-                            <span className="text-xs text-gray-500">{f.qtd_lancamentos} receb. · {formatarMoeda(Number(f.valor_recebido))} → <strong className="text-navy text-sm">{formatarMoeda(Number(f.valor_comissao))}</strong></span>
+                            <span className="text-xs text-muted">{f.qtd_lancamentos} receb. · {formatarMoeda(Number(f.valor_recebido))} → <strong className="text-navy text-sm">{formatarMoeda(Number(f.valor_comissao))}</strong></span>
                             <button onClick={() => baixarDemonstrativo(f)} disabled={salvando} className={botaoCls('secundario', 'sm')}><Icone emoji="📄" /> Demonstrativo</button>
                             {f.assinatura_status === 'ASSINADO' && f.pdf_assinado_path && <button onClick={() => acaoAssinatura(f, 'baixar')} disabled={salvando} className={botaoCls('secundario', 'sm')}><Icone emoji="⬇" /> Assinado</button>}
                             {gestao && f.status === 'FECHADO' && (
@@ -370,7 +370,7 @@ export default function ComissoesPage() {
                             )}
                           </div>
                         </div>
-                        <p className="text-[11px] text-gray-400 mt-1">
+                        <p className="text-[11px] text-subtle mt-1">
                           Fechado por {f.fechado_por} em {new Date(f.fechado_em).toLocaleString('pt-BR')}
                           {f.assinatura_enviada_em ? ` · enviado p/ assinatura por ${f.assinatura_enviada_por} em ${new Date(f.assinatura_enviada_em).toLocaleString('pt-BR')}` : ''}
                           {f.assinado_em ? ` · assinado em ${new Date(f.assinado_em).toLocaleString('pt-BR')}` : ''}
@@ -391,7 +391,7 @@ export default function ComissoesPage() {
                   <div className={`${card} border-sky-200`}>
                     <button onClick={() => setAberto(aberto === 'aguard' ? null : 'aguard')} className="w-full text-left">
                       <h2 className="text-sm font-semibold text-sky-700">{aberto === 'aguard' ? '▾' : '▸'} BV aguardando quitação da OS ({porFicha.size} OS · previsto {formatarMoeda(totalPrevisto)})</h2>
-                      <p className="text-[11px] text-gray-500 mt-1">O BV só é liberado quando o faturamento da OS estiver quitado pelo cliente (nada a faturar e todos os títulos pagos). Os recebimentos abaixo entram juntos no mês da quitação.</p>
+                      <p className="text-[11px] text-muted mt-1">O BV só é liberado quando o faturamento da OS estiver quitado pelo cliente (nada a faturar e todos os títulos pagos). Os recebimentos abaixo entram juntos no mês da quitação.</p>
                     </button>
                     {aberto === 'aguard' && (
                       <div className="overflow-x-auto mt-3">
@@ -430,7 +430,7 @@ export default function ComissoesPage() {
                 <div className={`${card} border-amber-200`}>
                   <button onClick={() => setAberto(aberto === 'pend' ? null : 'pend')} className="w-full text-left">
                     <h2 className="text-sm font-semibold text-amber-700">{aberto === 'pend' ? '▾' : '▸'} Recebimentos sem comissão neste mês ({painel.pendencias.length})</h2>
-                    <p className="text-[11px] text-gray-500 mt-1">Título sem nº de ficha, ficha não importada ou ficha sem vendedor — não geram comissão até serem resolvidos.{painel.pendenciasAnteriores ? ` Há mais ${painel.pendenciasAnteriores} de meses anteriores.` : ''}</p>
+                    <p className="text-[11px] text-muted mt-1">Título sem nº de ficha, ficha não importada ou ficha sem vendedor — não geram comissão até serem resolvidos.{painel.pendenciasAnteriores ? ` Há mais ${painel.pendenciasAnteriores} de meses anteriores.` : ''}</p>
                   </button>
                   {aberto === 'pend' && (
                     <div className="overflow-x-auto mt-3">
@@ -441,7 +441,7 @@ export default function ComissoesPage() {
                             <tr key={i} className={tab.linha}>
                               <td className="p-1.5 whitespace-nowrap">{formatarDataBR(p.recebido_em)}</td>
                               <td className="p-1.5">{p.cliente}</td>
-                              <td className="p-1.5 text-gray-500 max-w-[320px] truncate" title={p.descricao}>{p.descricao}</td>
+                              <td className="p-1.5 text-muted max-w-[320px] truncate" title={p.descricao}>{p.descricao}</td>
                               <td className="p-1.5 text-amber-700 font-semibold whitespace-nowrap">{p.motivo}</td>
                               <td className="p-1.5 text-right whitespace-nowrap">{formatarMoeda(p.valor)}</td>
                             </tr>
@@ -458,7 +458,7 @@ export default function ComissoesPage() {
           {!carregando && painel && aba === 'taxas' && gestao && (
             <div className={card}>
               <h2 className="text-sm font-semibold text-navy mb-1">Regra de comissão por vendedor</h2>
-              <p className="text-xs text-gray-500 mb-4">
+              <p className="text-xs text-muted mb-4">
                 <strong>% cheia de locação</strong> = preço da tabela padrão e todos os dias do evento cobrados. Deu desconto sobre a tabela → vale a % da <strong>faixa de desconto</strong>.
                 Cobrou menos dias que o evento → tira os pontos da <strong>faixa de prazo</strong>. Acima da última faixa vale a última. Serviços: % própria; frete não comissiona.
                 As % iniciais vieram do P2S — ajuste aqui (não volta para o P2S). Mudança vale para o que ainda não foi fechado.
@@ -471,8 +471,8 @@ export default function ComissoesPage() {
               </div>
               <div className="mt-6 border-t border-line pt-4 flex flex-wrap items-end gap-3">
                 <div>
-                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Comissões contam a partir de</label>
-                  <input type="date" value={inicio} onChange={e => setInicio(e.target.value)} className="border border-line-strong rounded-lg px-3 py-2 text-sm" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Comissões contam a partir de</label>
+                  <input type="date" value={inicio} onChange={e => setInicio(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <button disabled={salvando || !inicio} onClick={async () => {
                   setSalvando(true);
@@ -482,7 +482,7 @@ export default function ComissoesPage() {
                   toast('Início das comissões salvo.', 'success');
                   setRecarregar(x => x + 1);
                 }} className={botaoCls('primario', 'sm')}>Salvar</button>
-                <p className="text-[11px] text-gray-400 max-w-md">Recebimentos antes desta data não entram (o que já foi pago por fora).</p>
+                <p className="text-[11px] text-subtle max-w-md">Recebimentos antes desta data não entram (o que já foi pago por fora).</p>
               </div>
             </div>
           )}

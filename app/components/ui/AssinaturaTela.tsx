@@ -81,10 +81,10 @@ export default function AssinaturaTela({ onChange, altura = 180 }: { onChange: (
           onPointerUp={() => { if (desenhando.current) { desenhando.current = false; ultimo.current = null; exportar(); } }}
           onPointerCancel={() => { desenhando.current = false; ultimo.current = null; }}
         />
-        {vazio && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-semibold text-gray-300">Assine aqui com o dedo</span>}
+        {vazio && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-xs font-semibold text-subtle">Assine aqui com o dedo</span>}
         <div className="pointer-events-none absolute left-6 right-6 bottom-8 border-b border-line-strong" />
       </div>
-      <button type="button" onClick={limpar} className="mt-2 text-[11px] font-bold text-gray-500 hover:text-red-600">↺ Limpar assinatura</button>
+      <button type="button" onClick={limpar} className="mt-2 text-[11px] font-bold text-muted hover:text-red-600">↺ Limpar assinatura</button>
     </div>
   );
 }

@@ -89,8 +89,8 @@ const mascaraCelular = (v: string) => {
   return d.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d)/, '$1-$2');
 };
 
-const inp = 'w-full p-1.5 border border-gray-200 rounded text-xs disabled:bg-gray-200 disabled:text-gray-500';
-const lbl = 'text-[12px] font-medium text-gray-500 block mb-0.5';
+const inp = 'w-full p-1.5 border border-line rounded text-xs disabled:bg-line disabled:text-muted';
+const lbl = 'text-[12px] font-medium text-muted block mb-0.5';
 
 export default function QuadroPensaoAlimenticia({
   pensoes, onChange, ops, mesReferencia, bases, soDocumental, semTabela, conferencia,
@@ -132,14 +132,14 @@ export default function QuadroPensaoAlimenticia({
           const linhaMes = bases && ativa && !soDocumental ? pensoesDoHolerite([{ ...p, id: p.id }], mesReferencia, bases)[0] : null;
           const opsDela = p.id ? ops.filter(o => o.pensao_id === p.id) : [];
           return (
-            <div key={p.id ?? `nova-${idx}`} className={`p-3 border rounded-lg relative group ${encerrada ? 'bg-gray-100 border-gray-200' : 'bg-purple-50/30 border-purple-100'}`}>
+            <div key={p.id ?? `nova-${idx}`} className={`p-3 border rounded-lg relative group ${encerrada ? 'bg-surface-muted border-line' : 'bg-purple-50/30 border-purple-100'}`}>
               <button onClick={() => remover(idx)} title={opsDela.length ? 'Já gerou OP: use a competência final para encerrar' : 'Excluir'}
                 className={`${botaoCls('perigo', 'md')} w-5`}>X</button>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 <div className="col-span-2 md:col-span-4 flex items-center gap-2">
                   <input type="text" placeholder="Descrição (ex.: PENSÃO — FILHOS / PROCESSO Nº)" value={p.descricao} onChange={e => alterar(idx, { descricao: e.target.value })} className={`${inp} uppercase`} />
-                  {encerrada && <span className="text-[11px] bg-gray-300 text-gray-600 px-2 py-0.5 rounded font-semibold whitespace-nowrap"><Icone emoji="⏹" /> Encerrada</span>}
+                  {encerrada && <span className="text-[11px] bg-line-strong text-muted px-2 py-0.5 rounded font-semibold whitespace-nowrap"><Icone emoji="⏹" /> Encerrada</span>}
                 </div>
 
                 <div>
@@ -177,16 +177,16 @@ export default function QuadroPensaoAlimenticia({
                   <label className={lbl}>Competência final (opcional)</label>
                   <div className="flex gap-1">
                     <input type="month" value={p.mes_fim || ''} min={p.mes_inicio || undefined} onChange={e => alterar(idx, { mes_fim: e.target.value || null })} className={inp} />
-                    {p.mes_fim && <button onClick={() => alterar(idx, { mes_fim: null })} title="Sem fim" className="text-[11px] font-bold text-gray-500 px-1">✕</button>}
+                    {p.mes_fim && <button onClick={() => alterar(idx, { mes_fim: null })} title="Sem fim" className="text-[11px] font-bold text-muted px-1">✕</button>}
                   </div>
                 </div>
                 <div className="col-span-2 md:col-span-4">
-                  <label className="flex items-start gap-1.5 text-[12px] font-medium text-gray-600 cursor-pointer">
+                  <label className="flex items-start gap-1.5 text-[12px] font-medium text-muted cursor-pointer">
                     <input type="checkbox" className="mt-0.5" checked={p.usar_valor_contabilidade}
                       onChange={e => alterar(idx, { usar_valor_contabilidade: e.target.checked, ...(e.target.checked ? { incide_13: true, incide_ferias: true } : {}) })} />
                     <span>
                       Usar o valor descontado pela contabilidade
-                      <span className="block text-[11px] font-medium normal-case text-gray-500">
+                      <span className="block text-[11px] font-medium normal-case text-muted">
                         Em cada pagamento (holerite, 13º e férias), o desconto e a OP usam a pensão lida no documento da contabilidade. Sem o documento importado, vale o {p.tipo_valor === 'PERCENTUAL' ? 'percentual' : 'valor fixo'} acima.
                       </span>
                     </span>
@@ -194,15 +194,15 @@ export default function QuadroPensaoAlimenticia({
                 </div>
                 {p.tipo_valor === 'PERCENTUAL' || p.usar_valor_contabilidade ? (
                   <div className="col-span-2 flex items-end gap-4 pb-1">
-                    <label className="flex items-center gap-1.5 text-[12px] font-medium text-gray-600 cursor-pointer">
+                    <label className="flex items-center gap-1.5 text-[12px] font-medium text-muted cursor-pointer">
                       <input type="checkbox" checked={p.incide_13} onChange={e => alterar(idx, { incide_13: e.target.checked })} /> Desconta no 13º
                     </label>
-                    <label className="flex items-center gap-1.5 text-[12px] font-medium text-gray-600 cursor-pointer">
+                    <label className="flex items-center gap-1.5 text-[12px] font-medium text-muted cursor-pointer">
                       <input type="checkbox" checked={p.incide_ferias} onChange={e => alterar(idx, { incide_ferias: e.target.checked })} /> Desconta nas férias
                     </label>
                   </div>
                 ) : (
-                  <div className="col-span-2 flex items-end pb-1"><span className="text-[12px] font-medium text-gray-400">Valor fixo: só no holerite mensal (13º e férias só em percentual)</span></div>
+                  <div className="col-span-2 flex items-end pb-1"><span className="text-[12px] font-medium text-subtle">Valor fixo: só no holerite mensal (13º e férias só em percentual)</span></div>
                 )}
 
                 <div className="col-span-2 md:col-span-4 border-t border-purple-100 pt-2 mt-1">
@@ -279,14 +279,14 @@ export default function QuadroPensaoAlimenticia({
                       <Icone emoji="💸" /> Desconto em {mesBR(mesReferencia)}: {formatarMoeda(linhaMes.valor)} <span className="font-semibold text-purple-600 normal-case">({linhaMes.formula})</span>
                     </p>
                   ) : (
-                    <p className="text-[12px] font-medium text-gray-500">{ativa ? 'Sem valor neste mês (base zerada)' : `Fora da vigência em ${mesBR(mesReferencia)}`}</p>
+                    <p className="text-[12px] font-medium text-muted">{ativa ? 'Sem valor neste mês (base zerada)' : `Fora da vigência em ${mesBR(mesReferencia)}`}</p>
                   )}
                   {!p.id && <p className="text-[11px] font-semibold text-purple-600 mt-0.5">Salve para valer no fechamento</p>}
                   {opsDela.length > 0 && (
                     <div className="mt-1 flex flex-wrap gap-1">
                       {opsDela.slice(0, 8).map(o => (
                         <span key={o.numero_op} title={`Vencimento ${dataBR(o.data_vencimento)}`}
-                          className={`text-[11px] font-semibold px-2 py-0.5 rounded ${o.status === 'PAGO' || o.pago_em ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : o.status === 'REPROVADA' ? 'bg-gray-200 text-gray-500 line-through' : 'bg-amber-50 text-amber-700 ring-amber-200'}`}>
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded ${o.status === 'PAGO' || o.pago_em ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : o.status === 'REPROVADA' ? 'bg-line text-muted line-through' : 'bg-amber-50 text-amber-700 ring-amber-200'}`}>
                           OP #{o.numero_op} · {rotuloReferencia(o.pensao_referencia)} · {formatarMoeda(Number(o.total_geral))} · {o.status === 'PENDENTE' && o.pago_em ? 'NO BANCO' : o.status}
                         </span>
                       ))}
@@ -297,7 +297,7 @@ export default function QuadroPensaoAlimenticia({
             </div>
           );
         })}
-        {pensoes.length === 0 && <p className="text-[12px] text-gray-400 font-medium text-center py-2">Nenhuma pensão alimentícia cadastrada</p>}
+        {pensoes.length === 0 && <p className="text-[12px] text-subtle font-medium text-center py-2">Nenhuma pensão alimentícia cadastrada</p>}
       </div>
       {pensoes.some(p => p.id) && conferencia}
     </div>

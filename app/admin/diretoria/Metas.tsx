@@ -72,10 +72,10 @@ export default function Metas({ accessToken, empresaId, empresaNome }: { accessT
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
           <p className="text-sm font-bold text-navy">Metas mensais — {empresaNome}</p>
-          <p className="text-xs text-gray-500">Em reais. Deixe em branco o que não tiver meta. Tetos: o Diretor avisa ao passar de 80% e de 100% (OPs) ou do teto (inadimplência).</p>
+          <p className="text-xs text-muted">Em reais. Deixe em branco o que não tiver meta. Tetos: o Diretor avisa ao passar de 80% e de 100% (OPs) ou do teto (inadimplência).</p>
         </div>
         <div className="flex items-center gap-2">
-          <select value={ano} onChange={e => setAno(Number(e.target.value))} className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 text-navy">
+          <select value={ano} onChange={e => setAno(Number(e.target.value))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
             {[anoAtual - 1, anoAtual, anoAtual + 1].map(a => <option key={a} value={a}>{a}</option>)}
           </select>
           <button onClick={salvar} disabled={salvando || !alterados.length}
@@ -89,21 +89,21 @@ export default function Metas({ accessToken, empresaId, empresaNome }: { accessT
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mb-4">
           {(progresso.metas as any[]).filter(m => m.meta).map(m => (
             <div key={m.tipo} className="bg-canvas rounded-lg p-3">
-              <p className="text-[12px] font-medium text-gray-500">{TIPOS.find(t => t.tipo === m.tipo)?.rotulo} · mês atual</p>
+              <p className="text-[12px] font-medium text-muted">{TIPOS.find(t => t.tipo === m.tipo)?.rotulo} · mês atual</p>
               <p className="text-sm font-bold text-navy mt-0.5">{m.realizado == null ? 'sem dado' : `${String(m.pct_da_meta).replace('.', ',')}%`}</p>
-              <p className="text-[11px] text-gray-500">{m.realizado == null ? '' : `${formatarMoeda(m.realizado)} de ${formatarMoeda(m.meta)}`}</p>
+              <p className="text-[11px] text-muted">{m.realizado == null ? '' : `${formatarMoeda(m.realizado)} de ${formatarMoeda(m.meta)}`}</p>
             </div>
           ))}
         </div>
       )}
 
-      {valores === null ? <p className="text-xs text-gray-400">Carregando…</p> : (
+      {valores === null ? <p className="text-xs text-subtle">Carregando…</p> : (
         <div className="overflow-x-auto">
           <table className={`${tab.tabela} min-w-[640px]`}>
             <thead>
               <tr className={tab.cabecalho}>
                 <th className={`${tab.th} pr-2`}>Mês</th>
-                {TIPOS.map(t => <th key={t.tipo} className="pb-2 pr-2" title={t.ajuda}>{t.rotulo}<span className="block normal-case font-medium text-gray-400">{t.ajuda}</span></th>)}
+                {TIPOS.map(t => <th key={t.tipo} className="pb-2 pr-2" title={t.ajuda}>{t.rotulo}<span className="block normal-case font-medium text-subtle">{t.ajuda}</span></th>)}
                 <th className={tab.th} />
               </tr>
             </thead>
@@ -111,7 +111,7 @@ export default function Metas({ accessToken, empresaId, empresaNome }: { accessT
               {MESES.map((nome, i) => {
                 const mes = i + 1;
                 return (
-                  <tr key={mes} className="border-t border-gray-100">
+                  <tr key={mes} className="border-t border-line">
                     <td className="py-1.5 pr-2 font-semibold text-navy">{nome}</td>
                     {TIPOS.map(t => {
                       const k = `${mes}:${t.tipo}`;
@@ -120,7 +120,7 @@ export default function Metas({ accessToken, empresaId, empresaNome }: { accessT
                         <td key={t.tipo} className="py-1 pr-2">
                           <input type="text" inputMode="numeric" value={valores[k] || ''} placeholder="—"
                             onChange={e => setValores({ ...valores, [k]: mascaraMoedaBR(e.target.value) })}
-                            className={`w-full p-1.5 border rounded-md text-right font-semibold outline-none focus:border-accent ${mudou ? 'border-accent bg-blue-50' : 'border-gray-200 bg-gray-50'} text-gray-700`} />
+                            className={`w-full p-1.5 border rounded-md text-right font-semibold outline-none focus:border-accent ${mudou ? 'border-accent bg-blue-50' : 'border-line bg-surface-alt'} text-ink`} />
                         </td>
                       );
                     })}

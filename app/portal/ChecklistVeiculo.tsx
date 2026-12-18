@@ -168,7 +168,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
   const veiculoDoChecklistAberto = veiculos.find(v => v.id === checklistAberto?.veiculo_id);
 
   if (carregando) {
-    return <p className="text-center py-12 text-gray-400 font-semibold">Carregando...</p>;
+    return <p className="text-center py-12 text-subtle font-semibold">Carregando...</p>;
   }
 
   return (
@@ -185,30 +185,30 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
             <h3 className="font-bold text-navy text-sm"><Icone emoji="🚚" /> Iniciar Checklist de Saída</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Veículo</label>
-                <select value={veiculoId} onChange={e => escolherVeiculo(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
+                <label className="block text-[12px] font-medium text-muted mb-1">Veículo</label>
+                <select value={veiculoId} onChange={e => escolherVeiculo(e.target.value)} className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">— Selecione —</option>
                   {veiculos.map(v => <option key={v.id} value={v.id}>{v.apelido} ({v.placa}){v.rodizioHoje?.aplica ? ' — RODÍZIO HOJE' : ''}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Destino</label>
-                <input type="text" value={destino} onChange={e => setDestino(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Destino</label>
+                <input type="text" value={destino} onChange={e => setDestino(e.target.value)} className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">KM Inicial</label>
-                <input type="number" value={kmInicial} onChange={e => setKmInicial(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" />
+                <label className="block text-[12px] font-medium text-muted mb-1">KM Inicial</label>
+                <input type="number" value={kmInicial} onChange={e => setKmInicial(e.target.value)} className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Combustível</label>
-                <select value={combustivelSaida} onChange={e => setCombustivelSaida(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
+                <label className="block text-[12px] font-medium text-muted mb-1">Combustível</label>
+                <select value={combustivelSaida} onChange={e => setCombustivelSaida(e.target.value)} className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">— Selecione —</option>
                   {NIVEIS_COMBUSTIVEL.map(n => <option key={n} value={n}>{n}</option>)}
                 </select>
               </div>
             </div>
             {rodizio && (
-              <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-3 space-y-2">
+              <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 space-y-2">
                 <p className="text-[13px] font-bold text-amber-900"><Icone emoji="🚦" /> Rodízio hoje — placa final {rodizio.final}</p>
                 <p className="text-[12px] text-amber-900">
                   {rodizio.motivo}
@@ -230,7 +230,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
                   </label>
                   {rodizioOpcao === 'AUTORIZADO_GESTOR' && (
                     <input type="text" value={rodizioGestor} onChange={e => setRodizioGestor(e.target.value)} placeholder="Nome do gestor que autorizou"
-                      className="w-full p-2.5 border border-gray-300 rounded-lg text-sm bg-white" />
+                      className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   )}
                 </div>
               </div>
@@ -239,18 +239,18 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
         ) : (
           <>
             <h3 className="font-bold text-navy text-sm"><Icone emoji="🔁" /> Finalizar Checklist de Retorno</h3>
-            <p className="text-xs text-gray-500 -mt-2">
+            <p className="text-xs text-muted -mt-2">
               {veiculoDoChecklistAberto ? `${veiculoDoChecklistAberto.apelido} (${veiculoDoChecklistAberto.placa})` : 'Veículo'}
               {checklistAberto?.destino ? ` · Destino: ${checklistAberto.destino}` : ''} · Saída em {fmtDataHora(checklistAberto?.saida_em)}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">KM Final</label>
-                <input type="number" value={kmFinal} onChange={e => setKmFinal(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" />
+                <label className="block text-[12px] font-medium text-muted mb-1">KM Final</label>
+                <input type="number" value={kmFinal} onChange={e => setKmFinal(e.target.value)} className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Combustível</label>
-                <select value={combustivelRetorno} onChange={e => setCombustivelRetorno(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
+                <label className="block text-[12px] font-medium text-muted mb-1">Combustível</label>
+                <select value={combustivelRetorno} onChange={e => setCombustivelRetorno(e.target.value)} className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">— Selecione —</option>
                   {NIVEIS_COMBUSTIVEL.map(n => <option key={n} value={n}>{n}</option>)}
                 </select>
@@ -260,7 +260,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
         )}
 
         <div>
-          <h4 className="text-[11px] font-bold text-gray-500 mb-2">Checklist</h4>
+          <h4 className="text-[11px] font-bold text-muted mb-2">Checklist</h4>
           <div className="space-y-1.5">
             {itensModelo.map(item => (
               <label key={item.id} className="flex items-center gap-2 bg-surface-alt rounded-lg border border-line px-3 py-2 cursor-pointer">
@@ -273,11 +273,11 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
 
         <div>
           <div className="flex justify-between items-center mb-2">
-            <h4 className="text-[11px] font-bold text-gray-500">Avarias (opcional)</h4>
+            <h4 className="text-[11px] font-bold text-muted">Avarias (opcional)</h4>
             <button onClick={adicionarAvaria} className="text-[11px] font-bold text-accent"><Icone emoji="➕" /> Adicionar</button>
           </div>
           {avarias.length === 0 ? (
-            <p className="text-[11px] text-gray-400">Nenhuma avaria reportada.</p>
+            <p className="text-[11px] text-subtle">Nenhuma avaria reportada.</p>
           ) : (
             <div className="space-y-2">
               {avarias.map((a, idx) => (
@@ -286,7 +286,7 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
                     <input
                       type="text" placeholder="Descreva a avaria..." value={a.descricao}
                       onChange={e => atualizarAvaria(idx, { descricao: e.target.value })}
-                      className="flex-1 p-2 border border-gray-300 rounded text-xs"
+                      className="flex-1 text-[13px] h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     />
                     <button onClick={() => removerAvaria(idx)} className="text-red-500 text-xs font-bold px-2">✕</button>
                   </div>
@@ -307,16 +307,16 @@ export default function ChecklistVeiculo({ accessToken }: { accessToken: string 
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-line p-4 md:p-5">
-        <h4 className="text-[11px] font-bold text-gray-500 mb-3">Meu Histórico</h4>
+        <h4 className="text-[11px] font-bold text-muted mb-3">Meu Histórico</h4>
         {historico.length === 0 ? (
-          <p className="text-[11px] text-gray-400">Nenhum checklist registrado ainda.</p>
+          <p className="text-[11px] text-subtle">Nenhum checklist registrado ainda.</p>
         ) : (
           <div className="space-y-2">
             {historico.map(c => (
               <div key={c.id} className="flex items-center justify-between bg-surface-alt rounded-lg border border-line px-3 py-2.5">
                 <div>
                   <p className="text-[13px] font-bold text-navy">{c.veiculo ? `${c.veiculo.apelido} (${c.veiculo.placa})` : 'Veículo'}</p>
-                  <p className="text-[11px] text-gray-400">{fmtDataHora(c.saida_em)} → {fmtDataHora(c.retorno_em)}</p>
+                  <p className="text-[11px] text-subtle">{fmtDataHora(c.saida_em)} → {fmtDataHora(c.retorno_em)}</p>
                 </div>
                 <span className={`text-[11px] font-semibold px-2 py-1 rounded-full border ${c.status === 'FINALIZADO' ? 'bg-green-100 text-green-700 border-green-300' : 'bg-blue-100 text-blue-700 border-blue-300'}`}>
                   {c.status === 'FINALIZADO' ? 'Finalizado' : 'Em Andamento'}

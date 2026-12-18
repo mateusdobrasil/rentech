@@ -96,7 +96,7 @@ function FuncionarioCard({ dragId, nome, cargo, arrastando, confirmado, notifica
           ) : null}
         </div>
       </div>
-      {cargo && <p className="text-[11px] text-gray-400 font-medium truncate">{cargo}</p>}
+      {cargo && <p className="text-[11px] text-subtle font-medium truncate">{cargo}</p>}
     </div>
   );
 }
@@ -125,10 +125,10 @@ function Pool({ funcionarios, turnosPorNome, selecionados, onSelecionar, onColoc
               {todosSelecionados ? 'Limpar seleção' : 'Selecionar todos'}
             </button>
           )}
-          <span className="text-[11px] font-semibold text-gray-400">{funcionarios.length}</span>
+          <span className="text-[11px] font-semibold text-subtle">{funcionarios.length}</span>
         </div>
       </div>
-      <p className="text-[11px] text-gray-400 mb-2">
+      <p className="text-[11px] text-subtle mb-2">
         Toque em um ou mais colaboradores e depois em &quot;Colocar aqui&quot; no local desejado, pra colocar todos de uma vez (ou arraste, se preferir um por vez). Dá pra tocar na mesma pessoa mais de uma vez, pra colocar mais de um turno no dia.
       </p>
       {algumTurnoSelecionado && (
@@ -148,7 +148,7 @@ function Pool({ funcionarios, turnosPorNome, selecionados, onSelecionar, onColoc
             onClick={() => onSelecionar(`pool:${f.nome_completo}`)}
           />
         ))}
-        {funcionarios.length === 0 && <p className="text-[11px] text-gray-400 py-2">Nenhum colaborador nesse departamento.</p>}
+        {funcionarios.length === 0 && <p className="text-[11px] text-subtle py-2">Nenhum colaborador nesse departamento.</p>}
       </div>
     </div>
   );
@@ -199,7 +199,7 @@ function LocalColuna({
           {itens.length === 0 && (
             <button
               onClick={() => onRemoverLocalDia(local.id)} title="Tirar esse local da escala de hoje"
-              className="text-gray-300 hover:text-red-500 text-xs font-bold"
+              className="text-subtle hover:text-red-500 text-xs font-bold"
             >✕</button>
           )}
         </div>
@@ -211,7 +211,7 @@ function LocalColuna({
           exceção por colaborador. */}
       <div className="grid grid-cols-2 gap-1.5 mb-3 bg-white rounded-lg border border-line p-2">
         <div>
-          <label className="text-[12px] font-medium text-gray-400 block">Horário padrão</label>
+          <label className="text-[12px] font-medium text-subtle block">Horário padrão</label>
           <input
             type="time" defaultValue={contexto?.horario_padrao?.slice(0, 5) || ''}
             onBlur={e => onContextoChange(local.id, 'horario_padrao', e.target.value)}
@@ -219,7 +219,7 @@ function LocalColuna({
           />
         </div>
         <div>
-          <label className="text-[12px] font-medium text-gray-400 block">Tipo</label>
+          <label className="text-[12px] font-medium text-subtle block">Tipo</label>
           <select
             value={contexto?.tipo_id || ''}
             onChange={e => {
@@ -235,7 +235,7 @@ function LocalColuna({
           </select>
         </div>
         <div className="col-span-2">
-          <label className="text-[12px] font-medium text-gray-400 block">Evento</label>
+          <label className="text-[12px] font-medium text-subtle block">Evento</label>
           <input
             type="text" defaultValue={contexto?.evento || ''} placeholder="Ex: Rock in Rio"
             onBlur={e => onContextoChange(local.id, 'evento', e.target.value)}
@@ -243,7 +243,7 @@ function LocalColuna({
           />
         </div>
         <div className="col-span-2">
-          <label className="text-[12px] font-medium text-gray-400 block">Responsável</label>
+          <label className="text-[12px] font-medium text-subtle block">Responsável</label>
           <select
             value={contexto?.responsavel || ''}
             onChange={e => onContextoChange(local.id, 'responsavel', e.target.value)}
@@ -258,7 +258,7 @@ function LocalColuna({
           </select>
         </div>
         <div className="col-span-2">
-          <label className="text-[12px] font-medium text-gray-400 block"><Icone emoji="🚚" /> Ir para (depois daqui)</label>
+          <label className="text-[12px] font-medium text-subtle block"><Icone emoji="🚚" /> Ir para (depois daqui)</label>
           <select
             value={contexto?.vai_para_local_id || ''}
             onChange={e => {
@@ -304,7 +304,7 @@ function LocalColuna({
             </div>
           </div>
         ))}
-        {itens.length === 0 && <p className="text-[11px] text-gray-400 text-center py-4">Arraste um colaborador aqui</p>}
+        {itens.length === 0 && <p className="text-[11px] text-subtle text-center py-4">Arraste um colaborador aqui</p>}
       </div>
     </div>
   );
@@ -341,20 +341,20 @@ function CalendarioEscalasMontadas({
   return (
     <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
       <div className="flex items-center justify-between mb-4">
-        <button type="button" onClick={() => mudarMes(-1)} className="w-9 h-9 rounded-lg border border-line text-gray-500 hover:bg-surface-alt font-bold shrink-0">‹</button>
+        <button type="button" onClick={() => mudarMes(-1)} className="w-9 h-9 rounded-lg border border-line text-muted hover:bg-surface-alt font-bold shrink-0">‹</button>
         <div className="text-center">
           <h2 className="text-base md:text-base font-semibold text-navy">
             {new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
           </h2>
-          <p className="text-[12px] text-gray-400 font-medium">
+          <p className="text-[12px] text-subtle font-medium">
             {totalDias} dia(s) com escala · {totalAlocacoes} alocação(ões) no mês
           </p>
         </div>
-        <button type="button" onClick={() => mudarMes(1)} className="w-9 h-9 rounded-lg border border-line text-gray-500 hover:bg-surface-alt font-bold shrink-0">›</button>
+        <button type="button" onClick={() => mudarMes(1)} className="w-9 h-9 rounded-lg border border-line text-muted hover:bg-surface-alt font-bold shrink-0">›</button>
       </div>
 
       <div className="grid grid-cols-7 gap-1.5 text-center mb-1.5">
-        {NOMES_DIA_SEMANA.map((d, i) => <span key={i} className="text-[12px] font-medium text-gray-400">{d}</span>)}
+        {NOMES_DIA_SEMANA.map((d, i) => <span key={i} className="text-[12px] font-medium text-subtle">{d}</span>)}
       </div>
       <div className="grid grid-cols-7 gap-1.5">
         {celulas.map((dia, i) => {
@@ -372,7 +372,7 @@ function CalendarioEscalasMontadas({
                   ? 'bg-accent border-accent text-white'
                   : temEscala
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:border-emerald-400'
-                    : 'border-transparent text-gray-500 hover:bg-gray-50'
+                    : 'border-transparent text-muted hover:bg-surface-alt'
               } ${ehHoje && !selecionado ? 'ring-2 ring-accent/40' : ''}`}
             >
               <span className="text-sm font-bold">{dia}</span>
@@ -386,7 +386,7 @@ function CalendarioEscalasMontadas({
         })}
       </div>
 
-      <p className="text-[11px] text-gray-400 font-medium mt-4">
+      <p className="text-[11px] text-subtle font-medium mt-4">
         O número no dia é quantas alocações existem nele. Toque num dia pra abrir e montar/editar a escala dele.
       </p>
     </div>
@@ -412,13 +412,13 @@ function FolgaPorFuncionario({ folgas, carregando }: { folgas: FolgaFuncionario[
   const fmtFim = (d: string) => d === '9999-12-31' ? 'em aberto' : fmt(d);
 
   if (carregando) {
-    return <div className="text-center py-16 text-gray-400 font-semibold text-sm">Carregando folgas...</div>;
+    return <div className="text-center py-16 text-subtle font-semibold text-sm">Carregando folgas...</div>;
   }
   if (folgas.length === 0) {
     return (
       <div className="bg-white rounded-xl border border-line shadow-sm p-8 text-center">
-        <p className="text-gray-400 font-semibold text-sm">Nenhuma folga autorizada encontrada.</p>
-        <p className="text-[11px] text-gray-400 mt-2">
+        <p className="text-subtle font-semibold text-sm">Nenhuma folga autorizada encontrada.</p>
+        <p className="text-[11px] text-subtle mt-2">
           Aparecem aqui férias agendadas, afastamentos ativos e folgas aprovadas (WhatsApp ou abono manual do RH),
           a partir de hoje.
         </p>
@@ -428,7 +428,7 @@ function FolgaPorFuncionario({ folgas, carregando }: { folgas: FolgaFuncionario[
 
   return (
     <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
-      <p className="text-[11px] text-gray-400 mb-4">
+      <p className="text-[11px] text-subtle mb-4">
         Vem de Férias e Afastamentos + Folga/Abono aprovados — não cadastra nada aqui, só mostra o que já foi
         autorizado. Ao montar a escala, colocar alguém dessa lista num dia dentro do período avisa antes de confirmar.
       </p>
@@ -1047,10 +1047,10 @@ export default function EscalaPage() {
       <div className="max-w-6xl mx-auto px-4 md:px-8 mt-6">
         {/* EMPRESA — compartilhada pelas duas abas */}
         <div className="bg-white rounded-xl border border-line shadow-sm p-4 mb-4">
-          <label className="text-[12px] font-medium text-gray-500 mb-1 block">Empresa</label>
+          <label className="text-[12px] font-medium text-muted mb-1 block">Empresa</label>
           <select
             value={empresaId ?? ''} onChange={e => setEmpresaId(e.target.value ? Number(e.target.value) : null)}
-            className="w-full p-2.5 border border-line rounded-lg text-sm"
+            className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           >
             <option value="">Selecione...</option>
             {empresasVisiveis.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -1061,19 +1061,19 @@ export default function EscalaPage() {
         <div className="flex gap-2 mb-4">
           <button
             onClick={() => setAba('montar')}
-            className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors ${aba === 'montar' ? 'bg-navy text-white' : 'bg-white text-gray-500 border border-line hover:bg-surface-alt'}`}
+            className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors ${aba === 'montar' ? 'bg-navy text-white' : 'bg-white text-muted border border-line hover:bg-surface-alt'}`}
           >
             <Icone emoji="📋" /> Montar Escala
           </button>
           <button
             onClick={abrirAbaCalendario} disabled={!empresaId}
-            className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-40 ${aba === 'calendario' ? 'bg-navy text-white' : 'bg-white text-gray-500 border border-line hover:bg-surface-alt'}`}
+            className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-40 ${aba === 'calendario' ? 'bg-navy text-white' : 'bg-white text-muted border border-line hover:bg-surface-alt'}`}
           >
             <Icone emoji="📅" /> Escalas Montadas
           </button>
           <button
             onClick={() => setAba('folgas')} disabled={!empresaId}
-            className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-40 ${aba === 'folgas' ? 'bg-navy text-white' : 'bg-white text-gray-500 border border-line hover:bg-surface-alt'}`}
+            className={`px-4 py-2.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-40 ${aba === 'folgas' ? 'bg-navy text-white' : 'bg-white text-muted border border-line hover:bg-surface-alt'}`}
           >
             <Icone emoji="🌴" /> Folga por Funcionário
           </button>
@@ -1081,7 +1081,7 @@ export default function EscalaPage() {
 
         {aba === 'calendario' ? (
           !empresaId ? (
-            <div className="text-center py-16 text-gray-400 font-semibold text-sm">Selecione uma empresa para ver o calendário.</div>
+            <div className="text-center py-16 text-subtle font-semibold text-sm">Selecione uma empresa para ver o calendário.</div>
           ) : (
             <CalendarioEscalasMontadas
               data={data} mesAno={mesCalendario} diasComEscala={diasComEscala}
@@ -1090,7 +1090,7 @@ export default function EscalaPage() {
           )
         ) : aba === 'folgas' ? (
           !empresaId ? (
-            <div className="text-center py-16 text-gray-400 font-semibold text-sm">Selecione uma empresa para ver as folgas.</div>
+            <div className="text-center py-16 text-subtle font-semibold text-sm">Selecione uma empresa para ver as folgas.</div>
           ) : (
             <FolgaPorFuncionario folgas={folgas} carregando={carregandoFolgas} />
           )
@@ -1100,20 +1100,20 @@ export default function EscalaPage() {
             <div className="bg-white rounded-xl border border-line shadow-sm p-4 mb-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-[12px] font-medium text-gray-500 mb-1 block">Departamento</label>
+                  <label className="text-[12px] font-medium text-muted mb-1 block">Departamento</label>
                   <select
                     value={departamento} onChange={e => setDepartamento(e.target.value)}
-                    className="w-full p-2.5 border border-line rounded-lg text-sm"
+                    className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   >
                     <option value="">Selecione...</option>
                     {departamentosCatalogo.map(d => <option key={d} value={d}>{d}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="text-[12px] font-medium text-gray-500 mb-1 block">Data</label>
+                  <label className="text-[12px] font-medium text-muted mb-1 block">Data</label>
                   <input
                     type="date" value={data} onChange={e => setData(e.target.value)}
-                    className="w-full p-2.5 border border-line rounded-lg text-sm"
+                    className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   />
                 </div>
               </div>
@@ -1140,9 +1140,9 @@ export default function EscalaPage() {
             </div>
 
             {!empresaId ? (
-              <div className="text-center py-16 text-gray-400 font-semibold text-sm">Selecione uma empresa para começar.</div>
+              <div className="text-center py-16 text-subtle font-semibold text-sm">Selecione uma empresa para começar.</div>
             ) : carregandoEscala ? (
-              <div className="text-center py-16 text-gray-400 font-semibold text-sm">Carregando escala...</div>
+              <div className="text-center py-16 text-subtle font-semibold text-sm">Carregando escala...</div>
             ) : (
               <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
                 {/* A escala já montada (locais + colaboradores) aparece
@@ -1155,7 +1155,7 @@ export default function EscalaPage() {
                     onAlternarTodos={handleAlternarTodosPool}
                   />
                 ) : (
-                  <div className="rounded-xl border-2 border-dashed border-line-strong bg-white p-3 mb-6 text-center text-[11px] text-gray-400 font-semibold">
+                  <div className="rounded-xl border-2 border-dashed border-line-strong bg-white p-3 mb-6 text-center text-[11px] text-subtle font-semibold">
                     Selecione um departamento pra adicionar novos colaboradores à escala
                   </div>
                 )}
@@ -1181,7 +1181,7 @@ export default function EscalaPage() {
                     <div className="rounded-xl border-2 border-dashed border-line-strong bg-white p-3 flex flex-col gap-2">
                       {locaisDisponiveis.length > 0 && (
                         <div className="mb-1">
-                          <p className="text-[12px] font-medium text-gray-400 mb-1">Já cadastrados</p>
+                          <p className="text-[12px] font-medium text-subtle mb-1">Já cadastrados</p>
                           <div className="max-h-32 overflow-y-auto space-y-1">
                             {locaisDisponiveis.map(l => (
                               <button
@@ -1192,12 +1192,12 @@ export default function EscalaPage() {
                           </div>
                         </div>
                       )}
-                      <p className="text-[12px] font-medium text-gray-400">Ou crie um novo</p>
+                      <p className="text-[12px] font-medium text-subtle">Ou crie um novo</p>
                       <input
                         autoFocus value={novoLocalNome} onChange={e => setNovoLocalNome(e.target.value)}
                         onKeyDown={e => e.key === 'Enter' && criarLocal()}
                         placeholder="Nome do local (ex: Obra Centro)"
-                        className="w-full p-2 border border-line rounded-lg text-sm"
+                        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                       />
                       <div className="flex gap-2">
                         <button
@@ -1206,7 +1206,7 @@ export default function EscalaPage() {
                         >Criar</button>
                         <button
                           onClick={() => { setNovoLocalAberto(false); setNovoLocalNome(''); }}
-                          className="px-3 text-xs font-bold text-gray-400 hover:text-gray-600"
+                          className="px-3 text-xs font-bold text-subtle hover:text-muted"
                         >Cancelar</button>
                       </div>
                     </div>

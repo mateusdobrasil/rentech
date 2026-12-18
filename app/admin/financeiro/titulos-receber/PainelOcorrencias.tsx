@@ -52,13 +52,13 @@ export default function PainelOcorrencias({ accessToken, nomeEmpresa, onMudou }:
                 <td className="px-3 py-2"><a href={`/admin/estoque/manutencao?ocorrencia=${it.id}`} className="font-bold text-navy hover:underline">#{it.id}</a> <Selo tom={it.tipo === 'EXTRAVIO' ? 'perigo' : 'alerta'}>{it.tipo === 'EXTRAVIO' ? 'Extravio' : 'Avaria'}</Selo>
                   <span className="block text-[12px]">{it.equipamento}</span>
                   <span className={`text-[11px] px-1 rounded ${corSeloEmpresa(it.empresa_id)}`}>{nomeEmpresa(it.empresa_id)}</span></td>
-                <td className="px-3 py-2">{it.cliente || '—'}{it.os && <span className="block text-[11px] text-gray-500">{it.os}</span>}</td>
-                <td className="px-3 py-2 text-[12px]">{it.parcelas}x · 1º venc. {formatarDataBR(it.primeiro_vencimento)}{it.parcelas > 1 ? ` · a cada ${it.intervalo_dias} dias` : ''}{it.condicao && <span className="block text-gray-500">{it.condicao}</span>}<span className="block text-[11px] text-gray-400">por {it.definida_por}</span></td>
+                <td className="px-3 py-2">{it.cliente || '—'}{it.os && <span className="block text-[11px] text-muted">{it.os}</span>}</td>
+                <td className="px-3 py-2 text-[12px]">{it.parcelas}x · 1º venc. {formatarDataBR(it.primeiro_vencimento)}{it.parcelas > 1 ? ` · a cada ${it.intervalo_dias} dias` : ''}{it.condicao && <span className="block text-muted">{it.condicao}</span>}<span className="block text-[11px] text-subtle">por {it.definida_por}</span></td>
                 <td className="px-3 py-2 text-right font-semibold whitespace-nowrap">{formatarMoeda(it.valor)}</td>
                 <td className="px-3 py-2 text-right whitespace-nowrap">
                   {it.pedido_pendente ? <Selo tom="alerta">pedido na gestão</Selo>
                     : pode ? <button disabled={ocupado === it.id} onClick={() => formalizar(it)} className={botaoCls('sucesso', 'sm')}>{ocupado === it.id ? 'Gerando...' : 'Formalizar'}</button>
-                      : <span className="text-[11px] text-gray-400">só Financeiro</span>}
+                      : <span className="text-[11px] text-subtle">só Financeiro</span>}
                 </td>
               </tr>
             ))}

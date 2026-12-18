@@ -160,12 +160,12 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
 }) => {
   const v = dados;
   return (
-    <div className="holerite-doc w-full max-w-5xl bg-white p-2 md:p-8 border border-gray-200 shadow-lg print:border-none print:shadow-none print:p-0 print:max-w-none mb-8 print:mb-0">
+    <div className="holerite-doc w-full max-w-5xl bg-white p-2 md:p-8 border border-line shadow-lg print:border-none print:shadow-none print:p-0 print:max-w-none mb-8 print:mb-0">
       <div className="flex justify-between items-start border-b-2 border-black pb-3 mb-3">
         <Image src={logoColorido} alt="Rentech Logo" width={140} height={44} />
         <div className="text-right">
           <h1 className="text-lg font-semibold text-navy print:text-black">Demonstrativo de Pagamento</h1>
-          <p className="text-sm font-semibold text-gray-700">Competência: {formatarMesAnoBR(mesRef)}</p>
+          <p className="text-sm font-semibold text-ink">Competência: {formatarMesAnoBR(mesRef)}</p>
           <p className="text-sm font-bold text-emerald-700 print:text-black">Pagamento: {competenciaParaPagamento(mesRef)}</p>
           {!fechamento && <p className="text-[10px] font-semibold text-amber-600 print:hidden">Prévia — folha em aberto</p>}
         </div>
@@ -174,27 +174,27 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
       <table className="w-full text-xs border-2 border-black mb-3 uppercase font-semibold">
         <tbody>
           <tr className="border-b border-black">
-            <td className="p-1.5 w-32 border-r border-black bg-gray-100">NOME:</td>
+            <td className="p-1.5 w-32 border-r border-black bg-surface-muted">NOME:</td>
             <td className="p-1.5" colSpan={3}>{nome}</td>
           </tr>
           <tr className="border-b border-black">
-            <td className="p-1.5 w-32 border-r border-black bg-gray-100">REGRA CONTRATO:</td>
+            <td className="p-1.5 w-32 border-r border-black bg-surface-muted">REGRA CONTRATO:</td>
             <td className="p-1.5 border-r border-black">{v.tipoContrato}</td>
-            <td className="p-1.5 w-28 border-r border-black bg-gray-100">SITUAÇÃO:</td>
+            <td className="p-1.5 w-28 border-r border-black bg-surface-muted">SITUAÇÃO:</td>
             <td className="p-1.5">{v.ativo ? 'ATIVO' : 'INATIVO'}</td>
           </tr>
           <tr>
-            <td className="p-1.5 w-32 border-r border-black bg-gray-100">FUNÇÃO:</td>
+            <td className="p-1.5 w-32 border-r border-black bg-surface-muted">FUNÇÃO:</td>
             <td className="p-1.5 border-r border-black">{v.cargo}</td>
-            <td className="p-1.5 w-28 border-r border-black bg-gray-100">EMISSÃO:</td>
+            <td className="p-1.5 w-28 border-r border-black bg-surface-muted">EMISSÃO:</td>
             <td className="p-1.5">{fechamento ? new Date(fechamento.fechado_em).toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR')}</td>
           </tr>
         </tbody>
       </table>
 
       <div className="grid grid-cols-2 border-2 border-black border-b-0">
-        <div className="text-center font-bold uppercase py-0.5 border-r-2 border-black bg-gray-100 text-navy print:text-black text-xs">CRÉDITOS</div>
-        <div className="text-center font-bold uppercase py-0.5 bg-gray-100 text-navy print:text-black text-xs">DÉBITOS</div>
+        <div className="text-center font-bold uppercase py-0.5 border-r-2 border-black bg-surface-muted text-navy print:text-black text-xs">CRÉDITOS</div>
+        <div className="text-center font-bold uppercase py-0.5 bg-surface-muted text-navy print:text-black text-xs">DÉBITOS</div>
       </div>
 
       <div className="grid grid-cols-2 border-2 border-black">
@@ -207,23 +207,23 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
                 <th className="p-1 text-right uppercase tracking-wider">Valores</th>
               </tr>
             </thead>
-            <tbody className="font-semibold text-gray-800">
-              {v.salarioBaseExibido > 0 && <tr><td className="p-1">SALÁRIO BASE CONTRATUAL{v.avosSalario < 30 ? ' (PROPORCIONAL)' : ''}{v.diasFerias ? ` — ${v.diasFerias} DIA(S) DE FÉRIAS NO MÊS, PAGOS À PARTE` : ''}</td><td className="p-1 text-center border-x border-gray-300">{v.avosSalario}</td><td className="p-1 text-right">{formatCurrency(v.salarioBaseExibido)}</td></tr>}
-              {(v.complementoContratoExibido > 0 || v.reducaoSazonal) && <tr><td className="p-1">HORA EXTRA (CLASSE){v.reducaoSazonal ? ' (REDUÇÃO SAZONAL — TOTAL 50% DO CONTRATO)' : ''}</td><td className="p-1 text-center border-x border-gray-300">{v.avosSalario}</td><td className="p-1 text-right">{formatCurrency(v.complementoContratoExibido)}</td></tr>}
+            <tbody className="font-semibold text-ink">
+              {v.salarioBaseExibido > 0 && <tr><td className="p-1">SALÁRIO BASE CONTRATUAL{v.avosSalario < 30 ? ' (PROPORCIONAL)' : ''}{v.diasFerias ? ` — ${v.diasFerias} DIA(S) DE FÉRIAS NO MÊS, PAGOS À PARTE` : ''}</td><td className="p-1 text-center border-x border-line-strong">{v.avosSalario}</td><td className="p-1 text-right">{formatCurrency(v.salarioBaseExibido)}</td></tr>}
+              {(v.complementoContratoExibido > 0 || v.reducaoSazonal) && <tr><td className="p-1">HORA EXTRA (CLASSE){v.reducaoSazonal ? ' (REDUÇÃO SAZONAL — TOTAL 50% DO CONTRATO)' : ''}</td><td className="p-1 text-center border-x border-line-strong">{v.avosSalario}</td><td className="p-1 text-right">{formatCurrency(v.complementoContratoExibido)}</td></tr>}
 
               {v.regra.tipo_pagamento_fds === 'HORA_PERCENTUAL' ? (
                 <>
                   {v.totalExtra60 > 0 && (
                     <tr>
                       <td className="p-1">HORA EXTRA {v.regra.percentual_extra_semana}% (SEG A SÁB)</td>
-                      <td className="p-1 border-x border-gray-300 text-center">{formatTimeStr(v.minutosExtras60)}</td>
+                      <td className="p-1 border-x border-line-strong text-center">{formatTimeStr(v.minutosExtras60)}</td>
                       <td className="p-1 text-right">{formatCurrency(v.totalExtra60)}</td>
                     </tr>
                   )}
                   {v.totalExtra100 > 0 && (
                     <tr>
                       <td className="p-1">HORA EXTRA {v.regra.percentual_extra_dom_fer}% (DOM/FERIADO)</td>
-                      <td className="p-1 border-x border-gray-300 text-center">{formatTimeStr(v.minutosExtras100)}</td>
+                      <td className="p-1 border-x border-line-strong text-center">{formatTimeStr(v.minutosExtras100)}</td>
                       <td className="p-1 text-right">{formatCurrency(v.totalExtra100)}</td>
                     </tr>
                   )}
@@ -232,7 +232,7 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
                 v.totalDiariasFdsFechada > 0 && (
                   <tr>
                     <td className="p-1">DIÁRIAS DE FIM DE SEMANA / APOIO</td>
-                    <td className="p-1 border-x border-gray-300 text-center">{v.diasTrabalhadosFds}D</td>
+                    <td className="p-1 border-x border-line-strong text-center">{v.diasTrabalhadosFds}D</td>
                     <td className="p-1 text-right">{formatCurrency(v.totalDiariasFdsFechada)}</td>
                   </tr>
                 )
@@ -241,7 +241,7 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
               {v.totalDiariasExcedentes > 0 && (
                 <tr>
                   <td className="p-1">DIÁRIAS BÔNUS</td>
-                  <td className="p-1 border-x border-gray-300 text-center">{v.diasExcedentes}D</td>
+                  <td className="p-1 border-x border-line-strong text-center">{v.diasExcedentes}D</td>
                   <td className="p-1 text-right">{formatCurrency(v.totalDiariasExcedentes)}</td>
                 </tr>
               )}
@@ -249,18 +249,18 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
               {v.bonusAtivos.map((b, i) => (
                 <tr key={`bonus-${i}`}>
                   <td className="p-1 truncate uppercase">{b.descricao}</td>
-                  <td className="p-1 text-center border-x border-gray-300 text-[10px] font-bold">{b.recorrencia === 'MENSAL' ? 'FIXO' : 'PRÊMIO'}</td>
+                  <td className="p-1 text-center border-x border-line-strong text-[10px] font-bold">{b.recorrencia === 'MENSAL' ? 'FIXO' : 'PRÊMIO'}</td>
                   <td className="p-1 text-right">{formatCurrency(b.valor)}</td>
                 </tr>
               ))}
 
-              {v.totalVr > 0 && <tr><td className="p-1">VALE REFEIÇÃO (VR)</td><td className="p-1 border-x border-gray-300 text-center text-[10px] font-bold">{v.qtdVr} {v.qtdVr === 1 ? 'DIA' : 'DIAS'}</td><td className="p-1 text-right">{formatCurrency(v.totalVr)}</td></tr>}
-              {v.totalVt > 0 && <tr><td className="p-1">VALE TRANSPORTE (VT)</td><td className="p-1 border-x border-gray-300 text-center text-[10px] font-bold">{v.qtdVt} {v.qtdVt === 1 ? 'DIA' : 'DIAS'}</td><td className="p-1 text-right">{formatCurrency(v.totalVt)}</td></tr>}
+              {v.totalVr > 0 && <tr><td className="p-1">VALE REFEIÇÃO (VR)</td><td className="p-1 border-x border-line-strong text-center text-[10px] font-bold">{v.qtdVr} {v.qtdVr === 1 ? 'DIA' : 'DIAS'}</td><td className="p-1 text-right">{formatCurrency(v.totalVr)}</td></tr>}
+              {v.totalVt > 0 && <tr><td className="p-1">VALE TRANSPORTE (VT)</td><td className="p-1 border-x border-line-strong text-center text-[10px] font-bold">{v.qtdVt} {v.qtdVt === 1 ? 'DIA' : 'DIAS'}</td><td className="p-1 text-right">{formatCurrency(v.totalVt)}</td></tr>}
 
-              {Array.from({ length: Math.max(0, 3 - v.bonusAtivos.length) }).map((_, i) => <tr key={`esp-cred-${i}`}><td className="p-1 text-transparent">_</td><td className="border-x border-gray-300"></td><td></td></tr>)}
+              {Array.from({ length: Math.max(0, 3 - v.bonusAtivos.length) }).map((_, i) => <tr key={`esp-cred-${i}`}><td className="p-1 text-transparent">_</td><td className="border-x border-line-strong"></td><td></td></tr>)}
             </tbody>
           </table>
-          <div className="mt-auto border-t-2 border-black bg-gray-100 flex justify-between p-1.5 font-bold text-xs"><span>TOTAL CRÉDITO</span><span>{formatCurrency(v.totalCreditos)}</span></div>
+          <div className="mt-auto border-t-2 border-black bg-surface-muted flex justify-between p-1.5 font-bold text-xs"><span>TOTAL CRÉDITO</span><span>{formatCurrency(v.totalCreditos)}</span></div>
         </div>
 
         <div className="flex flex-col">
@@ -272,8 +272,8 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
                 <th className="p-1 text-right uppercase tracking-wider">Valores</th>
               </tr>
             </thead>
-            <tbody className="font-semibold text-gray-800">
-              {v.valorAdiantamento > 0 && <tr><td className="p-1">ADIANTAMENTO QUINZENAL{v.diasFerias && v.valorAdiantamentoFicha && v.valorAdiantamentoFicha !== v.valorAdiantamento ? ` (PROPORCIONAL ÀS FÉRIAS — FICHA ${formatCurrency(v.valorAdiantamentoFicha)})` : ''}</td><td className="p-1 text-center border-x border-gray-300 text-[10px] font-bold">DIA 20</td><td className="p-1 text-right">{formatCurrency(v.valorAdiantamento)}</td></tr>}
+            <tbody className="font-semibold text-ink">
+              {v.valorAdiantamento > 0 && <tr><td className="p-1">ADIANTAMENTO QUINZENAL{v.diasFerias && v.valorAdiantamentoFicha && v.valorAdiantamentoFicha !== v.valorAdiantamento ? ` (PROPORCIONAL ÀS FÉRIAS — FICHA ${formatCurrency(v.valorAdiantamentoFicha)})` : ''}</td><td className="p-1 text-center border-x border-line-strong text-[10px] font-bold">DIA 20</td><td className="p-1 text-right">{formatCurrency(v.valorAdiantamento)}</td></tr>}
 
               {v.descontosAtivos.map((d, i) => {
                 const parcelaAtual = getParcelaAtual(d.mes_inicio, mesRef);
@@ -281,7 +281,7 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
                 return (
                   <tr key={`desc-${i}`}>
                     <td className="p-1 truncate uppercase">{d.descricao}</td>
-                    <td className="p-1 text-center border-x border-gray-300 text-[10px] font-bold">{refText}</td>
+                    <td className="p-1 text-center border-x border-line-strong text-[10px] font-bold">{refText}</td>
                     <td className="p-1 text-right">{formatCurrency(d.valor_parcela)}</td>
                   </tr>
                 )
@@ -290,7 +290,7 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
               {(v.pensoes || []).map((p, i) => (
                 <tr key={`pensao-${i}`}>
                   <td className="p-1 truncate uppercase" title={p.formula}>{p.descricao}</td>
-                  <td className="p-1 text-center border-x border-gray-300 text-[10px] font-bold">PENSÃO</td>
+                  <td className="p-1 text-center border-x border-line-strong text-[10px] font-bold">PENSÃO</td>
                   <td className="p-1 text-right">{formatCurrency(p.valor)}</td>
                 </tr>
               ))}
@@ -299,36 +299,36 @@ const HoleriteDoc = ({ nome, dados, mesRef, fechamento }: {
                 v.valorDescontoFaltas > 0 ? (
                   <tr>
                     <td className="p-1">FALTAS (CONTRATO ÷ 30 POR DIA)</td>
-                    <td className="p-1 border-x border-gray-300 text-center text-[10px] font-bold">{v.diasFaltas}D</td>
+                    <td className="p-1 border-x border-line-strong text-center text-[10px] font-bold">{v.diasFaltas}D</td>
                     <td className="p-1 text-right">{formatCurrency(v.valorDescontoFaltas)}</td>
                   </tr>
                 ) : (
-                  <tr><td className="p-1 text-gray-400">FALTAS</td><td className="p-1 border-x border-gray-300 text-center">-</td><td className="p-1 text-right text-gray-400">-</td></tr>
+                  <tr><td className="p-1 text-subtle">FALTAS</td><td className="p-1 border-x border-line-strong text-center">-</td><td className="p-1 text-right text-subtle">-</td></tr>
                 )
               )}
 
-              {v.descontoVrFaltas > 0 && <tr><td className="p-1">DESC. VR POR FALTA</td><td className="p-1 border-x border-gray-300 text-center text-[10px] font-bold">{v.diasFaltas} {v.diasFaltas === 1 ? 'DIA' : 'DIAS'}</td><td className="p-1 text-right">{formatCurrency(v.descontoVrFaltas)}</td></tr>}
-              {v.descontoVtFaltas > 0 && <tr><td className="p-1">DESC. VT POR FALTA</td><td className="p-1 border-x border-gray-300 text-center text-[10px] font-bold">{v.diasFaltas} {v.diasFaltas === 1 ? 'DIA' : 'DIAS'}</td><td className="p-1 text-right">{formatCurrency(v.descontoVtFaltas)}</td></tr>}
+              {v.descontoVrFaltas > 0 && <tr><td className="p-1">DESC. VR POR FALTA</td><td className="p-1 border-x border-line-strong text-center text-[10px] font-bold">{v.diasFaltas} {v.diasFaltas === 1 ? 'DIA' : 'DIAS'}</td><td className="p-1 text-right">{formatCurrency(v.descontoVrFaltas)}</td></tr>}
+              {v.descontoVtFaltas > 0 && <tr><td className="p-1">DESC. VT POR FALTA</td><td className="p-1 border-x border-line-strong text-center text-[10px] font-bold">{v.diasFaltas} {v.diasFaltas === 1 ? 'DIA' : 'DIAS'}</td><td className="p-1 text-right">{formatCurrency(v.descontoVtFaltas)}</td></tr>}
 
-              {Array.from({ length: Math.max(0, 4 - v.descontosAtivos.length - (v.pensoes?.length || 0)) }).map((_, i) => <tr key={`esp-deb-${i}`}><td className="p-1 text-transparent">_</td><td className="border-x border-gray-300"></td><td></td></tr>)}
+              {Array.from({ length: Math.max(0, 4 - v.descontosAtivos.length - (v.pensoes?.length || 0)) }).map((_, i) => <tr key={`esp-deb-${i}`}><td className="p-1 text-transparent">_</td><td className="border-x border-line-strong"></td><td></td></tr>)}
             </tbody>
           </table>
-          <div className="mt-auto border-t-2 border-black bg-gray-100 flex justify-between p-1.5 font-bold text-xs"><span>TOTAL DÉBITO</span><span>{formatCurrency(v.totalDebitos)}</span></div>
+          <div className="mt-auto border-t-2 border-black bg-surface-muted flex justify-between p-1.5 font-bold text-xs"><span>TOTAL DÉBITO</span><span>{formatCurrency(v.totalDebitos)}</span></div>
         </div>
       </div>
 
       <table className="w-full border-x-2 border-b-2 border-black text-xs">
         <tbody>
-          <tr className="border-b border-gray-300"><td className="p-1.5 font-semibold bg-gray-100 w-2/3">Valor Líquido a Receber</td><td className="p-1.5 font-bold text-right text-base text-emerald-700 print:text-black">{formatCurrency(v.valorLiquidoReceber)}</td></tr>
-          <tr><td className="p-1.5 font-semibold bg-gray-100">Valor por Extenso</td><td className="p-1.5 font-semibold text-[10px] uppercase">{numeroParaExtenso(v.valorLiquidoReceber)}</td></tr>
+          <tr className="border-b border-line-strong"><td className="p-1.5 font-semibold bg-surface-muted w-2/3">Valor Líquido a Receber</td><td className="p-1.5 font-bold text-right text-base text-emerald-700 print:text-black">{formatCurrency(v.valorLiquidoReceber)}</td></tr>
+          <tr><td className="p-1.5 font-semibold bg-surface-muted">Valor por Extenso</td><td className="p-1.5 font-semibold text-[10px] uppercase">{numeroParaExtenso(v.valorLiquidoReceber)}</td></tr>
         </tbody>
       </table>
 
       <div className="mt-10 print:mt-8 flex-col items-center justify-center w-2/3 mx-auto hidden print:flex">
         <div className="border-t-2 border-black w-full mb-1"></div>
         <strong className="text-sm uppercase tracking-wider">{nome}</strong>
-        <p className="text-[10px] mt-0.5 text-gray-600">Assinatura de Quitação de Contrato</p>
-        <div className="mt-3 text-[10px] text-gray-500">São Paulo, ____ de ____________________ de 20____.</div>
+        <p className="text-[10px] mt-0.5 text-muted">Assinatura de Quitação de Contrato</p>
+        <div className="mt-3 text-[10px] text-muted">São Paulo, ____ de ____________________ de 20____.</div>
       </div>
     </div>
   );
@@ -1293,13 +1293,13 @@ export default function HoleritePage() {
           <div className="flex bg-surface-muted p-1 rounded-lg border border-line w-full sm:w-auto">
             <button
               onClick={() => setActiveTab('BONUS_DESCONTOS')}
-              className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${activeTab === 'BONUS_DESCONTOS' ? 'bg-navy text-white' : 'text-gray-500 hover:text-navy'}`}
+              className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${activeTab === 'BONUS_DESCONTOS' ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`}
             >
               <Icone emoji="💵" /> Bônus e Descontos
             </button>
             <button
               onClick={() => setActiveTab('HOLERITES')}
-              className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${activeTab === 'HOLERITES' ? 'bg-navy text-white' : 'text-gray-500 hover:text-navy'}`}
+              className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${activeTab === 'HOLERITES' ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`}
             >
               <Icone emoji="📄" /> Holerites
             </button>
@@ -1309,7 +1309,7 @@ export default function HoleritePage() {
                 deles. */}
             <button
               onClick={() => setActiveTab('SEPARAR')}
-              className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${activeTab === 'SEPARAR' ? 'bg-navy text-white' : 'text-gray-500 hover:text-navy'}`}
+              className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${activeTab === 'SEPARAR' ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`}
             >
               <Icone emoji="📄" /> Separar Holerites
             </button>
@@ -1322,15 +1322,15 @@ export default function HoleritePage() {
 
           {/* LISTAGEM LATERAL */}
           <aside className="w-full lg:w-80 flex-shrink-0 space-y-4">
-            <div className="bg-navy p-5 rounded-xl shadow-md text-white">
+            <div className="bg-navy p-5 rounded-xl shadow-sm text-white">
               <h2 className="font-bold mb-4">Colaboradores</h2>
               <input
                 type="text" placeholder="Buscar nome..." value={buscaGrid} onChange={e => setBuscaGrid(e.target.value)}
-                className="w-full p-2.5 rounded-lg text-sm text-white bg-[#1E3A6E] outline-none font-semibold placeholder:text-blue-200"
+                className="w-full p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold placeholder:text-blue-200"
               />
               <select
                 value={filtroContrato} onChange={e => setFiltroContrato(e.target.value)}
-                className="w-full mt-3 p-2.5 rounded-lg text-sm text-white bg-[#1E3A6E] outline-none font-semibold cursor-pointer"
+                className="w-full mt-3 p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold cursor-pointer"
               >
                 <option value="TODOS">Todos os contratos</option>
                 {contratosDisponiveis.map(c => <option key={c} value={c}>{c}</option>)}
@@ -1338,7 +1338,7 @@ export default function HoleritePage() {
               {empresasCatalogoVisivel.length > 1 && (
                 <select
                   value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
-                  className="w-full mt-2 p-2.5 rounded-lg text-sm text-white bg-[#1E3A6E] outline-none font-semibold cursor-pointer"
+                  className="w-full mt-2 p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold cursor-pointer"
                 >
                   <option value="TODAS">Todas as empresas</option>
                   {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -1355,11 +1355,11 @@ export default function HoleritePage() {
               {funcFiltrados.map((f, i) => (
                 <div
                   key={i} onClick={() => trocarFuncionario(f.nome_completo)}
-                  className={`p-4 border-b border-line cursor-pointer transition-colors flex justify-between items-center ${funcionarioSelecionado === f.nome_completo ? 'bg-blue-50 border-l-4 border-l-accent' : 'hover:bg-gray-50'}`}
+                  className={`p-4 border-b border-line cursor-pointer transition-colors flex justify-between items-center ${funcionarioSelecionado === f.nome_completo ? 'bg-blue-50 border-l-4 border-l-accent' : 'hover:bg-surface-alt'}`}
                 >
                   <div>
-                    <strong className={`block text-xs uppercase tracking-wider ${f.ativo ? 'text-navy' : 'text-gray-400 line-through'}`}>{f.nome_completo}</strong>
-                    <span className="text-[10px] text-gray-500 font-medium">{f.cargo || 'Sem função'}</span>
+                    <strong className={`block text-xs uppercase tracking-wider ${f.ativo ? 'text-navy' : 'text-subtle line-through'}`}>{f.nome_completo}</strong>
+                    <span className="text-[10px] text-muted font-medium">{f.cargo || 'Sem função'}</span>
                   </div>
                   {!f.ativo && <span className="bg-red-100 text-red-700 text-[9px] font-bold px-2 py-0.5 rounded">Inativo</span>}
                 </div>
@@ -1370,7 +1370,7 @@ export default function HoleritePage() {
           {/* CORPO */}
           <main className="flex-grow flex flex-col gap-4">
             {!funcionarioSelecionado || !formSelecionado ? (
-              <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl h-full flex items-center justify-center text-gray-400 font-semibold uppercase tracking-wider p-20">
+              <div className="bg-white border-2 border-dashed border-line-strong rounded-xl h-full flex items-center justify-center text-subtle font-semibold uppercase tracking-wider p-20">
                 Selecione um colaborador no menu lateral
               </div>
             ) : (
@@ -1378,9 +1378,9 @@ export default function HoleritePage() {
                 <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4">
                   <div>
                     <h3 className="font-bold text-navy">{formSelecionado.nome_completo}</h3>
-                    <span className="text-[10px] text-gray-400 font-semibold uppercase">{formSelecionado.cargo || 'sem cargo'} • {formSelecionado.tipo_contrato}</span>
+                    <span className="text-[10px] text-subtle font-semibold uppercase">{formSelecionado.cargo || 'sem cargo'} • {formSelecionado.tipo_contrato}</span>
                   </div>
-                  <button onClick={salvarBonusDescontos} disabled={loading} className={`font-bold text-xs px-6 py-2.5 rounded-lg shadow-md transition-all active:scale-[0.98] disabled:opacity-50 ${temAlteracoesNaoSalvas ? 'bg-green-600 hover:bg-green-700 text-white animate-pulse' : 'bg-navy hover:bg-navy-hover text-white'}`}>
+                  <button onClick={salvarBonusDescontos} disabled={loading} className={`font-bold text-xs px-6 py-2.5 rounded-lg shadow-sm transition-all active:scale-[0.98] disabled:opacity-50 ${temAlteracoesNaoSalvas ? 'bg-green-600 hover:bg-green-700 text-white animate-pulse' : 'bg-navy hover:bg-navy-hover text-white'}`}>
                     {loading ? <><Icone emoji="⏳" /> Gravando...</> : <><Icone emoji="💾" /> Gravar</>}
                   </button>
                 </div>
@@ -1388,10 +1388,10 @@ export default function HoleritePage() {
                 <div className="bg-white p-5 rounded-xl shadow-sm border border-line">
                   <h3 className="font-bold text-navy border-b border-line pb-2 mb-4">Dados Salariais</h3>
                   <div className="grid grid-cols-2 gap-4">
-                    <div><label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Salário Folha</label><InputMoeda value={formSelecionado.salario_folha} onChange={v => setFormSelecionado({...formSelecionado, salario_folha: v})} className="w-full p-2 border border-gray-300 rounded text-sm font-semibold text-navy" />
+                    <div><label className="block text-[10px] font-semibold text-muted uppercase mb-1">Salário Folha</label><InputMoeda value={formSelecionado.salario_folha} onChange={v => setFormSelecionado({...formSelecionado, salario_folha: v})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold text-navy" />
                       {avisoPisoSalarial(salarioReferenciaCct, convencaoAtual) && <p className="text-[9px] font-bold text-amber-700 mt-0.5 uppercase"><Icone emoji="⚠" /> {avisoPisoSalarial(salarioReferenciaCct, convencaoAtual)}</p>}
                     </div>
-                    <div><label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Salário Contrato Total</label><InputMoeda value={formSelecionado.salario_contrato} onChange={v => setFormSelecionado({...formSelecionado, salario_contrato: v})} className="w-full p-2 border border-gray-300 rounded text-sm font-semibold text-green-600" /></div>
+                    <div><label className="block text-[10px] font-semibold text-muted uppercase mb-1">Salário Contrato Total</label><InputMoeda value={formSelecionado.salario_contrato} onChange={v => setFormSelecionado({...formSelecionado, salario_contrato: v})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold text-green-600" /></div>
 
                     {regraAtiva && (regraAtiva.direito_vr || regraAtiva.direito_vt) ? (
                       <div className="col-span-2 bg-blue-50/50 p-3 rounded-lg border border-blue-100">
@@ -1407,7 +1407,7 @@ export default function HoleritePage() {
                         <div className="grid grid-cols-2 gap-4">
                           {regraAtiva.direito_vr && (
                             <div>
-                              <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">
+                              <label className="block text-[10px] font-semibold text-muted uppercase mb-1">
                                 {regraAtiva.modalidade_beneficio === 'VALOR_FECHADO' ? 'VR — Valor do Mês' : 'VR — Diária'}
                               </label>
                               <div className="w-full p-2 border border-blue-200 rounded text-sm font-semibold bg-white text-navy">
@@ -1420,7 +1420,7 @@ export default function HoleritePage() {
                           )}
                           {regraAtiva.direito_vt && (
                             <div>
-                              <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">
+                              <label className="block text-[10px] font-semibold text-muted uppercase mb-1">
                                 {regraAtiva.modalidade_beneficio === 'VALOR_FECHADO' ? 'VT — Valor do Mês' : 'VT — Diária'}
                               </label>
                               <div className="w-full p-2 border border-blue-200 rounded text-sm font-semibold bg-white text-navy">
@@ -1442,23 +1442,23 @@ export default function HoleritePage() {
                         </p>
                       </div>
                     ) : (
-                      <div className="col-span-2 bg-gray-50 p-3 rounded-lg border border-gray-200 text-[10px] font-semibold text-gray-400 uppercase text-center">
+                      <div className="col-span-2 bg-surface-alt p-3 rounded-lg border border-line text-[10px] font-semibold text-subtle uppercase text-center">
                         Este contrato ({formSelecionado.tipo_contrato}) não dá direito a VR/VT. Ajuste no Motor de Regras se necessário.
                       </div>
                     )}
-                    <div><label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Prêmio por Diária de Viagem</label><InputMoeda value={formSelecionado.valor_premio_diaria_viagem} onChange={v => setFormSelecionado({...formSelecionado, valor_premio_diaria_viagem: v})} className="w-full p-2 border border-gray-300 rounded text-sm font-semibold text-green-600" /></div>
+                    <div><label className="block text-[10px] font-semibold text-muted uppercase mb-1">Prêmio por Diária de Viagem</label><InputMoeda value={formSelecionado.valor_premio_diaria_viagem} onChange={v => setFormSelecionado({...formSelecionado, valor_premio_diaria_viagem: v})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold text-green-600" /></div>
                     {regraAtiva?.paga_dias_excedentes && (
                       <div>
-                        <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Diária Bônus</label>
+                        <label className="block text-[10px] font-semibold text-muted uppercase mb-1">Diária Bônus</label>
                         <InputMoeda value={formSelecionado.diaria_extra} onChange={v => setFormSelecionado({...formSelecionado, diaria_extra: v})} className="w-full p-2 border border-violet-300 rounded text-sm font-semibold text-violet-700" />
                         <p className="text-[9px] font-semibold text-violet-600 mt-0.5 uppercase">Pago por dia acima de {regraAtiva?.dias_base_mes}d no mês</p>
                       </div>
                     )}
-                    <div><label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Adiantamento (Dia 20)</label><InputMoeda value={formSelecionado.valor_adiantamento} onChange={v => setFormSelecionado({...formSelecionado, valor_adiantamento: v})} className="w-full p-2 border border-gray-300 rounded text-sm font-semibold text-red-600" />
+                    <div><label className="block text-[10px] font-semibold text-muted uppercase mb-1">Adiantamento (Dia 20)</label><InputMoeda value={formSelecionado.valor_adiantamento} onChange={v => setFormSelecionado({...formSelecionado, valor_adiantamento: v})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold text-red-600" />
                       {avisoAdiantamentoMinimo(Number(formSelecionado.valor_adiantamento) || 0, salarioReferenciaCct, convencaoAtual) && <p className="text-[9px] font-bold text-amber-700 mt-0.5 uppercase"><Icone emoji="⚠" /> {avisoAdiantamentoMinimo(Number(formSelecionado.valor_adiantamento) || 0, salarioReferenciaCct, convencaoAtual)}</p>}
                     </div>
                     {regraAtiva?.permite_reducao_sazonal && (
-                      <div className={`col-span-2 p-3 rounded-lg border-2 ${formSelecionado.reducao_sazonal_ativa ? 'border-amber-300 bg-amber-50' : 'border-gray-200 bg-gray-50'}`}>
+                      <div className={`col-span-2 p-3 rounded-lg border-2 ${formSelecionado.reducao_sazonal_ativa ? 'border-amber-300 bg-amber-50' : 'border-line bg-surface-alt'}`}>
                         <label className="flex items-center gap-2 text-[11px] font-bold text-navy uppercase cursor-pointer">
                           <input type="checkbox" checked={!!formSelecionado.reducao_sazonal_ativa}
                             onChange={e => setFormSelecionado({ ...formSelecionado, reducao_sazonal_ativa: e.target.checked })}
@@ -1516,30 +1516,30 @@ export default function HoleritePage() {
                       {bonusComIndice
                         .filter(({ encerrado }) => mostrarBonusEncerrados || !encerrado)
                         .map(({ b, idx, encerrado }) => (
-                        <div key={idx} className={`p-3 border rounded-lg grid grid-cols-2 gap-2 relative group ${encerrado ? 'bg-gray-100 border-gray-200' : 'bg-green-50/30 border-green-100'}`}>
+                        <div key={idx} className={`p-3 border rounded-lg grid grid-cols-2 gap-2 relative group ${encerrado ? 'bg-surface-muted border-line' : 'bg-green-50/30 border-green-100'}`}>
                           {!encerrado && <button onClick={() => removeBonus(idx)} className={`${botaoCls('perigo', 'md')} w-5`}>X</button>}
                           <div className="col-span-2 flex items-center justify-between gap-2">
-                            <input type="text" placeholder="Descrição" value={b.descricao} disabled={encerrado} onChange={e => { const n = [...bonusSelecionado]; n[idx].descricao = e.target.value; setBonusSelecionado(n); }} className="w-full p-1.5 border border-gray-200 rounded text-xs uppercase disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed" />
-                            {encerrado && <span className="text-[9px] bg-gray-300 text-gray-600 px-2 py-0.5 rounded font-bold uppercase whitespace-nowrap"><Icone emoji="🔒" /> Pago</span>}
+                            <input type="text" placeholder="Descrição" value={b.descricao} disabled={encerrado} onChange={e => { const n = [...bonusSelecionado]; n[idx].descricao = e.target.value; setBonusSelecionado(n); }} className="w-full p-1.5 border border-line rounded text-xs uppercase disabled:bg-line disabled:text-muted disabled:cursor-not-allowed" />
+                            {encerrado && <span className="text-[9px] bg-line-strong text-muted px-2 py-0.5 rounded font-bold uppercase whitespace-nowrap"><Icone emoji="🔒" /> Pago</span>}
                           </div>
-                          <div><label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">Valor R$</label><InputMoeda value={b.valor} disabled={encerrado} onChange={v => { const n = [...bonusSelecionado]; n[idx].valor = v; setBonusSelecionado(n); }} className="w-full p-1.5 border border-gray-200 rounded text-xs text-green-600 font-semibold disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed" /></div>
-                          <div><label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">Recorrência</label><select value={b.recorrencia} disabled={encerrado} onChange={e => { const n = [...bonusSelecionado]; n[idx].recorrencia = e.target.value as 'MENSAL'|'UNICO'; setBonusSelecionado(n); }} className="w-full p-1.5 border border-gray-200 rounded text-xs bg-white disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed"><option value="UNICO">Única Vez</option><option value="MENSAL">Fixo (Mensal)</option></select></div>
-                          {b.recorrencia === 'UNICO' && <div className="col-span-2"><label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">Competência do Bônus</label><input type="month" value={b.mes_referencia} disabled={encerrado} onChange={e => { const n = [...bonusSelecionado]; n[idx].mes_referencia = e.target.value; setBonusSelecionado(n); }} className="w-full p-1.5 border border-gray-200 rounded text-xs disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed" />{b.mes_referencia && <p className="text-[9px] font-semibold text-emerald-600 mt-0.5 uppercase"><Icone emoji="💵" /> Sai no pagamento de {competenciaParaPagamento(b.mes_referencia)}</p>}</div>}
+                          <div><label className="text-[9px] font-semibold uppercase text-muted block mb-0.5">Valor R$</label><InputMoeda value={b.valor} disabled={encerrado} onChange={v => { const n = [...bonusSelecionado]; n[idx].valor = v; setBonusSelecionado(n); }} className="w-full p-1.5 border border-line rounded text-xs text-green-600 font-semibold disabled:bg-line disabled:text-muted disabled:cursor-not-allowed" /></div>
+                          <div><label className="text-[9px] font-semibold uppercase text-muted block mb-0.5">Recorrência</label><select value={b.recorrencia} disabled={encerrado} onChange={e => { const n = [...bonusSelecionado]; n[idx].recorrencia = e.target.value as 'MENSAL'|'UNICO'; setBonusSelecionado(n); }} className="w-full p-1.5 border border-line rounded text-xs bg-white disabled:bg-line disabled:text-muted disabled:cursor-not-allowed"><option value="UNICO">Única Vez</option><option value="MENSAL">Fixo (Mensal)</option></select></div>
+                          {b.recorrencia === 'UNICO' && <div className="col-span-2"><label className="text-[9px] font-semibold uppercase text-muted block mb-0.5">Competência do Bônus</label><input type="month" value={b.mes_referencia} disabled={encerrado} onChange={e => { const n = [...bonusSelecionado]; n[idx].mes_referencia = e.target.value; setBonusSelecionado(n); }} className="w-full p-1.5 border border-line rounded text-xs disabled:bg-line disabled:text-muted disabled:cursor-not-allowed" />{b.mes_referencia && <p className="text-[9px] font-semibold text-emerald-600 mt-0.5 uppercase"><Icone emoji="💵" /> Sai no pagamento de {competenciaParaPagamento(b.mes_referencia)}</p>}</div>}
                           {b.recorrencia === 'MENSAL' && (
                             encerrado ? (
-                              <div className="col-span-2 bg-gray-200 border border-gray-300 rounded-lg px-2 py-1.5">
-                                <span className="text-[9px] font-bold text-gray-600 uppercase"><Icone emoji="🔒" /> Pago até {formatarMesAnoBR(b.mes_fim || '')} — última vez em {competenciaParaPagamento(b.mes_fim || '')}</span>
+                              <div className="col-span-2 bg-line border border-line-strong rounded-lg px-2 py-1.5">
+                                <span className="text-[9px] font-bold text-muted uppercase"><Icone emoji="🔒" /> Pago até {formatarMesAnoBR(b.mes_fim || '')} — última vez em {competenciaParaPagamento(b.mes_fim || '')}</span>
                               </div>
                             ) : (
                               <div className="col-span-2">
                                 {alvoEncerramento?.tipo === 'bonus' && alvoEncerramento.idx === idx ? (
                                   <div className="flex items-end gap-2 bg-amber-50 border border-amber-200 rounded-lg p-2">
                                     <div className="flex-grow">
-                                      <label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">Encerrar após a competência</label>
-                                      <input type="month" value={mesEncerramento} min={b.mes_referencia || undefined} onChange={e => setMesEncerramento(e.target.value)} className="w-full p-1.5 border border-gray-200 rounded text-xs" />
+                                      <label className="text-[9px] font-semibold uppercase text-muted block mb-0.5">Encerrar após a competência</label>
+                                      <input type="month" value={mesEncerramento} min={b.mes_referencia || undefined} onChange={e => setMesEncerramento(e.target.value)} className="w-full p-1.5 border border-line rounded text-xs" />
                                     </div>
                                     <button onClick={confirmarEncerramento} className={botaoCls('alerta', 'sm')}>Confirmar</button>
-                                    <button onClick={cancelarEncerramento} className="text-[10px] bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-2.5 py-1.5 rounded">Cancelar</button>
+                                    <button onClick={cancelarEncerramento} className="text-[10px] bg-line hover:bg-line-strong text-ink font-bold px-2.5 py-1.5 rounded">Cancelar</button>
                                   </div>
                                 ) : b.mes_fim ? (
                                   <div className="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">
@@ -1556,14 +1556,14 @@ export default function HoleritePage() {
                       ))}
 
                       {bonusSelecionado.length === 0 && (
-                        <p className="text-[11px] text-gray-400 font-medium text-center py-2 uppercase">Nenhum bônus lançado</p>
+                        <p className="text-[11px] text-subtle font-medium text-center py-2 uppercase">Nenhum bônus lançado</p>
                       )}
                     </div>
 
                     {qtdBonusEncerrados > 0 && (
                       <button
                         onClick={() => setMostrarBonusEncerrados(!mostrarBonusEncerrados)}
-                        className="w-full mt-3 text-[10px] font-bold text-gray-500 hover:text-navy bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg py-2 transition-colors"
+                        className="w-full mt-3 text-[10px] font-bold text-muted hover:text-navy bg-surface-alt hover:bg-surface-muted border border-line rounded-lg py-2 transition-colors"
                       >
                         {mostrarBonusEncerrados
                           ? `▲ Ocultar ${qtdBonusEncerrados} bônus já pago(s)`
@@ -1583,28 +1583,28 @@ export default function HoleritePage() {
                         .filter(({ quitado }) => mostrarQuitados || !quitado)
                         .map(({ d, idx, quitado }) => {
                         return (
-                        <div key={idx} className={`p-3 border rounded-lg grid grid-cols-2 gap-2 relative group ${quitado ? 'bg-gray-100 border-gray-200' : 'bg-red-50/30 border-red-100'}`}>
+                        <div key={idx} className={`p-3 border rounded-lg grid grid-cols-2 gap-2 relative group ${quitado ? 'bg-surface-muted border-line' : 'bg-red-50/30 border-red-100'}`}>
                           {!quitado && <button onClick={() => removeDesconto(idx)} className={`${botaoCls('perigo', 'md')} w-5`}>X</button>}
                           <div className="col-span-2 flex items-center justify-between gap-2">
-                            <input type="text" placeholder="Descrição do Desconto" value={d.descricao} disabled={quitado} onChange={e => handleDescontoChange(idx, 'descricao', e.target.value)} className="w-full p-1.5 border border-gray-200 rounded text-xs uppercase disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed" />
-                            {quitado && <span className="text-[9px] bg-gray-300 text-gray-600 px-2 py-0.5 rounded font-bold uppercase whitespace-nowrap"><Icone emoji="🔒" /> Quitado</span>}
+                            <input type="text" placeholder="Descrição do Desconto" value={d.descricao} disabled={quitado} onChange={e => handleDescontoChange(idx, 'descricao', e.target.value)} className="w-full p-1.5 border border-line rounded text-xs uppercase disabled:bg-line disabled:text-muted disabled:cursor-not-allowed" />
+                            {quitado && <span className="text-[9px] bg-line-strong text-muted px-2 py-0.5 rounded font-bold uppercase whitespace-nowrap"><Icone emoji="🔒" /> Quitado</span>}
                           </div>
                           <div>
-                            <label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">{d.tipo === 'PARCELADO' ? 'Valor da Parcela' : 'Valor Mensal'}</label>
-                            <InputMoeda placeholder="Valor R$" value={d.valor_parcela} disabled={quitado} onChange={v => handleDescontoChange(idx, 'valor_parcela', v)} className="w-full p-1.5 border border-gray-200 rounded text-xs text-red-600 font-semibold disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed" />
+                            <label className="text-[9px] font-semibold uppercase text-muted block mb-0.5">{d.tipo === 'PARCELADO' ? 'Valor da Parcela' : 'Valor Mensal'}</label>
+                            <InputMoeda placeholder="Valor R$" value={d.valor_parcela} disabled={quitado} onChange={v => handleDescontoChange(idx, 'valor_parcela', v)} className="w-full p-1.5 border border-line rounded text-xs text-red-600 font-semibold disabled:bg-line disabled:text-muted disabled:cursor-not-allowed" />
                           </div>
                           <div>
-                            <select value={d.tipo} disabled={quitado} onChange={e => handleDescontoChange(idx, 'tipo', e.target.value as Desconto['tipo'])} className="w-full p-1.5 border border-gray-200 rounded text-xs bg-white disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed">
+                            <select value={d.tipo} disabled={quitado} onChange={e => handleDescontoChange(idx, 'tipo', e.target.value as Desconto['tipo'])} className="w-full p-1.5 border border-line rounded text-xs bg-white disabled:bg-line disabled:text-muted disabled:cursor-not-allowed">
                               <option value="PARCELADO">Parcelado</option>
                               <option value="FIXO">Fixo (Mensal)</option>
                             </select>
                           </div>
-                          <div><label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">Competência 1ª Parcela</label><input type="month" value={d.mes_inicio} disabled={quitado} onChange={e => handleDescontoChange(idx, 'mes_inicio', e.target.value)} className="w-full p-1.5 border border-gray-200 rounded text-xs disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed" /></div>
+                          <div><label className="text-[9px] font-semibold uppercase text-muted block mb-0.5">Competência 1ª Parcela</label><input type="month" value={d.mes_inicio} disabled={quitado} onChange={e => handleDescontoChange(idx, 'mes_inicio', e.target.value)} className="w-full p-1.5 border border-line rounded text-xs disabled:bg-line disabled:text-muted disabled:cursor-not-allowed" /></div>
 
                           {d.tipo === 'PARCELADO' ? (
-                            <div><label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">Qtd Parcelas</label><input type="number" placeholder="Qtd Parc." value={d.parcelas} disabled={quitado} onChange={e => handleDescontoChange(idx, 'parcelas', Number(e.target.value))} className="w-full p-1.5 border border-gray-200 rounded text-xs disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed" /></div>
+                            <div><label className="text-[9px] font-semibold uppercase text-muted block mb-0.5">Qtd Parcelas</label><input type="number" placeholder="Qtd Parc." value={d.parcelas} disabled={quitado} onChange={e => handleDescontoChange(idx, 'parcelas', Number(e.target.value))} className="w-full p-1.5 border border-line rounded text-xs disabled:bg-line disabled:text-muted disabled:cursor-not-allowed" /></div>
                           ) : (
-                            <div className="flex items-end"><div className="w-full p-1.5 bg-gray-100 text-gray-500 rounded text-[10px] text-center font-semibold">Fixo contínuo</div></div>
+                            <div className="flex items-end"><div className="w-full p-1.5 bg-surface-muted text-muted rounded text-[10px] text-center font-semibold">Fixo contínuo</div></div>
                           )}
 
                           {d.tipo === 'PARCELADO' && d.mes_inicio && (
@@ -1616,25 +1616,25 @@ export default function HoleritePage() {
                               <p className="text-[9px] font-bold text-emerald-700 uppercase leading-tight mt-0.5">
                                 <Icone emoji="🧮" /> Valor total do débito: {formatCurrency(d.valor_parcela * (d.parcelas || 1))} ({d.parcelas || 1}x de {formatCurrency(d.valor_parcela)})
                               </p>
-                              {quitado && <p className="text-[9px] font-semibold text-gray-500 uppercase mt-0.5">Encerrada, bloqueada para edição</p>}
+                              {quitado && <p className="text-[9px] font-semibold text-muted uppercase mt-0.5">Encerrada, bloqueada para edição</p>}
                             </div>
                           )}
 
                           {d.tipo === 'FIXO' && (
                             quitado ? (
-                              <div className="col-span-2 bg-gray-200 border border-gray-300 rounded-lg px-2 py-1.5">
-                                <span className="text-[9px] font-bold text-gray-600 uppercase"><Icone emoji="🔒" /> Descontado até {formatarMesAnoBR(d.mes_fim)} — última parcela paga em {competenciaParaPagamento(d.mes_fim)}</span>
+                              <div className="col-span-2 bg-line border border-line-strong rounded-lg px-2 py-1.5">
+                                <span className="text-[9px] font-bold text-muted uppercase"><Icone emoji="🔒" /> Descontado até {formatarMesAnoBR(d.mes_fim)} — última parcela paga em {competenciaParaPagamento(d.mes_fim)}</span>
                               </div>
                             ) : (
                               <div className="col-span-2">
                                 {alvoEncerramento?.tipo === 'desconto' && alvoEncerramento.idx === idx ? (
                                   <div className="flex items-end gap-2 bg-amber-50 border border-amber-200 rounded-lg p-2">
                                     <div className="flex-grow">
-                                      <label className="text-[9px] font-semibold uppercase text-gray-500 block mb-0.5">Encerrar após a competência</label>
-                                      <input type="month" value={mesEncerramento} min={d.mes_inicio || undefined} onChange={e => setMesEncerramento(e.target.value)} className="w-full p-1.5 border border-gray-200 rounded text-xs" />
+                                      <label className="text-[9px] font-semibold uppercase text-muted block mb-0.5">Encerrar após a competência</label>
+                                      <input type="month" value={mesEncerramento} min={d.mes_inicio || undefined} onChange={e => setMesEncerramento(e.target.value)} className="w-full p-1.5 border border-line rounded text-xs" />
                                     </div>
                                     <button onClick={confirmarEncerramento} className={botaoCls('alerta', 'sm')}>Confirmar</button>
-                                    <button onClick={cancelarEncerramento} className="text-[10px] bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-2.5 py-1.5 rounded">Cancelar</button>
+                                    <button onClick={cancelarEncerramento} className="text-[10px] bg-line hover:bg-line-strong text-ink font-bold px-2.5 py-1.5 rounded">Cancelar</button>
                                   </div>
                                 ) : d.mes_fim && d.mes_fim !== '2099-12' ? (
                                   <div className="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5">
@@ -1652,17 +1652,17 @@ export default function HoleritePage() {
                       })}
 
                       {descontosSelecionado.length === 0 && (
-                        <p className="text-[11px] text-gray-400 font-medium text-center py-2 uppercase">Nenhum desconto lançado</p>
+                        <p className="text-[11px] text-subtle font-medium text-center py-2 uppercase">Nenhum desconto lançado</p>
                       )}
                       {descontosSelecionado.length > 0 && qtdQuitados === descontosSelecionado.length && !mostrarQuitados && (
-                        <p className="text-[11px] text-gray-400 font-medium text-center py-2 uppercase">Todos os descontos deste colaborador já estão quitados</p>
+                        <p className="text-[11px] text-subtle font-medium text-center py-2 uppercase">Todos os descontos deste colaborador já estão quitados</p>
                       )}
                     </div>
 
                     {qtdQuitados > 0 && (
                       <button
                         onClick={() => setMostrarQuitados(!mostrarQuitados)}
-                        className="w-full mt-3 text-[10px] font-bold text-gray-500 hover:text-navy bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg py-2 transition-colors"
+                        className="w-full mt-3 text-[10px] font-bold text-muted hover:text-navy bg-surface-alt hover:bg-surface-muted border border-line rounded-lg py-2 transition-colors"
                       >
                         {mostrarQuitados
                           ? `▲ Ocultar ${qtdQuitados} desconto(s) quitado(s)`
@@ -1706,19 +1706,19 @@ export default function HoleritePage() {
 
         {/* BARRA LATERAL DE AÇÕES */}
         <aside className="w-full lg:w-80 flex-shrink-0 space-y-4 print:hidden">
-          <div className="bg-navy p-5 rounded-xl shadow-md text-white">
+          <div className="bg-navy p-5 rounded-xl shadow-sm text-white">
             <h2 className="font-bold mb-1">Folha do Mês</h2>
             <p className="text-[11px] text-blue-200 font-semibold mb-4">
               {loteEscopo.length} funcionário(s) ativo(s) • {totalFechados} fechado(s)
             </p>
             <label className="block text-[10px] font-bold text-blue-200 uppercase mb-1">Competência</label>
-            <input type="month" value={mesReferencia} onChange={(e) => setMesReferencia(e.target.value)} className="w-full p-2.5 rounded-lg text-sm text-white bg-[#1E3A6E] outline-none font-semibold" />
+            <input type="month" value={mesReferencia} onChange={(e) => setMesReferencia(e.target.value)} className="w-full p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold" />
             {empresasCatalogoVisivel.length > 1 && (
               <>
                 <label className="block text-[10px] font-bold text-blue-200 uppercase mb-1 mt-3">Empresa</label>
                 <select
                   value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
-                  className="w-full p-2.5 rounded-lg text-sm text-white bg-[#1E3A6E] outline-none font-semibold cursor-pointer"
+                  className="w-full p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold cursor-pointer"
                 >
                   <option value="TODAS">Todas as empresas</option>
                   {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -1780,15 +1780,15 @@ export default function HoleritePage() {
 
           <div className="w-full flex flex-col items-center gap-4 overflow-y-auto overscroll-contain max-h-[75vh] pr-1 print:overflow-visible print:max-h-none">
           {loadingLote ? (
-            <div className="w-full max-w-5xl bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold print:hidden">
+            <div className="w-full max-w-5xl bg-white border-2 border-dashed border-line-strong rounded-xl p-16 text-center text-subtle font-semibold print:hidden">
               Montando os holerites do mês...
             </div>
           ) : loteEscopo.length === 0 ? (
-            <div className="w-full max-w-5xl bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold print:hidden">
+            <div className="w-full max-w-5xl bg-white border-2 border-dashed border-line-strong rounded-xl p-16 text-center text-subtle font-semibold print:hidden">
               Nenhum funcionário ativo encontrado.
             </div>
           ) : loteFiltrado.length === 0 ? (
-            <div className="w-full max-w-5xl bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold print:hidden">
+            <div className="w-full max-w-5xl bg-white border-2 border-dashed border-line-strong rounded-xl p-16 text-center text-subtle font-semibold print:hidden">
               Nenhum colaborador encontrado para "{buscaHolerite}".
             </div>
           ) : (
@@ -1800,7 +1800,7 @@ export default function HoleritePage() {
                       <span className="text-2xl"><Icone emoji="📄" /></span>
                       <div>
                         <h3 className="font-bold text-navy">{item.func.nome_completo}</h3>
-                        <p className="text-[11px] text-gray-500 font-semibold uppercase">{item.func.tipo_contrato} • só documental (sem cálculo) • envia holerites da contabilidade</p>
+                        <p className="text-[11px] text-muted font-semibold uppercase">{item.func.tipo_contrato} • só documental (sem cálculo) • envia holerites da contabilidade</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1812,7 +1812,7 @@ export default function HoleritePage() {
                           item.statusAssinatura === 'ASSINADO' ? 'bg-green-50 text-green-700 ring-green-200' :
                           item.statusAssinatura === 'VISUALIZADO' ? 'bg-blue-50 text-blue-700 ring-blue-200' :
                           item.statusAssinatura === 'REJEITADO' ? 'bg-red-50 text-red-700 ring-red-200' :
-                          item.statusAssinatura === 'CANCELADO' ? 'bg-gray-50 text-gray-500 ring-gray-200' :
+                          item.statusAssinatura === 'CANCELADO' ? 'bg-surface-alt text-muted ring-line' :
                           'bg-indigo-50 text-indigo-700 ring-indigo-200'
                         }`}>
                           {item.statusAssinatura === 'ASSINADO' ? <><Icone emoji="✅" /> Assinado</> :
@@ -1844,7 +1844,7 @@ export default function HoleritePage() {
                         item.statusAssinatura === 'ASSINADO' ? 'bg-green-50 text-green-700 ring-green-200' :
                         item.statusAssinatura === 'VISUALIZADO' ? 'bg-blue-50 text-blue-700 ring-blue-200' :
                         item.statusAssinatura === 'REJEITADO' ? 'bg-red-50 text-red-700 ring-red-200' :
-                        item.statusAssinatura === 'CANCELADO' ? 'bg-gray-50 text-gray-500 ring-gray-200' :
+                        item.statusAssinatura === 'CANCELADO' ? 'bg-surface-alt text-muted ring-line' :
                         'bg-indigo-50 text-indigo-700 ring-indigo-200'
                       }`}>
                         {item.statusAssinatura === 'ASSINADO' ? <><Icone emoji="✅" /> Assinado</> :

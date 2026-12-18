@@ -188,13 +188,13 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
     <div className="bg-white rounded-xl shadow-sm border border-line p-3 md:p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <label className="text-[12px] font-medium text-gray-500">Mês</label>
+          <label className="text-[12px] font-medium text-muted">Mês</label>
           <input
             type="month"
             value={mesReferencia}
             max={mesAtualSaoPaulo()}
             onChange={e => setMesReferencia(e.target.value)}
-            className="p-2 border border-line-strong rounded-lg text-sm font-semibold outline-none focus:border-accent bg-surface-alt"
+            className="text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -217,9 +217,9 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
       {erro && <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-semibold px-4 py-3 rounded-lg">{erro}</div>}
 
       {carregando ? (
-        <p className="text-center py-12 text-gray-400 font-semibold">Carregando...</p>
+        <p className="text-center py-12 text-subtle font-semibold">Carregando...</p>
       ) : linhas.length === 0 ? (
-        <p className="text-center py-12 text-gray-400 font-semibold">Nenhum dia neste mês.</p>
+        <p className="text-center py-12 text-subtle font-semibold">Nenhum dia neste mês.</p>
       ) : (
         <>
           {/* Mobile: cartões empilhados */}
@@ -248,7 +248,7 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
                   ))}
                 </div>
                 {l.observacao && (
-                  <p className={`text-[11px] font-semibold break-words ${l.alerta ? 'text-red-600' : 'text-gray-500'}`}>{l.observacao}</p>
+                  <p className={`text-[11px] font-semibold break-words ${l.alerta ? 'text-red-600' : 'text-muted'}`}>{l.observacao}</p>
                 )}
                 {rotuloSol ? (
                   <p className="text-[11px] font-semibold text-amber-600 mt-0.5">{rotuloSol}</p>
@@ -292,14 +292,14 @@ export default function EspelhoPonto({ accessToken }: { accessToken: string }) {
                       className={`transition-colors ${l.clicavel ? 'cursor-pointer hover:bg-amber-50' : 'hover:bg-surface-alt'}`}
                     >
                       <td className="px-3 py-2 text-left font-semibold text-navy">
-                        {l.dataIso.split('-').reverse().slice(0, 2).join('/')} <span className="text-gray-400 font-medium">{DIAS_SEMANA[l.diaSemana]}</span>
+                        {l.dataIso.split('-').reverse().slice(0, 2).join('/')} <span className="text-subtle font-medium">{DIAS_SEMANA[l.diaSemana]}</span>
                       </td>
                       <td className="px-3 py-2 font-medium">{hhmmBatida(l.reg?.entrada_1 || null)}</td>
                       <td className="px-3 py-2 font-medium">{hhmmBatida(colSaidaAlmoco)}{diaSaidaAlmoco && <div className="text-[11px] font-semibold text-amber-600 leading-tight">dia seguinte</div>}</td>
                       <td className="px-3 py-2 font-medium">{hhmmBatida(colRetAlmoco)}{diaRetAlmoco && <div className="text-[11px] font-semibold text-amber-600 leading-tight">dia seguinte</div>}</td>
                       <td className="px-3 py-2 font-medium">{hhmmBatida(colSaida)}{diaSaida && <div className="text-[11px] font-semibold text-amber-600 leading-tight">dia seguinte</div>}</td>
                       <td className="px-3 py-2 font-semibold">{l.reg?.minutosTrabalhados ? hhmm(l.reg.minutosTrabalhados) : '-'}</td>
-                      <td className={`p-2 text-left text-[11px] font-semibold ${l.alerta ? 'text-red-600' : 'text-gray-500'}`}>
+                      <td className={`p-2 text-left text-[11px] font-semibold ${l.alerta ? 'text-red-600' : 'text-muted'}`}>
                         {l.observacao}
                         {rotuloSol ? (
                           <span className="block text-amber-600 normal-case">{rotuloSol}</span>

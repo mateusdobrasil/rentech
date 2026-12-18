@@ -93,7 +93,7 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
       <div className="flex flex-wrap gap-2">
         {HUBS.map(h => (
           <button key={h.rota} onClick={() => setHubSel(h.rota)}
-            className={`px-3 py-2 rounded-lg text-[11px] font-bold border transition-colors ${hubSel === h.rota ? 'bg-navy border-navy text-white' : 'bg-white border-line text-slate-700 hover:border-accent'}`}>
+            className={`px-3 py-2 rounded-lg text-[11px] font-bold border transition-colors ${hubSel === h.rota ? 'bg-navy border-navy text-white' : 'bg-white border-line text-ink hover:border-accent'}`}>
             {h.nome} <span className="opacity-60">({h.modulos.length})</span>
             {personalizada(h.rota) && <span title="Ordem personalizada" className="ml-1"><Icone emoji="✎" /></span>}
             {mudou(h.rota) && <span title="Alteração não salva" className="ml-1 text-amber-400">●</span>}
@@ -107,7 +107,7 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
           <div className="p-4 border-b border-surface-muted flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold text-navy">{hub.nome}</h3>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-muted">
                 {personalizada(hubSel)
                   ? <>Ordem personalizada{ultimaMudanca[hubSel] ? ` — salva por ${ultimaMudanca[hubSel].por || '—'} em ${new Date(ultimaMudanca[hubSel].em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : ''}</>
                   : 'Ordem padrão do sistema'}
@@ -116,7 +116,7 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
             <a href={hubSel} target="_blank" rel="noopener noreferrer" className="text-[11px] font-medium text-accent hover:underline">Abrir o hub <Icone emoji="↗" /></a>
           </div>
           {carregando ? (
-            <p className="p-10 text-center text-xs font-semibold text-gray-400">Carregando…</p>
+            <p className="p-10 text-center text-xs font-semibold text-subtle">Carregando…</p>
           ) : (
             <ol className="divide-y divide-surface-muted">
               {cartoes.map((m, i) => (
@@ -128,32 +128,32 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
                   onDrop={e => { e.preventDefault(); if (arrastando !== null) mover(arrastando, i); setArrastando(null); setSobre(null); }}
                   onDragEnd={() => { setArrastando(null); setSobre(null); }}
                   className={`flex items-center gap-3 px-4 py-3 bg-white cursor-grab active:cursor-grabbing select-none transition-colors ${arrastando === i ? 'opacity-40' : ''} ${sobre === i && arrastando !== i ? 'bg-blue-50 ring-2 ring-inset ring-accent' : 'hover:bg-surface-alt'}`}>
-                  <span className="text-gray-300 text-lg leading-none" aria-hidden>⋮⋮</span>
-                  <span className="w-6 text-center text-xs font-bold text-gray-400">{i + 1}</span>
+                  <span className="text-subtle text-lg leading-none" aria-hidden>⋮⋮</span>
+                  <span className="w-6 text-center text-xs font-bold text-subtle">{i + 1}</span>
                   <span className="text-xl w-7 text-center"><Icone emoji={m?.icone} /></span>
                   <div className="min-w-0 flex-grow">
                     <strong className="block text-sm text-navy truncate">{m.titulo}</strong>
-                    <span className="block text-[11px] text-gray-400 truncate">{m.link}</span>
+                    <span className="block text-[11px] text-subtle truncate">{m.link}</span>
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <button type="button" onClick={() => mover(i, i - 1)} disabled={i === 0} aria-label={`Subir ${m.titulo}`} className="px-2 text-xs text-gray-500 hover:text-navy disabled:opacity-20">▲</button>
-                    <button type="button" onClick={() => mover(i, i + 1)} disabled={i === cartoes.length - 1} aria-label={`Descer ${m.titulo}`} className="px-2 text-xs text-gray-500 hover:text-navy disabled:opacity-20">▼</button>
+                    <button type="button" onClick={() => mover(i, i - 1)} disabled={i === 0} aria-label={`Subir ${m.titulo}`} className="px-2 text-xs text-muted hover:text-navy disabled:opacity-20">▲</button>
+                    <button type="button" onClick={() => mover(i, i + 1)} disabled={i === cartoes.length - 1} aria-label={`Descer ${m.titulo}`} className="px-2 text-xs text-muted hover:text-navy disabled:opacity-20">▼</button>
                   </div>
                 </li>
               ))}
             </ol>
           )}
           <div className="p-4 border-t border-surface-muted flex flex-wrap justify-end gap-2">
-            <button onClick={restaurar} disabled={salvando || !personalizada(hubSel)} className={`${btn} border border-line text-gray-600 hover:bg-gray-50`}>Restaurar padrão</button>
-            <button onClick={() => setRascunho(r => { const n = { ...r }; delete n[hubSel]; return n; })} disabled={salvando || !mudou(hubSel)} className={`${btn} border border-line text-gray-600 hover:bg-gray-50`}>Desfazer</button>
+            <button onClick={restaurar} disabled={salvando || !personalizada(hubSel)} className={`${btn} border border-line text-muted hover:bg-surface-alt`}>Restaurar padrão</button>
+            <button onClick={() => setRascunho(r => { const n = { ...r }; delete n[hubSel]; return n; })} disabled={salvando || !mudou(hubSel)} className={`${btn} border border-line text-muted hover:bg-surface-alt`}>Desfazer</button>
             <button onClick={salvar} disabled={salvando || !mudou(hubSel) || !!aviso} className={`${btn} bg-navy text-white hover:bg-navy-hover`}>{salvando ? 'Salvando…' : 'Salvar ordem'}</button>
           </div>
-          {!personalizada(hubSel) && igualPadrao && !mudou(hubSel) && <p className="px-4 pb-4 -mt-2 text-[11px] text-gray-400 text-right">Arraste um cartão para começar.</p>}
+          {!personalizada(hubSel) && igualPadrao && !mudou(hubSel) && <p className="px-4 pb-4 -mt-2 text-[11px] text-subtle text-right">Arraste um cartão para começar.</p>}
         </div>
 
         {/* prévia */}
         <div className="bg-surface-alt rounded-xl border border-line p-4">
-          <p className="text-[12px] font-medium text-gray-500 mb-3">Prévia — como o hub fica para quem vê todos os cartões</p>
+          <p className="text-[12px] font-medium text-muted mb-3">Prévia — como o hub fica para quem vê todos os cartões</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {cartoes.map((m, i) => (
               <div key={m.link} className={`rounded-lg border-2 p-2.5 bg-white ${m.cor || ''}`}>

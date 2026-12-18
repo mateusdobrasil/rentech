@@ -75,7 +75,7 @@ function CalendarioFolgas({ solicitacoes }: { solicitacoes: SolicitacaoHistorico
           type="month"
           value={mesAno}
           onChange={(e) => setMesAno(e.target.value)}
-          className="p-2 border border-line-strong rounded-lg text-sm font-semibold bg-white"
+          className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
         />
       </div>
 
@@ -212,7 +212,7 @@ export default function SolicitacoesFolga({ usuarioAtual, accessToken, onCountCh
                   <tr key={s.id} className="hover:bg-surface-alt transition-colors">
                     <td className="p-4 font-bold text-navy">{s.funcionario_nome}</td>
                     <td className="p-4 font-semibold">{formatarPeriodo(s)}</td>
-                    <td className="p-4 text-xs text-gray-600">{s.motivo}</td>
+                    <td className="p-4 text-xs text-muted">{s.motivo}</td>
                     <td className="p-4">
                       {s.status === 'PENDENTE' && <span className="text-[11px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-medium">Pendente</span>}
                       {s.status === 'APROVADA' && <span className="text-[11px] bg-green-100 text-green-700 px-2 py-0.5 rounded font-medium">Aprovada</span>}
@@ -220,7 +220,7 @@ export default function SolicitacoesFolga({ usuarioAtual, accessToken, onCountCh
                         <span className="text-[11px] bg-red-100 text-red-600 px-2 py-0.5 rounded font-medium" title={s.motivo_rejeicao || ''}>Rejeitada</span>
                       )}
                     </td>
-                    <td className="p-4 text-xs text-gray-500">{s.resolvido_por || '—'}</td>
+                    <td className="p-4 text-xs text-muted">{s.resolvido_por || '—'}</td>
                     <td className="p-4 text-right">
                       {s.status === 'PENDENTE' ? (
                         <div className="flex gap-2 justify-end">
@@ -229,7 +229,7 @@ export default function SolicitacoesFolga({ usuarioAtual, accessToken, onCountCh
                         </div>
                       ) : s.status === 'REJEITADA' ? (
                         <button onClick={() => setRespostaAberta(s)} className="text-accent hover:underline font-semibold text-[11px]"><Icone emoji="👁" /> Ver resposta</button>
-                      ) : <span className="text-gray-300 text-xs">—</span>}
+                      ) : <span className="text-subtle text-xs">—</span>}
                     </td>
                   </tr>
                 ))
@@ -243,8 +243,8 @@ export default function SolicitacoesFolga({ usuarioAtual, accessToken, onCountCh
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setRespostaAberta(null)}>
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
             <h2 className="text-base font-semibold text-navy mb-1">Resposta do RH</h2>
-            <p className="text-sm text-gray-500 mb-4">{respostaAberta.funcionario_nome} — {formatarPeriodo(respostaAberta)}</p>
-            <p className="text-sm text-gray-700 bg-surface-alt border border-line rounded-lg p-3 whitespace-pre-wrap">
+            <p className="text-sm text-muted mb-4">{respostaAberta.funcionario_nome} — {formatarPeriodo(respostaAberta)}</p>
+            <p className="text-sm text-ink bg-surface-alt border border-line rounded-lg p-3 whitespace-pre-wrap">
               {respostaAberta.motivo_rejeicao || 'Nenhum motivo foi registrado.'}
             </p>
             <div className="flex justify-end mt-4">

@@ -71,7 +71,7 @@ export default function RelatorioFinanceiroPage() {
               <GraficoRanking titulo="Inadimplência por idade (valor em aberto)" itens={d.aging.map((a: Aging) => ({ rotulo: a.faixa, valor: a.valor }))} formatar={moedaCurta} />
               <GraficoRanking titulo="Top 10 despesas por categoria" itens={d.pagosPorCategoria.slice(0, 10).map((c: Categoria) => ({ rotulo: c.categoria, valor: c.valor }))} formatar={moedaCurta} />
             </div>
-            <p className="text-[11px] text-gray-500 px-1">Inadimplência considera todos os títulos em aberto já vencidos (não depende do período). Títulos com mais de 1 ano costumam ser baixa pendente no P2S, não dívida real — por isso o indicador destaca o vencido até 1 ano.</p>
+            <p className="text-[11px] text-muted px-1">Inadimplência considera todos os títulos em aberto já vencidos (não depende do período). Títulos com mais de 1 ano costumam ser baixa pendente no P2S, não dívida real — por isso o indicador destaca o vencido até 1 ano.</p>
             <Tabela titulo="Fluxo realizado por mês" colunas={colMes} linhas={meses} rodape={{ mes: 'Total', recebido: moeda(d.kpis.recebido), pago: moeda(d.kpis.pago), saldo: moeda(d.kpis.saldo) }} />
             <div className="grid lg:grid-cols-2 gap-4">
               <Tabela titulo="Maiores devedores" colunas={colDev} linhas={d.devedores} limite={20} />

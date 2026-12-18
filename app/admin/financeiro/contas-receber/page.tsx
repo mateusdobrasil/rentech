@@ -194,10 +194,10 @@ export default function ContasReceberPage() {
             {empresas.length > 1 && (
               <div className="flex flex-wrap gap-2 mb-4">
                 <button onClick={() => mudar(setFiltroEmpresa)(null)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-gray-500 border-line'}`}>Todas</button>
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-muted border-line'}`}>Todas</button>
                 {empresas.map(e => (
                   <button key={e.id} onClick={() => mudar(setFiltroEmpresa)(e.id)}
-                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-line'}`}>{e.nome}</button>
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-muted border-line'}`}>{e.nome}</button>
                 ))}
               </div>
             )}
@@ -210,9 +210,9 @@ export default function ContasReceberPage() {
             <div className="flex flex-col md:flex-row gap-3 mb-4">
               <input type="text" value={filtroTexto} onChange={(e) => mudar(setFiltroTexto)(e.target.value)}
                 placeholder="Buscar por cliente, descrição, nº do documento, evento ou centro..."
-                className="flex-1 border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent" />
+                className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <select value={filtroSituacao} onChange={(e) => mudar(setFiltroSituacao)(e.target.value as SituacaoReceber)}
-                className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent">
+                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 {SITUACOES.map(s => <option key={s.valor} value={s.valor}>{s.rotulo}</option>)}
               </select>
             </div>
@@ -221,12 +221,12 @@ export default function ContasReceberPage() {
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">{quitadas ? 'Recebido de' : 'Vencimento de'}</label>
                 <input type="date" value={filtroDataDe} onChange={(e) => mudar(setFiltroDataDe)(e.target.value)}
-                  className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent" />
+                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">{quitadas ? 'Recebido até' : 'Vencimento até'}</label>
                 <input type="date" value={filtroDataAte} onChange={(e) => mudar(setFiltroDataAte)(e.target.value)}
-                  className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent" />
+                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               {(filtroDataDe || filtroDataAte) && (
                 <button onClick={() => { setFiltroDataDe(''); setFiltroDataAte(''); setPagina(0); }}
@@ -268,7 +268,7 @@ export default function ContasReceberPage() {
                       <tr key={c.id} className="border-t border-line hover:bg-surface-alt">
                         <td className="px-3 py-2 whitespace-nowrap">{formatarDataBR(c.quitado ? c.data_quitacao : c.data_vencimento)}</td>
                         <td className="px-3 py-2 font-semibold">{c.cliente || '—'}</td>
-                        <td className="px-3 py-2 whitespace-nowrap">{[c.documento, c.num_documento].filter(Boolean).join(' ') || '—'}{c.num_parcela ? <span className="text-gray-400"> · {c.num_parcela}</span> : null}</td>
+                        <td className="px-3 py-2 whitespace-nowrap">{[c.documento, c.num_documento].filter(Boolean).join(' ') || '—'}{c.num_parcela ? <span className="text-subtle"> · {c.num_parcela}</span> : null}</td>
                         <td className="px-3 py-2">{c.evento || '—'}</td>
                         <td className="px-3 py-2">{c.centro_financeiro || '—'}</td>
                         {empresas.length > 1 && (
@@ -279,7 +279,7 @@ export default function ContasReceberPage() {
                           {c.quitado
                             ? <span className="text-green-600 font-semibold">Recebido</span>
                             : vencida
-                              ? <span className={`font-semibold ${atraso > 365 ? 'text-gray-500' : 'text-red-600'}`} title={atraso > 365 ? 'Vencido há mais de 1 ano — provável baixa pendente no P2S' : undefined}>Vencido há {atraso} dia{atraso === 1 ? '' : 's'}</span>
+                              ? <span className={`font-semibold ${atraso > 365 ? 'text-muted' : 'text-red-600'}`} title={atraso > 365 ? 'Vencido há mais de 1 ano — provável baixa pendente no P2S' : undefined}>Vencido há {atraso} dia{atraso === 1 ? '' : 's'}</span>
                               : <span className="text-amber-600 font-semibold">Em aberto{c.prorrogado ? ' (prorrogado)' : ''}</span>}
                         </td>
                       </tr>

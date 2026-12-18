@@ -17,7 +17,7 @@ import { AcessoNegado, CabecalhoPagina, CarregandoPagina, tab } from '../../../c
 import { Icone } from '../../../components/ui/Icone';
 
 // Conciliação bancária por OFX (Financeiro completo, 2026-11-20).
-const STATUS: Record<string, string> = { PENDENTE: 'bg-amber-50 text-amber-700 ring-amber-200', CONCILIADO: 'bg-emerald-50 text-emerald-700 ring-emerald-200', IGNORADO: 'bg-gray-200 text-gray-500' };
+const STATUS: Record<string, string> = { PENDENTE: 'bg-amber-50 text-amber-700 ring-amber-200', CONCILIADO: 'bg-emerald-50 text-emerald-700 ring-emerald-200', IGNORADO: 'bg-line text-muted' };
 const ROT: Record<string, string> = { PENDENTE: 'pendente', CONCILIADO: 'conciliado', IGNORADO: 'ignorado' };
 const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
 const inp = 'mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm';
@@ -123,12 +123,12 @@ export default function ConciliacaoPage() {
       </div>
       <div className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
-          {!contas.length && <div className="bg-white rounded-xl border border-dashed border-line-strong p-8 text-center text-sm text-gray-500">Nenhuma conta financeira ainda. Cadastre em <button className="text-accent font-semibold underline" onClick={() => router.push('/admin/financeiro/caixa')}>Caixa e Bancos</button> (com o saldo inicial) antes de conciliar.</div>}
+          {!contas.length && <div className="bg-white rounded-xl border border-dashed border-line-strong p-8 text-center text-sm text-muted">Nenhuma conta financeira ainda. Cadastre em <button className="text-accent font-semibold underline" onClick={() => router.push('/admin/financeiro/caixa')}>Caixa e Bancos</button> (com o saldo inicial) antes de conciliar.</div>}
           {contas.length > 0 && (
             <div className="flex flex-wrap gap-2 items-end">
-              <label className="text-[11px] font-semibold">Conta<select value={contaId ?? ''} onChange={e => setContaId(Number(e.target.value))} className="block border border-line rounded-lg px-3 py-2 text-sm bg-white">{contas.map(c => <option key={c.id} value={c.id}>{c.nome}{c.pendentes ? ` (${c.pendentes} pendentes)` : ''}</option>)}</select></label>
-              <label className="text-[11px] font-semibold">De<input type="date" value={de} onChange={e => setDe(e.target.value)} className="block border border-line rounded-lg px-3 py-2 text-sm" /></label>
-              <label className="text-[11px] font-semibold">Até<input type="date" value={ate} onChange={e => setAte(e.target.value)} className="block border border-line rounded-lg px-3 py-2 text-sm" /></label>
+              <label className="text-[11px] font-semibold">Conta<select value={contaId ?? ''} onChange={e => setContaId(Number(e.target.value))} className="block text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">{contas.map(c => <option key={c.id} value={c.id}>{c.nome}{c.pendentes ? ` (${c.pendentes} pendentes)` : ''}</option>)}</select></label>
+              <label className="text-[11px] font-semibold">De<input type="date" value={de} onChange={e => setDe(e.target.value)} className="block text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+              <label className="text-[11px] font-semibold">Até<input type="date" value={ate} onChange={e => setAte(e.target.value)} className="block text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
               <input ref={arquivoRef} type="file" accept=".ofx,.OFX,application/x-ofx,text/plain" className="hidden" onChange={e => escolherArquivo(e.target.files?.[0])} />
               <button disabled={ocupado} onClick={() => arquivoRef.current?.click()} className={`${btn} bg-emerald-700 text-white`}><Icone emoji="⬆" /> Importar OFX</button>
               <button disabled={ocupado || !painel?.resumo.pendentes} onClick={auto} className={`${btn} bg-white border border-line text-navy`}><Icone emoji="⚡" /> Conciliar automaticamente</button>
@@ -138,16 +138,16 @@ export default function ConciliacaoPage() {
           {painel && (
             <>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-amber-700">{painel.resumo.pendentes}</p><p className="text-[12px] font-medium text-gray-500 mt-1">Do banco a conciliar</p></div>
-                <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-emerald-700">{painel.resumo.conciliadas}</p><p className="text-[12px] font-medium text-gray-500 mt-1">Conciliados</p></div>
-                <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-navy">{painel.soNoSistema.length}</p><p className="text-[12px] font-medium text-gray-500 mt-1">Só no sistema</p></div>
+                <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-amber-700">{painel.resumo.pendentes}</p><p className="text-[12px] font-medium text-muted mt-1">Do banco a conciliar</p></div>
+                <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-emerald-700">{painel.resumo.conciliadas}</p><p className="text-[12px] font-medium text-muted mt-1">Conciliados</p></div>
+                <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-navy">{painel.soNoSistema.length}</p><p className="text-[12px] font-medium text-muted mt-1">Só no sistema</p></div>
                 <div className="md:col-span-2 bg-white p-4 rounded-xl border border-line shadow-sm">
                   {painel.comparacao ? (
                     <>
                       <p className={`text-xl font-bold ${Math.abs(painel.comparacao.diferenca) < 0.01 ? 'text-emerald-700' : 'text-red-600'}`}>{Math.abs(painel.comparacao.diferenca) < 0.01 ? <><Icone emoji="✔" /> Saldo bate</> : `Diferença ${formatarMoeda(painel.comparacao.diferenca)}`}</p>
-                      <p className="text-[11px] text-gray-500 mt-1">Em {formatarDataBR(painel.comparacao.data)}: banco {formatarMoeda(painel.comparacao.banco)} · sistema {formatarMoeda(painel.comparacao.sistema)}</p>
+                      <p className="text-[11px] text-muted mt-1">Em {formatarDataBR(painel.comparacao.data)}: banco {formatarMoeda(painel.comparacao.banco)} · sistema {formatarMoeda(painel.comparacao.sistema)}</p>
                     </>
-                  ) : <p className="text-xs text-gray-500">Importe um OFX com saldo (depois da data do saldo inicial) para comparar banco × sistema.</p>}
+                  ) : <p className="text-xs text-muted">Importe um OFX com saldo (depois da data do saldo inicial) para comparar banco × sistema.</p>}
                 </div>
               </div>
 
@@ -161,16 +161,16 @@ export default function ConciliacaoPage() {
                     <table className={tab.tabela}>
                       <thead className="sticky top-0 z-10"><tr className={tab.cabecalho}><th className={tab.th}>Data</th><th className={tab.th}>Histórico</th><th className={`${tab.th} text-right`}>Valor</th><th className={tab.th}>Situação</th><th className={tab.th}></th></tr></thead>
                       <tbody>
-                        {!linhas.length && <tr><td colSpan={5} className="p-6 text-center text-gray-400">{painel.linhas.length ? <>Tudo conciliado no período. <Icone emoji="✔" /></> : 'Nenhum lançamento do banco no período — importe o OFX.'}</td></tr>}
+                        {!linhas.length && <tr><td colSpan={5} className="p-6 text-center text-subtle">{painel.linhas.length ? <>Tudo conciliado no período. <Icone emoji="✔" /></> : 'Nenhum lançamento do banco no período — importe o OFX.'}</td></tr>}
                         {linhas.map((l: any) => (
                           <tr key={l.id} className="border-t border-line">
                             <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(l.data)}</td>
-                            <td className="px-3 py-2.5 min-w-[220px]"><p className="font-semibold">{l.descricao}</p>{l.movimento && <p className="text-[11px] text-emerald-700"><Icone emoji="↔" /> {l.movimento}</p>}{l.documento && <p className="text-[11px] text-gray-400">doc {l.documento}</p>}</td>
+                            <td className="px-3 py-2.5 min-w-[220px]"><p className="font-semibold">{l.descricao}</p>{l.movimento && <p className="text-[11px] text-emerald-700"><Icone emoji="↔" /> {l.movimento}</p>}{l.documento && <p className="text-[11px] text-subtle">doc {l.documento}</p>}</td>
                             <td className={`p-3 text-right font-bold whitespace-nowrap ${l.valor < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(l.valor)}</td>
                             <td className="px-3 py-2.5"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS[l.status]}`}>{ROT[l.status]}</span></td>
                             <td className="px-3 py-2.5 whitespace-nowrap">{l.status === 'PENDENTE'
                               ? <button onClick={() => abrirResolver(l)} className="text-[12px] font-medium text-accent hover:underline">resolver</button>
-                              : <button onClick={() => acao(() => desfazerLinhaAction(l.id, tok), 'Desfeito.')} className="text-[11px] font-bold text-gray-400 hover:text-red-500">desfazer</button>}</td>
+                              : <button onClick={() => acao(() => desfazerLinhaAction(l.id, tok), 'Desfeito.')} className="text-[11px] font-bold text-subtle hover:text-red-500">desfazer</button>}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -178,12 +178,12 @@ export default function ConciliacaoPage() {
                   </div>
                 </div>
                 <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
-                  <div className="px-5 py-3 border-b border-line"><h2 className="text-sm font-semibold text-navy">Só no sistema</h2><p className="text-[11px] text-gray-500">Movimentos do período sem lançamento do banco (ainda não compensou, ou não casou).</p></div>
+                  <div className="px-5 py-3 border-b border-line"><h2 className="text-sm font-semibold text-navy">Só no sistema</h2><p className="text-[11px] text-muted">Movimentos do período sem lançamento do banco (ainda não compensou, ou não casou).</p></div>
                   <div className="max-h-[70vh] overflow-y-auto divide-y divide-line">
-                    {!painel.soNoSistema.length && <p className="p-5 text-xs text-gray-400">Nada pendente.</p>}
+                    {!painel.soNoSistema.length && <p className="p-5 text-xs text-subtle">Nada pendente.</p>}
                     {painel.soNoSistema.map((m: any) => (
                       <div key={m.id} className="p-3 text-xs flex justify-between gap-3">
-                        <span><strong>{formatarDataBR(m.data)}</strong> · {m.descricao}{m.parceiro_nome ? <span className="text-gray-400"> · {m.parceiro_nome}</span> : null}</span>
+                        <span><strong>{formatarDataBR(m.data)}</strong> · {m.descricao}{m.parceiro_nome ? <span className="text-subtle"> · {m.parceiro_nome}</span> : null}</span>
                         <strong className={`whitespace-nowrap ${m.tipo === 'SAIDA' ? 'text-red-600' : 'text-emerald-700'}`}>{m.tipo === 'SAIDA' ? '−' : ''}{formatarMoeda(m.valor)}</strong>
                       </div>
                     ))}
@@ -207,19 +207,19 @@ export default function ConciliacaoPage() {
         {previa && (
           <>
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <p><span className="text-gray-500">Arquivo:</span> <strong>{previa.nome}</strong></p>
-              <p><span className="text-gray-500">Banco / ag. / conta:</span> <strong>{[previa.info.banco, previa.info.agencia, previa.info.conta].filter(Boolean).join(' / ') || '—'}</strong></p>
-              <p><span className="text-gray-500">Período:</span> <strong>{formatarDataBR(previa.info.inicio)} a {formatarDataBR(previa.info.fim)}</strong></p>
-              <p><span className="text-gray-500">Lançamentos:</span> <strong>{previa.info.lancamentos}</strong></p>
-              <p><span className="text-gray-500">Créditos:</span> <strong className="text-emerald-700">{formatarMoeda(previa.info.creditos)}</strong></p>
-              <p><span className="text-gray-500">Débitos:</span> <strong className="text-red-600">{formatarMoeda(previa.info.debitos)}</strong></p>
-              {previa.info.saldo != null && <p className="col-span-2"><span className="text-gray-500">Saldo do banco:</span> <strong>{formatarMoeda(previa.info.saldo)}</strong> em {formatarDataBR(previa.info.saldoData)}</p>}
+              <p><span className="text-muted">Arquivo:</span> <strong>{previa.nome}</strong></p>
+              <p><span className="text-muted">Banco / ag. / conta:</span> <strong>{[previa.info.banco, previa.info.agencia, previa.info.conta].filter(Boolean).join(' / ') || '—'}</strong></p>
+              <p><span className="text-muted">Período:</span> <strong>{formatarDataBR(previa.info.inicio)} a {formatarDataBR(previa.info.fim)}</strong></p>
+              <p><span className="text-muted">Lançamentos:</span> <strong>{previa.info.lancamentos}</strong></p>
+              <p><span className="text-muted">Créditos:</span> <strong className="text-emerald-700">{formatarMoeda(previa.info.creditos)}</strong></p>
+              <p><span className="text-muted">Débitos:</span> <strong className="text-red-600">{formatarMoeda(previa.info.debitos)}</strong></p>
+              {previa.info.saldo != null && <p className="col-span-2"><span className="text-muted">Saldo do banco:</span> <strong>{formatarMoeda(previa.info.saldo)}</strong> em {formatarDataBR(previa.info.saldoData)}</p>}
             </div>
             <label className="block text-xs font-semibold">Conta do sistema
               <select value={previa.conta} onChange={e => setPrevia({ ...previa, conta: e.target.value })} className={inp}>{contas.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}</select>
               {previa.info.contaSugeridaId ? <span className="text-[11px] text-emerald-700 font-normal">Reconhecida pelo número da conta.</span> : <span className="text-[11px] text-amber-700 font-normal">Não reconheci a conta pelo número — confira (cadastre agência/conta em Caixa e Bancos para reconhecer sozinho).</span>}
             </label>
-            <p className="text-[11px] text-gray-500">Lançamentos já importados antes (mesmo identificador do banco) não entram de novo.</p>
+            <p className="text-[11px] text-muted">Lançamentos já importados antes (mesmo identificador do banco) não entram de novo.</p>
           </>
         )}
       </Modal>
@@ -234,17 +234,17 @@ export default function ConciliacaoPage() {
             <div>
               <p className="text-xs font-semibold text-navy mb-2">1. Casar com movimento(s) do sistema</p>
               <div className="border border-line rounded-lg max-h-64 overflow-y-auto divide-y divide-line">
-                {!candidatos.length && <p className="p-3 text-xs text-gray-400">Nenhum {resolver.valor < 0 ? 'débito' : 'crédito'} do sistema sem conciliar em até 10 dias.</p>}
+                {!candidatos.length && <p className="p-3 text-xs text-subtle">Nenhum {resolver.valor < 0 ? 'débito' : 'crédito'} do sistema sem conciliar em até 10 dias.</p>}
                 {candidatos.map((m: any) => (
                   <label key={m.id} className="p-2.5 text-xs flex items-center gap-2 cursor-pointer hover:bg-surface-alt">
                     <input type="checkbox" checked={selecionados.has(m.id)} onChange={e => setSelecionados(prev => { const s = new Set(prev); if (e.target.checked) s.add(m.id); else s.delete(m.id); return s; })} />
-                    <span className="flex-1"><strong>{formatarDataBR(m.data)}</strong> · {m.descricao}{m.parceiro_nome ? <span className="text-gray-400"> · {m.parceiro_nome}</span> : null}</span>
+                    <span className="flex-1"><strong>{formatarDataBR(m.data)}</strong> · {m.descricao}{m.parceiro_nome ? <span className="text-subtle"> · {m.parceiro_nome}</span> : null}</span>
                     <strong className={Math.abs(m.valor - alvo) < 0.01 ? 'text-emerald-700' : ''}>{formatarMoeda(m.valor)}</strong>
                   </label>
                 ))}
               </div>
               <div className="flex justify-between items-center mt-2">
-                <span className={`text-xs font-semibold ${Math.abs(somaSel - alvo) < 0.01 ? 'text-emerald-700' : 'text-gray-500'}`}>Selecionado {formatarMoeda(somaSel)} de {formatarMoeda(alvo)}{selecionados.size > 1 ? ` (${selecionados.size} movimentos)` : ''}</span>
+                <span className={`text-xs font-semibold ${Math.abs(somaSel - alvo) < 0.01 ? 'text-emerald-700' : 'text-muted'}`}>Selecionado {formatarMoeda(somaSel)} de {formatarMoeda(alvo)}{selecionados.size > 1 ? ` (${selecionados.size} movimentos)` : ''}</span>
                 <button disabled={ocupado || !selecionados.size || Math.abs(somaSel - alvo) > 0.009} onClick={async () => { if (await acao(() => conciliarManualAction(resolver.id, [...selecionados], tok), 'Conciliado.')) setResolver(null); }} className={`${btn} bg-emerald-700 text-white`}>Conciliar</button>
               </div>
             </div>
@@ -259,8 +259,8 @@ export default function ConciliacaoPage() {
               <div className="flex justify-end mt-2"><button disabled={ocupado} onClick={async () => { if (await acao(() => lancarDoExtratoAction(resolver.id, { descricao: lanc.descricao, subcentro_id: lanc.subcentro ? Number(lanc.subcentro) : null, parceiro_nome: lanc.parceiro }, tok), 'Lançado e conciliado.')) setResolver(null); }} className={`${btn} bg-white border border-line text-navy`}>Lançar e conciliar</button></div>
             </div>
             <div className="border-t border-line pt-4 flex justify-between items-center">
-              <p className="text-[11px] text-gray-500">3. Ou ignorar (ex.: lançamento anterior ao saldo inicial, estorno que se anula).</p>
-              <button disabled={ocupado} onClick={async () => { if (await acao(() => ignorarLinhaAction(resolver.id, tok), 'Ignorado.')) setResolver(null); }} className={`${btn} bg-white border border-line text-gray-500`}>Ignorar</button>
+              <p className="text-[11px] text-muted">3. Ou ignorar (ex.: lançamento anterior ao saldo inicial, estorno que se anula).</p>
+              <button disabled={ocupado} onClick={async () => { if (await acao(() => ignorarLinhaAction(resolver.id, tok), 'Ignorado.')) setResolver(null); }} className={`${btn} bg-white border border-line text-muted`}>Ignorar</button>
             </div>
           </>
         )}

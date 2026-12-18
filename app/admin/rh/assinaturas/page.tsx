@@ -655,19 +655,19 @@ export default function AssinaturasPage() {
 
         {/* ABAS */}
         <div className="flex bg-white p-1 rounded-lg border border-line w-fit max-w-full overflow-x-auto shadow-sm gap-1">
-          <button onClick={() => setAba('HOLERITES')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'HOLERITES' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
+          <button onClick={() => setAba('HOLERITES')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'HOLERITES' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-surface-alt'}`}>
             <Icone emoji="💰" /> Holerites
           </button>
-          <button onClick={() => setAba('RESCISAO')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'RESCISAO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
+          <button onClick={() => setAba('RESCISAO')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'RESCISAO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-surface-alt'}`}>
             <Icone emoji="📤" /> Rescisão {contagemRescisaoPendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{contagemRescisaoPendentes}</span>}
           </button>
-          <button onClick={() => setAba('DECIMO_TERCEIRO')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'DECIMO_TERCEIRO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
+          <button onClick={() => setAba('DECIMO_TERCEIRO')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'DECIMO_TERCEIRO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-surface-alt'}`}>
             <Icone emoji="🎄" /> 13º Salário {contagemDecimo13Pendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{contagemDecimo13Pendentes}</span>}
           </button>
-          <button onClick={() => setAba('FERIAS')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'FERIAS' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
+          <button onClick={() => setAba('FERIAS')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'FERIAS' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-surface-alt'}`}>
             <Icone emoji="🏖️" /> Férias {contagemFeriasPendentes > 0 && <span className="ml-1 bg-red-500 text-white rounded-full px-1.5 py-0.5 text-[11px]">{contagemFeriasPendentes}</span>}
           </button>
-          <button onClick={() => setAba('COLABORADOR')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'COLABORADOR' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-gray-50'}`}>
+          <button onClick={() => setAba('COLABORADOR')} className={`px-5 py-2.5 text-[11px] font-bold rounded-lg transition-all ${aba === 'COLABORADOR' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:bg-surface-alt'}`}>
             <Icone emoji="👤" /> Por Colaborador
           </button>
         </div>
@@ -706,15 +706,15 @@ export default function AssinaturasPage() {
         {/* Componente Modular de Upload Avulso */}
         {mostrarUpload && (
           <div className="bg-white p-6 rounded-xl shadow-sm border-2 border-indigo-200 transition-all">
-            <div className="flex justify-between items-center border-b border-gray-100 pb-3 mb-4">
+            <div className="flex justify-between items-center border-b border-line pb-3 mb-4">
               <h2 className="text-base font-semibold text-navy flex items-center gap-2"><Icone emoji="📎" /> Enviar Documento Avulso para Assinatura</h2>
-              <button onClick={() => setMostrarUpload(false)} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg">Fechar</button>
+              <button onClick={() => setMostrarUpload(false)} className="text-[11px] font-bold bg-surface-muted hover:bg-line text-muted px-3 py-1.5 rounded-lg">Fechar</button>
             </div>
-            <p className="text-xs text-gray-500 font-medium mb-4">Utilize para advertências, comunicados ou contratos avulsos. A validação por CPF e o envio via canais digitais seguem o mesmo ecossistema integrado dos holerites.</p>
+            <p className="text-xs text-muted font-medium mb-4">Utilize para advertências, comunicados ou contratos avulsos. A validação por CPF e o envio via canais digitais seguem o mesmo ecossistema integrado dos holerites.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Funcionário</label>
-                <select value={avulsoFunc} onChange={e => setAvulsoFunc(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white outline-none cursor-pointer">
+                <label className="block text-[12px] font-medium text-muted mb-1">Funcionário</label>
+                <select value={avulsoFunc} onChange={e => setAvulsoFunc(e.target.value)} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-white outline-none cursor-pointer">
                   <option value="">— Selecione —</option>
                   {funcionarios.map(f => (
                     <option key={f.nome_completo} value={f.nome_completo}>{f.nome_completo}{!f.cpf ? ' (sem CPF )' : ''}</option>
@@ -722,15 +722,15 @@ export default function AssinaturasPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Título do documento</label>
-                <input type="text" value={avulsoTitulo} onChange={e => setAvulsoTitulo(e.target.value)} placeholder="Ex: Advertência por atraso" className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-medium outline-none focus:border-indigo-500 bg-white" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Título do documento</label>
+                <input type="text" value={avulsoTitulo} onChange={e => setAvulsoTitulo(e.target.value)} placeholder="Ex: Advertência por atraso" className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-medium outline-none focus:border-indigo-500 bg-white" />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Arquivo PDF</label>
-                <input ref={avulsoFileRef} type="file" accept="application/pdf" onChange={e => setAvulsoArquivo(e.target.files?.[0] || null)} className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-navy file:text-white file:font-semibold file:text-[11px] file:uppercase cursor-pointer border border-gray-300 rounded-lg p-1 bg-gray-50" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Arquivo PDF</label>
+                <input ref={avulsoFileRef} type="file" accept="application/pdf" onChange={e => setAvulsoArquivo(e.target.files?.[0] || null)} className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-navy file:text-white file:font-semibold file:text-[11px] file:uppercase cursor-pointer border border-line-strong rounded-lg p-1 bg-surface-alt" />
               </div>
               <div className="flex gap-2 w-full">
-                <label className="flex items-center justify-center gap-2 text-[11px] font-semibold cursor-pointer bg-gray-50 px-3 h-[42px] rounded-lg border border-gray-200 select-none min-w-[90px]">
+                <label className="flex items-center justify-center gap-2 text-[11px] font-semibold cursor-pointer bg-surface-alt px-3 h-[42px] rounded-lg border border-line select-none min-w-[90px]">
                   <input type="checkbox" checked={avulsoSandbox} onChange={e => setAvulsoSandbox(e.target.checked)} className="accent-amber-600" />
                   <span className={avulsoSandbox ? 'text-amber-600' : 'text-red-600'}>{avulsoSandbox ? <><Icone emoji="🧪" /> Teste</> : <><Icone emoji="⚠" /> Real</>}</span>
                 </label>
@@ -753,7 +753,7 @@ export default function AssinaturasPage() {
             { k: 'CANCELADO', lbl: 'Cancelados', val: contagem.CANCELADO, cor: '#94A3B8', bg: 'border-t-subtle' },
           ].map(c => (
             <div key={c.k} className={`bg-white rounded-xl shadow-sm border border-line border-t-4 ${c.bg} p-4 text-center`}>
-              <p className="text-[12px] font-medium text-gray-400 mb-1">{c.lbl}</p>
+              <p className="text-[12px] font-medium text-subtle mb-1">{c.lbl}</p>
               <p className="text-3xl font-bold" style={{ color: c.cor }}>{c.val}</p>
             </div>
           ))}
@@ -767,7 +767,7 @@ export default function AssinaturasPage() {
               <span className="text-xs font-semibold text-navy">Progresso de Assinaturas</span>
               <span className="text-xs font-bold text-green-600 bg-[#F0FDF4] px-2 py-0.5 rounded-md">{pctAssinado}% concluído</span>
             </div>
-            <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden shadow-inner">
+            <div className="w-full h-3 bg-surface-muted rounded-full overflow-hidden shadow-inner">
               <div className="h-full bg-green-600 rounded-full transition-all duration-500 ease-out" style={{ width: `${pctAssinado}%` }} />
             </div>
           </div>
@@ -777,7 +777,7 @@ export default function AssinaturasPage() {
         <div className="flex items-center gap-3 flex-wrap">
           <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1 flex-wrap">
             {(['TODOS', 'ENVIADO', 'VISUALIZADO', 'ASSINADO', 'REJEITADO', 'CANCELADO'] as const).map(f => (
-              <button key={f} onClick={() => setFiltro(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-gray-50'}`}>
+              <button key={f} onClick={() => setFiltro(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-surface-alt'}`}>
                 {f === 'TODOS' ? 'Todos' : STATUS_INFO[f].label}
               </button>
             ))}
@@ -808,12 +808,12 @@ export default function AssinaturasPage() {
         {/* Tabela de Dados Concretos */}
         <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
-            <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+            <div className="p-16 text-center text-subtle font-semibold flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
               Buscando registros técnicos...
             </div>
           ) : filtradas.length === 0 ? (
-            <div className="p-16 text-center text-gray-400 font-semibold">
+            <div className="p-16 text-center text-subtle font-semibold">
               {assinaturas.length === 0
                 ? 'Nenhum holerite enviado para assinatura neste mês. Envie pela tela de Holerites.'
                 : 'Nenhuma assinatura com este status.'}
@@ -840,8 +840,8 @@ export default function AssinaturasPage() {
                           <span className="font-bold text-navy text-sm block">{a.funcionario_nome}</span>
                           {a.titulo_avulso
                             ? <span className="text-[11px] text-indigo-600 font-bold block mt-0.5"><Icone emoji="📎" /> {a.titulo_avulso}</span>
-                            : <span className="text-[12px] text-gray-400 font-medium block mt-0.5">Holerite Consolidado</span>}
-                          <span className="text-[11px] text-gray-500 font-medium block mt-0.5">
+                            : <span className="text-[12px] text-subtle font-medium block mt-0.5">Holerite Consolidado</span>}
+                          <span className="text-[11px] text-muted font-medium block mt-0.5">
                             CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">Amb. teste</span>}
                           </span>
                           {empresasCatalogoVisivel.length > 1 && (
@@ -855,9 +855,9 @@ export default function AssinaturasPage() {
                             <Icone emoji={info?.icone} /> {info.label}
                           </span>
                         </td>
-                        <td className="p-4 text-[11px] text-gray-600">{dataHora(a.enviado_em)}</td>
-                        <td className="p-4 text-[11px] text-gray-600">{dataHora(a.visualizado_em)}</td>
-                        <td className="p-4 text-[11px] text-gray-600">{dataHora(a.assinado_em)}</td>
+                        <td className="p-4 text-[11px] text-muted">{dataHora(a.enviado_em)}</td>
+                        <td className="p-4 text-[11px] text-muted">{dataHora(a.visualizado_em)}</td>
+                        <td className="p-4 text-[11px] text-muted">{dataHora(a.assinado_em)}</td>
                         <td className="p-4 text-center">
                           <div className="flex items-center justify-center gap-1.5 flex-wrap">
                             {a.status !== 'ASSINADO' && a.status !== 'REJEITADO' && a.status !== 'CANCELADO' && (
@@ -891,7 +891,7 @@ export default function AssinaturasPage() {
           )}
         </div>
 
-        <p className="text-[12px] text-gray-400 font-medium mt-2 text-center">
+        <p className="text-[12px] text-subtle font-medium mt-2 text-center">
           A atualização sincroniza nativamente através dos webhooks da infraestrutura da Autentique. Use "↻ Consultar" se precisar forçar uma varredura manual.
         </p>
         </>)}
@@ -920,7 +920,7 @@ export default function AssinaturasPage() {
               { k: 'CANCELADO', lbl: 'Cancelados', val: contagemRescisao.CANCELADO, cor: '#94A3B8', bg: 'border-t-subtle' },
             ].map(c => (
               <div key={c.k} className={`bg-white rounded-xl shadow-sm border border-line border-t-4 ${c.bg} p-4 text-center`}>
-                <p className="text-[12px] font-medium text-gray-400 mb-1">{c.lbl}</p>
+                <p className="text-[12px] font-medium text-subtle mb-1">{c.lbl}</p>
                 <p className="text-3xl font-bold" style={{ color: c.cor }}>{c.val}</p>
               </div>
             ))}
@@ -929,7 +929,7 @@ export default function AssinaturasPage() {
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1 flex-wrap">
               {(['TODOS', 'ENVIADO', 'VISUALIZADO', 'ASSINADO', 'REJEITADO', 'CANCELADO'] as const).map(f => (
-                <button key={f} onClick={() => setFiltroRescisao(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtroRescisao === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-gray-50'}`}>
+                <button key={f} onClick={() => setFiltroRescisao(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtroRescisao === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-surface-alt'}`}>
                   {f === 'TODOS' ? 'Todos' : STATUS_INFO[f].label}
                 </button>
               ))}
@@ -958,12 +958,12 @@ export default function AssinaturasPage() {
 
           <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             {loadingRescisao ? (
-              <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+              <div className="p-16 text-center text-subtle font-semibold flex flex-col items-center justify-center gap-3">
                 <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
                 Buscando registros técnicos...
               </div>
             ) : filtradasRescisao.length === 0 ? (
-              <div className="p-16 text-center text-gray-400 font-semibold">
+              <div className="p-16 text-center text-subtle font-semibold">
                 {assinaturasRescisao.length === 0
                   ? 'Nenhum TRCT enviado para assinatura ainda. Envie pela tela de Rescisão (depois de homologada).'
                   : 'Nenhuma assinatura com este status.'}
@@ -988,8 +988,8 @@ export default function AssinaturasPage() {
                         <tr key={a.id} className="hover:bg-surface-alt transition-colors">
                           <td className="p-4">
                             <span className="font-bold text-navy text-sm block">{a.funcionario_nome}</span>
-                            <span className="text-[12px] text-gray-400 font-medium block mt-0.5">TRCT — Rescisão</span>
-                            <span className="text-[11px] text-gray-500 font-medium block mt-0.5">
+                            <span className="text-[12px] text-subtle font-medium block mt-0.5">TRCT — Rescisão</span>
+                            <span className="text-[11px] text-muted font-medium block mt-0.5">
                               CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">Amb. teste</span>}
                             </span>
                             {empresasCatalogoVisivel.length > 1 && (
@@ -1003,9 +1003,9 @@ export default function AssinaturasPage() {
                               <Icone emoji={info?.icone} /> {info.label}
                             </span>
                           </td>
-                          <td className="p-4 text-[11px] text-gray-600">{dataHora(a.enviado_em)}</td>
-                          <td className="p-4 text-[11px] text-gray-600">{dataHora(a.visualizado_em)}</td>
-                          <td className="p-4 text-[11px] text-gray-600">{dataHora(a.assinado_em)}</td>
+                          <td className="p-4 text-[11px] text-muted">{dataHora(a.enviado_em)}</td>
+                          <td className="p-4 text-[11px] text-muted">{dataHora(a.visualizado_em)}</td>
+                          <td className="p-4 text-[11px] text-muted">{dataHora(a.assinado_em)}</td>
                           <td className="p-4 text-center">
                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
                               {a.rescisaoId && (
@@ -1079,7 +1079,7 @@ export default function AssinaturasPage() {
               { k: 'CANCELADO', lbl: 'Cancelados', val: contagemDecimo13.CANCELADO, cor: '#94A3B8', bg: 'border-t-subtle' },
             ].map(c => (
               <div key={c.k} className={`bg-white rounded-xl shadow-sm border border-line border-t-4 ${c.bg} p-4 text-center`}>
-                <p className="text-[12px] font-medium text-gray-400 mb-1">{c.lbl}</p>
+                <p className="text-[12px] font-medium text-subtle mb-1">{c.lbl}</p>
                 <p className="text-3xl font-bold" style={{ color: c.cor }}>{c.val}</p>
               </div>
             ))}
@@ -1088,7 +1088,7 @@ export default function AssinaturasPage() {
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1 flex-wrap">
               {(['TODOS', 'ENVIADO', 'VISUALIZADO', 'ASSINADO', 'REJEITADO', 'CANCELADO'] as const).map(f => (
-                <button key={f} onClick={() => setFiltroDecimo13(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtroDecimo13 === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-gray-50'}`}>
+                <button key={f} onClick={() => setFiltroDecimo13(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtroDecimo13 === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-surface-alt'}`}>
                   {f === 'TODOS' ? 'Todos' : STATUS_INFO[f].label}
                 </button>
               ))}
@@ -1117,12 +1117,12 @@ export default function AssinaturasPage() {
 
           <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             {loadingDecimo13 ? (
-              <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+              <div className="p-16 text-center text-subtle font-semibold flex flex-col items-center justify-center gap-3">
                 <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
                 Buscando registros técnicos...
               </div>
             ) : filtradasDecimo13.length === 0 ? (
-              <div className="p-16 text-center text-gray-400 font-semibold">
+              <div className="p-16 text-center text-subtle font-semibold">
                 {assinaturasDecimo13.length === 0
                   ? 'Nenhuma parcela de 13º enviada para assinatura ainda. Envie pela tela de 13º Salário (depois de fechado).'
                   : 'Nenhuma assinatura com este status.'}
@@ -1147,8 +1147,8 @@ export default function AssinaturasPage() {
                         <tr key={chaveLinha(a)} className="hover:bg-surface-alt transition-colors">
                           <td className="p-4">
                             <span className="font-bold text-navy text-sm block">{a.funcionario_nome}</span>
-                            <span className="text-[12px] text-gray-400 font-medium block mt-0.5">13º Salário — {a.parcela13}ª Parcela / {a.ano13}</span>
-                            <span className="text-[11px] text-gray-500 font-medium block mt-0.5">
+                            <span className="text-[12px] text-subtle font-medium block mt-0.5">13º Salário — {a.parcela13}ª Parcela / {a.ano13}</span>
+                            <span className="text-[11px] text-muted font-medium block mt-0.5">
                               CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">Amb. teste</span>}
                             </span>
                             {empresasCatalogoVisivel.length > 1 && (
@@ -1162,9 +1162,9 @@ export default function AssinaturasPage() {
                               <Icone emoji={info?.icone} /> {info.label}
                             </span>
                           </td>
-                          <td className="p-4 text-[11px] text-gray-600">{dataHora(a.enviado_em)}</td>
-                          <td className="p-4 text-[11px] text-gray-600">{dataHora(a.visualizado_em)}</td>
-                          <td className="p-4 text-[11px] text-gray-600">{dataHora(a.assinado_em)}</td>
+                          <td className="p-4 text-[11px] text-muted">{dataHora(a.enviado_em)}</td>
+                          <td className="p-4 text-[11px] text-muted">{dataHora(a.visualizado_em)}</td>
+                          <td className="p-4 text-[11px] text-muted">{dataHora(a.assinado_em)}</td>
                           <td className="p-4 text-center">
                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
                               {a.decimoTerceiroId && (
@@ -1234,7 +1234,7 @@ export default function AssinaturasPage() {
               { k: 'CANCELADO', lbl: 'Cancelados', val: contagemFerias.CANCELADO, cor: '#94A3B8', bg: 'border-t-subtle' },
             ].map(c => (
               <div key={c.k} className={`bg-white rounded-xl shadow-sm border border-line border-t-4 ${c.bg} p-4 text-center`}>
-                <p className="text-[12px] font-medium text-gray-400 mb-1">{c.lbl}</p>
+                <p className="text-[12px] font-medium text-subtle mb-1">{c.lbl}</p>
                 <p className="text-3xl font-bold" style={{ color: c.cor }}>{c.val}</p>
               </div>
             ))}
@@ -1243,7 +1243,7 @@ export default function AssinaturasPage() {
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1 flex-wrap">
               {(['TODOS', 'ENVIADO', 'VISUALIZADO', 'ASSINADO', 'REJEITADO', 'CANCELADO'] as const).map(f => (
-                <button key={f} onClick={() => setFiltroFerias(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtroFerias === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-gray-50'}`}>
+                <button key={f} onClick={() => setFiltroFerias(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtroFerias === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-surface-alt'}`}>
                   {f === 'TODOS' ? 'Todos' : STATUS_INFO[f].label}
                 </button>
               ))}
@@ -1272,12 +1272,12 @@ export default function AssinaturasPage() {
 
           <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             {loadingFerias ? (
-              <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+              <div className="p-16 text-center text-subtle font-semibold flex flex-col items-center justify-center gap-3">
                 <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
                 Buscando registros técnicos...
               </div>
             ) : filtradasFerias.length === 0 ? (
-              <div className="p-16 text-center text-gray-400 font-semibold">
+              <div className="p-16 text-center text-subtle font-semibold">
                 {assinaturasFerias.length === 0
                   ? 'Nenhuma férias enviada para assinatura ainda. Envie pela aba Pagamento de Férias e Afastamentos (depois de fechada).'
                   : 'Nenhuma assinatura com este status.'}
@@ -1302,8 +1302,8 @@ export default function AssinaturasPage() {
                         <tr key={chaveLinhaFerias(a)} className="hover:bg-surface-alt transition-colors">
                           <td className="p-4">
                             <span className="font-bold text-navy text-sm block">{a.funcionario_nome}</span>
-                            <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{rotuloFerias(a)}</span>
-                            <span className="text-[11px] text-gray-500 font-medium block mt-0.5">
+                            <span className="text-[12px] text-subtle font-medium block mt-0.5">{rotuloFerias(a)}</span>
+                            <span className="text-[11px] text-muted font-medium block mt-0.5">
                               CPF {a.cpf || '—'}{a.sandbox && <span className="ml-1.5 text-amber-600 font-bold bg-amber-50 px-1.5 py-0.5 rounded text-[11px]">Amb. teste</span>}
                             </span>
                             {empresasCatalogoVisivel.length > 1 && (
@@ -1317,9 +1317,9 @@ export default function AssinaturasPage() {
                               <Icone emoji={info?.icone} /> {info.label}
                             </span>
                           </td>
-                          <td className="p-4 text-[11px] text-gray-600">{dataHora(a.enviado_em)}</td>
-                          <td className="p-4 text-[11px] text-gray-600">{dataHora(a.visualizado_em)}</td>
-                          <td className="p-4 text-[11px] text-gray-600">{dataHora(a.assinado_em)}</td>
+                          <td className="p-4 text-[11px] text-muted">{dataHora(a.enviado_em)}</td>
+                          <td className="p-4 text-[11px] text-muted">{dataHora(a.visualizado_em)}</td>
+                          <td className="p-4 text-[11px] text-muted">{dataHora(a.assinado_em)}</td>
                           <td className="p-4 text-center">
                             <div className="flex items-center justify-center gap-1.5 flex-wrap">
                               {(a.feriasId || a.viaFerias === 'CONTABILIDADE') && (

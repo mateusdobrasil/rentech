@@ -148,39 +148,39 @@ export default function ComercialDocumentosPage() {
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
           <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
-            <p className="text-[12px] font-medium text-gray-400 mb-1">Total de documentos</p>
+            <p className="text-[12px] font-medium text-subtle mb-1">Total de documentos</p>
             <p className="text-2xl font-bold text-accent">{totais.total}</p>
           </div>
           <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
-            <p className="text-[12px] font-medium text-gray-400 mb-1">Vencendo (30d)</p>
-            <p className={`text-2xl font-bold ${totais.vencendo > 0 ? 'text-amber-600' : 'text-gray-300'}`}>{totais.vencendo}</p>
+            <p className="text-[12px] font-medium text-subtle mb-1">Vencendo (30d)</p>
+            <p className={`text-2xl font-bold ${totais.vencendo > 0 ? 'text-amber-600' : 'text-subtle'}`}>{totais.vencendo}</p>
           </div>
           <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
-            <p className="text-[12px] font-medium text-gray-400 mb-1">Vencidos</p>
-            <p className={`text-2xl font-bold ${totais.vencidos > 0 ? 'text-red-600' : 'text-gray-300'}`}>{totais.vencidos}</p>
+            <p className="text-[12px] font-medium text-subtle mb-1">Vencidos</p>
+            <p className={`text-2xl font-bold ${totais.vencidos > 0 ? 'text-red-600' : 'text-subtle'}`}>{totais.vencidos}</p>
           </div>
         </div>
 
         {/* Controles */}
         <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <input type="text" placeholder="Buscar documento..." value={busca} onChange={e => setBusca(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
+            <input type="text" placeholder="Buscar documento..." value={busca} onChange={e => setBusca(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <select
               value={filtroEmpresaId ?? ''}
               onChange={e => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
               disabled={empresasCatalogoVisivel.length <= 1}
-              className="p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+              className="text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             >
               {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
-            <select value={filtroCategoria} onChange={e => setFiltroCategoria(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt cursor-pointer">
+            <select value={filtroCategoria} onChange={e => setFiltroCategoria(e.target.value)} className="text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               <option value="TODAS">Todas as categorias</option>
               {categorias.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            <div className="flex bg-gray-100 p-1 rounded-lg">
+            <div className="flex bg-surface-muted p-1 rounded-lg">
               {(['TODOS', 'PENDENCIAS'] as const).map(f => (
-                <button key={f} onClick={() => setFiltroStatus(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroStatus === f ? 'bg-navy text-white' : 'text-gray-500'}`}>
+                <button key={f} onClick={() => setFiltroStatus(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroStatus === f ? 'bg-navy text-white' : 'text-muted'}`}>
                   {f === 'TODOS' ? 'Todos' : 'Vencimentos'}
                 </button>
               ))}
@@ -205,15 +205,15 @@ export default function ComercialDocumentosPage() {
                     {doc.empresa_id ? <><Icone emoji="🏢" />{` ${empresasCatalogo.find(e => e.id === doc.empresa_id)?.nome || '?'}`}</> : <><Icone emoji="🌐" /> Todas as empresas</>}
                   </span>
                 </div>
-                {doc.titulo && <p className="text-[11px] text-gray-600">{doc.titulo}</p>}
-                <p className="text-[11px] text-gray-400">
+                {doc.titulo && <p className="text-[11px] text-muted">{doc.titulo}</p>}
+                <p className="text-[11px] text-subtle">
                   {doc.nome_arquivo} · {fmtTamanho(doc.tamanho_bytes)}
                   {doc.data_validade && <> · vence {fmtData(doc.data_validade)}</>}
                 </p>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => abrirPreview(doc)} title="Visualizar" className="text-gray-400 hover:text-navy p-1.5"><Icone emoji="👁" /></button>
-                <button onClick={() => baixar(doc)} title="Baixar" className="text-gray-400 hover:text-emerald-600 p-1.5"><Icone emoji="⬇" /></button>
+                <button onClick={() => abrirPreview(doc)} title="Visualizar" className="text-subtle hover:text-navy p-1.5"><Icone emoji="👁" /></button>
+                <button onClick={() => baixar(doc)} title="Baixar" className="text-subtle hover:text-emerald-600 p-1.5"><Icone emoji="⬇" /></button>
               </div>
             </div>
           ))}
@@ -224,24 +224,24 @@ export default function ComercialDocumentosPage() {
       {previewUrl && previewDoc && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50" onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }}>
           <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
-            <div className="flex justify-between items-center p-4 border-b border-gray-200">
+            <div className="flex justify-between items-center p-4 border-b border-line">
               <div>
                 <h3 className="font-bold text-navy text-sm">{previewDoc.categoria}</h3>
-                <p className="text-[11px] text-gray-500">{previewDoc.nome_arquivo}</p>
+                <p className="text-[11px] text-muted">{previewDoc.nome_arquivo}</p>
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => baixar(previewDoc)} className={botaoCls('sucesso', 'sm')}><Icone emoji="⬇" /> Baixar</button>
-                <button onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }} className="text-[11px] font-bold bg-gray-100 px-3 py-2 rounded-lg">Fechar</button>
+                <button onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }} className="text-[11px] font-bold bg-surface-muted px-3 py-2 rounded-lg">Fechar</button>
               </div>
             </div>
-            <div className="flex-1 overflow-auto bg-gray-100 flex items-center justify-center">
+            <div className="flex-1 overflow-auto bg-surface-muted flex items-center justify-center">
               {isImagem(previewDoc.tipo_mime) ? (
                 <img src={previewUrl} alt={previewDoc.nome_arquivo} className="max-w-full max-h-full object-contain" />
               ) : isPdf(previewDoc.tipo_mime) ? (
                 <iframe src={previewUrl} className="w-full h-[75vh]" title={previewDoc.nome_arquivo} />
               ) : (
                 <div className="p-12 text-center">
-                  <p className="text-gray-500 mb-3">Este tipo de arquivo não tem pré-visualização.</p>
+                  <p className="text-muted mb-3">Este tipo de arquivo não tem pré-visualização.</p>
                   <button onClick={() => baixar(previewDoc)} className={botaoCls('primario', 'sm')}><Icone emoji="⬇" /> Baixar arquivo</button>
                 </div>
               )}

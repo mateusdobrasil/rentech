@@ -510,7 +510,7 @@ export default function ParametrosRH() {
             <div className="flex flex-col sm:flex-row gap-2 mb-6 bg-amber-50 border border-amber-200 p-4 rounded-lg">
               <div className="flex-shrink-0">
                 <label className="block text-[11px] font-semibold text-amber-700 mb-1">Data</label>
-                <input type="date" value={novoFeriado.data_feriado} onChange={e => setNovoFeriado({ ...novoFeriado, data_feriado: e.target.value })} className="p-2.5 border border-amber-300 rounded-lg text-sm font-semibold bg-white" />
+                <input type="date" value={novoFeriado.data_feriado} onChange={e => setNovoFeriado({ ...novoFeriado, data_feriado: e.target.value })} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div className="flex-grow">
                 <label className="block text-[11px] font-semibold text-amber-700 mb-1">Descrição</label>
@@ -519,7 +519,7 @@ export default function ParametrosRH() {
                   onChange={e => setNovoFeriado({ ...novoFeriado, descricao: e.target.value })}
                   onKeyDown={e => { if (e.key === 'Enter') adicionarFeriado(); }}
                   placeholder="Ex: NATAL, ANIVERSÁRIO DA CIDADE..."
-                  className="w-full p-2.5 border border-amber-300 rounded-lg text-sm font-semibold bg-white"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 />
               </div>
               <div className="flex-shrink-0">
@@ -527,7 +527,7 @@ export default function ParametrosRH() {
                 <select
                   value={novoFeriado.empresa_id ?? ''}
                   onChange={e => setNovoFeriado({ ...novoFeriado, empresa_id: e.target.value ? Number(e.target.value) : null })}
-                  className="p-2.5 border border-amber-300 rounded-lg text-sm font-semibold bg-white w-full sm:w-auto"
+                  className="text-sm w-full sm:w-auto h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 >
                   {podeCadastrarParaTodas && <option value="">Todas as empresas</option>}
                   {empresasVisiveis.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -543,37 +543,37 @@ export default function ParametrosRH() {
             {/* LISTAGEM COM EDIÇÃO */}
             <div className="border border-line rounded-lg overflow-hidden">
               {feriados.length === 0 ? (
-                <p className="p-8 text-center text-xs text-gray-400 font-semibold ">Nenhum feriado cadastrado</p>
+                <p className="p-8 text-center text-xs text-subtle font-semibold ">Nenhum feriado cadastrado</p>
               ) : feriados.map(f => (
                 feriadoEditando?.id === f.id ? (
                   <div key={f.id} className="p-3 border-b border-line bg-blue-50 flex flex-col sm:flex-row gap-2 items-center">
-                    <input type="date" value={feriadoEditando.data_feriado} onChange={e => setFeriadoEditando({ ...feriadoEditando, data_feriado: e.target.value })} className="p-2 border border-blue-300 rounded-lg text-sm font-semibold bg-white" />
+                    <input type="date" value={feriadoEditando.data_feriado} onChange={e => setFeriadoEditando({ ...feriadoEditando, data_feriado: e.target.value })} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     <input
                       type="text" value={feriadoEditando.descricao || ''}
                       onChange={e => setFeriadoEditando({ ...feriadoEditando, descricao: e.target.value })}
                       onKeyDown={e => { if (e.key === 'Enter') salvarEdicaoFeriado(); }}
                       placeholder="Descrição"
-                      className="flex-grow p-2 border border-blue-300 rounded-lg text-sm font-semibold bg-white w-full"
+                      className="flex-grow text-sm w-full h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     />
                     <select
                       value={feriadoEditando.empresa_id ?? ''}
                       onChange={e => setFeriadoEditando({ ...feriadoEditando, empresa_id: e.target.value ? Number(e.target.value) : null })}
-                      className="p-2 border border-blue-300 rounded-lg text-sm font-semibold bg-white"
+                      className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     >
                       {podeCadastrarParaTodas && <option value="">Todas as empresas</option>}
                       {empresasVisiveis.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                     </select>
                     <div className="flex gap-2">
                       <button onClick={salvarEdicaoFeriado} disabled={salvandoFeriado} className={botaoCls('sucesso', 'sm')}>Salvar</button>
-                      <button onClick={() => setFeriadoEditando(null)} className="bg-gray-200 text-gray-600 font-bold text-[11px] px-4 py-2 rounded-lg hover:bg-gray-300">Cancelar</button>
+                      <button onClick={() => setFeriadoEditando(null)} className="bg-line text-muted font-bold text-[11px] px-4 py-2 rounded-lg hover:bg-line-strong">Cancelar</button>
                     </div>
                   </div>
                 ) : (
-                  <div key={f.id} className="p-3 border-b border-line flex justify-between items-center hover:bg-gray-50 transition-colors">
+                  <div key={f.id} className="p-3 border-b border-line flex justify-between items-center hover:bg-surface-alt transition-colors">
                     <div className="flex items-center gap-3">
                       <span className="font-bold text-navy text-sm">{formatarDataBR(f.data_feriado)}</span>
-                      <span className="text-[11px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded font-semibold ">{diaSemanaFeriado(f.data_feriado)}</span>
-                      <span className="text-xs font-semibold text-gray-600 ">{f.descricao || '—'}</span>
+                      <span className="text-[11px] bg-surface-muted text-muted px-2 py-0.5 rounded font-semibold ">{diaSemanaFeriado(f.data_feriado)}</span>
+                      <span className="text-xs font-semibold text-muted ">{f.descricao || '—'}</span>
                       <span className={`text-[11px] px-2 py-0.5 rounded font-semibold ${corSeloEmpresa(f.empresa_id)}`}>
                         {f.empresa_id === null ? <><Icone emoji="🌐" /> Todas</> : <><Icone emoji="🏭" />{` ${nomeEmpresa(f.empresa_id)}`}</>}
                       </span>
@@ -601,7 +601,7 @@ export default function ParametrosRH() {
                 type="text" value={novoCargo} onChange={e => setNovoCargo(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') adicionarCatalogo('folha_cargo', novoCargo); }}
                 placeholder="Ex: MOTORISTA, AUXILIAR..."
-                className="flex-grow p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-gray-50"
+                className="flex-grow text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
               <button onClick={() => adicionarCatalogo('folha_cargo', novoCargo)} disabled={salvandoCatalogo} className={botaoCls('primario', 'sm')}>
                 + Add
@@ -609,31 +609,31 @@ export default function ParametrosRH() {
             </div>
             <div className="border border-line rounded-lg overflow-hidden max-h-[45vh] overflow-y-auto">
               {cargos.length === 0 ? (
-                <p className="p-6 text-center text-xs text-gray-400 font-semibold ">Nenhum cargo cadastrado</p>
+                <p className="p-6 text-center text-xs text-subtle font-semibold ">Nenhum cargo cadastrado</p>
               ) : cargos.map(c => (
-                <div key={c.id} className="p-3 border-b border-line hover:bg-gray-50 transition-colors">
+                <div key={c.id} className="p-3 border-b border-line hover:bg-surface-alt transition-colors">
                   <div className="flex justify-between items-center mb-2">
                     <span className="font-semibold text-navy text-sm ">{c.nome}</span>
                     <button onClick={() => removerCatalogo('folha_cargo', c)} disabled={salvandoCatalogo} className="text-red-500 font-semibold text-xs hover:bg-red-50 px-2 py-1 rounded disabled:opacity-40">X</button>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[12px] font-medium text-gray-400 mb-0.5">Fechamento</label>
+                      <label className="block text-[12px] font-medium text-subtle mb-0.5">Fechamento</label>
                       <select
                         value={c.recebe_fechamento === null || c.recebe_fechamento === undefined ? 'HERDA' : c.recebe_fechamento ? 'SIM' : 'NAO'}
                         onChange={e => atualizarFontesCargo(c, 'fechamento', e.target.value)}
-                        className="w-full p-1.5 border border-gray-300 rounded text-[11px] font-semibold bg-white">
+                        className="w-full p-1.5 border border-line-strong rounded text-[11px] font-semibold bg-white">
                         <option value="HERDA">↑ Herda contrato</option>
                         <option value="SIM">✓ Recebe</option>
                         <option value="NAO">✕ Não recebe</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[12px] font-medium text-gray-400 mb-0.5">Holerite</label>
+                      <label className="block text-[12px] font-medium text-subtle mb-0.5">Holerite</label>
                       <select
                         value={c.recebe_holerite === null || c.recebe_holerite === undefined ? 'HERDA' : c.recebe_holerite ? 'SIM' : 'NAO'}
                         onChange={e => atualizarFontesCargo(c, 'holerite', e.target.value)}
-                        className="w-full p-1.5 border border-gray-300 rounded text-[11px] font-semibold bg-white">
+                        className="w-full p-1.5 border border-line-strong rounded text-[11px] font-semibold bg-white">
                         <option value="HERDA">↑ Herda contrato</option>
                         <option value="SIM">✓ Recebe</option>
                         <option value="NAO">✕ Não recebe</option>
@@ -654,7 +654,7 @@ export default function ParametrosRH() {
                 type="text" value={novoTipoContrato} onChange={e => setNovoTipoContrato(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') adicionarCatalogo('folha_tipocontrato', novoTipoContrato); }}
                 placeholder="Ex: CLT, PJ, TEMPORÁRIO..."
-                className="flex-grow p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-gray-50"
+                className="flex-grow text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
               <button onClick={() => adicionarCatalogo('folha_tipocontrato', novoTipoContrato)} disabled={salvandoCatalogo} className={botaoCls('primario', 'sm')}>
                 + Add
@@ -662,9 +662,9 @@ export default function ParametrosRH() {
             </div>
             <div className="border border-line rounded-lg overflow-hidden max-h-[45vh] overflow-y-auto">
               {tiposContrato.length === 0 ? (
-                <p className="p-6 text-center text-xs text-gray-400 font-semibold ">Nenhum tipo cadastrado</p>
+                <p className="p-6 text-center text-xs text-subtle font-semibold ">Nenhum tipo cadastrado</p>
               ) : tiposContrato.map(t => (
-                <div key={t.id} className="p-3 border-b border-line flex justify-between items-center hover:bg-gray-50 transition-colors">
+                <div key={t.id} className="p-3 border-b border-line flex justify-between items-center hover:bg-surface-alt transition-colors">
                   <div>
                     <span className="font-semibold text-navy text-sm ">{t.nome}</span>
                     {regras.some(r => r.nome_regra === t.nome) ? (
@@ -688,7 +688,7 @@ export default function ParametrosRH() {
                 type="text" value={novoDepartamento} onChange={e => setNovoDepartamento(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') adicionarCatalogo('folha_departamento', novoDepartamento); }}
                 placeholder="Ex: OPERACIONAL, FINANCEIRO..."
-                className="flex-grow p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-gray-50"
+                className="flex-grow text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
               <button onClick={() => adicionarCatalogo('folha_departamento', novoDepartamento)} disabled={salvandoCatalogo} className={botaoCls('alerta', 'sm')}>
                 + Add
@@ -696,9 +696,9 @@ export default function ParametrosRH() {
             </div>
             <div className="border border-line rounded-lg overflow-hidden max-h-[45vh] overflow-y-auto">
               {departamentos.length === 0 ? (
-                <p className="p-6 text-center text-xs text-gray-400 font-semibold ">Nenhum departamento cadastrado</p>
+                <p className="p-6 text-center text-xs text-subtle font-semibold ">Nenhum departamento cadastrado</p>
               ) : departamentos.map(d => (
-                <div key={d.id} className="p-3 border-b border-line flex justify-between items-center hover:bg-gray-50 transition-colors">
+                <div key={d.id} className="p-3 border-b border-line flex justify-between items-center hover:bg-surface-alt transition-colors">
                   <span className="font-semibold text-navy text-sm ">{d.nome}</span>
                   <button onClick={() => removerCatalogo('folha_departamento', d)} disabled={salvandoCatalogo} className="text-red-500 font-semibold text-xs hover:bg-red-50 px-2 py-1 rounded disabled:opacity-40">X</button>
                 </div>
@@ -713,7 +713,7 @@ export default function ParametrosRH() {
         
         {/* LISTA DE REGRAS */}
         <aside className="w-full lg:w-1/3 flex-shrink-0 space-y-4">
-          <div className="bg-navy p-5 rounded-xl shadow-md text-white">
+          <div className="bg-navy p-5 rounded-xl shadow-sm text-white">
             <h2 className="font-bold mb-2">Contratos Ativos</h2>
             <p className="text-xs text-blue-200 mb-4">Clique para editar ou crie um novo.</p>
             <button onClick={prepararNovo} className="w-full bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs py-3 rounded-lg transition-all shadow-sm">
@@ -723,7 +723,7 @@ export default function ParametrosRH() {
 
           <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             {regras.map((r) => (
-              <div key={r.nome_regra} className="p-4 border-b border-line hover:bg-gray-50 flex justify-between items-center transition-colors">
+              <div key={r.nome_regra} className="p-4 border-b border-line hover:bg-surface-alt flex justify-between items-center transition-colors">
                 <button onClick={() => abrirParaEdicao(r)} className="text-left font-bold text-navy text-sm w-full">
                   {r.nome_regra}
                   {extrasAbaixoDaConvencao(r, convencaoAtual).length > 0 && (
@@ -750,8 +750,8 @@ export default function ParametrosRH() {
 
           <div className="space-y-6">
             <div>
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">Nome do Modelo (sugerido do catálogo de Tipos de Contrato)</label>
-              <input type="text" list="tipos-contrato-catalogo" value={form.nome_regra} onChange={e => setForm({...form, nome_regra: e.target.value})} className="w-full p-3 border border-gray-300 rounded-lg text-sm font-bold bg-gray-50 uppercase" />
+              <label className="block text-[12px] font-medium text-muted mb-1">Nome do Modelo (sugerido do catálogo de Tipos de Contrato)</label>
+              <input type="text" list="tipos-contrato-catalogo" value={form.nome_regra} onChange={e => setForm({...form, nome_regra: e.target.value})} className="w-full text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <datalist id="tipos-contrato-catalogo">
                 {tiposContrato.map(t => <option key={t.id} value={t.nome} />)}
               </datalist>
@@ -764,7 +764,7 @@ export default function ParametrosRH() {
 
             <div>
               <p className="text-xs font-semibold text-navy mb-2">Comportamento do Contrato</p>
-              <div className="border border-gray-200 rounded-lg overflow-hidden divide-y divide-gray-200">
+              <div className="border border-line rounded-lg overflow-hidden divide-y divide-line">
                 <div className={`px-4 py-3 ${!form.calcula_extras_padrao ? 'bg-red-50' : ''}`}>
                   <label className="flex items-center gap-3 font-semibold text-sm text-navy cursor-pointer">
                     <input type="checkbox" checked={form.calcula_extras_padrao} onChange={e => setForm({...form, calcula_extras_padrao: e.target.checked})} className="w-4 h-4 flex-shrink-0 accent-accent" />
@@ -792,7 +792,7 @@ export default function ParametrosRH() {
                     <input type="checkbox" checked={form.so_documental} onChange={e => setForm({...form, so_documental: e.target.checked})} className="w-4 h-4 flex-shrink-0 accent-indigo-600" />
                     Contrato só documental (não gera cálculo)?
                   </label>
-                  <p className={`text-[11px] font-semibold mt-1 pl-7 ${form.so_documental ? 'text-indigo-600' : 'text-gray-400'}`}>
+                  <p className={`text-[11px] font-semibold mt-1 pl-7 ${form.so_documental ? 'text-indigo-600' : 'text-subtle'}`}>
                     {form.so_documental
                       ? 'Não entra na folha/cálculo. Serve só para guardar dados e enviar holerites da contabilidade para assinatura.'
                       : 'Marque para contratos que só recebem holerite da contabilidade, sem cálculo no sistema'}
@@ -825,7 +825,7 @@ export default function ParametrosRH() {
                     <input type="checkbox" checked={form.decimo_terceiro_integral} disabled={form.recebe_holerite} onChange={e => setForm({...form, decimo_terceiro_integral: e.target.checked})} className="w-4 h-4 flex-shrink-0 accent-amber-600 disabled:cursor-not-allowed" />
                     Recebe 13º Salário pela empresa?
                   </label>
-                  <p className={`text-[11px] font-semibold mt-1 pl-7 ${form.decimo_terceiro_integral ? 'text-amber-600' : 'text-gray-400'}`}>
+                  <p className={`text-[11px] font-semibold mt-1 pl-7 ${form.decimo_terceiro_integral ? 'text-amber-600' : 'text-subtle'}`}>
                     {form.recebe_holerite
                       ? 'Só habilita com "Recebe holerite (contabilidade)?" desmarcado.'
                       : form.decimo_terceiro_integral
@@ -839,7 +839,7 @@ export default function ParametrosRH() {
                     <input type="checkbox" checked={form.ferias_pela_empresa} disabled={!form.recebe_fechamento} onChange={e => setForm({...form, ferias_pela_empresa: e.target.checked})} className="w-4 h-4 flex-shrink-0 accent-teal-600 disabled:cursor-not-allowed" />
                     Recebe Férias pela empresa?
                   </label>
-                  <p className={`text-[11px] font-semibold mt-1 pl-7 ${form.ferias_pela_empresa ? 'text-teal-600' : 'text-gray-400'}`}>
+                  <p className={`text-[11px] font-semibold mt-1 pl-7 ${form.ferias_pela_empresa ? 'text-teal-600' : 'text-subtle'}`}>
                     {!form.recebe_fechamento
                       ? 'Só habilita com "Recebe fechamento (nossa folha)?" marcado — só holerite = férias pela contabilidade.'
                       : form.ferias_pela_empresa
@@ -871,11 +871,11 @@ export default function ParametrosRH() {
                   )}
                 </div>
               </div>
-              <p className="text-[12px] font-medium text-gray-400 mt-2">"Recebe fechamento/holerite" é o padrão do contrato — o cargo e a ficha do funcionário podem sobrescrever isso.</p>
+              <p className="text-[12px] font-medium text-subtle mt-2">"Recebe fechamento/holerite" é o padrão do contrato — o cargo e a ficha do funcionário podem sobrescrever isso.</p>
             </div>
 
             {/* DIÁRIA BÔNUS — paga por dia trabalhado acima da base do mês */}
-            <div className={`border-2 p-5 rounded-lg ${form.paga_dias_excedentes ? 'border-violet-300 bg-violet-50/50' : 'border-gray-200'}`}>
+            <div className={`border-2 p-5 rounded-lg ${form.paga_dias_excedentes ? 'border-violet-300 bg-violet-50/50' : 'border-line'}`}>
               <label className="flex items-center gap-3 font-semibold text-sm text-navy cursor-pointer">
                 <input type="checkbox" checked={form.paga_dias_excedentes}
                   onChange={e => setForm({ ...form, paga_dias_excedentes: e.target.checked, dias_base_mes: e.target.checked ? (form.dias_base_mes ?? 26) : null })}
@@ -889,7 +889,7 @@ export default function ParametrosRH() {
                     <label className="block text-[11px] font-semibold text-violet-700 mb-1">Dias a trabalhar no mês</label>
                     <input type="number" min="1" max="31" value={form.dias_base_mes ?? ''}
                       onChange={e => setForm({ ...form, dias_base_mes: e.target.value ? Number(e.target.value) : null })}
-                      className="w-full p-2.5 border border-violet-300 rounded-lg text-sm font-bold text-violet-700 bg-white" />
+                      className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     <p className="text-[11px] font-semibold text-violet-600 mt-1 ">Cada dia trabalhado acima disso paga uma diária</p>
                   </div>
                   <div className="flex items-end">
@@ -899,21 +899,21 @@ export default function ParametrosRH() {
                   </div>
                 </div>
               ) : (
-                <p className="text-[12px] font-medium text-gray-400 mt-1 pl-7">
+                <p className="text-[12px] font-medium text-subtle mt-1 pl-7">
                   Ex.: base de 26 dias — quem trabalhar 29 recebe 3 diárias
                 </p>
               )}
             </div>
 
             {/* REDUÇÃO SAZONAL — meio salário em dois meses do ano, por funcionário */}
-            <div className={`border-2 p-5 rounded-lg ${form.permite_reducao_sazonal ? 'border-amber-300 bg-amber-50/50' : 'border-gray-200'}`}>
+            <div className={`border-2 p-5 rounded-lg ${form.permite_reducao_sazonal ? 'border-amber-300 bg-amber-50/50' : 'border-line'}`}>
               <label className="flex items-center gap-3 font-semibold text-sm text-navy cursor-pointer">
                 <input type="checkbox" checked={form.permite_reducao_sazonal}
                   onChange={e => setForm({ ...form, permite_reducao_sazonal: e.target.checked })}
                   className="w-4 h-4 flex-shrink-0 accent-amber-600" />
                 Permite redução sazonal (meio salário)?
               </label>
-              <p className={`text-[11px] font-semibold mt-1 pl-7 ${form.permite_reducao_sazonal ? 'text-amber-700' : 'text-gray-400'}`}>
+              <p className={`text-[11px] font-semibold mt-1 pl-7 ${form.permite_reducao_sazonal ? 'text-amber-700' : 'text-subtle'}`}>
                 {form.permite_reducao_sazonal
                   ? <><Icone emoji="💡" /> Libera, na ficha do funcionário (Holerite → Bônus e Descontos), a opção de receber metade do salário base + complemento em dois meses do ano. Extras, diárias e bônus seguem normais.</>
                   : 'Para meses sem serviço (ex.: janeiro e fevereiro) — o RH escolhe quem e quais meses na ficha'}
@@ -921,7 +921,7 @@ export default function ParametrosRH() {
             </div>
 
             {/* BENEFÍCIOS VR / VT */}
-            <div className="border-2 border-teal-200 bg-teal-50/40 p-5 rounded-lg">
+            <div className="border border-teal-200 bg-teal-50/40 p-5 rounded-lg">
               <h3 className="font-bold text-teal-800 text-sm mb-3">Benefícios — Vale Refeição e Transporte</h3>
               <div className="bg-white border border-teal-200 rounded-lg overflow-hidden divide-y divide-teal-100 mb-4">
                 <label className="flex items-center gap-3 font-semibold text-sm text-navy cursor-pointer px-3 py-2.5">
@@ -934,7 +934,7 @@ export default function ParametrosRH() {
                 </label>
                 <div className="px-3 py-2.5 flex items-center justify-between gap-3">
                   <label className="text-[11px] font-semibold text-teal-700 flex-shrink-0">Modalidade do valor</label>
-                  <select value={form.modalidade_beneficio} onChange={e => setForm({...form, modalidade_beneficio: e.target.value as RegraRH['modalidade_beneficio']})} disabled={!form.direito_vr && !form.direito_vt} className="p-2 border border-gray-300 rounded text-sm font-semibold bg-white disabled:opacity-50">
+                  <select value={form.modalidade_beneficio} onChange={e => setForm({...form, modalidade_beneficio: e.target.value as RegraRH['modalidade_beneficio']})} disabled={!form.direito_vr && !form.direito_vt} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                     <option value="POR_DIA">Por Dia (lança a diária)</option>
                     <option value="VALOR_FECHADO">Valor Fechado (lança o mês, ÷30)</option>
                   </select>
@@ -953,15 +953,15 @@ export default function ParametrosRH() {
             </div>
 
             {!form.calcula_extras_padrao ? (
-              <div className="border-2 border-dashed border-gray-300 p-6 rounded-lg text-center">
-                <p className="text-sm font-semibold text-gray-400">Contrato Fechado</p>
-                <p className="text-xs text-gray-400 mt-1">Este modelo paga apenas o valor acordado. Horas além da jornada e trabalho em fins de semana ou feriados não geram pagamento adicional.</p>
+              <div className="border-2 border-dashed border-line-strong p-6 rounded-lg text-center">
+                <p className="text-sm font-semibold text-subtle">Contrato Fechado</p>
+                <p className="text-xs text-subtle mt-1">Este modelo paga apenas o valor acordado. Horas além da jornada e trabalho em fins de semana ou feriados não geram pagamento adicional.</p>
               </div>
             ) : (
             <>
             {/* CONFIGURAÇÃO DE HORAS EXTRAS: SEMANA, SÁBADO E DOMINGO/FERIADO */}
-            <div className={`border p-5 rounded-lg space-y-4 ${form.tipo_pagamento_fds === 'VALOR_DIARIA' ? 'border-gray-200 bg-gray-100/70' : 'border-gray-200 bg-gray-50/50'}`}>
-              <div className="flex justify-between items-center border-b border-gray-200 pb-2 flex-wrap gap-2">
+            <div className={`border p-5 rounded-lg space-y-4 ${form.tipo_pagamento_fds === 'VALOR_DIARIA' ? 'border-line bg-surface-muted/70' : 'border-line bg-surface-alt/50'}`}>
+              <div className="flex justify-between items-center border-b border-line pb-2 flex-wrap gap-2">
                 <h3 className="font-bold text-navy text-xs">Horas Extras Padrão</h3>
                 {form.tipo_pagamento_fds === 'VALOR_DIARIA' && (
                   <span className="text-[11px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-semibold ">Inativo: modelo por diária não paga hora extra</span>
@@ -978,16 +978,16 @@ export default function ParametrosRH() {
               
               <div className={`grid grid-cols-1 md:grid-cols-3 gap-4 ${form.tipo_pagamento_fds === 'VALOR_DIARIA' ? 'opacity-40' : ''}`}>
                 <div>
-                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Extra Semana (Seg a Sex %)</label>
-                  <input type="number" min="0" disabled={form.tipo_pagamento_fds === 'VALOR_DIARIA'} value={form.percentual_extra_semana} onChange={e => setForm({...form, percentual_extra_semana: Number(e.target.value)})} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold text-navy disabled:cursor-not-allowed" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Extra Semana (Seg a Sex %)</label>
+                  <input type="number" min="0" disabled={form.tipo_pagamento_fds === 'VALOR_DIARIA'} value={form.percentual_extra_semana} onChange={e => setForm({...form, percentual_extra_semana: Number(e.target.value)})} className="w-full text-sm disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Extra Sábado (%)</label>
-                  <input type="number" min="0" disabled={form.tipo_pagamento_fds === 'VALOR_DIARIA'} value={form.percentual_extra_sabado} onChange={e => setForm({...form, percentual_extra_sabado: Number(e.target.value)})} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold text-amber-600 disabled:cursor-not-allowed" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Extra Sábado (%)</label>
+                  <input type="number" min="0" disabled={form.tipo_pagamento_fds === 'VALOR_DIARIA'} value={form.percentual_extra_sabado} onChange={e => setForm({...form, percentual_extra_sabado: Number(e.target.value)})} className="w-full text-sm disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Extra Domingo/Feriado (%)</label>
-                  <input type="number" min="0" disabled={form.tipo_pagamento_fds === 'VALOR_DIARIA'} value={form.percentual_extra_dom_fer} onChange={e => setForm({...form, percentual_extra_dom_fer: Number(e.target.value)})} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold text-red-700 disabled:cursor-not-allowed" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Extra Domingo/Feriado (%)</label>
+                  <input type="number" min="0" disabled={form.tipo_pagamento_fds === 'VALOR_DIARIA'} value={form.percentual_extra_dom_fer} onChange={e => setForm({...form, percentual_extra_dom_fer: Number(e.target.value)})} className="w-full text-sm disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
               </div>
             </div>
@@ -998,7 +998,7 @@ export default function ParametrosRH() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[11px] font-semibold text-amber-700 mb-1">Tipo de Remuneração</label>
-                  <select value={form.tipo_pagamento_fds} onChange={e => setForm({...form, tipo_pagamento_fds: e.target.value as RegraRH['tipo_pagamento_fds']})} className="w-full p-2.5 border border-amber-300 rounded-lg text-sm bg-white font-semibold text-navy">
+                  <select value={form.tipo_pagamento_fds} onChange={e => setForm({...form, tipo_pagamento_fds: e.target.value as RegraRH['tipo_pagamento_fds']})} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                     <option value="HORA_PERCENTUAL">Hora Extra (calculada pelo ponto)</option>
                     <option value="VALOR_DIARIA">Valor Fechado (Diária de Viagem/Apoio)</option>
                   </select>

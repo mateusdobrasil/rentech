@@ -174,27 +174,27 @@ export default function ExportarDocumentos({ accessToken, nomesLista, categorias
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
               <h3 className="font-bold text-navy text-sm"><Icone emoji="📗" /> Exportar documentos e validades</h3>
-              <button onClick={() => !gerando && setMostrar(false)} className="text-gray-400 hover:text-gray-700 text-xl leading-none" aria-label="Fechar">×</button>
+              <button onClick={() => !gerando && setMostrar(false)} className="text-subtle hover:text-ink text-xl leading-none" aria-label="Fechar">×</button>
             </div>
 
             <div className="p-5 space-y-5">
-              <p className="text-sm text-slate-700">
+              <p className="text-sm text-ink">
                 Entram os <strong>{nomesLista.length} funcionário(s) da lista</strong>, com a busca e os filtros atuais. Para um funcionário só, busque o nome antes de exportar.
               </p>
 
               {/* categorias */}
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <p className="text-[12px] font-medium text-gray-500">Categorias de documento ({marcadas.size} de {categorias.length})</p>
+                  <p className="text-[12px] font-medium text-muted">Categorias de documento ({marcadas.size} de {categorias.length})</p>
                   <div className="flex gap-3 text-[11px] font-semibold">
                     <button onClick={() => setMarcadas(new Set(categorias.map(c => c.id)))} className="text-accent hover:underline">Todas</button>
                     <button onClick={() => setMarcadas(new Set(categorias.filter(c => c.exige_validade).map(c => c.id)))} className="text-accent hover:underline">Só com validade <Icone emoji="⏳" /></button>
-                    <button onClick={() => setMarcadas(new Set())} className="text-gray-500 hover:underline">Limpar</button>
+                    <button onClick={() => setMarcadas(new Set())} className="text-muted hover:underline">Limpar</button>
                   </div>
                 </div>
                 <div className="border border-line rounded-lg p-3 grid grid-cols-1 sm:grid-cols-2 gap-1">
                   {categorias.map(c => (
-                    <label key={c.id} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <label key={c.id} className="flex items-center gap-2 text-xs text-ink cursor-pointer">
                       <input type="checkbox" checked={marcadas.has(c.id)} onChange={() => alternarCat(c.id)} />
                       {c.nome}{c.exige_validade && <span className="text-amber-500"><Icone emoji="⏳" /></span>}
                     </label>
@@ -207,20 +207,20 @@ export default function ExportarDocumentos({ accessToken, nomesLista, categorias
                 <div className="border border-line rounded-lg p-3">
                   <p className="text-[11px] font-semibold text-navy mb-2 pb-2 border-b border-surface-muted">Situação da validade</p>
                   {SITUACOES.map(s => (
-                    <label key={s.valor} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer mb-1">
+                    <label key={s.valor} className="flex items-center gap-2 text-xs text-ink cursor-pointer mb-1">
                       <input type="checkbox" checked={situacoes.has(s.valor)} onChange={() => alternarSit(s.valor)} /> {s.rotulo}
                     </label>
                   ))}
-                  <p className="text-[11px] text-gray-400 mt-1">Vale para as abas de documentos.</p>
+                  <p className="text-[11px] text-subtle mt-1">Vale para as abas de documentos.</p>
                 </div>
 
                 {/* versões */}
                 <div className="border border-line rounded-lg p-3">
                   <p className="text-[11px] font-semibold text-navy mb-2 pb-2 border-b border-surface-muted">Versões</p>
-                  <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer mb-1">
+                  <label className="flex items-start gap-2 text-xs text-ink cursor-pointer mb-1">
                     <input type="radio" name="versoes" checked={soVigente} onChange={() => setSoVigente(true)} className="mt-0.5" /> Só o atual (nas categorias com validade)
                   </label>
-                  <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                  <label className="flex items-start gap-2 text-xs text-ink cursor-pointer">
                     <input type="radio" name="versoes" checked={!soVigente} onChange={() => setSoVigente(false)} className="mt-0.5" /> Todos, com o histórico (ex.: ASO antigo)
                   </label>
                 </div>
@@ -228,13 +228,13 @@ export default function ExportarDocumentos({ accessToken, nomesLista, categorias
                 {/* abas */}
                 <div className="border border-line rounded-lg p-3">
                   <p className="text-[11px] font-semibold text-navy mb-2 pb-2 border-b border-surface-muted">Abas na planilha</p>
-                  <label className="flex items-center gap-2 text-xs text-gray-400 mb-1">
+                  <label className="flex items-center gap-2 text-xs text-subtle mb-1">
                     <input type="checkbox" checked disabled /> Documentos
                   </label>
-                  <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer mb-1">
+                  <label className="flex items-start gap-2 text-xs text-ink cursor-pointer mb-1">
                     <input type="checkbox" checked={quadro} onChange={e => setQuadro(e.target.checked)} className="mt-0.5" /> Quadro de validades (funcionário × categoria, com o que falta)
                   </label>
-                  <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                  <label className="flex items-start gap-2 text-xs text-ink cursor-pointer">
                     <input type="checkbox" checked={daEmpresa} onChange={e => setDaEmpresa(e.target.checked)} className="mt-0.5" /> Documentos da empresa
                   </label>
                 </div>

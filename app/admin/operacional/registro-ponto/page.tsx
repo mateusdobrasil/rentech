@@ -89,7 +89,7 @@ export default function RegistroDePontoOperacional() {
           value={filtroEmpresaId ?? ''}
           onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
           disabled={empresasCatalogoVisivel.length <= 1}
-          className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+          className="text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
         >
           {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
           {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}

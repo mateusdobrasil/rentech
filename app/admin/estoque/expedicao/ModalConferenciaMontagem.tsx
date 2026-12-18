@@ -66,7 +66,7 @@ export default function ModalConferenciaMontagem({ aberto, onFechar, accessToken
         </div>
       }>
       <p className="text-xs text-muted">Escolha o evento: sai uma folha por OS que está nos checklists dele, com os equipamentos e os serviços/extras e as colunas para conferir na montagem e na desmontagem.</p>
-      <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar evento..." className="w-full border border-line-strong rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-accent" />
+      <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar evento..." className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
       <div className="max-h-80 overflow-y-auto border border-line rounded-lg divide-y divide-surface-muted">
         {carregando && <p className="p-4 text-center text-xs text-gray-400">Carregando...</p>}
         {!carregando && filtrados.length === 0 && <p className="p-4 text-center text-xs text-gray-400">Nenhum evento com checklist.</p>}

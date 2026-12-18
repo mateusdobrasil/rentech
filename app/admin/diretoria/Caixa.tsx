@@ -48,16 +48,16 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
   }, [empresaId, accessToken]);
 
   if (erro) return <div className="bg-white rounded-xl border border-red-200 p-6 text-sm text-red-600">{erro}</div>;
-  if (!p) return <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-gray-400">Calculando a projeção…</div>;
+  if (!p) return <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-subtle">Calculando a projeção…</div>;
 
   return (
     <div className="space-y-5">
       <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {p.horizontes.map(h => (
           <div key={h.dias} className="bg-white p-4 rounded-xl border border-line shadow-sm">
-            <p className="text-[12px] font-medium text-gray-500">Próximos {h.dias} dias · até {dm(h.ate)}</p>
+            <p className="text-[12px] font-medium text-muted">Próximos {h.dias} dias · até {dm(h.ate)}</p>
             <p className={`text-xl font-bold mt-1 ${h.saldo < 0 ? 'text-red-600' : 'text-navy'}`}>{h.saldo < 0 ? '−' : '+'}{BRL(Math.abs(h.saldo))}</p>
-            <p className="text-[11px] text-gray-500 mt-1">
+            <p className="text-[11px] text-muted mt-1">
               <span className="inline-block w-2 h-2 rounded-sm mr-1 align-middle" style={{ background: COR_ENTRADA }} />entradas {BRL(h.entradas)}
               <span className="inline-block w-2 h-2 rounded-sm ml-3 mr-1 align-middle" style={{ background: COR_SAIDA }} />saídas {BRL(h.saidas)}
             </p>
@@ -68,7 +68,7 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
       <section className="bg-white rounded-xl border border-line shadow-sm p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <p className="text-xs font-bold text-navy">Entradas e saídas previstas por semana</p>
-          <div className="flex items-center gap-4 text-[11px] text-gray-600">
+          <div className="flex items-center gap-4 text-[11px] text-muted">
             <span><span className="inline-block w-2.5 h-2.5 rounded-sm mr-1 align-middle" style={{ background: COR_ENTRADA }} />Entradas (a receber)</span>
             <span><span className="inline-block w-2.5 h-2.5 rounded-sm mr-1 align-middle" style={{ background: COR_SAIDA }} />Saídas (a pagar + OPs)</span>
             <button onClick={() => setVerTabela(v => !v)} className="text-[12px] font-medium text-accent hover:underline">{verTabela ? 'Ver gráfico' : 'Ver tabela'}</button>
@@ -87,14 +87,14 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
         <Lista titulo="Maiores entradas · 30 dias" itens={p.maiores_entradas_30d} vazio={p.fonte_recebimentos === 'EXTERNA' ? 'Recebimentos desta empresa vêm de fonte externa.' : 'Nada a receber nos próximos 30 dias.'} />
         <Lista titulo="Maiores saídas · 30 dias" itens={p.maiores_saidas_30d} vazio="Nada a pagar nos próximos 30 dias." />
         <div className="bg-white rounded-xl border border-line shadow-sm p-4">
-          <p className="text-[12px] font-medium text-gray-400 mb-2">Saídas por centro · 30 dias</p>
-          {p.saidas_por_centro_30d.length === 0 ? <p className="text-xs text-gray-500">—</p> : (
+          <p className="text-[12px] font-medium text-subtle mb-2">Saídas por centro · 30 dias</p>
+          {p.saidas_por_centro_30d.length === 0 ? <p className="text-xs text-muted">—</p> : (
             <ul className="space-y-1.5">
               {p.saidas_por_centro_30d.map(c => {
                 const max = p.saidas_por_centro_30d[0].valor || 1;
                 return (
                   <li key={c.nome} className="text-xs">
-                    <div className="flex justify-between gap-2"><span className="text-gray-700 truncate">{c.nome}</span><span className="text-gray-500 shrink-0">{BRL(c.valor)}</span></div>
+                    <div className="flex justify-between gap-2"><span className="text-ink truncate">{c.nome}</span><span className="text-muted shrink-0">{BRL(c.valor)}</span></div>
                     <div className="h-1.5 bg-canvas rounded-full mt-0.5"><div className="h-1.5 rounded-full" style={{ width: `${(c.valor / max) * 100}%`, background: COR_SAIDA }} /></div>
                   </li>
                 );
@@ -104,12 +104,12 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
         </div>
       </section>
 
-      <section className="bg-slate-50 rounded-xl border border-line p-4">
-        <p className="text-[12px] font-medium text-gray-400 mb-2">Como ler</p>
+      <section className="bg-surface-alt rounded-xl border border-line p-4">
+        <p className="text-[12px] font-medium text-subtle mb-2">Como ler</p>
         <ul className="space-y-1">
-          {p.limitacoes.map((l, i) => <li key={i} className="text-[11px] text-gray-500">• {l}</li>)}
+          {p.limitacoes.map((l, i) => <li key={i} className="text-[11px] text-muted">• {l}</li>)}
           {p.fonte_recebimentos === 'P2S' && p.vencidos_a_receber_ate_90_dias.qtd > 0 && (
-            <li className="text-[11px] text-gray-500">• Fora da projeção: {BRL(p.vencidos_a_receber_ate_90_dias.valor)} em {p.vencidos_a_receber_ate_90_dias.qtd} título(s) vencidos há até 90 dias, que ainda podem entrar.</li>
+            <li className="text-[11px] text-muted">• Fora da projeção: {BRL(p.vencidos_a_receber_ate_90_dias.valor)} em {p.vencidos_a_receber_ate_90_dias.qtd} título(s) vencidos há até 90 dias, que ainda podem entrar.</li>
           )}
         </ul>
       </section>
@@ -120,13 +120,13 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
 function Lista({ titulo, itens, vazio }: { titulo: string; itens: { nome: string; valor: number; data: string; origem: string }[]; vazio: string }) {
   return (
     <div className="bg-white rounded-xl border border-line shadow-sm p-4">
-      <p className="text-[12px] font-medium text-gray-400 mb-2">{titulo}</p>
-      {itens.length === 0 ? <p className="text-xs text-gray-500">{vazio}</p> : (
+      <p className="text-[12px] font-medium text-subtle mb-2">{titulo}</p>
+      {itens.length === 0 ? <p className="text-xs text-muted">{vazio}</p> : (
         <ul className="space-y-1.5">
           {itens.map((it, i) => (
             <li key={i} className="flex justify-between gap-2 text-xs">
-              <span className="min-w-0"><span className="block text-gray-700 truncate">{it.nome}</span><span className="text-[11px] text-gray-400">{dm(it.data)} · {it.origem}</span></span>
-              <span className="text-gray-700 font-semibold shrink-0">{BRL(it.valor)}</span>
+              <span className="min-w-0"><span className="block text-ink truncate">{it.nome}</span><span className="text-[11px] text-subtle">{dm(it.data)} · {it.origem}</span></span>
+              <span className="text-ink font-semibold shrink-0">{BRL(it.valor)}</span>
             </li>
           ))}
         </ul>
@@ -142,11 +142,11 @@ function TabelaSemanas({ semanas }: { semanas: Semana[] }) {
         <thead><tr className={tab.cabecalho}><th className={`${tab.th} pr-3`}>Semana</th><th className={`${tab.th} pr-3 text-right`}>Entradas</th><th className={`${tab.th} pr-3 text-right`}>Saídas</th><th className={`${tab.th} pr-3 text-right`}>Saldo da semana</th><th className={`${tab.th} text-right`}>Acumulado</th></tr></thead>
         <tbody>
           {semanas.map(s => (
-            <tr key={s.inicio} className="border-t border-gray-100">
-              <td className="py-1.5 pr-3 text-gray-700">{dm(s.inicio)} a {dm(s.fim)}</td>
-              <td className="py-1.5 pr-3 text-right text-gray-700">{BRL(s.entradas)}</td>
-              <td className="py-1.5 pr-3 text-right text-gray-700">{BRL(s.saidas)}</td>
-              <td className={`py-1.5 pr-3 text-right ${s.saldo_semana < 0 ? 'text-red-600' : 'text-gray-700'}`}>{BRL(s.saldo_semana)}</td>
+            <tr key={s.inicio} className="border-t border-line">
+              <td className="py-1.5 pr-3 text-ink">{dm(s.inicio)} a {dm(s.fim)}</td>
+              <td className="py-1.5 pr-3 text-right text-ink">{BRL(s.entradas)}</td>
+              <td className="py-1.5 pr-3 text-right text-ink">{BRL(s.saidas)}</td>
+              <td className={`py-1.5 pr-3 text-right ${s.saldo_semana < 0 ? 'text-red-600' : 'text-ink'}`}>{BRL(s.saldo_semana)}</td>
               <td className={`py-1.5 text-right font-semibold ${s.saldo_acumulado < 0 ? 'text-red-600' : 'text-navy'}`}>{BRL(s.saldo_acumulado)}</td>
             </tr>
           ))}

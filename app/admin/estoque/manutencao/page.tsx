@@ -31,7 +31,7 @@ const STATUS_OS: Record<StatusOS, { r: string; cls: string }> = {
   AGUARDANDO_PECA: { r: 'Aguardando peça', cls: 'bg-amber-50 text-amber-700 ring-amber-200' },
   CONCLUIDA: { r: 'Concluída', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
   SEM_CONSERTO: { r: 'Sem conserto', cls: 'bg-red-50 text-red-600 ring-red-200' },
-  CANCELADA: { r: 'Cancelada', cls: 'bg-gray-50 text-gray-500 ring-gray-200' },
+  CANCELADA: { r: 'Cancelada', cls: 'bg-surface-alt text-muted ring-line' },
 };
 const ABERTOS: StatusOS[] = ['ABERTA', 'EM_EXECUCAO', 'AGUARDANDO_PECA'];
 type FiltroOc = 'abertas' | 'triagem' | 'cobranca' | 'apuracao' | 'formalizar' | 'aprovacao' | 'suspensas' | 'encerradas' | 'todas';
@@ -55,12 +55,12 @@ function Fotos({ caminhos, accessToken }: { caminhos: string[]; accessToken: str
     if (!caminhos?.length) return;
     urlsFotosAction(caminhos, accessToken).then(r => { if (r.ok) setUrls(r.info); });
   }, [caminhos, accessToken]);
-  if (!caminhos?.length) return <p className="text-xs text-gray-400">Sem fotos.</p>;
+  if (!caminhos?.length) return <p className="text-xs text-subtle">Sem fotos.</p>;
   return (
     <div className="flex flex-wrap gap-2">
       {caminhos.map(c => urls[c]
         ? <a key={c} href={urls[c]} target="_blank" rel="noreferrer"><img src={urls[c]} alt="foto" className="w-24 h-24 object-cover rounded-lg border border-line" /></a>
-        : <div key={c} className="w-24 h-24 rounded-lg bg-gray-100 animate-pulse" />)}
+        : <div key={c} className="w-24 h-24 rounded-lg bg-surface-muted animate-pulse" />)}
     </div>
   );
 }
@@ -136,8 +136,8 @@ export default function ManutencaoPage() {
   const cartao = (titulo: string, valor: string, sub: string, cor?: string, onClick?: () => void) => (
     <button onClick={onClick} className={`text-left bg-white p-4 rounded-xl border shadow-sm min-w-0 ${onClick ? 'hover:shadow-md' : 'cursor-default'} border-line`}>
       <p className={`text-xl font-bold truncate ${cor || 'text-navy'}`}>{carregando ? '—' : valor}</p>
-      <p className="text-[12px] font-medium text-gray-500 mt-1">{titulo}</p>
-      <p className="text-[11px] text-gray-400 mt-1 truncate">{carregando ? '' : sub}</p>
+      <p className="text-[12px] font-medium text-muted mt-1">{titulo}</p>
+      <p className="text-[11px] text-subtle mt-1 truncate">{carregando ? '' : sub}</p>
     </button>
   );
 
@@ -161,12 +161,12 @@ export default function ManutencaoPage() {
           <div className="bg-white rounded-xl border border-line shadow-sm p-3 md:p-5">
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
               <div className="flex rounded-lg border border-line-strong overflow-hidden">
-                <button onClick={() => setAba('os')} className={`px-4 py-2 text-xs font-bold ${aba === 'os' ? 'bg-navy text-white' : 'text-gray-500'}`}><Icone emoji="🔧" /> OS de manutenção</button>
-                <button onClick={() => setAba('avarias')} className={`px-4 py-2 text-xs font-bold ${aba === 'avarias' ? 'bg-navy text-white' : 'text-gray-500'}`}><Icone emoji="⚠" /> Ocorrências</button>
+                <button onClick={() => setAba('os')} className={`px-4 py-2 text-xs font-bold ${aba === 'os' ? 'bg-navy text-white' : 'text-muted'}`}><Icone emoji="🔧" /> OS de manutenção</button>
+                <button onClick={() => setAba('avarias')} className={`px-4 py-2 text-xs font-bold ${aba === 'avarias' ? 'bg-navy text-white' : 'text-muted'}`}><Icone emoji="⚠" /> Ocorrências</button>
               </div>
               <div className="flex flex-wrap gap-2 items-center">
                 {empresas.length > 1 && (
-                  <select value={empresaNovo} onChange={e => setEmpresaNovo(Number(e.target.value))} title="Empresa dos novos registros" className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold">
+                  <select value={empresaNovo} onChange={e => setEmpresaNovo(Number(e.target.value))} title="Empresa dos novos registros" className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                     {empresas.map(e => <option key={e.id} value={e.id}>Novo em: {e.nome}</option>)}
                   </select>
                 )}
@@ -175,26 +175,26 @@ export default function ManutencaoPage() {
               </div>
             </div>
             <div className="flex flex-wrap gap-2 items-center mb-3">
-              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar equipamento, patrimônio, cliente, nº..." className="border border-line-strong rounded-lg px-3 py-2 text-xs w-72" />
+              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar equipamento, patrimônio, cliente, nº..." className="text-[13px] w-72 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               {aba === 'os' ? (
-                <select value={filtroOS} onChange={e => setFiltroOS(e.target.value as any)} className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold">
+                <select value={filtroOS} onChange={e => setFiltroOS(e.target.value as any)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="abertas">Abertas</option><option value="encerradas">Encerradas</option><option value="todas">Todas</option>
                 </select>
               ) : (
-                <select value={filtroOc} onChange={e => setFiltroOc(e.target.value as FiltroOc)} className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold">
+                <select value={filtroOc} onChange={e => setFiltroOc(e.target.value as FiltroOc)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   {FILTROS_OC.map(x => <option key={x.v} value={x.v}>{x.r} ({avE.filter(x.f).length})</option>)}
                 </select>
               )}
               {empresas.length > 1 && (
                 <>
-                  <button onClick={() => setFiltroEmpresa(null)} className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-gray-500 border-line'}`}>Todas</button>
-                  {empresas.map(e => <button key={e.id} onClick={() => setFiltroEmpresa(e.id)} className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-line'}`}>{e.nome}</button>)}
+                  <button onClick={() => setFiltroEmpresa(null)} className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-muted border-line'}`}>Todas</button>
+                  {empresas.map(e => <button key={e.id} onClick={() => setFiltroEmpresa(e.id)} className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-muted border-line'}`}>{e.nome}</button>)}
                 </>
               )}
             </div>
 
-            {carregando ? <p className="text-sm text-gray-400 py-8 text-center">Carregando...</p> : aba === 'os' ? (
-              osVis.length === 0 ? <p className="text-sm text-gray-400 py-8 text-center">Nenhuma OS.</p> : (
+            {carregando ? <p className="text-sm text-subtle py-8 text-center">Carregando...</p> : aba === 'os' ? (
+              osVis.length === 0 ? <p className="text-sm text-subtle py-8 text-center">Nenhuma OS.</p> : (
                 <div className="overflow-x-auto">
                   <table className={tab.tabela}>
                     <thead><tr className={tab.cabecalho}>
@@ -203,11 +203,11 @@ export default function ManutencaoPage() {
                     <tbody>
                       {osVis.map(o => (
                         <tr key={o.id} onClick={() => setOsEdit(o)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer align-top">
-                          <td className="px-3 py-2 font-bold text-navy whitespace-nowrap">#{o.id}<span className="block text-[11px] text-gray-400 font-semibold">{formatarDataBR(o.aberta_em?.slice(0, 10))}</span></td>
+                          <td className="px-3 py-2 font-bold text-navy whitespace-nowrap">#{o.id}<span className="block text-[11px] text-subtle font-semibold">{formatarDataBR(o.aberta_em?.slice(0, 10))}</span></td>
                           <td className="px-3 py-2 min-w-[200px]"><p className="font-semibold">{o.patrimonio_numero ? `${o.patrimonio_numero} · ` : `${qtd(o.quantidade)}× `}{o.produto_nome}{o.sem_movimento_estoque && <SeloSemMovimento />}</p>
-                            <p className="text-[11px] text-gray-400">{o.origem === 'AVARIA' ? 'avaria' : o.origem.toLowerCase()} · <span className={`px-1 rounded ${corSeloEmpresa(o.empresa_id)}`}>{nomeEmpresa(o.empresa_id)}</span></p></td>
+                            <p className="text-[11px] text-subtle">{o.origem === 'AVARIA' ? 'avaria' : o.origem.toLowerCase()} · <span className={`px-1 rounded ${corSeloEmpresa(o.empresa_id)}`}>{nomeEmpresa(o.empresa_id)}</span></p></td>
                           <td className="px-3 py-2 max-w-[260px]"><p className="line-clamp-2">{o.problema}</p></td>
-                          <td className="px-3 py-2 whitespace-nowrap">{o.tipo === 'TERCEIRO' ? (o.fornecedor_nome || 'Fornecedor') : 'Interna'}{o.responsavel && <span className="block text-[11px] text-gray-400">{o.responsavel}</span>}</td>
+                          <td className="px-3 py-2 whitespace-nowrap">{o.tipo === 'TERCEIRO' ? (o.fornecedor_nome || 'Fornecedor') : 'Interna'}{o.responsavel && <span className="block text-[11px] text-subtle">{o.responsavel}</span>}</td>
                           <td className={`p-2 whitespace-nowrap ${ABERTOS.includes(o.status) && o.previsao && o.previsao < hoje ? 'text-red-600 font-bold' : ''}`}>{o.previsao ? formatarDataBR(o.previsao) : '—'}</td>
                           <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap ${STATUS_OS[o.status as StatusOS]?.cls}`}>{STATUS_OS[o.status as StatusOS]?.r}</span></td>
                           <td className="px-3 py-2 text-right whitespace-nowrap">{Number(o.custo_pecas) + Number(o.custo_mao_obra) > 0 ? formatarMoeda(Number(o.custo_pecas) + Number(o.custo_mao_obra)) : '—'}</td>
@@ -218,7 +218,7 @@ export default function ManutencaoPage() {
                 </div>
               )
             ) : (
-              avVis.length === 0 ? <p className="text-sm text-gray-400 py-8 text-center">Nenhuma ocorrência.</p> : (
+              avVis.length === 0 ? <p className="text-sm text-subtle py-8 text-center">Nenhuma ocorrência.</p> : (
                 <div className="overflow-x-auto">
                   <table className={tab.tabela}>
                     <thead><tr className={tab.cabecalho}>
@@ -227,10 +227,10 @@ export default function ManutencaoPage() {
                     <tbody>
                       {avVis.map(a => (
                         <tr key={a.id} onClick={() => setOcAberta(a.id)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer align-top">
-                          <td className="px-3 py-2 whitespace-nowrap"><span className="font-bold text-navy">#{a.id}</span> {formatarDataBR(a.registrada_em?.slice(0, 10))}<span className="block text-[11px] text-gray-400">{a.registrada_por}</span></td>
+                          <td className="px-3 py-2 whitespace-nowrap"><span className="font-bold text-navy">#{a.id}</span> {formatarDataBR(a.registrada_em?.slice(0, 10))}<span className="block text-[11px] text-subtle">{a.registrada_por}</span></td>
                           <td className="px-3 py-2 min-w-[200px] font-semibold">{a.patrimonio_numero ? `${a.patrimonio_numero} · ` : `${qtd(a.quantidade)}× `}{a.produto_nome}{a.sem_movimento_estoque && <SeloSemMovimento />}</td>
                           <td className="px-3 py-2 max-w-[260px]"><span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded mr-1 ${a.tipo === 'EXTRAVIO' || a.gravidade === 'PERDA_TOTAL' || a.gravidade === 'GRAVE' ? 'bg-red-50 text-red-600 ring-red-200' : 'bg-amber-50 text-amber-700 ring-amber-200'}`}>{a.tipo === 'EXTRAVIO' ? 'Extravio' : GRAV[a.gravidade]}</span><span className="line-clamp-2">{a.descricao}</span></td>
-                          <td className="px-3 py-2"><span className="font-semibold">{RESP[a.responsabilidade] || a.responsabilidade}</span>{a.responsabilidade === 'CLIENTE' && <span className="block text-[11px] text-gray-500">{a.cliente_nome || 'sem cliente'}{a.ficha_numero ? ` · ${a.ficha_numero}` : ''}</span>}</td>
+                          <td className="px-3 py-2"><span className="font-semibold">{RESP[a.responsabilidade] || a.responsabilidade}</span>{a.responsabilidade === 'CLIENTE' && <span className="block text-[11px] text-muted">{a.cliente_nome || 'sem cliente'}{a.ficha_numero ? ` · ${a.ficha_numero}` : ''}</span>}</td>
                           <td className="px-3 py-2">{a.manutencao_id ? <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS_OS[a.manutencao_status as StatusOS]?.cls}`}>#{a.manutencao_id} {STATUS_OS[a.manutencao_status as StatusOS]?.r}</span> : '—'}</td>
                           <td className="px-3 py-2"><div className="flex flex-col gap-1"><Selo tom={SITUACAO[a.situacao]?.tom}>{rotuloSituacao(a)}</Selo>{a.pedido_status === 'PENDENTE' && <Selo tom="alerta">pedido p/ gestão</Selo>}</div></td>
                           <td className="px-3 py-2 text-right whitespace-nowrap font-semibold">{a.valor_cobranca ? formatarMoeda(Number(a.valor_cobranca)) : '—'}</td>
@@ -324,7 +324,7 @@ function ModalNovaOS({ empresaId, accessToken, onFechar, onSalvo }: { empresaId:
         <div><label className={labelCls}>Responsável</label><input value={responsavel} onChange={e => setResponsavel(e.target.value)} className={inputCls} /></div>
       </div>
       <div><label className={labelCls}>Fotos</label><input type="file" accept="image/*" capture="environment" multiple onChange={e => setFotos(Array.from(e.target.files || []).slice(0, 8))} className="text-xs" /></div>
-      <p className="text-[11px] text-gray-500">Ao abrir, a peça (ou a quantidade) sai da disponibilidade até a OS ser concluída.</p>
+      <p className="text-[11px] text-muted">Ao abrir, a peça (ou a quantidade) sai da disponibilidade até a OS ser concluída.</p>
     </Modal>
   );
 }
@@ -367,9 +367,9 @@ function ModalOS({ os, accessToken, onFechar, onSalvo }: { os: any; accessToken:
       </div>}>
       <div className="text-sm">
         <p className="font-bold text-navy">{os.patrimonio_numero ? `${os.patrimonio_numero} · ` : `${qtd(os.quantidade)}× `}{os.produto_nome}</p>
-        <p className="text-xs text-gray-500">Aberta em {new Date(os.aberta_em).toLocaleString('pt-BR')} por {os.aberta_por} · {os.tipo === 'TERCEIRO' ? `em ${os.fornecedor_nome || 'fornecedor'}` : 'interna'} · origem {os.origem.toLowerCase()}</p>
+        <p className="text-xs text-muted">Aberta em {new Date(os.aberta_em).toLocaleString('pt-BR')} por {os.aberta_por} · {os.tipo === 'TERCEIRO' ? `em ${os.fornecedor_nome || 'fornecedor'}` : 'interna'} · origem {os.origem.toLowerCase()}</p>
         <p className="mt-2"><strong>Problema:</strong> {os.problema}</p>
-        {!aberta && <p className="text-xs text-gray-500 mt-1">Encerrada em {new Date(os.concluida_em).toLocaleString('pt-BR')} por {os.concluida_por} — ainda dá para completar serviço, custos e NF.</p>}
+        {!aberta && <p className="text-xs text-muted mt-1">Encerrada em {new Date(os.concluida_em).toLocaleString('pt-BR')} por {os.concluida_por} — ainda dá para completar serviço, custos e NF.</p>}
       </div>
       <div><label className={labelCls}>Status</label>
         <select value={status} onChange={e => setStatus(e.target.value as StatusOS)} disabled={!aberta} className={inputCls}>

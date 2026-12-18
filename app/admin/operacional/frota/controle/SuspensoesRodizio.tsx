@@ -72,16 +72,16 @@ export default function SuspensoesRodizio({ accessToken, onFechar }: { accessTok
             <h4 className="text-[11px] font-bold text-ink">Nova suspensão</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">De</label>
-                <input type="date" value={form.dataInicio} onChange={e => setForm({ ...form, dataInicio: e.target.value })} className="w-full p-2.5 border border-line-strong rounded-lg text-sm" />
+                <label className="block text-[12px] font-medium text-muted mb-1">De</label>
+                <input type="date" value={form.dataInicio} onChange={e => setForm({ ...form, dataInicio: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Até</label>
-                <input type="date" value={form.dataFim} onChange={e => setForm({ ...form, dataFim: e.target.value })} className="w-full p-2.5 border border-line-strong rounded-lg text-sm" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Até</label>
+                <input type="date" value={form.dataFim} onChange={e => setForm({ ...form, dataFim: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Descrição</label>
-                <input type="text" value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} placeholder="Ex.: Fim de ano (Portaria SMT)" className="w-full p-2.5 border border-line-strong rounded-lg text-sm" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Descrição</label>
+                <input type="text" value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} placeholder="Ex.: Fim de ano (Portaria SMT)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
             </div>
             <label className="flex items-center gap-2 text-[12px] text-navy">
@@ -102,7 +102,7 @@ export default function SuspensoesRodizio({ accessToken, onFechar }: { accessTok
                     <div className="text-[12px] text-navy">
                       <b>{fmtData(s.data_inicio)} a {fmtData(s.data_fim)}</b>
                       {s.descricao ? ` · ${s.descricao}` : ''}
-                      <span className={`ml-2 text-[10px] font-semibold px-1.5 py-0.5 rounded border ${s.inclui_caminhoes ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-amber-50 border-amber-200 text-amber-700'}`}>
+                      <span className={`ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded border ${s.inclui_caminhoes ? 'bg-surface-muted border-line text-muted' : 'bg-amber-50 border-amber-200 text-amber-700'}`}>
                         {s.inclui_caminhoes ? 'todos os veículos' : 'só carros — caminhões seguem no rodízio'}
                       </span>
                     </div>

@@ -187,7 +187,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
               onChange={e => setPromptState(prev => ({ ...prev, value: e.target.value }))}
               placeholder={promptState.placeholder}
               onKeyDown={e => { if (e.key === 'Enter') respondPrompt(promptState.value); }}
-              className="w-full h-9 border border-line-strong rounded-lg px-3 text-sm text-ink mb-6 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/15"
+              className="w-full h-9 text-sm mb-6 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             />
             <div className="flex justify-end gap-2">
               <button

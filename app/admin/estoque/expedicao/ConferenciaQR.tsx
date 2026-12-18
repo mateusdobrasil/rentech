@@ -137,7 +137,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
           <form onSubmit={e => { e.preventDefault(); ler(codigo); }} className="flex gap-2">
             <input ref={inputRef} value={codigo} onChange={e => setCodigo(e.target.value)} autoFocus disabled={lendo}
               placeholder="Aponte o leitor para a etiqueta (ou digite o nº do patrimônio e Enter)"
-              className="flex-1 border-2 border-accent rounded-lg px-4 py-3 text-base font-semibold focus:outline-none" />
+              className="flex-1 text-base h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             {temCamera && (
               <button type="button" onClick={() => setCamera(c => !c)} className={`px-4 rounded-lg font-bold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-white border-line-strong text-navy'}`}>
                 {camera ? 'Fechar câmera' : <><Icone emoji="📷" /> Câmera</>}

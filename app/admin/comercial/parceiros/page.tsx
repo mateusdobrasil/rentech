@@ -173,12 +173,12 @@ export default function ParceirosPage() {
                     value={filtroTexto}
                     onChange={(e) => { setFiltroTexto(e.target.value); setPagina(0); }}
                     placeholder="Buscar por nome, CNPJ, CPF ou cidade..."
-                    className="flex-1 border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                    className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   />
                   <select
                     value={filtroTipo}
                     onChange={(e) => { setFiltroTipo(e.target.value as typeof filtroTipo); setPagina(0); }}
-                    className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                    className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   >
                     <option value="todos">Todos</option>
                     <option value="cliente">Clientes</option>
@@ -188,7 +188,7 @@ export default function ParceirosPage() {
                     <select
                       value={filtroRamo}
                       onChange={(e) => { setFiltroRamo(e.target.value); setPagina(0); }}
-                      className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                      className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     >
                       <option value="">Todos os ramos</option>
                       {ramosCatalogo.map(r => <option key={r.id} value={r.id}>{r.nome}</option>)}
@@ -232,7 +232,7 @@ export default function ParceirosPage() {
                             <td className="px-3 py-2 font-semibold">
                               {p.nome_exibicao || p.nome_completo || '—'}
                               {p.origem === 'SISTEMA' && <span className="ml-2 text-[11px] font-medium px-1.5 py-0.5 rounded bg-sky-100 text-sky-700">sistema</span>}
-                              <button onClick={e => { e.stopPropagation(); abrirDetalhe(p.id); }} title="Ver todos os campos" className="ml-2 text-[11px] text-gray-400 hover:text-accent"><Icone emoji="🔍" /></button>
+                              <button onClick={e => { e.stopPropagation(); abrirDetalhe(p.id); }} title="Ver todos os campos" className="ml-2 text-[11px] text-subtle hover:text-accent"><Icone emoji="🔍" /></button>
                               {ramosCatalogo && (p.ramos_ids || []).length > 0 && (
                                 <span className="flex flex-wrap gap-1 mt-1">
                                   {(p.ramos_ids || []).map(id => {
@@ -248,7 +248,7 @@ export default function ParceirosPage() {
                               {p.telefone1 || '—'}
                               {(() => {
                                 const c = (p.contatos || []).find(x => x.principal) || (p.contatos || [])[0];
-                                return c && (c.nome || c.telefone) ? <span className="block text-[11px] text-gray-500">{[c.nome, c.telefone].filter(Boolean).join(' · ')}</span> : null;
+                                return c && (c.nome || c.telefone) ? <span className="block text-[11px] text-muted">{[c.nome, c.telefone].filter(Boolean).join(' · ')}</span> : null;
                               })()}
                             </td>
                             <td className="px-3 py-2">{p.flag_cliente ? <span className="text-green-600 font-semibold">Sim</span> : '—'}</td>
@@ -292,17 +292,17 @@ export default function ParceirosPage() {
             ) : parceiroSelecionado && (
               <>
                 <h2 className="text-base font-semibold text-navy mb-1">{String(parceiroSelecionado.nome_exibicao || parceiroSelecionado.nome_completo || '—')}</h2>
-                <p className="text-[12px] text-gray-400 font-medium mb-1">
+                <p className="text-[12px] text-subtle font-medium mb-1">
                   {String(parceiroSelecionado.codigo_parceiro ?? '—')} · {String(parceiroSelecionado.cnpj || parceiroSelecionado.cpf || '—')}
                 </p>
-                <p className="text-[12px] text-gray-400 font-medium mb-4">
+                <p className="text-[12px] text-subtle font-medium mb-4">
                   {parceiroSelecionado.flag_cliente ? 'Cliente' : ''}{parceiroSelecionado.flag_cliente && parceiroSelecionado.flag_fornecedor ? ' · ' : ''}{parceiroSelecionado.flag_fornecedor ? 'Fornecedor' : ''}
                   {!parceiroSelecionado.flag_cliente && !parceiroSelecionado.flag_fornecedor ? '—' : ''}
                 </p>
 
                 {Array.isArray(parceiroSelecionado.contatos) && parceiroSelecionado.contatos.length > 0 && (
                   <div className="mb-4">
-                    <h3 className="text-[11px] font-bold text-gray-500 mb-2">Contatos ({parceiroSelecionado.contatos.length})</h3>
+                    <h3 className="text-[11px] font-bold text-muted mb-2">Contatos ({parceiroSelecionado.contatos.length})</h3>
                     <div className="border border-line rounded-lg overflow-hidden">
                       <table className={tab.tabela}>
                         <tbody>
@@ -322,7 +322,7 @@ export default function ParceirosPage() {
 
                 {Array.isArray(parceiroSelecionado.enderecos) && parceiroSelecionado.enderecos.length > 0 && (
                   <div className="mb-4">
-                    <h3 className="text-[11px] font-bold text-gray-500 mb-2">Endereços ({parceiroSelecionado.enderecos.length})</h3>
+                    <h3 className="text-[11px] font-bold text-muted mb-2">Endereços ({parceiroSelecionado.enderecos.length})</h3>
                     <div className="border border-line rounded-lg overflow-hidden">
                       <table className={tab.tabela}>
                         <tbody>
@@ -339,19 +339,19 @@ export default function ParceirosPage() {
                   </div>
                 )}
 
-                <h3 className="text-[11px] font-bold text-gray-500 mb-2">Demais atributos</h3>
+                <h3 className="text-[11px] font-bold text-muted mb-2">Demais atributos</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                   {Object.entries(parceiroSelecionado)
                     .filter(([campo, valor]) => !CAMPOS_JA_EXIBIDOS_PARCEIRO.has(campo) && valor !== null && valor !== '' && valor !== false)
                     .map(([campo, valor]) => (
-                      <div key={campo} className="flex justify-between gap-2 border-b border-gray-100 py-1">
-                        <span className="text-gray-400 font-semibold">{humanizar(campo)}</span>
+                      <div key={campo} className="flex justify-between gap-2 border-b border-line py-1">
+                        <span className="text-subtle font-semibold">{humanizar(campo)}</span>
                         <span className="text-right font-medium">{formatarValor(valor)}</span>
                       </div>
                     ))}
                 </div>
 
-                <button onClick={() => setParceiroSelecionado(null)} className="w-full mt-5 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs py-3 rounded-lg">
+                <button onClick={() => setParceiroSelecionado(null)} className="w-full mt-5 bg-surface-muted hover:bg-line text-muted font-bold text-xs py-3 rounded-lg">
                   Fechar
                 </button>
               </>

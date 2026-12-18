@@ -61,7 +61,7 @@ const SELO_SITUACAO: Record<SituacaoVisual, { label: string; cls: string }> = {
   VENCE_LOGO: { label: 'Vence em breve', cls: 'bg-amber-100 text-amber-700 border-amber-300' },
   ABERTO: { label: 'Em aberto', cls: 'bg-blue-100 text-blue-700 border-blue-300' },
   PAGO: { label: 'Pago', cls: 'bg-green-100 text-green-700 border-green-300' },
-  CANCELADO: { label: 'Cancelado', cls: 'bg-gray-100 text-gray-500 border-gray-300' },
+  CANCELADO: { label: 'Cancelado', cls: 'bg-surface-muted text-muted border-line-strong' },
 };
 
 // Restrição "relevante" = qualquer texto que não seja nada consta / não consta.
@@ -552,7 +552,7 @@ export default function MultasDebitosPage() {
           ))}
           <div className="flex-1" />
           {empresas.length > 1 && (
-            <select value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} className="p-2 border border-line rounded-lg text-xs bg-white">
+            <select value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               <option value="TODAS">Todas as empresas</option>
               {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
@@ -567,35 +567,35 @@ export default function MultasDebitosPage() {
         </div>
 
         {carregando ? (
-          <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-gray-400">Carregando...</div>
+          <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-subtle">Carregando...</div>
         ) : aba === 'debitos' ? (
           <>
             {/* Filtros */}
             <div className="bg-white rounded-xl border border-line shadow-sm p-3 mb-3 grid grid-cols-2 md:grid-cols-4 gap-2">
-              <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value as typeof filtroStatus)} className="p-2 border border-line rounded-lg text-xs">
+              <select value={filtroStatus} onChange={e => setFiltroStatus(e.target.value as typeof filtroStatus)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="ABERTOS">Em aberto</option>
                 <option value="PAGO">Pagos</option>
                 <option value="CANCELADO">Cancelados</option>
                 <option value="TODOS">Todos</option>
               </select>
-              <select value={filtroTipo} onChange={e => setFiltroTipo(e.target.value as typeof filtroTipo)} className="p-2 border border-line rounded-lg text-xs">
+              <select value={filtroTipo} onChange={e => setFiltroTipo(e.target.value as typeof filtroTipo)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="TODOS">Todos os tipos</option>
                 {(Object.keys(LABEL_TIPO) as TipoDebitoMulta[]).map(t => <option key={t} value={t}>{ICONE_TIPO[t]} {LABEL_TIPO[t]}</option>)}
                 <option value="NIC">Só não identificação do condutor</option>
                 <option value="PRAZO">Prazo de indicação pendente</option>
               </select>
-              <select value={filtroVeiculo} onChange={e => setFiltroVeiculo(e.target.value)} className="p-2 border border-line rounded-lg text-xs">
+              <select value={filtroVeiculo} onChange={e => setFiltroVeiculo(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="TODOS">Todos os veículos</option>
                 {veiculosEscopo.map(v => <option key={v.id} value={v.id}>{v.apelido} · {v.placa}</option>)}
               </select>
-              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar AIT, condutor, local..." className="p-2 border border-line rounded-lg text-xs" />
+              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar AIT, condutor, local..." className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
 
             {debitosFiltrados.length === 0 ? (
               <div className="bg-white rounded-xl border border-line p-10 text-center">
                 <div className="text-4xl mb-2"><Icone emoji="✅" /></div>
                 <p className="text-sm font-semibold text-navy">Nenhum débito {filtroStatus === 'ABERTOS' ? 'em aberto' : 'encontrado'} com esses filtros.</p>
-                {debitos.length === 0 && <p className="text-xs text-gray-400 mt-1">Use “Consultar próprios” ou consulte um veículo na aba Veículos.</p>}
+                {debitos.length === 0 && <p className="text-xs text-subtle mt-1">Use “Consultar próprios” ou consulte um veículo na aba Veículos.</p>}
               </div>
             ) : (
               <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
@@ -628,11 +628,11 @@ export default function MultasDebitosPage() {
                           <td className="px-3 py-2.5 whitespace-nowrap font-semibold">{comIcones(ICONE_TIPO[d.tipo])} {LABEL_TIPO[d.tipo]}</td>
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             <div className="font-semibold text-navy">{v?.apelido || '—'}{v?.restrito && <span title="Veículo restrito — só quem acessa o controle vê" className="ml-1 text-[11px] font-bold text-amber-700"><Icone emoji="🔒" /></span>}</div>
-                            <div className="text-[11px] text-gray-400 font-mono">{v?.placa}</div>
+                            <div className="text-[11px] text-subtle font-mono">{v?.placa}</div>
                           </td>
                           <td className="px-3 py-2.5 max-w-[260px]">
                             <div className="truncate" title={d.descricao || ''}>{d.descricao || '—'}</div>
-                            <div className="text-[11px] text-gray-400 flex gap-2 flex-wrap">
+                            <div className="text-[11px] text-subtle flex gap-2 flex-wrap">
                               {d.auto_infracao && <span className="font-mono">AIT {d.auto_infracao}</span>}
                               {d.eh_nic && <span className="text-red-600 font-bold">Não ident. condutor</span>}
                               {prazoIndicacaoPendente(d) && (() => {
@@ -646,9 +646,9 @@ export default function MultasDebitosPage() {
                               {d.fonte === 'SENATRAN' && <span className="text-sky-700 font-semibold" title="Veio da Senatran — ainda não aparece no Detran (autuação em prazo de indicação)">SENATRAN</span>}
                             </div>
                           </td>
-                          <td className="px-3 py-2.5 whitespace-nowrap">{d.tipo === 'MULTA' ? <>{fmtData(d.data_infracao)} <span className="text-gray-400">{fmtHora(d.hora_infracao)}</span></> : '—'}</td>
+                          <td className="px-3 py-2.5 whitespace-nowrap">{d.tipo === 'MULTA' ? <>{fmtData(d.data_infracao)} <span className="text-subtle">{fmtHora(d.hora_infracao)}</span></> : '—'}</td>
                           <td className="px-3 py-2.5 whitespace-nowrap">
-                            {d.tipo !== 'MULTA' ? <span className="text-gray-300">—</span>
+                            {d.tipo !== 'MULTA' ? <span className="text-subtle">—</span>
                               : d.condutor_nome ? <span className="font-semibold">{d.condutor_nome}</span>
                               : <span className="text-amber-600 font-semibold"><Icone emoji="⚠" /> definir</span>}
                             {d.desconto_lancado_em && <div className="text-[11px] text-emerald-600 font-semibold"><Icone emoji="💸" /> desconto {d.desconto_parcelas}x</div>}
@@ -687,13 +687,13 @@ export default function MultasDebitosPage() {
                   <div className="flex justify-between items-start gap-2">
                     <div>
                       <p className="font-semibold text-navy ">{v.apelido}{v.restrito && <span title="Restrito — não aparece para a equipe" className="ml-1.5 text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 align-middle"><Icone emoji="🔒" /> Restrito</span>}</p>
-                      <p className="text-xs font-mono text-gray-500">{v.placa || 'sem placa'} · Renavam {v.renavam || '—'}</p>
+                      <p className="text-xs font-mono text-muted">{v.placa || 'sem placa'} · Renavam {v.renavam || '—'}</p>
                     </div>
                     <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${corSeloEmpresa(v.empresa_id)}`}>{v.empresa_id === null ? <><Icone emoji="🌐" /> Todas</> : empresaNome(v.empresa_id)}</span>
                   </div>
                   <div className="flex gap-1.5 flex-wrap text-[11px] font-medium">
-                    <span className={`px-2 py-0.5 rounded-full border ${alugado ? 'bg-indigo-100 text-indigo-700 border-indigo-300' : 'bg-slate-100 text-slate-600 border-slate-300'}`}>{v.propriedade || '—'}</span>
-                    {!v.exibir_na_frota && <span className="px-2 py-0.5 rounded-full border bg-gray-50 text-gray-400 border-gray-200">fora da frota</span>}
+                    <span className={`px-2 py-0.5 rounded-full border ${alugado ? 'bg-indigo-100 text-indigo-700 border-indigo-300' : 'bg-surface-muted text-muted border-line-strong'}`}>{v.propriedade || '—'}</span>
+                    {!v.exibir_na_frota && <span className="px-2 py-0.5 rounded-full border bg-surface-alt text-subtle border-line">fora da frota</span>}
                     {sit?.ultimo_licenciamento && (() => {
                       const ano = sit.ultimo_licenciamento.replace(/exerc[ií]cio\s*/i, '').trim();
                       const atrasado = /^\d{4}$/.test(ano) && Number(ano) < Number(hojeIso().slice(0, 4));
@@ -713,7 +713,7 @@ export default function MultasDebitosPage() {
                     <p className="font-bold text-navy">{ab ? `${ab.qtd} débito(s) · ${fmtBRL(ab.valor)}` : 'Nada em aberto'}</p>
                     {!alugado && (
                       <>
-                        <p className="text-[11px] text-gray-500 mt-1">
+                        <p className="text-[11px] text-muted mt-1">
                           {v.ultima_consulta
                             ? <>Última consulta: {fmtDataHora(v.ultima_consulta.consultado_em)} {v.ultima_consulta.status === 'ERRO' ? <span className="text-red-600 font-semibold">· erro</span> : <span className="text-green-600 font-semibold">· ok</span>}</>
                             : 'Nunca consultado'}
@@ -746,7 +746,7 @@ export default function MultasDebitosPage() {
                 </div>
               );
             })}
-            {veiculosEscopo.length === 0 && <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-gray-400 col-span-full">Nenhum veículo cadastrado no Controle de Frota.</div>}
+            {veiculosEscopo.length === 0 && <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-subtle col-span-full">Nenhum veículo cadastrado no Controle de Frota.</div>}
           </div>
         ) : aba === 'pedagios' ? (
           <AbaPedagios
@@ -777,22 +777,22 @@ export default function MultasDebitosPage() {
                   return (
                     <tr key={c.id} className="border-t border-surface-muted">
                       <td className="px-3 py-2.5 whitespace-nowrap">{fmtDataHora(c.consultado_em)}</td>
-                      <td className="px-3 py-2.5 whitespace-nowrap"><span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${c.provedor === 'ANTHROPIC' ? 'bg-violet-50 text-violet-700 ring-violet-200' : 'bg-slate-50 text-slate-600 ring-slate-200'}`}>{rotuloServico(c)}</span></td>
-                      <td className="px-3 py-2.5 whitespace-nowrap font-semibold">{v?.apelido || '—'} <span className="font-mono text-gray-400 font-normal">{v?.placa}</span></td>
+                      <td className="px-3 py-2.5 whitespace-nowrap"><span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${c.provedor === 'ANTHROPIC' ? 'bg-violet-50 text-violet-700 ring-violet-200' : 'bg-surface-alt text-muted ring-line'}`}>{rotuloServico(c)}</span></td>
+                      <td className="px-3 py-2.5 whitespace-nowrap font-semibold">{v?.apelido || '—'} <span className="font-mono text-subtle font-normal">{v?.placa}</span></td>
                       <td className="px-3 py-2.5 max-w-[280px]">
                         <span className={`font-bold ${c.status === 'OK' ? 'text-green-600' : 'text-red-600'}`}>{c.status}</span>
-                        {c.mensagem && <span className="text-gray-500"> · <span title={c.mensagem}>{c.mensagem.length > 90 ? c.mensagem.slice(0, 90) + '…' : c.mensagem}</span></span>}
+                        {c.mensagem && <span className="text-muted"> · <span title={c.mensagem}>{c.mensagem.length > 90 ? c.mensagem.slice(0, 90) + '…' : c.mensagem}</span></span>}
                       </td>
                       <td className="px-3 py-2.5 text-right">{c.encontrados}</td>
                       <td className="px-3 py-2.5 text-right">{c.novos}</td>
                       <td className="px-3 py-2.5 text-right">{c.baixados}</td>
                       <td className="px-3 py-2.5 text-right whitespace-nowrap">{c.preco === null ? '—' : c.provedor === 'ANTHROPIC' ? fmtUSD(c.preco) : fmtBRL(c.preco)}</td>
-                      <td className="px-3 py-2.5 whitespace-nowrap text-gray-500">{c.consultado_por || '—'}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap text-muted">{c.consultado_por || '—'}</td>
                       <td className="px-3 py-2.5">{c.site_receipt && <a href={c.site_receipt} target="_blank" rel="noreferrer" className="text-accent font-semibold underline whitespace-nowrap">comprovante</a>}</td>
                     </tr>
                   );
                 })}
-                {consultasEscopo.length === 0 && <tr><td colSpan={10} className="p-10 text-center text-gray-400">Nenhuma consulta feita ainda.</td></tr>}
+                {consultasEscopo.length === 0 && <tr><td colSpan={10} className="p-10 text-center text-subtle">Nenhuma consulta feita ainda.</td></tr>}
               </tbody>
             </table>
           </div>
@@ -805,7 +805,7 @@ export default function MultasDebitosPage() {
         <div className="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-indigo-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-4 py-3">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center gap-3">
             <p className="text-sm font-bold text-navy">{selecionadosLista.length} selecionado(s) · {fmtBRL(totalSelecionado)}</p>
-            <button onClick={() => setSelecionados(new Set())} className="text-[11px] font-bold text-gray-500 underline">Limpar</button>
+            <button onClick={() => setSelecionados(new Set())} className="text-[11px] font-bold text-muted underline">Limpar</button>
             <span className="flex-1" />
             <button onClick={buscarBoletosSelecionados} disabled={!!boletosLote}
               className={botaoCls('primario', 'sm')}>
@@ -856,7 +856,7 @@ export default function MultasDebitosPage() {
                   {lendoNotificacao && <span className="text-xs text-indigo-700 font-semibold self-center animate-pulse">Lendo a notificação... (até ~30s)</span>}
                 </div>
               ) : (
-                <p className="text-xs text-gray-500">Leitura automática não configurada no servidor (falta <code className="font-mono">ANTHROPIC_API_KEY</code>).</p>
+                <p className="text-xs text-muted">Leitura automática não configurada no servidor (falta <code className="font-mono">ANTHROPIC_API_KEY</code>).</p>
               )}
               {leitura && (
                 <div className="mt-3 space-y-2 text-xs">
@@ -877,57 +877,57 @@ export default function MultasDebitosPage() {
                       <button onClick={anexarAoExistente} className={botaoCls('alerta', 'sm')}><Icone emoji="📎" /> Anexar à multa existente</button>
                     </div>
                   )}
-                  <p className="text-[11px] text-gray-500">Confira todos os campos abaixo antes de salvar — a leitura pode errar.</p>
+                  <p className="text-[11px] text-muted">Confira todos os campos abaixo antes de salvar — a leitura pode errar.</p>
                 </div>
               )}
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Campo label="Veículo *" className="sm:col-span-2">
-              <select value={manual.veiculoId} onChange={e => setManual({ ...manual, veiculoId: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm">
+              <select value={manual.veiculoId} onChange={e => setManual({ ...manual, veiculoId: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="">Selecione...</option>
                 {veiculos.map(v => <option key={v.id} value={v.id}>{v.apelido} · {v.placa}{v.propriedade === 'ALUGADO' ? ' (alugado)' : ''}</option>)}
               </select>
             </Campo>
             <Campo label="Tipo *">
-              <select value={manual.tipo} onChange={e => setManual({ ...manual, tipo: e.target.value as TipoDebitoMulta })} className="w-full p-2 border border-line rounded-lg text-sm">
+              <select value={manual.tipo} onChange={e => setManual({ ...manual, tipo: e.target.value as TipoDebitoMulta })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 {(Object.keys(LABEL_TIPO) as TipoDebitoMulta[]).map(t => <option key={t} value={t}>{LABEL_TIPO[t]}</option>)}
               </select>
             </Campo>
             <Campo label="Valor (R$) *">
-              <input inputMode="numeric" value={manual.valor} onChange={e => setManual({ ...manual, valor: mascaraMoedaBR(e.target.value) })} className="w-full p-2 border border-line rounded-lg text-sm text-right tabular-nums" placeholder="0,00" />
+              <input inputMode="numeric" value={manual.valor} onChange={e => setManual({ ...manual, valor: mascaraMoedaBR(e.target.value) })} className="w-full text-sm text-right tabular-nums h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" placeholder="0,00" />
             </Campo>
             {manual.tipo === 'MULTA' && (
               <>
                 <Campo label="Nº do auto de infração (AIT)">
-                  <input value={manual.autoInfracao} onChange={e => setManual({ ...manual, autoInfracao: e.target.value.toUpperCase() })} className="w-full p-2 border border-line rounded-lg text-sm font-mono" />
+                  <input value={manual.autoInfracao} onChange={e => setManual({ ...manual, autoInfracao: e.target.value.toUpperCase() })} className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </Campo>
                 <Campo label="Órgão autuador">
-                  <input value={manual.orgaoAutuador} onChange={e => setManual({ ...manual, orgaoAutuador: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" placeholder="Ex.: DER-SP, CET, PRF" />
+                  <input value={manual.orgaoAutuador} onChange={e => setManual({ ...manual, orgaoAutuador: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" placeholder="Ex.: DER-SP, CET, PRF" />
                 </Campo>
                 <Campo label="Data da infração">
-                  <input type="date" value={manual.dataInfracao} onChange={e => setManual({ ...manual, dataInfracao: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" />
+                  <input type="date" value={manual.dataInfracao} onChange={e => setManual({ ...manual, dataInfracao: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </Campo>
                 <Campo label="Código da infração">
-                  <input value={manual.codigoInfracao} onChange={e => setManual({ ...manual, codigoInfracao: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm font-mono" placeholder="Ex.: 7455-0" />
+                  <input value={manual.codigoInfracao} onChange={e => setManual({ ...manual, codigoInfracao: e.target.value })} className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" placeholder="Ex.: 7455-0" />
                 </Campo>
                 <Campo label="Prazo p/ indicar condutor">
-                  <input type="date" value={manual.prazoIndicacao} onChange={e => setManual({ ...manual, prazoIndicacao: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" />
+                  <input type="date" value={manual.prazoIndicacao} onChange={e => setManual({ ...manual, prazoIndicacao: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </Campo>
                 <Campo label="Hora da infração">
-                  <input type="time" value={manual.horaInfracao} onChange={e => setManual({ ...manual, horaInfracao: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" />
+                  <input type="time" value={manual.horaInfracao} onChange={e => setManual({ ...manual, horaInfracao: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </Campo>
                 <Campo label="Local" className="sm:col-span-2">
-                  <input value={manual.localInfracao} onChange={e => setManual({ ...manual, localInfracao: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" />
+                  <input value={manual.localInfracao} onChange={e => setManual({ ...manual, localInfracao: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </Campo>
               </>
             )}
             <Campo label="Descrição" className="sm:col-span-2">
-              <input value={manual.descricao} onChange={e => setManual({ ...manual, descricao: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" placeholder={manual.tipo === 'MULTA' ? 'Ex.: Transitar em velocidade superior à máxima permitida em até 20%' : ''} />
+              <input value={manual.descricao} onChange={e => setManual({ ...manual, descricao: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" placeholder={manual.tipo === 'MULTA' ? 'Ex.: Transitar em velocidade superior à máxima permitida em até 20%' : ''} />
             </Campo>
             <Campo label="Linha digitável / código de barras" className="sm:col-span-2">
               <input inputMode="numeric" value={manual.linhaDigitavel} onChange={e => setManual({ ...manual, linhaDigitavel: e.target.value })}
-                className="w-full p-2 border border-line rounded-lg text-sm font-mono" placeholder="Cole a linha digitável do boleto (opcional)" />
+                className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" placeholder="Cole a linha digitável do boleto (opcional)" />
               {manual.linhaDigitavel.trim() && (() => {
                 const b = normalizarBoleto(manual.linhaDigitavel);
                 return !b ? <p className="text-[11px] text-red-600 font-semibold mt-1">Precisa ter 47 ou 48 dígitos (linha digitável) ou 44 (código de barras).</p>
@@ -936,10 +936,10 @@ export default function MultasDebitosPage() {
               })()}
             </Campo>
             <Campo label="Vencimento">
-              <input type="date" value={manual.dataVencimento} onChange={e => setManual({ ...manual, dataVencimento: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" />
+              <input type="date" value={manual.dataVencimento} onChange={e => setManual({ ...manual, dataVencimento: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </Campo>
             <Campo label="Observação" className="sm:col-span-2">
-              <textarea value={manual.observacao} onChange={e => setManual({ ...manual, observacao: e.target.value })} rows={2} className="w-full p-2 border border-line rounded-lg text-sm" />
+              <textarea value={manual.observacao} onChange={e => setManual({ ...manual, observacao: e.target.value })} rows={2} className="w-full text-sm py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </Campo>
           </div>
           <div className="flex justify-end gap-2 mt-5">
@@ -1037,7 +1037,7 @@ function AbaPedagios({ pedagios, disponivel, provedorOk, veiculoPorId, accessTok
           </button>
         ))}
         <span className="flex-1" />
-        <p className="text-[11px] text-gray-500">Pague no site/app da concessionária (ou pela CNH do Brasil) e marque “Paguei”.</p>
+        <p className="text-[11px] text-muted">Pague no site/app da concessionária (ou pela CNH do Brasil) e marque “Paguei”.</p>
         <button onClick={consultar} disabled={!provedorOk || consultando}
           className={botaoCls('primario', 'sm')}>
           {consultando ? 'Consultando...' : <><Icone emoji="🔄" /> Consultar pedágios (Senatran)</>}
@@ -1045,7 +1045,7 @@ function AbaPedagios({ pedagios, disponivel, provedorOk, veiculoPorId, accessTok
       </div>
 
       {lista.length === 0 ? (
-        <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-gray-400">
+        <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-subtle">
           {filtro === 'ABERTO' ? <><Icone emoji="✅" /> Nenhum pedágio Free Flow em aberto.</> : 'Nenhum registro.'}
         </div>
       ) : (
@@ -1061,26 +1061,26 @@ function AbaPedagios({ pedagios, disponivel, provedorOk, veiculoPorId, accessTok
               {lista.map(p => {
                 const v = p.veiculo_id ? veiculoPorId.get(p.veiculo_id) : undefined;
                 const dias = p.data_limite_pagamento ? diasAte(p.data_limite_pagamento) : null;
-                const corPrazo = p.status !== 'ABERTO' || dias === null ? 'text-gray-500' : dias < 0 ? 'text-red-600 font-bold' : dias <= 3 ? 'text-orange-600 font-bold' : 'text-navy';
+                const corPrazo = p.status !== 'ABERTO' || dias === null ? 'text-muted' : dias < 0 ? 'text-red-600 font-bold' : dias <= 3 ? 'text-orange-600 font-bold' : 'text-navy';
                 return (
                   <tr key={p.id} className="border-t border-surface-muted">
-                    <td className="px-3 py-2.5 whitespace-nowrap"><div className="font-semibold text-navy">{v?.apelido || '—'}</div><div className="text-[11px] font-mono text-gray-400">{p.placa}</div></td>
+                    <td className="px-3 py-2.5 whitespace-nowrap"><div className="font-semibold text-navy">{v?.apelido || '—'}</div><div className="text-[11px] font-mono text-subtle">{p.placa}</div></td>
                     <td className="px-3 py-2.5 whitespace-nowrap">{fmtDataHora(p.datahora)}</td>
-                    <td className="px-3 py-2.5 max-w-[260px]"><div className="truncate" title={p.portico || ''}>{p.portico || '—'}</div><div className="text-[11px] text-gray-400 truncate">{p.concessionaria || ''}</div></td>
-                    <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap">{p.valor != null ? fmtBRL(p.valor) : <span className="text-gray-400 font-medium">em processamento</span>}</td>
+                    <td className="px-3 py-2.5 max-w-[260px]"><div className="truncate" title={p.portico || ''}>{p.portico || '—'}</div><div className="text-[11px] text-subtle truncate">{p.concessionaria || ''}</div></td>
+                    <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap">{p.valor != null ? fmtBRL(p.valor) : <span className="text-subtle font-medium">em processamento</span>}</td>
                     <td className={`p-3 whitespace-nowrap ${corPrazo}`}>
                       {p.data_limite_pagamento ? fmtData(p.data_limite_pagamento) : '—'}
                       {p.status === 'ABERTO' && dias !== null && <div className="text-[11px]">{dias < 0 ? `vencido há ${-dias} dia(s)` : dias === 0 ? 'vence hoje' : `em ${dias} dia(s)`}</div>}
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       {p.status === 'PAGO'
-                        ? <><span className="inline-block px-2 py-0.5 rounded-full border text-[11px] font-medium bg-green-100 text-green-700 border-green-300">Pago</span><div className="text-[11px] text-gray-400 mt-0.5">{p.pago_por}</div></>
-                        : <span className="text-[11px] font-semibold text-gray-500">{p.situacao_origem || 'Pendente'}</span>}
+                        ? <><span className="inline-block px-2 py-0.5 rounded-full border text-[11px] font-medium bg-green-100 text-green-700 border-green-300">Pago</span><div className="text-[11px] text-subtle mt-0.5">{p.pago_por}</div></>
+                        : <span className="text-[11px] font-semibold text-muted">{p.situacao_origem || 'Pendente'}</span>}
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap text-right">
                       {p.status === 'ABERTO'
                         ? <button onClick={() => marcar(p, false)} disabled={salvandoId === p.id} className={botaoCls('sucesso', 'sm')}><Icone emoji="✔" /> Paguei</button>
-                        : !p.baixa_automatica && <button onClick={() => marcar(p, true)} disabled={salvandoId === p.id} className="text-[11px] font-bold text-gray-500 underline">Reabrir</button>}
+                        : !p.baixa_automatica && <button onClick={() => marcar(p, true)} disabled={salvandoId === p.id} className="text-[11px] font-bold text-muted underline">Reabrir</button>}
                     </td>
                   </tr>
                 );
@@ -1089,7 +1089,7 @@ function AbaPedagios({ pedagios, disponivel, provedorOk, veiculoPorId, accessTok
           </table>
         </div>
       )}
-      <p className="text-[11px] text-gray-400">Passagens Free Flow consultadas na SENATRAN (segunda e quinta automaticamente). Quando a passagem some da lista de pendentes, o sistema marca como paga.</p>
+      <p className="text-[11px] text-subtle">Passagens Free Flow consultadas na SENATRAN (segunda e quinta automaticamente). Quando a passagem some da lista de pendentes, o sistema marca como paga.</p>
     </div>
   );
 }
@@ -1115,7 +1115,7 @@ function ResumoCustos({ consultas, debitos }: { consultas: ConsultaMulta[]; debi
   return (
     <div className="bg-white rounded-xl border border-line shadow-sm p-4 mb-3">
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <p className="text-[12px] font-medium text-gray-500"><Icone emoji="💰" /> Custos do mês</p>
+        <p className="text-[12px] font-medium text-muted"><Icone emoji="💰" /> Custos do mês</p>
         <input type="month" value={mes} onChange={e => setMes(e.target.value || mesAtualIso())} className="p-1.5 border border-line rounded-lg text-xs" />
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -1125,11 +1125,11 @@ function ResumoCustos({ consultas, debitos }: { consultas: ConsultaMulta[]; debi
         <Kpi titulo="Por não indicar condutor" valor={fmtBRL(nicsMes.reduce((s, d) => s + d.valor, 0))} sub={`${nicsMes.length} NIC nova(s) · ${novasMes.length} multa(s) nova(s) no mês`} destaque={nicsMes.length > 0} />
       </div>
       {porServico.size > 0 && (
-        <p className="text-[11px] text-gray-500 mt-2">
+        <p className="text-[11px] text-muted mt-2">
           {Array.from(porServico.entries()).map(([k, v]) => `${k}: ${v.qtd}× = ${fmtBRL(v.valor)}`).join(' · ')}
         </p>
       )}
-      <p className="text-[11px] text-gray-400 mt-1">Considera as últimas 200 consultas carregadas. Leituras por IA em dólar (cobradas pela Anthropic).</p>
+      <p className="text-[11px] text-subtle mt-1">Considera as últimas 200 consultas carregadas. Leituras por IA em dólar (cobradas pela Anthropic).</p>
     </div>
   );
 }
@@ -1190,7 +1190,7 @@ function Relatorios({ debitos, veiculoPorId, empresaNome }: {
   return (
     <div className="space-y-4">
       <div className="bg-white rounded-xl border border-line shadow-sm p-3 flex flex-wrap items-center gap-2">
-        <span className="text-[12px] font-medium text-gray-500">Período (data da infração)</span>
+        <span className="text-[12px] font-medium text-muted">Período (data da infração)</span>
         {([['12M', 'Últimos 12 meses'], ['ANO', 'Este ano'], ['TUDO', 'Tudo']] as const).map(([k, l]) => (
           <button key={k} onClick={() => setPeriodo(k)} className={`px-3 py-1.5 rounded-lg text-[11px] font-bold border ${periodo === k ? 'bg-navy text-white border-navy' : 'bg-white text-navy border-line'}`}>{comIcones(l)}</button>
         ))}
@@ -1218,8 +1218,8 @@ function TabelaRanking({ titulo, colNome, colQtd, linhas }: { titulo: string; co
   const max = Math.max(1, ...linhas.map(l => l.valor));
   return (
     <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
-      <p className="px-4 pt-4 pb-2 text-[12px] font-medium text-gray-500">{comIcones(titulo)}</p>
-      {linhas.length === 0 ? <p className="px-4 pb-4 text-xs text-gray-400">Nada no período.</p> : (
+      <p className="px-4 pt-4 pb-2 text-[12px] font-medium text-muted">{comIcones(titulo)}</p>
+      {linhas.length === 0 ? <p className="px-4 pb-4 text-xs text-subtle">Nada no período.</p> : (
         <div className="overflow-x-auto">
           <table className={`${tab.tabela} min-w-[420px]`}>
             <thead>
@@ -1236,7 +1236,7 @@ function TabelaRanking({ titulo, colNome, colQtd, linhas }: { titulo: string; co
                     <div className="h-1.5 mt-1 rounded-full bg-surface-muted"><div className="h-1.5 rounded-full bg-rose-400" style={{ width: `${(l.valor / max) * 100}%` }} /></div>
                   </td>
                   <td className="px-2 py-2 text-right">{l.qtd}</td>
-                  <td className={`px-2 py-2 text-right ${l.nic ? 'text-red-600 font-bold' : 'text-gray-300'}`}>{l.nic || '—'}</td>
+                  <td className={`px-2 py-2 text-right ${l.nic ? 'text-red-600 font-bold' : 'text-subtle'}`}>{l.nic || '—'}</td>
                   <td className="px-2 py-2 text-right whitespace-nowrap">{l.aberto ? fmtBRL(l.aberto) : '—'}</td>
                   <td className="px-4 py-2 text-right font-bold whitespace-nowrap">{fmtBRL(l.valor)}</td>
                 </tr>
@@ -1517,7 +1517,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="font-bold text-navy">{d.condutor_nome}</p>
-                <p className="text-[11px] text-gray-500">Confirmado por {d.condutor_confirmado_por} em {fmtDataHora(d.condutor_confirmado_em)}{d.condutor_checklist_id ? ' · pelo checklist' : ' · escolha manual'}</p>
+                <p className="text-[11px] text-muted">Confirmado por {d.condutor_confirmado_por} em {fmtDataHora(d.condutor_confirmado_em)}{d.condutor_checklist_id ? ' · pelo checklist' : ' · escolha manual'}</p>
                 {d.condutor_avisado_em && <p className="text-[11px] text-sky-700 font-semibold"><Icone emoji="📲" /> Avisado por WhatsApp em {fmtDataHora(d.condutor_avisado_em)} ({d.condutor_avisado_por})</p>}
                 {d.condutor_indicado_em && <p className="text-[11px] text-emerald-700 font-semibold"><Icone emoji="✔" /> Indicado ao órgão em {fmtDataHora(d.condutor_indicado_em)} ({d.condutor_indicado_por})</p>}
               </div>
@@ -1531,7 +1531,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
               </div>
               {!d.eh_nic && !d.condutor_indicado_em && d.status === 'ABERTO' && (
                 <div className="w-full flex flex-wrap items-center gap-2 pt-2 border-t border-surface-muted">
-                  <span className="text-[12px] font-medium text-gray-400">Indicar ao órgão:</span>
+                  <span className="text-[12px] font-medium text-subtle">Indicar ao órgão:</span>
                   <button onClick={() => prepararIndicacao('SNE')} disabled={!!salvando}
                     className={botaoCls('secundario', 'sm')}>
                     {salvando === 'indicacao-SNE' ? '...' : <><Icone emoji="📋" /> Dados para o SNE</>}
@@ -1546,10 +1546,10 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
           ) : (
             <>
               {d.eh_nic && origemInfo && !origemInfo.condutor_nome && (
-                <p className="text-[11px] text-gray-500 mb-2">Buscando quem dirigia na infração original (AIT {origemInfo.auto_infracao || 'S/N'}, {fmtData(origemInfo.data_infracao)} {fmtHora(origemInfo.hora_infracao)}).</p>
+                <p className="text-[11px] text-muted mb-2">Buscando quem dirigia na infração original (AIT {origemInfo.auto_infracao || 'S/N'}, {fmtData(origemInfo.data_infracao)} {fmtHora(origemInfo.hora_infracao)}).</p>
               )}
-              {candidatos === null ? <p className="text-xs text-gray-400">Buscando no checklist de veículos...</p>
-                : candidatos.length === 0 ? <p className="text-xs text-gray-500">Nenhum checklist de saída/retorno deste veículo cobre a data {d.eh_nic && origemInfo ? 'da infração original' : 'da infração'}. Escolha o condutor manualmente.</p>
+              {candidatos === null ? <p className="text-xs text-subtle">Buscando no checklist de veículos...</p>
+                : candidatos.length === 0 ? <p className="text-xs text-muted">Nenhum checklist de saída/retorno deste veículo cobre a data {d.eh_nic && origemInfo ? 'da infração original' : 'da infração'}. Escolha o condutor manualmente.</p>
                 : (
                   <div className="space-y-2 mb-3">
                     {candidatos.map((c, i) => (
@@ -1561,7 +1561,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
                               : c.precisao === 'HORARIO' ? <span className="text-emerald-700 text-[11px]"><Icone emoji="✔" /> estava com o veículo no horário</span>
                               : <span className="text-amber-600 text-[11px]">usou o veículo no dia</span>}
                           </p>
-                          {c.numero !== null && <p className="text-[11px] text-gray-500">CKL-VEI-{String(c.numero).padStart(6, '0')} · saída {fmtDataHora(c.saida_em)} · retorno {c.retorno_em ? fmtDataHora(c.retorno_em) : 'sem retorno'}{c.destino ? ` · ${c.destino}` : ''}</p>}
+                          {c.numero !== null && <p className="text-[11px] text-muted">CKL-VEI-{String(c.numero).padStart(6, '0')} · saída {fmtDataHora(c.saida_em)} · retorno {c.retorno_em ? fmtDataHora(c.retorno_em) : 'sem retorno'}{c.destino ? ` · ${c.destino}` : ''}</p>}
                         </div>
                         <button onClick={() => definirCondutor(c.motorista_nome, c.checklist_id)} disabled={!!salvando}
                           className={botaoCls('sucesso', 'sm')}>Confirmar</button>
@@ -1570,7 +1570,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
                   </div>
                 )}
               <div className="flex gap-2">
-                <select value={escolhaManual} onChange={e => setEscolhaManual(e.target.value)} className="flex-1 p-2 border border-line rounded-lg text-xs">
+                <select value={escolhaManual} onChange={e => setEscolhaManual(e.target.value)} className="flex-1 text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">Escolher outro colaborador...</option>
                   {motoristas.map(m => <option key={m.nome} value={m.nome}>{m.nome}{m.pode_dirigir ? ' ' : ''}</option>)}
                 </select>
@@ -1588,22 +1588,22 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
           {d.desconto_lancado_em ? (
             <div className="text-xs">
               <p className="font-bold text-emerald-700">{d.desconto_parcelas}x de {fmtBRL(d.desconto_valor_parcela)} a partir de {(d.desconto_mes_inicio || '').split('-').reverse().join('/')}</p>
-              <p className="text-[11px] text-gray-500">“{d.desconto_descricao}” · lançado por {d.desconto_lancado_por} em {fmtDataHora(d.desconto_lancado_em)}. Ajustes ou exclusão: RH › Holerite › Bônus e Descontos.</p>
+              <p className="text-[11px] text-muted">“{d.desconto_descricao}” · lançado por {d.desconto_lancado_por} em {fmtDataHora(d.desconto_lancado_em)}. Ajustes ou exclusão: RH › Holerite › Bônus e Descontos.</p>
             </div>
           ) : d.status === 'CANCELADO' ? (
-            <p className="text-xs text-gray-500">Débito cancelado — sem desconto.</p>
+            <p className="text-xs text-muted">Débito cancelado — sem desconto.</p>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 items-end">
               <Campo label="Valor a descontar">
-                <input inputMode="numeric" placeholder="0,00" value={valorDesconto} onChange={e => setValorDesconto(mascaraMoedaBR(e.target.value))} className="w-full p-2 border border-line rounded-lg text-sm text-right tabular-nums" />
+                <input inputMode="numeric" placeholder="0,00" value={valorDesconto} onChange={e => setValorDesconto(mascaraMoedaBR(e.target.value))} className="w-full text-sm text-right tabular-nums h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </Campo>
               <Campo label="Parcelas">
-                <select value={parcelas} onChange={e => setParcelas(Number(e.target.value))} className="w-full p-2 border border-line rounded-lg text-sm">
+                <select value={parcelas} onChange={e => setParcelas(Number(e.target.value))} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   {Array.from({ length: 12 }, (_, i) => i + 1).map(n => <option key={n} value={n}>{n}x</option>)}
                 </select>
               </Campo>
               <Campo label="1º desconto em">
-                <input type="month" value={mesInicio} min={mesAtualIso()} onChange={e => setMesInicio(e.target.value)} className="w-full p-2 border border-line rounded-lg text-sm" />
+                <input type="month" value={mesInicio} min={mesAtualIso()} onChange={e => setMesInicio(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </Campo>
               <button onClick={lancarDesconto} disabled={!!salvando || !(valorDescontoNum > 0) || !mesInicio}
                 className={botaoCls('sucesso', 'sm')}>
@@ -1619,10 +1619,10 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
         <Secao titulo="⚖️ Defesa / recurso">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
             <Campo label="Prazo de defesa">
-              <input type="date" value={prazoDefesa} onChange={e => setPrazoDefesa(e.target.value)} className="w-full p-2 border border-line rounded-lg text-sm" />
+              <input type="date" value={prazoDefesa} onChange={e => setPrazoDefesa(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </Campo>
             <Campo label="Situação do recurso">
-              <select value={recursoStatus} onChange={e => setRecursoStatus(e.target.value as typeof recursoStatus)} className="w-full p-2 border border-line rounded-lg text-sm">
+              <select value={recursoStatus} onChange={e => setRecursoStatus(e.target.value as typeof recursoStatus)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="">Sem recurso</option>
                 <option value="PROTOCOLADO">Protocolado (aguardando)</option>
                 <option value="DEFERIDO">Deferido (multa anulada)</option>
@@ -1630,16 +1630,16 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
               </select>
             </Campo>
             <Campo label="Nº do protocolo">
-              <input value={recursoProtocolo} onChange={e => setRecursoProtocolo(e.target.value)} className="w-full p-2 border border-line rounded-lg text-sm font-mono" />
+              <input value={recursoProtocolo} onChange={e => setRecursoProtocolo(e.target.value)} className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </Campo>
           </div>
           {d.prazo_defesa && d.status === 'ABERTO' && !d.recurso_status && (() => {
             const dias = diasAte(d.prazo_defesa);
-            return <p className={`text-[11px] font-semibold mt-2 ${dias < 0 ? 'text-gray-400' : dias <= 7 ? 'text-amber-700' : 'text-sky-700'}`}>
+            return <p className={`text-[11px] font-semibold mt-2 ${dias < 0 ? 'text-subtle' : dias <= 7 ? 'text-amber-700' : 'text-sky-700'}`}>
               {dias < 0 ? `Prazo de defesa encerrado em ${fmtData(d.prazo_defesa)}.` : `Defesa prévia até ${fmtData(d.prazo_defesa)} (${dias === 0 ? 'hoje' : `${dias} dia(s)`}).`}
             </p>;
           })()}
-          {d.recurso_atualizado_em && <p className="text-[11px] text-gray-400 mt-1">Atualizado por {d.recurso_atualizado_por} em {fmtDataHora(d.recurso_atualizado_em)}.</p>}
+          {d.recurso_atualizado_em && <p className="text-[11px] text-subtle mt-1">Atualizado por {d.recurso_atualizado_por} em {fmtDataHora(d.recurso_atualizado_em)}.</p>}
           {recursoMudou && (
             <button onClick={salvarRecurso} disabled={!!salvando} className={`${botaoCls('primario', 'sm')} mt-2`}>
               {salvando === 'recurso' ? 'Salvando...' : 'Salvar recurso'}
@@ -1655,14 +1655,14 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
             {d.linha_digitavel ? (
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[12px] font-medium text-gray-400">Linha digitável</span>
-                  {d.boleto_fonte && <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">{d.boleto_fonte === 'SENATRAN' ? 'SENATRAN (SNE)' : d.boleto_fonte === 'PREFEITURA_SP' ? 'Prefeitura SP' : d.boleto_fonte === 'DER_SP' ? 'DER-SP (lido do PDF)' : d.boleto_fonte === 'ESCANEADO' ? 'Escaneado' : 'Digitado'}</span>}
+                  <span className="text-[12px] font-medium text-subtle">Linha digitável</span>
+                  {d.boleto_fonte && <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-surface-muted text-muted">{d.boleto_fonte === 'SENATRAN' ? 'SENATRAN (SNE)' : d.boleto_fonte === 'PREFEITURA_SP' ? 'Prefeitura SP' : d.boleto_fonte === 'DER_SP' ? 'DER-SP (lido do PDF)' : d.boleto_fonte === 'ESCANEADO' ? 'Escaneado' : 'Digitado'}</span>}
                   {boletoAtual && !boletoAtual.valido && <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-700"><Icone emoji="⚠" /> DV não confere</span>}
                   {d.boleto_com_desconto && <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">40% SNE</span>}
                 </div>
                 {(d.boleto_valor != null || d.boleto_vencimento) && (
-                  <p className="text-xs text-gray-600">
-                    {d.boleto_valor != null && <>A pagar: <b className="text-navy">{fmtBRL(d.boleto_valor)}</b>{d.boleto_com_desconto && Number(d.valor) > Number(d.boleto_valor) && <span className="text-gray-400"> (de {fmtBRL(d.valor)})</span>}</>}
+                  <p className="text-xs text-muted">
+                    {d.boleto_valor != null && <>A pagar: <b className="text-navy">{fmtBRL(d.boleto_valor)}</b>{d.boleto_com_desconto && Number(d.valor) > Number(d.boleto_valor) && <span className="text-subtle"> (de {fmtBRL(d.valor)})</span>}</>}
                     {d.boleto_vencimento && <>{d.boleto_valor != null ? ' · ' : ''}Vence <b className={diasAte(d.boleto_vencimento) < 0 ? 'text-red-600' : 'text-navy'}>{fmtData(d.boleto_vencimento)}</b></>}
                   </p>
                 )}
@@ -1670,7 +1670,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
                 <div className="flex flex-wrap gap-3 text-[11px] font-medium">
                   <button onClick={copiarLinha} className="text-accent underline"><Icone emoji="📋" /> Copiar</button>
                   {d.boleto_url && <a href={d.boleto_url} target="_blank" rel="noreferrer" className="text-accent underline"><Icone emoji="🧾" /> Abrir boleto (PDF)</a>}
-                  {d.boleto_atualizado_em && <span className="text-gray-400 normal-case font-medium">atualizado em {fmtDataHora(d.boleto_atualizado_em)}</span>}
+                  {d.boleto_atualizado_em && <span className="text-subtle normal-case font-medium">atualizado em {fmtDataHora(d.boleto_atualizado_em)}</span>}
                 </div>
               </div>
             ) : (
@@ -1681,11 +1681,11 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
                   {d.boleto_tentativa_em && d.boleto_tentativa_em !== d.boleto_solicitado_em ? ` (última tentativa ${fmtDataHora(d.boleto_tentativa_em)})` : ''}.
                 </div>
               ) : (
-                <p className="text-xs text-gray-500 mb-2">Sem boleto guardado para esta multa.</p>
+                <p className="text-xs text-muted mb-2">Sem boleto guardado para esta multa.</p>
               )
             )}
             {d.boleto_desconto_indisponivel && !d.boleto_com_desconto && d.status === 'ABERTO' && (
-              <p className="text-[11px] text-gray-400 mb-1">O órgão autuador não ofereceu o boleto com 40% do SNE para esta multa.</p>
+              <p className="text-[11px] text-subtle mb-1">O órgão autuador não ofereceu o boleto com 40% do SNE para esta multa.</p>
             )}
             {d.status === 'ABERTO' && (
               <div className="flex flex-wrap items-center gap-2 mt-2">
@@ -1703,7 +1703,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
               </div>
             )}
             {ehPrefeituraSP && !prefeituraOk && d.status === 'ABERTO' && (
-              <p className="text-[11px] text-gray-400 mt-1">A reserva pela Prefeitura de SP ainda não está configurada (login do portal no servidor) — a busca usa só a SENATRAN.</p>
+              <p className="text-[11px] text-subtle mt-1">A reserva pela Prefeitura de SP ainda não está configurada (login do portal no servidor) — a busca usa só a SENATRAN.</p>
             )}
           </div>
         )}
@@ -1711,15 +1711,15 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
           <p className="text-xs"><span className="font-bold text-indigo-700">OP #{opAtiva.numero_op}</span> · {opAtiva.status}{opAtiva.pago_em ? ` · paga em ${fmtDataHora(opAtiva.pago_em)}` : ''}. Acompanhe em Financeiro › OPs.</p>
         ) : d.status === 'ABERTO' ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-gray-500">{d.op?.status === 'REPROVADA' ? `A OP #${d.op.numero_op} foi reprovada. ` : ''}Gera a OP pré-preenchida (natureza Multas e Débitos Veiculares). Para pagar várias de uma vez, marque-as na lista e use “Gerar uma OP”.</p>
+            <p className="text-xs text-muted">{d.op?.status === 'REPROVADA' ? `A OP #${d.op.numero_op} foi reprovada. ` : ''}Gera a OP pré-preenchida (natureza Multas e Débitos Veiculares). Para pagar várias de uma vez, marque-as na lista e use “Gerar uma OP”.</p>
             <button onClick={onCriarOp} className={botaoCls('primario', 'sm')}>Criar OP de pagamento</button>
           </div>
-        ) : <p className="text-xs text-gray-500">Sem OP.</p>}
+        ) : <p className="text-xs text-muted">Sem OP.</p>}
       </Secao>
 
       {/* Observação + status */}
       <Secao titulo="📝 Observação">
-        <textarea value={observacao} onChange={e => setObservacao(e.target.value)} rows={2} className="w-full p-2 border border-line rounded-lg text-sm" placeholder="Ex.: recurso protocolado em 10/11, indicação de condutor enviada..." />
+        <textarea value={observacao} onChange={e => setObservacao(e.target.value)} rows={2} className="w-full text-sm py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" placeholder="Ex.: recurso protocolado em 10/11, indicação de condutor enviada..." />
         {observacao !== (d.observacao || '') && (
           <button onClick={() => executar('obs', () => salvarObservacaoDebitoAction({ debitoId: d.id, observacao }, accessToken), 'Observação salva.')}
             disabled={!!salvando} className={`${botaoCls('primario', 'sm')} mt-2`}>Salvar observação</button>
@@ -1754,8 +1754,8 @@ function Kpi({ titulo, valor, sub, destaque, onClick }: { titulo: string; valor:
   return (
     <Tag onClick={onClick} className={`text-left bg-white p-4 rounded-xl border shadow-sm ${destaque ? 'border-red-200' : 'border-line'} ${onClick ? 'hover:shadow-md hover:border-red-400 transition-all' : ''}`}>
       <p className={`text-xl md:text-2xl font-bold leading-tight ${destaque ? 'text-red-600' : 'text-navy'}`}>{valor}</p>
-      <p className="text-[12px] font-medium text-gray-500 leading-tight mt-1">{comIcones(titulo)}</p>
-      {sub && <p className="text-[11px] text-gray-400 font-medium mt-1 truncate">{sub}</p>}
+      <p className="text-[12px] font-medium text-muted leading-tight mt-1">{comIcones(titulo)}</p>
+      {sub && <p className="text-[11px] text-subtle font-medium mt-1 truncate">{sub}</p>}
     </Tag>
   );
 }
@@ -1775,7 +1775,7 @@ function Modal({ titulo, onFechar, children, largo }: { titulo: string; onFechar
       <div className={`bg-white rounded-xl shadow-2xl w-full ${largo ? 'max-w-3xl' : 'max-w-xl'} my-auto`} onClick={e => e.stopPropagation()}>
         <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
           <h3 className="font-bold text-navy text-sm">{comIcones(titulo)}</h3>
-          <button onClick={onFechar} className="text-gray-400 hover:text-gray-700 text-xl leading-none" aria-label="Fechar">×</button>
+          <button onClick={onFechar} className="text-subtle hover:text-ink text-xl leading-none" aria-label="Fechar">×</button>
         </div>
         <div className="p-5">{children}</div>
       </div>
@@ -1786,7 +1786,7 @@ function Modal({ titulo, onFechar, children, largo }: { titulo: string; onFechar
 function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <div className="border border-line rounded-lg p-4 mb-3">
-      <p className="text-[12px] font-medium text-gray-500 mb-2">{comIcones(titulo)}</p>
+      <p className="text-[12px] font-medium text-muted mb-2">{comIcones(titulo)}</p>
       {children}
     </div>
   );
@@ -1795,7 +1795,7 @@ function Secao({ titulo, children }: { titulo: string; children: React.ReactNode
 function Campo({ label, children, className = '' }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <label className="text-[12px] font-medium text-gray-500 block mb-1">{label}</label>
+      <label className="text-[12px] font-medium text-muted block mb-1">{label}</label>
       {children}
     </div>
   );
@@ -1804,7 +1804,7 @@ function Campo({ label, children, className = '' }: { label: string; children: R
 function Info({ label, valor, className = '' }: { label: string; valor: string; className?: string }) {
   return (
     <div className={className}>
-      <p className="text-[12px] font-medium text-gray-400">{label}</p>
+      <p className="text-[12px] font-medium text-subtle">{label}</p>
       <p className="font-semibold text-navy break-words">{valor}</p>
     </div>
   );

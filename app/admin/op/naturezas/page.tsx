@@ -174,7 +174,7 @@ export default function NaturezasPagamentoPage() {
             type="text" value={novaNatureza} onChange={e => setNovaNatureza(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') criar(); }}
             placeholder="Nova natureza (ex.: MANUTENÇÃO)"
-            className="flex-1 min-w-[12rem] p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent text-ink"
+            className="flex-1 min-w-[12rem] text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           />
           <button onClick={criar} disabled={criando || !novaNatureza.trim()} className={`${botaoCls('sucesso', 'sm')} shrink-0`}>
             {criando ? 'Criando...' : '+ Nova Natureza'}
@@ -187,7 +187,7 @@ export default function NaturezasPagamentoPage() {
         {perfil && <PlanoContasProprio accessToken={perfil.accessToken} onMudou={carregar} />}
 
         <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Filtrar por natureza, centro ou sub-centro…"
-          className="w-full mb-3 p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent text-ink bg-white" />
+          className="w-full mb-3 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
 
         <div className="bg-white rounded-lg shadow-sm border border-line overflow-hidden">
           <table className={tab.tabela}>
@@ -227,31 +227,31 @@ export default function NaturezasPagamentoPage() {
                         <td colSpan={5} className="p-4">
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                             <div>
-                              <label className="block text-[11px] font-medium text-slate-700 mb-1">Classificar como</label>
+                              <label className="block text-[11px] font-medium text-ink mb-1">Classificar como</label>
                               <select
                                 value={edicao.tipoClassificacao}
                                 onChange={e => setEdicao(prev => prev ? { ...prev, tipoClassificacao: e.target.value as 'CUSTO' | 'RECEITA' } : prev)}
-                                className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white text-ink"
+                                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                               >
                                 {TIPOS_CLASSIFICACAO.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                               </select>
                             </div>
                             <div>
-                              <label className="block text-[11px] font-medium text-slate-700 mb-1">Centro Financeiro</label>
+                              <label className="block text-[11px] font-medium text-ink mb-1">Centro Financeiro</label>
                               <select
                                 value={edicao.centroOid} onChange={e => mudarCentro(e.target.value)} disabled={carregandoCentros}
-                                className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white text-ink disabled:opacity-50"
+                                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                               >
                                 <option value="">{carregandoCentros ? 'Carregando...' : 'Selecione...'}</option>
                                 {centros.map(c => <option key={c.oid} value={c.oid}>{c.nome}</option>)}
                               </select>
                             </div>
                             <div>
-                              <label className="block text-[11px] font-medium text-slate-700 mb-1">Sub-Centro Financeiro</label>
+                              <label className="block text-[11px] font-medium text-ink mb-1">Sub-Centro Financeiro</label>
                               <select
                                 value={edicao.subcentroOid} onChange={e => mudarSubcentro(e.target.value)}
                                 disabled={!edicao.centroOid || edicao.carregandoSubcentros}
-                                className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white text-ink disabled:opacity-50"
+                                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                               >
                                 <option value="">{edicao.carregandoSubcentros ? 'Carregando...' : '(Nenhum)'}</option>
                                 {edicao.subcentros.map(s => <option key={s.oid} value={s.oid}>{s.nome}</option>)}
@@ -259,7 +259,7 @@ export default function NaturezasPagamentoPage() {
                             </div>
                           </div>
                           <div className="flex justify-end gap-2 mt-3">
-                            <button onClick={() => setEdicao(null)} className="text-[11px] font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 px-4 py-2 rounded-lg">
+                            <button onClick={() => setEdicao(null)} className="text-[11px] font-bold text-muted bg-surface-muted hover:bg-line px-4 py-2 rounded-lg">
                               Cancelar
                             </button>
                             <button onClick={salvarEdicao} disabled={salvandoEdicao || !edicao.centroOid} className={botaoCls('primario', 'sm')}>

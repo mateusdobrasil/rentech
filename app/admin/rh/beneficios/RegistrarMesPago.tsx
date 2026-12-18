@@ -80,40 +80,40 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={onFechar}>
       <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
-        <div className="p-5 border-b border-gray-200">
+        <div className="p-5 border-b border-line">
           <div className="flex justify-between items-start gap-3">
             <div>
               <h2 className="text-base font-semibold text-navy"><Icone emoji="📝" /> Registrar mês pago por fora</h2>
-              <p className="text-xs text-gray-500 mt-1">Para uma competência que já foi paga fora do sistema. Grava só o histórico, já como pago — <strong>não baixa arquivo Flash e não vai para o lote</strong>.</p>
+              <p className="text-xs text-muted mt-1">Para uma competência que já foi paga fora do sistema. Grava só o histórico, já como pago — <strong>não baixa arquivo Flash e não vai para o lote</strong>.</p>
             </div>
-            <button onClick={onFechar} className="text-[11px] font-bold bg-gray-100 px-3 py-1.5 rounded-lg shrink-0">Fechar</button>
+            <button onClick={onFechar} className="text-[11px] font-bold bg-surface-muted px-3 py-1.5 rounded-lg shrink-0">Fechar</button>
           </div>
           <div className="flex flex-wrap items-end gap-3 mt-4">
             <div>
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">Competência</label>
-              <input type="month" value={mes} onChange={e => trocarMes(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
+              <label className="block text-[12px] font-medium text-muted mb-1">Competência</label>
+              <input type="month" value={mes} onChange={e => trocarMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">Valores</label>
-              <select value={base} onChange={e => setBase(e.target.value as Base)} className="p-2 border border-gray-300 rounded-lg text-[11px] font-semibold text-gray-600 bg-surface-alt">
+              <label className="block text-[12px] font-medium text-muted mb-1">Valores</label>
+              <select value={base} onChange={e => setBase(e.target.value as Base)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="INICIO_MES">Cadastro em 01/{mes.slice(5)}</option>
                 <option value="ATUAL">Cadastro atual</option>
               </select>
             </div>
             <div>
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">Pago em</label>
-              <input type="date" value={dataPago} onChange={e => setDataPago(e.target.value)} className="p-2 border border-amber-300 rounded-lg text-sm font-semibold bg-amber-50" />
+              <label className="block text-[12px] font-medium text-muted mb-1">Pago em</label>
+              <input type="date" value={dataPago} onChange={e => setDataPago(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
           </div>
         </div>
 
         <div className="overflow-auto p-5 flex-1">
           {carregando ? (
-            <p className="text-center py-10 text-gray-400 font-semibold ">Calculando...</p>
+            <p className="text-center py-10 text-subtle font-semibold ">Calculando...</p>
           ) : erro && funcionarios.length === 0 ? (
             <p className="text-center py-10 text-red-600 font-semibold">{erro}</p>
           ) : funcionarios.length === 0 ? (
-            <p className="text-center py-10 text-gray-400 font-semibold ">Nenhum benefício cadastrado para este mês.</p>
+            <p className="text-center py-10 text-subtle font-semibold ">Nenhum benefício cadastrado para este mês.</p>
           ) : (
             <table className={tab.tabela}>
               <thead>
@@ -157,8 +157,8 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
           )}
         </div>
 
-        <div className="flex flex-wrap justify-between items-center gap-3 p-5 border-t border-gray-200">
-          <p className="text-[11px] font-semibold text-gray-500">
+        <div className="flex flex-wrap justify-between items-center gap-3 p-5 border-t border-line">
+          <p className="text-[11px] font-semibold text-muted">
             {marcados.size} selecionado(s) · <Icone emoji="⚡" /> {BRL(totais.flash)} · <Icone emoji="🏦" /> {BRL(totais.lote)} · <span className="text-indigo-700 font-bold">{BRL(totais.flash + totais.lote)}</span>
           </p>
           {erro && funcionarios.length > 0 && <p className="text-xs text-red-600 font-semibold w-full">{erro}</p>}

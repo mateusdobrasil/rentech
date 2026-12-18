@@ -56,10 +56,10 @@ function CamposGenericos({ objeto, omitir = [] }: { objeto: any; omitir?: string
           if (typeof valor[0] === 'object') {
             return (
               <div key={chave}>
-                <p className="text-[12px] font-medium text-gray-400 mb-1">{humanizarLabel(chave)}</p>
-                <div className="space-y-2 pl-2 border-l-2 border-gray-100">
+                <p className="text-[12px] font-medium text-subtle mb-1">{humanizarLabel(chave)}</p>
+                <div className="space-y-2 pl-2 border-l-2 border-line">
                   {(valor as any[]).map((item, i) => (
-                    <div key={i} className="bg-white rounded-lg p-2 border border-gray-100">
+                    <div key={i} className="bg-white rounded-lg p-2 border border-line">
                       <CamposGenericos objeto={item} />
                     </div>
                   ))}
@@ -68,8 +68,8 @@ function CamposGenericos({ objeto, omitir = [] }: { objeto: any; omitir?: string
             );
           }
           return (
-            <div key={chave} className="text-xs flex justify-between gap-3 border-b border-gray-50 pb-1">
-              <span className="text-gray-400">{humanizarLabel(chave)}</span>
+            <div key={chave} className="text-xs flex justify-between gap-3 border-b border-line pb-1">
+              <span className="text-subtle">{humanizarLabel(chave)}</span>
               <strong className="text-right">{(valor as unknown[]).join(', ')}</strong>
             </div>
           );
@@ -77,16 +77,16 @@ function CamposGenericos({ objeto, omitir = [] }: { objeto: any; omitir?: string
         if (typeof valor === 'object') {
           return (
             <div key={chave}>
-              <p className="text-[12px] font-medium text-gray-400 mb-1">{humanizarLabel(chave)}</p>
-              <div className="bg-white rounded-lg p-2 pl-3 border-l-2 border-gray-100">
+              <p className="text-[12px] font-medium text-subtle mb-1">{humanizarLabel(chave)}</p>
+              <div className="bg-white rounded-lg p-2 pl-3 border-l-2 border-line">
                 <CamposGenericos objeto={valor} />
               </div>
             </div>
           );
         }
         return (
-          <div key={chave} className="text-xs flex justify-between gap-3 border-b border-gray-50 pb-1">
-            <span className="text-gray-400">{humanizarLabel(chave)}</span>
+          <div key={chave} className="text-xs flex justify-between gap-3 border-b border-line pb-1">
+            <span className="text-subtle">{humanizarLabel(chave)}</span>
             <strong className="text-right">{formatarValorCampo(chave, valor)}</strong>
           </div>
         );
@@ -263,7 +263,7 @@ export default function IntegracaoFinanceiraPage() {
   // o usuário revisa o grid e confirma.
   const CONFIANCA_LABEL: Record<string, string> = { alta: 'Alta', media: 'Média', baixa: 'Baixa' };
   const CONFIANCA_COR: Record<string, string> = {
-    alta: 'bg-emerald-50 text-emerald-700 ring-emerald-200', media: 'bg-amber-50 text-amber-700 ring-amber-200', baixa: 'bg-gray-50 text-gray-500 ring-gray-200',
+    alta: 'bg-emerald-50 text-emerald-700 ring-emerald-200', media: 'bg-amber-50 text-amber-700 ring-amber-200', baixa: 'bg-surface-alt text-muted ring-line',
   };
   const centoOitentaDiasAtras = () => new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const [filtrosP2sItau, setFiltrosP2sItau] = useState({
@@ -422,22 +422,22 @@ export default function IntegracaoFinanceiraPage() {
           <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-wrap items-center gap-4">
             <div>
               <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="🏦" /> API SISPAG (Cash Management)</h3>
-              <p className="text-[11px] text-gray-500">Consulta de pagamentos já lançados no SISPAG — via API ou arquivo CNAB manual.</p>
+              <p className="text-[11px] text-muted">Consulta de pagamentos já lançados no SISPAG — via API ou arquivo CNAB manual.</p>
             </div>
             <div className="flex items-center gap-2 ml-auto">
-              <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-gray-100 text-gray-600">
+              <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-surface-muted text-muted">
                 <Icone emoji="🏭" /> {integracaoItau?.empresa_id ? (empresasCatalogo.find(e => e.id === integracaoItau.empresa_id)?.nome || 'Empresa removida') : 'Todas as empresas'}
               </span>
               <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${ambienteAtual === 'PRODUCAO' ? 'bg-red-50 text-red-600 ring-red-200' : 'bg-blue-50 text-blue-700 ring-blue-200'}`}>
                 Ambiente: {ambienteAtual === 'PRODUCAO' ? 'Produção' : 'Sandbox'}
               </span>
-              <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${integracaoItau?.ativo ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-gray-50 text-gray-500 ring-gray-200'}`}>
+              <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${integracaoItau?.ativo ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-surface-alt text-muted ring-line'}`}>
                 {integracaoItau?.ativo ? '✓ Ativa' : '✕ Inativa'}
               </span>
               <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${credenciaisAmbiente?.clientIdConfigurado && credenciaisAmbiente?.clientSecretConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200'}`}>
                 {!statusItauApi ? '…' : credenciaisAmbiente?.clientIdConfigurado && credenciaisAmbiente?.clientSecretConfigurado ? '✓ Credenciais OK' : '✕ Credenciais incompletas'}
               </span>
-              <button onClick={() => router.push('/admin/parametros/integracao')} className="text-[11px] font-bold bg-surface-alt border border-gray-300 text-gray-600 hover:bg-gray-100 px-3 py-1.5 rounded-lg transition-colors">
+              <button onClick={() => router.push('/admin/parametros/integracao')} className="text-[11px] font-bold bg-surface-alt border border-line-strong text-muted hover:bg-surface-muted px-3 py-1.5 rounded-lg transition-colors">
                 <Icone emoji="⚙" /> Configurar
               </button>
             </div>
@@ -449,7 +449,7 @@ export default function IntegracaoFinanceiraPage() {
           <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-wrap items-center gap-4">
             <div>
               <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="🔗" /> Conciliação de Pagamentos</h3>
-              <p className="text-[11px] text-gray-500">Confere OPs pagas no PrimeStart (contas com "OP: número" na descrição) e no Itaú (reconsulta pagamentos aceitos pela API) — baixa pra PAGO e quita a Conta a Pagar no PrimeStart automaticamente.</p>
+              <p className="text-[11px] text-muted">Confere OPs pagas no PrimeStart (contas com "OP: número" na descrição) e no Itaú (reconsulta pagamentos aceitos pela API) — baixa pra PAGO e quita a Conta a Pagar no PrimeStart automaticamente.</p>
             </div>
             <button onClick={conciliarContas} disabled={conciliando} className={`${botaoCls('sucesso', 'sm')} ml-auto`}>
               {conciliando ? <><Icone emoji="⏳" /> Conciliando...</> : <><Icone emoji="🔗" /> Conciliar Contas</>}
@@ -463,33 +463,33 @@ export default function IntegracaoFinanceiraPage() {
           <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4">
             <div className="mb-3">
               <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="🔍" /> Conciliar P2S x Itaú</h3>
-              <p className="text-[11px] text-gray-500 max-w-lg">Para contas lançadas direto no PrimeStart e pagas direto no banco (sem passar por uma OP). Casa contas em aberto por valor e nome do favorecido com pagamentos já Efetuados no Itaú — você confere e confirma a baixa.</p>
+              <p className="text-[11px] text-muted max-w-lg">Para contas lançadas direto no PrimeStart e pagas direto no banco (sem passar por uma OP). Casa contas em aberto por valor e nome do favorecido com pagamentos já Efetuados no Itaú — você confere e confirma a baixa.</p>
             </div>
 
-            <div className="bg-surface-alt rounded-lg p-3 mb-2 border border-gray-100">
-              <p className="text-[12px] font-medium text-gray-400 mb-2"><Icone emoji="🏦" /> Pagamento no Itaú (data efetiva do pagamento)</p>
+            <div className="bg-surface-alt rounded-lg p-3 mb-2 border border-line">
+              <p className="text-[12px] font-medium text-subtle mb-2"><Icone emoji="🏦" /> Pagamento no Itaú (data efetiva do pagamento)</p>
               <div className="flex flex-wrap items-end gap-3">
                 <div>
-                  <label className="block text-[12px] font-medium text-gray-500 mb-1">De</label>
-                  <input type="date" value={filtrosP2sItau.dataInicial} onChange={e => setFiltrosP2sItau(f => ({ ...f, dataInicial: e.target.value }))} className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-white" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">De</label>
+                  <input type="date" value={filtrosP2sItau.dataInicial} onChange={e => setFiltrosP2sItau(f => ({ ...f, dataInicial: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Até</label>
-                  <input type="date" value={filtrosP2sItau.dataFinal} onChange={e => setFiltrosP2sItau(f => ({ ...f, dataFinal: e.target.value }))} className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-white" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Até</label>
+                  <input type="date" value={filtrosP2sItau.dataFinal} onChange={e => setFiltrosP2sItau(f => ({ ...f, dataFinal: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
               </div>
             </div>
 
-            <div className="bg-surface-alt rounded-lg p-3 mb-3 border border-gray-100">
-              <p className="text-[12px] font-medium text-gray-400 mb-2"><Icone emoji="🏢" /> Vencimento no PrimeStart (data de vencimento da conta, não a de lançamento)</p>
+            <div className="bg-surface-alt rounded-lg p-3 mb-3 border border-line">
+              <p className="text-[12px] font-medium text-subtle mb-2"><Icone emoji="🏢" /> Vencimento no PrimeStart (data de vencimento da conta, não a de lançamento)</p>
               <div className="flex flex-wrap items-end gap-3">
                 <div>
-                  <label className="block text-[12px] font-medium text-gray-500 mb-1">De</label>
-                  <input type="date" value={filtrosP2sItau.vencimentoInicial} onChange={e => setFiltrosP2sItau(f => ({ ...f, vencimentoInicial: e.target.value }))} className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-white" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">De</label>
+                  <input type="date" value={filtrosP2sItau.vencimentoInicial} onChange={e => setFiltrosP2sItau(f => ({ ...f, vencimentoInicial: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Até</label>
-                  <input type="date" value={filtrosP2sItau.vencimentoFinal} onChange={e => setFiltrosP2sItau(f => ({ ...f, vencimentoFinal: e.target.value }))} className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-white" />
+                  <label className="block text-[12px] font-medium text-muted mb-1">Até</label>
+                  <input type="date" value={filtrosP2sItau.vencimentoFinal} onChange={e => setFiltrosP2sItau(f => ({ ...f, vencimentoFinal: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
               </div>
             </div>
@@ -499,8 +499,8 @@ export default function IntegracaoFinanceiraPage() {
             </button>
 
             {jaConciliouP2s && (
-              <div className="pt-3 border-t border-gray-100 mt-2">
-                <p className="text-[11px] text-gray-500 font-semibold mb-2">
+              <div className="pt-3 border-t border-line mt-2">
+                <p className="text-[11px] text-muted font-semibold mb-2">
                   {candidatosP2s.length} correspondência(s) encontrada(s)
                   {resumoP2s ? ` · ${resumoP2s.totalPagamentosItau} pagamento(s) Efetuado(s) no Itaú no período` : ''}
                 </p>
@@ -516,7 +516,7 @@ export default function IntegracaoFinanceiraPage() {
                 )}
 
                 {candidatosP2s.length === 0 ? (
-                  <p className="text-xs text-gray-400 italic py-4 text-center">Nenhuma correspondência para o período informado.</p>
+                  <p className="text-xs text-subtle italic py-4 text-center">Nenhuma correspondência para o período informado.</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <div className="flex items-center justify-between mb-2">
@@ -549,12 +549,12 @@ export default function IntegracaoFinanceiraPage() {
                             </td>
                             <td className="py-2 pr-3">
                               <p className="font-semibold">{cand.fornecedor || '— sem fornecedor —'}</p>
-                              <p className="text-gray-400">{cand.descricao || '—'} {cand.dataVencimento ? `· venc. ${fmtData(cand.dataVencimento)}` : ''}</p>
+                              <p className="text-subtle">{cand.descricao || '—'} {cand.dataVencimento ? `· venc. ${fmtData(cand.dataVencimento)}` : ''}</p>
                               <p className="font-semibold">{BRL(cand.valor)}</p>
                             </td>
                             <td className="py-2 pr-3">
                               <p className="font-semibold">{cand.pagamentoItau.nomeFavorecido || '—'}</p>
-                              <p className="text-gray-400">{fmtData(cand.pagamentoItau.dataPagamento)}{cand.pagamentoItau.numeroLote ? ` · lote ${cand.pagamentoItau.numeroLote}` : ''}</p>
+                              <p className="text-subtle">{fmtData(cand.pagamentoItau.dataPagamento)}{cand.pagamentoItau.numeroLote ? ` · lote ${cand.pagamentoItau.numeroLote}` : ''}</p>
                               <p className="font-semibold">{BRL(cand.pagamentoItau.valor)}</p>
                             </td>
                             <td className="py-2 pr-3 pt-3">
@@ -566,7 +566,7 @@ export default function IntegracaoFinanceiraPage() {
                               <button
                                 onClick={() => setConfirmacaoP2s([cand])}
                                 disabled={baixandoP2s.has(cand.p2sOid)}
-                                className="text-[11px] font-bold bg-surface-alt border border-gray-300 hover:bg-gray-100 disabled:opacity-40 text-gray-700 px-3 py-1.5 rounded-lg"
+                                className="text-[11px] font-bold bg-surface-alt border border-line-strong hover:bg-surface-muted disabled:opacity-40 text-ink px-3 py-1.5 rounded-lg"
                               >
                                 {baixandoP2s.has(cand.p2sOid) ? <><Icone emoji="⏳" /></> : 'Dar baixa'}
                               </button>
@@ -583,18 +583,18 @@ export default function IntegracaoFinanceiraPage() {
                     estão quitadas no PrimeStart de verdade — só informativo,
                     nenhuma ação necessária. */}
                 {jaQuitadasP2s.length > 0 && (
-                  <div className="mt-4 pt-3 border-t border-gray-100">
-                    <p className="text-[12px] font-medium text-gray-400 mb-2">
+                  <div className="mt-4 pt-3 border-t border-line">
+                    <p className="text-[12px] font-medium text-subtle mb-2">
                       ✓ {jaQuitadasP2s.length} conta(s) já quitada(s) no PrimeStart (nenhuma ação necessária)
                     </p>
                     <div className="space-y-1.5">
                       {jaQuitadasP2s.map(c => (
-                        <div key={c.p2sOid} className="flex justify-between gap-3 text-xs bg-gray-50 rounded-lg px-3 py-2">
+                        <div key={c.p2sOid} className="flex justify-between gap-3 text-xs bg-surface-alt rounded-lg px-3 py-2">
                           <div>
                             <span className="font-semibold">{c.fornecedor || '— sem fornecedor —'}</span>
-                            <span className="text-gray-400"> {c.descricao ? `· ${c.descricao}` : ''}</span>
+                            <span className="text-subtle"> {c.descricao ? `· ${c.descricao}` : ''}</span>
                           </div>
-                          <div className="text-gray-400 whitespace-nowrap">
+                          <div className="text-subtle whitespace-nowrap">
                             {BRL(c.valor)}{c.dataQuitacao ? ` · quitada em ${fmtData(c.dataQuitacao)}` : ''}
                           </div>
                         </div>
@@ -611,16 +611,16 @@ export default function IntegracaoFinanceiraPage() {
             <h3 className="text-xs font-bold text-navy mb-3"><Icone emoji="🔎" /> Consulta de Pagamentos</h3>
             <div className="flex flex-wrap items-end gap-3 mb-2">
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Data inicial</label>
-                <input type="date" value={filtros.dataInicial || ''} onChange={e => setFiltros(f => ({ ...f, dataInicial: e.target.value }))} className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-surface-alt" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Data inicial</label>
+                <input type="date" value={filtros.dataInicial || ''} onChange={e => setFiltros(f => ({ ...f, dataInicial: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Data final</label>
-                <input type="date" value={filtros.dataFinal || ''} onChange={e => setFiltros(f => ({ ...f, dataFinal: e.target.value }))} className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-surface-alt" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Data final</label>
+                <input type="date" value={filtros.dataFinal || ''} onChange={e => setFiltros(f => ({ ...f, dataFinal: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Status</label>
-                <select value={filtros.status || ''} onChange={e => setFiltros(f => ({ ...f, status: (e.target.value || undefined) as FiltrosConsultaItau['status'] }))} className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-surface-alt">
+                <label className="block text-[12px] font-medium text-muted mb-1">Status</label>
+                <select value={filtros.status || ''} onChange={e => setFiltros(f => ({ ...f, status: (e.target.value || undefined) as FiltrosConsultaItau['status'] }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">Todos</option>
                   <option value="AE">A Efetuar</option>
                   <option value="EF">Efetuado</option>
@@ -628,12 +628,12 @@ export default function IntegracaoFinanceiraPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Nº do lote</label>
-                <input type="text" placeholder="opcional" value={filtros.numeroLote || ''} onChange={e => setFiltros(f => ({ ...f, numeroLote: e.target.value }))} className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-surface-alt w-32" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Nº do lote</label>
+                <input type="text" placeholder="opcional" value={filtros.numeroLote || ''} onChange={e => setFiltros(f => ({ ...f, numeroLote: e.target.value }))} className="text-[13px] w-32 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Lista</label>
-                <select value={filtros.tipoLista || 'Detalhada'} onChange={e => setFiltros(f => ({ ...f, tipoLista: e.target.value as FiltrosConsultaItau['tipoLista'] }))} className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-surface-alt">
+                <label className="block text-[12px] font-medium text-muted mb-1">Lista</label>
+                <select value={filtros.tipoLista || 'Detalhada'} onChange={e => setFiltros(f => ({ ...f, tipoLista: e.target.value as FiltrosConsultaItau['tipoLista'] }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="Detalhada">Detalhada</option>
                   <option value="Lote">Por lote</option>
                 </select>
@@ -660,16 +660,16 @@ export default function IntegracaoFinanceiraPage() {
                 ? filtrados.slice(paginaAtual * paginacao.tamanhoPagina, (paginaAtual + 1) * paginacao.tamanhoPagina)
                 : filtrados;
               return (
-              <div className="pt-3 border-t border-gray-100 mt-2">
+              <div className="pt-3 border-t border-line mt-2">
                 {/* Mostra o total REAL (pagination.totalElements) e não só o
                     tamanho da página — antes a tela exibia 20 de 68 sem avisar
                     que havia mais, e dava a impressão de "pagamento sumiu". */}
-                <p className="text-[11px] text-gray-500 font-semibold mb-2">
+                <p className="text-[11px] text-muted font-semibold mb-2">
                   {paginacao.totalItens} pagamento(s) encontrado(s){totalResultado ? ` · Total: ${BRL(totalResultado)}` : ''}
                   {totalPaginas > 1 && (
-                    <span className="text-gray-400"> · mostrando {visiveis.length} (página {paginaAtual + 1} de {totalPaginas})</span>
+                    <span className="text-subtle"> · mostrando {visiveis.length} (página {paginaAtual + 1} de {totalPaginas})</span>
                   )}
-                  <span className="text-gray-400"> · mais recentes primeiro</span>
+                  <span className="text-subtle"> · mais recentes primeiro</span>
                 </p>
                 {ocultos > 0 && (
                   <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 mb-2 font-semibold">
@@ -682,7 +682,7 @@ export default function IntegracaoFinanceiraPage() {
                   </p>
                 )}
                 {visiveis.length === 0 ? (
-                  <p className="text-xs text-gray-400 italic py-4 text-center">Nenhum pagamento encontrado para os filtros informados.</p>
+                  <p className="text-xs text-subtle italic py-4 text-center">Nenhum pagamento encontrado para os filtros informados.</p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className={tab.tabela}>
@@ -705,13 +705,13 @@ export default function IntegracaoFinanceiraPage() {
                             <td className="py-2 pr-3 font-semibold">{BRL(p.valor_pagamento)}</td>
                             <td className="py-2 pr-3">{fmtData(p.data_pagamento)}</td>
                             <td className="py-2 pr-3">{p.tipo_pagamento || '—'}</td>
-                            <td className="py-2 pr-3 text-gray-400">{p.numero_lote || '—'} / {p.numero_lancamento || '—'}</td>
+                            <td className="py-2 pr-3 text-subtle">{p.numero_lote || '—'} / {p.numero_lancamento || '—'}</td>
                             <td className="py-2 pr-3">
-                              <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS_COR[p.status || ''] || 'bg-gray-50 text-gray-500 ring-gray-200'}`}>
+                              <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS_COR[p.status || ''] || 'bg-surface-alt text-muted ring-line'}`}>
                                 {STATUS_LABEL[p.status || ''] || p.status || '—'}
                               </span>
                             </td>
-                            <td className="py-2 pr-3 text-gray-400">{p.motivo || '—'}</td>
+                            <td className="py-2 pr-3 text-subtle">{p.motivo || '—'}</td>
                             <td className="py-2 pr-3">
                               {p.id_pagamento && (
                                 <button onClick={() => verDetalhe(p.id_pagamento!)} className="text-[12px] font-medium text-blue-800 hover:underline">
@@ -725,21 +725,21 @@ export default function IntegracaoFinanceiraPage() {
                     </table>
 
                     {totalPaginas > 1 && (
-                      <div className="flex items-center justify-between gap-3 pt-3 mt-2 border-t border-gray-100">
+                      <div className="flex items-center justify-between gap-3 pt-3 mt-2 border-t border-line">
                         <button
                           onClick={() => irParaPagina(paginaAtual - 1)}
                           disabled={consultando || paginaAtual <= 0}
-                          className="text-[11px] font-bold bg-surface-alt border border-gray-300 text-gray-600 hover:bg-gray-100 px-3 py-1.5 rounded-lg disabled:opacity-40"
+                          className="text-[11px] font-bold bg-surface-alt border border-line-strong text-muted hover:bg-surface-muted px-3 py-1.5 rounded-lg disabled:opacity-40"
                         >
                           ← Anterior
                         </button>
-                        <span className="text-[12px] font-medium text-gray-400">
+                        <span className="text-[12px] font-medium text-subtle">
                           Página {paginaAtual + 1} de {totalPaginas}
                         </span>
                         <button
                           onClick={() => irParaPagina(paginaAtual + 1)}
                           disabled={consultando || paginaAtual + 1 >= totalPaginas}
-                          className="text-[11px] font-bold bg-surface-alt border border-gray-300 text-gray-600 hover:bg-gray-100 px-3 py-1.5 rounded-lg disabled:opacity-40"
+                          className="text-[11px] font-bold bg-surface-alt border border-line-strong text-muted hover:bg-surface-muted px-3 py-1.5 rounded-lg disabled:opacity-40"
                         >
                           Próxima →
                         </button>
@@ -762,9 +762,9 @@ export default function IntegracaoFinanceiraPage() {
           <div className="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-3">
               <h3 className="text-xs font-bold text-navy">Confirmar Baixa no PrimeStart</h3>
-              <button onClick={() => setConfirmacaoP2s(null)} className="text-gray-400 hover:text-gray-600 text-lg leading-none">✕</button>
+              <button onClick={() => setConfirmacaoP2s(null)} className="text-subtle hover:text-muted text-lg leading-none">✕</button>
             </div>
-            <p className="text-[11px] text-gray-500 mb-3">
+            <p className="text-[11px] text-muted mb-3">
               {confirmacaoP2s.length === 1 ? 'Esta conta será marcada como quitada no PrimeStart.' : `Estas ${confirmacaoP2s.length} contas serão marcadas como quitadas no PrimeStart.`} Esta ação altera o ERP e não tem desfazer automático.
             </p>
             <div className="space-y-2 mb-4">
@@ -772,14 +772,14 @@ export default function IntegracaoFinanceiraPage() {
                 <div key={cand.p2sOid} className="bg-surface-alt rounded-lg p-2.5 text-xs flex justify-between gap-3">
                   <div>
                     <p className="font-semibold">{cand.fornecedor || '— sem fornecedor —'}</p>
-                    <p className="text-gray-400">{cand.descricao || '—'}</p>
+                    <p className="text-subtle">{cand.descricao || '—'}</p>
                   </div>
                   <p className="font-semibold whitespace-nowrap">{BRL(cand.valor)}</p>
                 </div>
               ))}
             </div>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setConfirmacaoP2s(null)} className="text-xs font-bold bg-surface-alt border border-gray-300 text-gray-600 hover:bg-gray-100 px-4 py-2 rounded-lg">
+              <button onClick={() => setConfirmacaoP2s(null)} className="text-xs font-bold bg-surface-alt border border-line-strong text-muted hover:bg-surface-muted px-4 py-2 rounded-lg">
                 Cancelar
               </button>
               <button onClick={() => executarBaixasP2s(confirmacaoP2s)} className={botaoCls('sucesso', 'sm')}>
@@ -796,34 +796,34 @@ export default function IntegracaoFinanceiraPage() {
           <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-3">
               <h3 className="text-xs font-bold text-navy">Detalhe do Pagamento</h3>
-              <button onClick={() => setDetalheId(null)} className="text-gray-400 hover:text-gray-600 text-lg leading-none">✕</button>
+              <button onClick={() => setDetalheId(null)} className="text-subtle hover:text-muted text-lg leading-none">✕</button>
             </div>
 
-            {carregandoDetalhe && <p className="text-xs text-gray-400 py-6 text-center">Carregando...</p>}
+            {carregandoDetalhe && <p className="text-xs text-subtle py-6 text-center">Carregando...</p>}
 
             {!carregandoDetalhe && detalhe && (
               <div className="space-y-4">
                 {detalhe.dados_pagamento && (
                   <div className="bg-surface-alt rounded-lg p-3">
-                    <p className="text-[12px] font-medium text-gray-400 mb-2">Dados do Pagamento</p>
+                    <p className="text-[12px] font-medium text-subtle mb-2">Dados do Pagamento</p>
                     <CamposGenericos objeto={detalhe.dados_pagamento} />
                   </div>
                 )}
                 {detalhe.dados_debito && (
                   <div className="bg-surface-alt rounded-lg p-3">
-                    <p className="text-[12px] font-medium text-gray-400 mb-2">Dados do Débito</p>
+                    <p className="text-[12px] font-medium text-subtle mb-2">Dados do Débito</p>
                     <CamposGenericos objeto={detalhe.dados_debito} />
                   </div>
                 )}
                 {Array.isArray(detalhe.historico_pagamento) && detalhe.historico_pagamento.length > 0 && (
                   <div>
-                    <p className="text-[12px] font-medium text-gray-400 mb-2">Histórico</p>
+                    <p className="text-[12px] font-medium text-subtle mb-2">Histórico</p>
                     <div className="space-y-2">
                       {detalhe.historico_pagamento.map((h: any, i: number) => (
                         <div key={i} className="bg-surface-alt rounded-lg p-2.5 text-xs">
                           <div className="flex items-center justify-between mb-1">
                             <span className="font-semibold">{h.status}</span>
-                            <span className="text-gray-400">{h.data} {h.nome_operador ? `· ${h.nome_operador}` : ''}</span>
+                            <span className="text-subtle">{h.data} {h.nome_operador ? `· ${h.nome_operador}` : ''}</span>
                           </div>
                           <CamposGenericos objeto={h} omitir={['status', 'data', 'nome_operador']} />
                         </div>
@@ -837,7 +837,7 @@ export default function IntegracaoFinanceiraPage() {
                     que a Especificação Técnica mude ou varie por tipo de pagamento. */}
                 {Object.keys(detalhe).some(k => !['dados_pagamento', 'dados_debito', 'historico_pagamento'].includes(k) && detalhe[k] !== null && detalhe[k] !== undefined && detalhe[k] !== '') && (
                   <div>
-                    <p className="text-[12px] font-medium text-gray-400 mb-2">Outras Informações</p>
+                    <p className="text-[12px] font-medium text-subtle mb-2">Outras Informações</p>
                     <CamposGenericos objeto={detalhe} omitir={['dados_pagamento', 'dados_debito', 'historico_pagamento']} />
                   </div>
                 )}

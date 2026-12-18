@@ -9,7 +9,7 @@ import { solicitarCodigoSenhaAction, redefinirSenhaComCodigoAction } from './act
 type Etapa = 'email' | 'codigo' | 'concluido';
 
 // Mesmo visual do /login (claro, padrão do ERP desde 2026-12-16).
-export const CAMPO = 'h-11 w-full px-3 bg-white border border-line-strong rounded-lg text-[15px] text-ink placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none transition-colors';
+export const CAMPO = 'h-11 w-full text-[15px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt';
 export const ROTULO = 'block text-[13px] font-medium text-ink mb-1.5';
 export const BOTAO = 'h-11 w-full inline-flex items-center justify-center rounded-lg bg-navy text-white text-[15px] font-medium hover:bg-navy-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
 export const LINK = 'w-full text-[13px] font-medium text-accent hover:text-navy hover:underline underline-offset-2 py-1.5 transition-colors';

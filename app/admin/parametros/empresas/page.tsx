@@ -98,12 +98,12 @@ export default function EmpresasPage() {
           <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="p-4 border-b border-line bg-surface-alt flex flex-wrap gap-3 justify-between">
               <input type="text" placeholder="Buscar por nome, razão social ou CNPJ..." value={busca} onChange={e => setBusca(e.target.value)}
-                className="w-full max-w-md p-2 border border-gray-300 rounded-lg text-xs font-semibold outline-none focus:border-accent" />
+                className="w-full max-w-md text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <button onClick={() => setAberta({ tipo: 'nova' })} className={botaoCls('primario', 'sm')}>+ Nova empresa</button>
             </div>
 
             {!dados ? (
-              <p className="text-center py-12 text-gray-400 font-semibold text-xs">Carregando...</p>
+              <p className="text-center py-12 text-subtle font-semibold text-xs">Carregando...</p>
             ) : (
               <div className="divide-y divide-line">
                 {dados.podeCredenciais && (
@@ -115,7 +115,7 @@ export default function EmpresasPage() {
                     <span className="text-[11px] font-medium text-accent"><Icone emoji="🔐" /> Credenciais ›</span>
                   </button>
                 )}
-                {filtradas.length === 0 && <p className="text-center py-12 text-gray-400 font-semibold text-xs">Nenhuma empresa encontrada.</p>}
+                {filtradas.length === 0 && <p className="text-center py-12 text-subtle font-semibold text-xs">Nenhuma empresa encontrada.</p>}
                 {filtradas.map(e => (
                   <div key={e.id} className={`flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-surface-alt ${e.ativo === false ? 'opacity-50' : ''}`}>
                     <button onClick={() => setAberta({ tipo: 'empresa', id: e.id })} className="flex-1 min-w-0 text-left">
@@ -132,7 +132,7 @@ export default function EmpresasPage() {
                       </p>
                     </button>
                     <div className="flex items-center gap-3">
-                      <span className="text-[11px] font-semibold text-gray-500 whitespace-nowrap">{dados.funcionarios[e.id] || 0} funcionário(s)</span>
+                      <span className="text-[11px] font-semibold text-muted whitespace-nowrap">{dados.funcionarios[e.id] || 0} funcionário(s)</span>
                       <button onClick={() => setAberta({ tipo: 'empresa', id: e.id })} className="bg-blue-50 border border-blue-200 text-sky-700 font-semibold text-[11px] px-3 py-1.5 rounded-md hover:bg-blue-100">Abrir</button>
                       <button onClick={() => excluir(e)} className="bg-red-50 border border-red-200 text-red-600 font-semibold text-[11px] px-3 py-1.5 rounded-md hover:bg-red-100">Excluir</button>
                     </div>

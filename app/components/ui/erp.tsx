@@ -181,7 +181,7 @@ export function Indicador({ rotulo, valor, sub, icone, tom = 'padrao', ativo = f
 export type TomSelo = 'neutro' | 'info' | 'sucesso' | 'alerta' | 'perigo' | 'roxo' | 'navy';
 
 const TOM_SELO: Record<TomSelo, string> = {
-  neutro: 'bg-slate-100 text-slate-600 ring-slate-200',
+  neutro: 'bg-surface-muted text-muted ring-line',
   info: 'bg-blue-50 text-blue-700 ring-blue-200',
   sucesso: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   alerta: 'bg-amber-50 text-amber-800 ring-amber-200',

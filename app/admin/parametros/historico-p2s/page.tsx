@@ -63,7 +63,7 @@ export default function HistoricoP2sPage() {
 
         <div className={card}>
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-            <p className="text-xs text-gray-500 max-w-2xl">
+            <p className="text-xs text-muted max-w-2xl">
               A carga roda sozinha toda madrugada (0h–6h) e retoma de onde parou. Cada mês é gravado por cima (sem duplicar), então dá para rodar quantas vezes quiser.
               “Avançar agora” importa por até ~3 min — use fora do horário de pico do P2S.
             </p>
@@ -83,7 +83,7 @@ export default function HistoricoP2sPage() {
                 <div key={t.chave} className="border border-line rounded-lg p-3">
                   <div className="flex flex-wrap justify-between gap-2 text-sm">
                     <span className="font-bold text-navy">{t.rotulo}</span>
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-muted">
                       {!e ? 'não iniciado' : e.concluido ? <><Icone emoji="✔" /> concluído</> : `próximo mês: ${mesTxt(cursor)}`} · {(Number(e?.processados) || 0).toLocaleString('pt-BR')} gravado(s)
                     </span>
                   </div>
@@ -98,7 +98,7 @@ export default function HistoricoP2sPage() {
         {info?.totais && (
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             {([['Fichas de reserva', info.totais.reservas], ['Fichas de locação', info.totais.locacoes], ['Movimentos (saída/devolução)', info.totais.movimentos], ['Contas a receber', info.totais.receber], ['Contas a pagar', info.totais.pagar]] as [string, number][]).map(([r, v]) => (
-              <div key={r} className={card}><p className="text-2xl font-bold text-navy">{v.toLocaleString('pt-BR')}</p><p className="text-[12px] font-medium text-gray-500 mt-1">{r}</p></div>
+              <div key={r} className={card}><p className="text-2xl font-bold text-navy">{v.toLocaleString('pt-BR')}</p><p className="text-[12px] font-medium text-muted mt-1">{r}</p></div>
             ))}
           </div>
         )}
@@ -106,7 +106,7 @@ export default function HistoricoP2sPage() {
         {ultimo?.passos?.length > 0 && (
           <div className={card}>
             <h2 className="text-sm font-semibold text-navy mb-2">Última rodada</h2>
-            <div className="text-xs text-gray-600 grid md:grid-cols-2 gap-x-6">
+            <div className="text-xs text-muted grid md:grid-cols-2 gap-x-6">
               {ultimo.passos.map((p: any, i: number) => (
                 <p key={i} className={p.erro ? 'text-red-600' : ''}>{info?.trabalhos?.find((t: any) => t.chave === p.trabalho)?.rotulo} · {p.mes}: {p.erro ? `erro — ${p.erro}` : `${p.gravados} gravado(s)`}</p>
               ))}

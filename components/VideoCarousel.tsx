@@ -138,22 +138,22 @@ export default function VideoCarousel({ videos: propVideos = [] }: VideoCarousel
   };
 
   return (
-    <section className="py-24 bg-[#000000] border-t border-[#0C1D4D] relative overflow-hidden">
+    <section className="py-24 bg-[#000000] border-t border-navy relative overflow-hidden">
       <div className="container mx-auto px-6 relative z-10">
 
         {/* Cabeçalho */}
         <div className="text-center mb-12">
-          <div className="inline-block px-4 py-1 mb-6 border border-[#284B8C]/50 rounded-full bg-[#284B8C]/10 text-[#336699] text-xs font-black tracking-widest uppercase">
+          <div className="inline-block px-4 py-1 mb-6 border border-navy-hover/50 rounded-full bg-navy-hover/10 text-accent text-xs font-black tracking-widest uppercase">
             Vídeos
           </div>
           <h2 className="text-3xl md:text-4xl font-black mb-4">Veja na Prática</h2>
-          <p className="text-[#999999] max-w-2xl mx-auto font-medium">
+          <p className="text-subtle max-w-2xl mx-auto font-medium">
             Registros reais dos nossos projetos em ação.
           </p>
         </div>
 
         {/* Player principal */}
-        <div className={`relative mx-auto rounded-2xl overflow-hidden border border-[#284B8C]/40 bg-black shadow-2xl shadow-[#284B8C]/20 group transition-all duration-500 ${
+        <div className={`relative mx-auto rounded-2xl overflow-hidden border border-navy-hover/40 bg-black shadow-2xl shadow-navy-hover/20 group transition-all duration-500 ${
           videos[current].isVertical ? 'max-w-sm aspect-[9/16]' : 'max-w-4xl aspect-video'
         }`}>
 
@@ -195,7 +195,7 @@ export default function VideoCarousel({ videos: propVideos = [] }: VideoCarousel
             <button
               onClick={togglePlay}
               aria-label={isPlaying ? 'Pausar' : 'Reproduzir'}
-              className="absolute top-4 right-4 flex items-center justify-center w-10 h-10 rounded-full bg-black/50 border border-white/20 text-white hover:bg-[#284B8C] transition-colors"
+              className="absolute top-4 right-4 flex items-center justify-center w-10 h-10 rounded-full bg-black/50 border border-white/20 text-white hover:bg-navy-hover transition-colors"
             >
               {isPlaying ? (
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
@@ -213,7 +213,7 @@ export default function VideoCarousel({ videos: propVideos = [] }: VideoCarousel
           <button
             onClick={prev}
             aria-label="Anterior"
-            className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-full bg-black/50 border border-white/20 text-white hover:bg-[#284B8C] transition-colors"
+            className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-full bg-black/50 border border-white/20 text-white hover:bg-navy-hover transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -224,7 +224,7 @@ export default function VideoCarousel({ videos: propVideos = [] }: VideoCarousel
           <button
             onClick={next}
             aria-label="Próximo"
-            className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-full bg-black/50 border border-white/20 text-white hover:bg-[#284B8C] transition-colors"
+            className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-full bg-black/50 border border-white/20 text-white hover:bg-navy-hover transition-colors"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
@@ -241,8 +241,8 @@ export default function VideoCarousel({ videos: propVideos = [] }: VideoCarousel
               aria-label={`Ir para vídeo ${i + 1}`}
               className={`h-1.5 rounded-full transition-all duration-300 ${
                 i === current
-                  ? 'w-8 bg-[#336699]'
-                  : 'w-2 bg-[#284B8C]/40 hover:bg-[#284B8C]'
+                  ? 'w-8 bg-accent'
+                  : 'w-2 bg-navy-hover/40 hover:bg-navy-hover'
               }`}
             />
           ))}
@@ -256,8 +256,8 @@ export default function VideoCarousel({ videos: propVideos = [] }: VideoCarousel
               onClick={() => setCurrent(i)}
               className={`relative shrink-0 w-32 aspect-video rounded-lg overflow-hidden border-2 transition-all ${
                 i === current
-                  ? 'border-[#336699] scale-105 shadow-lg shadow-[#284B8C]/30'
-                  : 'border-[#284B8C]/30 opacity-50 hover:opacity-80'
+                  ? 'border-accent scale-105 shadow-lg shadow-navy-hover/30'
+                  : 'border-navy-hover/30 opacity-50 hover:opacity-80'
               }`}
             >
               {v.type === 'youtube' && v.thumbUrl ? (
@@ -276,7 +276,7 @@ export default function VideoCarousel({ videos: propVideos = [] }: VideoCarousel
                 />
               )}
               <div className="absolute inset-0 bg-black/30" />
-              <p className="absolute bottom-1 left-0 right-0 text-center text-[9px] font-black text-white uppercase tracking-wide truncate px-1 capitalize">
+              <p className="absolute bottom-1 left-0 right-0 text-center text-[11px] font-black text-white uppercase tracking-wide truncate px-1 capitalize">
                 {v.title}
               </p>
             </button>

@@ -499,7 +499,7 @@ export default function PainelResponsavel() {
               placeholder="Buscar por Nº da OP, OS, cliente, evento, período, natureza..."
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all placeholder:text-subtle"
+              className="w-full pl-9 text-sm h-9 pr-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             />
           </div>
 
@@ -507,7 +507,7 @@ export default function PainelResponsavel() {
             value={filtroEmpresa ?? ''}
             onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
             disabled={empresasCatalogoVisivel.length <= 1}
-            className="py-2.5 px-3 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white md:w-52 shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="text-sm md:w-52 shrink-0 disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           >
             {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
             {empresasCatalogoVisivel.map((e) => (
@@ -518,7 +518,7 @@ export default function PainelResponsavel() {
           <select
             value={filtroResponsavel}
             onChange={(e) => setFiltroResponsavel(e.target.value)}
-            className="py-2.5 px-3 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white md:w-52 shrink-0"
+            className="text-sm md:w-52 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           >
             <option value="">Todos os responsáveis</option>
             {responsaveisUnicos.map((r) => (
@@ -529,7 +529,7 @@ export default function PainelResponsavel() {
           <select
             value={filtroFavorecido}
             onChange={(e) => setFiltroFavorecido(e.target.value)}
-            className="py-2.5 px-3 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white md:w-52 shrink-0"
+            className="text-sm md:w-52 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           >
             <option value="">Todos os favorecidos</option>
             {favorecidosUnicos.map((f) => (
@@ -544,7 +544,7 @@ export default function PainelResponsavel() {
               value={vencimentoDe}
               max={vencimentoAte || undefined}
               onChange={(e) => setVencimentoDe(e.target.value)}
-              className="py-2.5 px-2 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white"
+              className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             />
             <span className="text-[12px] font-medium text-muted">até</span>
             <input
@@ -552,7 +552,7 @@ export default function PainelResponsavel() {
               value={vencimentoAte}
               min={vencimentoDe || undefined}
               onChange={(e) => setVencimentoAte(e.target.value)}
-              className="py-2.5 px-2 border border-line-strong rounded-lg text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/30 transition-all text-ink bg-white"
+              className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             />
           </div>
 
@@ -685,7 +685,7 @@ export default function PainelResponsavel() {
               <input
                 type="text"
                 placeholder="Pesquisar por nome ou CPF..."
-                className="w-full p-3 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent"
+                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={termoBuscaFree}
                 onChange={(e) => setTermoBuscaFree(e.target.value)}
               />
@@ -730,7 +730,7 @@ export default function PainelResponsavel() {
               <input
                 type="text"
                 placeholder="Pesquisar por nome ou CPF..."
-                className="w-full p-3 border border-line-strong rounded-lg text-sm text-ink outline-none focus:border-accent"
+                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={termoBuscaColaborador}
                 onChange={(e) => setTermoBuscaColaborador(e.target.value)}
               />
@@ -781,12 +781,12 @@ export default function PainelResponsavel() {
               <div>
                 <h4 className="text-[11px] font-bold text-white bg-ink inline-block px-3 py-1 rounded mb-3">Dados do Evento e Cliente</h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Cliente</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.os_cliente || ''} onChange={e => updateEditField('os_cliente', e.target.value)} /></div>
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Evento</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.os_evento || ''} onChange={e => updateEditField('os_evento', e.target.value)} /></div>
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Período</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.os_periodo || ''} onChange={e => updateEditField('os_periodo', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Cliente</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.os_cliente || ''} onChange={e => updateEditField('os_cliente', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Evento</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.os_evento || ''} onChange={e => updateEditField('os_evento', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Período</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.os_periodo || ''} onChange={e => updateEditField('os_periodo', e.target.value)} /></div>
                   <div>
                     <label className="block text-[11px] font-semibold text-muted mb-1">Natureza</label>
-                    <select className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent text-ink" value={modalEdit.op.natureza_pagamento || ''} onChange={e => updateEditField('natureza_pagamento', e.target.value)}>
+                    <select className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.natureza_pagamento || ''} onChange={e => updateEditField('natureza_pagamento', e.target.value)}>
                       {/* A natureza atual da OP pode ter sido excluída do catálogo depois de
                           criada — inclui ela mesma na lista pra não sumir do select nesse caso. */}
                       {modalEdit.op.natureza_pagamento && !naturezasDisponiveis.includes(modalEdit.op.natureza_pagamento) && <option value={modalEdit.op.natureza_pagamento}>{modalEdit.op.natureza_pagamento}</option>}
@@ -814,19 +814,19 @@ export default function PainelResponsavel() {
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Favorecido</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm font-semibold outline-none focus:border-accent" value={modalEdit.op.empresa_recebedora || ''} onChange={e => updateEditField('empresa_recebedora', e.target.value)} /></div>
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">CNPJ ou CPF</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm font-semibold outline-none focus:border-accent" value={modalEdit.op.cnpj_cpf_recebedora || ''} onChange={e => updateEditField('cnpj_cpf_recebedora', mascaraCpfCnpj(e.target.value))} /></div>
-                  <div className="md:col-span-2"><label className="block text-[11px] font-semibold text-muted mb-1">Endereço (opcional)</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.endereco_recebedora || ''} onChange={e => updateEditField('endereco_recebedora', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Favorecido</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.empresa_recebedora || ''} onChange={e => updateEditField('empresa_recebedora', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">CNPJ ou CPF</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.cnpj_cpf_recebedora || ''} onChange={e => updateEditField('cnpj_cpf_recebedora', mascaraCpfCnpj(e.target.value))} /></div>
+                  <div className="md:col-span-2"><label className="block text-[11px] font-semibold text-muted mb-1">Endereço (opcional)</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.endereco_recebedora || ''} onChange={e => updateEditField('endereco_recebedora', e.target.value)} /></div>
                   <div>
                     <label className="block text-[11px] font-semibold text-muted mb-1">Forma</label>
-                    <select className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.tipo_pagamento || 'PIX'} onChange={e => updateEditField('tipo_pagamento', e.target.value)}>
+                    <select className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.tipo_pagamento || 'PIX'} onChange={e => updateEditField('tipo_pagamento', e.target.value)}>
                       <option value="PIX">PIX</option><option value="BOLETO">Boleto</option><option value="TRANSFERÊNCIA">Transferência</option><option value="DINHEIRO">Dinheiro</option>
                     </select>
                   </div>
                   {modalEdit.op.tipo_pagamento === 'PIX' && (
                     <div>
                       <label className="block text-[11px] font-semibold text-muted mb-1">Tipo de chave</label>
-                      <select className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.chave_pix || 'CELULAR'} onChange={e => updateEditField('chave_pix', e.target.value)}>
+                      <select className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.chave_pix || 'CELULAR'} onChange={e => updateEditField('chave_pix', e.target.value)}>
                         <option value="CELULAR">Celular</option>
                         <option value="EMAIL">E-mail</option>
                         <option value="CPF/CNPJ">CPF / CNPJ</option>
@@ -838,24 +838,24 @@ export default function PainelResponsavel() {
                     <div className="md:col-span-2 grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div>
                         <label className="block text-[11px] font-semibold text-muted mb-1">Tipo de conta</label>
-                        <select className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.banco_tipo || 'CORRENTE'} onChange={e => updateEditField('banco_tipo', e.target.value)}>
+                        <select className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.banco_tipo || 'CORRENTE'} onChange={e => updateEditField('banco_tipo', e.target.value)}>
                           <option value="CORRENTE">Corrente</option>
                           <option value="POUPANCA">Poupança</option>
                         </select>
                       </div>
-                      <div><label className="block text-[11px] font-semibold text-muted mb-1">Banco (código)</label><input type="text" placeholder="341" className="w-full p-2.5 border border-line-strong rounded text-sm font-semibold outline-none focus:border-accent" value={modalEdit.op.banco_codigo || ''} onChange={e => updateEditField('banco_codigo', e.target.value)} /></div>
-                      <div><label className="block text-[11px] font-semibold text-muted mb-1">Agência</label><input type="text" placeholder="0000" className="w-full p-2.5 border border-line-strong rounded text-sm font-semibold outline-none focus:border-accent" value={modalEdit.op.banco_agencia || ''} onChange={e => updateEditField('banco_agencia', e.target.value)} /></div>
-                      <div><label className="block text-[11px] font-semibold text-muted mb-1">Conta</label><input type="text" placeholder="00000-0" className="w-full p-2.5 border border-line-strong rounded text-sm font-semibold outline-none focus:border-accent" value={modalEdit.op.banco_conta || ''} onChange={e => updateEditField('banco_conta', e.target.value)} /></div>
+                      <div><label className="block text-[11px] font-semibold text-muted mb-1">Banco (código)</label><input type="text" placeholder="341" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.banco_codigo || ''} onChange={e => updateEditField('banco_codigo', e.target.value)} /></div>
+                      <div><label className="block text-[11px] font-semibold text-muted mb-1">Agência</label><input type="text" placeholder="0000" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.banco_agencia || ''} onChange={e => updateEditField('banco_agencia', e.target.value)} /></div>
+                      <div><label className="block text-[11px] font-semibold text-muted mb-1">Conta</label><input type="text" placeholder="00000-0" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.banco_conta || ''} onChange={e => updateEditField('banco_conta', e.target.value)} /></div>
                     </div>
                   ) : (
                     <div>
                       <label className="block text-[11px] font-semibold text-muted mb-1">{modalEdit.op.tipo_pagamento === 'PIX' ? 'Chave PIX' : 'Dados bancários'}</label>
-                      <input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.dados_pagamento || ''} onChange={e => updateEditField('dados_pagamento', e.target.value)} />
+                      <input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.dados_pagamento || ''} onChange={e => updateEditField('dados_pagamento', e.target.value)} />
                     </div>
                   )}
-                  <div><label className="block text-[11px] font-semibold text-red-500 mb-1">Vencimento</label><input type="date" className="w-full p-2.5 border border-red-300 rounded text-sm outline-none focus:border-red-500 font-semibold" value={modalEdit.op.data_vencimento || ''} onChange={e => updateEditField('data_vencimento', e.target.value)} /></div>
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">CPF do signatário (assinatura digital)</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent font-semibold" value={modalEdit.op.cpf_signatario || ''} onChange={e => updateEditField('cpf_signatario', e.target.value)} /></div>
-                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Celular do signatário (assinatura digital)</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent font-semibold" value={modalEdit.op.telefone_recebedora || ''} onChange={e => updateEditField('telefone_recebedora', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-red-500 mb-1">Vencimento</label><input type="date" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.data_vencimento || ''} onChange={e => updateEditField('data_vencimento', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">CPF do signatário (assinatura digital)</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.cpf_signatario || ''} onChange={e => updateEditField('cpf_signatario', e.target.value)} /></div>
+                  <div><label className="block text-[11px] font-semibold text-muted mb-1">Celular do signatário (assinatura digital)</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.telefone_recebedora || ''} onChange={e => updateEditField('telefone_recebedora', e.target.value)} /></div>
                 </div>
               </div>
               <div>
@@ -873,8 +873,8 @@ export default function PainelResponsavel() {
                     <tbody className="divide-y divide-line">
                       {modalEdit.op.itens?.map((it, idx) => (
                         <tr key={idx}>
-                          <td className="px-3 py-2"><input type="text" className="w-full p-2 border border-line-strong rounded outline-none uppercase" value={it.descricao} onChange={e => updateEditItem(idx, 'descricao', e.target.value)} /></td>
-                          <td className="px-3 py-2"><input type="number" min="0" className="w-full p-2 border border-line-strong rounded outline-none text-center font-semibold" value={it.qtd || ''} onChange={e => updateEditItem(idx, 'qtd', parseFloat(e.target.value) || 0)} /></td>
+                          <td className="px-3 py-2"><input type="text" className="w-full uppercase text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={it.descricao} onChange={e => updateEditItem(idx, 'descricao', e.target.value)} /></td>
+                          <td className="px-3 py-2"><input type="number" min="0" className="w-full text-center text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={it.qtd || ''} onChange={e => updateEditItem(idx, 'qtd', parseFloat(e.target.value) || 0)} /></td>
                           <td className="px-3 py-2"><CampoMoeda className="w-full p-2 border border-line-strong rounded outline-none font-semibold" valor={it.valor_unitario || null} onChange={v => updateEditItem(idx, 'valor_unitario', v || 0)} /></td>
                           <td className="px-3 py-2 text-center"><button onClick={() => removeEditItem(idx)} className="text-red-500 font-semibold bg-red-100 p-2 rounded hover:bg-red-200">&times;</button></td>
                         </tr>
@@ -888,7 +888,7 @@ export default function PainelResponsavel() {
                 <span className="text-sm font-semibold text-muted">Total Calculado</span>
                 <span className="text-2xl font-bold text-accent">{formatarMoeda(totalEdit)}</span>
               </div>
-              <div><label className="block text-[11px] font-semibold text-muted mb-1">Observações adicionais</label><input type="text" className="w-full p-2.5 border border-line-strong rounded text-sm outline-none focus:border-accent" value={modalEdit.op.observacao || ''} onChange={e => updateEditField('observacao', e.target.value)} /></div>
+              <div><label className="block text-[11px] font-semibold text-muted mb-1">Observações adicionais</label><input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.op.observacao || ''} onChange={e => updateEditField('observacao', e.target.value)} /></div>
               <button onClick={salvarEdicao} className={`${botaoCls('alerta', 'md')} w-full`}>
                 <Icone emoji="💾" /> Salvar alterações da OP
               </button>

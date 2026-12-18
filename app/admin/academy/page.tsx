@@ -265,19 +265,19 @@ export default function GestaoAcademy() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Categoria</label>
-                <select value={form.categoria} onChange={(e) => setForm((f) => ({ ...f, categoria: e.target.value as CategoriaId }))} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold outline-none focus:border-accent bg-white cursor-pointer">
+                <select value={form.categoria} onChange={(e) => setForm((f) => ({ ...f, categoria: e.target.value as CategoriaId }))} className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   {CATEGORIAS.map((c) => <option key={c.id} value={c.id}>{c.icone} {c.label}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Nível</label>
-                <select value={form.nivel} onChange={(e) => setForm((f) => ({ ...f, nivel: e.target.value as ArtigoForm['nivel'] }))} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold outline-none focus:border-accent bg-white cursor-pointer">
+                <select value={form.nivel} onChange={(e) => setForm((f) => ({ ...f, nivel: e.target.value as ArtigoForm['nivel'] }))} className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   {NIVEIS.map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Público</label>
-                <select value={form.publico} onChange={(e) => setForm((f) => ({ ...f, publico: e.target.value as ArtigoForm['publico'] }))} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold outline-none focus:border-accent bg-white cursor-pointer">
+                <select value={form.publico} onChange={(e) => setForm((f) => ({ ...f, publico: e.target.value as ArtigoForm['publico'] }))} className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   {PUBLICOS.map((p) => <option key={p} value={p}>{p}</option>)}
                 </select>
               </div>
@@ -285,22 +285,22 @@ export default function GestaoAcademy() {
 
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Título</label>
-              <input type="text" required value={form.titulo} onChange={(e) => handleTituloChange(e.target.value)} placeholder="Ex: Instalação de TVs em Eventos" className="w-full p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent" />
+              <input type="text" required value={form.titulo} onChange={(e) => handleTituloChange(e.target.value)} placeholder="Ex: Instalação de TVs em Eventos" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
 
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Slug (endereço em /academy/...)</label>
-              <input type="text" required value={form.slug} onChange={(e) => { setSlugTocado(true); setForm((f) => ({ ...f, slug: e.target.value })); }} onBlur={(e) => setForm((f) => ({ ...f, slug: slugify(e.target.value) }))} placeholder="instalacao-tvs-eventos" className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-mono outline-none focus:border-accent" />
+              <input type="text" required value={form.slug} onChange={(e) => { setSlugTocado(true); setForm((f) => ({ ...f, slug: e.target.value })); }} onBlur={(e) => setForm((f) => ({ ...f, slug: slugify(e.target.value) }))} placeholder="instalacao-tvs-eventos" className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Resumo (aparece no card)</label>
-                <textarea required value={form.resumo} onChange={(e) => setForm((f) => ({ ...f, resumo: e.target.value }))} className="w-full p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent h-20 resize-none" />
+                <textarea required value={form.resumo} onChange={(e) => setForm((f) => ({ ...f, resumo: e.target.value }))} className="w-full text-sm h-20 resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Tempo de leitura</label>
-                <input type="text" value={form.tempoLeitura} onChange={(e) => setForm((f) => ({ ...f, tempoLeitura: e.target.value }))} placeholder="5 min" className="w-full p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent" />
+                <input type="text" value={form.tempoLeitura} onChange={(e) => setForm((f) => ({ ...f, tempoLeitura: e.target.value }))} placeholder="5 min" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
 
                 <label className="flex items-center gap-2 mt-4 cursor-pointer w-fit">
                   <input type="checkbox" checked={form.ativo} onChange={(e) => setForm((f) => ({ ...f, ativo: e.target.checked }))} className="w-4 h-4 accent-accent" />
@@ -316,7 +316,7 @@ export default function GestaoAcademy() {
                 value={form.videoUrl}
                 onChange={(e) => setForm((f) => ({ ...f, videoUrl: e.target.value }))}
                 placeholder="https://www.youtube.com/watch?v=..."
-                className="w-full p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent"
+                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
               {form.videoUrl.trim() && (
                 getYoutubeEmbedUrl(form.videoUrl.trim()) ? (
@@ -346,7 +346,7 @@ export default function GestaoAcademy() {
                     placeholder={`Título da seção ${i + 1}`}
                     value={secao.titulo}
                     onChange={(e) => updateSecao(i, 'titulo', e.target.value)}
-                    className="flex-1 p-2 border border-line-strong rounded-lg text-sm font-semibold outline-none focus:border-accent bg-white"
+                    className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   />
                   {form.secoes.length > 1 && (
                     <button type="button" onClick={() => removeSecao(i)} className="text-[11px] font-bold text-red-500 hover:text-red-700 px-2">
@@ -358,13 +358,13 @@ export default function GestaoAcademy() {
                   placeholder="Texto explicativo (opcional)"
                   value={secao.texto}
                   onChange={(e) => updateSecao(i, 'texto', e.target.value)}
-                  className="w-full p-2 border border-line-strong rounded-lg text-xs outline-none focus:border-accent h-16 resize-none bg-white"
+                  className="w-full text-[13px] h-16 resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 />
                 <textarea
                   placeholder={'Lista de tópicos — um por linha (opcional)'}
                   value={secao.listaTexto}
                   onChange={(e) => updateSecao(i, 'listaTexto', e.target.value)}
-                  className="w-full p-2 border border-line-strong rounded-lg text-xs outline-none focus:border-accent h-20 resize-none bg-white"
+                  className="w-full text-[13px] h-20 resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 />
               </div>
             ))}
@@ -376,7 +376,7 @@ export default function GestaoAcademy() {
             <textarea
               value={form.checklistTexto}
               onChange={(e) => setForm((f) => ({ ...f, checklistTexto: e.target.value }))}
-              className="w-full p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent h-28 resize-none"
+              className="w-full text-sm h-28 resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             />
           </div>
 
@@ -430,7 +430,7 @@ export default function GestaoAcademy() {
               placeholder="Buscar artigo..."
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              className="p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent bg-white w-full md:w-64"
+              className="text-sm w-full md:w-64 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             />
             <button onClick={abrirNovo} className={`${botaoCls('primario', 'sm')} whitespace-nowrap`}>
               + Novo Artigo
@@ -455,10 +455,10 @@ export default function GestaoAcademy() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <span className="bg-blue-100 text-accent text-[11px] font-semibold px-2 py-0.5 rounded"><Icone emoji={cat?.icone} /> {cat?.label}</span>
-                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${artigo.ativo ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-slate-50 text-slate-500 ring-slate-200'}`}>
+                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${artigo.ativo ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-surface-alt text-muted ring-line'}`}>
                           {artigo.ativo ? 'Publicado' : 'Rascunho'}
                         </span>
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">{artigo.nivel}</span>
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-surface-muted text-muted">{artigo.nivel}</span>
                         {artigo.video_url && <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700"><Icone emoji="🎥" /> Vídeo</span>}
                       </div>
                       <strong className="text-sm text-navy block truncate" title={artigo.titulo}>{artigo.titulo}</strong>
@@ -466,7 +466,7 @@ export default function GestaoAcademy() {
                       <span className="text-[11px] text-subtle font-semibold mt-1 block font-mono">/academy/{artigo.slug}</span>
                     </div>
                     <div className="flex gap-2 flex-shrink-0">
-                      <button onClick={() => handleToggleAtivo(artigo)} className="bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-2 rounded-lg text-xs font-bold transition-colors">
+                      <button onClick={() => handleToggleAtivo(artigo)} className="bg-surface-muted text-muted hover:bg-line px-3 py-2 rounded-lg text-xs font-bold transition-colors">
                         {artigo.ativo ? 'Despublicar' : 'Publicar'}
                       </button>
                       <button onClick={() => abrirEdicao(artigo)} className="bg-sky-100 text-sky-700 hover:bg-sky-200 px-3 py-2 rounded-lg text-xs font-bold transition-colors">

@@ -56,14 +56,14 @@ export default function SolicitarFolga({ accessToken, onClose }: { accessToken: 
       <div className="bg-white rounded-xl shadow-xl w-full max-w-md p-6 border border-line max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-navy"><Icone emoji="🏖️" /> Solicitar folga</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
+          <button onClick={onClose} className="text-subtle hover:text-muted text-xl leading-none">✕</button>
         </div>
 
         {sucesso ? (
           <div className="text-center py-4">
             <div className="text-4xl mb-2"><Icone emoji="✅" /></div>
             <p className="text-sm font-semibold text-navy mb-1">Solicitação enviada!</p>
-            <p className="text-xs text-gray-500 mb-4">Ela segue para o RH ou o seu gestor. Você será avisado pelo WhatsApp quando for decidida.</p>
+            <p className="text-xs text-muted mb-4">Ela segue para o RH ou o seu gestor. Você será avisado pelo WhatsApp quando for decidida.</p>
             <div className="flex gap-2">
               <button onClick={novaSolicitacao} className={`${botaoCls('secundario', 'sm')} flex-1`}>Pedir outra</button>
               <button onClick={onClose} className={`${botaoCls('primario', 'sm')} flex-1`}>Fechar</button>
@@ -77,7 +77,7 @@ export default function SolicitarFolga({ accessToken, onClose }: { accessToken: 
                 <input
                   type="date" value={inicio} min={hojeIso()}
                   onChange={e => { setInicio(e.target.value); if (fim && e.target.value > fim) setFim(''); }}
-                  className="h-11 w-full px-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none"
+                  className="h-11 w-full text-[15px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 />
               </div>
               <div>
@@ -85,17 +85,17 @@ export default function SolicitarFolga({ accessToken, onClose }: { accessToken: 
                 <input
                   type="date" value={fim} min={inicio || hojeIso()}
                   onChange={e => setFim(e.target.value)}
-                  className="h-11 w-full px-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none"
+                  className="h-11 w-full text-[15px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 />
               </div>
             </div>
-            <p className="text-[11px] text-gray-400 -mt-1">Para um dia só, deixe o &quot;Até&quot; em branco. O período vai até 30 dias corridos; férias e afastamentos são com o RH.</p>
+            <p className="text-[11px] text-subtle -mt-1">Para um dia só, deixe o &quot;Até&quot; em branco. O período vai até 30 dias corridos; férias e afastamentos são com o RH.</p>
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Motivo</label>
               <textarea
                 value={motivo} onChange={e => setMotivo(e.target.value)} rows={3}
                 placeholder="Ex: consulta médica, assunto pessoal, compensação de banco de horas"
-                className="w-full p-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none resize-none"
+                className="w-full text-[15px] resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
             </div>
             {erro && <p className="text-xs text-red-600 font-semibold">{erro}</p>}
@@ -109,11 +109,11 @@ export default function SolicitarFolga({ accessToken, onClose }: { accessToken: 
         )}
 
         <div className="mt-5 pt-4 border-t border-line">
-          <p className="text-[12px] font-medium text-gray-500 mb-2">Minhas folgas</p>
+          <p className="text-[12px] font-medium text-muted mb-2">Minhas folgas</p>
           {folgas === null ? (
-            <p className="text-xs text-gray-400 font-semibold">Carregando...</p>
+            <p className="text-xs text-subtle font-semibold">Carregando...</p>
           ) : folgas.length === 0 ? (
-            <p className="text-xs text-gray-400">Nenhuma folga pedida nos últimos 60 dias.</p>
+            <p className="text-xs text-subtle">Nenhuma folga pedida nos últimos 60 dias.</p>
           ) : (
             <ul className="space-y-2">
               {folgas.map(f => (
@@ -122,7 +122,7 @@ export default function SolicitarFolga({ accessToken, onClose }: { accessToken: 
                     <span className="text-xs font-bold text-navy">{periodoBR(f.data_referencia, f.data_referencia_fim)}</span>
                     <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${STATUS_COR[f.status]}`}>{STATUS_LABEL[f.status]}</span>
                   </div>
-                  <p className="text-[11px] text-gray-500 mt-1 break-words">{f.motivo}</p>
+                  <p className="text-[11px] text-muted mt-1 break-words">{f.motivo}</p>
                   {f.status === 'REJEITADA' && f.motivo_rejeicao && (
                     <p className="text-[11px] text-red-600 font-semibold mt-1 break-words">Motivo: {f.motivo_rejeicao}</p>
                   )}

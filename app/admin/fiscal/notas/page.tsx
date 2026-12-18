@@ -21,7 +21,7 @@ import { botaoCls, tab } from '../../../components/ui/erp';
 // Enquanto o P2S for oficial, o ambiente fica em HOMOLOGAÇÃO (sem valor fiscal).
 const STATUS: Record<string, { rot: string; cls: string }> = {
   PROCESSANDO: { rot: 'processando', cls: 'bg-blue-100 text-blue-700' }, AUTORIZADA: { rot: 'autorizada', cls: 'bg-emerald-100 text-emerald-700' },
-  ERRO: { rot: 'erro', cls: 'bg-red-100 text-red-700' }, CANCELADA: { rot: 'cancelada', cls: 'bg-gray-200 text-gray-500' }, RASCUNHO: { rot: 'rascunho', cls: 'bg-gray-100 text-gray-500' },
+  ERRO: { rot: 'erro', cls: 'bg-red-100 text-red-700' }, CANCELADA: { rot: 'cancelada', cls: 'bg-line text-muted' }, RASCUNHO: { rot: 'rascunho', cls: 'bg-surface-muted text-muted' },
 };
 const OPERACAO: Record<string, string> = {
   SERVICO: 'NFS-e · serviço', LOCACAO: 'NFS-e · locação', REMESSA_LOCACAO: 'NF-e · remessa', RETORNO_LOCACAO: 'NF-e · retorno', VENDA_ATIVO: 'NF-e · venda de ativo', VENDA_MERCADORIA: 'NF-e · venda',
@@ -248,11 +248,11 @@ function Conteudo() {
     <div className="min-h-screen bg-canvas text-ink pt-6 pb-16 px-3 md:px-8">
       <div className="max-w-7xl mx-auto space-y-4">
         <CabecalhoFiscal titulo="Notas Fiscais" subtitulo="NF-e e NFS-e pela Focus NFe. A locação segue na Nota de Débito; aqui saem as notas fiscais." emissoras={emissoras} ativaId={emissora?.id ?? null} onEscolher={setEmpresaId} travaMotivo={vinculo.rotulo ? `A nota em preparo é da ${emissora?.nome} (${vinculo.rotulo})` : null} />
-        {!carregando && !emissoras.length && <div className="bg-white border border-line rounded-lg p-6 text-sm text-gray-600">Nenhuma empresa sua emite nota fiscal pelo sistema (rode o SQL <code>fiscal_notas.sql</code>; só a Rentech emite).</div>}
+        {!carregando && !emissoras.length && <div className="bg-white border border-line rounded-lg p-6 text-sm text-muted">Nenhuma empresa sua emite nota fiscal pelo sistema (rode o SQL <code>fiscal_notas.sql</code>; só a Rentech emite).</div>}
 
         <div className="flex gap-1 border-b border-line">
           {([['notas', 'Notas emitidas'], ['emitir', 'Emitir']] as [typeof aba, string][]).map(([k, r]) => (
-            <button key={k} onClick={() => setAba(k)} className={`px-4 py-2 text-xs font-bold rounded-t-lg ${aba === k ? 'bg-white border border-b-white border-line text-navy -mb-px' : 'text-gray-500 hover:text-navy'}`}>{r}</button>
+            <button key={k} onClick={() => setAba(k)} className={`px-4 py-2 text-xs font-bold rounded-t-lg ${aba === k ? 'bg-white border border-b-white border-line text-navy -mb-px' : 'text-muted hover:text-navy'}`}>{r}</button>
           ))}
         </div>
 
@@ -265,23 +265,23 @@ function Conteudo() {
               <label className="text-xs flex-1 min-w-[200px]"><span className={lbl}>Buscar</span><input value={busca} onChange={e => setBusca(e.target.value)} placeholder="nº, cliente, OS, ficha, chave…" className={inp} /></label>
               <button onClick={atualizar} disabled={carregando} className={botaoCls('primario')}>Atualizar</button>
             </div>
-            {carregando ? <p className="text-sm text-gray-500 p-4">Carregando…</p> : !notas.length ? <p className="text-sm text-gray-500 p-4">Nenhuma nota no período.</p> : (
+            {carregando ? <p className="text-sm text-muted p-4">Carregando…</p> : !notas.length ? <p className="text-sm text-muted p-4">Nenhuma nota no período.</p> : (
               <div className="overflow-x-auto">
                 <table className={tab.tabela}>
                   <thead><tr className={tab.cabecalho}><th className={tab.th}>Nº</th><th className={tab.th}>Tipo</th><th className={tab.th}>Cliente</th><th className={tab.th}>Vínculo</th><th className={`${tab.th} text-right`}>Valor</th><th className={tab.th}>Situação</th><th className={tab.th}></th></tr></thead>
                   <tbody>
                     {notas.map(x => (
                       <tr key={x.id} className={`${tab.linha} align-top`}>
-                        <td className="px-3 py-2 font-semibold whitespace-nowrap">{x.numero || '—'}{x.serie ? <span className="text-gray-400 font-normal"> s{x.serie}</span> : null}<div className="text-[11px] text-gray-400 font-normal">{new Date(x.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })}</div></td>
+                        <td className="px-3 py-2 font-semibold whitespace-nowrap">{x.numero || '—'}{x.serie ? <span className="text-subtle font-normal"> s{x.serie}</span> : null}<div className="text-[11px] text-subtle font-normal">{new Date(x.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })}</div></td>
                         <td className="px-3 py-2 whitespace-nowrap">{OPERACAO[x.operacao] || x.operacao}{x.ambiente !== 'PRODUCAO' && <div className="text-[11px] font-medium text-amber-700">homologação</div>}</td>
                         <td className="px-3 py-2">{x.cliente}</td>
-                        <td className="px-3 py-2 text-xs text-gray-600">{[x.os, x.fl && `FL ${x.fl}`, x.fatura && `ND ${x.fatura}`].filter(Boolean).join(' · ') || '—'}</td>
+                        <td className="px-3 py-2 text-xs text-muted">{[x.os, x.fl && `FL ${x.fl}`, x.fatura && `ND ${x.fatura}`].filter(Boolean).join(' · ') || '—'}</td>
                         <td className="px-3 py-2 text-right font-semibold whitespace-nowrap">{formatarMoeda(Number(x.valor_total))}</td>
                         <td className="px-3 py-2 max-w-[280px]">
                           <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${STATUS[x.status]?.cls || ''}`}>{STATUS[x.status]?.rot || x.status}</span>
                           {x.cce > 0 && <span className="ml-1 text-[11px] font-medium text-violet-700">CC-e</span>}
-                          {x.mensagem && x.status !== 'AUTORIZADA' && <div className={`text-[11px] mt-1 ${x.status === 'ERRO' ? 'text-red-700' : 'text-gray-500'}`}>{x.mensagem}</div>}
-                          {x.motivo_cancelamento && <div className="text-[11px] mt-1 text-gray-500">{x.motivo_cancelamento}</div>}
+                          {x.mensagem && x.status !== 'AUTORIZADA' && <div className={`text-[11px] mt-1 ${x.status === 'ERRO' ? 'text-red-700' : 'text-muted'}`}>{x.mensagem}</div>}
+                          {x.motivo_cancelamento && <div className="text-[11px] mt-1 text-muted">{x.motivo_cancelamento}</div>}
                         </td>
                         <td className="px-3 py-2">
                           <div className="flex flex-wrap gap-1 justify-end">
@@ -313,9 +313,9 @@ function Conteudo() {
           <div className="bg-white rounded-xl border border-line shadow-sm p-4 space-y-4">
             <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
               {MODOS.map(m => (
-                <button key={m.m} onClick={() => trocarModo(m.m)} className={`text-left rounded-lg border p-3 transition-colors ${modo === m.m ? 'border-accent bg-[#EFF6FF]' : 'border-line hover:bg-surface-alt'}`}>
+                <button key={m.m} onClick={() => trocarModo(m.m)} className={`text-left rounded-lg border p-3 transition-colors ${modo === m.m ? 'border-accent bg-info-soft' : 'border-line hover:bg-surface-alt'}`}>
                   <div className="text-xs font-medium text-navy">{m.rot}</div>
-                  <div className="text-[11px] text-gray-500">{m.dica}</div>
+                  <div className="text-[11px] text-muted">{m.dica}</div>
                 </button>
               ))}
             </div>
@@ -326,10 +326,10 @@ function Conteudo() {
             {modo === 'REMESSA_LOCACAO' && !vinculo.fichaLocacaoId && (
               <div className="relative max-w-lg">
                 <label className="text-xs"><span className={lbl}>Ficha de Locação</span><input value={buscaFl} onChange={e => procurarFl(e.target.value)} placeholder="nº da ficha (ex.: 07050/A)" className={inp} /></label>
-                {achadosFl.length > 0 && <div className="absolute z-20 mt-1 w-full bg-white border border-line rounded-lg shadow-lg max-h-64 overflow-y-auto">{achadosFl.map(f => <button key={f.id} onClick={() => carregarRemessa(f.id)} className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-muted"><strong>{f.numero}</strong> · {f.cliente}{f.origem === 'P2S' ? <span className="text-[11px] text-gray-400"> (P2S)</span> : null}</button>)}</div>}
+                {achadosFl.length > 0 && <div className="absolute z-20 mt-1 w-full bg-white border border-line rounded-lg shadow-lg max-h-64 overflow-y-auto">{achadosFl.map(f => <button key={f.id} onClick={() => carregarRemessa(f.id)} className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-muted"><strong>{f.numero}</strong> · {f.cliente}{f.origem === 'P2S' ? <span className="text-[11px] text-subtle"> (P2S)</span> : null}</button>)}</div>}
               </div>
             )}
-            {modo === 'RETORNO_LOCACAO' && !vinculo.notaReferenciadaId && <p className="text-sm text-gray-600">O retorno sai a partir de uma remessa autorizada: em <strong>Notas emitidas</strong>, use o botão <strong>Retorno</strong> na remessa.</p>}
+            {modo === 'RETORNO_LOCACAO' && !vinculo.notaReferenciadaId && <p className="text-sm text-muted">O retorno sai a partir de uma remessa autorizada: em <strong>Notas emitidas</strong>, use o botão <strong>Retorno</strong> na remessa.</p>}
 
             {(modo !== 'RETORNO_LOCACAO' || vinculo.notaReferenciadaId) && (
               <>
@@ -339,13 +339,13 @@ function Conteudo() {
                     {cliente ? (
                       <div className="mt-1 border border-line rounded-lg px-3 py-2 text-sm">
                         <div className="flex justify-between gap-2"><strong>{cliente.nome}</strong>{!['REMESSA_LOCACAO', 'RETORNO_LOCACAO'].includes(modo) || !vinculo.rotulo ? <button onClick={() => setCliente(null)} className="text-xs text-accent font-semibold">trocar</button> : null}</div>
-                        <div className="text-xs text-gray-500">{cliente.doc || 'sem documento'}{cliente.ie ? ` · IE ${cliente.ie}` : ''} · {[cliente.cidade, cliente.uf].filter(Boolean).join('/') || 'sem cidade'}</div>
+                        <div className="text-xs text-muted">{cliente.doc || 'sem documento'}{cliente.ie ? ` · IE ${cliente.ie}` : ''} · {[cliente.cidade, cliente.uf].filter(Boolean).join('/') || 'sem cidade'}</div>
                         {cliente.faltas?.length > 0 && <div className="text-xs text-red-700 mt-1">Cadastro incompleto{ehNfe ? ' (a NF-e exige)' : ''}: falta {cliente.faltas.join(', ')} — corrija em Comercial › Parceiros.</div>}
                       </div>
                     ) : (
                       <>
                         <input value={buscaCli} onChange={e => procurarCliente(e.target.value)} placeholder="nome ou CNPJ/CPF" className={inp} />
-                        {achadosCli.length > 0 && <div className="absolute z-20 mt-1 w-full bg-white border border-line rounded-lg shadow-lg max-h-64 overflow-y-auto">{achadosCli.map(c => <button key={c.id} onClick={() => escolherCliente(c.id)} className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-muted"><strong>{c.nome}</strong> <span className="text-xs text-gray-500">{c.doc} {c.cidade}</span></button>)}</div>}
+                        {achadosCli.length > 0 && <div className="absolute z-20 mt-1 w-full bg-white border border-line rounded-lg shadow-lg max-h-64 overflow-y-auto">{achadosCli.map(c => <button key={c.id} onClick={() => escolherCliente(c.id)} className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-muted"><strong>{c.nome}</strong> <span className="text-xs text-muted">{c.doc} {c.cidade}</span></button>)}</div>}
                       </>
                     )}
                   </div>
@@ -375,7 +375,7 @@ function Conteudo() {
                     {['VENDA_ATIVO', 'VENDA_MERCADORIA'].includes(modo) && (
                       <div className="relative max-w-lg">
                         <label className="text-xs"><span className={lbl}>Adicionar produto</span><input value={buscaProd} onChange={e => procurarProduto(e.target.value)} placeholder="nome ou código" className={inp} /></label>
-                        {achadosProd.length > 0 && <div className="absolute z-20 mt-1 w-full bg-white border border-line rounded-lg shadow-lg max-h-64 overflow-y-auto">{achadosProd.map(p => <button key={p.id} onClick={() => addProduto(p.id)} className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-muted">{p.nome} <span className="text-xs text-gray-400">{p.codigo}</span></button>)}</div>}
+                        {achadosProd.length > 0 && <div className="absolute z-20 mt-1 w-full bg-white border border-line rounded-lg shadow-lg max-h-64 overflow-y-auto">{achadosProd.map(p => <button key={p.id} onClick={() => addProduto(p.id)} className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-muted">{p.nome} <span className="text-xs text-subtle">{p.codigo}</span></button>)}</div>}
                       </div>
                     )}
                     <div className="overflow-x-auto border border-line rounded-lg">
@@ -384,7 +384,7 @@ function Conteudo() {
                         <tbody>
                           {itens.map((i, k) => (
                             <tr key={k} className={tab.linha}>
-                              <td className="px-3 py-2">{i.descricao}<div className="text-[11px] text-gray-400">{i.codigo}</div></td>
+                              <td className="px-3 py-2">{i.descricao}<div className="text-[11px] text-subtle">{i.codigo}</div></td>
                               <td className="p-1"><input value={i.ncm} onChange={e => setItem(k, 'ncm', e.target.value)} className={`w-full border rounded px-2 py-1 ${i.ncm.replace(/\D/g, '').length === 8 ? 'border-line' : 'border-red-400 bg-red-50'}`} /></td>
                               <td className="p-1"><input value={i.unidade} onChange={e => setItem(k, 'unidade', e.target.value)} className="w-full border border-line rounded px-2 py-1" /></td>
                               <td className="p-1"><input value={i.quantidade} onChange={e => setItem(k, 'quantidade', e.target.value)} inputMode="decimal" className="w-full border border-line rounded px-2 py-1 text-right" /></td>
@@ -393,7 +393,7 @@ function Conteudo() {
                               <td className="p-1 text-center"><button onClick={() => setItens(p => p.filter((_, j) => j !== k))} className="text-red-600 font-bold" title="Remover">×</button></td>
                             </tr>
                           ))}
-                          {!itens.length && <tr><td colSpan={7} className="p-3 text-gray-400">Sem itens.</td></tr>}
+                          {!itens.length && <tr><td colSpan={7} className="p-3 text-subtle">Sem itens.</td></tr>}
                           {itens.length > 0 && <tr className="font-bold"><td colSpan={5} className="p-2 text-right">Total da nota</td><td className="px-3 py-2 text-right">{formatarMoeda(totalItens)}</td><td /></tr>}
                         </tbody>
                       </table>
@@ -413,7 +413,7 @@ function Conteudo() {
                 )}
 
                 <div className="flex flex-wrap items-center justify-end gap-3">
-                  <span className="text-xs text-gray-500">{homolog ? 'Homologação — sem valor fiscal' : 'PRODUÇÃO — nota com valor fiscal'}</span>
+                  <span className="text-xs text-muted">{homolog ? 'Homologação — sem valor fiscal' : 'PRODUÇÃO — nota com valor fiscal'}</span>
                   <button onClick={emitir} disabled={ocupado || !cliente || (ehNfe ? !itens.length : num(valor) <= 0)} className={`${btn} ${homolog ? 'bg-navy hover:bg-navy-hover' : 'bg-red-700 hover:bg-red-800'} text-white`}>{ocupado ? 'Enviando…' : 'Emitir nota'}</button>
                 </div>
               </>

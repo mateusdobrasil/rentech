@@ -68,15 +68,15 @@ interface RelatorioInfo {
 function Kpi({ label, value, sub, corValor }: { label: string; value: string; sub?: string; corValor?: string }) {
   return (
     <div className="bg-white rounded-xl shadow-sm border border-line p-4">
-      <p className="text-[12px] font-medium text-gray-400 mb-1.5">{label}</p>
+      <p className="text-[12px] font-medium text-subtle mb-1.5">{label}</p>
       <p className="text-2xl font-bold tabular-nums" style={{ color: corValor || '#0C1D4D' }}>{value}</p>
-      {sub && <p className="text-[11px] font-semibold text-gray-400 mt-1">{sub}</p>}
+      {sub && <p className="text-[11px] font-semibold text-subtle mt-1">{sub}</p>}
     </div>
   );
 }
 
 function CardVazio({ texto }: { texto: string }) {
-  return <div className="text-center text-gray-400 font-semibold text-xs py-10">{texto}</div>;
+  return <div className="text-center text-subtle font-semibold text-xs py-10">{texto}</div>;
 }
 
 // Barra horizontal única, ranking (natureza / responsáveis / instituições).
@@ -89,7 +89,7 @@ function BarraRanking({ itens, formatarValor }: { itens: ItemRanking[]; formatar
         <div key={it.label} title={`${it.label}: ${formatarValor(it.valor)} (${it.qtd})`}>
           <div className="flex justify-between items-baseline mb-1">
             <span className="text-[11px] font-semibold text-navy truncate pr-2">{it.label}</span>
-            <span className="text-[11px] font-bold text-gray-600 tabular-nums shrink-0">{formatarValor(it.valor)}</span>
+            <span className="text-[11px] font-bold text-muted tabular-nums shrink-0">{formatarValor(it.valor)}</span>
           </div>
           <div className="h-2.5 rounded-full bg-surface-muted overflow-hidden">
             <div
@@ -116,8 +116,8 @@ function BarraProporcao({ pago, pendente }: { pago: number; pendente: number }) 
         {pendente > 0 && <div className="h-full rounded-full" style={{ width: `${pctPendente}%`, backgroundColor: COR_PENDENTE }} title={`Pendente: ${BRL(pendente)}`} />}
       </div>
       <div className="flex flex-wrap gap-x-5 gap-y-1.5 mt-3 text-[11px] font-semibold">
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COR_PAGO }} />Pago — {BRL(pago)} <span className="text-gray-400">({pctPago.toFixed(0)}%)</span></span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COR_PENDENTE }} />Pendente — {BRL(pendente)} <span className="text-gray-400">({pctPendente.toFixed(0)}%)</span></span>
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COR_PAGO }} />Pago — {BRL(pago)} <span className="text-subtle">({pctPago.toFixed(0)}%)</span></span>
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COR_PENDENTE }} />Pendente — {BRL(pendente)} <span className="text-subtle">({pctPendente.toFixed(0)}%)</span></span>
       </div>
     </div>
   );
@@ -156,7 +156,7 @@ function GraficoMensal({
                 {extra > 0 && <div style={{ height: `${100 - alturaPrincipal}%`, backgroundColor: corExtra }} />}
                 {principal > 0 && <div style={{ height: `${alturaPrincipal}%`, backgroundColor: corPrincipal }} className={extra > 0 ? '' : 'rounded-t-[4px]'} />}
               </div>
-              <span className={`text-[11px] font-semibold ${ehMesAtual ? 'text-navy' : 'text-gray-400'}`}>{fmtMesBR(d.mes).slice(0, 2)}/{fmtMesBR(d.mes).slice(3)}</span>
+              <span className={`text-[11px] font-semibold ${ehMesAtual ? 'text-navy' : 'text-subtle'}`}>{fmtMesBR(d.mes).slice(0, 2)}/{fmtMesBR(d.mes).slice(3)}</span>
             </div>
           );
         })}
@@ -265,7 +265,7 @@ export default function RelatoriosFinanceiroPage() {
         <div className="bg-white p-1.5 rounded-lg shadow-sm border border-line mb-4 inline-flex gap-1">
           {([['GERAL', '📊 Visão geral do mês'], ['LOTE', '🧾 Relatório de Lote'], ['CUSTO', '💼 Custo da Folha']] as const).map(([valor, rotulo]) => (
             <button key={valor} onClick={() => setAba(valor)}
-              className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-colors ${aba === valor ? 'bg-navy text-white' : 'text-gray-500 hover:text-navy'}`}>
+              className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-colors ${aba === valor ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`}>
               {comIcones(rotulo)}
             </button>
           ))}
@@ -273,12 +273,12 @@ export default function RelatoriosFinanceiroPage() {
 
         {/* Seletor de empresa (as duas abas) e de mês (só a visão geral) */}
         <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-6 flex flex-wrap items-center gap-3">
-          <label className="text-[12px] font-medium text-gray-500">Empresa</label>
+          <label className="text-[12px] font-medium text-muted">Empresa</label>
           <select
             value={empresaSelecionada ?? ''}
             onChange={(e) => setEmpresaSelecionada(e.target.value ? Number(e.target.value) : null)}
             disabled={empresasCatalogoVisivel.length <= 1}
-            className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt disabled:opacity-70 disabled:cursor-not-allowed"
+            className="text-sm disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           >
             {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
             {empresasCatalogoVisivel.map((e) => (
@@ -286,14 +286,14 @@ export default function RelatoriosFinanceiroPage() {
             ))}
           </select>
           {aba === 'GERAL' && (<>
-          <label className="text-[12px] font-medium text-gray-500">Competência</label>
-          <button onClick={() => mudarMes(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50 font-bold">‹</button>
-          <input type="month" value={mesReferencia} onChange={e => setMesReferencia(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
-          <button onClick={() => mudarMes(1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50 font-bold">›</button>
+          <label className="text-[12px] font-medium text-muted">Competência</label>
+          <button onClick={() => mudarMes(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-bold">‹</button>
+          <input type="month" value={mesReferencia} onChange={e => setMesReferencia(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          <button onClick={() => mudarMes(1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-bold">›</button>
           {!ehMesAtual && (
             <button onClick={() => setMesReferencia(`${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`)} className="text-[12px] font-medium text-accent hover:underline">Voltar para o mês atual</button>
           )}
-          <span className="text-[11px] font-semibold text-gray-400 ml-auto">
+          <span className="text-[11px] font-semibold text-subtle ml-auto">
             OPs: mês de criação, sem as reprovadas · Lotes: mês de competência, sem os desativados · Consignado: situação atual (não é filtrado por mês)
           </span>
           </>)}
@@ -305,7 +305,7 @@ export default function RelatoriosFinanceiroPage() {
         ) : aba === 'LOTE' ? (
           <RelatorioLote accessToken={accessToken} empresaId={empresaSelecionada} loteInicial={loteRelatorio} />
         ) : loading ? (
-          <div className="bg-white rounded-xl shadow-sm border border-line p-16 text-center text-gray-400 font-semibold">Carregando relatório...</div>
+          <div className="bg-white rounded-xl shadow-sm border border-line p-16 text-center text-subtle font-semibold">Carregando relatório...</div>
         ) : erro ? (
           <div className="bg-red-50 border border-red-200 rounded-xl p-8 text-center text-red-600 font-semibold">{erro}</div>
         ) : dados && (
@@ -344,7 +344,7 @@ export default function RelatoriosFinanceiroPage() {
                         <tr key={op.id} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-white'} border-b border-line`}>
                           <td className="px-3 py-2.5 font-bold text-navy">{op.os_numero}</td>
                           <td className="px-3 py-2.5">{op.favorecido}</td>
-                          <td className="px-3 py-2.5 text-gray-500">{op.responsavel}</td>
+                          <td className="px-3 py-2.5 text-muted">{op.responsavel}</td>
                           <td className="px-3 py-2.5 text-center">{fmtDataBR(op.vencimento)}</td>
                           <td className="px-3 py-2.5 text-center">
                             <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-red-100 text-red-700">{op.dias}d</span>
@@ -356,7 +356,7 @@ export default function RelatoriosFinanceiroPage() {
                   </table>
                 </div>
                 {dados.ops.vencidas.qtd > dados.ops.vencidas.lista.length && (
-                  <p className="text-[11px] text-gray-400 font-semibold text-center py-2 border-t border-line">
+                  <p className="text-[11px] text-subtle font-semibold text-center py-2 border-t border-line">
                     Mostrando as {dados.ops.vencidas.lista.length} mais antigas de {dados.ops.vencidas.qtd} vencidas.
                   </p>
                 )}
@@ -379,16 +379,16 @@ export default function RelatoriosFinanceiroPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div className="bg-white rounded-xl shadow-sm border border-line p-5">
                 <h3 className="text-xs font-bold text-navy mb-1">Ordens de Pagamento — últimos 6 meses</h3>
-                <p className="text-[11px] text-gray-400 font-semibold mb-4">Valor total por mês de criação</p>
+                <p className="text-[11px] text-subtle font-semibold mb-4">Valor total por mês de criação</p>
                 <GraficoMensal dados={dados.ops.trend} mesAtual={mesReferencia} corPrincipal={COR_PAGO} corExtra={COR_PENDENTE} campoPrincipal="pago" campoExtra="pendente" />
-                <div className="flex gap-4 mt-3 text-[11px] font-semibold text-gray-500">
+                <div className="flex gap-4 mt-3 text-[11px] font-semibold text-muted">
                   <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: COR_PAGO }} />Pago</span>
                   <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ backgroundColor: COR_PENDENTE }} />Pendente</span>
                 </div>
               </div>
               <div className="bg-white rounded-xl shadow-sm border border-line p-5">
                 <h3 className="text-xs font-bold text-navy mb-1">Lotes de Pagamento — últimos 6 meses</h3>
-                <p className="text-[11px] text-gray-400 font-semibold mb-4">Valor total por mês de competência</p>
+                <p className="text-[11px] text-subtle font-semibold mb-4">Valor total por mês de competência</p>
                 <GraficoMensal dados={dados.lotes.trend} mesAtual={mesReferencia} corPrincipal="#2a78d6" campoPrincipal="valor" />
               </div>
             </div>
@@ -404,20 +404,20 @@ export default function RelatoriosFinanceiroPage() {
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-xs font-bold text-navy">Crédito Consignado — situação atual</h3>
                   {dados.consignado.atualizadoEm && (
-                    <span className="text-[11px] font-semibold text-gray-400">atualizado {fmtDataHora(dados.consignado.atualizadoEm)}</span>
+                    <span className="text-[11px] font-semibold text-subtle">atualizado {fmtDataHora(dados.consignado.atualizadoEm)}</span>
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-3 mb-4">
                   <div className="bg-surface-alt rounded-lg p-3 text-center">
-                    <p className="text-[12px] font-medium text-gray-400 mb-1">Colaboradores com consignação</p>
-                    <p className="text-xl font-bold text-navy tabular-nums">{dados.consignado.funcionariosComConsignado}<span className="text-sm text-gray-300">/{dados.consignado.funcionariosAtivos}</span></p>
+                    <p className="text-[12px] font-medium text-subtle mb-1">Colaboradores com consignação</p>
+                    <p className="text-xl font-bold text-navy tabular-nums">{dados.consignado.funcionariosComConsignado}<span className="text-sm text-subtle">/{dados.consignado.funcionariosAtivos}</span></p>
                   </div>
                   <div className="bg-surface-alt rounded-lg p-3 text-center">
-                    <p className="text-[12px] font-medium text-gray-400 mb-1">Desconto mensal total</p>
+                    <p className="text-[12px] font-medium text-subtle mb-1">Desconto mensal total</p>
                     <p className="text-xl font-bold text-navy tabular-nums">{BRL(dados.consignado.valorMensalTotal)}</p>
                   </div>
                 </div>
-                <p className="text-[12px] font-medium text-gray-400 mb-2">Por instituição concessora</p>
+                <p className="text-[12px] font-medium text-subtle mb-2">Por instituição concessora</p>
                 <BarraRanking itens={dados.consignado.topInstituicoes} formatarValor={BRL} />
               </div>
             </div>

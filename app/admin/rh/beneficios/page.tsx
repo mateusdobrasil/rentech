@@ -478,7 +478,7 @@ export default function BeneficiosPage() {
         <div className="bg-white p-1.5 rounded-lg shadow-sm border border-line mb-6 inline-flex gap-1">
           {([['CADASTRO', '🎁 Cadastro de Benefícios'], ['MES', '📅 Benefícios por Mês'], ['RECESSOS', '🗓️ Recesso / Ausência']] as const).map(([valor, rotulo]) => (
             <button key={valor} onClick={() => setAbaPrincipal(valor)}
-              className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-colors ${abaPrincipal === valor ? 'bg-navy text-white' : 'text-gray-500 hover:text-navy'}`}>
+              className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-colors ${abaPrincipal === valor ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`}>
               {comIcones(rotulo)}
             </button>
           ))}
@@ -495,15 +495,15 @@ export default function BeneficiosPage() {
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
           <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
-            <p className="text-[12px] font-medium text-gray-400 mb-1">Funcionários</p>
+            <p className="text-[12px] font-medium text-subtle mb-1">Funcionários</p>
             <p className="text-2xl font-bold text-navy">{totais.total}</p>
           </div>
           <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
-            <p className="text-[12px] font-medium text-gray-400 mb-1">Sem nenhum benefício</p>
+            <p className="text-[12px] font-medium text-subtle mb-1">Sem nenhum benefício</p>
             <p className={`text-2xl font-bold ${totais.sem > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totais.sem}</p>
           </div>
           <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
-            <p className="text-[12px] font-medium text-gray-400 mb-1">Com benefício</p>
+            <p className="text-[12px] font-medium text-subtle mb-1">Com benefício</p>
             <p className={`text-2xl font-bold ${totais.com > 0 ? 'text-emerald-600' : 'text-amber-600'}`}>{totais.com}</p>
           </div>
         </div>
@@ -511,31 +511,31 @@ export default function BeneficiosPage() {
         {/* Barra de controles */}
         <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <input type="text" placeholder="Buscar funcionário..." value={busca} onChange={e => setBusca(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
-            <div className="flex bg-gray-100 p-1 rounded-lg">
+            <input type="text" placeholder="Buscar funcionário..." value={busca} onChange={e => setBusca(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+            <div className="flex bg-surface-muted p-1 rounded-lg">
               {(['TODOS', 'COM', 'SEM'] as const).map(f => (
-                <button key={f} onClick={() => setFiltro(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white' : 'text-gray-500'}`}>
+                <button key={f} onClick={() => setFiltro(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white' : 'text-muted'}`}>
                   {f === 'TODOS' ? 'Todos' : f === 'COM' ? 'Com benefício' : 'Sem benefício'}
                 </button>
               ))}
             </div>
-            <select value={filtroMeio} onChange={e => setFiltroMeio(e.target.value)} className="p-2.5 border border-gray-300 rounded-lg text-[11px] font-semibold text-gray-600 bg-surface-alt">
+            <select value={filtroMeio} onChange={e => setFiltroMeio(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               <option value="TODOS">Todos os meios</option>
               {meios.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}
             </select>
             <button onClick={() => setMostrarRemovidos(v => !v)} title="Benefícios removidos (desativados) — com histórico e opção de reativar"
-              className={`px-3 py-2.5 text-[11px] font-bold rounded-lg border transition-all ${mostrarRemovidos ? 'bg-gray-700 text-white border-gray-700' : 'bg-surface-alt text-gray-500 border-gray-300 hover:bg-gray-100'}`}>
+              className={`px-3 py-2.5 text-[11px] font-bold rounded-lg border transition-all ${mostrarRemovidos ? 'bg-gray-700 text-white border-gray-700' : 'bg-surface-alt text-muted border-line-strong hover:bg-surface-muted'}`}>
               {mostrarRemovidos ? <><Icone emoji="🙈" /> Ocultar removidos</> : <><Icone emoji="👁" /> Mostrar removidos</>} ({qtdRemovidos})
             </button>
             <select value={empresaSelecionada ?? ''} onChange={e => setEmpresaSelecionada(Number(e.target.value))} disabled={empresasCatalogoVisivel.length <= 1}
-              className="p-2.5 border border-gray-300 rounded-lg text-[11px] font-semibold text-gray-600 bg-surface-alt disabled:opacity-70">
+              className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           </div>
-          <button onClick={() => setMostrarCatalogos(!mostrarCatalogos)} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2.5 rounded-lg">
+          <button onClick={() => setMostrarCatalogos(!mostrarCatalogos)} className="text-[11px] font-bold bg-surface-muted hover:bg-line text-muted px-4 py-2.5 rounded-lg">
             <Icone emoji="⚙" /> Tipos e Meios
           </button>
-          <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} title="Competência dos benefícios" className="text-[11px] font-semibold p-2.5 border border-gray-300 rounded-lg bg-surface-alt" />
+          <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} title="Competência dos benefícios" className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           <button onClick={gerarGrid} className={botaoCls('primario', 'sm')}>
             <Icone emoji="📊" /> Gerar Grid
           </button>
@@ -546,11 +546,11 @@ export default function BeneficiosPage() {
 
         {/* Painel de catálogos (colapsável) */}
         {mostrarCatalogos && (
-          <div className="bg-white p-5 rounded-xl shadow-sm border-2 border-amber-200 mb-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-white p-5 rounded-xl shadow-sm border border-amber-200 mb-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <h3 className="text-xs font-bold text-navy mb-3">Tipos de benefício</h3>
               <div className="flex gap-2 mb-3">
-                <input type="text" value={novoTipo} onChange={e => setNovoTipo(e.target.value)} placeholder="Ex: Auxílio home office" className="flex-1 p-2 border border-gray-300 rounded text-sm uppercase" />
+                <input type="text" value={novoTipo} onChange={e => setNovoTipo(e.target.value)} placeholder="Ex: Auxílio home office" className="flex-1 text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 <button onClick={adicionarTipo} className={botaoCls('primario', 'sm')}>Add</button>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -560,7 +560,7 @@ export default function BeneficiosPage() {
             <div>
               <h3 className="text-xs font-bold text-navy mb-3">Meios de pagamento</h3>
               <div className="flex gap-2 mb-3">
-                <input type="text" value={novoMeio} onChange={e => setNovoMeio(e.target.value)} placeholder="Ex: Cartão VR" className="flex-1 p-2 border border-gray-300 rounded text-sm uppercase" />
+                <input type="text" value={novoMeio} onChange={e => setNovoMeio(e.target.value)} placeholder="Ex: Cartão VR" className="flex-1 text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 <button onClick={adicionarMeio} className={botaoCls('primario', 'sm')}>Add</button>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -573,9 +573,9 @@ export default function BeneficiosPage() {
         {/* Tabela principal */}
         <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
-            <div className="p-16 text-center text-gray-400 font-semibold">Carregando benefícios...</div>
+            <div className="p-16 text-center text-subtle font-semibold">Carregando benefícios...</div>
           ) : filtradas.length === 0 ? (
-            <div className="p-16 text-center text-gray-400 font-semibold">Nenhum funcionário neste filtro.</div>
+            <div className="p-16 text-center text-subtle font-semibold">Nenhum funcionário neste filtro.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className={tab.tabela}>
@@ -598,7 +598,7 @@ export default function BeneficiosPage() {
                     const celulaNome = (
                       <td className="px-3 py-2.5 align-top" rowSpan={qtdLinhas}>
                         <span className="font-bold text-navy block">{l.nome}</span>
-                        <span className="text-[12px] text-gray-400 font-medium">{l.cargo || '—'}</span>
+                        <span className="text-[12px] text-subtle font-medium">{l.cargo || '—'}</span>
                         {empresasCatalogoVisivel.length > 1 && (
                           <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>
                             <Icone emoji="🏭" /> {nomeEmpresa(l.empresaId)}
@@ -625,38 +625,38 @@ export default function BeneficiosPage() {
                             <tr key={b.id} className={`${zebra} ${bordaFinal(bi)}`}>
                               {bi === 0 && celulaNome}
                               <td className="px-3 py-2.5 text-[11px] font-semibold text-indigo-700 whitespace-nowrap">{b.tipo}</td>
-                              <td className="px-3 py-2.5 text-[12px] font-medium text-gray-500 whitespace-nowrap">{b.meio}</td>
+                              <td className="px-3 py-2.5 text-[12px] font-medium text-muted whitespace-nowrap">{b.meio}</td>
                               <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">
                                 <span className="font-bold text-navy">{BRL(b.valor)}</span>
-                                <span className="text-[11px] text-gray-400 font-semibold ml-1">{sufixo(b)}</span>
+                                <span className="text-[11px] text-subtle font-semibold ml-1">{sufixo(b)}</span>
                                 {avisoVrAbaixoDoMinimo(b.tipo, b.valor, b.modalidade, convencaoAtual) && (
                                   <span title={avisoVrAbaixoDoMinimo(b.tipo, b.valor, b.modalidade, convencaoAtual)!} className="block text-[11px] font-bold text-amber-700"><Icone emoji="⚠" /> abaixo do mínimo da convenção</span>
                                 )}
                               </td>
                               <td className="px-3 py-2.5 text-center whitespace-nowrap">
-                                <button onClick={() => abrirEdicao(l.nome, b)} title="Editar" className="text-gray-400 hover:text-indigo-600 px-1"><Icone emoji="✏️" /></button>
-                                <button onClick={() => verHistorico(b.id)} title="Histórico" className="text-gray-400 hover:text-indigo-600 px-1"><Icone emoji="🕐" /></button>
-                                <button onClick={() => removerBeneficio(b.id, b.tipo, l.nome)} title="Remover" className="text-gray-400 hover:text-red-600 px-1">✕</button>
-                                {bi === 0 && <button onClick={() => abrirNovo(l.nome)} title="Adicionar" className="text-gray-400 hover:text-emerald-600 px-1 font-bold">+</button>}
+                                <button onClick={() => abrirEdicao(l.nome, b)} title="Editar" className="text-subtle hover:text-indigo-600 px-1"><Icone emoji="✏️" /></button>
+                                <button onClick={() => verHistorico(b.id)} title="Histórico" className="text-subtle hover:text-indigo-600 px-1"><Icone emoji="🕐" /></button>
+                                <button onClick={() => removerBeneficio(b.id, b.tipo, l.nome)} title="Remover" className="text-subtle hover:text-red-600 px-1">✕</button>
+                                {bi === 0 && <button onClick={() => abrirNovo(l.nome)} title="Adicionar" className="text-subtle hover:text-emerald-600 px-1 font-bold">+</button>}
                               </td>
                             </tr>
                           ))
                         )}
                         {removidosVisiveis.map((b, ri) => (
                           <tr key={`rem-${b.id}`} className={`${zebra} ${bordaFinal((l.beneficiosFixos.length || 1) + ri)} opacity-60`}>
-                            <td className="px-3 py-2.5 text-[12px] font-medium text-gray-400 whitespace-nowrap">
+                            <td className="px-3 py-2.5 text-[12px] font-medium text-subtle whitespace-nowrap">
                               <span className="line-through">{b.tipo}</span>
-                              <span className="ml-2 text-[11px] font-bold bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded no-underline">
+                              <span className="ml-2 text-[11px] font-bold bg-line text-muted px-1.5 py-0.5 rounded no-underline">
                                 REMOVIDO{b.removidoEm ? ` ${new Date(b.removidoEm).toLocaleDateString('pt-BR')}` : ''}
                               </span>
                             </td>
-                            <td className="px-3 py-2.5 text-[12px] font-medium text-gray-400 whitespace-nowrap">{b.meio}</td>
-                            <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap text-gray-400">
+                            <td className="px-3 py-2.5 text-[12px] font-medium text-subtle whitespace-nowrap">{b.meio}</td>
+                            <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap text-subtle">
                               <span className="font-bold line-through">{BRL(b.valor)}</span>
                               <span className="text-[11px] font-semibold ml-1">{sufixo(b)}</span>
                             </td>
                             <td className="px-3 py-2.5 text-center whitespace-nowrap">
-                              <button onClick={() => verHistorico(b.id)} title="Histórico" className="text-gray-400 hover:text-indigo-600 px-1"><Icone emoji="🕐" /></button>
+                              <button onClick={() => verHistorico(b.id)} title="Histórico" className="text-subtle hover:text-indigo-600 px-1"><Icone emoji="🕐" /></button>
                               <button onClick={() => reativarBeneficio(b, l.nome)} title="Reativar com os valores de antes" className="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 px-2 py-1 rounded ml-1">↺ Reativar</button>
                             </td>
                           </tr>
@@ -670,7 +670,7 @@ export default function BeneficiosPage() {
           )}
         </div>
 
-        <p className="text-[11px] text-gray-400 font-medium mt-4 text-center">
+        <p className="text-[11px] text-subtle font-medium mt-4 text-center">
           VR e VT vêm da configuração de contrato e da ficha (calculados por dia no holerite). Os demais benefícios são fixos mensais, gerenciados aqui.
         </p>
         </>)}
@@ -680,10 +680,10 @@ export default function BeneficiosPage() {
       {mostrarGrid && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setMostrarGrid(false)}>
           <div className="bg-white rounded-xl shadow-xl max-w-6xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="flex flex-wrap justify-between items-center gap-3 p-5 border-b border-gray-200">
+            <div className="flex flex-wrap justify-between items-center gap-3 p-5 border-b border-line">
               <div>
                 <h2 className="text-base font-semibold text-navy"><Icone emoji="📊" /> Grid de Benefícios — {gridMesExibido.split('-').reverse().join('/')} · {nomeEmpresa(gridEmpresaExibida)}</h2>
-                <p className="text-sm text-gray-500">
+                <p className="text-sm text-muted">
                   {grid ? `${grid.diasUteis} dias úteis no mês · ${gridSelecionados.size} de ${grid.funcionarios.length} selecionado(s). Desmarque quem não deve receber.` : 'Carregando...'}
                 </p>
                 {grid && (
@@ -695,29 +695,29 @@ export default function BeneficiosPage() {
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
+                <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 <select value={gridBase} onChange={e => setGridBase(e.target.value as 'INICIO_MES' | 'ATUAL')}
                   title="Benefício é pago adiantado: para a competência atual/passada, o padrão é o cadastro da virada do mês"
-                  className="p-2 border border-gray-300 rounded-lg text-[11px] font-semibold text-gray-600 bg-surface-alt">
+                  className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="INICIO_MES">Cadastro em 01/{gridMes.slice(5)}</option>
                   <option value="ATUAL">Cadastro atual</option>
                 </select>
                 <button onClick={gerarGrid} className={`text-[11px] font-bold text-white px-3 py-2 rounded-lg ${gridDesatualizado ? 'bg-amber-500 animate-pulse' : 'bg-accent'}`}>Atualizar</button>
-                <button onClick={exportarCSV} disabled={!grid || gridSelecionados.size === 0} title="Planilha só para conferência — não grava nada" className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg disabled:opacity-50"><Icone emoji="⬇" /> Conferência</button>
+                <button onClick={exportarCSV} disabled={!grid || gridSelecionados.size === 0} title="Planilha só para conferência — não grava nada" className="text-[11px] font-bold bg-surface-muted hover:bg-line text-muted px-3 py-2 rounded-lg disabled:opacity-50"><Icone emoji="⬇" /> Conferência</button>
                 <button onClick={gerarBeneficio} disabled={!grid || gridSelecionados.size === 0 || gerandoBeneficio || carregandoGrid || gridDesatualizado}
                   title={gridDesatualizado ? 'Mês, base ou empresa alterados — clique em Atualizar antes de gerar' : 'Grava no banco, baixa o arquivo Flash e deixa o restante para o lote do Financeiro RH'}
                   className={botaoCls('sucesso', 'sm')}>
                   {gerandoBeneficio ? <><Icone emoji="⏳" /> Gerando...</> : `✓ Gerar Benefício (${gridSelecionados.size})`}
                 </button>
-                <button onClick={() => setMostrarGrid(false)} className="text-[11px] font-bold bg-gray-100 px-3 py-2 rounded-lg">Fechar</button>
+                <button onClick={() => setMostrarGrid(false)} className="text-[11px] font-bold bg-surface-muted px-3 py-2 rounded-lg">Fechar</button>
               </div>
             </div>
 
             <div className="overflow-auto p-5">
               {carregandoGrid ? (
-                <p className="text-center py-12 text-gray-400 font-semibold ">Calculando...</p>
+                <p className="text-center py-12 text-subtle font-semibold ">Calculando...</p>
               ) : !grid || grid.funcionarios.length === 0 ? (
-                <p className="text-center py-12 text-gray-400 font-semibold ">Nenhum benefício cadastrado.</p>
+                <p className="text-center py-12 text-subtle font-semibold ">Nenhum benefício cadastrado.</p>
               ) : (
                 <table className={tab.tabela}>
                   <thead>
@@ -761,17 +761,17 @@ export default function BeneficiosPage() {
                           </div>
                         </td>
                         {grid.colunas.map(c => (
-                          <td key={c} className="p-2.5 text-right tabular-nums text-gray-700 whitespace-nowrap">
+                          <td key={c} className="p-2.5 text-right tabular-nums text-ink whitespace-nowrap">
                             {f.valores[c] ? (
                               <>
-                                {f.detalhes?.[c] && <span className="text-[11px] text-gray-400 font-medium mr-1.5">{f.detalhes[c]}</span>}
+                                {f.detalhes?.[c] && <span className="text-[11px] text-subtle font-medium mr-1.5">{f.detalhes[c]}</span>}
                                 {BRL(f.valores[c])}
                               </>
-                            ) : <span className="text-gray-300">—</span>}
+                            ) : <span className="text-subtle">—</span>}
                           </td>
                         ))}
-                        <td className="px-3 py-2.5 text-right font-semibold text-[#E85A28] tabular-nums whitespace-nowrap bg-orange-50/50">{f.totalFlash ? BRL(f.totalFlash) : <span className="text-gray-300">—</span>}</td>
-                        <td className="px-3 py-2.5 text-right font-semibold text-emerald-700 tabular-nums whitespace-nowrap bg-emerald-50/50">{f.totalLote ? BRL(f.totalLote) : <span className="text-gray-300">—</span>}</td>
+                        <td className="px-3 py-2.5 text-right font-semibold text-[#E85A28] tabular-nums whitespace-nowrap bg-orange-50/50">{f.totalFlash ? BRL(f.totalFlash) : <span className="text-subtle">—</span>}</td>
+                        <td className="px-3 py-2.5 text-right font-semibold text-emerald-700 tabular-nums whitespace-nowrap bg-emerald-50/50">{f.totalLote ? BRL(f.totalLote) : <span className="text-subtle">—</span>}</td>
                         <td className="px-3 py-2.5 text-right font-bold text-indigo-700 tabular-nums whitespace-nowrap bg-indigo-50/50">{BRL(f.total)}</td>
                       </tr>
                       );
@@ -799,26 +799,26 @@ export default function BeneficiosPage() {
       {modalPedidosAberto && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setModalPedidosAberto(false)}>
           <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="flex justify-between items-center p-5 border-b border-gray-200">
+            <div className="flex justify-between items-center p-5 border-b border-line">
               <div>
                 <h2 className="text-base font-semibold text-navy"><Icone emoji="🧾" /> Pedidos Flash — {gridMes}</h2>
-                <p className="text-sm text-gray-500">Cada &quot;Gerar Benefício&quot; com Cartão Flash gera um pedido. Depois de pagar na plataforma da Flash, confirme aqui. Cancelar libera a pessoa para gerar de novo.</p>
+                <p className="text-sm text-muted">Cada &quot;Gerar Benefício&quot; com Cartão Flash gera um pedido. Depois de pagar na plataforma da Flash, confirme aqui. Cancelar libera a pessoa para gerar de novo.</p>
               </div>
               <div className="flex items-center gap-2">
-                <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
+                <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 <button onClick={carregarPedidosFlash} className={botaoCls('primario', 'sm')}>Atualizar</button>
-                <button onClick={() => setModalPedidosAberto(false)} className="text-[11px] font-bold bg-gray-100 px-3 py-2 rounded-lg">Fechar</button>
+                <button onClick={() => setModalPedidosAberto(false)} className="text-[11px] font-bold bg-surface-muted px-3 py-2 rounded-lg">Fechar</button>
               </div>
             </div>
 
             <div className="overflow-auto p-5 flex-1 space-y-3">
               {carregandoPedidos ? (
-                <p className="text-center py-12 text-gray-400 font-semibold ">Carregando...</p>
+                <p className="text-center py-12 text-subtle font-semibold ">Carregando...</p>
               ) : pedidosFlash.length === 0 ? (
-                <p className="text-center py-12 text-gray-400 font-semibold ">Nenhum pedido Flash gerado neste mês.</p>
+                <p className="text-center py-12 text-subtle font-semibold ">Nenhum pedido Flash gerado neste mês.</p>
               ) : pedidosFlash.map(pd => {
                 const itensPedido: any[] = Array.isArray(pd.itens) ? pd.itens : [];
-                const corStatus = pd.status === 'PAGO' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : pd.status === 'CANCELADO' ? 'bg-gray-50 text-gray-400 ring-gray-200' : 'bg-amber-50 text-amber-700 ring-amber-200';
+                const corStatus = pd.status === 'PAGO' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : pd.status === 'CANCELADO' ? 'bg-surface-alt text-subtle ring-line' : 'bg-amber-50 text-amber-700 ring-amber-200';
                 return (
                   <div key={pd.id} className={`border border-line rounded-lg ${pd.status === 'CANCELADO' ? 'opacity-50' : ''}`}>
                     <div className="flex flex-wrap items-center gap-3 p-3">
@@ -827,10 +827,10 @@ export default function BeneficiosPage() {
                       </span>
                       <div className="flex-1 min-w-[180px]">
                         <span className="font-bold text-navy text-sm">Pedido #{pd.id}</span>
-                        <span className="text-[11px] text-gray-500 ml-2">
+                        <span className="text-[11px] text-muted ml-2">
                           {pd.qtd_funcionarios} funcionário(s) · {BRL(Number(pd.valor_total))} · gerado {new Date(pd.gerado_em).toLocaleString('pt-BR')}{pd.gerado_por ? ` por ${pd.gerado_por}` : ''}
                         </span>
-                        {pd.status === 'PAGO' && pd.confirmado_por && <span className="block text-[11px] text-gray-400">Confirmado por {pd.confirmado_por}</span>}
+                        {pd.status === 'PAGO' && pd.confirmado_por && <span className="block text-[11px] text-subtle">Confirmado por {pd.confirmado_por}</span>}
                       </div>
                       <button onClick={() => setPedidoExpandido(pedidoExpandido === pd.id ? null : pd.id)} className="text-[11px] font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1.5 rounded-lg">
                         {pedidoExpandido === pd.id ? 'Ocultar' : 'Ver nomes'}
@@ -838,9 +838,9 @@ export default function BeneficiosPage() {
                       {pd.status === 'GERADO' && (
                         <>
                           <input type="date" value={dataPagtoPedido[pd.id] || hojeIso()} onChange={e => setDataPagtoPedido(prev => ({ ...prev, [pd.id]: e.target.value }))}
-                            title="Data em que o pedido foi pago na Flash" className="p-1.5 border border-gray-300 rounded-lg text-[11px] font-semibold bg-surface-alt" />
+                            title="Data em que o pedido foi pago na Flash" className="p-1.5 border border-line-strong rounded-lg text-[11px] font-semibold bg-surface-alt" />
                           <button onClick={() => confirmarPedidoFlash(pd)} className={botaoCls('sucesso', 'sm')}>✓ Confirmar pagamento</button>
-                          <button onClick={() => cancelarPedidoFlash(pd)} title="Arquivo gerado mas não vai ser pago" className="text-[11px] font-bold text-gray-500 hover:text-red-600 px-2 py-1.5">Cancelar</button>
+                          <button onClick={() => cancelarPedidoFlash(pd)} title="Arquivo gerado mas não vai ser pago" className="text-[11px] font-bold text-muted hover:text-red-600 px-2 py-1.5">Cancelar</button>
                         </>
                       )}
                     </div>
@@ -850,7 +850,7 @@ export default function BeneficiosPage() {
                           {itensPedido.map((l, idx) => (
                             <tr key={l.cpf || l.nome} className={idx % 2 === 0 ? 'bg-white' : 'bg-surface-alt'}>
                               <td className="px-3 py-2 pl-4 font-bold text-navy whitespace-nowrap">{l.nome}</td>
-                              <td className="px-3 py-2 text-gray-500 whitespace-nowrap">{l.cpf}</td>
+                              <td className="px-3 py-2 text-muted whitespace-nowrap">{l.cpf}</td>
                               <td className="px-3 py-2 pr-4 text-right font-bold text-indigo-700 tabular-nums whitespace-nowrap">{BRL(Number(l.total))}</td>
                             </tr>
                           ))}
@@ -870,27 +870,27 @@ export default function BeneficiosPage() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setModalFunc(null)}>
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
             <h2 className="text-base font-semibold text-navy mb-1">{editId ? 'Editar benefício' : 'Conceder benefício'}</h2>
-            <p className="text-sm text-gray-500 mb-4">{modalFunc}</p>
+            <p className="text-sm text-muted mb-4">{modalFunc}</p>
             <div className="space-y-3">
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Tipo</label>
-                <select value={formTipo} onChange={e => setFormTipo(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
+                <label className="block text-[12px] font-medium text-muted mb-1">Tipo</label>
+                <select value={formTipo} onChange={e => setFormTipo(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">— Selecione —</option>
                   {tipos.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Meio de pagamento</label>
-                <select value={formMeio} onChange={e => setFormMeio(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white">
+                <label className="block text-[12px] font-medium text-muted mb-1">Meio de pagamento</label>
+                <select value={formMeio} onChange={e => setFormMeio(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">— Selecione —</option>
                   {meios.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Modalidade</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Modalidade</label>
                 <div className="grid grid-cols-3 gap-2">
                   {([['VALOR_UNICO', 'Valor único'], ['POR_DIARIA', 'Dias úteis'], ['DIAS_FIXOS', 'Dias fixos']] as const).map(([val, lbl]) => (
-                    <button key={val} type="button" onClick={() => setFormModalidade(val)} className={`p-2 rounded-lg text-[11px] font-bold border-2 transition-all ${formModalidade === val ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-gray-200 text-gray-400'}`}>
+                    <button key={val} type="button" onClick={() => setFormModalidade(val)} className={`p-2 rounded-lg text-[11px] font-bold border-2 transition-all ${formModalidade === val ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-line text-subtle'}`}>
                       {lbl}
                     </button>
                   ))}
@@ -898,15 +898,15 @@ export default function BeneficiosPage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[12px] font-medium text-gray-500 mb-1">
+                  <label className="block text-[12px] font-medium text-muted mb-1">
                     {formModalidade === 'VALOR_UNICO' ? 'Valor mensal (R$)' : 'Valor da diária (R$)'}
                   </label>
-                  <input type="text" inputMode="numeric" placeholder="0,00" value={formValor} onChange={e => setFormValor(mascaraMoedaBR(e.target.value))} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold text-right tabular-nums" />
+                  <input type="text" inputMode="numeric" placeholder="0,00" value={formValor} onChange={e => setFormValor(mascaraMoedaBR(e.target.value))} className="w-full text-sm text-right tabular-nums h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 {formModalidade === 'DIAS_FIXOS' && (
                   <div>
-                    <label className="block text-[12px] font-medium text-gray-500 mb-1">Qtd. de dias</label>
-                    <input type="number" step="1" value={formQtdDias} onChange={e => setFormQtdDias(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold" />
+                    <label className="block text-[12px] font-medium text-muted mb-1">Qtd. de dias</label>
+                    <input type="number" step="1" value={formQtdDias} onChange={e => setFormQtdDias(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   </div>
                 )}
               </div>
@@ -919,12 +919,12 @@ export default function BeneficiosPage() {
                 <p className="text-[11px] font-semibold text-indigo-600 ">Total: {BRL((lerMoedaBR(formValor) || 0) * Number(formQtdDias))} ({BRL((lerMoedaBR(formValor) || 0))}/dia × {formQtdDias} dias)</p>
               )}
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Observação (opcional)</label>
-                <input type="text" value={formObs} onChange={e => setFormObs(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Observação (opcional)</label>
+                <input type="text" value={formObs} onChange={e => setFormObs(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
             </div>
             <div className="flex gap-2 mt-5">
-              <button onClick={() => { setModalFunc(null); setEditId(null); }} className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs py-3 rounded-lg">Cancelar</button>
+              <button onClick={() => { setModalFunc(null); setEditId(null); }} className="flex-1 bg-surface-muted hover:bg-line text-muted font-bold text-xs py-3 rounded-lg">Cancelar</button>
               <button onClick={salvarBeneficio} disabled={salvando} className={`${botaoCls('primario', 'sm')} flex-1`}>
                 {salvando ? 'Salvando...' : editId ? 'Salvar' : 'Conceder'}
               </button>
@@ -939,26 +939,26 @@ export default function BeneficiosPage() {
           <div className="bg-white rounded-xl shadow-xl max-w-lg w-full p-6" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-base font-semibold text-navy">Histórico do benefício</h2>
-              <button onClick={() => setHistAberto(null)} className="text-[11px] font-bold bg-gray-100 px-3 py-1.5 rounded-lg">Fechar</button>
+              <button onClick={() => setHistAberto(null)} className="text-[11px] font-bold bg-surface-muted px-3 py-1.5 rounded-lg">Fechar</button>
             </div>
             {historico.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-8">Sem registros.</p>
+              <p className="text-sm text-subtle text-center py-8">Sem registros.</p>
             ) : (
               <div className="space-y-2 max-h-96 overflow-y-auto">
                 {historico.map(h => (
-                  <div key={h.id} className="border border-gray-200 rounded-lg p-3 text-sm">
+                  <div key={h.id} className="border border-line rounded-lg p-3 text-sm">
                     <div className="flex justify-between items-center">
                       <span className="font-semibold text-navy text-[11px]">{h.acao.replace(/_/g, ' ')}</span>
-                      <span className="text-[11px] text-gray-400 font-semibold">{new Date(h.alterado_em).toLocaleString('pt-BR')}</span>
+                      <span className="text-[11px] text-subtle font-semibold">{new Date(h.alterado_em).toLocaleString('pt-BR')}</span>
                     </div>
-                    {h.acao === 'VALOR_ALTERADO' && <p className="text-[11px] text-gray-600 mt-1">{BRL(Number(h.valor_anterior))} → <strong>{BRL(Number(h.valor_novo))}</strong></p>}
-                    {h.acao === 'MEIO_ALTERADO' && <p className="text-[11px] text-gray-600 mt-1">{h.meio_anterior} → <strong>{h.meio_novo}</strong></p>}
+                    {h.acao === 'VALOR_ALTERADO' && <p className="text-[11px] text-muted mt-1">{BRL(Number(h.valor_anterior))} → <strong>{BRL(Number(h.valor_novo))}</strong></p>}
+                    {h.acao === 'MEIO_ALTERADO' && <p className="text-[11px] text-muted mt-1">{h.meio_anterior} → <strong>{h.meio_novo}</strong></p>}
                     {h.acao === 'MODALIDADE_ALTERADA' && (() => {
                       const rotulo = (m: string | null, d: number | null) => m === 'POR_DIARIA' ? 'por diária' : m === 'DIAS_FIXOS' ? `dias fixos ×${d ?? '?'}` : 'valor único (mês)';
-                      return <p className="text-[11px] text-gray-600 mt-1">{rotulo(h.modalidade_anterior, h.qtd_dias_anterior)} → <strong>{rotulo(h.modalidade_nova, h.qtd_dias_novo)}</strong></p>;
+                      return <p className="text-[11px] text-muted mt-1">{rotulo(h.modalidade_anterior, h.qtd_dias_anterior)} → <strong>{rotulo(h.modalidade_nova, h.qtd_dias_novo)}</strong></p>;
                     })()}
-                    {h.acao === 'CRIADO' && <p className="text-[11px] text-gray-600 mt-1">Criado com {BRL(Number(h.valor_novo))} via {h.meio_novo}</p>}
-                    {h.alterado_por && <p className="text-[11px] text-gray-400 mt-1">por {h.alterado_por}</p>}
+                    {h.acao === 'CRIADO' && <p className="text-[11px] text-muted mt-1">Criado com {BRL(Number(h.valor_novo))} via {h.meio_novo}</p>}
+                    {h.alterado_por && <p className="text-[11px] text-subtle mt-1">por {h.alterado_por}</p>}
                   </div>
                 ))}
               </div>

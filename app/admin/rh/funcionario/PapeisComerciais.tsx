@@ -43,12 +43,12 @@ export default function PapeisComerciais({ funcionarioId, accessToken, cpfAltera
     toast(`${papel[0].toUpperCase()}${papel.slice(1)} ${valor ? 'marcado' : 'desmarcado'}.`, 'success');
   };
 
-  const caixa = 'flex items-center gap-2 text-[12px] font-medium text-gray-600';
+  const caixa = 'flex items-center gap-2 text-[12px] font-medium text-muted';
   return (
     <div className="col-span-2 bg-white p-2.5 rounded-lg border border-indigo-100 space-y-2">
-      <div className="text-[12px] font-medium text-gray-500"><Icone emoji="💼" /> Papéis comerciais — grava na hora</div>
+      <div className="text-[12px] font-medium text-muted"><Icone emoji="💼" /> Papéis comerciais — grava na hora</div>
       {erro && <p className="text-[11px] font-semibold text-red-600">{erro}</p>}
-      {!p && !erro && <p className="text-[11px] text-gray-400">Carregando…</p>}
+      {!p && !erro && <p className="text-[11px] text-subtle">Carregando…</p>}
       {p && (
         <>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
@@ -65,7 +65,7 @@ export default function PapeisComerciais({ funcionarioId, accessToken, cpfAltera
               <Icone emoji="🏭" /> Fornecedor{gravando === 'fornecedor' && '…'}
             </label>
           </div>
-          <div className="text-[11px] text-gray-500 space-y-0.5">
+          <div className="text-[11px] text-muted space-y-0.5">
             {p.colaborador && (
               <p>Vendedor: cadastro nº {p.colaborador.id} ({p.colaborador.origem === 'SISTEMA' ? 'criado no sistema' : 'do P2S'}){!p.vendedor ? ' — histórico (desmarcado: fica só nas fichas antigas, carteira e comissões)' : p.colaborador.status_colaborador === 'I' ? ' — histórico (funcionário desligado)' : ''}. Carteira, comissões e fichas usam este cadastro.</p>
             )}

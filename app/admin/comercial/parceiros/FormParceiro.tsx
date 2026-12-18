@@ -175,8 +175,8 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
     onSalvo(id);
   };
 
-  const inp = 'w-full border border-line-strong rounded-lg px-3 py-2 text-sm disabled:bg-surface-alt disabled:text-gray-600';
-  const lab = 'block text-[12px] font-medium text-gray-500 mb-1';
+  const inp = 'w-full border border-line-strong rounded-lg px-3 py-2 text-sm disabled:bg-surface-alt disabled:text-muted';
+  const lab = 'block text-[12px] font-medium text-muted mb-1';
   const sec = 'text-xs font-medium text-navy mb-2';
   const btnMini = 'text-[11px] font-medium px-3 py-2 rounded-lg border border-accent text-accent hover:bg-blue-50 disabled:opacity-40 whitespace-nowrap';
   const titulo = parceiroId ? `${f.nome_exibicao || f.nome_completo || 'Parceiro'}${info.codigo ? ` · código ${info.codigo}` : ''}` : 'Novo cliente / fornecedor';
@@ -184,13 +184,13 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
   return (
     <Modal open={aberto} onClose={onClose} title={titulo} maxWidthClassName="max-w-4xl"
       footer={<div className="flex flex-col md:flex-row justify-between gap-2 md:items-center">
-        <span className="text-[11px] text-gray-500">{parceiroId ? `Origem: ${info.origem === 'SISTEMA' ? 'cadastro do sistema' : 'veio do P2S (agora editado só aqui)'}` : 'Cadastro feito no sistema (origem SISTEMA).'}</span>
+        <span className="text-[11px] text-muted">{parceiroId ? `Origem: ${info.origem === 'SISTEMA' ? 'cadastro do sistema' : 'veio do P2S (agora editado só aqui)'}` : 'Cadastro feito no sistema (origem SISTEMA).'}</span>
         <div className="flex gap-2 justify-end">
           <button onClick={onClose} className={botaoCls('secundario', 'sm')}>Cancelar</button>
           <button onClick={salvar} disabled={salvando || carregando || (editavel && !!duplicado)} className={botaoCls('primario', 'sm')}>{salvando ? 'Salvando…' : editavel ? 'Salvar' : (f.flag_cliente ? 'Salvar carteira e ramo' : 'Salvar ramo')}</button>
         </div>
       </div>}>
-      {carregando ? <p className="text-sm text-gray-500">Carregando…</p> : (
+      {carregando ? <p className="text-sm text-muted">Carregando…</p> : (
         <div className="space-y-6">
           {motivo && <p className="text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{motivo}</p>}
 
@@ -235,7 +235,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
           {(f.flag_fornecedor || f.flag_transportadora || ramos.length > 0) && (
             <section>
               <h3 className={sec}>Ramo / serviço</h3>
-              <p className="text-[11px] text-gray-500 -mt-1 mb-2">O que este parceiro faz para nós — serve para achar, por exemplo, todas as gráficas na lista.{ro ? ' Pode ser marcado mesmo em cadastro do P2S.' : ''}</p>
+              <p className="text-[11px] text-muted -mt-1 mb-2">O que este parceiro faz para nós — serve para achar, por exemplo, todas as gráficas na lista.{ro ? ' Pode ser marcado mesmo em cadastro do P2S.' : ''}</p>
               {ramosAviso ? (
                 <p className="text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{ramosAviso}</p>
               ) : (
@@ -245,7 +245,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
                       const marcado = ramos.includes(r.id);
                       return (
                         <button key={r.id} type="button" onClick={() => alternarRamo(r.id)} aria-pressed={marcado}
-                          className={`text-[11px] font-semibold px-3 py-1.5 rounded-full border transition-colors ${marcado ? 'bg-accent border-accent text-white' : 'bg-white border-line-strong text-gray-600 hover:border-accent'}`}>
+                          className={`text-[11px] font-semibold px-3 py-1.5 rounded-full border transition-colors ${marcado ? 'bg-accent border-accent text-white' : 'bg-white border-line-strong text-muted hover:border-accent'}`}>
                           {marcado ? '✓ ' : ''}{r.nome}
                         </button>
                       );
@@ -262,7 +262,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
 
           <section>
             <h3 className={sec}>Endereço principal</h3>
-            <p className="text-[11px] text-gray-500 -mt-1 mb-2">É o endereço que sai na proposta, no contrato e na nota fiscal.</p>
+            <p className="text-[11px] text-muted -mt-1 mb-2">É o endereço que sai na proposta, no contrato e na nota fiscal.</p>
             <div className="grid md:grid-cols-6 gap-3">
               <div className="md:col-span-2">
                 <label className={lab}>CEP</label>
@@ -285,7 +285,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
             <div className="grid md:grid-cols-2 gap-3">
               <div><label className={lab}>Telefone principal</label><input value={f.telefone1} disabled={ro} onChange={e => muda({ telefone1: e.target.value })} className={inp} /></div>
               <div><label className={lab}>Outro telefone</label><input value={f.telefone2} disabled={ro} onChange={e => muda({ telefone2: e.target.value })} className={inp} /></div>
-              <div><label className={lab}>E-mail principal</label><input value={f.email1} disabled={ro} onChange={e => muda({ email1: e.target.value })} className={inp} /><p className="text-[11px] text-gray-400 mt-1">Com ele (ou o e-mail de um contato) o cliente entra no Portal do Cliente.</p></div>
+              <div><label className={lab}>E-mail principal</label><input value={f.email1} disabled={ro} onChange={e => muda({ email1: e.target.value })} className={inp} /><p className="text-[11px] text-subtle mt-1">Com ele (ou o e-mail de um contato) o cliente entra no Portal do Cliente.</p></div>
               <div><label className={lab}>Outro e-mail (financeiro, NF…)</label><input value={f.email2} disabled={ro} onChange={e => muda({ email2: e.target.value })} className={inp} /></div>
               <div className="md:col-span-2"><label className={lab}>Site</label><input value={f.site} disabled={ro} onChange={e => muda({ site: e.target.value })} className={inp} /></div>
             </div>
@@ -296,7 +296,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
               <h3 className={sec + ' mb-0'}>Contatos</h3>
               {!ro && <button type="button" onClick={() => muda({ contatos: [...f.contatos, { nome: '', cargo: '', departamento: '', telefone: '', email: '', principal: f.contatos.length === 0 }] })} className={btnMini}>+ Contato</button>}
             </div>
-            {f.contatos.length === 0 && <p className="text-xs text-gray-400">Nenhum contato.</p>}
+            {f.contatos.length === 0 && <p className="text-xs text-subtle">Nenhum contato.</p>}
             <div className="space-y-2">
               {f.contatos.map((c, i) => {
                 const mudaC = (p: Partial<Contato>) => muda({ contatos: f.contatos.map((x, j) => (j === i ? { ...x, ...p } : p.principal ? { ...x, principal: false } : x)) });
@@ -319,7 +319,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
               <h3 className={sec + ' mb-0'}>Outros endereços (entrega, cobrança…)</h3>
               {!ro && <button type="button" onClick={() => muda({ enderecos: [...f.enderecos, { tipo: 'ENTREGA', endereco_completo: '', cidade: '', estado: '', cep: '', observacoes: '' }] })} className={btnMini}>+ Endereço</button>}
             </div>
-            {f.enderecos.length === 0 && <p className="text-xs text-gray-400">Nenhum outro endereço.</p>}
+            {f.enderecos.length === 0 && <p className="text-xs text-subtle">Nenhum outro endereço.</p>}
             <div className="space-y-2">
               {f.enderecos.map((e, i) => {
                 const mudaE = (p: Partial<Endereco>) => muda({ enderecos: f.enderecos.map((x, j) => (j === i ? { ...x, ...p } : x)) });
@@ -345,7 +345,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
                 {f.vendedor_id && !vendedores.some(v => v.id === f.vendedor_id) && <option value={f.vendedor_id}>Vendedor #{f.vendedor_id} (inativo)</option>}
                 {vendedores.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
               </select>
-              <p className="text-[11px] text-gray-400 mt-1">O vendedor padrão só vê e atende os clientes da carteira dele. Sem carteira, o cliente entra na carteira de quem fizer a primeira ficha.</p>
+              <p className="text-[11px] text-subtle mt-1">O vendedor padrão só vê e atende os clientes da carteira dele. Sem carteira, o cliente entra na carteira de quem fizer a primeira ficha.</p>
             </section>
           )}
 

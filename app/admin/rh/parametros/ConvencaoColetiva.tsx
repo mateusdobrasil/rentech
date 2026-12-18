@@ -105,10 +105,10 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
   const campo = (k: string) => (e: any) => setForm(f => ({ ...(f as Form), [k]: e.target.value }));
   const numInput = (k: string, label: string, opts: { step?: string; dica?: string } = {}) => (
     <div>
-      <label className="block text-[12px] font-medium text-gray-500 mb-1">{label}</label>
+      <label className="block text-[12px] font-medium text-muted mb-1">{label}</label>
       <input type="number" min="0" step={opts.step || '1'} value={form?.[k] ?? ''} onChange={campo(k)}
-        className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-bold text-navy" />
-      {opts.dica && <p className="text-[12px] font-medium text-gray-400 mt-1">{opts.dica}</p>}
+        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+      {opts.dica && <p className="text-[12px] font-medium text-subtle mt-1">{opts.dica}</p>}
     </div>
   );
 
@@ -141,7 +141,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
     <div className="p-4 md:px-8 pb-8 flex-grow max-w-[1200px] mx-auto w-full flex flex-col lg:flex-row gap-6">
       {/* LISTA */}
       <aside className="w-full lg:w-1/3 flex-shrink-0 space-y-4">
-        <div className="bg-navy p-5 rounded-xl shadow-md text-white">
+        <div className="bg-navy p-5 rounded-xl shadow-sm text-white">
           <h2 className="font-bold mb-2">Convenções Coletivas</h2>
           <p className="text-xs text-blue-200 mb-4">Uma por vigência. O sistema usa a convenção que vale na data de cada fato (agendamento, rescisão…).</p>
           <button onClick={() => { setLeitura(null); setForm(formVazio(convencoes[0] || null)); }} className="w-full bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs py-3 rounded-lg transition-all shadow-sm">
@@ -149,12 +149,12 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
           </button>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
-          {convencoes.length === 0 && <p className="p-6 text-center text-xs font-semibold text-gray-400 ">Nenhuma convenção cadastrada.</p>}
+          {convencoes.length === 0 && <p className="p-6 text-center text-xs font-semibold text-subtle ">Nenhuma convenção cadastrada.</p>}
           {convencoes.map(c => (
-            <div key={c.id} className={`p-4 border-b border-line hover:bg-gray-50 flex justify-between items-center gap-2 ${form?.id === c.id ? 'bg-blue-50' : ''}`}>
+            <div key={c.id} className={`p-4 border-b border-line hover:bg-surface-alt flex justify-between items-center gap-2 ${form?.id === c.id ? 'bg-blue-50' : ''}`}>
               <button onClick={() => { setLeitura(null); setForm({ ...c }); }} className="text-left w-full">
                 <span className="font-semibold text-navy text-sm block">{c.nome}</span>
-                <span className="text-[11px] font-semibold text-gray-500 block">{formatarDataBR(c.vigencia_inicio)} a {formatarDataBR(c.vigencia_fim)}</span>
+                <span className="text-[11px] font-semibold text-muted block">{formatarDataBR(c.vigencia_inicio)} a {formatarDataBR(c.vigencia_fim)}</span>
                 {vigente?.id === c.id && <span className="text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 bg-emerald-100 text-emerald-700"><Icone emoji="✔" /> Vigente</span>}
               </button>
               <button onClick={() => excluir(c)} className="text-red-500 font-semibold text-xs hover:bg-red-50 px-2 py-1 rounded">X</button>
@@ -170,14 +170,14 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
             <div className="space-y-4">
               <h2 className="text-lg font-semibold text-navy border-b-2 border-line pb-4">Vigente: {vigente.nome}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200"><b className="text-[12px] text-gray-500 block">Horas extras (mínimo)</b>Semana {vigente.extra_semana_pct}% · Sábado {vigente.extra_sabado_pct}% · Dom/feriado {vigente.extra_dom_fer_pct}%</div>
-                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200"><b className="text-[12px] text-gray-500 block">Início das férias</b>{vigente.ferias_inicio_restrito ? 'Não pode começar sexta, sábado, domingo ou feriado (salvo dia normal de trabalho)' : 'Sem restrição'}</div>
-                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200"><b className="text-[12px] text-gray-500 block">Piso salarial</b>{BRL(vigente.piso_salarial)}{vigente.piso_horas_mes ? ` (${vigente.piso_horas_mes}h)` : ''}</div>
-                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200"><b className="text-[12px] text-gray-500 block">VR mínimo por dia</b>{BRL(vigente.vr_minimo_dia)}</div>
-                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200"><b className="text-[12px] text-gray-500 block">Adiantamento / VT</b>Adiantamento ≥ {vigente.adiantamento_min_pct ?? '—'}% · Desconto VT ≤ {vigente.vt_desconto_max_pct ?? '—'}%</div>
-                <div className="p-3 rounded-lg bg-gray-50 border border-gray-200"><b className="text-[12px] text-gray-500 block">Aviso prévio</b>{vigente.aviso_dias_base} + {vigente.aviso_dias_por_ano}/ano, até {vigente.aviso_dias_max}{vigente.aviso_especial_dias ? ` · Especial: ${vigente.aviso_especial_dias} dias (≥ ${vigente.aviso_especial_idade} anos e > ${vigente.aviso_especial_anos_casa} anos de casa)` : ''}</div>
+                <div className="p-3 rounded-lg bg-surface-alt border border-line"><b className="text-[12px] text-muted block">Horas extras (mínimo)</b>Semana {vigente.extra_semana_pct}% · Sábado {vigente.extra_sabado_pct}% · Dom/feriado {vigente.extra_dom_fer_pct}%</div>
+                <div className="p-3 rounded-lg bg-surface-alt border border-line"><b className="text-[12px] text-muted block">Início das férias</b>{vigente.ferias_inicio_restrito ? 'Não pode começar sexta, sábado, domingo ou feriado (salvo dia normal de trabalho)' : 'Sem restrição'}</div>
+                <div className="p-3 rounded-lg bg-surface-alt border border-line"><b className="text-[12px] text-muted block">Piso salarial</b>{BRL(vigente.piso_salarial)}{vigente.piso_horas_mes ? ` (${vigente.piso_horas_mes}h)` : ''}</div>
+                <div className="p-3 rounded-lg bg-surface-alt border border-line"><b className="text-[12px] text-muted block">VR mínimo por dia</b>{BRL(vigente.vr_minimo_dia)}</div>
+                <div className="p-3 rounded-lg bg-surface-alt border border-line"><b className="text-[12px] text-muted block">Adiantamento / VT</b>Adiantamento ≥ {vigente.adiantamento_min_pct ?? '—'}% · Desconto VT ≤ {vigente.vt_desconto_max_pct ?? '—'}%</div>
+                <div className="p-3 rounded-lg bg-surface-alt border border-line"><b className="text-[12px] text-muted block">Aviso prévio</b>{vigente.aviso_dias_base} + {vigente.aviso_dias_por_ano}/ano, até {vigente.aviso_dias_max}{vigente.aviso_especial_dias ? ` · Especial: ${vigente.aviso_especial_dias} dias (≥ ${vigente.aviso_especial_idade} anos e > ${vigente.aviso_especial_anos_casa} anos de casa)` : ''}</div>
               </div>
-              {vigente.observacoes && <p className="text-xs text-gray-600 whitespace-pre-line">{vigente.observacoes}</p>}
+              {vigente.observacoes && <p className="text-xs text-muted whitespace-pre-line">{vigente.observacoes}</p>}
               <div className="flex gap-4">
                 <button onClick={() => { setLeitura(null); setForm({ ...vigente }); }} className="text-xs font-bold text-accent hover:underline"><Icone emoji="✏️" /> Editar</button>
                 {vigente.arquivo_path && <button onClick={() => verPdf(vigente.arquivo_path!)} className="text-xs font-bold text-accent hover:underline"><Icone emoji="📄" /> Ver PDF</button>}
@@ -216,32 +216,32 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2">
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Nome</label>
-                <input type="text" value={form.nome || ''} onChange={campo('nome')} className="w-full p-3 border border-gray-300 rounded-lg text-sm font-bold bg-gray-50" placeholder="Convenção Coletiva 2027/2028" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Nome</label>
+                <input type="text" value={form.nome || ''} onChange={campo('nome')} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" placeholder="Convenção Coletiva 2027/2028" />
               </div>
               <div className="md:col-span-2">
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Sindicatos</label>
-                <input type="text" value={form.sindicato || ''} onChange={campo('sindicato')} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" placeholder="SINDIEVENTOS × SINDIPROM" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Sindicatos</label>
+                <input type="text" value={form.sindicato || ''} onChange={campo('sindicato')} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" placeholder="SINDIEVENTOS × SINDIPROM" />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Vigência — início</label>
-                <input type="date" value={form.vigencia_inicio || ''} onChange={campo('vigencia_inicio')} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Vigência — início</label>
+                <input type="date" value={form.vigencia_inicio || ''} onChange={campo('vigencia_inicio')} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Vigência — fim</label>
-                <input type="date" value={form.vigencia_fim || ''} onChange={campo('vigencia_fim')} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Vigência — fim</label>
+                <input type="date" value={form.vigencia_fim || ''} onChange={campo('vigencia_fim')} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               {numInput('reajuste_pct', 'Reajuste (%) — informativo', { step: '0.01' })}
             </div>
 
-            <div className="border p-5 rounded-lg space-y-3 border-gray-200 bg-gray-50/50">
+            <div className="border p-5 rounded-lg space-y-3 border-line bg-surface-alt/50">
               <h3 className="font-bold text-navy text-xs">Horas extras — mínimo da convenção</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {numInput('extra_semana_pct', 'Semana (%)', { step: '0.01' })}
                 {numInput('extra_sabado_pct', 'Sábado (%)', { step: '0.01' })}
                 {numInput('extra_dom_fer_pct', 'Domingo/Feriado (%)', { step: '0.01' })}
               </div>
-              <p className="text-[12px] font-medium text-gray-400">Modelo de Contrato novo já nasce com estes valores; o que ficar abaixo aparece com <Icone emoji="⚠" /> no Motor de Regras. Um modelo pode pagar mais.</p>
+              <p className="text-[12px] font-medium text-subtle">Modelo de Contrato novo já nasce com estes valores; o que ficar abaixo aparece com <Icone emoji="⚠" /> no Motor de Regras. Um modelo pode pagar mais.</p>
             </div>
 
             <div className="border p-5 rounded-lg space-y-3 border-teal-200 bg-teal-50/40">
@@ -250,10 +250,10 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
                 <input type="checkbox" checked={form.ferias_inicio_restrito !== false} onChange={e => setForm(f => ({ ...(f as Form), ferias_inicio_restrito: e.target.checked }))} className="w-4 h-4 accent-teal-600" />
                 Início das férias não pode cair em sexta, sábado, domingo ou feriado
               </label>
-              <p className="text-[12px] font-medium text-gray-400 pl-7">Ao agendar, o sistema bloqueia — a não ser que o RH marque "é dia normal de trabalho dele" (fica registrado quem marcou).</p>
+              <p className="text-[12px] font-medium text-subtle pl-7">Ao agendar, o sistema bloqueia — a não ser que o RH marque "é dia normal de trabalho dele" (fica registrado quem marcou).</p>
             </div>
 
-            <div className="border p-5 rounded-lg space-y-3 border-gray-200 bg-gray-50/50">
+            <div className="border p-5 rounded-lg space-y-3 border-line bg-surface-alt/50">
               <h3 className="font-bold text-navy text-xs">Salário e benefícios</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {numInput('piso_salarial', 'Piso salarial (R$)', { step: '0.01', dica: 'Aviso na Ficha quando o salário registrado for menor' })}
@@ -264,7 +264,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
               </div>
             </div>
 
-            <div className="border p-5 rounded-lg space-y-3 border-gray-200 bg-gray-50/50">
+            <div className="border p-5 rounded-lg space-y-3 border-line bg-surface-alt/50">
               <h3 className="font-bold text-navy text-xs">Aviso prévio (Rescisão)</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {numInput('aviso_dias_base', 'Dias base')}
@@ -274,12 +274,12 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
                 {numInput('aviso_especial_idade', 'Especial — idade mínima')}
                 {numInput('aviso_especial_anos_casa', 'Especial — mais de N anos de casa')}
               </div>
-              <p className="text-[12px] font-medium text-gray-400">Especial: quem tem a idade mínima e mais que os anos de casa parte dos dias especiais em vez da base, somando os dias por ano, até o teto.</p>
+              <p className="text-[12px] font-medium text-subtle">Especial: quem tem a idade mínima e mais que os anos de casa parte dos dias especiais em vez da base, somando os dias por ano, até o teto.</p>
             </div>
 
             <div>
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">Observações</label>
-              <textarea value={form.observacoes || ''} onChange={campo('observacoes')} rows={form.observacoes && String(form.observacoes).length > 200 ? 10 : 3} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm" />
+              <label className="block text-[12px] font-medium text-muted mb-1">Observações</label>
+              <textarea value={form.observacoes || ''} onChange={campo('observacoes')} rows={form.observacoes && String(form.observacoes).length > 200 ? 10 : 3} className="w-full text-sm py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
 
             <div className="flex gap-2 justify-end">

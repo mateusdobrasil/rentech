@@ -79,7 +79,7 @@ const SELO_ASSINATURA: Record<string, { label: string; cls: string }> = {
   VISUALIZADO: { label: '👁 Visualizado', cls: 'bg-blue-50 text-blue-700 ring-blue-200' },
   ASSINADO: { label: '✅ Assinado', cls: 'bg-green-50 text-green-700 ring-green-200' },
   REJEITADO: { label: '✖ Rejeitado', cls: 'bg-red-50 text-red-700 ring-red-200' },
-  CANCELADO: { label: '🚫 Cancelado', cls: 'bg-gray-50 text-gray-500 ring-gray-200' },
+  CANCELADO: { label: '🚫 Cancelado', cls: 'bg-surface-alt text-muted ring-line' },
 };
 
 export default function DecimoTerceiroPage() {
@@ -540,7 +540,7 @@ export default function DecimoTerceiroPage() {
             </select>
             <input type="number" value={ano} onChange={e => setAno(Number(e.target.value) || ano)} className="w-24 p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
             {temAssinaturaDisponivel && (
-              <label className="flex items-center gap-2 text-[11px] font-semibold cursor-pointer bg-gray-50 px-3 h-[42px] rounded-lg border border-gray-200 select-none">
+              <label className="flex items-center gap-2 text-[11px] font-semibold cursor-pointer bg-surface-alt px-3 h-[42px] rounded-lg border border-line select-none">
                 <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} className="accent-amber-600" />
                 <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? <><Icone emoji="🧪" /> Teste</> : <><Icone emoji="⚠" /> Real</>}</span>
               </label>
@@ -597,12 +597,12 @@ export default function DecimoTerceiroPage() {
 
         <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
-            <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+            <div className="p-16 text-center text-subtle font-semibold flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
               Calculando...
             </div>
           ) : linhas.length === 0 ? (
-            <div className="p-16 text-center text-gray-400 font-semibold">
+            <div className="p-16 text-center text-subtle font-semibold">
               Nenhum funcionário elegível ao 13º Via Empresa.
             </div>
           ) : (
@@ -627,7 +627,7 @@ export default function DecimoTerceiroPage() {
                       <tr key={key} className="hover:bg-surface-alt transition-colors align-top">
                         <td className="p-4">
                           <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
-                          <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
+                          <span className="text-[12px] text-subtle font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                           <span className="text-[11px] text-navy font-semibold block mt-1"><Icone emoji="📄" /> Salário folha: <span className="tabular-nums">{l.func.salario_folha ? BRL(Number(l.func.salario_folha)) : '—'}</span></span>
                           <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(l.func.empresa_id)}`}><Icone emoji="🏭" /> Empresa {l.func.empresa_id ?? '—'}</span>
                         </td>
@@ -669,8 +669,8 @@ export default function DecimoTerceiroPage() {
                           ) : (
                             <div className="flex flex-col gap-1 items-center">
                               <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-700"><Icone emoji="🔒" /> Fechado</span>
-                              <span className="text-[11px] font-semibold text-gray-500">1ª: {[seloPagamento(l.fechamento.parcela1PagoEm, l.fechamento.parcela1PagoLoteId, l.fechamento.parcela1EnviadoLoteId), SELO_ASSINATURA[l.statusAssinaturaP1 || '']?.label].filter(Boolean).join(' · ') || '— Pendente'}</span>
-                              <span className="text-[11px] font-semibold text-gray-500">2ª: {[seloPagamento(l.fechamento.parcela2PagoEm, l.fechamento.parcela2PagoLoteId, l.fechamento.parcela2EnviadoLoteId), SELO_ASSINATURA[l.statusAssinaturaP2 || '']?.label].filter(Boolean).join(' · ') || '— Pendente'}</span>
+                              <span className="text-[11px] font-semibold text-muted">1ª: {[seloPagamento(l.fechamento.parcela1PagoEm, l.fechamento.parcela1PagoLoteId, l.fechamento.parcela1EnviadoLoteId), SELO_ASSINATURA[l.statusAssinaturaP1 || '']?.label].filter(Boolean).join(' · ') || '— Pendente'}</span>
+                              <span className="text-[11px] font-semibold text-muted">2ª: {[seloPagamento(l.fechamento.parcela2PagoEm, l.fechamento.parcela2PagoLoteId, l.fechamento.parcela2EnviadoLoteId), SELO_ASSINATURA[l.statusAssinaturaP2 || '']?.label].filter(Boolean).join(' · ') || '— Pendente'}</span>
                             </div>
                           )}
                         </td>
@@ -679,11 +679,11 @@ export default function DecimoTerceiroPage() {
                             {gerandoPrevia === key ? <><Icone emoji="⏳" /></> : <><Icone emoji="👁" /> Prévia</>}
                           </button>
                           {!l.fechamento ? (
-                            <span className="text-[12px] text-gray-400 font-medium block">Feche para liberar as ações</span>
+                            <span className="text-[12px] text-subtle font-medium block">Feche para liberar as ações</span>
                           ) : (
                             <div className="flex flex-col gap-1.5">
                               <div className="flex gap-1.5 items-center">
-                                <span className="text-[12px] font-medium text-gray-400 w-6">1ª</span>
+                                <span className="text-[12px] font-medium text-subtle w-6">1ª</span>
                                 {!l.fechamento.parcela1PagoEm && (
                                   <button onClick={() => enviarAssinatura(l, 1)} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
                                     {processando === `${key}::assinar1` ? '...' : <><Icone emoji="📤" /> Assinatura</>}
@@ -702,7 +702,7 @@ export default function DecimoTerceiroPage() {
                                 )}
                               </div>
                               <div className="flex gap-1.5 items-center">
-                                <span className="text-[12px] font-medium text-gray-400 w-6">2ª</span>
+                                <span className="text-[12px] font-medium text-subtle w-6">2ª</span>
                                 {!l.fechamento.parcela2PagoEm && (
                                   <button onClick={() => enviarAssinatura(l, 2)} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
                                     {processando === `${key}::assinar2` ? '...' : <><Icone emoji="📤" /> Assinatura</>}
@@ -737,14 +737,14 @@ export default function DecimoTerceiroPage() {
           )}
         </div>
 
-        <p className="text-[12px] text-gray-400 font-medium mt-2 text-center">
+        <p className="text-[12px] text-subtle font-medium mt-2 text-center">
           Sem descontos: o valor da parcela é o que se paga. Parcelas digitadas: bruto = 1ª + 2ª. Campo vazio = cálculo sugerido: bruto = salário ÷ 12 × avos · 1ª parcela = 50% do bruto (prazo legal até 30/11) · 2ª parcela = bruto − 1ª (prazo legal até 20/12). Sem data de admissão na ficha, não fecha.
         </p>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-4">
           <h2 className="text-xs font-bold text-muted pl-1"><Icone emoji="🏢" /> Via Contabilidade</h2>
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={abrirSepararHolerites} className={`text-[11px] font-bold px-4 py-2 rounded-lg border-2 ${elegiveisSeparar ? 'bg-navy border-navy text-white' : 'bg-white border-navy text-navy hover:bg-slate-50'}`}>
+            <button onClick={abrirSepararHolerites} className={`text-[11px] font-bold px-4 py-2 rounded-lg border-2 ${elegiveisSeparar ? 'bg-navy border-navy text-white' : 'bg-white border-navy text-navy hover:bg-surface-alt'}`}>
               <Icone emoji="📄" /> Separar Holerites do 13º
             </button>
             <button onClick={() => lerValoresContabilidade(false)} disabled={lendoOcr || linhasContabilidade.length === 0} className={botaoCls('alerta', 'sm')}>
@@ -778,12 +778,12 @@ export default function DecimoTerceiroPage() {
 
         <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
-            <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+            <div className="p-16 text-center text-subtle font-semibold flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
               Carregando...
             </div>
           ) : linhasContabilidade.length === 0 ? (
-            <div className="p-16 text-center text-gray-400 font-semibold">
+            <div className="p-16 text-center text-subtle font-semibold">
               Nenhum funcionário com 13º pela contabilidade neste ano.
             </div>
           ) : (
@@ -804,7 +804,7 @@ export default function DecimoTerceiroPage() {
                       <tr key={key} className="hover:bg-surface-alt transition-colors align-top">
                         <td className="p-4">
                           <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
-                          <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
+                          <span className="text-[12px] text-subtle font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                           <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(l.func.empresa_id)}`}><Icone emoji="🏭" /> Empresa {l.func.empresa_id ?? '—'}</span>
                         </td>
                         {([1, 2] as const).map(parcela => {
@@ -832,7 +832,7 @@ export default function DecimoTerceiroPage() {
                                 </div>
                               )}
                               {doc && (
-                                <span className="text-[11px] font-semibold text-gray-500 block mt-1">
+                                <span className="text-[11px] font-semibold text-muted block mt-1">
                                   {comIcones(SELO_ASSINATURA[statusParcela(l, parcela)]?.label || '— Assinatura pendente')}
                                 </span>
                               )}
@@ -854,7 +854,7 @@ export default function DecimoTerceiroPage() {
           )}
         </div>
 
-        <p className="text-[12px] text-gray-400 font-medium mt-2 text-center">
+        <p className="text-[12px] text-subtle font-medium mt-2 text-center">
           Via Contabilidade: valor igual ao do holerite importado em <Icone emoji="📄" /> Separar Holerites do 13º (escolhendo a 1ª ou a 2ª parcela). Sem cálculo nosso; o pagamento roda pela fonte "13º Salário (contabilidade)" do lote de /admin/financeiro/rh, escolhendo a parcela.
         </p>
 
@@ -862,7 +862,7 @@ export default function DecimoTerceiroPage() {
 
         <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
-            <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+            <div className="p-16 text-center text-subtle font-semibold flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
               Carregando...
             </div>
@@ -885,10 +885,10 @@ export default function DecimoTerceiroPage() {
                     <tr key={l.func.nome_completo} className="hover:bg-surface-alt transition-colors align-top">
                       <td className="p-4">
                         <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
-                        <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
+                        <span className="text-[12px] text-subtle font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                       </td>
                       <td className="p-4 text-xs font-semibold text-navy ">{l.func.tipo_contrato || '—'}</td>
-                      <td className="p-4 text-xs text-gray-600">{l.motivo}</td>
+                      <td className="p-4 text-xs text-muted">{l.motivo}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -897,7 +897,7 @@ export default function DecimoTerceiroPage() {
           )}
         </div>
 
-        <p className="text-[12px] text-gray-400 font-medium mt-2 text-center">
+        <p className="text-[12px] text-subtle font-medium mt-2 text-center">
           Sem 13º: colaboradores ativos da empresa que não caem em nenhuma das listas acima. Se alguém aqui deveria receber, ajuste o Modelo de Contrato em{' '}
           <button onClick={() => router.push('/admin/rh/parametros')} className="underline">/admin/rh/parametros</button> ou na ficha do funcionário.
         </p>

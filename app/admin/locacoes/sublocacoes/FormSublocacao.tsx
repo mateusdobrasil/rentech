@@ -225,10 +225,10 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
               <input value={osBusca} onChange={e => { setOsBusca(e.target.value); if (e.target.value.trim().length < 2) setOsAchadas([]); }} placeholder="FR-… ou cliente" className={`${inp} border-amber-300`} />
               {osAchadas.length > 0 && (
                 <div className="border border-line rounded-lg max-h-40 overflow-y-auto divide-y divide-line mt-1 font-normal">
-                  {osAchadas.map(o => <button key={o.id} onClick={() => { setOs({ id: o.id, nome: o.nome }); setEmpresaId(o.empresa_id); if (!retirada) setRetirada(o.inicio); if (!devolucao) setDevolucao(o.fim); setOsAchadas([]); }} className="w-full text-left px-3 py-2 text-xs hover:bg-surface-alt"><strong>{o.nome}</strong> <span className="text-gray-400">{o.detalhe}</span></button>)}
+                  {osAchadas.map(o => <button key={o.id} onClick={() => { setOs({ id: o.id, nome: o.nome }); setEmpresaId(o.empresa_id); if (!retirada) setRetirada(o.inicio); if (!devolucao) setDevolucao(o.fim); setOsAchadas([]); }} className="w-full text-left px-3 py-2 text-xs hover:bg-surface-alt"><strong>{o.nome}</strong> <span className="text-subtle">{o.detalhe}</span></button>)}
                 </div>
               )}
-              <p className="mt-1 font-normal text-[11px] text-gray-500">Toda sublocação é vinculada a uma OS (e entra no BV dela).</p>
+              <p className="mt-1 font-normal text-[11px] text-muted">Toda sublocação é vinculada a uma OS (e entra no BV dela).</p>
             </>
           )}
         </div>
@@ -240,7 +240,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
               <input value={fornBusca} onChange={e => { setFornBusca(e.target.value); if (e.target.value.trim().length < 2) setFornAchados([]); }} placeholder="Nome ou CNPJ…" className={inp} />
               {fornAchados.length > 0 && (
                 <div className="border border-line rounded-lg max-h-40 overflow-y-auto divide-y divide-line mt-1 font-normal">
-                  {fornAchados.map(p => <button key={p.id} onClick={() => escolherFornecedor({ id: p.id, nome: p.nome })} className="w-full text-left px-3 py-2 text-xs hover:bg-surface-alt"><strong>{p.nome}</strong> <span className="text-gray-400">{p.detalhe}</span></button>)}
+                  {fornAchados.map(p => <button key={p.id} onClick={() => escolherFornecedor({ id: p.id, nome: p.nome })} className="w-full text-left px-3 py-2 text-xs hover:bg-surface-alt"><strong>{p.nome}</strong> <span className="text-subtle">{p.detalhe}</span></button>)}
                 </div>
               )}
             </>
@@ -254,12 +254,12 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
 
       <div>
         <p className="text-xs font-semibold text-navy mb-2">Equipamentos</p>
-        {travado && <p className="mb-2 text-[11px] text-gray-500">Já houve entrada do parceiro: dá para corrigir o custo, mas não os equipamentos e as quantidades.</p>}
+        {travado && <p className="mb-2 text-[11px] text-muted">Já houve entrada do parceiro: dá para corrigir o custo, mas não os equipamentos e as quantidades.</p>}
         <div className="border border-line rounded-lg divide-y divide-line">
-          {!itens.length && <p className="p-3 text-xs text-gray-400">Busque abaixo o equipamento equivalente do nosso catálogo.</p>}
+          {!itens.length && <p className="p-3 text-xs text-subtle">Busque abaixo o equipamento equivalente do nosso catálogo.</p>}
           {itens.map((it, k) => (
             <div key={`${it.produto_id}-${k}`} className="p-3 flex flex-col md:flex-row md:items-center gap-2 text-xs">
-              <span className="flex-1 font-semibold">{it.nome} {it.codigo && <span className="text-gray-400 font-normal">{it.codigo}</span>}</span>
+              <span className="flex-1 font-semibold">{it.nome} {it.codigo && <span className="text-subtle font-normal">{it.codigo}</span>}</span>
               <label className="flex items-center gap-1">Qtd<input value={it.quantidade} disabled={travado} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, quantidade: e.target.value } : x))} className="w-20 border rounded-lg px-2 py-1.5 text-right disabled:bg-surface-alt" /></label>
               <label className="flex items-center gap-1">Custo unit. (período)<input inputMode="numeric" value={it.valor_unitario} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, valor_unitario: mascaraMoedaBR(e.target.value) } : x))} placeholder="0,00" className="w-28 border rounded-lg px-2 py-1.5 text-right tabular-nums" /></label>
               <span className="w-28 text-right font-semibold">{formatarMoeda(numSimples(it.quantidade) * num(it.valor_unitario))}</span>
@@ -270,7 +270,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
         {!travado && <input value={prodBusca} onChange={e => { setProdBusca(e.target.value); if (e.target.value.trim().length < 2) setProdAchados([]); }} placeholder="+ Incluir equipamento (nome, código ou categoria)…" className={`${inp} mt-2`} />}
         {prodAchados.length > 0 && (
           <div className="border border-line rounded-lg max-h-40 overflow-y-auto divide-y divide-line mt-1">
-            {prodAchados.map(p => <button key={p.id} onClick={() => { setItens(prev => [...prev, { produto_id: p.id, nome: p.nome_item, codigo: p.codigo_formatado, quantidade: '1', valor_unitario: '' }]); setProdBusca(''); setProdAchados([]); }} className="w-full text-left px-3 py-2 text-xs hover:bg-surface-alt"><strong>{p.nome_item}</strong> <span className="text-gray-400">{p.codigo_formatado} · {p.categoria_nome}</span></button>)}
+            {prodAchados.map(p => <button key={p.id} onClick={() => { setItens(prev => [...prev, { produto_id: p.id, nome: p.nome_item, codigo: p.codigo_formatado, quantidade: '1', valor_unitario: '' }]); setProdBusca(''); setProdAchados([]); }} className="w-full text-left px-3 py-2 text-xs hover:bg-surface-alt"><strong>{p.nome_item}</strong> <span className="text-subtle">{p.codigo_formatado} · {p.categoria_nome}</span></button>)}
           </div>
         )}
       </div>
@@ -284,7 +284,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
       <div className="rounded-lg border border-sky-200 bg-sky-50/40 p-4 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-xs font-semibold text-navy">💳 Pagamento ao fornecedor *</p>
-          {origemPagto && <span className="text-[11px] text-gray-500">Preenchido com {origemPagto} — confira.</span>}
+          {origemPagto && <span className="text-[11px] text-muted">Preenchido com {origemPagto} — confira.</span>}
         </div>
         <label className="block text-xs font-semibold">Condição de pagamento combinada *<input value={condicoes} onChange={e => setCondicoes(e.target.value)} placeholder="ex.: 30 dias após a devolução, boleto com NF" className={inp} /></label>
         <div className="grid md:grid-cols-3 gap-3">
@@ -298,7 +298,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
             <label className="text-xs font-semibold">Tipo da chave<select value={pixTipo} onChange={e => setPixTipo(e.target.value)} className={inp}>{TIPOS_CHAVE_PIX.map(t => <option key={t} value={t}>{t}</option>)}</select></label>
             <label className="text-xs font-semibold">Chave PIX *<input value={pixChave} onChange={e => setPixChave(e.target.value)} className={inp} /></label>
           </>}
-          {forma === 'BOLETO' && <p className="md:col-span-2 self-end pb-2 text-[11px] text-gray-500">O boleto vem com a cobrança formal do fornecedor; o Financeiro confere antes de pagar.</p>}
+          {forma === 'BOLETO' && <p className="md:col-span-2 self-end pb-2 text-[11px] text-muted">O boleto vem com a cobrança formal do fornecedor; o Financeiro confere antes de pagar.</p>}
         </div>
         {forma === 'TRANSFERÊNCIA' && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -316,21 +316,21 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-semibold">Vencimentos *</p>
-            <div className="flex items-center gap-1 text-[11px] text-gray-500">
+            <div className="flex items-center gap-1 text-[11px] text-muted">
               Dividir o custo em:
               {[1, 2, 3, 4].map(q => <button key={q} type="button" disabled={total <= 0} onClick={() => dividir(q)} className="rounded border border-line bg-white px-2 py-0.5 font-semibold text-navy disabled:opacity-40">{q}×</button>)}
             </div>
           </div>
           {previsao && (
-            <p className="mt-1 text-[11px] text-gray-600">
+            <p className="mt-1 text-[11px] text-muted">
               Recebimento previsto da OS: <strong>{dataBR(previsao.data)}</strong> ({previsao.origem}) + {previsao.margem} dias de margem → vencimento a partir de <strong>{dataBR(previsao.limite)}</strong>.
             </p>
           )}
           <div className="mt-2 space-y-2">
-            {!parcelas.length && <p className="text-[11px] text-gray-400">Use “Dividir o custo” ou “+ Vencimento”.</p>}
+            {!parcelas.length && <p className="text-[11px] text-subtle">Use “Dividir o custo” ou “+ Vencimento”.</p>}
             {parcelas.map((p, i) => (
               <div key={i} className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="w-8 font-semibold text-gray-500">{i + 1}ª</span>
+                <span className="w-8 font-semibold text-muted">{i + 1}ª</span>
                 <input type="date" value={p.vencimento} onChange={e => setParcelas(prev => prev.map((x, j) => j === i ? { ...x, vencimento: e.target.value } : x))} className={`border rounded-lg px-2 py-1.5 ${antesDoLimite(p.vencimento) ? 'border-red-400 bg-red-50' : 'border-line'}`} />
                 <input inputMode="numeric" value={p.valor} onChange={e => setParcelas(prev => prev.map((x, j) => j === i ? { ...x, valor: mascaraMoedaBR(e.target.value) } : x))} placeholder="0,00" className="w-28 border border-line rounded-lg px-2 py-1.5 text-right tabular-nums" />
                 <button type="button" onClick={() => setParcelas(prev => prev.filter((_, j) => j !== i))} className="text-red-500 font-bold px-2">✕</button>
@@ -347,7 +347,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
 
       <label className="block text-xs font-semibold">Observações<input value={obs} onChange={e => setObs(e.target.value)} className={inp} /></label>
       {!editando && (
-        <label className={`flex items-start gap-2 text-xs rounded-lg border p-3 ${confirmado ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'border-line text-gray-600'}`}>
+        <label className={`flex items-start gap-2 text-xs rounded-lg border p-3 ${confirmado ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'border-line text-muted'}`}>
           <input type="checkbox" checked={confirmado} onChange={e => setConfirmado(e.target.checked)} className="mt-0.5" />
           <span><strong>O parceiro já confirmou.</strong> Confirmada, a quantidade sublocada deixa de pesar no nosso estoque{os ? ` para a ${os.nome.split(' — ')[0]}` : ''}, a reserva passa e a OP vai para o Financeiro (aguardando a cobrança do fornecedor). Sem confirmar, fica como “solicitada”.</span>
         </label>

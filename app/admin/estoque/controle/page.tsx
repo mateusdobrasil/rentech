@@ -555,12 +555,12 @@ export default function PainelEstoque() {
             <input
               type="text"
               placeholder="Buscar equipamento..."
-              className="flex-grow min-w-0 p-3 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none"
+              className="flex-grow min-w-0 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
             />
             <select
-              className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer w-full sm:w-48"
+              className="text-sm cursor-pointer w-full sm:w-48 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               value={filtroCategoria}
               onChange={(e) => setFiltroCategoria(e.target.value)}
             >
@@ -568,7 +568,7 @@ export default function PainelEstoque() {
               {categorias.map(cat => <option key={cat.id} value={cat.id}>{cat.nome}</option>)}
             </select>
             <select
-              className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer w-48 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="text-sm cursor-pointer w-48 disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               value={filtroEmpresaId ?? ''}
               onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
               disabled={empresasCatalogoVisivel.length <= 1}
@@ -623,7 +623,7 @@ export default function PainelEstoque() {
                 <tr><td colSpan={8} className="text-center py-12 text-subtle font-semibold text-sm">Nenhum equipamento encontrado.</td></tr>
               ) : (
                 equipamentosFiltrados.map((eq) => (
-                  <tr key={eq.id} className={`transition-colors ${!eq.ativo ? 'bg-gray-50 opacity-60' : 'hover:bg-surface-alt'}`}>
+                  <tr key={eq.id} className={`transition-colors ${!eq.ativo ? 'bg-surface-alt opacity-60' : 'hover:bg-surface-alt'}`}>
                     <td className="p-4 text-center">
                       <button
                         onClick={() => toggleAtivo(eq)}
@@ -642,7 +642,7 @@ export default function PainelEstoque() {
                       </button>
                     </td>
                     <td className="p-4">
-                      <span className="bg-line text-slate-600 font-medium px-2 py-1 rounded text-[11px] block truncate mb-1" title={getNomeCategoria(eq.categoria_id)}>
+                      <span className="bg-line text-muted font-medium px-2 py-1 rounded text-[11px] block truncate mb-1" title={getNomeCategoria(eq.categoria_id)}>
                         {getNomeCategoria(eq.categoria_id)}
                       </span>
                       <span className="bg-blue-50 text-blue-700 font-medium px-2 py-0.5 rounded text-[11px] block truncate">
@@ -693,12 +693,12 @@ export default function PainelEstoque() {
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div className="md:col-span-2">
                   <label className="block text-[12px] font-medium text-muted mb-1">Nome Comercial</label>
-                  <input type="text" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold text-navy" value={modalEdit.eq.nome || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, nome: e.target.value }})} />
+                  <input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.eq.nome || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, nome: e.target.value }})} />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Categoria</label>
                   <select 
-                    className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer" 
+                    className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" 
                     value={modalEdit.eq.categoria_id || ''} 
                     onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, categoria_id: e.target.value }})}
                   >
@@ -709,7 +709,7 @@ export default function PainelEstoque() {
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Empresa</label>
                   <select
-                    className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                    className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={modalEdit.eq.empresa_id ?? ''}
                     onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, empresa_id: e.target.value ? Number(e.target.value) : null }})}
                     disabled={empresasCatalogoVisivel.length <= 1}
@@ -723,40 +723,40 @@ export default function PainelEstoque() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-surface-alt p-4 rounded-lg border border-line">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Peso Bruto (kg)</label>
-                  <input type="number" step="0.1" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalEdit.eq.peso || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, peso: parseFloat(e.target.value) || 0 }})} />
+                  <input type="number" step="0.1" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.eq.peso || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, peso: parseFloat(e.target.value) || 0 }})} />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Consumo (Watts)</label>
-                  <input type="number" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm text-[#D97706] font-semibold" value={modalEdit.eq.consumo_watts || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, consumo_watts: parseFloat(e.target.value) || 0 }})} />
+                  <input type="number" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.eq.consumo_watts || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, consumo_watts: parseFloat(e.target.value) || 0 }})} />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Largura (m)</label>
-                  <input type="number" step="0.01" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalEdit.eq.largura || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, largura: parseFloat(e.target.value) || 0 }})} />
+                  <input type="number" step="0.01" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.eq.largura || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, largura: parseFloat(e.target.value) || 0 }})} />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Altura (m)</label>
-                  <input type="number" step="0.01" className="w-full p-2 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalEdit.eq.altura || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, altura: parseFloat(e.target.value) || 0 }})} />
+                  <input type="number" step="0.01" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.eq.altura || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, altura: parseFloat(e.target.value) || 0 }})} />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Profundidade (m) Opcional</label>
-                  <input type="number" step="0.01" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalEdit.eq.profundidade || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, profundidade: parseFloat(e.target.value) || 0 }})} />
+                  <input type="number" step="0.01" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.eq.profundidade || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, profundidade: parseFloat(e.target.value) || 0 }})} />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Resolução (Para LED/Telas)</label>
-                  <input type="text" placeholder="Ex: 128 (se for 128x128px)" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalEdit.eq.resolucao || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, resolucao: e.target.value }})} />
+                  <input type="text" placeholder="Ex: 128 (se for 128x128px)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.eq.resolucao || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, resolucao: e.target.value }})} />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">DMX / Canais (Para Luz)</label>
-                  <input type="text" placeholder="Ex: 16CH" className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm" value={modalEdit.eq.dmx || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, dmx: e.target.value }})} />
+                  <input type="text" placeholder="Ex: 16CH" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.eq.dmx || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, dmx: e.target.value }})} />
                 </div>
               </div>
 
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Detalhes Técnicos Descritivos</label>
-                <textarea rows={3} className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm resize-none" value={modalEdit.eq.detalhes || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, detalhes: e.target.value }})} />
+                <textarea rows={3} className="w-full text-sm resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalEdit.eq.detalhes || ''} onChange={e => setModalEdit({ ...modalEdit, eq: { ...modalEdit.eq, detalhes: e.target.value }})} />
               </div>
 
               <div className="flex justify-between items-center bg-surface-alt p-4 rounded-lg border border-line">
@@ -801,14 +801,14 @@ export default function PainelEstoque() {
                   <input 
                     type="text" 
                     placeholder="ID Curto (ex: led)" 
-                    className="w-full md:w-1/3 p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs font-mono"
+                    className="w-full md:w-1/3 text-[13px] font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={novaCategoria.id}
                     onChange={(e) => setNovaCategoria({ ...novaCategoria, id: e.target.value })}
                   />
                   <input 
                     type="text" 
                     placeholder="Nome de Exibição (ex: Painéis de LED)" 
-                    className="w-full flex-grow p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs font-semibold"
+                    className="w-full flex-grow text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={novaCategoria.nome}
                     onChange={(e) => setNovaCategoria({ ...novaCategoria, nome: e.target.value.toUpperCase() })}
                   />
@@ -828,16 +828,16 @@ export default function PainelEstoque() {
                   <div key={cat.id} className="flex justify-between items-center bg-white p-3 border border-line rounded-lg shadow-sm">
                     {editandoCategoriaId === cat.id ? (
                       <div className="flex w-full gap-2">
-                        <span className="p-2 bg-gray-100 rounded text-xs font-mono text-gray-500 w-16 text-center select-none">{cat.id}</span>
+                        <span className="p-2 bg-surface-muted rounded text-xs font-mono text-muted w-16 text-center select-none">{cat.id}</span>
                         <input 
                           type="text" 
-                          className="flex-grow p-2 border border-accent rounded outline-none text-xs font-semibold"
+                          className="flex-grow text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                           value={editandoCategoriaNome}
                           onChange={(e) => setEditandoCategoriaNome(e.target.value.toUpperCase())}
                           autoFocus
                         />
                         <button onClick={confirmarEdicaoCategoria} className={botaoCls('primario', 'sm')}>OK</button>
-                        <button onClick={() => setEditandoCategoriaId(null)} className="bg-gray-200 text-gray-600 px-3 rounded text-xs font-semibold">X</button>
+                        <button onClick={() => setEditandoCategoriaId(null)} className="bg-line text-muted px-3 rounded text-xs font-semibold">X</button>
                       </div>
                     ) : (
                       <div className="flex justify-between w-full items-center">
@@ -880,7 +880,7 @@ export default function PainelEstoque() {
               <div className="bg-white p-4 rounded-lg border border-line shadow-sm mb-6">
                 <label className="block text-[12px] font-medium text-muted mb-2">Vincular Novo Acessório</label>
                 <select
-                  className="w-full mb-2 p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs font-semibold text-muted cursor-pointer"
+                  className="w-full mb-2 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroCategoriaVinculo}
                   onChange={(e) => { setFiltroCategoriaVinculo(e.target.value); setNovoAcessorioId(''); }}
                 >
@@ -889,7 +889,7 @@ export default function PainelEstoque() {
                 </select>
                 <div className="flex gap-2">
                   <select
-                    className="flex-grow p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm text-navy font-semibold"
+                    className="flex-grow text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={novoAcessorioId}
                     onChange={(e) => setNovoAcessorioId(e.target.value)}
                   >
@@ -953,7 +953,7 @@ export default function PainelEstoque() {
               <div className="bg-white p-4 rounded-lg border border-line shadow-sm mb-6">
                 <label className="block text-[12px] font-medium text-muted mb-2">Categoria</label>
                 <select
-                  className="w-full mb-3 p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm text-navy font-semibold cursor-pointer"
+                  className="w-full mb-3 text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={categoriaAlvoSelecionada}
                   onChange={(e) => setCategoriaAlvoSelecionada(e.target.value)}
                 >
@@ -979,7 +979,7 @@ export default function PainelEstoque() {
                 <div className="flex gap-2">
                   {modoAcessorioCategoria === 'item' ? (
                     <select
-                      className="flex-grow p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm text-navy font-semibold"
+                      className="flex-grow text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                       value={acessorioCategoriaId}
                       onChange={(e) => setAcessorioCategoriaId(e.target.value)}
                     >
@@ -990,7 +990,7 @@ export default function PainelEstoque() {
                     </select>
                   ) : (
                     <select
-                      className="flex-grow p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm text-navy font-semibold"
+                      className="flex-grow text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                       value={acessorioCategoriaAlvoId}
                       onChange={(e) => setAcessorioCategoriaAlvoId(e.target.value)}
                     >
@@ -1057,7 +1057,7 @@ export default function PainelEstoque() {
 
               <label className="block text-[12px] font-medium text-muted mb-2">1. Categoria de Origem</label>
               <select
-                className="w-full mb-4 p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm text-navy font-semibold cursor-pointer"
+                className="w-full mb-4 text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={categoriaOrigemTroca}
                 onChange={(e) => { setCategoriaOrigemTroca(e.target.value); setItensSelecionadosTroca([]); }}
               >
@@ -1095,7 +1095,7 @@ export default function PainelEstoque() {
 
                   <label className="block text-[12px] font-medium text-muted mb-2">3. Transferir Para</label>
                   <select
-                    className="w-full mb-4 p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm text-navy font-semibold cursor-pointer"
+                    className="w-full mb-4 text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={categoriaDestinoTroca}
                     onChange={(e) => setCategoriaDestinoTroca(e.target.value)}
                   >

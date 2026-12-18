@@ -85,7 +85,7 @@ export default function ModalOcorrencia({ id, accessToken, onFechar, onMudou }: 
     } finally { setOcupado(false); }
   };
 
-  if (!d) return <Modal open onClose={onFechar} title={`Ocorrência #${id}`} maxWidthClassName="max-w-4xl"><p className="text-sm text-gray-400 py-8 text-center">Carregando...</p></Modal>;
+  if (!d) return <Modal open onClose={onFechar} title={`Ocorrência #${id}`} maxWidthClassName="max-w-4xl"><p className="text-sm text-subtle py-8 text-center">Carregando...</p></Modal>;
   const a = d.caso, p = d.papeis;
   const encerrada = ['RESOLVIDA', 'CANCELADA'].includes(a.situacao);
   const temTitulos = d.titulos.some(t => t.status !== 'CANCELADO');
@@ -102,7 +102,7 @@ export default function ModalOcorrencia({ id, accessToken, onFechar, onMudou }: 
         <div className="text-sm space-y-1 min-w-0">
           <p className="font-bold text-navy">{equipamento} <span className="text-xs font-semibold text-red-600">· {a.tipo === 'EXTRAVIO' ? 'Extravio' : GRAV[a.gravidade]}</span></p>
           <p>{a.descricao}</p>
-          <p className="text-xs text-gray-500">Registrada em {new Date(a.registrada_em).toLocaleString('pt-BR')} por {a.registrada_por}{a.ficha_id ? ` · OS ${a.ficha?.p2s_numero || ''}` : ''}{a.manutencao_id ? ` · manutenção #${a.manutencao_id}` : ''}{a.sublocacao_id ? ' · equipamento sublocado' : ''}</p>
+          <p className="text-xs text-muted">Registrada em {new Date(a.registrada_em).toLocaleString('pt-BR')} por {a.registrada_por}{a.ficha_id ? ` · OS ${a.ficha?.p2s_numero || ''}` : ''}{a.manutencao_id ? ` · manutenção #${a.manutencao_id}` : ''}{a.sublocacao_id ? ' · equipamento sublocado' : ''}</p>
         </div>
         <div className="flex flex-col items-end gap-1">
           <Selo tom={SITUACAO[a.situacao]?.tom}>{rotuloSituacao(a)}</Selo>
@@ -114,7 +114,7 @@ export default function ModalOcorrencia({ id, accessToken, onFechar, onMudou }: 
         <div className="flex flex-wrap gap-2">
           {(a.fotos as string[]).map(c => fotos[c]
             ? <a key={c} href={fotos[c]} target="_blank" rel="noreferrer"><img src={fotos[c]} alt="foto" className="w-20 h-20 object-cover rounded-lg border border-line" /></a>
-            : <div key={c} className="w-20 h-20 rounded-lg bg-gray-100 animate-pulse" />)}
+            : <div key={c} className="w-20 h-20 rounded-lg bg-surface-muted animate-pulse" />)}
         </div>
       )}
 
@@ -133,17 +133,17 @@ export default function ModalOcorrencia({ id, accessToken, onFechar, onMudou }: 
       {a.responsabilidade === 'A_DEFINIR' && !encerrada && (
         <Aviso tom="info" titulo={a.situacao === 'ABERTA' ? 'Sem responsável definido' : 'Em apuração'}>O RH define acima de quem é a responsabilidade — cliente, operacional (funcionários) ou encerrar sem responsável.</Aviso>
       )}
-      {a.responsabilidade === 'SEM_RESPONSAVEL' && <Aviso tom="neutro" titulo="Encerrada sem responsável">{a.apuracao_conclusao || '—'} <span className="text-xs text-gray-500">({a.apurado_por}, {a.apurado_em ? new Date(a.apurado_em).toLocaleString('pt-BR') : ''})</span></Aviso>}
+      {a.responsabilidade === 'SEM_RESPONSAVEL' && <Aviso tom="neutro" titulo="Encerrada sem responsável">{a.apuracao_conclusao || '—'} <span className="text-xs text-muted">({a.apurado_por}, {a.apurado_em ? new Date(a.apurado_em).toLocaleString('pt-BR') : ''})</span></Aviso>}
 
       {/* Histórico */}
       <div>
         <p className="text-xs font-bold text-navy uppercase tracking-wide mb-2">Histórico</p>
-        {d.eventos.length === 0 ? <p className="text-xs text-gray-400">Sem registros (ocorrência anterior ao controle de histórico).</p> : (
+        {d.eventos.length === 0 ? <p className="text-xs text-subtle">Sem registros (ocorrência anterior ao controle de histórico).</p> : (
           <ol className="border-l-2 border-line ml-1 space-y-2">
             {d.eventos.map(e => (
               <li key={e.id} className="pl-3 relative">
                 <span className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-accent" />
-                <p className="text-[11px] text-gray-500">{new Date(e.criado_em).toLocaleString('pt-BR')} · {e.usuario}</p>
+                <p className="text-[11px] text-muted">{new Date(e.criado_em).toLocaleString('pt-BR')} · {e.usuario}</p>
                 <p className="text-xs">{e.texto}</p>
               </li>
             ))}
@@ -161,7 +161,7 @@ type Confirmar = ReturnType<typeof useConfirm>;
 function BlocoDecisao({ a, p, ocupado, executar, accessToken }: { a: any; p: PapeisOcorrencia; ocupado: boolean; executar: Exec; accessToken: string }) {
   const [obs, setObs] = useState('');
   return (
-    <div className="rounded-lg border-2 border-amber-300 bg-amber-50 p-3 space-y-2">
+    <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 space-y-2">
       <p className="text-sm font-bold text-amber-900"><Icone emoji="⏳" /> Pedido para {a.pedido_tipo === 'SUSPENDER' ? 'SUSPENDER' : 'CANCELAR'} a cobrança</p>
       <p className="text-xs text-amber-900">{a.pedido_por} em {new Date(a.pedido_em).toLocaleString('pt-BR')}: “{a.pedido_justificativa}”</p>
       {p.gestao ? (
@@ -214,7 +214,7 @@ function BlocoResponsabilidade({ a, p, ocupado, executar, accessToken, confirmar
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         {([['CLIENTE', 'Cliente', 'Cobrança via Comercial/Financeiro'], ['OPERACIONAL', 'Operacional', 'Funcionário(s) — desconto com termo assinado'], ['A_DEFINIR', a.situacao === 'ABERTA' ? 'Apurar (RH)' : 'Continuar apurando', a.situacao === 'ABERTA' ? 'Manda para a apuração do RH' : 'Fica com o RH']] as const).map(([v, r, dd]) => (
           <button key={v} type="button" onClick={() => setResp(v)} className={`text-left p-2 rounded-lg border-2 ${resp === v ? 'border-accent bg-blue-50' : 'border-line'}`}>
-            <p className="text-xs font-bold text-navy">{r}</p><p className="text-[11px] text-gray-500 leading-tight">{dd}</p>
+            <p className="text-xs font-bold text-navy">{r}</p><p className="text-[11px] text-muted leading-tight">{dd}</p>
           </button>
         ))}
       </div>
@@ -226,7 +226,7 @@ function BlocoResponsabilidade({ a, p, ocupado, executar, accessToken, confirmar
         <div className="space-y-2">
           <label className={labelCls}>Funcionário(s) — pode deixar para a apuração</label>
           <CampoBusca placeholder="Buscar funcionário..." buscar={buscarFunc} valor={null} onEscolher={o => setFuncs(l => l.some(f => f.id === String(o.id)) ? l : [...l, { id: String(o.id), nome: o.nome }])} />
-          <div className="flex flex-wrap gap-1.5">{funcs.map(f => <span key={f.id} className="inline-flex items-center gap-1 text-xs font-semibold bg-surface-alt border border-line rounded-full px-2 py-0.5">{f.nome}<button type="button" onClick={() => setFuncs(l => l.filter(x => x.id !== f.id))} className="text-gray-400 hover:text-red-600">×</button></span>)}</div>
+          <div className="flex flex-wrap gap-1.5">{funcs.map(f => <span key={f.id} className="inline-flex items-center gap-1 text-xs font-semibold bg-surface-alt border border-line rounded-full px-2 py-0.5">{f.nome}<button type="button" onClick={() => setFuncs(l => l.filter(x => x.id !== f.id))} className="text-subtle hover:text-red-600">×</button></span>)}</div>
         </div>
       )}
       <div className="flex flex-wrap gap-2 items-center">
@@ -285,7 +285,7 @@ function BlocoCliente({ a, p, titulos, indenizacao, ocupado, executar, accessTok
     <div className="rounded-lg border border-line p-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-bold text-navy uppercase tracking-wide">Cobrança do cliente</p>
-        <p className="text-xs text-gray-600">{a.cliente_nome || <span className="text-red-600 font-semibold">sem cliente vinculado</span>}{a.vendedor_nome ? ` · vendedor(a) ${a.vendedor_nome}` : ''}</p>
+        <p className="text-xs text-muted">{a.cliente_nome || <span className="text-red-600 font-semibold">sem cliente vinculado</span>}{a.vendedor_nome ? ` · vendedor(a) ${a.vendedor_nome}` : ''}</p>
       </div>
       {editavel ? (
         <>
@@ -295,7 +295,7 @@ function BlocoCliente({ a, p, titulos, indenizacao, ocupado, executar, accessTok
           )}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div><label className={labelCls}>Valor total</label><input placeholder="0,00" value={valor} onChange={e => setValor(mascaraMoedaBR(e.target.value))} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} />
-              {indenizacao ? <p className="text-[11px] text-gray-500 mt-1">Indenização: {formatarMoeda(indenizacao)}</p> : null}</div>
+              {indenizacao ? <p className="text-[11px] text-muted mt-1">Indenização: {formatarMoeda(indenizacao)}</p> : null}</div>
             <div><label className={labelCls}>Parcelas</label><select value={parcelas} onChange={e => setParcelas(e.target.value)} className={inputCls}>{Array.from({ length: 24 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}x</option>)}</select></div>
             <div><label className={labelCls}>1º vencimento</label><input type="date" value={venc} min={hoje} onChange={e => setVenc(e.target.value)} className={inputCls} /></div>
             <div><label className={labelCls}>Intervalo (dias)</label><input value={intervalo} onChange={e => setIntervalo(e.target.value)} inputMode="numeric" disabled={n(parcelas) <= 1} className={inputCls} /></div>
@@ -311,26 +311,26 @@ function BlocoCliente({ a, p, titulos, indenizacao, ocupado, executar, accessTok
             )}
             <div><label className={labelCls}>Condição combinada (opcional)</label><input value={condicao} onChange={e => setCondicao(e.target.value)} placeholder="Ex.: boleto; desconto de 10% à vista combinado com o cliente" className={inputCls} /></div>
           </div>
-          {prev.length > 0 && <p className="text-[11px] text-gray-600">{prev.length}x de {formatarMoeda(prev[0])}{prev.length > 1 && prev[prev.length - 1] !== prev[0] ? ` (última ${formatarMoeda(prev[prev.length - 1])})` : ''} · vencimentos {prev.slice(0, 4).map((_, i) => formatarDataBR(somarDias(venc, i * (n(intervalo) || 30)))).join(', ')}{prev.length > 4 ? '…' : ''}</p>}
+          {prev.length > 0 && <p className="text-[11px] text-muted">{prev.length}x de {formatarMoeda(prev[0])}{prev.length > 1 && prev[prev.length - 1] !== prev[0] ? ` (última ${formatarMoeda(prev[prev.length - 1])})` : ''} · vencimentos {prev.slice(0, 4).map((_, i) => formatarDataBR(somarDias(venc, i * (n(intervalo) || 30)))).join(', ')}{prev.length > 4 ? '…' : ''}</p>}
           <button disabled={ocupado} onClick={salvar} className={botaoCls('primario', 'sm')}>{a.situacao === 'DEFINIDA' ? 'Atualizar condições' : 'Definir condições e enviar ao Financeiro'}</button>
         </>
       ) : a.situacao !== 'ABERTA' && n(a.valor_cobranca) > 0 ? (
-        <p className="text-sm">{formatarMoeda(n(a.valor_cobranca))} em {a.parcelas || 1}x · 1º vencimento {formatarDataBR(a.primeiro_vencimento)}{n(a.parcelas) > 1 ? `, a cada ${a.intervalo_dias} dias` : ''}{a.conserto_por ? ` · conserto: ${a.conserto_por === 'CLIENTE' ? 'cliente' : a.conserto_por === 'FORNECEDOR' ? 'fornecedor' : 'locadora'}` : ''}{a.condicao_pagamento ? ` · ${a.condicao_pagamento}` : ''}<span className="block text-[11px] text-gray-500">Definido por {a.definida_por}</span></p>
+        <p className="text-sm">{formatarMoeda(n(a.valor_cobranca))} em {a.parcelas || 1}x · 1º vencimento {formatarDataBR(a.primeiro_vencimento)}{n(a.parcelas) > 1 ? `, a cada ${a.intervalo_dias} dias` : ''}{a.conserto_por ? ` · conserto: ${a.conserto_por === 'CLIENTE' ? 'cliente' : a.conserto_por === 'FORNECEDOR' ? 'fornecedor' : 'locadora'}` : ''}{a.condicao_pagamento ? ` · ${a.condicao_pagamento}` : ''}<span className="block text-[11px] text-muted">Definido por {a.definida_por}</span></p>
       ) : (
-        <p className="text-xs text-gray-500">Condições ainda não definidas — Comercial ou Financeiro definem valor, parcelas e quem conserta.</p>
+        <p className="text-xs text-muted">Condições ainda não definidas — Comercial ou Financeiro definem valor, parcelas e quem conserta.</p>
       )}
 
       {a.situacao === 'DEFINIDA' && a.pedido_status !== 'PENDENTE' && (
         p.financeiro
           ? <div className="flex flex-wrap items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3"><button disabled={ocupado} onClick={formalizar} className={botaoCls('sucesso', 'sm')}><Icone emoji="💵" /> Formalizar cobrança ({a.parcelas || 1} título{n(a.parcelas) > 1 ? 's' : ''})</button><span className="text-[11px] text-emerald-800">Gera os títulos a receber com as parcelas acima.</span></div>
-          : <p className="text-[11px] text-gray-500">Aguardando o Financeiro formalizar a cobrança.</p>
+          : <p className="text-[11px] text-muted">Aguardando o Financeiro formalizar a cobrança.</p>
       )}
 
       {ativos.length > 0 && (
         <table className="w-full text-xs">
-          <thead><tr className="text-left text-gray-500"><th className="py-1">Título</th><th>Parcela</th><th>Vencimento</th><th>Situação</th><th className="text-right">Valor</th></tr></thead>
+          <thead><tr className="text-left text-muted"><th className="py-1">Título</th><th>Parcela</th><th>Vencimento</th><th>Situação</th><th className="text-right">Valor</th></tr></thead>
           <tbody>{titulos.map(t => (
-            <tr key={t.id} className={`border-t border-line ${t.status === 'CANCELADO' ? 'text-gray-400 line-through' : ''}`}>
+            <tr key={t.id} className={`border-t border-line ${t.status === 'CANCELADO' ? 'text-subtle line-through' : ''}`}>
               <td className="py-1">#{t.id}</td><td>{t.parcela || 1}/{t.total_parcelas || 1}</td><td>{formatarDataBR(t.vencimento)}</td>
               <td>{t.status === 'PAGO' ? <Selo tom="sucesso">Pago</Selo> : t.status === 'CANCELADO' ? 'Cancelado' : t.vencimento < hoje ? <Selo tom="perigo">Vencido</Selo> : <Selo tom="info">Em aberto</Selo>}</td>
               <td className="text-right">{formatarMoeda(n(t.valor))}</td>
@@ -344,7 +344,7 @@ function BlocoCliente({ a, p, titulos, indenizacao, ocupado, executar, accessTok
           {p.gestao && <button disabled={ocupado} onClick={() => executar(() => retomarCobrancaAction(a.id, accessToken), 'Cobrança retomada.')} className={`${botaoCls('secundario', 'sm')} ml-2`}>Retomar cobrança</button>}
         </Aviso>
       )}
-      {a.pedido_status === 'REJEITADO' && <p className="text-[11px] text-gray-600">Último pedido ({a.pedido_tipo === 'SUSPENDER' ? 'suspensão' : 'cancelamento'}) rejeitado por {a.decisao_por}{a.decisao_obs ? `: ${a.decisao_obs}` : ''}.</p>}
+      {a.pedido_status === 'REJEITADO' && <p className="text-[11px] text-muted">Último pedido ({a.pedido_tipo === 'SUSPENDER' ? 'suspensão' : 'cancelamento'}) rejeitado por {a.decisao_por}{a.decisao_obs ? `: ${a.decisao_obs}` : ''}.</p>}
 
       {p.cobranca && !['RESOLVIDA', 'CANCELADA'].includes(a.situacao) && a.pedido_status !== 'PENDENTE' && (
         pedido ? (
@@ -416,14 +416,14 @@ function BlocoApuracao({ a, p, responsaveis, indenizacao, ocupado, executar, acc
     <div className="rounded-lg border border-line p-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-bold text-navy uppercase tracking-wide">Apuração do RH — responsabilidade do operacional</p>
-        {a.apurado_por && <p className="text-[11px] text-gray-500">Apurado por {a.apurado_por}</p>}
+        {a.apurado_por && <p className="text-[11px] text-muted">Apurado por {a.apurado_por}</p>}
       </div>
       <Aviso tom="neutro">Desconto em folha por dano só com o <strong>termo de autorização assinado</strong> pelo funcionário (CLT art. 462 §1º). Respeite o limite do desconto mensal — prefira mais parcelas a uma parcela que comprometa o salário.</Aviso>
       {editavel ? (
         <>
           <div className="grid md:grid-cols-4 gap-3">
             <div><label className={labelCls}>Prejuízo total</label><input placeholder="0,00" value={total} onChange={e => setTotal(mascaraMoedaBR(e.target.value))} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} />
-              {indenizacao ? <p className="text-[11px] text-gray-500 mt-1">Indenização: {formatarMoeda(indenizacao)}</p> : null}</div>
+              {indenizacao ? <p className="text-[11px] text-muted mt-1">Indenização: {formatarMoeda(indenizacao)}</p> : null}</div>
             <div className="md:col-span-3"><label className={labelCls}>Conclusão da apuração *</label><textarea value={conclusao} onChange={e => setConclusao(e.target.value)} rows={2} className={cls.textarea} placeholder="O que foi apurado: como aconteceu, quem estava responsável pelo equipamento, testemunhas..." /></div>
           </div>
           <div className="space-y-2">
@@ -434,7 +434,7 @@ function BlocoApuracao({ a, p, responsaveis, indenizacao, ocupado, executar, acc
               return (
                 <div key={l.funcionario_id} className={`rounded-lg border p-2 ${tr ? 'border-emerald-200 bg-emerald-50/40' : 'border-line'}`}>
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <p className="text-sm font-semibold text-navy">{l.funcionario_nome}{tot > 0 && (lerValorBR(l.valor) || 0) > 0 ? <span className="text-[11px] text-gray-500 font-normal"> · {Math.round(((lerValorBR(l.valor) || 0) / tot) * 1000) / 10}%</span> : null}</p>
+                    <p className="text-sm font-semibold text-navy">{l.funcionario_nome}{tot > 0 && (lerValorBR(l.valor) || 0) > 0 ? <span className="text-[11px] text-muted font-normal"> · {Math.round(((lerValorBR(l.valor) || 0) / tot) * 1000) / 10}%</span> : null}</p>
                     {tr ? <Selo tom="sucesso">termo {l.termo_status === 'ASSINADO' ? 'assinado' : 'enviado'} — valores travados</Selo>
                       : <button onClick={() => setLinhas(ls => ls.filter((_, j) => j !== i))} className="text-xs text-red-600 hover:underline">tirar</button>}
                   </div>
@@ -452,7 +452,7 @@ function BlocoApuracao({ a, p, responsaveis, indenizacao, ocupado, executar, acc
               <div className="w-80"><CampoBusca placeholder="+ Funcionário responsável..." buscar={buscarFunc} valor={null}
                 onEscolher={o => setLinhas(ls => ls.some(l => l.funcionario_id === String(o.id)) ? ls : [...ls, { funcionario_id: String(o.id), funcionario_nome: o.nome, valor: '', abatimento: '0', parcelas: '1', mes_inicio: mes, observacao: '' }])} /></div>
               {linhas.length > 1 && <button onClick={dividirIgual} className={botaoCls('fantasma', 'sm')}>Dividir igualmente</button>}
-              <span className={`text-xs ${somaPartes > tot + 0.009 ? 'text-red-600 font-semibold' : 'text-gray-500'}`}>Soma das partes {formatarMoeda(somaPartes)} de {formatarMoeda(tot)}{somaPartes < tot - 0.009 ? ` — ${formatarMoeda(tot - somaPartes)} fica com a empresa` : ''}</span>
+              <span className={`text-xs ${somaPartes > tot + 0.009 ? 'text-red-600 font-semibold' : 'text-muted'}`}>Soma das partes {formatarMoeda(somaPartes)} de {formatarMoeda(tot)}{somaPartes < tot - 0.009 ? ` — ${formatarMoeda(tot - somaPartes)} fica com a empresa` : ''}</span>
             </div>
           </div>
           <button disabled={ocupado} onClick={salvar} className={botaoCls('primario', 'sm')}>Salvar apuração</button>
@@ -460,7 +460,7 @@ function BlocoApuracao({ a, p, responsaveis, indenizacao, ocupado, executar, acc
       ) : (
         <div className="text-sm space-y-1">
           <p>Prejuízo {formatarMoeda(n(a.valor_cobranca))}{a.apuracao_conclusao ? ` — ${a.apuracao_conclusao}` : ''}</p>
-          {!p.rh && a.situacao === 'EM_APURACAO' && <p className="text-xs text-gray-500">Aguardando a apuração do RH.</p>}
+          {!p.rh && a.situacao === 'EM_APURACAO' && <p className="text-xs text-muted">Aguardando a apuração do RH.</p>}
         </div>
       )}
 

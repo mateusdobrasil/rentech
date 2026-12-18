@@ -44,9 +44,9 @@ export default function PlanoContasProprio({ accessToken, onMudou }: { accessTok
       <button onClick={abrir} className="text-xs font-bold text-navy">{aberto ? '▾' : '▸'} Centros e sub-centros (plano de contas)</button>
       {aberto && (
         <div className="mt-3 space-y-4">
-          <p className="text-[11px] text-gray-500">Depois da virada o plano de contas não vem mais do P2S: crie aqui o centro ou sub-centro que faltar. Cada sub-centro novo vira uma natureza da OP já classificada.</p>
+          <p className="text-[11px] text-muted">Depois da virada o plano de contas não vem mais do P2S: crie aqui o centro ou sub-centro que faltar. Cada sub-centro novo vira uma natureza da OP já classificada.</p>
           <div>
-            <p className="text-[12px] font-medium text-gray-500 mb-1">Novo centro</p>
+            <p className="text-[12px] font-medium text-muted mb-1">Novo centro</p>
             <div className="flex flex-wrap gap-2">
               <input value={c.codigo} onChange={e => setC({ ...c, codigo: e.target.value.replace(/\D/g, '') })} placeholder="Nº (ex.: 12)" className={`${inp} w-28`} />
               <input value={c.nome} onChange={e => setC({ ...c, nome: e.target.value })} placeholder="Nome (ex.: MARKETING)" className={`${inp} flex-1 min-w-[180px] uppercase`} />
@@ -55,7 +55,7 @@ export default function PlanoContasProprio({ accessToken, onMudou }: { accessTok
             </div>
           </div>
           <div>
-            <p className="text-[12px] font-medium text-gray-500 mb-1">Novo sub-centro</p>
+            <p className="text-[12px] font-medium text-muted mb-1">Novo sub-centro</p>
             <div className="flex flex-wrap gap-2">
               <select value={s.centroOid} onChange={e => setS({ ...s, centroOid: e.target.value })} className={`${inp} min-w-[200px]`}>
                 <option value="">Centro…</option>

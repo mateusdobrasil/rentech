@@ -170,22 +170,22 @@ export default function GestaoDeConsignado() {
         <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-6 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
           <div className="flex flex-col sm:flex-row gap-3 sm:items-center flex-1">
             <div>
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">Competência</label>
+              <label className="block text-[12px] font-medium text-muted mb-1">Competência</label>
               <input
                 type="month"
                 value={mesAnoSelecionado}
                 onChange={(e) => setMesAnoSelecionado(e.target.value)}
-                className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold outline-none focus:border-accent bg-surface-alt"
+                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
             </div>
             <div className="flex-1">
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">Buscar</label>
+              <label className="block text-[12px] font-medium text-muted mb-1">Buscar</label>
               <input
                 type="text"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Nome ou CPF..."
-                className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-medium outline-none focus:border-accent bg-surface-alt"
+                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
             </div>
           </div>
@@ -224,7 +224,7 @@ export default function GestaoDeConsignado() {
           </div>
         )}
         {avisoNovos === 0 && (
-          <div className="bg-gray-50 border border-gray-200 text-gray-600 rounded-lg p-4 mb-6 text-sm">
+          <div className="bg-surface-alt border border-line text-muted rounded-lg p-4 mb-6 text-sm">
             <Icone emoji="✅" /> Nenhum empréstimo novo nesta atualização — apenas contratos já conhecidos.
           </div>
         )}
@@ -236,7 +236,7 @@ export default function GestaoDeConsignado() {
                 Total a descontar na competência {competenciaArquivo || mesAnoSelecionado.split('-').reverse().join('/')}
               </span>
               {atualizadoEm && (
-                <p className="text-[11px] text-gray-400 mt-0.5">
+                <p className="text-[11px] text-subtle mt-0.5">
                   Última atualização: {new Date(atualizadoEm).toLocaleString('pt-BR')}
                 </p>
               )}
@@ -260,9 +260,9 @@ export default function GestaoDeConsignado() {
               </thead>
               <tbody className="divide-y divide-line">
                 {loading ? (
-                  <tr><td colSpan={6} className="p-8 text-center text-gray-400 font-medium">Carregando...</td></tr>
+                  <tr><td colSpan={6} className="p-8 text-center text-subtle font-medium">Carregando...</td></tr>
                 ) : listaFiltrada.length === 0 ? (
-                  <tr><td colSpan={6} className="p-8 text-center text-gray-400 font-medium">Nenhum colaborador com empréstimo consignado encontrado.</td></tr>
+                  <tr><td colSpan={6} className="p-8 text-center text-subtle font-medium">Nenhum colaborador com empréstimo consignado encontrado.</td></tr>
                 ) : (
                   listaFiltrada.map((f) => (
                     <Fragment key={f.nome_completo}>
@@ -301,7 +301,7 @@ export default function GestaoDeConsignado() {
                               <tbody>
                                 {f.emprestimos.map((e, idx) => (
                                   <tr key={idx} className={`${tab.linha} last:border-0`}>
-                                    <td className="px-3 py-2 pl-6 font-semibold">{e.instituicaoNome} <span className="text-gray-400 font-normal">({e.instituicaoCodigo})</span></td>
+                                    <td className="px-3 py-2 pl-6 font-semibold">{e.instituicaoNome} <span className="text-subtle font-normal">({e.instituicaoCodigo})</span></td>
                                     <td className="px-3 py-2">{e.contrato}</td>
                                     <td className="px-3 py-2 text-right">{formatarMoeda(e.valorParcela)}</td>
                                     <td className="px-3 py-2 text-right">{e.totalParcelas}</td>

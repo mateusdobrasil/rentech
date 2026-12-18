@@ -183,12 +183,12 @@ export default function ContasPagarPage() {
                 value={filtroTexto}
                 onChange={(e) => { setFiltroTexto(e.target.value); setPagina(0); }}
                 placeholder="Buscar por descrição, fornecedor ou centro..."
-                className="flex-1 border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
               <select
                 value={filtroSituacao}
                 onChange={(e) => { setFiltroSituacao(e.target.value as typeof filtroSituacao); setPagina(0); }}
-                className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               >
                 <option value="abertas">Em aberto</option>
                 <option value="vencidas">Vencidas</option>
@@ -204,7 +204,7 @@ export default function ContasPagarPage() {
                   type="date"
                   value={filtroDataDe}
                   onChange={(e) => { setFiltroDataDe(e.target.value); setPagina(0); }}
-                  className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 />
               </div>
               <div>
@@ -213,7 +213,7 @@ export default function ContasPagarPage() {
                   type="date"
                   value={filtroDataAte}
                   onChange={(e) => { setFiltroDataAte(e.target.value); setPagina(0); }}
-                  className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 />
               </div>
               {(filtroDataDe || filtroDataAte) && (

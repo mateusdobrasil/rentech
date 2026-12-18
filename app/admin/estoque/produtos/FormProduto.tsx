@@ -107,21 +107,21 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
     onSalvo(r.info.id);
   };
 
-  const inp = 'w-full border border-line-strong rounded-lg px-3 py-2 text-sm disabled:bg-surface-alt disabled:text-gray-600';
-  const lab = 'block text-[12px] font-medium text-gray-500 mb-1';
+  const inp = 'w-full border border-line-strong rounded-lg px-3 py-2 text-sm disabled:bg-surface-alt disabled:text-muted';
+  const lab = 'block text-[12px] font-medium text-muted mb-1';
   const sec = 'text-sm font-semibold text-navy mb-2';
   const titulo = produtoId ? `${f.nome_item || 'Produto'}${f.codigo_formatado ? ` · ${f.codigo_formatado}` : ''}` : 'Novo produto / equipamento';
 
   return (
     <Modal open onClose={onClose} title={titulo} maxWidthClassName="max-w-4xl"
       footer={<div className="flex flex-col md:flex-row justify-between gap-2 md:items-center">
-        <span className="text-[11px] text-gray-500">{produtoId ? `Origem: ${origem === 'SISTEMA' ? 'cadastro do sistema' : 'carga inicial do P2S'}` : 'Cadastro feito no sistema (origem SISTEMA).'}</span>
+        <span className="text-[11px] text-muted">{produtoId ? `Origem: ${origem === 'SISTEMA' ? 'cadastro do sistema' : 'carga inicial do P2S'}` : 'Cadastro feito no sistema (origem SISTEMA).'}</span>
         <div className="flex gap-2 justify-end">
           <button onClick={onClose} className={botaoCls('secundario', 'sm')}>{ro ? 'Fechar' : 'Cancelar'}</button>
           {!ro && <button onClick={salvar} disabled={salvando || carregando} className={botaoCls('primario', 'sm')}>{salvando ? 'Salvando…' : 'Salvar'}</button>}
         </div>
       </div>}>
-      {carregando ? <p className="text-sm text-gray-500">Carregando…</p> : (
+      {carregando ? <p className="text-sm text-muted">Carregando…</p> : (
         <div className="space-y-6">
           {motivo && <p className="text-xs rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3">{motivo}</p>}
 
@@ -144,12 +144,12 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
                   {f.sub_categoria_nome && !subs.includes(f.sub_categoria_nome) && <option value={f.sub_categoria_nome}>{f.sub_categoria_nome}</option>}
                   {subs.map(x => <option key={x} value={x}>{x}</option>)}
                 </select>
-                {!ro && <p className="text-[11px] text-gray-400 mt-1">Falta a categoria ou a subcategoria? Cadastre na aba Categorias.</p>}
+                {!ro && <p className="text-[11px] text-subtle mt-1">Falta a categoria ou a subcategoria? Cadastre na aba Categorias.</p>}
               </div>
               <div className="md:col-span-2">
                 <label className={lab}>Código</label>
                 <input value={f.codigo_formatado} disabled={ro} onChange={e => { setCodigoAuto(false); muda({ codigo_formatado: e.target.value }); }} placeholder="gerado pela subcategoria" className={`${inp} font-mono`} />
-                {!ro && <p className="text-[11px] text-gray-400 mt-1">Padrão categoria.subcategoria.sequência; vazio = gera o próximo.</p>}
+                {!ro && <p className="text-[11px] text-subtle mt-1">Padrão categoria.subcategoria.sequência; vazio = gera o próximo.</p>}
               </div>
               <div>
                 <label className={lab}>Unidade *</label>
@@ -186,7 +186,7 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
               <div><label className={lab}>Dias de retorno</label><input value={f.dias_retorno} disabled={ro} inputMode="numeric" onChange={e => muda({ dias_retorno: e.target.value.replace(/\D/g, '') })} className={inp} /></div>
               <div><label className={lab}>Custo de reposição (R$)</label><input value={f.custo_reposicao} disabled={ro} inputMode="numeric" onChange={e => muda({ custo_reposicao: mascaraMoedaBR(e.target.value) })} placeholder="0,00" className={`${inp} text-right tabular-nums`} /></div>
               <div><label className={lab}>Valor de indenização (R$)</label><input value={f.valor_indenizacao} disabled={ro} inputMode="numeric" onChange={e => muda({ valor_indenizacao: mascaraMoedaBR(e.target.value) })} placeholder="0,00" className={`${inp} text-right tabular-nums`} /></div>
-              <p className="md:col-span-2 text-[11px] text-gray-500 self-end">Preparo e retorno prendem a agenda antes e depois da locação. A indenização é cobrada no extravio. Saldos, patrimônios e kit ficam em Estoque → Equipamentos de Locação; o preço, em Locações → Tabelas de Preço.</p>
+              <p className="md:col-span-2 text-[11px] text-muted self-end">Preparo e retorno prendem a agenda antes e depois da locação. A indenização é cobrada no extravio. Saldos, patrimônios e kit ficam em Estoque → Equipamentos de Locação; o preço, em Locações → Tabelas de Preço.</p>
             </div>
           </section>
 

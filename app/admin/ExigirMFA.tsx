@@ -185,7 +185,7 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
         <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
           <div className="text-5xl mb-4"><Icone emoji="🔐" /></div>
           <h2 className="text-xl font-bold text-navy mb-2">Autenticação em Duas Etapas Obrigatória</h2>
-          <p className="text-sm text-gray-500 mb-6">Esta área exige autenticação em duas etapas (2FA) ativa. Ative em Minha Conta antes de continuar.</p>
+          <p className="text-sm text-muted mb-6">Esta área exige autenticação em duas etapas (2FA) ativa. Ative em Minha Conta antes de continuar.</p>
           <button onClick={() => router.push('/admin/conta')} className="bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs w-full hover:bg-navy-hover transition-colors">
             Ir para Minha Conta
           </button>
@@ -201,7 +201,7 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
         onChange={e => setCodigo(e.target.value.replace(/\D/g, ''))}
         onKeyDown={e => e.key === 'Enter' && aoConfirmar()}
         placeholder="000000"
-        className="w-full text-center text-2xl font-bold tracking-[0.5em] p-3 border-2 border-line-strong rounded-lg mb-3 outline-none focus:border-accent"
+        className="w-full text-center text-2xl tracking-[0.5em] mb-3 py-3 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
       />
     );
     return (
@@ -212,7 +212,7 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
 
           {!modoEmail ? (
             <>
-              <p className="text-sm text-gray-500 mb-6">Digite o código do seu aplicativo autenticador para continuar.</p>
+              <p className="text-sm text-muted mb-6">Digite o código do seu aplicativo autenticador para continuar.</p>
               {campoCodigo(confirmar)}
               {erro && <p className="text-xs text-red-600 font-semibold mb-3">{erro}</p>}
               <button onClick={confirmar} disabled={verificando || codigo.length !== 6} className="w-full bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs hover:bg-navy-hover transition-colors disabled:opacity-50">
@@ -224,7 +224,7 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
             </>
           ) : (
             <>
-              <p className="text-sm text-gray-500 mb-5">
+              <p className="text-sm text-muted mb-5">
                 Enviamos um código de 6 dígitos para o e-mail do seu login. Ele vale por 10 minutos e libera <strong>só este acesso</strong>, neste navegador.
               </p>
               {!emailEnviadoPara ? (
@@ -237,7 +237,7 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
                   <button onClick={confirmarCodigoEmail} disabled={verificando || codigo.length !== 6} className="w-full bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs hover:bg-navy-hover transition-colors disabled:opacity-50 mb-2">
                     {verificando ? 'Verificando...' : 'Confirmar código do e-mail'}
                   </button>
-                  <button onClick={pedirCodigoEmail} disabled={enviandoEmail} className="text-[11px] font-semibold text-gray-500 hover:text-accent disabled:opacity-50">
+                  <button onClick={pedirCodigoEmail} disabled={enviandoEmail} className="text-[11px] font-semibold text-muted hover:text-accent disabled:opacity-50">
                     {enviandoEmail ? 'Enviando...' : 'Não chegou? Reenviar'}
                   </button>
                 </>
@@ -250,7 +250,7 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
             </>
           )}
 
-          <p className="text-[11px] text-gray-400 font-semibold mt-6 pt-4 border-t border-line">
+          <p className="text-[11px] text-subtle font-semibold mt-6 pt-4 border-t border-line">
             Perdeu ou trocou de celular? Peça ao Administrador para resetar sua autenticação em duas etapas e cadastre o celular novo.
           </p>
         </div>

@@ -22,7 +22,7 @@ import { Icone } from '../../../components/ui/Icone';
 // emissão individual ou em lote, envio por e-mail/WhatsApp e link público.
 const SITUACAO: Record<string, { rot: string; cls: string }> = {
   EM_ABERTO: { rot: 'em aberto', cls: 'bg-blue-50 text-blue-700 ring-blue-200' }, PARCIAL: { rot: 'paga em parte', cls: 'bg-amber-50 text-amber-700 ring-amber-200' },
-  PAGA: { rot: 'paga', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' }, VENCIDA: { rot: 'vencida', cls: 'bg-red-50 text-red-700 ring-red-200' }, CANCELADA: { rot: 'cancelada', cls: 'bg-gray-200 text-gray-500' },
+  PAGA: { rot: 'paga', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200' }, VENCIDA: { rot: 'vencida', cls: 'bg-red-50 text-red-700 ring-red-200' }, CANCELADA: { rot: 'cancelada', cls: 'bg-line text-muted' },
 };
 const FORMAS = ['TRANSFERÊNCIA', 'PIX', 'BOLETO', 'DEPÓSITO', 'CARTÃO'];
 const num = (s: string) => { const x = Number(String(s || '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
@@ -194,18 +194,18 @@ function Conteudo() {
       <div className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
           <div className="grid grid-cols-3 gap-3">
-            <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-amber-700">{info ? formatarMoeda(info.kpis.aFaturar.valor) : '—'}</p><p className="text-[12px] font-medium text-gray-500 mt-1">A faturar · {info?.kpis.aFaturar.qtd ?? '—'} OS</p></div>
-            <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-emerald-700">{info ? formatarMoeda(info.kpis.faturado.valor) : '—'}</p><p className="text-[12px] font-medium text-gray-500 mt-1">Faturado no período · {info?.kpis.faturado.qtd ?? '—'}</p></div>
-            <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-red-600">{info?.kpis.vencidas ?? '—'}</p><p className="text-[12px] font-medium text-gray-500 mt-1">Notas com parcela vencida</p></div>
+            <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-amber-700">{info ? formatarMoeda(info.kpis.aFaturar.valor) : '—'}</p><p className="text-[12px] font-medium text-muted mt-1">A faturar · {info?.kpis.aFaturar.qtd ?? '—'} OS</p></div>
+            <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-emerald-700">{info ? formatarMoeda(info.kpis.faturado.valor) : '—'}</p><p className="text-[12px] font-medium text-muted mt-1">Faturado no período · {info?.kpis.faturado.qtd ?? '—'}</p></div>
+            <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-red-600">{info?.kpis.vencidas ?? '—'}</p><p className="text-[12px] font-medium text-muted mt-1">Notas com parcela vencida</p></div>
           </div>
           {empresas.some(e => e.fonte === 'P2S') && <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Transição: enquanto a fonte financeira da empresa for o P2S, as Notas de Débito daqui são de <strong>Ensaio</strong> (numeração ENS-, marca d’água, e-mail só para você) — a oficial continua sendo emitida no P2S. Na virada da chave, a numeração oficial continua do último nº do P2S.</p>}
 
           <div className="flex flex-wrap gap-2 items-end">
             <div className="flex rounded-lg border border-line overflow-hidden text-[11px] font-semibold bg-white">
-              {([['fila', `A faturar${info ? ` (${info.fila.length})` : ''}`], ['emitidas', 'Notas emitidas']] as const).map(([v, r]) => <button key={v} onClick={() => setAba(v)} className={`px-4 py-2.5 ${aba === v ? 'bg-emerald-700 text-white' : 'text-gray-600 hover:bg-gray-50'}`}>{r}</button>)}
+              {([['fila', `A faturar${info ? ` (${info.fila.length})` : ''}`], ['emitidas', 'Notas emitidas']] as const).map(([v, r]) => <button key={v} onClick={() => setAba(v)} className={`px-4 py-2.5 ${aba === v ? 'bg-emerald-700 text-white' : 'text-muted hover:bg-surface-alt'}`}>{r}</button>)}
             </div>
-            <select value={empresaId ?? ''} onChange={e => setEmpresaId(e.target.value ? Number(e.target.value) : null)} className="border border-line rounded-lg px-3 py-2 text-sm bg-white"><option value="">Todas as empresas</option>{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</select>
-            <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar OS, cliente, evento, nº…" className="flex-1 min-w-[200px] border border-line rounded-lg px-3 py-2 text-sm" />
+            <select value={empresaId ?? ''} onChange={e => setEmpresaId(e.target.value ? Number(e.target.value) : null)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"><option value="">Todas as empresas</option>{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</select>
+            <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar OS, cliente, evento, nº…" className="flex-1 min-w-[200px] text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             {aba === 'fila' && <label className="text-[11px] font-semibold flex items-center gap-1 bg-white border border-line rounded-lg px-3 py-2"><input type="checkbox" checked={emAndamento} onChange={e => setEmAndamento(e.target.checked)} /> incluir OS ainda em locação (antecipar)</label>}
             {aba === 'fila' && <button disabled={ocupado || !sel.size} onClick={lote} className={`${btn} bg-emerald-700 text-white`}>Faturar {sel.size || ''} em lote</button>}
             {aba === 'emitidas' && (
@@ -215,7 +215,7 @@ function Conteudo() {
                 <button onClick={exportar} disabled={!faturas.length} className={`${btn} bg-white border border-line`}>Excel</button>
               </>
             )}
-            {carregando && <span className="text-xs text-gray-400">carregando…</span>}
+            {carregando && <span className="text-xs text-subtle">carregando…</span>}
           </div>
 
           {aba === 'fila' && (
@@ -226,16 +226,16 @@ function Conteudo() {
                   <th className={tab.th}>OS</th><th className={tab.th}>Cliente / evento</th><th className={tab.th}>Período</th><th className={tab.th}>Devolvida</th><th className={`${tab.th} text-right`}>Total</th><th className={`${tab.th} text-right`}>Já cobrado</th><th className={`${tab.th} text-right`}>A faturar</th><th className={tab.th}></th>
                 </tr></thead>
                 <tbody>
-                  {!carregando && !fila.length && <tr><td colSpan={9} className="p-8 text-center text-gray-400">Nada a faturar. As OSs entram aqui quando todos os equipamentos voltam (ficha de locação finalizada).</td></tr>}
+                  {!carregando && !fila.length && <tr><td colSpan={9} className="p-8 text-center text-subtle">Nada a faturar. As OSs entram aqui quando todos os equipamentos voltam (ficha de locação finalizada).</td></tr>}
                   {fila.map(o => (
                     <tr key={o.id} className="border-t border-line">
                       <td className="px-3 py-2.5"><input type="checkbox" checked={sel.has(o.id)} onChange={e => setSel(prev => { const s = new Set(prev); if (e.target.checked) s.add(o.id); else s.delete(o.id); return s; })} /></td>
                       <td className="px-3 py-2.5 whitespace-nowrap"><button onClick={() => router.push(`/admin/locacoes/reservas/${o.id}`)} className="font-bold text-navy hover:underline">{o.numero}</button> <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(o.empresa_id)}`}>{nomeEmpresa(o.empresa_id)}</span>{o.status !== 'FINALIZADA' && <span className="block text-[11px] text-amber-700 font-semibold">{o.status === 'EM_LOCACAO' ? 'em locação' : 'reservada'}</span>}</td>
-                      <td className="px-3 py-2.5 min-w-[200px]"><p className="font-semibold">{o.cliente}</p>{o.evento && <p className="text-[11px] text-gray-500">{o.evento}</p>}</td>
+                      <td className="px-3 py-2.5 min-w-[200px]"><p className="font-semibold">{o.cliente}</p>{o.evento && <p className="text-[11px] text-muted">{o.evento}</p>}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(o.inicio)} a {formatarDataBR(o.fim)}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(o.devolucao)}</td>
                       <td className="px-3 py-2.5 text-right whitespace-nowrap">{formatarMoeda(o.total)}</td>
-                      <td className="px-3 py-2.5 text-right whitespace-nowrap text-gray-500">{o.ja_faturado ? formatarMoeda(o.ja_faturado) : '—'}</td>
+                      <td className="px-3 py-2.5 text-right whitespace-nowrap text-muted">{o.ja_faturado ? formatarMoeda(o.ja_faturado) : '—'}</td>
                       <td className="px-3 py-2.5 text-right whitespace-nowrap font-bold">{formatarMoeda(o.saldo)}</td>
                       <td className="px-3 py-2.5"><button disabled={ocupado} onClick={() => abrirEmitir(o.id)} className="text-[11px] font-bold text-white bg-emerald-700 px-3 py-1.5 rounded-lg">Faturar</button></td>
                     </tr>
@@ -252,23 +252,23 @@ function Conteudo() {
                   <th className={tab.th}>Nota</th><th className={tab.th}>Emissão</th><th className={tab.th}>Cliente</th><th className={tab.th}>OS</th><th className={`${tab.th} text-right`}>Valor</th><th className={tab.th}>Situação</th><th className={tab.th}>Envio</th><th className={tab.th}></th>
                 </tr></thead>
                 <tbody>
-                  {!carregando && !faturas.length && <tr><td colSpan={8} className="p-8 text-center text-gray-400">Nenhuma Nota de Débito no período.</td></tr>}
+                  {!carregando && !faturas.length && <tr><td colSpan={8} className="p-8 text-center text-subtle">Nenhuma Nota de Débito no período.</td></tr>}
                   {faturas.map(f => (
                     <tr key={f.id} className="border-t border-line">
-                      <td className="px-3 py-2.5 whitespace-nowrap"><strong>{f.numero}</strong> {f.serie === 'ENSAIO' && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">ensaio</span>}{f.antecipada && <span className="ml-1 text-[11px] text-gray-500">antecipada</span>}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap"><strong>{f.numero}</strong> {f.serie === 'ENSAIO' && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">ensaio</span>}{f.antecipada && <span className="ml-1 text-[11px] text-muted">antecipada</span>}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(f.emissao)}</td>
                       <td className="px-3 py-2.5 min-w-[180px] font-semibold">{f.cliente} <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(f.empresa_id)}`}>{nomeEmpresa(f.empresa_id)}</span></td>
                       <td className="px-3 py-2.5 whitespace-nowrap">{f.os ? <button onClick={() => router.push(`/admin/locacoes/reservas/${f.os_id}`)} className="text-accent font-semibold hover:underline">{f.os}</button> : '—'}</td>
                       <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap">{formatarMoeda(f.valor)}</td>
                       <td className="px-3 py-2.5"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${SITUACAO[f.situacao]?.cls}`}>{SITUACAO[f.situacao]?.rot}</span></td>
-                      <td className="px-3 py-2.5 text-[11px] text-gray-500 whitespace-nowrap">{f.email_em ? <><Icone emoji="✉" />{` ${formatarDataBR(f.email_em)}`}</> : ''}{f.whatsapp_em ? ` · 💬 ${formatarDataBR(f.whatsapp_em)}` : ''}{!f.email_em && !f.whatsapp_em ? '—' : ''}</td>
+                      <td className="px-3 py-2.5 text-[11px] text-muted whitespace-nowrap">{f.email_em ? <><Icone emoji="✉" />{` ${formatarDataBR(f.email_em)}`}</> : ''}{f.whatsapp_em ? ` · 💬 ${formatarDataBR(f.whatsapp_em)}` : ''}{!f.email_em && !f.whatsapp_em ? '—' : ''}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap text-right space-x-2">
                         <button onClick={() => pdf(f)} className="text-[11px] font-bold text-accent">PDF</button>
                         {f.status !== 'CANCELADA' && <button onClick={() => email(f)} className="text-[11px] font-bold text-accent">e-mail</button>}
                         {f.status !== 'CANCELADA' && <button onClick={() => whatsapp(f)} className="text-[11px] font-bold text-emerald-700">WhatsApp</button>}
-                        {f.status !== 'CANCELADA' && <button onClick={() => copiarLink(f)} className="text-[11px] font-bold text-gray-500">link</button>}
-                        {f.status !== 'CANCELADA' && <button onClick={() => router.push(`/admin/fiscal/notas?fatura=${f.id}`)} className="text-[11px] font-bold text-slate-600" title="Emitir NFS-e (serviços ou locação) a partir desta Nota de Débito">NFS-e</button>}
-                        {f.status !== 'CANCELADA' && f.situacao !== 'PAGA' && <button onClick={() => cancelar(f)} className="text-[11px] font-bold text-gray-400 hover:text-red-500">cancelar</button>}
+                        {f.status !== 'CANCELADA' && <button onClick={() => copiarLink(f)} className="text-[11px] font-bold text-muted">link</button>}
+                        {f.status !== 'CANCELADA' && <button onClick={() => router.push(`/admin/fiscal/notas?fatura=${f.id}`)} className="text-[11px] font-bold text-muted" title="Emitir NFS-e (serviços ou locação) a partir desta Nota de Débito">NFS-e</button>}
+                        {f.status !== 'CANCELADA' && f.situacao !== 'PAGA' && <button onClick={() => cancelar(f)} className="text-[11px] font-bold text-subtle hover:text-red-500">cancelar</button>}
                       </td>
                     </tr>
                   ))}
@@ -287,10 +287,10 @@ function Conteudo() {
             <div className="border border-line rounded-lg max-h-56 overflow-y-auto">
               <table className={tab.tabela}>
                 <tbody>
-                  {emitir.itens.map((i: any, k: number) => <tr key={k} className={tab.linha}><td className="px-3 py-2">{i.local && <span className="mr-1.5 text-[11px] font-semibold text-violet-700">{i.local} ·</span>}{i.descricao}<span className="text-gray-400"> · {i.quantidade}{i.dias ? ` × ${i.dias}d` : ''}</span></td><td className="px-3 py-2 text-right whitespace-nowrap">{formatarMoeda(i.valor_total)}</td></tr>)}
-                  {emitir.descontoOs > 0 && <tr className="text-gray-500"><td className="px-3 py-2">Desconto da OS</td><td className="px-3 py-2 text-right">−{formatarMoeda(emitir.descontoOs)}</td></tr>}
+                  {emitir.itens.map((i: any, k: number) => <tr key={k} className={tab.linha}><td className="px-3 py-2">{i.local && <span className="mr-1.5 text-[11px] font-semibold text-violet-700">{i.local} ·</span>}{i.descricao}<span className="text-subtle"> · {i.quantidade}{i.dias ? ` × ${i.dias}d` : ''}</span></td><td className="px-3 py-2 text-right whitespace-nowrap">{formatarMoeda(i.valor_total)}</td></tr>)}
+                  {emitir.descontoOs > 0 && <tr className="text-muted"><td className="px-3 py-2">Desconto da OS</td><td className="px-3 py-2 text-right">−{formatarMoeda(emitir.descontoOs)}</td></tr>}
                   {emitir.prorrogacoes.map((p: any, k: number) => <tr key={`p${k}`} className="text-violet-700"><td className="px-3 py-2">{p.descricao}</td><td className="px-3 py-2 text-right">{formatarMoeda(p.valor_total)}</td></tr>)}
-                  {emitir.jaGerado > 0 && <tr className="text-gray-500"><td className="px-3 py-2">Já faturado/cobrado antes</td><td className="px-3 py-2 text-right">−{formatarMoeda(emitir.jaGerado)}</td></tr>}
+                  {emitir.jaGerado > 0 && <tr className="text-muted"><td className="px-3 py-2">Já faturado/cobrado antes</td><td className="px-3 py-2 text-right">−{formatarMoeda(emitir.jaGerado)}</td></tr>}
                   <tr className="font-bold"><td className="px-3 py-2">Saldo a faturar</td><td className="px-3 py-2 text-right">{formatarMoeda(emitir.saldo)}</td></tr>
                 </tbody>
               </table>
@@ -302,7 +302,7 @@ function Conteudo() {
               <label className="text-xs font-semibold">Desconto (R$)<input inputMode="numeric" value={ef.desconto} onChange={e => recalc(ef.nParcelas, ef.primeiro, mascaraMoedaBR(e.target.value))} placeholder="0,00" className={`${inp} text-right tabular-nums`} /></label>
               <label className="text-xs font-semibold">Forma<select value={ef.forma} onChange={e => setEf({ ...ef, forma: e.target.value })} className={inp}>{FORMAS.map(f => <option key={f} value={f}>{f}</option>)}</select></label>
             </div>
-            {emitir.os.condicao && <p className="text-[11px] text-gray-500">Condição combinada na OS: {emitir.os.condicao}{emitir.os.condicaoResumo ? ` — ${emitir.os.condicaoResumo}` : ''}{emitir.porCondicao ? ' (parcelas já sugeridas por ela; confira antes de emitir)' : ''}</p>}
+            {emitir.os.condicao && <p className="text-[11px] text-muted">Condição combinada na OS: {emitir.os.condicao}{emitir.os.condicaoResumo ? ` — ${emitir.os.condicaoResumo}` : ''}{emitir.porCondicao ? ' (parcelas já sugeridas por ela; confira antes de emitir)' : ''}</p>}
             <div className="space-y-1">
               {ef.parcelas.map((p, k) => (
                 <div key={k} className="flex items-center gap-2 text-xs">
@@ -313,7 +313,7 @@ function Conteudo() {
               ))}
             </div>
             <label className="block text-xs font-semibold">Observações (saem na nota)<input value={ef.obs} onChange={e => setEf({ ...ef, obs: e.target.value })} className={inp} /></label>
-            {emitir.faturas.length > 0 && <p className="text-[11px] text-gray-500">Notas anteriores desta OS: {emitir.faturas.map((f: any) => `${f.numero} (${f.status === 'CANCELADA' ? 'cancelada' : formatarMoeda(f.valor)})`).join(', ')}</p>}
+            {emitir.faturas.length > 0 && <p className="text-[11px] text-muted">Notas anteriores desta OS: {emitir.faturas.map((f: any) => `${f.numero} (${f.status === 'CANCELADA' ? 'cancelada' : formatarMoeda(f.valor)})`).join(', ')}</p>}
           </>
         )}
       </Modal>

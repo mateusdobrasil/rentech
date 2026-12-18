@@ -180,7 +180,7 @@ export default function GestaoConteudo() {
                 <label className="block text-[12px] font-medium text-muted mb-1">WhatsApp (Apenas Números)</label>
                 <input 
                   type="text" 
-                  className="w-full p-3 border-2 border-line rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={config.whatsapp}
                   onChange={(e) => setConfig({...config, whatsapp: e.target.value.replace(/\D/g, '')})}
                 />
@@ -189,7 +189,7 @@ export default function GestaoConteudo() {
                 <label className="block text-[12px] font-medium text-muted mb-1">E-mail Principal</label>
                 <input 
                   type="email" 
-                  className="w-full p-3 border-2 border-line rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={config.email_contato}
                   onChange={(e) => setConfig({...config, email_contato: e.target.value})}
                 />
@@ -206,7 +206,7 @@ export default function GestaoConteudo() {
                 <label className="block text-[12px] font-medium text-muted mb-1">Título Grande</label>
                 <input 
                   type="text" 
-                  className="w-full p-3 border-2 border-line rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={config.hero_titulo}
                   onChange={(e) => setConfig({...config, hero_titulo: e.target.value})}
                 />
@@ -215,7 +215,7 @@ export default function GestaoConteudo() {
                 <label className="block text-[12px] font-medium text-muted mb-1">Subtítulo de Apoio</label>
                 <textarea 
                   rows={3}
-                  className="w-full p-3 border-2 border-line rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent resize-none"
+                  className="w-full text-sm resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={config.hero_subtitulo}
                   onChange={(e) => setConfig({...config, hero_subtitulo: e.target.value})}
                 />
@@ -238,7 +238,7 @@ export default function GestaoConteudo() {
               <div key={item.campo} className="border border-line p-4 rounded-lg flex flex-col bg-surface-alt gap-3">
                 <div className="flex-shrink-0">
                   <span className="block text-xs font-medium text-navy mb-2">{item.label}</span>
-                  <div className="relative h-32 w-full bg-gray-200 rounded-lg overflow-hidden mb-3 border border-line-strong">
+                  <div className="relative h-32 w-full bg-line rounded-lg overflow-hidden mb-3 border border-line-strong">
                     <img src={config[item.campo]} alt={item.label} className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -252,7 +252,7 @@ export default function GestaoConteudo() {
                     <label className="block text-[12px] font-medium text-muted mb-1">Título</label>
                     <input 
                       type="text" 
-                      className="w-full p-2 border border-line-strong rounded-lg text-xs font-semibold text-ink outline-none focus:border-accent"
+                      className="w-full text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                       value={config[item.campoTitulo] || ''}
                       onChange={(e) => setConfig({...config, [item.campoTitulo]: e.target.value})}
                     />
@@ -261,7 +261,7 @@ export default function GestaoConteudo() {
                     <label className="block text-[12px] font-medium text-muted mb-1">Descrição Curta</label>
                     <textarea 
                       rows={2}
-                      className="w-full p-2 border border-line-strong rounded-lg text-xs font-medium text-ink outline-none focus:border-accent resize-none"
+                      className="w-full text-[13px] resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                       value={config[item.campoDesc] || ''}
                       onChange={(e) => setConfig({...config, [item.campoDesc]: e.target.value})}
                     />
@@ -286,7 +286,7 @@ export default function GestaoConteudo() {
               <div key={item.campo} className="border border-line p-4 rounded-lg flex flex-col bg-surface-alt gap-3">
                 <div className="flex-shrink-0">
                   <span className="block text-xs font-medium text-navy mb-2">{item.label}</span>
-                  <div className="relative h-32 w-full bg-gray-200 rounded-lg overflow-hidden mb-3 border border-line-strong">
+                  <div className="relative h-32 w-full bg-line rounded-lg overflow-hidden mb-3 border border-line-strong">
                     <img src={config[item.campo]} alt={item.label} className="w-full h-full object-cover" />
                   </div>
                 </div>
@@ -300,7 +300,7 @@ export default function GestaoConteudo() {
                     <label className="block text-[12px] font-medium text-muted mb-1">Título do Case</label>
                     <input 
                       type="text" 
-                      className="w-full p-2 border border-line-strong rounded-lg text-xs font-semibold text-ink outline-none focus:border-accent"
+                      className="w-full text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                       value={config[item.campoTitulo] || ''}
                       onChange={(e) => setConfig({...config, [item.campoTitulo]: e.target.value})}
                     />
@@ -309,7 +309,7 @@ export default function GestaoConteudo() {
                     <label className="block text-[12px] font-medium text-muted mb-1">Descrição Resumida</label>
                     <textarea 
                       rows={2}
-                      className="w-full p-2 border border-line-strong rounded-lg text-xs font-medium text-ink outline-none focus:border-accent resize-none"
+                      className="w-full text-[13px] resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                       value={config[item.campoDesc] || ''}
                       onChange={(e) => setConfig({...config, [item.campoDesc]: e.target.value})}
                     />
@@ -334,7 +334,7 @@ export default function GestaoConteudo() {
                 <div key={index} className="flex flex-col md:flex-row gap-2 items-center bg-surface-alt border border-line p-2 rounded-lg">
                   <input 
                     type="text" 
-                    className="flex-1 w-full p-3 border-2 border-line rounded-lg text-sm font-medium text-ink outline-none focus:border-accent"
+                    className="flex-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     placeholder="Ex: https://www.youtube.com/embed/..."
                     value={url}
                     onChange={(e) => {
@@ -382,7 +382,7 @@ export default function GestaoConteudo() {
         </div>
 
         {/* BARRA DE AÇÃO FLUTUANTE / FIXA EM BAIXO */}
-        <div className="bg-navy p-6 rounded-xl flex flex-col md:flex-row justify-between items-center gap-4 shadow-lg">
+        <div className="bg-navy p-6 rounded-xl flex flex-col md:flex-row justify-between items-center gap-4 shadow-sm">
           <p className="text-subtle text-xs font-semibold text-center md:text-left">
             Certifique-se de que os uploads terminaram antes de publicar.
           </p>

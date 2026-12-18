@@ -85,7 +85,7 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
             <label className="block text-[12px] font-medium text-muted mb-1.5">Assunto *</label>
             <input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={160} autoFocus
               placeholder="Resumo em uma linha (ex.: Impressora do comercial não imprime)"
-              className="w-full border border-line-strong rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent" />
+              className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           </div>
 
           {area.categorias.length > 0 && (
@@ -94,7 +94,7 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
               <div className="flex flex-wrap gap-2">
                 {area.categorias.map(c => (
                   <button key={c} type="button" onClick={() => setCategoria(categoria === c ? null : c)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${categoria === c ? 'text-white border-transparent' : 'bg-white text-slate-600 border-line-strong hover:border-accent'}`}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${categoria === c ? 'text-white border-transparent' : 'bg-white text-muted border-line-strong hover:border-accent'}`}
                     style={categoria === c ? { background: area.cor } : undefined}>
                     {c}
                   </button>
@@ -114,7 +114,7 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
                     <div className="flex items-center gap-1.5 text-xs font-semibold">
                       <span className={`w-2.5 h-2.5 rounded-full ${sel ? 'bg-white' : p.ponto}`} />{p.rotulo}{sel && <span className="ml-auto">✓</span>}
                     </div>
-                    <div className={`text-[11px] font-semibold mt-0.5 ${sel ? 'text-white' : 'text-slate-600'}`}>Prazo: {horas(area.sla_horas?.[p.valor] ?? 24)}</div>
+                    <div className={`text-[11px] font-semibold mt-0.5 ${sel ? 'text-white' : 'text-muted'}`}>Prazo: {horas(area.sla_horas?.[p.valor] ?? 24)}</div>
                   </button>
                 );
               })}
@@ -140,7 +140,7 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
             <label className="block text-[12px] font-medium text-muted mb-1.5">Descrição *</label>
             <textarea value={descricao} onChange={e => setDescricao(e.target.value)} rows={6} maxLength={8000}
               placeholder="O que aconteceu, desde quando, onde (máquina, sala, OS, cliente...) e o que você já tentou."
-              className="w-full border border-line-strong rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent resize-y" />
+              className="w-full text-sm resize-y py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           </div>
 
           <SeletorAnexos anexos={anexos} onChange={setAnexos} accessToken={accessToken} onErro={m => toast(m, 'error')} />

@@ -30,7 +30,7 @@ interface LinhaMes {
 
 const COR_SITUACAO: Record<string, string> = {
   PAGO: 'bg-emerald-50 text-emerald-700 ring-emerald-200', PENDENTE: 'bg-amber-50 text-amber-700 ring-amber-200',
-  CANCELADO: 'bg-gray-50 text-gray-500 ring-gray-200', ERRO: 'bg-red-50 text-red-700 ring-red-200',
+  CANCELADO: 'bg-surface-alt text-muted ring-line', ERRO: 'bg-red-50 text-red-700 ring-red-200',
 };
 function ChipSituacao({ s }: { s: Situacao }) {
   if (!s) return null;
@@ -117,24 +117,24 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
       <span className={`font-bold tabular-nums ${cor}`}>{BRL(valor)}</span>
       <ChipSituacao s={s} />
     </div>
-  ) : <span className="text-gray-300">—</span>;
+  ) : <span className="text-subtle">—</span>;
 
   return (
     <div className="space-y-4">
       {/* Barra: competência + filtros + ações */}
       <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3">
-        <label className="text-[12px] font-medium text-gray-500">Competência</label>
-        <button onClick={() => mudarMes(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50 font-bold">‹</button>
-        <input type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
-        <button onClick={() => mudarMes(1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-gray-300 text-gray-500 hover:bg-gray-50 font-bold">›</button>
-        <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar funcionário..." className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt w-full sm:w-56" />
-        <div className="flex bg-gray-100 p-1 rounded-lg">
+        <label className="text-[12px] font-medium text-muted">Competência</label>
+        <button onClick={() => mudarMes(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-bold">‹</button>
+        <input type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+        <button onClick={() => mudarMes(1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-bold">›</button>
+        <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar funcionário..." className="text-sm w-full sm:w-56 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+        <div className="flex bg-surface-muted p-1 rounded-lg">
           {([['TODOS', 'Todos'], ['RECEBIDO', '✓ Recebeu'], ['PENDENTE', '⏳ Pendente']] as const).map(([v, r]) => (
-            <button key={v} onClick={() => setFiltroSituacao(v)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroSituacao === v ? 'bg-navy text-white' : 'text-gray-500'}`}>{comIcones(r)}</button>
+            <button key={v} onClick={() => setFiltroSituacao(v)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroSituacao === v ? 'bg-navy text-white' : 'text-muted'}`}>{comIcones(r)}</button>
           ))}
         </div>
         <select value={empresaId ?? ''} onChange={e => onEmpresa(Number(e.target.value))} disabled={empresas.length <= 1}
-          className="p-2 border border-gray-300 rounded-lg text-[11px] font-semibold text-gray-600 bg-surface-alt disabled:opacity-70">
+          className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
           {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
         </select>
         <div className="ml-auto flex gap-2">
@@ -158,9 +158,9 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
             ['Falta pagar', BRL(totais.total - totais.pagoValor), `${filtradas.length - qtdRecebeu} funcionário(s) com pendência`],
           ].map(([titulo, valor, sub]) => (
             <div key={titulo} className="bg-white rounded-xl shadow-sm border border-line p-4 min-w-0">
-              <p className="text-[12px] font-medium text-gray-400 mb-1">{comIcones(titulo)}</p>
+              <p className="text-[12px] font-medium text-subtle mb-1">{comIcones(titulo)}</p>
               <p className="text-xl font-bold text-navy truncate">{valor}</p>
-              <p className="text-[11px] font-semibold text-gray-400 truncate">{comIcones(sub)}</p>
+              <p className="text-[11px] font-semibold text-subtle truncate">{comIcones(sub)}</p>
             </div>
           ))}
         </div>
@@ -169,13 +169,13 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
       {/* Grid enxuto: total + Flash + Lote, detalhe na 🔍 */}
       <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
         {carregando ? (
-          <div className="p-16 text-center text-gray-400 font-semibold">Carregando...</div>
+          <div className="p-16 text-center text-subtle font-semibold">Carregando...</div>
         ) : erro ? (
           <div className="p-10 text-center text-red-600 font-semibold">{erro}</div>
         ) : linhas.length === 0 ? (
           <div className="p-12 text-center">
-            <p className="text-gray-400 font-semibold">Nenhum benefício gerado em {mes.split('-').reverse().join('/')}.</p>
-            <p className="text-[11px] text-gray-400 mt-2">
+            <p className="text-subtle font-semibold">Nenhum benefício gerado em {mes.split('-').reverse().join('/')}.</p>
+            <p className="text-[11px] text-subtle mt-2">
               Gere pelo <Icone emoji="📊" /> Gerar Grid na aba Cadastro, ou, se este mês já foi pago fora do sistema, use <strong><Icone emoji="📝" /> Registrar mês pago por fora</strong>.
             </p>
           </div>
@@ -193,7 +193,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
               </thead>
               <tbody>
                 {filtradas.length === 0 ? (
-                  <tr><td colSpan={5} className="p-10 text-center text-gray-400 font-semibold text-xs ">Ninguém neste filtro.</td></tr>
+                  <tr><td colSpan={5} className="p-10 text-center text-subtle font-semibold text-xs ">Ninguém neste filtro.</td></tr>
                 ) : filtradas.map((l, idx) => (
                   <tr key={l.funcionario_nome} className={`${idx % 2 === 0 ? 'bg-white' : 'bg-surface-alt'} border-b border-line`}>
                     <td className="px-3 py-2.5 font-bold text-navy">
@@ -226,7 +226,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
           </div>
         )}
       </div>
-      <p className="text-[11px] text-gray-400 font-medium text-center">
+      <p className="text-[11px] text-subtle font-medium text-center">
         Valores do que foi gerado no mês (se o funcionário foi gerado mais de uma vez, vale a última). Flash pago = pedido confirmado em <Icone emoji="🧾" /> Pedidos Flash; Lote pago = "Efetuado" no Itaú (consultado em Lotes de Pagamento ou no Relatório de Lote).
       </p>
 
@@ -234,15 +234,15 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
       {detalhe && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setDetalhe(null)}>
           <div className="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
-            <div className="flex justify-between items-start gap-3 p-5 border-b border-gray-200">
+            <div className="flex justify-between items-start gap-3 p-5 border-b border-line">
               <div className="min-w-0">
-                <p className="text-[12px] font-medium text-gray-400">Benefícios de {mes.split('-').reverse().join('/')}</p>
+                <p className="text-[12px] font-medium text-subtle">Benefícios de {mes.split('-').reverse().join('/')}</p>
                 <h2 className="text-base font-semibold text-navy">{detalhe.funcionario_nome}</h2>
-                <p className="text-[11px] text-gray-400 font-semibold mt-0.5">
+                <p className="text-[11px] text-subtle font-semibold mt-0.5">
                   Gerado em {new Date(detalhe.geradoEm).toLocaleDateString('pt-BR')}{detalhe.geradoPor ? ` por ${detalhe.geradoPor}` : ''}
                 </p>
               </div>
-              <button onClick={() => setDetalhe(null)} className="text-[11px] font-bold bg-gray-100 px-3 py-1.5 rounded-lg shrink-0">Fechar</button>
+              <button onClick={() => setDetalhe(null)} className="text-[11px] font-bold bg-surface-muted px-3 py-1.5 rounded-lg shrink-0">Fechar</button>
             </div>
             <div className="overflow-auto p-5 space-y-4">
               {([['⚡ Cartão Flash', true, detalhe.flash, 'text-[#E85A28]'], ['🏦 Lote (transferência)', false, detalhe.lote, 'text-emerald-700']] as const).map(([titulo, flash, sit, cor]) => {
@@ -259,7 +259,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                         <div key={k} className="flex justify-between items-center gap-3 px-3 py-2">
                           <div className="min-w-0">
                             <p className="text-[11px] font-semibold text-navy ">{i.tipo}</p>
-                            {i.detalhe && <p className="text-[11px] text-gray-400 font-semibold">{i.detalhe}</p>}
+                            {i.detalhe && <p className="text-[11px] text-subtle font-semibold">{i.detalhe}</p>}
                           </div>
                           <span className={`font-bold tabular-nums whitespace-nowrap ${cor}`}>{BRL(i.valor)}</span>
                         </div>
@@ -269,7 +269,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                 );
               })}
             </div>
-            <div className="flex justify-between items-center p-5 border-t border-gray-200 bg-surface-alt rounded-b-2xl">
+            <div className="flex justify-between items-center p-5 border-t border-line bg-surface-alt rounded-b-2xl">
               <span className="text-[11px] font-semibold text-navy ">Total</span>
               <span className="text-lg font-bold text-indigo-700 tabular-nums">{BRL(detalhe.total)}</span>
             </div>

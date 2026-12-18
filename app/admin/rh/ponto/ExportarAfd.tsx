@@ -87,13 +87,13 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
             <h3 className="text-sm font-semibold text-navy"><Icone emoji="📄" /> AFD — Portaria 671</h3>
             <p className="text-[11px] text-muted">Arquivo Fonte de Dados do ponto via WhatsApp (REP-P), para a fiscalização.</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
+          <button onClick={onClose} className="text-subtle hover:text-muted text-xl leading-none">✕</button>
         </div>
 
         {erro ? (
           <p className="p-5 text-sm font-semibold text-red-600">{erro}</p>
         ) : !dados ? (
-          <p className="p-5 text-xs font-semibold text-gray-400 ">Carregando...</p>
+          <p className="p-5 text-xs font-semibold text-subtle ">Carregando...</p>
         ) : (
           <div className="p-5 space-y-5">
             {p?.semSql && (
@@ -134,7 +134,7 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 -mt-2">
-              <p className="text-[11px] text-gray-400 flex-1 min-w-[200px]">O primeiro AFD oficial congela as marcações (não mudam mais). Para a contabilidade conferir antes, use a prévia.</p>
+              <p className="text-[11px] text-subtle flex-1 min-w-[200px]">O primeiro AFD oficial congela as marcações (não mudam mais). Para a contabilidade conferir antes, use a prévia.</p>
               <button onClick={() => gerar(true)} disabled={gerando || !empresaId}
                 className={botaoCls('secundario', 'sm')}>
                 <Icone emoji="👁" /> Prévia (não congela)
@@ -154,7 +154,7 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
             {resultado && (
               <div className="bg-surface-alt border border-line rounded-lg p-4 space-y-2">
                 <p className="text-xs font-semibold text-navy "><Icone emoji="✅" /> AFD gerado</p>
-                <p className="text-xs text-slate-700">
+                <p className="text-xs text-ink">
                   {resultado.marcacoes} marcação(ões) de {resultado.funcionarios} funcionário(s)
                   {resultado.primeiroNsr !== null && <> · NSR {resultado.primeiroNsr} a {resultado.ultimoNsr}</>}
                 </p>
@@ -190,7 +190,7 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
                     <select value={form.coletor} onChange={e => setForm(f => ({ ...f, coletor: e.target.value }))} className={campo}>
                       {Object.entries(dados.coletores).map(([k, v]) => <option key={k} value={k}>{k} — {v}</option>)}
                     </select>
-                    <p className="text-[11px] text-gray-400 mt-1">Vale para as marcações que ainda não entraram em nenhum AFD; as já geradas ficam como estão.</p>
+                    <p className="text-[11px] text-subtle mt-1">Vale para as marcações que ainda não entraram em nenhum AFD; as já geradas ficam como estão.</p>
                   </div>
                   <div className="sm:col-span-2 flex gap-2">
                     <button onClick={() => setEditando(false)} className={`${botaoCls('secundario', 'sm')} flex-1`}>Cancelar</button>
@@ -199,14 +199,14 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
                 </div>
               ) : (
                 <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                  <div><dt className="text-[12px] text-gray-400 font-medium">INPI</dt><dd className={`font-semibold ${p?.inpiRegistro ? 'text-navy' : 'text-amber-700'}`}>{p?.inpiRegistro || 'Ainda não registrado'}</dd></div>
-                  <div><dt className="text-[12px] text-gray-400 font-medium">Desenvolvedor</dt><dd className="font-semibold text-navy">{p?.desenvolvedorDocumento ? formatarDoc(p.desenvolvedorDocumento) : 'CNPJ da empresa'}</dd></div>
-                  <div><dt className="text-[12px] text-gray-400 font-medium">Coletor</dt><dd className="font-semibold text-navy">{p?.coletor} — {dados.coletores[p?.coletor || '01']}</dd></div>
+                  <div><dt className="text-[12px] text-subtle font-medium">INPI</dt><dd className={`font-semibold ${p?.inpiRegistro ? 'text-navy' : 'text-amber-700'}`}>{p?.inpiRegistro || 'Ainda não registrado'}</dd></div>
+                  <div><dt className="text-[12px] text-subtle font-medium">Desenvolvedor</dt><dd className="font-semibold text-navy">{p?.desenvolvedorDocumento ? formatarDoc(p.desenvolvedorDocumento) : 'CNPJ da empresa'}</dd></div>
+                  <div><dt className="text-[12px] text-subtle font-medium">Coletor</dt><dd className="font-semibold text-navy">{p?.coletor} — {dados.coletores[p?.coletor || '01']}</dd></div>
                 </dl>
               )}
             </div>
 
-            <p className="text-[11px] text-gray-400 leading-relaxed">
+            <p className="text-[11px] text-subtle leading-relaxed">
               O AFD traz só as marcações originais do WhatsApp, na ordem do NSR, com o hash SHA-256 encadeado.
               Ajustes, abonos e dias descartados não entram (são tratamento, não marcação). Cada marcação é
               congelada na primeira vez que entra num AFD: o mesmo período gera sempre as mesmas linhas.

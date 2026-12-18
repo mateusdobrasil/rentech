@@ -263,17 +263,17 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
         <div className="flex justify-between items-center mb-4">
           <div>
             <h2 className="text-base font-semibold text-navy">Separar Holerites da Contabilidade</h2>
-            <p className="text-sm text-gray-500">Importa o PDF, separa por página e associa a cada funcionário.</p>
+            <p className="text-sm text-muted">Importa o PDF, separa por página e associa a cada funcionário.</p>
           </div>
-          {onFechar && <button onClick={onFechar} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-lg"><Icone emoji="⬅" /> Voltar</button>}
+          {onFechar && <button onClick={onFechar} className="text-[11px] font-bold bg-surface-muted hover:bg-line text-muted px-4 py-2 rounded-lg"><Icone emoji="⬅" /> Voltar</button>}
         </div>
 
         {/* Tipo de documento primeiro — decide se competência é mês ou ano */}
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end mb-4">
           <div className="flex-1">
-            <label className="block text-[12px] font-medium text-gray-500 mb-1">Tipo de documento</label>
+            <label className="block text-[12px] font-medium text-muted mb-1">Tipo de documento</label>
             {tipos.length === 1 ? (
-              <div className="w-full p-2.5 border border-gray-200 rounded-lg text-sm font-semibold bg-gray-50 text-navy">{ROTULO_TIPO[tipo]}</div>
+              <div className="w-full p-2.5 border border-line rounded-lg text-sm font-semibold bg-surface-alt text-navy">{ROTULO_TIPO[tipo]}</div>
             ) : (
             <select
               value={tipo}
@@ -288,13 +288,13 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
                 });
               }}
               disabled={paginas.length > 0}
-              className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-white disabled:opacity-50"
+              className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             >
               {tipos.map(t => <option key={t} value={t}>{ROTULO_TIPO[t]}</option>)}
             </select>
             )}
             {!tipos.includes('DECIMO_TERCEIRO') && !tipos.includes('RESCISAO_CONTABILIDADE') && (
-              <span className="block text-[11px] font-semibold text-gray-400 mt-1">
+              <span className="block text-[11px] font-semibold text-subtle mt-1">
                 13º, rescisão e férias têm importação própria: RH → 13º Salário, RH → Rescisão e RH → Férias e Afastamentos (aba Pagamento).
               </span>
             )}
@@ -307,15 +307,15 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
           <div className="flex-1">
             <label className="block text-[11px] font-semibold text-blue-700 mb-1">{anoApenas ? 'Ano' : 'Mês de competência'}</label>
             {anoApenas ? (
-              <input type="number" value={competencia} onChange={e => setCompetencia(e.target.value)} disabled={paginas.length > 0} className="w-full p-2.5 border border-blue-300 rounded-lg text-sm font-semibold bg-white disabled:opacity-50" />
+              <input type="number" value={competencia} onChange={e => setCompetencia(e.target.value)} disabled={paginas.length > 0} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             ) : (
-              <input type="month" value={competencia} onChange={e => setCompetencia(e.target.value)} disabled={paginas.length > 0} className="w-full p-2.5 border border-blue-300 rounded-lg text-sm font-semibold bg-white disabled:opacity-50" />
+              <input type="month" value={competencia} onChange={e => setCompetencia(e.target.value)} disabled={paginas.length > 0} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             )}
           </div>
           {tipo === 'DECIMO_TERCEIRO' && (
             <div className="flex-1">
               <label className="block text-[11px] font-semibold text-blue-700 mb-1">Parcela</label>
-              <select value={parcela13} onChange={e => setParcela13(Number(e.target.value) as 1 | 2)} disabled={paginas.length > 0} className="w-full p-2.5 border border-blue-300 rounded-lg text-sm font-semibold bg-white disabled:opacity-50">
+              <select value={parcela13} onChange={e => setParcela13(Number(e.target.value) as 1 | 2)} disabled={paginas.length > 0} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value={1}>1ª parcela</option>
                 <option value={2}>2ª parcela</option>
               </select>
@@ -344,12 +344,12 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
 
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
           <div className="flex-1">
-            <label className="block text-[12px] font-medium text-gray-500 mb-1">Arquivo PDF da contabilidade</label>
+            <label className="block text-[12px] font-medium text-muted mb-1">Arquivo PDF da contabilidade</label>
             <input ref={fileRef} type="file" accept="application/pdf" onChange={handleArquivo} disabled={processando || !competencia} className="w-full text-sm file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-navy file:text-white file:font-semibold file:text-xs file:uppercase disabled:opacity-50" />
           </div>
         </div>
 
-        <div className="mt-3 text-[11px] font-semibold text-gray-500">
+        <div className="mt-3 text-[11px] font-semibold text-muted">
           {elegiveis.length} {tipo === 'RESCISAO_CONTABILIDADE' ? 'rescisão(ões) homologada(s) ainda não paga(s)' : 'funcionário(s) elegível(is) (contrato com holerite da contabilidade)'}, em ordem alfabética.
         </div>
 
@@ -363,10 +363,10 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
       {paginas.length > 0 && (
         <div className="bg-white p-5 rounded-xl shadow-sm border border-line">
           {/* Barra de status da conferência */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-gray-200">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-line">
             <div className="flex items-center gap-4 text-xs font-semibold flex-wrap">
-              <span className="text-gray-700">{paginas.length} página(s)</span>
-              <span className="text-gray-400">·</span>
+              <span className="text-ink">{paginas.length} página(s)</span>
+              <span className="text-subtle">·</span>
               <span className={elegiveis.length === paginas.length ? 'text-emerald-600' : 'text-amber-600'}>
                 {elegiveis.length === paginas.length
                   ? '✓ Contagem bate com os elegíveis'
@@ -391,9 +391,9 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
             {paginas.map((p, idx) => {
               const dup = p.funcionarioNome && duplicados.has(p.funcionarioNome);
               return (
-                <div key={idx} className={`border rounded-lg overflow-hidden ${!p.funcionarioNome ? 'border-amber-300' : dup ? 'border-red-300' : p.confianca === 'MANUAL' ? 'border-blue-200' : 'border-gray-200'}`}>
-                  <div className="bg-gray-50 px-3 py-2 flex items-center justify-between border-b border-gray-200">
-                    <span className="text-[12px] font-medium text-gray-500">Página {p.paginaOrigem}</span>
+                <div key={idx} className={`border rounded-lg overflow-hidden ${!p.funcionarioNome ? 'border-amber-300' : dup ? 'border-red-300' : p.confianca === 'MANUAL' ? 'border-blue-200' : 'border-line'}`}>
+                  <div className="bg-surface-alt px-3 py-2 flex items-center justify-between border-b border-line">
+                    <span className="text-[12px] font-medium text-muted">Página {p.paginaOrigem}</span>
                     <div className="flex items-center gap-1.5">
                       {p.confianca === 'ALTA' && <span className="text-[11px] font-semibold text-emerald-600 ">✓ OCR</span>}
                       {p.confianca === 'MEDIA' && <span className="text-[11px] font-semibold text-blue-600 ">OCR (conferir)</span>}
@@ -402,12 +402,12 @@ export default function SepararHolerites({ mesReferencia, usuarioAtual, accessTo
                       {!p.funcionarioNome && <span className="text-[11px] font-semibold text-amber-600 ">ignorada</span>}
                     </div>
                   </div>
-                  <img src={p.imagemDataUrl} alt={`Cabeçalho da página ${p.paginaOrigem}`} className="w-full object-contain bg-white border-b border-gray-100" />
-                  <div className="p-2 border-t border-gray-200">
+                  <img src={p.imagemDataUrl} alt={`Cabeçalho da página ${p.paginaOrigem}`} className="w-full object-contain bg-white border-b border-line" />
+                  <div className="p-2 border-t border-line">
                     <select
                       value={p.funcionarioNome}
                       onChange={e => alterarAssociacao(idx, e.target.value)}
-                      className={`w-full p-2 border rounded text-xs font-semibold ${!p.funcionarioNome ? 'border-amber-300 bg-amber-50 text-amber-700' : dup ? 'border-red-300 bg-red-50 text-red-700' : 'border-gray-300 text-navy'}`}
+                      className={`w-full p-2 border rounded text-xs font-semibold ${!p.funcionarioNome ? 'border-amber-300 bg-amber-50 text-amber-700' : dup ? 'border-red-300 bg-red-50 text-red-700' : 'border-line-strong text-navy'}`}
                     >
                       <option value="">— ignorar esta página —</option>
                       {elegiveis.map(f => (

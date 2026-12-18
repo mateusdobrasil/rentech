@@ -64,7 +64,7 @@ function PortalLoginForm() {
             <input
               type="text"
               placeholder="000.000.000-00"
-              className="h-11 w-full px-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none"
+              className="h-11 w-full text-[15px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               value={formatarCpf(cpf)}
               onChange={(e) => setCpf(somenteDigitos(e.target.value).slice(0, 11))}
               maxLength={14}
@@ -75,7 +75,7 @@ function PortalLoginForm() {
             <label className="block text-[12px] font-medium text-muted mb-1">Senha</label>
             <input
               type="password"
-              className="h-11 w-full px-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none"
+              className="h-11 w-full text-[15px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') entrar(); }}

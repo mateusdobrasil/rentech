@@ -405,7 +405,7 @@ function VisaoMes({ dados, mes, hoje, irPara }: { dados: DadosAgenda; mes: strin
               className={`flex min-h-[6.5rem] flex-col justify-start border-b border-r border-line p-1.5 text-left hover:bg-surface-muted ${foraDoMes ? 'bg-surface-alt/60 opacity-50' : ''}`}>
               <div className="mb-1 flex items-center justify-between">
                 <span className={`text-sm font-semibold ${d === hoje ? 'rounded-full bg-navy px-1.5 text-white' : 'text-navy'}`}>{Number(d.slice(8, 10))}</span>
-                {andamento > 0 && <span className="rounded bg-success-soft px-1 text-[10px] font-semibold text-success" title="Eventos em andamento">🎪 {andamento}</span>}
+                {andamento > 0 && <span className="rounded bg-success-soft px-1 text-[11px] font-semibold text-success" title="Eventos em andamento">🎪 {andamento}</span>}
               </div>
               {linhas.slice(0, MAX_LINHAS_CELULA).map(({ g, tipo }) => <LinhaCompacta key={`${tipo}-${g.chave}`} grupo={g} tipo={tipo} hoje={hoje} dia={d} />)}
               {linhas.length > MAX_LINHAS_CELULA && <div className="text-[11px] text-muted">+{linhas.length - MAX_LINHAS_CELULA} mais</div>}

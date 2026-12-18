@@ -76,7 +76,7 @@ export default function LerManual() {
       <div className="w-full max-w-6xl mx-auto px-4 md:px-8 py-8">
         {manual.aviso && <p className="manual-nao-imprimir mb-6 text-sm rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3"><Icone emoji="⚠" /> {manual.aviso}</p>}
         {!conteudo ? (
-          <p className="text-sm font-semibold text-gray-500">Abrindo o manual…</p>
+          <p className="text-sm font-semibold text-muted">Abrindo o manual…</p>
         ) : conteudo.html ? (
           <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-8 items-start">
             {conteudo.sumario.length > 1 && (
@@ -100,10 +100,10 @@ export default function LerManual() {
         ) : urlPdf ? (
           <div className="bg-white border border-line rounded-xl shadow-sm overflow-hidden">
             <iframe src={urlPdf} title={manual.titulo} className="w-full h-[80vh]" />
-            <p className="text-xs text-gray-500 px-4 py-3 border-t border-line">O PDF não abriu aqui (comum no celular)? Use <a href={urlPdf} download={nomePdf} className="text-accent font-semibold underline">Baixar PDF</a>.</p>
+            <p className="text-xs text-muted px-4 py-3 border-t border-line">O PDF não abriu aqui (comum no celular)? Use <a href={urlPdf} download={nomePdf} className="text-accent font-semibold underline">Baixar PDF</a>.</p>
           </div>
         ) : (
-          <p className="text-sm text-gray-500">Este manual ainda não tem conteúdo.</p>
+          <p className="text-sm text-muted">Este manual ainda não tem conteúdo.</p>
         )}
       </div>
     </div>

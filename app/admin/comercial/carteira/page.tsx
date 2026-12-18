@@ -126,10 +126,10 @@ export default function CarteiraClientesPage() {
 
           <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
             <div className="flex flex-col lg:flex-row gap-3 justify-between mb-4">
-              <input value={busca} onChange={e => { setBusca(e.target.value); setPagina(0); }} placeholder="Buscar cliente..." className="border border-line-strong rounded-lg px-3 py-2 text-sm w-full lg:w-80 focus:outline-none focus:border-accent" />
+              <input value={busca} onChange={e => { setBusca(e.target.value); setPagina(0); }} placeholder="Buscar cliente..." className="text-sm w-full lg:w-80 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[12px] font-medium text-gray-500">{selecionados.size} selecionado(s) →</span>
-                <select value={destino} onChange={e => setDestino(e.target.value)} className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold text-navy">
+                <span className="text-[12px] font-medium text-muted">{selecionados.size} selecionado(s) →</span>
+                <select value={destino} onChange={e => setDestino(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">Mover para...</option>
                   {ativos.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
                   <option value="SEM">— tirar da carteira —</option>
@@ -148,13 +148,13 @@ export default function CarteiraClientesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {carregando && <tr><td colSpan={5} className="p-6 text-center text-gray-400">Carregando...</td></tr>}
-                  {!carregando && clientes.length === 0 && <tr><td colSpan={5} className="p-6 text-center text-gray-400">Nenhum cliente.</td></tr>}
+                  {carregando && <tr><td colSpan={5} className="p-6 text-center text-subtle">Carregando...</td></tr>}
+                  {!carregando && clientes.length === 0 && <tr><td colSpan={5} className="p-6 text-center text-subtle">Nenhum cliente.</td></tr>}
                   {!carregando && clientes.map(c => (
                     <tr key={c.id} className={tab.linha}>
                       <td className="px-3 py-2"><input type="checkbox" checked={selecionados.has(c.id)} onChange={e => setSelecionados(prev => { const s = new Set(prev); if (e.target.checked) s.add(c.id); else s.delete(c.id); return s; })} /></td>
-                      <td className="px-3 py-2 min-w-[220px]"><p className="font-semibold text-navy">{c.nome}</p>{c.razao && <p className="text-[11px] text-gray-400">{c.razao}</p>}</td>
-                      <td className="px-3 py-2 text-gray-500 whitespace-nowrap">{c.cidade || '—'}</td>
+                      <td className="px-3 py-2 min-w-[220px]"><p className="font-semibold text-navy">{c.nome}</p>{c.razao && <p className="text-[11px] text-subtle">{c.razao}</p>}</td>
+                      <td className="px-3 py-2 text-muted whitespace-nowrap">{c.cidade || '—'}</td>
                       <td className="px-3 py-2">
                         <select value={c.vendedor_id ?? ''} disabled={salvando} onChange={e => mover([c.id], e.target.value ? Number(e.target.value) : null)}
                           className={`border rounded-lg px-2 py-1 text-xs font-semibold ${c.vendedor_id ? 'border-line-strong text-navy' : 'border-amber-300 bg-amber-50 text-amber-700'}`}>
@@ -163,7 +163,7 @@ export default function CarteiraClientesPage() {
                           {ativos.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
                         </select>
                       </td>
-                      <td className="px-3 py-2 text-[11px] text-gray-400 whitespace-nowrap">
+                      <td className="px-3 py-2 text-[11px] text-subtle whitespace-nowrap">
                         {c.origem ? <>{ROTULO_ORIGEM[c.origem] || c.origem}{c.definido_em ? ` · ${new Date(c.definido_em).toLocaleDateString('pt-BR')}` : ''}{c.origem === 'MANUAL' && c.definido_por ? ` · ${c.definido_por}` : ''}</> : '—'}
                       </td>
                     </tr>
@@ -171,7 +171,7 @@ export default function CarteiraClientesPage() {
                 </tbody>
               </table>
             </div>
-            <div className="flex justify-between items-center mt-4 text-xs text-gray-500">
+            <div className="flex justify-between items-center mt-4 text-xs text-muted">
               <span>{total} cliente(s)</span>
               <div className="flex items-center gap-2">
                 <button disabled={pagina === 0} onClick={() => setPagina(p => p - 1)} className={botaoCls('secundario', 'sm')}>‹</button>
@@ -183,14 +183,14 @@ export default function CarteiraClientesPage() {
 
           <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
             <h2 className="text-sm font-semibold text-navy mb-1">Transferir carteira inteira</h2>
-            <p className="text-xs text-gray-500 mb-3">Para quando um vendedor sai ou muda de região. As fichas já feitas continuam com o vendedor delas (a comissão não muda).</p>
+            <p className="text-xs text-muted mb-3">Para quando um vendedor sai ou muda de região. As fichas já feitas continuam com o vendedor delas (a comissão não muda).</p>
             <div className="flex flex-wrap items-center gap-2">
-              <select value={transfDe} onChange={e => setTransfDe(e.target.value)} className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold text-navy">
+              <select value={transfDe} onChange={e => setTransfDe(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="">De...</option>
                 {vendedores.filter(v => porVendedor[v.id]).map(v => <option key={v.id} value={v.id}>{v.nome} ({porVendedor[v.id]})</option>)}
               </select>
-              <span className="text-gray-400">→</span>
-              <select value={transfPara} onChange={e => setTransfPara(e.target.value)} className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold text-navy">
+              <span className="text-subtle">→</span>
+              <select value={transfPara} onChange={e => setTransfPara(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="">Para...</option>
                 {ativos.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
               </select>

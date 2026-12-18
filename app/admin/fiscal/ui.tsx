@@ -11,7 +11,7 @@ export const btn = 'inline-flex items-center justify-center gap-1.5 h-9 px-4 rou
 export const mini = 'inline-flex items-center gap-1 text-[12px] font-medium px-2 py-1 rounded-md border border-line hover:bg-surface-muted disabled:opacity-40';
 // Cor e fundo explícitos: sem eles o campo herdava a cor clara do tema escuro do
 // sistema (globals.css) e o texto ficava branco sobre branco.
-export const inp = 'mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm bg-white text-ink placeholder:text-gray-400';
+export const inp = 'mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm bg-white text-ink placeholder:text-subtle';
 export const lbl = 'text-[12px] font-medium text-muted';
 export const num = (s: string | number) => { const x = Number(String(s ?? '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
 export const numBR = (v: number, c = 2) => (Number.isFinite(v) ? v : 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: c });

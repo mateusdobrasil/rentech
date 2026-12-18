@@ -92,15 +92,15 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
           <button onClick={novaConversa} disabled={enviando} className={`${botaoCls('primario', 'sm')} w-full`}>+ Nova conversa</button>
         </div>
         <ul className="overflow-y-auto max-h-48 lg:max-h-none">
-          {conversas === null && <li className="px-4 py-3 text-xs text-gray-400">Carregando…</li>}
-          {conversas?.length === 0 && <li className="px-4 py-3 text-xs text-gray-500">Nenhuma conversa ainda.</li>}
+          {conversas === null && <li className="px-4 py-3 text-xs text-subtle">Carregando…</li>}
+          {conversas?.length === 0 && <li className="px-4 py-3 text-xs text-muted">Nenhuma conversa ainda.</li>}
           {conversas?.map(c => (
-            <li key={c.id} className={`group flex items-start border-l-4 ${c.id === conversaId ? 'bg-canvas border-accent' : 'border-transparent hover:bg-slate-50'}`}>
+            <li key={c.id} className={`group flex items-start border-l-4 ${c.id === conversaId ? 'bg-canvas border-accent' : 'border-transparent hover:bg-surface-alt'}`}>
               <button onClick={() => abrirConversa(c.id)} className="flex-1 min-w-0 text-left px-3 py-2.5">
                 <p className="text-xs font-semibold text-navy line-clamp-2">{c.titulo}</p>
-                <p className="text-[11px] text-gray-400 mt-0.5">{horaCurta(c.atualizado_em)}</p>
+                <p className="text-[11px] text-subtle mt-0.5">{horaCurta(c.atualizado_em)}</p>
               </button>
-              <button onClick={() => excluir(c)} title="Excluir conversa" className="px-2 py-2.5 text-gray-300 hover:text-red-500 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">✕</button>
+              <button onClick={() => excluir(c)} title="Excluir conversa" className="px-2 py-2.5 text-subtle hover:text-red-500 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">✕</button>
             </li>
           ))}
         </ul>
@@ -112,7 +112,7 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
             <div className="h-full flex flex-col items-center justify-center text-center py-10">
               <div className="text-4xl mb-3"><Icone emoji="🧭" /></div>
               <p className="text-sm font-bold text-navy">Pergunte ao Diretor</p>
-              <p className="text-xs text-gray-500 max-w-md mt-1">Ele consulta recebimentos, pagamentos, OPs, locações, expedição, frota, RH e os próprios relatórios antes de responder. Só lê — não altera nada.</p>
+              <p className="text-xs text-muted max-w-md mt-1">Ele consulta recebimentos, pagamentos, OPs, locações, expedição, frota, RH e os próprios relatórios antes de responder. Só lê — não altera nada.</p>
               <div className="flex flex-wrap justify-center gap-2 mt-5 max-w-xl">
                 {SUGESTOES.map(s => (
                   <button key={s} onClick={() => enviar(s)} className="text-[11px] font-semibold text-navy-hover bg-canvas border border-line rounded-full px-3 py-1.5 hover:border-accent text-left">{s}</button>
@@ -126,11 +126,11 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
             </div>
           ) : (
             <div key={i} className="flex justify-start">
-              <div className={`max-w-[92%] rounded-xl rounded-bl-md px-4 py-3 text-sm whitespace-pre-wrap break-words ${it.erro ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-canvas text-gray-800'}`}>
+              <div className={`max-w-[92%] rounded-xl rounded-bl-md px-4 py-3 text-sm whitespace-pre-wrap break-words ${it.erro ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-canvas text-ink'}`}>
                 {it.texto}
                 {(it.consultas?.length || 0) > 0 && (
                   <div className="flex flex-wrap gap-1 mt-3 pt-2 border-t border-line">
-                    {[...new Set(it.consultas)].map(c => <span key={c} className="text-[11px] font-semibold text-gray-500 bg-white border border-line rounded-full px-2 py-0.5"><Icone emoji="🔎" /> {c}</span>)}
+                    {[...new Set(it.consultas)].map(c => <span key={c} className="text-[11px] font-semibold text-muted bg-white border border-line rounded-full px-2 py-0.5"><Icone emoji="🔎" /> {c}</span>)}
                   </div>
                 )}
               </div>
@@ -138,7 +138,7 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
           ))}
           {enviando && (
             <div className="flex justify-start">
-              <div className="bg-canvas rounded-xl rounded-bl-md px-4 py-3 text-sm text-gray-500 flex items-center gap-2">
+              <div className="bg-canvas rounded-xl rounded-bl-md px-4 py-3 text-sm text-muted flex items-center gap-2">
                 <span className="w-3 h-3 border-2 border-line border-t-accent rounded-full animate-spin" />
                 O diretor está consultando os dados…
               </div>
@@ -155,7 +155,7 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
             rows={2}
             maxLength={2000}
             disabled={enviando}
-            className="flex-1 resize-none p-2.5 border border-gray-300 rounded-lg text-sm bg-gray-50 text-gray-800 outline-none focus:border-accent disabled:opacity-60"
+            className="flex-1 resize-none text-sm py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           />
           <button onClick={() => enviar()} disabled={enviando || !texto.trim()} className={botaoCls('primario', 'md')} aria-label="Enviar">→</button>
         </div>

@@ -143,7 +143,7 @@ return (
             valor={item ? { id: item.produto_id, nome: item.nome } : null} onLimpar={() => setItem(null)}
             onEscolher={o => { const x = o.extra as any; setItem({ patrimonio_id: x.patrimonio_id, produto_id: x.produto_id, nome: o.nome, controle: x.controle, valor_indenizacao: x.valor_indenizacao }); }} />
         )}
-        {item?.valor_indenizacao ? <p className="text-[11px] text-gray-500 mt-1">Valor de indenização (reposição): {formatarMoeda(item.valor_indenizacao)}</p> : null}
+        {item?.valor_indenizacao ? <p className="text-[11px] text-muted mt-1">Valor de indenização (reposição): {formatarMoeda(item.valor_indenizacao)}</p> : null}
       </div>
       {item && !item.patrimonio_id && (
         <div className="w-40"><label className={labelCls}>Quantidade</label><input value={quantidade} onChange={e => setQuantidade(e.target.value)} inputMode="decimal" className={inputCls} /></div>
@@ -154,7 +154,7 @@ return (
           {([['AVARIA', 'Avaria', 'Voltou danificado / com defeito'], ['EXTRAVIO', 'Extravio', 'Não voltou / sumiu — dá baixa']] as const).map(([v, r, d]) => (
             <button key={v} type="button" onClick={() => escolherTipo(v)}
               className={`text-left p-2 rounded-lg border-2 ${tipo === v ? (v === 'EXTRAVIO' ? 'border-red-500 bg-red-50' : 'border-accent bg-blue-50') : 'border-line'}`}>
-              <p className="text-xs font-bold text-navy">{r}</p><p className="text-[11px] text-gray-500 leading-tight">{d}</p>
+              <p className="text-xs font-bold text-navy">{r}</p><p className="text-[11px] text-muted leading-tight">{d}</p>
             </button>
           ))}
         </div>
@@ -165,7 +165,7 @@ return (
           {GRAVIDADES.map(g => (
             <button key={g.v} type="button" onClick={() => escolherGravidade(g.v)}
               className={`text-left p-2 rounded-lg border-2 ${gravidade === g.v ? (g.v === 'PERDA_TOTAL' ? 'border-red-500 bg-red-50' : 'border-accent bg-blue-50') : 'border-line'}`}>
-              <p className="text-xs font-bold text-navy">{g.r}</p><p className="text-[11px] text-gray-500 leading-tight">{g.d}</p>
+              <p className="text-xs font-bold text-navy">{g.r}</p><p className="text-[11px] text-muted leading-tight">{g.d}</p>
             </button>
           ))}
         </div>
@@ -174,7 +174,7 @@ return (
       <div>
         <label className={labelCls}>Fotos</label>
         <input type="file" accept="image/*" capture="environment" multiple onChange={e => setFotos(Array.from(e.target.files || []).slice(0, 8))} className="text-xs" />
-        {fotos.length > 0 && <p className="text-[11px] text-gray-500 mt-1">{fotos.length} foto(s) — enviadas ao registrar.</p>}
+        {fotos.length > 0 && <p className="text-[11px] text-muted mt-1">{fotos.length} foto(s) — enviadas ao registrar.</p>}
       </div>
       <div>
         <label className={labelCls}>De quem é a responsabilidade? *</label>
@@ -182,7 +182,7 @@ return (
           {([['CLIENTE', 'Cliente', 'Gera a cobrança: Comercial/Financeiro definem valor e parcelas'], ['OPERACIONAL', 'Operacional (equipe)', 'Funcionário(s) da empresa — o RH apura e define o desconto'], ['A_DEFINIR', 'Não sei — apurar', 'Vai para a apuração do RH']] as const).map(([v, r, d]) => (
             <button key={v} type="button" onClick={() => setResp(v)}
               className={`text-left p-2 rounded-lg border-2 ${resp === v ? 'border-accent bg-blue-50' : 'border-line'}`}>
-              <p className="text-xs font-bold text-navy">{r}</p><p className="text-[11px] text-gray-500 leading-tight">{d}</p>
+              <p className="text-xs font-bold text-navy">{r}</p><p className="text-[11px] text-muted leading-tight">{d}</p>
             </button>
           ))}
         </div>
@@ -206,16 +206,16 @@ return (
             <div className="flex flex-wrap gap-1.5">
               {funcionarios.map(f => (
                 <span key={f.id} className="inline-flex items-center gap-1 text-xs font-semibold bg-surface-alt border border-line rounded-full px-2 py-0.5">
-                  {f.nome}<button type="button" onClick={() => setFuncionarios(l => l.filter(x => x.id !== f.id))} className="text-gray-400 hover:text-red-600" aria-label={`Tirar ${f.nome}`}>×</button>
+                  {f.nome}<button type="button" onClick={() => setFuncionarios(l => l.filter(x => x.id !== f.id))} className="text-subtle hover:text-red-600" aria-label={`Tirar ${f.nome}`}>×</button>
                 </span>
               ))}
             </div>
           )}
-          <p className="text-[11px] text-gray-500">{funcionarios.length ? 'O RH recebe a ocorrência para definir valores, divisão e parcelas — o desconto só entra na folha com o termo assinado.' : 'Sem responsável identificado: vai para a apuração do RH.'}</p>
+          <p className="text-[11px] text-muted">{funcionarios.length ? 'O RH recebe a ocorrência para definir valores, divisão e parcelas — o desconto só entra na folha com o termo assinado.' : 'Sem responsável identificado: vai para a apuração do RH.'}</p>
         </div>
       )}
       {resp === 'A_DEFINIR' && <p className="text-xs bg-blue-50 border border-blue-200 text-blue-800 rounded-lg p-3">O RH recebe a ocorrência para apurar e definir se é do cliente, da equipe ou se ninguém responde.</p>}
-      {!podeEstoque && <p className="text-xs bg-surface-alt border border-line text-gray-600 rounded-lg p-3">Registro da ocorrência sem mexer no estoque nem abrir OS — o Estoque cuida da peça.</p>}
+      {!podeEstoque && <p className="text-xs bg-surface-alt border border-line text-muted rounded-lg p-3">Registro da ocorrência sem mexer no estoque nem abrir OS — o Estoque cuida da peça.</p>}
       {podeEstoque && permitirSemMovimento && (
         <div className={`rounded-lg p-3 border-2 ${semMovimento ? 'border-amber-400 bg-amber-50' : 'border-line'}`}>
           <label className="flex items-center gap-2 text-sm font-semibold text-navy">
@@ -229,7 +229,7 @@ return (
               <p>Se a peça ainda conta como disponível no estoque, acerte o saldo/situação pela contagem (inventário) — não por aqui.</p>
             </div>
           ) : (
-            <p className="text-[11px] text-gray-500 mt-1">Para registrar itens que já estão parados em manutenção/avaria sem controle, sem interferir na contagem do estoque.</p>
+            <p className="text-[11px] text-muted mt-1">Para registrar itens que já estão parados em manutenção/avaria sem controle, sem interferir na contagem do estoque.</p>
           )}
         </div>
       )}

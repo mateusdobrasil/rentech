@@ -24,11 +24,11 @@ const STATUS_VEICULO = ['ATIVO', 'EM MANUTENÇÃO', 'INATIVO'];
 const COR_STATUS: Record<string, string> = {
   'ATIVO': 'bg-green-100 text-green-700 border-green-300',
   'EM MANUTENÇÃO': 'bg-amber-100 text-amber-700 border-amber-300',
-  'INATIVO': 'bg-gray-100 text-gray-500 border-gray-300'
+  'INATIVO': 'bg-surface-muted text-muted border-line-strong'
 };
 const PROPRIEDADE_VEICULO = ['PRÓPRIO', 'ALUGADO'];
 const COR_PROPRIEDADE: Record<string, string> = {
-  'PRÓPRIO': 'bg-slate-100 text-slate-600 border-slate-300',
+  'PRÓPRIO': 'bg-surface-muted text-muted border-line-strong',
   'ALUGADO': 'bg-indigo-100 text-indigo-700 border-indigo-300'
 };
 const ICONE_DOCUMENTO: Record<string, string> = {
@@ -165,7 +165,7 @@ interface TipoManutencao {
 
 // Calcula o status de vencimento de uma data (seguro, CRLV, locação, próxima manutenção)
 function getStatusVencimento(dataStr?: string | null): { texto: string; cor: string } {
-  if (!dataStr) return { texto: 'Sem data cadastrada', cor: 'bg-gray-100 text-gray-500 border-gray-300' };
+  if (!dataStr) return { texto: 'Sem data cadastrada', cor: 'bg-surface-muted text-muted border-line-strong' };
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
   const alvo = new Date(`${dataStr}T00:00:00`);
@@ -608,13 +608,13 @@ export default function VisualizacaoFrota() {
                 <input
                   type="text"
                   placeholder="Buscar..."
-                  className="p-2.5 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none bg-white"
+                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                 />
                 <div className="flex gap-2">
                   <select
-                    className="flex-1 p-2 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white"
+                    className="flex-1 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={filtroStatus}
                     onChange={(e) => setFiltroStatus(e.target.value)}
                   >
@@ -622,7 +622,7 @@ export default function VisualizacaoFrota() {
                     {STATUS_VEICULO.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                   <select
-                    className="flex-1 p-2 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white"
+                    className="flex-1 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={filtroPropriedade}
                     onChange={(e) => setFiltroPropriedade(e.target.value)}
                   >
@@ -631,7 +631,7 @@ export default function VisualizacaoFrota() {
                   </select>
                 </div>
                 <select
-                  className="p-2 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="text-[13px] cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroEmpresaId ?? ''}
                   onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                   disabled={empresasCatalogoVisivel.length <= 1}
@@ -695,7 +695,7 @@ export default function VisualizacaoFrota() {
           <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
             <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
               <select
-                className="w-full md:w-96 p-3 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none cursor-pointer"
+                className="w-full md:w-96 text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={filtroManutencaoVeiculoId}
                 onChange={(e) => setFiltroManutencaoVeiculoId(e.target.value)}
               >
@@ -703,7 +703,7 @@ export default function VisualizacaoFrota() {
                 {veiculosFiltrados.map(v => <option key={v.id} value={v.id}>{v.apelido} ({v.placa})</option>)}
               </select>
               <select
-                className="p-3 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+                className="text-[13px] cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={filtroEmpresaId ?? ''}
                 onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                 disabled={empresasCatalogoVisivel.length <= 1}
@@ -764,12 +764,12 @@ export default function VisualizacaoFrota() {
                           title="Clique para ver os detalhes"
                         >
                           <td className="p-4 font-medium text-navy text-[11px] truncate max-w-[170px]" title={getVeiculoNome(m.veiculo_id)}>{getVeiculoNome(m.veiculo_id)}</td>
-                          <td className="p-4"><span className="bg-line text-slate-600 font-medium px-2 py-1 rounded text-[11px]">{m.tipo}</span></td>
+                          <td className="p-4"><span className="bg-line text-muted font-medium px-2 py-1 rounded text-[11px]">{m.tipo}</span></td>
                           <td className="p-4 font-semibold text-navy">{new Date(`${m.data}T00:00:00`).toLocaleDateString('pt-BR')}</td>
                           <td className="p-4 text-center text-muted font-medium">{m.km_atual ? `${m.km_atual.toLocaleString('pt-BR')} km` : '-'}</td>
                           <td className="p-4 text-center font-semibold text-ink">{m.custo ? m.custo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
-                          <td className="p-4 text-slate-600">{m.fornecedor || '-'}</td>
-                          <td className="p-4 text-slate-600 max-w-[260px] truncate" title={m.descricao}>{m.descricao || '-'}</td>
+                          <td className="p-4 text-muted">{m.fornecedor || '-'}</td>
+                          <td className="p-4 text-muted max-w-[260px] truncate" title={m.descricao}>{m.descricao || '-'}</td>
                           <td className="p-4">
                             {m.proxima_data ? <span className={`text-[11px] font-medium px-2 py-1 rounded border ${proxima.cor}`}>{proxima.texto}</span> : <span className="text-line-strong">-</span>}
                           </td>
@@ -803,12 +803,12 @@ export default function VisualizacaoFrota() {
               value={checklistBusca}
               onChange={(e) => { setChecklistBusca(e.target.value); setChecklistPagina(0); }}
               placeholder="Buscar por motorista ou destino..."
-              className="w-full md:flex-1 p-2.5 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none bg-white"
+              className="w-full md:flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             />
             <select
               value={checklistFiltroStatus}
               onChange={(e) => { setChecklistFiltroStatus(e.target.value); setChecklistPagina(0); }}
-              className="w-full md:w-56 p-2.5 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white"
+              className="w-full md:w-56 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             >
               <option value="">Todos os status</option>
               <option value="EM_ANDAMENTO">Em Andamento</option>
@@ -818,7 +818,7 @@ export default function VisualizacaoFrota() {
               value={filtroEmpresaId ?? ''}
               onChange={(e) => { setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null); setChecklistPagina(0); }}
               disabled={empresasCatalogoVisivel.length <= 1}
-              className="w-full md:w-56 p-2.5 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+              className="w-full md:w-56 text-[13px] cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             >
               {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -851,17 +851,17 @@ export default function VisualizacaoFrota() {
                     <tr key={c.id} onClick={() => abrirPreviewChecklist(c)} className="cursor-pointer transition-colors hover:bg-surface-alt" title="Clique para ver os detalhes">
                       <td className="p-4 font-bold text-navy">{gerarNumeroChecklist(c.numero)}</td>
                       <td className="p-4 font-semibold text-navy text-[11px] truncate max-w-[170px]" title={getVeiculoNome(c.veiculo_id)}>{getVeiculoNome(c.veiculo_id)}</td>
-                      <td className="p-4 text-slate-600 font-semibold">{c.motorista_nome}</td>
-                      <td className="p-4 text-slate-600">
+                      <td className="p-4 text-muted font-semibold">{c.motorista_nome}</td>
+                      <td className="p-4 text-muted">
                         {formatarDataHoraBR(c.saida_em)}
                         {c.rodizio_aplica && (
                           <span title={c.rodizio_opcao ? ROTULO_RODIZIO[c.rodizio_opcao] + (c.rodizio_gestor ? `: ${c.rodizio_gestor}` : '') : 'No rodízio, sem ciência registrada'}
-                            className={`ml-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded border ${c.rodizio_opcao === 'FORA_HORARIO' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
+                            className={`ml-1.5 text-[11px] font-semibold px-1.5 py-0.5 rounded border ${c.rodizio_opcao === 'FORA_HORARIO' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-red-50 text-red-700 border-red-200'}`}>
                             🚦 {c.rodizio_opcao === 'FORA_HORARIO' ? 'ciente' : c.rodizio_opcao === 'RESPONSABILIDADE' ? 'responsab.' : c.rodizio_opcao === 'AUTORIZADO_GESTOR' ? 'gestor' : 'sem ciência'}
                           </span>
                         )}
                       </td>
-                      <td className="p-4 text-slate-600">{formatarDataHoraBR(c.retorno_em)}</td>
+                      <td className="p-4 text-muted">{formatarDataHoraBR(c.retorno_em)}</td>
                       <td className="p-4 text-center text-muted font-medium">{c.km_inicial ?? '-'}{c.km_final ? ` → ${c.km_final}` : ''}</td>
                       <td className="p-4">
                         <span className={`text-[11px] font-medium px-2 py-1 rounded-full border ${COR_STATUS_CHECKLIST[c.status]}`}>{LABEL_STATUS_CHECKLIST[c.status]}</span>
@@ -932,7 +932,7 @@ export default function VisualizacaoFrota() {
                         </li>
                       ))}
                     </ul>
-                    {previewChecklist.observacoes_saida && <p className="text-sm text-slate-600 font-medium whitespace-pre-wrap mt-2">{previewChecklist.observacoes_saida}</p>}
+                    {previewChecklist.observacoes_saida && <p className="text-sm text-muted font-medium whitespace-pre-wrap mt-2">{previewChecklist.observacoes_saida}</p>}
                   </div>
 
                   <div>
@@ -953,7 +953,7 @@ export default function VisualizacaoFrota() {
                             </li>
                           ))}
                         </ul>
-                        {previewChecklist.observacoes_retorno && <p className="text-sm text-slate-600 font-medium whitespace-pre-wrap mt-2">{previewChecklist.observacoes_retorno}</p>}
+                        {previewChecklist.observacoes_retorno && <p className="text-sm text-muted font-medium whitespace-pre-wrap mt-2">{previewChecklist.observacoes_retorno}</p>}
                       </>
                     )}
                   </div>
@@ -1007,21 +1007,21 @@ export default function VisualizacaoFrota() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Tipo</label>
-                  <select className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm font-semibold cursor-pointer bg-white" value={modalManutencao.m.tipo || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, tipo: e.target.value } })}>
+                  <select className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.tipo || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, tipo: e.target.value } })}>
                     {tiposManutencao.length === 0 && <option value="">-- Cadastre um tipo em "Tipos" --</option>}
                     {tiposManutencao.map(t => <option key={t.id} value={t.nome}>{t.nome}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Data</label>
-                  <input type="date" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={modalManutencao.m.data || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, data: e.target.value } })} />
+                  <input type="date" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.data || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, data: e.target.value } })} />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">KM Atual</label>
-                  <input type="number" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={modalManutencao.m.km_atual ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, km_atual: e.target.value ? parseFloat(e.target.value) : undefined } })} />
+                  <input type="number" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.km_atual ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, km_atual: e.target.value ? parseFloat(e.target.value) : undefined } })} />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Custo (R$)</label>
@@ -1031,22 +1031,22 @@ export default function VisualizacaoFrota() {
 
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Oficina / Fornecedor</label>
-                <input type="text" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={modalManutencao.m.fornecedor || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, fornecedor: up(e.target.value) } })} />
+                <input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.fornecedor || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, fornecedor: up(e.target.value) } })} />
               </div>
 
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Descrição</label>
-                <textarea rows={3} className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm resize-none bg-white" value={modalManutencao.m.descricao || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, descricao: up(e.target.value) } })} />
+                <textarea rows={3} className="w-full text-sm resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.descricao || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, descricao: up(e.target.value) } })} />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Próxima Manutenção (Data)</label>
-                  <input type="date" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={modalManutencao.m.proxima_data || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, proxima_data: e.target.value } })} />
+                  <input type="date" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.proxima_data || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, proxima_data: e.target.value } })} />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Próxima Manutenção (KM)</label>
-                  <input type="number" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={modalManutencao.m.proxima_km ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, proxima_km: e.target.value ? parseFloat(e.target.value) : undefined } })} />
+                  <input type="number" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.proxima_km ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, proxima_km: e.target.value ? parseFloat(e.target.value) : undefined } })} />
                 </div>
               </div>
 
@@ -1103,7 +1103,7 @@ export default function VisualizacaoFrota() {
               )}
 
               {previewManutencao.anexo_url && (
-                <a href={previewManutencao.anexo_url} target="_blank" rel="noopener noreferrer" className="inline-block bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs px-3 py-2 rounded-lg transition-colors">
+                <a href={previewManutencao.anexo_url} target="_blank" rel="noopener noreferrer" className="inline-block bg-surface-muted hover:bg-line text-ink font-semibold text-xs px-3 py-2 rounded-lg transition-colors">
                   <Icone emoji="📎" /> Ver Anexo
                 </a>
               )}
@@ -1144,7 +1144,7 @@ export default function VisualizacaoFrota() {
                   <input
                     type="text"
                     placeholder="Ex: TROCA DE FILTRO"
-                    className="flex-grow p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-xs font-semibold"
+                    className="flex-grow text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={novoTipoNome}
                     onChange={(e) => setNovoTipoNome(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') adicionarTipoManutencao(); }}
@@ -1302,7 +1302,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
         ) : (
           <div className="flex flex-col gap-2">
             {documentos.map(doc => (
-              <a key={doc.id} href={doc.arquivo_url} target="_blank" rel="noopener noreferrer" className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-2 w-fit">
+              <a key={doc.id} href={doc.arquivo_url} target="_blank" rel="noopener noreferrer" className="bg-surface-muted hover:bg-line text-ink font-semibold text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-2 w-fit">
                 <span>{comIcones(ICONE_DOCUMENTO[doc.tipo] || <><Icone emoji="📎" /></>)}</span>
                 <span className="uppercase">{doc.tipo}</span>
                 {doc.descricao && <span className="text-subtle font-medium normal-case">— {doc.descricao}</span>}
@@ -1315,7 +1315,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
       {veiculo.observacoes && (
         <div>
           <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Observações</h4>
-          <p className="text-sm text-slate-600 font-medium whitespace-pre-wrap">{veiculo.observacoes}</p>
+          <p className="text-sm text-muted font-medium whitespace-pre-wrap">{veiculo.observacoes}</p>
         </div>
       )}
 

@@ -509,8 +509,8 @@ export default function GestaoPermissoes() {
       case 'FINANCEIRO': return 'bg-green-100 text-green-700 border-green-300';
       case 'ESTOQUE': return 'bg-amber-100 text-amber-700 border-amber-300';
       case 'ADMINISTRATIVO': return 'bg-blue-100 text-blue-700 border-blue-300';
-      case 'OPERACIONAL': return 'bg-gray-100 text-gray-700 border-gray-300';
-      default: return 'bg-gray-100 text-gray-700 border-gray-300';
+      case 'OPERACIONAL': return 'bg-surface-muted text-ink border-line-strong';
+      default: return 'bg-surface-muted text-ink border-line-strong';
     }
   };
 
@@ -572,7 +572,7 @@ export default function GestaoPermissoes() {
               <input 
                 type="text" 
                 placeholder="Buscar colaborador por nome, e-mail ou setor..." 
-                className="w-full p-3.5 border border-gray-300 rounded-lg text-sm font-semibold text-navy bg-white outline-none focus:border-accent shadow-sm"
+                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
               />
@@ -587,16 +587,16 @@ export default function GestaoPermissoes() {
 
           <div className="px-4 md:px-8 pb-8 flex-grow overflow-hidden flex flex-col">
             {loading ? (
-              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-gray-400 font-semibold">Carregando lista de segurança...</div>
+              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-subtle font-semibold">Carregando lista de segurança...</div>
             ) : usuariosFiltrados.length === 0 ? (
-              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-gray-400 font-semibold">Nenhum registro localizado.</div>
+              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-subtle font-semibold">Nenhum registro localizado.</div>
             ) : (
               <>
                 {/* Mobile: cartões empilhados — a tabela de 4 colunas fica
                     apertada demais numa tela de celular. */}
                 <div className="md:hidden space-y-3 overflow-auto">
                   {usuariosFiltrados.map(user => (
-                    <div key={user.id} className={`bg-white rounded-lg shadow-sm border border-line p-4 ${!user.ativo ? 'opacity-40 bg-gray-50' : ''}`}>
+                    <div key={user.id} className={`bg-white rounded-lg shadow-sm border border-line p-4 ${!user.ativo ? 'opacity-40 bg-surface-alt' : ''}`}>
                       <div className="flex items-start justify-between gap-2 mb-3">
                         <div className="flex items-start gap-2 min-w-0">
                           <div className={`w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${user.ativo ? 'bg-green-500 shadow-sm' : 'bg-red-500 shadow-sm'}`}></div>
@@ -638,7 +638,7 @@ export default function GestaoPermissoes() {
                     </thead>
                     <tbody className="divide-y divide-line text-sm">
                       {usuariosFiltrados.map((user) => (
-                        <tr key={user.id} className={`hover:bg-surface-alt transition-colors ${!user.ativo ? 'opacity-40 bg-gray-50' : ''}`}>
+                        <tr key={user.id} className={`hover:bg-surface-alt transition-colors ${!user.ativo ? 'opacity-40 bg-surface-alt' : ''}`}>
                           <td className="p-4 text-center">
                             <div className={`w-3 h-3 rounded-full mx-auto ${user.ativo ? 'bg-green-500 shadow-sm' : 'bg-red-500 shadow-sm'}`}></div>
                           </td>
@@ -662,7 +662,7 @@ export default function GestaoPermissoes() {
                           <td className="p-4 text-xs text-muted font-semibold">
                             {user.ultimo_acesso
                               ? new Date(user.ultimo_acesso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-                              : <span className="text-gray-400">Nunca acessou</span>}
+                              : <span className="text-subtle">Nunca acessou</span>}
                           </td>
                           <td className="p-4 text-center">
                             <button onClick={() => abrirModalEdicao(user)} className={botaoCls('secundario', 'sm')}>
@@ -688,34 +688,34 @@ export default function GestaoPermissoes() {
           
           {/* Form lateral de inserção/edição */}
           <div className="w-full lg:w-[400px] bg-white p-5 rounded-xl shadow-sm border border-line h-fit space-y-4">
-            <div className="border-b border-gray-100 pb-2">
+            <div className="border-b border-line pb-2">
               <h2 className="text-base font-semibold text-navy">
                 {editandoPaginaId ? 'Editar Página Protegida' : 'Mapear Nova Rota'}
               </h2>
-              <p className="text-[12px] text-gray-400 font-medium mt-0.5">Defina as diretrizes do motor de proteção</p>
+              <p className="text-[12px] text-subtle font-medium mt-0.5">Defina as diretrizes do motor de proteção</p>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Nome Identificador da Página</label>
-                <input type="text" placeholder="Ex: CONTROLE DE ESTOQUE" value={formPagina.nome_pagina} onChange={e => setFormPagina({...formPagina, nome_pagina: e.target.value})} className="w-full p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 text-navy" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Nome Identificador da Página</label>
+                <input type="text" placeholder="Ex: CONTROLE DE ESTOQUE" value={formPagina.nome_pagina} onChange={e => setFormPagina({...formPagina, nome_pagina: e.target.value})} className="w-full text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Caminho da Rota / Endereço (URL)</label>
-                <input type="text" placeholder="Ex: /admin/estoque" value={formPagina.endereco_route} onChange={e => setFormPagina({...formPagina, endereco_route: e.target.value})} className="w-full p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 text-gray-700 outline-none focus:border-accent" />
+                <label className="block text-[12px] font-medium text-muted mb-1">Caminho da Rota / Endereço (URL)</label>
+                <input type="text" placeholder="Ex: /admin/estoque" value={formPagina.endereco_route} onChange={e => setFormPagina({...formPagina, endereco_route: e.target.value})} className="w-full text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
 
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-2">Setores com Acesso Permitido</label>
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-2 max-h-[220px] overflow-y-auto shadow-inner">
+                <label className="block text-[12px] font-medium text-muted mb-2">Setores com Acesso Permitido</label>
+                <div className="bg-surface-alt border border-line rounded-lg p-3 space-y-2 max-h-[220px] overflow-y-auto shadow-inner">
                   {setores.length === 0 && (
-                    <p className="text-[12px] text-gray-400 font-medium">Nenhum setor cadastrado. Crie um na aba "Setores de Permissão".</p>
+                    <p className="text-[12px] text-subtle font-medium">Nenhum setor cadastrado. Crie um na aba "Setores de Permissão".</p>
                   )}
                   {setores.map(s => {
                     const incluso = formPagina.permissoes_permitidas.includes(s.nome);
                     return (
-                      <label key={s.id} className="flex items-center gap-3 font-semibold text-xs text-navy cursor-pointer hover:bg-gray-200/50 p-1 rounded transition-colors select-none">
+                      <label key={s.id} className="flex items-center gap-3 font-semibold text-xs text-navy cursor-pointer hover:bg-line/50 p-1 rounded transition-colors select-none">
                         <input
                           type="checkbox"
                           checked={incluso}
@@ -731,7 +731,7 @@ export default function GestaoPermissoes() {
 
               <div className="pt-2 flex gap-2">
                 {editandoPaginaId && (
-                  <button onClick={() => { setFormPagina(formPaginaPadrao); setEditandoPaginaId(null); }} className="bg-gray-100 text-gray-500 font-bold text-[11px] px-4 py-3 rounded-lg hover:bg-gray-200 transition-colors">
+                  <button onClick={() => { setFormPagina(formPaginaPadrao); setEditandoPaginaId(null); }} className="bg-surface-muted text-muted font-bold text-[11px] px-4 py-3 rounded-lg hover:bg-line transition-colors">
                     Limpar
                   </button>
                 )}
@@ -750,12 +750,12 @@ export default function GestaoPermissoes() {
                 type="text"
                 placeholder="Filtrar rotas por endereço ou nome da página..."
                 value={buscaPagina} onChange={e => setBuscaPagina(e.target.value)}
-                className="w-full max-w-md p-2 border border-gray-300 rounded-lg text-xs font-semibold outline-none focus:border-accent"
+                className="w-full max-w-md text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
               <select
                 value={filtroHubPagina}
                 onChange={e => setFiltroHubPagina(e.target.value)}
-                className="w-full sm:w-56 p-2 border border-gray-300 rounded-lg text-xs font-semibold text-navy bg-white outline-none focus:border-accent"
+                className="w-full sm:w-56 text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               >
                 <option value="">Todos os hubs</option>
                 {[...HUBS].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).map(h => (
@@ -765,7 +765,7 @@ export default function GestaoPermissoes() {
               <select
                 value={filtroSetorPagina}
                 onChange={e => setFiltroSetorPagina(e.target.value)}
-                className="w-full sm:w-56 p-2 border border-gray-300 rounded-lg text-xs font-semibold text-navy bg-white outline-none focus:border-accent"
+                className="w-full sm:w-56 text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               >
                 <option value="">Todos os setores</option>
                 {setores.map(s => (
@@ -777,7 +777,7 @@ export default function GestaoPermissoes() {
             
             <div className="overflow-auto flex-grow">
               {paginasFiltradas.length === 0 ? (
-                <p className="text-center py-12 text-gray-400 font-semibold text-xs">Nenhuma rota configurada nesta visualização.</p>
+                <p className="text-center py-12 text-subtle font-semibold text-xs">Nenhuma rota configurada nesta visualização.</p>
               ) : (
                 <>
                   {/* Mobile: cartões empilhados */}
@@ -819,7 +819,7 @@ export default function GestaoPermissoes() {
                     </thead>
                     <tbody className="divide-y divide-line text-sm font-medium">
                       {paginasFiltradas.map(p => (
-                        <tr key={p.id} className="hover:bg-gray-50 transition-colors">
+                        <tr key={p.id} className="hover:bg-surface-alt transition-colors">
                           <td className="p-4">
                             <strong className="block text-navy font-semibold">{p.nome_pagina}</strong>
                             <code className="text-xs text-accent font-mono bg-blue-50/70 border border-blue-100 rounded px-1.5 py-0.5 mt-1 inline-block">{p.endereco_route}</code>
@@ -866,21 +866,21 @@ export default function GestaoPermissoes() {
 
           {/* Form de cadastro de novo setor */}
           <div className="w-full lg:w-[400px] bg-white p-5 rounded-xl shadow-sm border border-line h-fit space-y-4">
-            <div className="border-b border-gray-100 pb-2">
+            <div className="border-b border-line pb-2">
               <h2 className="text-base font-semibold text-navy">Novo Setor de Permissão</h2>
-              <p className="text-[12px] text-gray-400 font-medium mt-0.5">Setores aparecem como opção ao configurar colaboradores e páginas</p>
+              <p className="text-[12px] text-subtle font-medium mt-0.5">Setores aparecem como opção ao configurar colaboradores e páginas</p>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Nome do Setor</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Nome do Setor</label>
                 <input
                   type="text"
                   placeholder="Ex: LOGÍSTICA"
                   value={novoSetor}
                   onChange={e => setNovoSetor(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && adicionarSetor()}
-                  className="w-full p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 text-navy outline-none focus:border-amber-500"
+                  className="w-full text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 />
               </div>
               <button
@@ -897,7 +897,7 @@ export default function GestaoPermissoes() {
           <div className="flex-grow bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col h-full">
             <div className="overflow-auto flex-grow">
               {setores.length === 0 ? (
-                <p className="text-center py-12 text-gray-400 font-semibold text-xs">Nenhum setor cadastrado.</p>
+                <p className="text-center py-12 text-subtle font-semibold text-xs">Nenhum setor cadastrado.</p>
               ) : (
                 <>
                   {/* Mobile: cartões empilhados */}
@@ -911,7 +911,7 @@ export default function GestaoPermissoes() {
                             <span className={`inline-block px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest ${getBadgeColor(s.nome)}`}>
                               {s.nome}
                             </span>
-                            <p className="text-[11px] text-gray-500 font-semibold mt-1.5">
+                            <p className="text-[11px] text-muted font-semibold mt-1.5">
                               {paginasComUso} página(s) · {usuariosComUso} colaborador(es)
                             </p>
                           </div>
@@ -937,13 +937,13 @@ export default function GestaoPermissoes() {
                         const paginasComUso = paginas.filter(p => p.permissoes_permitidas.includes(s.nome)).length;
                         const usuariosComUso = usuarios.filter(u => u.permissao === s.nome).length;
                         return (
-                          <tr key={s.id} className="hover:bg-gray-50 transition-colors">
+                          <tr key={s.id} className="hover:bg-surface-alt transition-colors">
                             <td className="p-4">
                               <span className={`px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest ${getBadgeColor(s.nome)}`}>
                                 {s.nome}
                               </span>
                             </td>
-                            <td className="p-4 text-xs text-gray-500 font-semibold">
+                            <td className="p-4 text-xs text-muted font-semibold">
                               {paginasComUso} página(s) · {usuariosComUso} colaborador(es)
                             </td>
                             <td className="p-4 text-center">
@@ -974,7 +974,7 @@ export default function GestaoPermissoes() {
               <input
                 type="text"
                 placeholder="Buscar colaborador por nome, cargo ou CPF..."
-                className="w-full p-3.5 border border-gray-300 rounded-lg text-sm font-semibold text-navy bg-white outline-none focus:border-emerald-600 shadow-sm"
+                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={buscaPortal}
                 onChange={(e) => setBuscaPortal(e.target.value)}
               />
@@ -986,38 +986,38 @@ export default function GestaoPermissoes() {
 
           <div className="px-4 md:px-8 pb-8 flex-grow overflow-hidden flex flex-col">
             {loadingPortal ? (
-              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-gray-400 font-semibold">Carregando colaboradores...</div>
+              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-subtle font-semibold">Carregando colaboradores...</div>
             ) : acessosPortalFiltrados.length === 0 ? (
-              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-gray-400 font-semibold">Nenhum colaborador com cadastro de acesso encontrado.</div>
+              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-subtle font-semibold">Nenhum colaborador com cadastro de acesso encontrado.</div>
             ) : (
               <>
                 {/* Mobile: cartões empilhados — 6 colunas não cabem numa
                     tela de celular sem espremer ou cortar texto. */}
                 <div className="md:hidden space-y-3 overflow-auto">
                   {acessosPortalFiltrados.map(a => (
-                    <div key={a.id} className={`bg-white rounded-lg shadow-sm border border-line p-4 ${a.funcionario_ativo === false ? 'opacity-40 bg-gray-50' : ''}`}>
+                    <div key={a.id} className={`bg-white rounded-lg shadow-sm border border-line p-4 ${a.funcionario_ativo === false ? 'opacity-40 bg-surface-alt' : ''}`}>
                       <div className="mb-2">
                         <strong className="block text-navy font-semibold leading-tight">{a.funcionario_nome}</strong>
-                        <span className="text-[11px] text-gray-400 font-medium">{a.cargo || 'Sem cargo'}</span>
+                        <span className="text-[11px] text-subtle font-medium">{a.cargo || 'Sem cargo'}</span>
                         {a.funcionario_ativo === false && (
                           <span className="block text-[11px] text-red-600 font-medium">Funcionário inativo</span>
                         )}
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-[11px] mb-2">
                         <div className="bg-surface-alt rounded-lg px-2.5 py-1.5">
-                          <span className="block text-gray-400 font-medium text-[12px]">CPF</span>
+                          <span className="block text-subtle font-medium text-[12px]">CPF</span>
                           <span className="font-mono font-semibold text-navy">{formatarCpf(a.cpf)}</span>
                         </div>
                         <div className="bg-surface-alt rounded-lg px-2.5 py-1.5">
-                          <span className="block text-gray-400 font-medium text-[12px]">Celular</span>
+                          <span className="block text-subtle font-medium text-[12px]">Celular</span>
                           <span className="font-semibold text-navy">{a.celular || '—'}</span>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-[11px] text-gray-500 font-semibold">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-muted font-semibold">
                         <span>Cadastro: {a.criado_em ? new Date(a.criado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'}</span>
                         <span>{a.ultimo_acesso
                           ? `Acesso: ${new Date(a.ultimo_acesso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}`
-                          : <span className="text-gray-400">Nunca acessou</span>}</span>
+                          : <span className="text-subtle">Nunca acessou</span>}</span>
                       </div>
                     </div>
                   ))}
@@ -1038,7 +1038,7 @@ export default function GestaoPermissoes() {
                     </thead>
                     <tbody className="divide-y divide-line text-sm">
                       {acessosPortalFiltrados.map((a) => (
-                        <tr key={a.id} className={`hover:bg-surface-alt transition-colors ${a.funcionario_ativo === false ? 'opacity-40 bg-gray-50' : ''}`}>
+                        <tr key={a.id} className={`hover:bg-surface-alt transition-colors ${a.funcionario_ativo === false ? 'opacity-40 bg-surface-alt' : ''}`}>
                           <td className="p-4">
                             <strong className="block text-navy font-semibold">{a.funcionario_nome}</strong>
                             {a.funcionario_ativo === false && (
@@ -1054,7 +1054,7 @@ export default function GestaoPermissoes() {
                           <td className="p-4 text-xs text-muted font-semibold">
                             {a.ultimo_acesso
                               ? new Date(a.ultimo_acesso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-                              : <span className="text-gray-400">Nunca acessou</span>}
+                              : <span className="text-subtle">Nunca acessou</span>}
                           </td>
                         </tr>
                       ))}
@@ -1077,19 +1077,19 @@ export default function GestaoPermissoes() {
               <input
                 type="text"
                 placeholder="Buscar página por nome ou endereço da rota..."
-                className="w-full p-3.5 border border-gray-300 rounded-lg text-sm font-semibold text-navy bg-white outline-none focus:border-red-500 shadow-sm"
+                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={buscaSeguranca}
                 onChange={(e) => setBuscaSeguranca(e.target.value)}
               />
             </div>
-            <span className="text-xs text-gray-500 font-medium max-w-md text-center md:text-right">
+            <span className="text-xs text-muted font-medium max-w-md text-center md:text-right">
               Páginas com 2FA ativo exigem um código do autenticador a cada nova sessão, além do login normal.
             </span>
           </div>
 
           <div className="px-4 md:px-8 pb-8 flex-grow overflow-hidden flex flex-col">
             {paginasFiltradasSeguranca.length === 0 ? (
-              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-gray-400 font-semibold">Nenhuma página mapeada. Cadastre rotas na aba "Páginas".</div>
+              <div className="bg-white rounded-lg shadow-sm border border-line text-center py-12 text-subtle font-semibold">Nenhuma página mapeada. Cadastre rotas na aba "Páginas".</div>
             ) : (
               <>
                 {/* Mobile: cartões empilhados */}
@@ -1102,7 +1102,7 @@ export default function GestaoPermissoes() {
                       </div>
                       <label className="relative inline-flex items-center cursor-pointer select-none shrink-0">
                         <input type="checkbox" className="sr-only peer" checked={!!p.requer_2fa} onChange={() => alternar2FA(p)} />
-                        <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600 shadow-inner"></div>
+                        <div className="w-11 h-6 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600 shadow-inner"></div>
                       </label>
                     </div>
                   ))}
@@ -1127,7 +1127,7 @@ export default function GestaoPermissoes() {
                           <td className="p-4 text-center">
                             <label className="relative inline-flex items-center cursor-pointer select-none">
                               <input type="checkbox" className="sr-only peer" checked={!!p.requer_2fa} onChange={() => alternar2FA(p)} />
-                              <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600 shadow-inner"></div>
+                              <div className="w-11 h-6 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-red-600 shadow-inner"></div>
                             </label>
                           </td>
                         </tr>
@@ -1158,7 +1158,7 @@ export default function GestaoPermissoes() {
                   placeholder="Ex: João da Silva"
                   value={novoUsuario.nome}
                   onChange={e => setNovoUsuario({ ...novoUsuario, nome: e.target.value })}
-                  className="w-full p-3 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent shadow-sm transition-all"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 />
               </div>
 
@@ -1169,7 +1169,7 @@ export default function GestaoPermissoes() {
                   placeholder="Ex: joao@rentech.com.br"
                   value={novoUsuario.email}
                   onChange={e => setNovoUsuario({ ...novoUsuario, email: e.target.value })}
-                  className="w-full p-3 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent shadow-sm transition-all"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 />
               </div>
 
@@ -1180,12 +1180,12 @@ export default function GestaoPermissoes() {
                     type="text"
                     value={novoUsuario.senha}
                     onChange={e => setNovoUsuario({ ...novoUsuario, senha: e.target.value })}
-                    className="w-full p-3 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent shadow-sm transition-all font-mono"
+                    className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   />
                   <button
                     type="button"
                     onClick={() => setNovoUsuario({ ...novoUsuario, senha: gerarSenhaAleatoria() })}
-                    className="shrink-0 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-[11px] px-3 rounded-lg transition-colors"
+                    className="shrink-0 bg-surface-muted hover:bg-line text-muted font-bold text-[11px] px-3 rounded-lg transition-colors"
                   >
                     <Icone emoji="🎲" /> Gerar
                   </button>
@@ -1196,7 +1196,7 @@ export default function GestaoPermissoes() {
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Setor de Permissão</label>
                 <select
-                  className="w-full p-3 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent shadow-sm transition-all cursor-pointer"
+                  className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={novoUsuario.permissao}
                   onChange={e => setNovoUsuario({ ...novoUsuario, permissao: e.target.value })}
                 >
@@ -1208,12 +1208,12 @@ export default function GestaoPermissoes() {
               {!ehAdministradorGlobal(novoUsuario.permissao) && (
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-2">Empresas com Acesso Permitido</label>
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-2 max-h-[160px] overflow-y-auto shadow-inner">
+                  <div className="bg-surface-alt border border-line rounded-lg p-3 space-y-2 max-h-[160px] overflow-y-auto shadow-inner">
                     {empresasPerm.length === 0 && (
-                      <p className="text-[12px] text-gray-400 font-medium">Nenhuma empresa cadastrada. Crie uma em Parâmetros → Cadastro de Empresas.</p>
+                      <p className="text-[12px] text-subtle font-medium">Nenhuma empresa cadastrada. Crie uma em Parâmetros → Cadastro de Empresas.</p>
                     )}
                     {empresasPerm.map(e => (
-                      <label key={e.id} className="flex items-center gap-3 font-semibold text-xs text-navy cursor-pointer hover:bg-gray-200/50 p-1 rounded transition-colors select-none">
+                      <label key={e.id} className="flex items-center gap-3 font-semibold text-xs text-navy cursor-pointer hover:bg-line/50 p-1 rounded transition-colors select-none">
                         <input
                           type="checkbox"
                           checked={empresasSelecionadasNovo.includes(e.id)}
@@ -1231,7 +1231,7 @@ export default function GestaoPermissoes() {
             </div>
             {/* Botões fora da área que rola: sempre visíveis, mesmo em tela baixa */}
             <div className="shrink-0 px-6 pb-6 pt-4 border-t border-line bg-white flex gap-3">
-              <button onClick={() => setModalNovoUsuario(false)} className="flex-1 py-3.5 bg-gray-100 text-gray-500 font-bold text-[11px] rounded-lg hover:bg-gray-200 transition-colors">Cancelar</button>
+              <button onClick={() => setModalNovoUsuario(false)} className="flex-1 py-3.5 bg-surface-muted text-muted font-bold text-[11px] rounded-lg hover:bg-line transition-colors">Cancelar</button>
               <button onClick={criarNovoUsuario} disabled={criandoUsuario} className={`${botaoCls('primario', 'sm')} flex-1`}>{criandoUsuario ? '...' : 'Registrar Usuário'}</button>
             </div>
           </div>
@@ -1259,7 +1259,7 @@ export default function GestaoPermissoes() {
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-2">Papel no Ecossistema (Setor)</label>
                 <select 
-                  className="w-full p-3 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent shadow-sm transition-all cursor-pointer"
+                  className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={modalEdicao.user.permissao}
                   onChange={(e) => setModalEdicao({ ...modalEdicao, user: { ...modalEdicao.user!, permissao: e.target.value as NivelPermissao } })}
                 >
@@ -1271,12 +1271,12 @@ export default function GestaoPermissoes() {
               {!ehAdministradorGlobal(modalEdicao.user.permissao) && (
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-2">Empresas com Acesso Permitido</label>
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-2 max-h-[160px] overflow-y-auto shadow-inner">
+                  <div className="bg-surface-alt border border-line rounded-lg p-3 space-y-2 max-h-[160px] overflow-y-auto shadow-inner">
                     {empresasPerm.length === 0 && (
-                      <p className="text-[12px] text-gray-400 font-medium">Nenhuma empresa cadastrada. Crie uma em Parâmetros → Cadastro de Empresas.</p>
+                      <p className="text-[12px] text-subtle font-medium">Nenhuma empresa cadastrada. Crie uma em Parâmetros → Cadastro de Empresas.</p>
                     )}
                     {empresasPerm.map(e => (
-                      <label key={e.id} className="flex items-center gap-3 font-semibold text-xs text-navy cursor-pointer hover:bg-gray-200/50 p-1 rounded transition-colors select-none">
+                      <label key={e.id} className="flex items-center gap-3 font-semibold text-xs text-navy cursor-pointer hover:bg-line/50 p-1 rounded transition-colors select-none">
                         <input
                           type="checkbox"
                           checked={empresasSelecionadasEdicao.includes(e.id)}
@@ -1294,7 +1294,7 @@ export default function GestaoPermissoes() {
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-2">Colaborador vinculado (ficha do RH)</label>
                 <select
-                  className="w-full p-3 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent shadow-sm transition-all cursor-pointer"
+                  className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={modalEdicao.user.funcionario_id || ''}
                   onChange={(e) => setModalEdicao({ ...modalEdicao, user: { ...modalEdicao.user!, funcionario_id: e.target.value || null } })}
                 >
@@ -1315,14 +1315,14 @@ export default function GestaoPermissoes() {
 
 
               {/* LOCAÇÃO: acesso às fichas de reserva/locação */}
-              <div className="border-2 border-violet-200 rounded-lg p-4 space-y-3 bg-violet-50/40">
+              <div className="border border-violet-200 rounded-lg p-4 space-y-3 bg-violet-50/40">
                 <label className="block text-[11px] font-medium text-violet-800">Locação — fichas dos clientes</label>
                 {ehAdministradorGlobal(modalEdicao.user.permissao) ? (
                   <p className="text-[12px] text-muted font-medium leading-tight">Administrador: vê todas as fichas e pode tudo (criar, editar, excluir e aprovar qualquer desconto).</p>
                 ) : acessoLocErro ? (
                   <p className="text-[11px] text-red-600 font-semibold">{acessoLocErro}</p>
                 ) : !acessoLoc ? (
-                  <p className="text-[12px] text-gray-400 font-medium">Carregando...</p>
+                  <p className="text-[12px] text-subtle font-medium">Carregando...</p>
                 ) : (
                   <>
                     {!acessoLocConfigurado && <p className="text-[11px] text-amber-700 font-semibold leading-tight">Ainda não configurado — valendo o padrão de vendedor (só a carteira; sem vendedor ligado não vê fichas).</p>}
@@ -1370,7 +1370,7 @@ export default function GestaoPermissoes() {
                     <div className="grid grid-cols-2 gap-2 items-end">
                       <div>
                         <span className="block text-[12px] font-medium text-muted mb-1">Desconto máximo (%)</span>
-                        <input type="number" min={0} max={100} step={0.5} className="w-full p-2.5 bg-white border-2 border-line-strong rounded-lg text-sm font-semibold text-ink"
+                        <input type="number" min={0} max={100} step={0.5} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                           value={acessoLoc.desconto_max_pct} onChange={e => setAcessoLoc({ ...acessoLoc, desconto_max_pct: Number(e.target.value) })} />
                       </div>
                       <label className="flex items-center gap-2 bg-white border border-line rounded-lg p-2.5 text-[11px] font-medium text-navy cursor-pointer select-none">
@@ -1382,7 +1382,7 @@ export default function GestaoPermissoes() {
                 )}
               </div>
 
-              <div className="flex items-center justify-between bg-gray-50 p-4 border border-gray-200 rounded-lg">
+              <div className="flex items-center justify-between bg-surface-alt p-4 border border-line rounded-lg">
                 <div>
                   <strong className="block text-sm text-ink font-semibold tracking-tight">Status da Conta</strong>
                   <span className="text-[12px] text-muted font-medium">Bloquear ou liberar acesso</span>
@@ -1394,12 +1394,12 @@ export default function GestaoPermissoes() {
                     checked={modalEdicao.user.ativo}
                     onChange={(e) => setModalEdicao({ ...modalEdicao, user: { ...modalEdicao.user!, ativo: e.target.checked } })}
                   />
-                  <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500 shadow-inner"></div>
+                  <div className="w-11 h-6 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500 shadow-inner"></div>
                 </label>
               </div>
 
               {ehAdministradorGlobal(permissaoBruta) && (
-                <div className="flex items-center justify-between gap-3 bg-gray-50 p-4 border border-gray-200 rounded-lg">
+                <div className="flex items-center justify-between gap-3 bg-surface-alt p-4 border border-line rounded-lg">
                   <div>
                     <strong className="block text-sm text-ink font-semibold tracking-tight">Autenticação em duas etapas</strong>
                     <span className="text-[12px] text-muted font-medium">Perdeu ou trocou de celular? Reseta e cadastra de novo</span>
@@ -1414,7 +1414,7 @@ export default function GestaoPermissoes() {
             </div>
             {/* Botões fora da área que rola: sempre visíveis, mesmo em tela baixa */}
             <div className="shrink-0 px-6 pb-6 pt-4 border-t border-line bg-white flex gap-3">
-              <button onClick={() => setModalEdicao({ open: false, user: null })} className="flex-1 py-3.5 bg-gray-100 text-gray-500 font-bold text-[11px] rounded-lg hover:bg-gray-200 transition-colors">Cancelar</button>
+              <button onClick={() => setModalEdicao({ open: false, user: null })} className="flex-1 py-3.5 bg-surface-muted text-muted font-bold text-[11px] rounded-lg hover:bg-line transition-colors">Cancelar</button>
               <button onClick={salvarPermissao} disabled={loading} className={`${botaoCls('primario', 'sm')} flex-1`}>{loading ? '...' : 'Salvar Regras'}</button>
             </div>
           </div>

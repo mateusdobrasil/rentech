@@ -59,9 +59,9 @@ export default function FichasLocacaoPage() {
   const fichas = dados?.fichas || [];
   const paginas = dados ? Math.max(1, Math.ceil(dados.total / dados.porPagina)) : 1;
   const selo = (f: Linha) => {
-    if (f.status === 'F') return <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-gray-200 text-gray-600">Finalizada</span>;
+    if (f.status === 'F') return <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-line text-muted">Finalizada</span>;
     // C = cancelada na limpeza do ensaio da Virada da Chave (2026-11-22)
-    if (f.status === 'C') return <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-gray-100 text-gray-400 line-through">Cancelada (ensaio)</span>;
+    if (f.status === 'C') return <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-surface-muted text-subtle line-through">Cancelada (ensaio)</span>;
     if (f.atrasada) return <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-red-100 text-red-700">Atrasada</span>;
     if (f.origem === 'SISTEMA' && !f.saida) return <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-cyan-100 text-cyan-700">Aguardando saída</span>;
     return <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-violet-100 text-violet-700">Em locação</span>;
@@ -79,13 +79,13 @@ export default function FichasLocacaoPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-white p-4 rounded-xl border border-line shadow-sm">
               <p className="text-2xl font-bold text-navy">{dados ? dados.indicadores.abertasProprias : '—'}</p>
-              <p className="text-[12px] font-medium text-gray-500 mt-1">Abertas (sistema)</p>
+              <p className="text-[12px] font-medium text-muted mt-1">Abertas (sistema)</p>
             </div>
             <div className="bg-white p-4 rounded-xl border border-line shadow-sm">
               <p className="text-2xl font-bold text-navy">{dados ? dados.indicadores.abertasP2s : '—'}</p>
-              <p className="text-[12px] font-medium text-gray-500 mt-1">Abertas no P2S</p>
+              <p className="text-[12px] font-medium text-muted mt-1">Abertas no P2S</p>
             </div>
-            <div className="col-span-2 bg-white p-4 rounded-xl border border-line shadow-sm text-xs text-gray-600 leading-relaxed">
+            <div className="col-span-2 bg-white p-4 rounded-xl border border-line shadow-sm text-xs text-muted leading-relaxed">
               A ficha de locação nasce da OS reservada (FR-…) na primeira saída — pela conferência da Expedição ou pelo botão na ficha de reserva. As do P2S aparecem só para consulta.
             </div>
           </div>
@@ -93,16 +93,16 @@ export default function FichasLocacaoPage() {
           <div className="bg-white rounded-xl border border-line shadow-sm p-4 flex flex-col md:flex-row gap-3 md:items-center">
             <div className="flex rounded-lg border border-line overflow-hidden text-[11px] font-semibold">
               {([['SISTEMA', 'Do sistema'], ['P2S', 'Histórico P2S'], ['TODAS', 'Todas']] as const).map(([v, r]) => (
-                <button key={v} onClick={() => { setOrigem(v); setPagina(0); }} className={`px-3 py-2 ${origem === v ? 'bg-navy text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>{r}</button>
+                <button key={v} onClick={() => { setOrigem(v); setPagina(0); }} className={`px-3 py-2 ${origem === v ? 'bg-navy text-white' : 'bg-white text-muted hover:bg-surface-alt'}`}>{r}</button>
               ))}
             </div>
             <div className="flex rounded-lg border border-line overflow-hidden text-[11px] font-semibold">
               {([['', 'Todas'], ['A', 'Abertas'], ['F', 'Finalizadas']] as const).map(([v, r]) => (
-                <button key={v || 'todas'} onClick={() => { setStatus(v); setPagina(0); }} className={`px-3 py-2 ${status === v ? 'bg-accent text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}`}>{r}</button>
+                <button key={v || 'todas'} onClick={() => { setStatus(v); setPagina(0); }} className={`px-3 py-2 ${status === v ? 'bg-accent text-white' : 'bg-white text-muted hover:bg-surface-alt'}`}>{r}</button>
               ))}
             </div>
             <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por número ou cliente..."
-              className="flex-1 border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent" />
+              className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           </div>
 
           <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
@@ -117,7 +117,7 @@ export default function FichasLocacaoPage() {
                 </thead>
                 <tbody>
                   {!carregando && !fichas.length && (
-                    <tr><td colSpan={8} className="p-8 text-center text-gray-400 font-semibold text-xs ">
+                    <tr><td colSpan={8} className="p-8 text-center text-subtle font-semibold text-xs ">
                       {origem === 'SISTEMA' ? 'Nenhuma ficha de locação do sistema ainda — ela nasce na primeira saída de uma OS reservada.' : 'Nenhuma ficha encontrada.'}
                     </td></tr>
                   )}
@@ -127,8 +127,8 @@ export default function FichasLocacaoPage() {
                         <span className="font-bold text-navy">{f.numero}</span>
                         <span className={`ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(f.empresa_id)}`}>{f.origem === 'P2S' ? 'P2S' : 'SIS'}</span>
                       </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap text-gray-600">{f.os || '—'}</td>
-                      <td className="px-3 py-2.5 min-w-[220px]"><p className="font-semibold">{f.cliente}</p>{f.evento && <p className="text-[11px] text-gray-500">{f.evento}</p>}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap text-muted">{f.os || '—'}</td>
+                      <td className="px-3 py-2.5 min-w-[220px]"><p className="font-semibold">{f.cliente}</p>{f.evento && <p className="text-[11px] text-muted">{f.evento}</p>}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap">{f.inicio ? `${formatarDataBR(f.inicio)} a ${formatarDataBR(f.fim)}` : '—'}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(f.saida)}</td>
                       <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(f.devolucao)}</td>
@@ -141,7 +141,7 @@ export default function FichasLocacaoPage() {
             </div>
             {dados && dados.total > dados.porPagina && (
               <div className="flex items-center justify-between p-3 border-t border-line text-xs">
-                <span className="text-gray-500">{dados.total.toLocaleString('pt-BR')} ficha(s) · página {pagina + 1} de {paginas}</span>
+                <span className="text-muted">{dados.total.toLocaleString('pt-BR')} ficha(s) · página {pagina + 1} de {paginas}</span>
                 <div className="flex gap-2">
                   <button disabled={pagina === 0} onClick={() => setPagina(p => p - 1)} className={botaoCls('secundario', 'sm')}>‹ Anterior</button>
                   <button disabled={pagina + 1 >= paginas} onClick={() => setPagina(p => p + 1)} className={botaoCls('secundario', 'sm')}>Próxima ›</button>

@@ -266,12 +266,12 @@ export default function IntegracaoPage() {
 
       <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full">
         <div className="flex items-center gap-2 mb-4">
-          <label className="text-[12px] font-medium text-gray-500"><Icone emoji="🏭" /> Empresa</label>
+          <label className="text-[12px] font-medium text-muted"><Icone emoji="🏭" /> Empresa</label>
           <select
             value={filtroEmpresa ?? ''}
             onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
             disabled={empresasCatalogoVisivel.length <= 1}
-            className="p-2 border border-line-strong rounded-lg text-sm font-semibold text-ink bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+            className="text-sm disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           >
             {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
             {empresasCatalogoVisivel.map((e) => (
@@ -280,8 +280,8 @@ export default function IntegracaoPage() {
           </select>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-          {loading ? <p className="text-gray-400 font-semibold p-8">Carregando...</p> : integracoesVisiveis.length === 0 ? (
-            <p className="text-gray-400 font-semibold p-8 col-span-full text-center">Nenhuma integração para esta empresa.</p>
+          {loading ? <p className="text-subtle font-semibold p-8">Carregando...</p> : integracoesVisiveis.length === 0 ? (
+            <p className="text-subtle font-semibold p-8 col-span-full text-center">Nenhuma integração para esta empresa.</p>
           ) : integracoesVisiveis.map(i => (
             <div key={i.id} className="bg-white rounded-xl shadow-sm border border-line p-5">
               <div className="flex justify-between items-start mb-3">
@@ -289,12 +289,12 @@ export default function IntegracaoPage() {
                   <span className="text-3xl">{comIcones(ICONE_TIPO[i.tipo] || <><Icone emoji="🔗" /></>)}</span>
                   <div>
                     <h3 className="font-bold text-navy text-sm">{i.nome_exibicao}</h3>
-                    <p className="text-[12px] text-gray-400 font-medium">{i.tipo}</p>
+                    <p className="text-[12px] text-subtle font-medium">{i.tipo}</p>
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1.5 shrink-0">
                   {i.parceiro !== 'WHATSAPP_ROTEAMENTO' && (
-                    <span className={`text-[11px] font-semibold px-2 py-1 rounded-full ${i.ativo ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-gray-50 text-gray-400 ring-gray-200'}`}>
+                    <span className={`text-[11px] font-semibold px-2 py-1 rounded-full ${i.ativo ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-surface-alt text-subtle ring-line'}`}>
                       {i.ativo ? '● Ativo' : '○ Inativo'}
                     </span>
                   )}
@@ -305,16 +305,16 @@ export default function IntegracaoPage() {
               </div>
 
               {i.parceiro === 'AUTENTIQUE' && (
-                <div className="mb-3 pb-3 border-b border-gray-100 space-y-2">
+                <div className="mb-3 pb-3 border-b border-line space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] text-gray-500 font-medium">Token no servidor</span>
+                    <span className="text-[12px] text-muted font-medium">Token no servidor</span>
                     <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${tokenAutentiqueOk ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                       {tokenAutentiqueOk === null ? '…' : tokenAutentiqueOk ? '✓ Configurado' : '✕ Ausente'}
                     </span>
                   </div>
                   {statsAutentique && (
                     <div className="flex flex-wrap gap-1.5">
-                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-gray-100 text-gray-600">{statsAutentique.total} enviados</span>
+                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-surface-muted text-muted">{statsAutentique.total} enviados</span>
                       <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-green-100 text-green-700">{statsAutentique.assinados} assinados</span>
                       <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-100 text-amber-700">{statsAutentique.pendentes} pendentes</span>
                       {statsAutentique.rejeitados > 0 && (
@@ -326,25 +326,25 @@ export default function IntegracaoPage() {
               )}
 
               {i.parceiro === 'FLASH' && (
-                <div className="mb-3 pb-3 border-b border-gray-100">
+                <div className="mb-3 pb-3 border-b border-line">
                   <span className="inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-orange-100 text-orange-700"><Icone emoji="📄" /> Arquivo manual (CSV)</span>
-                  <p className="text-[11px] text-gray-400 font-semibold mt-1.5 leading-snug">
+                  <p className="text-[11px] text-subtle font-semibold mt-1.5 leading-snug">
                     Sem API — gere o CSV em RH → Grid de Benefícios ("<Icone emoji="⚡" /> Gerar Flash") e suba manualmente na plataforma Flash.
                   </p>
                 </div>
               )}
 
               {i.parceiro === 'ZAPI' && (
-                <div className="mb-3 pb-3 border-b border-gray-100 space-y-2">
+                <div className="mb-3 pb-3 border-b border-line space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] text-gray-500 font-medium">Credenciais no servidor</span>
+                    <span className="text-[12px] text-muted font-medium">Credenciais no servidor</span>
                     <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusZapi && statusZapi.instanceConfigurado && statusZapi.tokenConfigurado && statusZapi.clientTokenConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                       {!statusZapi ? '…' : (statusZapi.instanceConfigurado && statusZapi.tokenConfigurado && statusZapi.clientTokenConfigurado) ? '✓ Configuradas' : '✕ Incompletas'}
                     </span>
                   </div>
                   {statsZapi && (
                     <div className="flex flex-wrap gap-1.5">
-                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-gray-100 text-gray-600">{statsZapi.total} automações</span>
+                      <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-surface-muted text-muted">{statsZapi.total} automações</span>
                       <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-green-100 text-green-700">{statsZapi.ativas} ativas</span>
                     </div>
                   )}
@@ -352,49 +352,49 @@ export default function IntegracaoPage() {
               )}
 
               {i.parceiro === 'META' && (
-                <div className="mb-3 pb-3 border-b border-gray-100 space-y-2">
+                <div className="mb-3 pb-3 border-b border-line space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] text-gray-500 font-medium">Credenciais no servidor</span>
+                    <span className="text-[12px] text-muted font-medium">Credenciais no servidor</span>
                     <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusMeta && statusMeta.tokenConfigurado && statusMeta.phoneNumberIdConfigurado && statusMeta.appSecretConfigurado && statusMeta.verifyTokenConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                       {!statusMeta ? '…' : (statusMeta.tokenConfigurado && statusMeta.phoneNumberIdConfigurado && statusMeta.appSecretConfigurado && statusMeta.verifyTokenConfigurado) ? '✓ Configuradas' : '✕ Incompletas'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-gray-400 font-semibold leading-snug">API oficial do WhatsApp (Meta Cloud API) — alternativa à Z-API.</p>
+                  <p className="text-[11px] text-subtle font-semibold leading-snug">API oficial do WhatsApp (Meta Cloud API) — alternativa à Z-API.</p>
                 </div>
               )}
 
               {i.parceiro === 'WHATSAPP_ROTEAMENTO' && (
-                <div className="mb-3 pb-3 border-b border-gray-100 space-y-2">
+                <div className="mb-3 pb-3 border-b border-line space-y-2">
                   {roteamento ? (
                     roteamento.modo === 'GLOBAL' ? (
                       <div className="flex items-center justify-between">
-                        <span className="text-[12px] text-gray-500 font-medium">Modo Global</span>
+                        <span className="text-[12px] text-muted font-medium">Modo Global</span>
                         <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-blue-100 text-blue-700">{ROTULO_PROVEDOR[roteamento.provedor_global]}</span>
                       </div>
                     ) : (
                       <>
                         <div className="flex items-center justify-between">
-                          <span className="text-[12px] text-gray-500 font-medium">Envio</span>
+                          <span className="text-[12px] text-muted font-medium">Envio</span>
                           <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-blue-100 text-blue-700">{ROTULO_PROVEDOR[roteamento.provedor_envio]}</span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-[12px] text-gray-500 font-medium">Recebimento</span>
+                          <span className="text-[12px] text-muted font-medium">Recebimento</span>
                           <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-blue-100 text-blue-700">{ROTULO_PROVEDOR[roteamento.provedor_recebimento]}</span>
                         </div>
                       </>
                     )
-                  ) : <p className="text-[11px] text-gray-400 font-semibold">…</p>}
+                  ) : <p className="text-[11px] text-subtle font-semibold">…</p>}
                 </div>
               )}
 
               {i.parceiro === 'ITAU' && (
-                <div className="mb-3 pb-3 border-b border-gray-100 space-y-2">
+                <div className="mb-3 pb-3 border-b border-line space-y-2">
                   <span className="inline-block inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-100 text-emerald-700"><Icone emoji="🔌" /> API SISPAG (PIX)</span>
-                  <p className="text-[11px] text-gray-400 font-semibold mt-1.5 leading-snug">
+                  <p className="text-[11px] text-subtle font-semibold mt-1.5 leading-snug">
                     Envio de PIX da folha direto via API (Cash Management/SISPAG). TED e demais formas continuam pelo arquivo CNAB240 manual em RH → Financeiro.
                   </p>
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] text-gray-500 font-medium">Credenciais {i.ambiente === 'PRODUCAO' ? 'Produção (OAuth + mTLS)' : 'Sandbox (OAuth)'}</span>
+                    <span className="text-[12px] text-muted font-medium">Credenciais {i.ambiente === 'PRODUCAO' ? 'Produção (OAuth + mTLS)' : 'Sandbox (OAuth)'}</span>
                     {(() => {
                       const amb = i.ambiente === 'PRODUCAO' ? statusItauApi?.producao : statusItauApi?.sandbox;
                       // mTLS só é exigido em produção — sandbox funciona só com OAuth.
@@ -413,32 +413,32 @@ export default function IntegracaoPage() {
               )}
 
               {i.parceiro === 'GOVBR_CONSIGNADO' && (
-                <div className="mb-3 pb-3 border-b border-gray-100 space-y-2">
+                <div className="mb-3 pb-3 border-b border-line space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] text-gray-500 font-medium">Certificado no servidor</span>
+                    <span className="text-[12px] text-muted font-medium">Certificado no servidor</span>
                     <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusGovBr && statusGovBr.cnpjConfigurado && statusGovBr.certificadoConfigurado && statusGovBr.senhaConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                       {!statusGovBr ? '…' : (statusGovBr.cnpjConfigurado && statusGovBr.certificadoConfigurado && statusGovBr.senhaConfigurado) ? '✓ Configurado' : '✕ Incompleto'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-gray-400 font-semibold leading-snug">API "Crédito Trabalhador" da Dataprev (mTLS) — consulta consignados dos funcionários em RH → Consignado.</p>
+                  <p className="text-[11px] text-subtle font-semibold leading-snug">API "Crédito Trabalhador" da Dataprev (mTLS) — consulta consignados dos funcionários em RH → Consignado.</p>
                 </div>
               )}
 
               {i.parceiro === 'P2S' && (
-                <div className="mb-3 pb-3 border-b border-gray-100 space-y-2">
+                <div className="mb-3 pb-3 border-b border-line space-y-2">
                   {(() => {
                     const amb = i.ambiente === 'PRODUCAO' ? statusP2s?.producao : statusP2s?.sandbox;
                     const ok = !!(amb?.hostConfigurado && amb?.portaConfigurada && amb?.usuarioConfigurado && amb?.senhaConfigurada);
                     return (
                       <div className="flex items-center justify-between">
-                        <span className="text-[12px] text-gray-500 font-medium">Credenciais ({i.ambiente === 'PRODUCAO' ? 'Produção' : 'Sandbox'})</span>
+                        <span className="text-[12px] text-muted font-medium">Credenciais ({i.ambiente === 'PRODUCAO' ? 'Produção' : 'Sandbox'})</span>
                         <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${ok ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                           {!statusP2s ? '…' : ok ? '✓ Configuradas' : '✕ Incompletas'}
                         </span>
                       </div>
                     );
                   })()}
-                  <p className="text-[11px] text-gray-400 font-semibold leading-snug">ERP PrimeStart (P2S Tecnologia) — servidor de objetos REST, envio e recebimento de dados.</p>
+                  <p className="text-[11px] text-subtle font-semibold leading-snug">ERP PrimeStart (P2S Tecnologia) — servidor de objetos REST, envio e recebimento de dados.</p>
                 </div>
               )}
 
@@ -465,13 +465,13 @@ export default function IntegracaoPage() {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setEditParceiro(null)}>
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <h2 className="text-base font-semibold text-navy mb-1">{editParceiro.nome_exibicao}</h2>
-            <p className="text-[12px] text-gray-400 font-medium mb-4">{editParceiro.tipo}</p>
+            <p className="text-[12px] text-subtle font-medium mb-4">{editParceiro.tipo}</p>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-[12px] font-medium text-gray-500 mb-1">Empresa</label>
+                <label className="block text-[12px] font-medium text-muted mb-1">Empresa</label>
                 <select
-                  className="w-full p-2.5 border border-line-strong rounded outline-none focus:border-accent text-sm font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={edEmpresaId ?? ''}
                   onChange={e => setEdEmpresaId(e.target.value ? Number(e.target.value) : null)}
                   disabled={empresasCatalogoVisivel.length <= 1}
@@ -492,10 +492,10 @@ export default function IntegracaoPage() {
                   </label>
 
                   <div>
-                    <label className="block text-[12px] font-medium text-gray-500 mb-1">Ambiente</label>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Ambiente</label>
                     <div className="grid grid-cols-2 gap-2">
                       {(['SANDBOX', 'PRODUCAO'] as const).map(amb => (
-                        <button key={amb} onClick={() => setEdAmbiente(amb)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edAmbiente === amb ? (amb === 'PRODUCAO' ? 'border-slate-400 bg-slate-50 text-slate-600' : 'border-amber-400 bg-amber-50 text-amber-600') : 'border-gray-200 text-gray-400'}`}>
+                        <button key={amb} onClick={() => setEdAmbiente(amb)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edAmbiente === amb ? (amb === 'PRODUCAO' ? 'border-line-strong bg-surface-alt text-muted' : 'border-amber-400 bg-amber-50 text-amber-600') : 'border-line text-subtle'}`}>
                           {amb === 'SANDBOX' ? <><Icone emoji="🟡" /> Sandbox</> : <><Icone emoji="🟢" /> Produção</>}
                         </button>
                       ))}
@@ -507,30 +507,30 @@ export default function IntegracaoPage() {
               {editParceiro.parceiro === 'META' && (
                 <div className="p-3 bg-surface-alt rounded-lg space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-medium text-gray-500">Token de acesso</span>
+                    <span className="text-[12px] font-medium text-muted">Token de acesso</span>
                     <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusMeta?.tokenConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                       {!statusMeta ? '…' : statusMeta.tokenConfigurado ? '✓ Configurado' : '✕ Ausente'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-medium text-gray-500">Phone Number ID</span>
+                    <span className="text-[12px] font-medium text-muted">Phone Number ID</span>
                     <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusMeta?.phoneNumberIdConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                       {!statusMeta ? '…' : statusMeta.phoneNumberIdConfigurado ? '✓ Configurado' : '✕ Ausente'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-medium text-gray-500">App Secret</span>
+                    <span className="text-[12px] font-medium text-muted">App Secret</span>
                     <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusMeta?.appSecretConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                       {!statusMeta ? '…' : statusMeta.appSecretConfigurado ? '✓ Configurado' : '✕ Ausente'}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-medium text-gray-500">Verify Token do webhook</span>
+                    <span className="text-[12px] font-medium text-muted">Verify Token do webhook</span>
                     <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusMeta?.verifyTokenConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                       {!statusMeta ? '…' : statusMeta.verifyTokenConfigurado ? '✓ Configurado' : '✕ Ausente'}
                     </span>
                   </div>
-                  <p className="text-[11px] text-gray-400 font-semibold leading-snug">
+                  <p className="text-[11px] text-subtle font-semibold leading-snug">
                     As credenciais (META_WHATSAPP_TOKEN, META_WHATSAPP_PHONE_NUMBER_ID, META_APP_SECRET, META_WEBHOOK_VERIFY_TOKEN) vivem só no ambiente do servidor — nunca são lidas, gravadas ou exibidas aqui.
                   </p>
                 </div>
@@ -538,8 +538,8 @@ export default function IntegracaoPage() {
 
               {editParceiro.parceiro === 'META' && (
                 <div className="p-3 bg-surface-alt rounded-lg space-y-2">
-                  <label className="block text-[12px] font-medium text-gray-500">Enviar mensagem de teste (Meta Cloud API)</label>
-                  <input type="tel" value={testeCelular} onChange={e => setTesteCelular(e.target.value)} placeholder="DDD + celular (ex: 11987654321)" className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold" />
+                  <label className="block text-[12px] font-medium text-muted">Enviar mensagem de teste (Meta Cloud API)</label>
+                  <input type="tel" value={testeCelular} onChange={e => setTesteCelular(e.target.value)} placeholder="DDD + celular (ex: 11987654321)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   <button onClick={() => enviarTeste('META')} disabled={testeEnviando} className={`${botaoCls('primario', 'sm')} w-full`}>
                     {testeEnviando ? 'Enviando...' : <><Icone emoji="📨" /> Enviar teste</>}
                   </button>
@@ -547,11 +547,11 @@ export default function IntegracaoPage() {
                     <div>
                       <p className={`text-[11px] font-semibold ${testeResultado.ok ? 'text-emerald-600' : 'text-red-600'}`}>{testeResultado.msg}</p>
                       {testeResultado.detalhe && (
-                        <p className="text-[11px] text-gray-400 font-mono break-all mt-1">{testeResultado.detalhe}</p>
+                        <p className="text-[11px] text-subtle font-mono break-all mt-1">{testeResultado.detalhe}</p>
                       )}
                     </div>
                   )}
-                  <p className="text-[11px] text-gray-400 font-semibold leading-snug">
+                  <p className="text-[11px] text-subtle font-semibold leading-snug">
                     Se o número ainda estiver em modo de teste no painel da Meta, ele precisa constar na lista de "Recipient numbers" do App para receber.
                   </p>
                 </div>
@@ -559,16 +559,16 @@ export default function IntegracaoPage() {
 
               {editParceiro.parceiro === 'META' && (
                 <div className="p-3 bg-surface-alt rounded-lg space-y-2">
-                  <label className="block text-[12px] font-medium text-gray-500">Testar Message Template</label>
-                  <p className="text-[11px] text-gray-400 font-semibold leading-snug">
+                  <label className="block text-[12px] font-medium text-muted">Testar Message Template</label>
+                  <p className="text-[11px] text-subtle font-semibold leading-snug">
                     Ignora a janela de 24h e o roteamento — manda o template direto. Use <code>hello_world</code> / <code>en_US</code> (sem parâmetros) pra validar o envio de template mesmo antes dos nossos templates saírem aprovados.
                   </p>
                   <div className="grid grid-cols-2 gap-2">
-                    <input type="text" value={testeTemplateNome} onChange={e => setTesteTemplateNome(e.target.value)} placeholder="Nome do template" className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold" />
-                    <input type="text" value={testeTemplateIdioma} onChange={e => setTesteTemplateIdioma(e.target.value)} placeholder="Idioma (ex: en_US)" className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold" />
+                    <input type="text" value={testeTemplateNome} onChange={e => setTesteTemplateNome(e.target.value)} placeholder="Nome do template" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                    <input type="text" value={testeTemplateIdioma} onChange={e => setTesteTemplateIdioma(e.target.value)} placeholder="Idioma (ex: en_US)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   </div>
-                  <input type="text" value={testeTemplateParametros} onChange={e => setTesteTemplateParametros(e.target.value)} placeholder="Parâmetros do corpo, separados por vírgula — ou por | se algum valor tiver vírgula" className="w-full p-2 border border-gray-300 rounded-lg text-sm font-mono" />
-                  <input type="text" value={testeTemplateBotao} onChange={e => setTesteTemplateBotao(e.target.value)} placeholder={'Código do botão "Copiar código" (só p/ templates de Autenticação com botão)'} className="w-full p-2 border border-gray-300 rounded-lg text-sm font-mono" />
+                  <input type="text" value={testeTemplateParametros} onChange={e => setTesteTemplateParametros(e.target.value)} placeholder="Parâmetros do corpo, separados por vírgula — ou por | se algum valor tiver vírgula" className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="text" value={testeTemplateBotao} onChange={e => setTesteTemplateBotao(e.target.value)} placeholder={'Código do botão "Copiar código" (só p/ templates de Autenticação com botão)'} className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   <button onClick={enviarTesteTemplate} disabled={testeTemplateEnviando} className={`${botaoCls('primario', 'sm')} w-full`}>
                     {testeTemplateEnviando ? 'Enviando...' : <><Icone emoji="📨" /> Testar template</>}
                   </button>
@@ -576,11 +576,11 @@ export default function IntegracaoPage() {
                     <div>
                       <p className={`text-[11px] font-semibold ${testeTemplateResultado.ok ? 'text-emerald-600' : 'text-red-600'}`}>{testeTemplateResultado.msg}</p>
                       {testeTemplateResultado.detalhe && (
-                        <p className="text-[11px] text-gray-400 font-mono break-all mt-1">{testeTemplateResultado.detalhe}</p>
+                        <p className="text-[11px] text-subtle font-mono break-all mt-1">{testeTemplateResultado.detalhe}</p>
                       )}
                     </div>
                   )}
-                  <p className="text-[11px] text-gray-400 font-semibold leading-snug">
+                  <p className="text-[11px] text-subtle font-semibold leading-snug">
                     Usa o celular informado no teste de texto livre acima.
                   </p>
                 </div>
@@ -589,15 +589,15 @@ export default function IntegracaoPage() {
               {editParceiro.parceiro === 'WHATSAPP_ROTEAMENTO' && (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-[12px] font-medium text-gray-500 mb-1">Modo</label>
+                    <label className="block text-[12px] font-medium text-muted mb-1">Modo</label>
                     <div className="grid grid-cols-2 gap-2">
                       {(['GLOBAL', 'INDEPENDENTE'] as const).map(modo => (
-                        <button key={modo} onClick={() => setEdModoRoteamento(modo)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edModoRoteamento === modo ? 'border-navy bg-blue-50 text-navy' : 'border-gray-200 text-gray-400'}`}>
+                        <button key={modo} onClick={() => setEdModoRoteamento(modo)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edModoRoteamento === modo ? 'border-navy bg-blue-50 text-navy' : 'border-line text-subtle'}`}>
                           {modo === 'GLOBAL' ? 'Global' : 'Independente'}
                         </button>
                       ))}
                     </div>
-                    <p className="text-[11px] text-gray-400 font-semibold mt-1.5 leading-snug">
+                    <p className="text-[11px] text-subtle font-semibold mt-1.5 leading-snug">
                       {edModoRoteamento === 'GLOBAL'
                         ? 'Um único provedor cuida de envio (automações/lembretes) e recebimento (respostas dos funcionários no fluxo de Ponto).'
                         : 'Envio e recebimento podem usar provedores diferentes.'}
@@ -606,10 +606,10 @@ export default function IntegracaoPage() {
 
                   {edModoRoteamento === 'GLOBAL' ? (
                     <div>
-                      <label className="block text-[12px] font-medium text-gray-500 mb-1">Provedor (envio + recebimento)</label>
+                      <label className="block text-[12px] font-medium text-muted mb-1">Provedor (envio + recebimento)</label>
                       <div className="grid grid-cols-2 gap-2">
                         {(['ZAPI', 'META'] as const).map(p => (
-                          <button key={p} onClick={() => setEdProvedorGlobal(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorGlobal === p ? 'border-navy bg-blue-50 text-navy' : 'border-gray-200 text-gray-400'}`}>
+                          <button key={p} onClick={() => setEdProvedorGlobal(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorGlobal === p ? 'border-navy bg-blue-50 text-navy' : 'border-line text-subtle'}`}>
                             {ROTULO_PROVEDOR[p]}
                           </button>
                         ))}
@@ -618,22 +618,22 @@ export default function IntegracaoPage() {
                   ) : (
                     <>
                       <div>
-                        <label className="block text-[12px] font-medium text-gray-500 mb-1">Provedor de envio</label>
-                        <p className="text-[11px] text-gray-400 font-semibold mb-1.5 leading-snug">Mensagens dos nós de agendadores e lembretes.</p>
+                        <label className="block text-[12px] font-medium text-muted mb-1">Provedor de envio</label>
+                        <p className="text-[11px] text-subtle font-semibold mb-1.5 leading-snug">Mensagens dos nós de agendadores e lembretes.</p>
                         <div className="grid grid-cols-2 gap-2">
                           {(['ZAPI', 'META'] as const).map(p => (
-                            <button key={p} onClick={() => setEdProvedorEnvio(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorEnvio === p ? 'border-navy bg-blue-50 text-navy' : 'border-gray-200 text-gray-400'}`}>
+                            <button key={p} onClick={() => setEdProvedorEnvio(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorEnvio === p ? 'border-navy bg-blue-50 text-navy' : 'border-line text-subtle'}`}>
                               {ROTULO_PROVEDOR[p]}
                             </button>
                           ))}
                         </div>
                       </div>
                       <div>
-                        <label className="block text-[12px] font-medium text-gray-500 mb-1">Provedor de recebimento</label>
-                        <p className="text-[11px] text-gray-400 font-semibold mb-1.5 leading-snug">Mensagens recebidas dos colaboradores/funcionários (fluxo de Ponto via WhatsApp).</p>
+                        <label className="block text-[12px] font-medium text-muted mb-1">Provedor de recebimento</label>
+                        <p className="text-[11px] text-subtle font-semibold mb-1.5 leading-snug">Mensagens recebidas dos colaboradores/funcionários (fluxo de Ponto via WhatsApp).</p>
                         <div className="grid grid-cols-2 gap-2">
                           {(['ZAPI', 'META'] as const).map(p => (
-                            <button key={p} onClick={() => setEdProvedorRecebimento(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorRecebimento === p ? 'border-navy bg-blue-50 text-navy' : 'border-gray-200 text-gray-400'}`}>
+                            <button key={p} onClick={() => setEdProvedorRecebimento(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorRecebimento === p ? 'border-navy bg-blue-50 text-navy' : 'border-line text-subtle'}`}>
                               {ROTULO_PROVEDOR[p]}
                             </button>
                           ))}
@@ -648,23 +648,23 @@ export default function IntegracaoPage() {
                 <div className="space-y-3">
                   <div className="p-3 bg-surface-alt rounded-lg space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] font-medium text-gray-500">Token da API</span>
+                      <span className="text-[12px] font-medium text-muted">Token da API</span>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${tokenAutentiqueOk ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                         {tokenAutentiqueOk === null ? '…' : tokenAutentiqueOk ? '✓ Configurado' : '✕ Ausente'}
                       </span>
                     </div>
-                    <p className="text-[11px] text-gray-400 font-semibold leading-snug">
+                    <p className="text-[11px] text-subtle font-semibold leading-snug">
                       O token (AUTENTIQUE_API_TOKEN) vive só no ambiente do servidor — nunca é lido, gravado ou exibido aqui.
                     </p>
                   </div>
 
                   {statsAutentique && (
                     <div>
-                      <label className="block text-[12px] font-medium text-gray-500 mb-2">Uso da integração</label>
+                      <label className="block text-[12px] font-medium text-muted mb-2">Uso da integração</label>
                       <div className="grid grid-cols-2 gap-2">
-                        <div className="p-3 bg-gray-50 rounded-lg text-center">
+                        <div className="p-3 bg-surface-alt rounded-lg text-center">
                           <p className="text-xl font-bold text-navy">{statsAutentique.total}</p>
-                          <p className="text-[12px] font-medium text-gray-400">Enviados</p>
+                          <p className="text-[12px] font-medium text-subtle">Enviados</p>
                         </div>
                         <div className="p-3 bg-green-50 rounded-lg text-center">
                           <p className="text-xl font-bold text-green-700">{statsAutentique.assinados}</p>
@@ -679,7 +679,7 @@ export default function IntegracaoPage() {
                           <p className="text-[11px] font-medium text-red-400">Rejeitados</p>
                         </div>
                       </div>
-                      <p className="text-[11px] text-gray-400 font-semibold mt-2">
+                      <p className="text-[11px] text-subtle font-semibold mt-2">
                         {statsAutentique.producao} em produção · {statsAutentique.sandbox} em teste
                         {statsAutentique.ultimoEnvio && <> · último envio em {fmtDataHora(statsAutentique.ultimoEnvio)}</>}
                       </p>
@@ -711,35 +711,35 @@ export default function IntegracaoPage() {
                 <div className="space-y-3">
                   <div className="p-3 bg-surface-alt rounded-lg space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] font-medium text-gray-500">Instância</span>
+                      <span className="text-[12px] font-medium text-muted">Instância</span>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusZapi?.instanceConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                         {!statusZapi ? '…' : statusZapi.instanceConfigurado ? '✓ Configurada' : '✕ Ausente'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] font-medium text-gray-500">Token da instância</span>
+                      <span className="text-[12px] font-medium text-muted">Token da instância</span>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusZapi?.tokenConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                         {!statusZapi ? '…' : statusZapi.tokenConfigurado ? '✓ Configurado' : '✕ Ausente'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] font-medium text-gray-500">Client-Token</span>
+                      <span className="text-[12px] font-medium text-muted">Client-Token</span>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusZapi?.clientTokenConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                         {!statusZapi ? '…' : statusZapi.clientTokenConfigurado ? '✓ Configurado' : '✕ Ausente'}
                       </span>
                     </div>
-                    <p className="text-[11px] text-gray-400 font-semibold leading-snug">
+                    <p className="text-[11px] text-subtle font-semibold leading-snug">
                       As credenciais (ZAPI_INSTANCE, ZAPI_TOKEN, API_CLIENT_TOKEN) vivem só no ambiente do servidor — nunca são lidas, gravadas ou exibidas aqui.
                     </p>
                   </div>
 
                   {statsZapi && (
                     <div>
-                      <label className="block text-[12px] font-medium text-gray-500 mb-2">Uso da integração</label>
+                      <label className="block text-[12px] font-medium text-muted mb-2">Uso da integração</label>
                       <div className="grid grid-cols-2 gap-2">
-                        <div className="p-3 bg-gray-50 rounded-lg text-center">
+                        <div className="p-3 bg-surface-alt rounded-lg text-center">
                           <p className="text-xl font-bold text-navy">{statsZapi.total}</p>
-                          <p className="text-[12px] font-medium text-gray-400">Automações c/ WhatsApp</p>
+                          <p className="text-[12px] font-medium text-subtle">Automações c/ WhatsApp</p>
                         </div>
                         <div className="p-3 bg-green-50 rounded-lg text-center">
                           <p className="text-xl font-bold text-green-700">{statsZapi.ativas}</p>
@@ -747,14 +747,14 @@ export default function IntegracaoPage() {
                         </div>
                       </div>
                       {statsZapi.ultimoDisparo && (
-                        <p className="text-[11px] text-gray-400 font-semibold mt-2">último disparo em {fmtDataHora(statsZapi.ultimoDisparo)}</p>
+                        <p className="text-[11px] text-subtle font-semibold mt-2">último disparo em {fmtDataHora(statsZapi.ultimoDisparo)}</p>
                       )}
                     </div>
                   )}
 
                   <div className="p-3 bg-surface-alt rounded-lg space-y-2">
-                    <label className="block text-[12px] font-medium text-gray-500">Enviar mensagem de teste (Z-API)</label>
-                    <input type="tel" value={testeCelular} onChange={e => setTesteCelular(e.target.value)} placeholder="DDD + celular (ex: 11987654321)" className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold" />
+                    <label className="block text-[12px] font-medium text-muted">Enviar mensagem de teste (Z-API)</label>
+                    <input type="tel" value={testeCelular} onChange={e => setTesteCelular(e.target.value)} placeholder="DDD + celular (ex: 11987654321)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     <button onClick={() => enviarTeste('ZAPI')} disabled={testeEnviando} className={`${botaoCls('primario', 'sm')} w-full`}>
                       {testeEnviando ? 'Enviando...' : <><Icone emoji="📨" /> Enviar teste</>}
                     </button>
@@ -762,7 +762,7 @@ export default function IntegracaoPage() {
                       <div>
                         <p className={`text-[11px] font-semibold ${testeResultado.ok ? 'text-emerald-600' : 'text-red-600'}`}>{testeResultado.msg}</p>
                         {testeResultado.detalhe && (
-                          <p className="text-[11px] text-gray-400 font-mono break-all mt-1">{testeResultado.detalhe}</p>
+                          <p className="text-[11px] text-subtle font-mono break-all mt-1">{testeResultado.detalhe}</p>
                         )}
                       </div>
                     )}
@@ -781,34 +781,34 @@ export default function IntegracaoPage() {
                 <div className="space-y-3">
                   <div className="p-3 bg-surface-alt rounded-lg space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] font-medium text-gray-500">CNPJ do empregador</span>
+                      <span className="text-[12px] font-medium text-muted">CNPJ do empregador</span>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusGovBr?.cnpjConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                         {!statusGovBr ? '…' : statusGovBr.cnpjConfigurado ? '✓ Configurado' : '✕ Ausente'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] font-medium text-gray-500">Certificado ICP-Brasil (mTLS)</span>
+                      <span className="text-[12px] font-medium text-muted">Certificado ICP-Brasil (mTLS)</span>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusGovBr?.certificadoConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                         {!statusGovBr ? '…' : statusGovBr.certificadoConfigurado ? '✓ Configurado' : '✕ Ausente'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] font-medium text-gray-500">Senha do certificado</span>
+                      <span className="text-[12px] font-medium text-muted">Senha do certificado</span>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${statusGovBr?.senhaConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                         {!statusGovBr ? '…' : statusGovBr.senhaConfigurado ? '✓ Configurada' : '✕ Ausente'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] font-medium text-gray-500">Ambiente da API</span>
+                      <span className="text-[12px] font-medium text-muted">Ambiente da API</span>
                       <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-blue-100 text-blue-700">
                         {statusGovBr?.ambiente === 'producao' ? 'Produção' : 'Homologação'}
                       </span>
                     </div>
-                    <p className="text-[11px] text-gray-400 font-semibold leading-snug">
+                    <p className="text-[11px] text-subtle font-semibold leading-snug">
                       As credenciais (GOVBR_CONSIGNADO_CNPJ, GOVBR_CONSIGNADO_CERT_PFX_BASE64, GOVBR_CONSIGNADO_CERT_SENHA, GOVBR_CONSIGNADO_AMBIENTE) vivem só no ambiente do servidor — nunca são lidas, gravadas ou exibidas aqui. Autenticação por certificado digital (mTLS), não OAuth.
                     </p>
                   </div>
-                  <p className="text-[11px] text-gray-400 font-semibold leading-snug">
+                  <p className="text-[11px] text-subtle font-semibold leading-snug">
                     Consulta ao vivo (com certificado) e importação manual do arquivo do Portal Emprega Brasil (sem certificado) alimentam a mesma lista, em RH → Consignado.
                   </p>
                   <button
@@ -825,33 +825,33 @@ export default function IntegracaoPage() {
                 return (
                 <div className="space-y-3">
                   <div className="p-3 bg-surface-alt rounded-lg space-y-2">
-                    <p className="text-[12px] font-medium text-gray-500">Credenciais — {edAmbiente === 'PRODUCAO' ? 'Produção' : 'Sandbox'}</p>
+                    <p className="text-[12px] font-medium text-muted">Credenciais — {edAmbiente === 'PRODUCAO' ? 'Produção' : 'Sandbox'}</p>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-gray-500 font-medium">Servidor (host)</span>
+                      <span className="text-[12px] text-muted font-medium">Servidor (host)</span>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${amb?.hostConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                         {!statusP2s ? '…' : amb?.hostConfigurado ? '✓ Configurado' : '✕ Ausente'}
                       </span>
                     </div>
-                    {amb?.host && <p className="text-[11px] text-gray-400 font-mono break-all -mt-1">{amb.host}</p>}
+                    {amb?.host && <p className="text-[11px] text-subtle font-mono break-all -mt-1">{amb.host}</p>}
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-gray-500 font-medium">Porta</span>
+                      <span className="text-[12px] text-muted font-medium">Porta</span>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${amb?.portaConfigurada ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                         {!statusP2s ? '…' : amb?.portaConfigurada ? '✓ Configurada' : '✕ Ausente'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-gray-500 font-medium">Usuário da API</span>
+                      <span className="text-[12px] text-muted font-medium">Usuário da API</span>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${amb?.usuarioConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                         {!statusP2s ? '…' : amb?.usuarioConfigurado ? '✓ Configurado' : '✕ Ausente'}
                       </span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[12px] text-gray-500 font-medium">Senha da API</span>
+                      <span className="text-[12px] text-muted font-medium">Senha da API</span>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${amb?.senhaConfigurada ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                         {!statusP2s ? '…' : amb?.senhaConfigurada ? '✓ Configurada' : '✕ Ausente'}
                       </span>
                     </div>
-                    <p className="text-[11px] text-gray-400 font-semibold leading-snug">
+                    <p className="text-[11px] text-subtle font-semibold leading-snug">
                       {edAmbiente === 'SANDBOX'
                         ? 'Sandbox usa por padrão a instância Demo pública da P2S (demo.cloud.primestart.net, admin/admin) — sempre disponível, sem precisar configurar nada. Dá pra sobrepor com P2S_API_HOST_SANDBOX / _PORTA_SANDBOX / _USUARIO_SANDBOX / _SENHA_SANDBOX.'
                         : 'Credenciais de Produção (P2S_API_HOST, P2S_API_PORTA, P2S_API_USUARIO, P2S_API_SENHA, ou as variantes com sufixo _PRODUCAO) vivem só no ambiente do servidor — nunca são lidas, gravadas ou exibidas aqui.'}
@@ -859,8 +859,8 @@ export default function IntegracaoPage() {
                   </div>
 
                   <div className="p-3 bg-surface-alt rounded-lg space-y-2">
-                    <label className="block text-[12px] font-medium text-gray-500">Testar conexão — {edAmbiente === 'PRODUCAO' ? 'Produção' : 'Sandbox'}</label>
-                    <p className="text-[11px] text-gray-400 font-semibold leading-snug">Faz uma consulta leve (0 resultados esperados) só para confirmar rede e autenticação, sem depender do tamanho da base do cliente.</p>
+                    <label className="block text-[12px] font-medium text-muted">Testar conexão — {edAmbiente === 'PRODUCAO' ? 'Produção' : 'Sandbox'}</label>
+                    <p className="text-[11px] text-subtle font-semibold leading-snug">Faz uma consulta leve (0 resultados esperados) só para confirmar rede e autenticação, sem depender do tamanho da base do cliente.</p>
                     <button onClick={testarP2s} disabled={testeP2sRodando} className={`${botaoCls('primario', 'sm')} w-full`}>
                       {testeP2sRodando ? 'Testando...' : <><Icone emoji="🔌" /> Testar conexão</>}
                     </button>
@@ -886,23 +886,23 @@ export default function IntegracaoPage() {
 
                   {editParceiro.parceiro === 'ITAU' && (
                     <div className="p-3 bg-surface-alt rounded-lg space-y-3">
-                      <p className="text-[12px] font-medium text-gray-500">Credenciais da API SISPAG</p>
-                      <p className="text-[11px] text-gray-400 font-semibold leading-snug -mt-2">Sandbox e Produção são apps separados no portal do Itaú — client_id/secret próprios de cada um. mTLS (certificado) só é exigido em produção; o sandbox funciona só com OAuth.</p>
+                      <p className="text-[12px] font-medium text-muted">Credenciais da API SISPAG</p>
+                      <p className="text-[11px] text-subtle font-semibold leading-snug -mt-2">Sandbox e Produção são apps separados no portal do Itaú — client_id/secret próprios de cada um. mTLS (certificado) só é exigido em produção; o sandbox funciona só com OAuth.</p>
 
                       {([['sandbox', 'Sandbox'], ['producao', 'Produção']] as const).map(([chave, rotulo]) => {
                         const amb = statusItauApi?.[chave];
                         const exigeCertificado = chave === 'producao';
                         return (
-                          <div key={chave} className="space-y-1.5 pt-1 border-t border-gray-200 first:border-t-0 first:pt-0">
-                            <p className="text-[12px] font-medium text-gray-600">{rotulo}</p>
+                          <div key={chave} className="space-y-1.5 pt-1 border-t border-line first:border-t-0 first:pt-0">
+                            <p className="text-[12px] font-medium text-muted">{rotulo}</p>
                             <div className="flex items-center justify-between">
-                              <span className="text-[12px] text-gray-500 font-medium">Client ID</span>
+                              <span className="text-[12px] text-muted font-medium">Client ID</span>
                               <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${amb?.clientIdConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                                 {!statusItauApi ? '…' : amb?.clientIdConfigurado ? '✓ Configurado' : '✕ Ausente'}
                               </span>
                             </div>
                             <div className="flex items-center justify-between">
-                              <span className="text-[12px] text-gray-500 font-medium">Client Secret</span>
+                              <span className="text-[12px] text-muted font-medium">Client Secret</span>
                               <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${amb?.clientSecretConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                                 {!statusItauApi ? '…' : amb?.clientSecretConfigurado ? '✓ Configurado' : '✕ Ausente'}
                               </span>
@@ -910,13 +910,13 @@ export default function IntegracaoPage() {
                             {exigeCertificado && (
                               <>
                                 <div className="flex items-center justify-between">
-                                  <span className="text-[12px] text-gray-500 font-medium">Chave privada (mTLS)</span>
+                                  <span className="text-[12px] text-muted font-medium">Chave privada (mTLS)</span>
                                   <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${amb?.chaveConfigurada ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                                     {!statusItauApi ? '…' : amb?.chaveConfigurada ? '✓ Configurada' : '✕ Ausente'}
                                   </span>
                                 </div>
                                 <div className="flex items-center justify-between">
-                                  <span className="text-[12px] text-gray-500 font-medium">Certificado (CRT, mTLS)</span>
+                                  <span className="text-[12px] text-muted font-medium">Certificado (CRT, mTLS)</span>
                                   <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${amb?.certificadoConfigurado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-red-50 text-red-600 ring-red-200'}`}>
                                     {!statusItauApi ? '…' : amb?.certificadoConfigurado ? '✓ Configurado' : '✕ Aguardando emissão pelo Itaú'}
                                   </span>
@@ -927,38 +927,38 @@ export default function IntegracaoPage() {
                         );
                       })}
 
-                      <p className="text-[11px] text-gray-400 font-semibold leading-snug">
+                      <p className="text-[11px] text-subtle font-semibold leading-snug">
                         As credenciais (ITAU_API_CLIENT_ID_SANDBOX/PRODUCAO, ITAU_API_CLIENT_SECRET_SANDBOX/PRODUCAO, ITAU_API_CERT_KEY_BASE64_SANDBOX/PRODUCAO, ITAU_API_CERT_PEM_BASE64_SANDBOX/PRODUCAO) vivem só no ambiente do servidor — nunca são lidas, gravadas ou exibidas aqui. O header x-itau-apikey usa o próprio client_id, sem segredo à parte. A base URL de negócio (produção/sandbox) é escolhida automaticamente pelo Ambiente selecionado acima.
                       </p>
                     </div>
                   )}
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[12px] font-medium text-gray-500 mb-1">Agência débito</label>
-                      <input type="text" value={edAgencia} onChange={e => setEdAgencia(e.target.value)} placeholder="0000" className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold" />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Agência débito</label>
+                      <input type="text" value={edAgencia} onChange={e => setEdAgencia(e.target.value)} placeholder="0000" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div>
-                      <label className="block text-[12px] font-medium text-gray-500 mb-1">Conta débito</label>
-                      <input type="text" value={edConta} onChange={e => setEdConta(e.target.value)} placeholder="00000-0" className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold" />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Conta débito</label>
+                      <input type="text" value={edConta} onChange={e => setEdConta(e.target.value)} placeholder="00000-0" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[12px] font-medium text-gray-500 mb-1">CNPJ da empresa</label>
-                      <input type="text" value={edCnpj} onChange={e => setEdCnpj(e.target.value)} placeholder="00.000.000/0000-00" className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold" />
+                      <label className="block text-[12px] font-medium text-muted mb-1">CNPJ da empresa</label>
+                      <input type="text" value={edCnpj} onChange={e => setEdCnpj(e.target.value)} placeholder="00.000.000/0000-00" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div>
-                      <label className="block text-[12px] font-medium text-gray-500 mb-1">Razão social</label>
-                      <input type="text" value={edRazaoSocial} onChange={e => setEdRazaoSocial(e.target.value)} placeholder="Razão social" className="w-full p-2 border border-gray-300 rounded-lg text-sm font-semibold" />
+                      <label className="block text-[12px] font-medium text-muted mb-1">Razão social</label>
+                      <input type="text" value={edRazaoSocial} onChange={e => setEdRazaoSocial(e.target.value)} placeholder="Razão social" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                   </div>
-                  <p className="text-[11px] text-gray-400 font-semibold leading-snug">Esses dados são usados para montar os arquivos SISPAG (CNAB240) e também como conta pagadora nos envios de PIX via API. Sem eles, os botões "Gerar SISPAG Itaú" ficam bloqueados e o envio via API falha. A conta débito deve ser informada como "número-dígito" (ex: 09312-4).</p>
+                  <p className="text-[11px] text-subtle font-semibold leading-snug">Esses dados são usados para montar os arquivos SISPAG (CNAB240) e também como conta pagadora nos envios de PIX via API. Sem eles, os botões "Gerar SISPAG Itaú" ficam bloqueados e o envio via API falha. A conta débito deve ser informada como "número-dígito" (ex: 09312-4).</p>
                 </div>
               )}
             </div>
 
             <div className="flex gap-2 mt-5">
-              <button onClick={() => setEditParceiro(null)} className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-xs py-3 rounded-lg">Cancelar</button>
+              <button onClick={() => setEditParceiro(null)} className="flex-1 bg-surface-muted hover:bg-line text-muted font-bold text-xs py-3 rounded-lg">Cancelar</button>
               {editParceiro.parceiro === 'WHATSAPP_ROTEAMENTO' ? (
                 <button onClick={salvarRoteamento} disabled={salvandoRoteamento} className={`${botaoCls('primario', 'sm')} flex-1`}>
                   {salvandoRoteamento ? 'Salvando...' : 'Salvar'}

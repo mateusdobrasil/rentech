@@ -39,14 +39,14 @@ export default function ConferenciaPensaoContabil({ linhas, carregando, msgSql, 
   return (
     <div className="mt-4 border-t border-purple-100 pt-3">
       <h4 className="text-[11px] font-bold text-purple-700 mb-1"><Icone emoji="🔍" /> Conferência com a contabilidade</h4>
-      <p className="text-[12px] font-medium text-gray-500 mb-2 leading-relaxed">
+      <p className="text-[12px] font-medium text-muted mb-2 leading-relaxed">
         Pensão lida nos PDFs importados (holerite mensal, 13º e recibo de férias) × o nosso pagamento. Quem recebe pela nossa folha tem o desconto aqui e a OP sai com o nosso valor;
         quando quem paga é a contabilidade, ela desconta e a OP sai com o valor lido.
       </p>
       {msgSql && <p className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 mb-2"><Icone emoji="⚠" /> {msgSql}</p>}
       {carregando && <p className="text-[11px] font-semibold text-purple-500 animate-pulse">Lendo os documentos da contabilidade…</p>}
       {!carregando && !msgSql && linhas.length === 0 && (
-        <p className="text-[12px] font-medium text-gray-400">Nenhum documento da contabilidade com pensão para conferir.</p>
+        <p className="text-[12px] font-medium text-subtle">Nenhum documento da contabilidade com pensão para conferir.</p>
       )}
       {linhas.length > 0 && (
         <div className="overflow-x-auto">
@@ -64,35 +64,35 @@ export default function ConferenciaPensaoContabil({ linhas, carregando, msgSql, 
               {linhas.map(l => {
                 const lt = l.leitura;
                 const contab = lt.erro ? <span className="text-red-600 font-semibold" title={lt.erro}>não lido</span>
-                  : lt.total == null ? <span className="text-gray-400">—</span>
+                  : lt.total == null ? <span className="text-subtle">—</span>
                   : (
                     <span title={lt.itens.map(i => `${i.descricao}: ${formatarMoeda(i.valor)}`).join('\n') || 'Sem linha de pensão'}>
                       <b className="text-purple-800">{formatarMoeda(lt.total)}</b>
-                      {lt.itens.length === 1 && lt.itens[0].referencia ? <span className="text-gray-500"> ({pct(lt.itens[0].referencia)})</span> : null}
-                      {lt.inss != null && <span className="block text-[11px] text-gray-400">INSS {formatarMoeda(lt.inss)}</span>}
+                      {lt.itens.length === 1 && lt.itens[0].referencia ? <span className="text-muted"> ({pct(lt.itens[0].referencia)})</span> : null}
+                      {lt.inss != null && <span className="block text-[11px] text-subtle">INSS {formatarMoeda(lt.inss)}</span>}
                     </span>
                   );
                 const nosso = l.via === 'CONTABILIDADE'
                   ? (l.opTotal != null
                     ? <span>OP {l.opNumeros.map(n => `#${n}`).join(', ')}: <b>{formatarMoeda(l.opTotal)}</b></span>
-                    : <span className="text-gray-400">sem OP</span>)
+                    : <span className="text-subtle">sem OP</span>)
                   : l.nosso != null
-                    ? <span title={l.nossoDetalhe.join('\n')}><b>{formatarMoeda(l.nosso)}</b>{l.opTotal != null && <span className="block text-[11px] text-gray-400">OP {l.opNumeros.map(n => `#${n}`).join(', ')}</span>}</span>
-                    : <span className="text-gray-400">{l.via === 'NENHUMA' ? 'não pago aqui' : 'não fechado'}</span>;
+                    ? <span title={l.nossoDetalhe.join('\n')}><b>{formatarMoeda(l.nosso)}</b>{l.opTotal != null && <span className="block text-[11px] text-subtle">OP {l.opNumeros.map(n => `#${n}`).join(', ')}</span>}</span>
+                    : <span className="text-subtle">{l.via === 'NENHUMA' ? 'não pago aqui' : 'não fechado'}</span>;
                 const dif = l.diferenca;
                 return (
                   <tr key={l.chave} className="border-b border-purple-50 align-top">
                     <td className="py-1.5 pr-2">
-                      <span className="font-semibold text-gray-700 ">{l.rotulo}</span>
-                      <span className={`ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded ${l.via === 'CONTABILIDADE' ? 'bg-sky-50 text-sky-700 ring-sky-200' : l.via === 'EMPRESA' ? 'bg-purple-50 text-purple-700 ring-purple-200' : 'bg-gray-50 text-gray-500 ring-gray-200'}`}>
+                      <span className="font-semibold text-ink ">{l.rotulo}</span>
+                      <span className={`ml-1 text-[11px] font-semibold px-1.5 py-0.5 rounded ${l.via === 'CONTABILIDADE' ? 'bg-sky-50 text-sky-700 ring-sky-200' : l.via === 'EMPRESA' ? 'bg-purple-50 text-purple-700 ring-purple-200' : 'bg-surface-alt text-muted ring-line'}`}>
                         {l.via === 'CONTABILIDADE' ? 'Contabilidade paga' : l.via === 'EMPRESA' ? 'Nossa folha' : 'Fora daqui'}
                       </span>
-                      {!l.pensaoAtiva && <span className="block text-[12px] font-medium text-gray-400">pensão cadastrada fora da vigência</span>}
+                      {!l.pensaoAtiva && <span className="block text-[12px] font-medium text-subtle">pensão cadastrada fora da vigência</span>}
                     </td>
                     <td className="py-1.5 px-2 text-right">{contab}</td>
                     <td className="py-1.5 px-2 text-right">{nosso}</td>
                     <td className="py-1.5 px-2 text-right font-bold">
-                      {dif == null ? <span className="text-gray-300">—</span>
+                      {dif == null ? <span className="text-subtle">—</span>
                         : Math.abs(dif) < 0.01 ? <span className="text-emerald-600">✓ bate</span>
                         : <span className="text-red-600" title="Contabilidade − nosso"><Icone emoji="⚠" /> {dif > 0 ? '+' : '−'}{formatarMoeda(Math.abs(dif))}</span>}
                     </td>

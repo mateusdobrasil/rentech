@@ -155,19 +155,19 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
               <h3 className="font-bold text-navy text-sm"><Icone emoji="📗" /> Exportar fichas para Excel</h3>
-              <button onClick={() => !gerando && setMostrar(false)} className="text-gray-400 hover:text-gray-700 text-xl leading-none" aria-label="Fechar">×</button>
+              <button onClick={() => !gerando && setMostrar(false)} className="text-subtle hover:text-ink text-xl leading-none" aria-label="Fechar">×</button>
             </div>
 
             <div className="p-5 space-y-5">
               {/* quem entra */}
               <div className="space-y-2">
-                <p className="text-[12px] font-medium text-gray-500">Quem entra na planilha</p>
+                <p className="text-[12px] font-medium text-muted">Quem entra na planilha</p>
                 <label className="flex items-start gap-2 text-sm cursor-pointer">
                   <input type="radio" name="quem" checked={quem === 'LISTA'} onChange={() => setQuem('LISTA')} className="mt-1" />
                   <span><strong>Colaboradores da lista</strong> — os {listaFiltrada.length} que aparecem à esquerda, com a busca e os filtros atuais</span>
                 </label>
                 {quem === 'LISTA' && inativosNaLista > 0 && (
-                  <label className="flex items-center gap-2 ml-6 text-xs font-semibold text-gray-600 cursor-pointer">
+                  <label className="flex items-center gap-2 ml-6 text-xs font-semibold text-muted cursor-pointer">
                     <input type="checkbox" checked={incluirInativos} onChange={e => setIncluirInativos(e.target.checked)} />
                     Incluir os {inativosNaLista} inativo(s)
                   </label>
@@ -181,14 +181,14 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
               {/* campos */}
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <p className="text-[12px] font-medium text-gray-500">Dados da ficha ({totalMarcados} de {CAMPOS_FICHA.length} + nome)</p>
+                  <p className="text-[12px] font-medium text-muted">Dados da ficha ({totalMarcados} de {CAMPOS_FICHA.length} + nome)</p>
                   <div className="flex gap-3 text-[11px] font-semibold">
                     <button onClick={() => setMarcados(new Set(CAMPOS_FICHA.map(c => c.coluna)))} className="text-accent hover:underline">Marcar tudo</button>
                     <button onClick={() => setMarcados(camposPadrao())} className="text-accent hover:underline">Padrão</button>
-                    <button onClick={() => setMarcados(new Set())} className="text-gray-500 hover:underline">Limpar</button>
+                    <button onClick={() => setMarcados(new Set())} className="text-muted hover:underline">Limpar</button>
                   </div>
                 </div>
-                <p className="text-[11px] text-gray-500 mb-3">O nome completo sempre vai. Salário e benefícios não são da ficha: ficam no Holerite e nos relatórios do RH.</p>
+                <p className="text-[11px] text-muted mb-3">O nome completo sempre vai. Salário e benefícios não são da ficha: ficam no Holerite e nos relatórios do RH.</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {GRUPOS_CAMPOS_FICHA.map(g => {
                     const cols = g.campos.map(c => c.coluna);
@@ -203,11 +203,11 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
                             onChange={e => alternarGrupo(cols, e.target.checked)}
                           />
                           <span className="text-[11px] font-semibold text-navy">{g.titulo}</span>
-                          <span className="ml-auto text-[11px] font-semibold text-gray-400">{qtd}/{cols.length}</span>
+                          <span className="ml-auto text-[11px] font-semibold text-subtle">{qtd}/{cols.length}</span>
                         </label>
                         <div className="grid grid-cols-1 gap-1">
                           {g.campos.map(c => (
-                            <label key={c.coluna} className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                            <label key={c.coluna} className="flex items-center gap-2 text-xs text-ink cursor-pointer">
                               <input type="checkbox" checked={marcados.has(c.coluna)} onChange={() => alternar(c.coluna)} />
                               {c.rotulo}
                             </label>
@@ -218,10 +218,10 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
                   })}
                   <div className="border border-line rounded-lg p-3">
                     <p className="text-[11px] font-semibold text-navy mb-2 pb-2 border-b border-surface-muted">Abas extras na planilha</p>
-                    <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <label className="flex items-center gap-2 text-xs text-ink cursor-pointer">
                       <input type="checkbox" checked={dependentes} onChange={e => setDependentes(e.target.checked)} /> Dependentes
                     </label>
-                    <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer mt-1">
+                    <label className="flex items-center gap-2 text-xs text-ink cursor-pointer mt-1">
                       <input type="checkbox" checked={movimentacoes} onChange={e => setMovimentacoes(e.target.checked)} /> Movimentações (admissão, cargo, desligamento)
                     </label>
                   </div>

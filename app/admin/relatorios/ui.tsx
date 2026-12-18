@@ -70,9 +70,9 @@ export function BarraFiltros({ filtros, mudar, empresas, vendedores, soDoVendedo
       <div className="flex flex-wrap items-center gap-2">
         {PRESETS.map(([k, r]) => <ChipFiltro key={k} ativo={presetAtivo === k} onClick={() => mudar({ ...filtros, ...periodoPreset(k) })}>{r}</ChipFiltro>)}
         <span className="flex items-center gap-1.5 text-[13px] text-muted ml-1">
-          <input type="date" value={filtros.de} onChange={e => e.target.value && mudar({ ...filtros, de: e.target.value })} className="h-8 border border-line-strong rounded-lg px-2 text-[13px] text-ink bg-white" />
+          <input type="date" value={filtros.de} onChange={e => e.target.value && mudar({ ...filtros, de: e.target.value })} className="h-8 text-[13px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           a
-          <input type="date" value={filtros.ate} onChange={e => e.target.value && mudar({ ...filtros, ate: e.target.value })} className="h-8 border border-line-strong rounded-lg px-2 text-[13px] text-ink bg-white" />
+          <input type="date" value={filtros.ate} onChange={e => e.target.value && mudar({ ...filtros, ate: e.target.value })} className="h-8 text-[13px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
         </span>
         {carregando && <span className="text-[12px] text-subtle">carregando…</span>}
       </div>
@@ -87,7 +87,7 @@ export function BarraFiltros({ filtros, mudar, empresas, vendedores, soDoVendedo
         )}
         {soDoVendedor && <span className="text-[12px] font-medium px-3 py-1.5 rounded-full bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-200">Só as suas vendas · {soDoVendedor}</span>}
         {!soDoVendedor && vendedores && vendedores.length > 0 && (
-          <select value={filtros.vendedorId ?? ''} onChange={e => mudar({ ...filtros, vendedorId: e.target.value ? Number(e.target.value) : null })} className="h-8 border border-line-strong rounded-lg px-2 text-[13px] text-ink bg-white">
+          <select value={filtros.vendedorId ?? ''} onChange={e => mudar({ ...filtros, vendedorId: e.target.value ? Number(e.target.value) : null })} className="h-8 text-[13px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
             <option value="">Todos os vendedores</option>
             {vendedores.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
           </select>

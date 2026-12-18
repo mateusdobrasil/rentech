@@ -25,8 +25,8 @@ const SELO_SITUACAO: Record<LinhaRetornoSispag['situacao'], { rotulo: string; co
 const ROTULO_ACAO: Record<LinhaRetornoSispag['acao'], { rotulo: string; cor: string }> = {
   BAIXAR: { rotulo: 'Vai dar baixa', cor: 'text-emerald-700' },
   BAIXADA: { rotulo: '✓ Baixa feita', cor: 'text-emerald-700' },
-  JA_BAIXADA: { rotulo: 'Já estava baixada', cor: 'text-gray-500' },
-  SEM_ACAO: { rotulo: 'Nada a fazer', cor: 'text-gray-500' },
+  JA_BAIXADA: { rotulo: 'Já estava baixada', cor: 'text-muted' },
+  SEM_ACAO: { rotulo: 'Nada a fazer', cor: 'text-muted' },
   NAO_ENCONTRADA: { rotulo: 'Não encontrada', cor: 'text-red-600' },
   SEM_PERMISSAO: { rotulo: 'Sem permissão', cor: 'text-red-600' },
 };
@@ -87,17 +87,17 @@ export default function RetornoArquivoSispag({ accessToken }: { accessToken: str
   return (
     <div className="bg-white p-4 rounded-xl shadow-sm border border-line">
       <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="📥" /> Retorno de arquivo SISPAG (boletos)</h3>
-      <p className="text-[11px] text-gray-500 mb-4">
+      <p className="text-[11px] text-muted mb-4">
         Arquivo baixado no Itaú Empresas em Transmissão de Arquivo → Transmissão (Produção) → Retorno. Cada pagamento é ligado à OP ou conta a pagar
         pelo &quot;seu número&quot; (OP622, CP45). Só ocorrência <strong>00 — Pagamento efetuado</strong> dá baixa; agendados e recusados aparecem só para conferência.
       </p>
 
-      <label className={`inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-lg cursor-pointer ${processando ? 'bg-gray-200 text-gray-500' : 'bg-navy hover:bg-[#13296b] text-white'}`}>
+      <label className={`inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-lg cursor-pointer ${processando ? 'bg-line text-muted' : 'bg-navy hover:bg-[#13296b] text-white'}`}>
         {processando ? <><Icone emoji="⏳" /> Lendo...</> : <><Icone emoji="📂" /> Escolher arquivo de retorno</>}
         <input type="file" accept=".txt,.ret,.rem,text/plain" className="hidden" disabled={processando}
           onChange={e => { ler(e.target.files?.[0]); e.target.value = ''; }} />
       </label>
-      {arquivo && <span className="ml-3 text-[11px] font-semibold text-gray-500">{arquivo.nome}</span>}
+      {arquivo && <span className="ml-3 text-[11px] font-semibold text-muted">{arquivo.nome}</span>}
 
       {linhas && linhas.length > 0 && (
         <>
@@ -128,7 +128,7 @@ export default function RetornoArquivoSispag({ accessToken }: { accessToken: str
                     <td className="px-3 py-2 whitespace-nowrap">{dataBR(l.dataPagamento)}</td>
                     <td className="px-3 py-2">
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${SELO_SITUACAO[l.situacao].cor}`}>{SELO_SITUACAO[l.situacao].rotulo}</span>
-                      <span className="block text-[11px] text-gray-500 mt-0.5">{l.descricao}</span>
+                      <span className="block text-[11px] text-muted mt-0.5">{l.descricao}</span>
                     </td>
                     <td className={`p-2 font-bold whitespace-nowrap ${ROTULO_ACAO[l.acao].cor}`}>{ROTULO_ACAO[l.acao].rotulo}</td>
                     <td className="px-3 py-2 text-[11px] text-amber-700">{l.aviso || ''}</td>
@@ -137,13 +137,13 @@ export default function RetornoArquivoSispag({ accessToken }: { accessToken: str
               </tbody>
             </table>
           </div>
-          {ignorados > 0 && <p className="mt-2 text-[11px] text-gray-500">{ignorados} registro(s) de outro tipo (PIX/TED) ignorados — esses são conferidos pela aba Retorno API Itaú.</p>}
+          {ignorados > 0 && <p className="mt-2 text-[11px] text-muted">{ignorados} registro(s) de outro tipo (PIX/TED) ignorados — esses são conferidos pela aba Retorno API Itaú.</p>}
           <div className="mt-4 flex items-center gap-3">
             <button onClick={aplicar} disabled={processando || aBaixar.length === 0}
               className={botaoCls('sucesso', 'sm')}>
               ✓ Dar baixa em {aBaixar.length} pagamento(s)
             </button>
-            {aBaixar.length === 0 && <span className="text-[11px] text-gray-500">Nenhum pagamento novo com ocorrência 00 neste arquivo.</span>}
+            {aBaixar.length === 0 && <span className="text-[11px] text-muted">Nenhum pagamento novo com ocorrência 00 neste arquivo.</span>}
           </div>
         </>
       )}

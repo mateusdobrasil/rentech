@@ -249,18 +249,18 @@ function PortalDashboardConteudo() {
           {aba === 'documentos' && (
             <div className="bg-white rounded-xl shadow-sm border border-line p-3 md:p-4 space-y-2">
               {loading ? (
-                <p className="text-center py-12 text-gray-400 font-semibold">Carregando...</p>
+                <p className="text-center py-12 text-subtle font-semibold">Carregando...</p>
               ) : documentos.length === 0 ? (
-                <p className="text-center py-12 text-gray-400 font-semibold">Nenhum documento disponível ainda.</p>
+                <p className="text-center py-12 text-subtle font-semibold">Nenhum documento disponível ainda.</p>
               ) : documentos.map(doc => (
                 <button key={doc.id} onClick={() => abrirDocumento(doc)} className="w-full text-left bg-surface-alt rounded-lg border border-line p-3 flex items-center gap-3 hover:bg-blue-50 transition-colors">
                   <div className="text-2xl"><Icone emoji="📎" /></div>
                   <div className="flex-1 min-w-0">
                     <span className="font-semibold text-navy text-[13px] ">{doc.categoria}</span>
-                    {doc.titulo && <p className="text-[11px] text-gray-600 break-words">{doc.titulo}</p>}
-                    <p className="text-[11px] text-gray-400 break-words">{doc.nome_arquivo}{doc.data_validade && <> · vence {fmtData(doc.data_validade)}</>}</p>
+                    {doc.titulo && <p className="text-[11px] text-muted break-words">{doc.titulo}</p>}
+                    <p className="text-[11px] text-subtle break-words">{doc.nome_arquivo}{doc.data_validade && <> · vence {fmtData(doc.data_validade)}</>}</p>
                   </div>
-                  <span className="text-gray-400 shrink-0"><Icone emoji="⬇" /></span>
+                  <span className="text-subtle shrink-0"><Icone emoji="⬇" /></span>
                 </button>
               ))}
             </div>
@@ -269,17 +269,17 @@ function PortalDashboardConteudo() {
           {aba === 'holerites' && (
             <div className="bg-white rounded-xl shadow-sm border border-line p-3 md:p-4 space-y-2">
               {loading ? (
-                <p className="text-center py-12 text-gray-400 font-semibold">Carregando...</p>
+                <p className="text-center py-12 text-subtle font-semibold">Carregando...</p>
               ) : holerites.length === 0 ? (
-                <p className="text-center py-12 text-gray-400 font-semibold">Nenhum holerite disponível ainda.</p>
+                <p className="text-center py-12 text-subtle font-semibold">Nenhum holerite disponível ainda.</p>
               ) : holerites.map(h => (
                 <button key={h.id} onClick={() => abrirHolerite(h)} className="w-full text-left bg-surface-alt rounded-lg border border-line p-3 flex items-center gap-3 hover:bg-blue-50 transition-colors">
                   <div className="text-2xl"><Icone emoji="💰" /></div>
                   <div className="flex-1 min-w-0">
                     <span className="font-semibold text-navy text-[13px] ">{fmtMesReferencia(h.mes_referencia)}</span>
-                    <p className="text-[11px] text-gray-400">Assinado em {h.assinado_em ? new Date(h.assinado_em).toLocaleDateString('pt-BR') : '—'}</p>
+                    <p className="text-[11px] text-subtle">Assinado em {h.assinado_em ? new Date(h.assinado_em).toLocaleDateString('pt-BR') : '—'}</p>
                   </div>
-                  <span className="text-gray-400"><Icone emoji="⬇" /></span>
+                  <span className="text-subtle"><Icone emoji="⬇" /></span>
                 </button>
               ))}
             </div>

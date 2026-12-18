@@ -58,7 +58,7 @@ export default function PainelTitulos({ fichaId, accessToken, statusFicha, alter
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-3">
         <div>
           <h2 className="text-sm font-semibold text-navy">Faturamento</h2>
-          <p className="text-[11px] text-gray-500">Gerado {formatarMoeda(info.gerado)} · saldo a faturar <strong>{formatarMoeda(info.saldo)}</strong>{condicao ? ` · condição: ${condicao}` : ''} · ensaio enquanto o P2S for oficial</p>
+          <p className="text-[11px] text-muted">Gerado {formatarMoeda(info.gerado)} · saldo a faturar <strong>{formatarMoeda(info.saldo)}</strong>{condicao ? ` · condição: ${condicao}` : ''} · ensaio enquanto o P2S for oficial</p>
         </div>
         {info.faturavel && info.saldo > 0.009 && !editando && (
           info.podeGerar
@@ -66,7 +66,7 @@ export default function PainelTitulos({ fichaId, accessToken, statusFicha, alter
                 <a href={`/admin/financeiro/faturamento?os=${fichaId}`} className="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-lg font-semibold text-[11px]"><Icone emoji="🧾" /> Faturar (Nota de Débito)</a>
                 <button onClick={abrirGeracao} className={botaoCls('secundario', 'sm')}><Icone emoji="💵" /> Só gerar títulos</button>
               </div>
-            : <p className="text-[11px] text-gray-400">Gerar títulos exige acesso a Financeiro → Títulos a Receber.</p>
+            : <p className="text-[11px] text-subtle">Gerar títulos exige acesso a Financeiro → Títulos a Receber.</p>
         )}
       </div>
 
@@ -80,10 +80,10 @@ export default function PainelTitulos({ fichaId, accessToken, statusFicha, alter
               const vencido = t.status === 'ABERTO' && t.vencimento < hoje;
               return (
                 <tr key={t.id} className={tab.linha}>
-                  <td className="px-3 py-2">{t.parcela}/{t.total_parcelas} <span className="text-gray-400">#{t.id}</span></td>
+                  <td className="px-3 py-2">{t.parcela}/{t.total_parcelas} <span className="text-subtle">#{t.id}</span></td>
                   <td className={`p-2 ${vencido ? 'text-red-600 font-semibold' : ''}`}>{formatarDataBR(t.vencimento)}</td>
                   <td className="px-3 py-2 text-right font-semibold">{formatarMoeda(Number(t.valor))}</td>
-                  <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${t.status === 'PAGO' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : t.status === 'CANCELADO' ? 'bg-gray-50 text-gray-500 ring-gray-200' : vencido ? 'bg-red-50 text-red-600 ring-red-200' : 'bg-blue-50 text-blue-700 ring-blue-200'}`}>
+                  <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${t.status === 'PAGO' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : t.status === 'CANCELADO' ? 'bg-surface-alt text-muted ring-line' : vencido ? 'bg-red-50 text-red-600 ring-red-200' : 'bg-blue-50 text-blue-700 ring-blue-200'}`}>
                     {t.status === 'PAGO' ? `Pago ${formatarDataBR(t.data_pagamento)}` : t.status === 'CANCELADO' ? 'Cancelado' : vencido ? 'Vencido' : 'Em aberto'}</span></td>
                 </tr>
               );
@@ -94,13 +94,13 @@ export default function PainelTitulos({ fichaId, accessToken, statusFicha, alter
 
       {editando && (
         <div className="border border-accent/30 bg-surface-alt rounded-lg p-3 space-y-2">
-          <p className="text-[12px] font-medium text-gray-500">Parcelas sugeridas pela condição de pagamento — ajuste se precisar</p>
+          <p className="text-[12px] font-medium text-muted">Parcelas sugeridas pela condição de pagamento — ajuste se precisar</p>
           {editando.map((p, i) => (
             <div key={i} className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold w-10">{i + 1}ª</span>
               <input placeholder="0,00" value={p.valor} onChange={e => setEditando(l => l!.map((x, j) => j === i ? { ...x, valor: mascaraMoedaBR(e.target.value) } : x))} inputMode="numeric" className="w-32 border border-line-strong rounded-lg px-2 py-1.5 text-sm text-right tabular-nums" />
               <input type="date" value={p.vencimento} onChange={e => setEditando(l => l!.map((x, j) => j === i ? { ...x, vencimento: e.target.value } : x))} className="border border-line-strong rounded-lg px-2 py-1.5 text-sm" />
-              <span className="text-[11px] text-gray-400">{p.descricao}</span>
+              <span className="text-[11px] text-subtle">{p.descricao}</span>
               {editando.length > 1 && <button onClick={() => setEditando(l => l!.filter((_, j) => j !== i))} className="text-red-400 font-semibold text-lg leading-none">×</button>}
             </div>
           ))}

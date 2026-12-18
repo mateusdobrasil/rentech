@@ -569,7 +569,7 @@ export default function ImportadorFichasReserva() {
         <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-violet-200">
           <div className="text-5xl mb-4"><Icone emoji="👤" /></div>
           <h2 className="text-base font-semibold text-navy mb-2">Use Orçamentos e Reservas</h2>
-          <p className="text-sm text-gray-500 mb-6">Esta tela mostra todas as fichas do P2S. As fichas dos clientes da sua carteira (inclusive as do P2S) estão em Orçamentos e Reservas.</p>
+          <p className="text-sm text-muted mb-6">Esta tela mostra todas as fichas do P2S. As fichas dos clientes da sua carteira (inclusive as do P2S) estão em Orçamentos e Reservas.</p>
           <button onClick={() => router.push('/admin/locacoes/reservas')} className={`${botaoCls('primario', 'sm')} block w-full`}>Abrir Orçamentos e Reservas</button>
         </div>
       </div>
@@ -708,12 +708,12 @@ export default function ImportadorFichasReserva() {
                 value={filtroTexto}
                 onChange={(e) => { setFiltroTexto(e.target.value); setPagina(0); }}
                 placeholder="Buscar por número, cliente ou evento/feira..."
-                className="flex-1 border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
               <select
                 value={filtroStatus}
                 onChange={(e) => { setFiltroStatus(e.target.value); setPagina(0); }}
-                className="border border-line rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               >
                 <option value="">Todos os status</option>
                 {STATUS_DISPONIVEIS.map(s => <option key={s.codigo} value={s.codigo}>{s.rotulo}</option>)}
@@ -815,7 +815,7 @@ export default function ImportadorFichasReserva() {
                 </div>
               ) : (
                 <>
-                  <p className="text-sm text-slate-700 mb-2">
+                  <p className="text-sm text-ink mb-2">
                     Esta ação vai <strong>excluir permanentemente</strong> do banco de dados todas as fichas com status:
                   </p>
                   <ul className="text-xs font-semibold text-muted mb-4 space-y-1">

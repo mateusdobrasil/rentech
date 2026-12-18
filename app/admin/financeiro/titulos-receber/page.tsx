@@ -334,7 +334,7 @@ export default function TitulosReceberPage() {
                 <span className="font-semibold text-navy">{selecionados.size} selecionado(s) · {formatarMoeda(soma(titulos.filter(t => selecionados.has(t.id))))}</span>
                 <button onClick={() => rodarLote('simulacao')} disabled={!!lote?.rodando} className={botaoCls('secundario', 'sm')}><Icone emoji="🧪" /> Simular boletos</button>
                 {podeEmitirBoleto && <button onClick={() => rodarLote('efetivacao')} disabled={!!lote?.rodando} className={botaoCls('primario', 'sm')}><Icone emoji="🧾" /> Emitir boletos</button>}
-                <button onClick={() => setSelecionados(new Set())} disabled={!!lote?.rodando} className="text-[12px] font-medium text-gray-500 hover:underline disabled:opacity-40">Limpar</button>
+                <button onClick={() => setSelecionados(new Set())} disabled={!!lote?.rodando} className="text-[12px] font-medium text-muted hover:underline disabled:opacity-40">Limpar</button>
               </div>
             )}
             {lote && (
@@ -344,7 +344,7 @@ export default function TitulosReceberPage() {
                     {lote.etapa === 'simulacao' ? 'Simulação' : 'Emissão'} de boletos: {lote.feitos}/{lote.total}
                     {lote.rodando ? '…' : ` · ${lote.resultados.filter(r => r.ok).length} ok, ${lote.resultados.filter(r => !r.ok).length} com problema`}
                   </p>
-                  {!lote.rodando && <button onClick={() => setLote(null)} className="text-[12px] font-medium text-gray-500 hover:underline">Fechar</button>}
+                  {!lote.rodando && <button onClick={() => setLote(null)} className="text-[12px] font-medium text-muted hover:underline">Fechar</button>}
                 </div>
                 <ul className="space-y-1 max-h-48 overflow-y-auto">
                   {lote.resultados.map(r => (
@@ -380,7 +380,7 @@ export default function TitulosReceberPage() {
                           <td className="px-3 py-2 min-w-[160px]"><p className="font-medium text-navy">{t.cliente_nome}</p><span className={`text-[11px] font-medium px-1.5 rounded ${corSeloEmpresa(t.empresa_id)}`}>{empresas.find(e => e.id === t.empresa_id)?.nome}</span></td>
                           <td className="px-3 py-2 min-w-[220px]">
                             <p>{t.descricao}</p>
-                            <p className="text-[11px] text-gray-400">
+                            <p className="text-[11px] text-subtle">
                               {(t.origem === 'FICHA' || t.origem === 'REPOSICAO') && t.ficha_id ? <button onClick={() => router.push(`/admin/locacoes/reservas/${t.ficha_id}`)} className="text-accent font-semibold hover:underline">{t.origem === 'REPOSICAO' ? `reposição · ${t.ficha_numero}` : t.ficha_numero}</button> : t.origem.toLowerCase()}
                               {t.status === 'CANCELADO' && t.motivo_cancelamento ? ` · cancelado: ${t.motivo_cancelamento}` : ''}
                             </p>
@@ -391,7 +391,7 @@ export default function TitulosReceberPage() {
                             <Selo tom={t.status === 'PAGO' ? 'sucesso' : t.status === 'CANCELADO' ? 'neutro' : vencido ? 'perigo' : 'info'}>
                               {t.status === 'PAGO' ? 'Pago' : t.status === 'CANCELADO' ? 'Cancelado' : vencido ? 'Vencido' : 'Em aberto'}
                             </Selo>
-                            {t.status === 'PAGO' && <span className="block text-[11px] text-gray-400">{formatarDataBR(t.data_pagamento)} · {t.forma_pagamento}</span>}
+                            {t.status === 'PAGO' && <span className="block text-[11px] text-subtle">{formatarDataBR(t.data_pagamento)} · {t.forma_pagamento}</span>}
                             {temBoleto(t) && (() => {
                               const s = situacaoBoleto(t);
                               return <Selo tom={s.tom} className="mt-1 flex" title={`Nosso número ${t.boleto_nosso_numero}${t.boleto_baixa_pendente ? ` — ${t.boleto_baixa_pendente}` : ''}`}>{comIcones(s.rotulo)}</Selo>;
@@ -403,7 +403,7 @@ export default function TitulosReceberPage() {
                             {t.status === 'ABERTO' && !temBoleto(t) && <button onClick={() => abrirBoleto(t)} className="text-[12px] font-medium text-accent hover:underline">Boleto</button>}
                             {t.status === 'ABERTO' && <button onClick={() => abrirBaixa(t)} className="text-[12px] font-medium text-emerald-700 hover:underline">Receber</button>}
                             {t.status === 'ABERTO' && <button onClick={() => cancelar(t)} className="text-[12px] font-medium text-red-500 hover:underline">Cancelar</button>}
-                            {t.status === 'PAGO' && <button onClick={() => estornar(t)} className="text-[12px] font-medium text-gray-500 hover:underline">Estornar</button>}
+                            {t.status === 'PAGO' && <button onClick={() => estornar(t)} className="text-[12px] font-medium text-muted hover:underline">Estornar</button>}
                           </td>
                         </tr>
                       );
@@ -457,7 +457,7 @@ export default function TitulosReceberPage() {
 
         {boleto && temBoleto(boleto) && (
           <div className="space-y-3 text-sm">
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted">
               Nosso número <strong>{boleto.boleto_nosso_numero}</strong> · vencimento <strong>{formatarDataBR(boleto.vencimento)}</strong>
               {boleto.boleto_emitido_em ? ` · emitido em ${formatarDataBR(boleto.boleto_emitido_em.slice(0, 10))} por ${boleto.boleto_emitido_por || '—'}` : ''}
               {' · '}<strong>{situacaoBoleto(boleto).rotulo.replace(/^\S+ /, '')}</strong>
@@ -488,11 +488,11 @@ export default function TitulosReceberPage() {
           </div>
         )}
 
-        {boleto && !temBoleto(boleto) && (!previa ? <p className="text-sm text-gray-400">Carregando...</p> : (
+        {boleto && !temBoleto(boleto) && (!previa ? <p className="text-sm text-subtle">Carregando...</p> : (
           <div className="space-y-3 text-sm">
             <div className="bg-surface-alt border border-line rounded-lg p-3 text-xs space-y-0.5">
               <p className={labelCls}>Pagador (como vai para o banco)</p>
-              <p className="font-semibold">{previa.pagador.nome || '—'}{previa.pagador.documento && <span className="font-normal text-gray-500"> · {docFormatado(previa.pagador.documento)}</span>}</p>
+              <p className="font-semibold">{previa.pagador.nome || '—'}{previa.pagador.documento && <span className="font-normal text-muted"> · {docFormatado(previa.pagador.documento)}</span>}</p>
               <p>{previa.pagador.logradouro || '—'}{previa.pagador.bairro ? ` — ${previa.pagador.bairro}` : ''}</p>
               <p>{[previa.pagador.cep.replace(/^(\d{5})(\d{3})$/, '$1-$2'), [previa.pagador.cidade, previa.pagador.uf].filter(Boolean).join('/')].filter(Boolean).join(' — ') || '—'}</p>
             </div>
@@ -513,10 +513,10 @@ export default function TitulosReceberPage() {
               <div><label className={labelCls}>Vencimento do boleto</label>
                 <input type="date" min={hoje} value={vencBoleto} onChange={e => { setVencBoleto(e.target.value); setResultadoBoleto(null); }} className={inputCls} /></div>
               <div><label className={labelCls}>{previa.pendenteConfirmacao ? 'Nosso número (reservado)' : 'Próximo nosso número'}</label>
-                <input readOnly value={previa.proximoNossoNumero} className={`${inputCls} bg-gray-50`} /></div>
+                <input readOnly value={previa.proximoNossoNumero} className={`${inputCls} bg-surface-alt`} /></div>
             </div>
-            {vencBoleto !== boleto.vencimento && <p className="text-[11px] text-gray-500">Ao emitir, o vencimento do título passa de {formatarDataBR(boleto.vencimento)} para {formatarDataBR(vencBoleto)}.</p>}
-            <p className="text-[11px] text-gray-500">
+            {vencBoleto !== boleto.vencimento && <p className="text-[11px] text-muted">Ao emitir, o vencimento do título passa de {formatarDataBR(boleto.vencimento)} para {formatarDataBR(vencBoleto)}.</p>}
+            <p className="text-[11px] text-muted">
               Multa 2% e juros 1% ao mês após o vencimento · sem protesto e sem negativação · não aceita valor diferente.
               {!previa.podeEmitir && <strong> Emitir de verdade é só do Administrador — você pode simular.</strong>}
             </p>

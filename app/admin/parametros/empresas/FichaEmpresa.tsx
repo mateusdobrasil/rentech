@@ -25,7 +25,7 @@ const REGIMES = [
   { v: '', r: '—' }, { v: 'MEI', r: 'MEI' }, { v: 'SIMPLES', r: 'Simples Nacional' }, { v: 'PRESUMIDO', r: 'Lucro Presumido' }, { v: 'REAL', r: 'Lucro Real' },
 ];
 
-const CAMPO = 'w-full p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-gray-50 text-gray-700 outline-none focus:border-accent';
+const CAMPO = 'w-full p-2 border border-line-strong rounded-lg text-xs font-semibold bg-surface-alt text-ink outline-none focus:border-accent';
 const FormCtx = createContext<{ s: (k: string) => string; set: (k: string, v: string | boolean) => void }>({ s: () => '', set: () => {} });
 
 // Fora da ficha de propósito: componente declarado dentro do render é recriado
@@ -34,9 +34,9 @@ function C({ rotulo, k, col = 1, ph, tipo = 'text', mask, ajuda }: { rotulo: str
   const { s, set } = useContext(FormCtx);
   return (
     <div className={col === 2 ? 'sm:col-span-2' : col === 3 ? 'sm:col-span-3' : ''}>
-      <label className="block text-[12px] font-medium text-gray-500 mb-1">{comIcones(rotulo)}</label>
+      <label className="block text-[12px] font-medium text-muted mb-1">{comIcones(rotulo)}</label>
       <input type={tipo} value={s(k)} placeholder={ph} onChange={e => set(k, mask ? mask(e.target.value) : e.target.value)} className={CAMPO} />
-      {ajuda && <p className="text-[11px] text-gray-400 mt-1">{ajuda}</p>}
+      {ajuda && <p className="text-[11px] text-subtle mt-1">{ajuda}</p>}
     </div>
   );
 }
@@ -45,15 +45,15 @@ function Texto({ rotulo, k, linhas, padrao, ajuda }: { rotulo: string; k: string
   return (
     <div className="sm:col-span-3">
       <div className="flex justify-between items-end mb-1">
-        <label className="block text-[12px] font-medium text-gray-500">{comIcones(rotulo)}</label>
+        <label className="block text-[12px] font-medium text-muted">{comIcones(rotulo)}</label>
         {padrao && !s(k).trim() && <button type="button" onClick={() => set(k, padrao)} className="text-[11px] font-bold text-accent">carregar padrão</button>}
       </div>
       <textarea rows={linhas} value={s(k)} onChange={e => set(k, e.target.value)} className={`${CAMPO} font-mono`} />
-      {ajuda && <p className="text-[11px] text-gray-400 mt-1">{ajuda}</p>}
+      {ajuda && <p className="text-[11px] text-subtle mt-1">{ajuda}</p>}
     </div>
   );
 }
-const Titulo = ({ children }: { children: ReactNode }) => <p className="sm:col-span-3 text-[11px] font-medium text-accent pt-2 border-t border-gray-100">{children}</p>;
+const Titulo = ({ children }: { children: ReactNode }) => <p className="sm:col-span-3 text-[11px] font-medium text-accent pt-2 border-t border-line">{children}</p>;
 
 function formDe(e: EmpresaCadastro | null): Form {
   const f: Form = {};
@@ -167,7 +167,7 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
         {aba === 'dados' && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="sm:col-span-2">
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">CNPJ</label>
+              <label className="block text-[12px] font-medium text-muted mb-1">CNPJ</label>
               <div className="flex gap-2">
                 <input inputMode="numeric" value={s('cnpj')} placeholder="00.000.000/0000-00" onChange={e => set('cnpj', mascCnpj(e.target.value))} className={campo} />
                 <button onClick={buscarCnpj} disabled={so(s('cnpj')).length !== 14 || buscando === 'cnpj'} className={`${botaoCls('secundario', 'sm')} whitespace-nowrap`}>{buscando === 'cnpj' ? '...' : 'Buscar na Receita'}</button>
@@ -183,7 +183,7 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
             <C rotulo="Nome fantasia" k="nome_fantasia" />
             <C rotulo="Razão social" k="razao_social" col={3} />
             <div>
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">Regime tributário</label>
+              <label className="block text-[12px] font-medium text-muted mb-1">Regime tributário</label>
               <select value={s('regime_tributario')} onChange={e => set('regime_tributario', e.target.value)} className={campo}>
                 {REGIMES.map(r => <option key={r.v} value={r.v}>{r.r}</option>)}
               </select>
@@ -196,7 +196,7 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
             <C rotulo="CNO / CAEPF" k="cno_caepf" ajuda="Só se a empresa tiver (vai no AFD do ponto)." />
             <Titulo>Integração com o PrimeStart</Titulo>
             <div>
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">Fonte dos recebimentos</label>
+              <label className="block text-[12px] font-medium text-muted mb-1">Fonte dos recebimentos</label>
               <select value={s('fonte_recebimentos')} onChange={e => set('fonte_recebimentos', e.target.value)} className={campo}>
                 <option value="P2S">PrimeStart (P2S)</option>
                 <option value="EXTERNA">Outra fonte (não integrada)</option>
@@ -204,14 +204,14 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
             </div>
             <C rotulo="Outros CNPJs no P2S" k="cnpjs_p2s" col={2} ph="Ex.: 34.075.821/0001-09" ajuda="Centros do P2S que também são desta empresa. Separe por vírgula." />
             <Texto rotulo="Observações internas" k="observacoes" linhas={3} />
-            <p className="sm:col-span-3 text-[11px] text-gray-400">Série, ambiente e alíquotas das notas ficam em Fiscal → Parâmetros Fiscais.</p>
+            <p className="sm:col-span-3 text-[11px] text-subtle">Série, ambiente e alíquotas das notas ficam em Fiscal → Parâmetros Fiscais.</p>
           </div>
         )}
 
         {aba === 'endereco' && (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">CEP</label>
+              <label className="block text-[12px] font-medium text-muted mb-1">CEP</label>
               <div className="flex gap-2">
                 <input inputMode="numeric" value={s('cep')} placeholder="00000-000" onChange={e => set('cep', mascCep(e.target.value))} onBlur={() => so(s('cep')).length === 8 && !s('logradouro') && buscarCep()} className={campo} />
                 <button onClick={buscarCep} disabled={so(s('cep')).length !== 8 || buscando === 'cep'} className={botaoCls('secundario', 'sm')}>{buscando === 'cep' ? '...' : 'Buscar'}</button>
@@ -227,8 +227,8 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
               <C rotulo="Cód. IBGE" k="codigo_ibge" />
             </div>
             <div className="sm:col-span-3 bg-surface-alt border border-line rounded-lg p-3">
-              <p className="text-[12px] font-medium text-gray-500 mb-1">Como sai na proposta e no contrato</p>
-              <p className="text-xs text-slate-700">{enderecoPrevia || s('endereco') || '—'}</p>
+              <p className="text-[12px] font-medium text-muted mb-1">Como sai na proposta e no contrato</p>
+              <p className="text-xs text-ink">{enderecoPrevia || s('endereco') || '—'}</p>
               {!s('logradouro') && s('endereco') && <p className="text-[11px] text-amber-700 mt-1">Hoje vale o endereço antigo (texto único). Preencha os campos acima para trocar.</p>}
             </div>
           </div>
@@ -263,7 +263,7 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
             <C rotulo="Agência" k="banco_agencia" />
             <C rotulo="Conta" k="banco_conta" />
             <C rotulo="Chave PIX" k="pix_chave" />
-            <p className="sm:col-span-4 text-[11px] text-gray-400">Conta principal da empresa, para documentos. As contas do Financeiro (saldos, conciliação) continuam em Financeiro → Contas; as credenciais do banco, na aba Credenciais.</p>
+            <p className="sm:col-span-4 text-[11px] text-subtle">Conta principal da empresa, para documentos. As contas do Financeiro (saldos, conciliação) continuam em Financeiro → Contas; as credenciais do banco, na aba Credenciais.</p>
           </div>
         )}
 

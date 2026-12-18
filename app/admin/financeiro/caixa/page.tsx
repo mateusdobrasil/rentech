@@ -163,7 +163,7 @@ export default function CaixaPage() {
       <div className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
           <div className="flex flex-wrap gap-2 items-center">
-            <select value={filtroEmpresa ?? ''} onChange={e => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)} className="border border-line rounded-lg px-3 py-2 text-sm bg-white">
+            <select value={filtroEmpresa ?? ''} onChange={e => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               <option value="">Todas as empresas</option>{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
             <button disabled={ocupado} onClick={() => abrirConta()} className={`${btn} bg-navy text-white`}>+ Nova conta</button>
@@ -183,24 +183,24 @@ export default function CaixaPage() {
             {totalPorEmpresa.map(e => (
               <div key={e.id} className="bg-white p-4 rounded-xl border border-line shadow-sm">
                 <p className={`text-xl font-bold ${e.saldo < 0 ? 'text-red-600' : 'text-navy'}`}>{carregando ? '—' : formatarMoeda(e.saldo)}</p>
-                <p className="text-[12px] font-medium text-gray-500 mt-1">Saldo {e.nome} <span className="text-gray-400">· fonte {e.fonte === 'SISTEMA' ? 'sistema' : 'P2S'}</span></p>
+                <p className="text-[12px] font-medium text-muted mt-1">Saldo {e.nome} <span className="text-subtle">· fonte {e.fonte === 'SISTEMA' ? 'sistema' : 'P2S'}</span></p>
               </div>
             ))}
           </div>
 
           <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
-            {!carregando && !contas.length && <div className="md:col-span-3 bg-white rounded-xl border border-dashed border-line-strong p-8 text-center text-sm text-gray-500">Nenhuma conta ainda. Use <strong>“Criar contas do P2S”</strong> para trazer as contas financeiras que o P2S usa, ou “+ Nova conta”.</div>}
+            {!carregando && !contas.length && <div className="md:col-span-3 bg-white rounded-xl border border-dashed border-line-strong p-8 text-center text-sm text-muted">Nenhuma conta ainda. Use <strong>“Criar contas do P2S”</strong> para trazer as contas financeiras que o P2S usa, ou “+ Nova conta”.</div>}
             {contas.map(c => (
               <div key={c.id} onClick={() => { setContaSel(c.id); setExtrato(null); }} className={`bg-white rounded-xl border shadow-sm p-4 cursor-pointer hover:shadow-md transition ${contaSel === c.id ? 'border-emerald-700 ring-1 ring-emerald-700' : 'border-line'} ${c.ativa ? '' : 'opacity-50'}`}>
                 <div className="flex justify-between items-start gap-2">
                   <div>
                     <p className="font-bold text-navy">{c.nome}</p>
-                    <p className="text-[11px] text-gray-500"><span className={`font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(c.empresa_id)}`}>{nomeEmpresa(c.empresa_id)}</span> · {TIPOS[c.tipo]}{c.agencia ? ` · ag ${c.agencia}` : ''}{c.numero_conta ? ` cc ${c.numero_conta}` : ''}{c.ativa ? '' : ' · inativa'}</p>
+                    <p className="text-[11px] text-muted"><span className={`font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(c.empresa_id)}`}>{nomeEmpresa(c.empresa_id)}</span> · {TIPOS[c.tipo]}{c.agencia ? ` · ag ${c.agencia}` : ''}{c.numero_conta ? ` cc ${c.numero_conta}` : ''}{c.ativa ? '' : ' · inativa'}</p>
                   </div>
                   <button onClick={e => { e.stopPropagation(); abrirConta(c); }} className="text-[12px] font-medium text-accent hover:underline">editar</button>
                 </div>
                 <p className={`text-2xl font-bold mt-3 ${c.saldo < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(c.saldo)}</p>
-                <p className="text-[11px] text-gray-500">saldo inicial {formatarMoeda(c.saldo_inicial)} em {formatarDataBR(c.data_saldo_inicial)} · último movimento {formatarDataBR(c.ultimo_movimento)}</p>
+                <p className="text-[11px] text-muted">saldo inicial {formatarMoeda(c.saldo_inicial)} em {formatarDataBR(c.data_saldo_inicial)} · último movimento {formatarDataBR(c.ultimo_movimento)}</p>
                 {c.pendentes_conciliar > 0 && <p className="text-[11px] font-semibold text-amber-700 mt-1">{c.pendentes_conciliar} lançamento(s) do extrato a conciliar</p>}
                 {!(c.nomes_p2s || []).length && empresas.find(e => e.id === c.empresa_id)?.fonte === 'P2S' && <p className="text-[11px] font-semibold text-amber-700 mt-1">Sem conta do P2S ligada — os pagamentos do P2S não entram aqui.</p>}
               </div>
@@ -212,7 +212,7 @@ export default function CaixaPage() {
               <div className="px-5 py-3 border-b border-line flex flex-col md:flex-row md:items-end justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-navy">Extrato · {extrato?.conta.nome || '…'}</h2>
-                  {extrato && <p className="text-xs text-gray-500">Saldo anterior {formatarMoeda(extrato.saldo_anterior)} · entradas <span className="text-emerald-700 font-semibold">{formatarMoeda(extrato.entradas)}</span> · saídas <span className="text-red-600 font-semibold">{formatarMoeda(extrato.saidas)}</span> · saldo final <strong>{formatarMoeda(extrato.saldo_final)}</strong></p>}
+                  {extrato && <p className="text-xs text-muted">Saldo anterior {formatarMoeda(extrato.saldo_anterior)} · entradas <span className="text-emerald-700 font-semibold">{formatarMoeda(extrato.entradas)}</span> · saídas <span className="text-red-600 font-semibold">{formatarMoeda(extrato.saidas)}</span> · saldo final <strong>{formatarMoeda(extrato.saldo_final)}</strong></p>}
                 </div>
                 <div className="flex flex-wrap gap-2 items-end">
                   <label className="text-[11px] font-semibold">De<input type="date" value={de} onChange={e => setDe(e.target.value)} className="block border border-line rounded-lg px-2 py-1.5 text-xs" /></label>
@@ -226,13 +226,13 @@ export default function CaixaPage() {
                     <th className={tab.th}>Data</th><th className={tab.th}>Descrição</th><th className={tab.th}>Categoria</th><th className={tab.th}>Origem</th><th className={`${tab.th} text-right`}>Entrada</th><th className={`${tab.th} text-right`}>Saída</th><th className={`${tab.th} text-right`}>Saldo</th><th className={tab.th}></th>
                   </tr></thead>
                   <tbody>
-                    {extrato && !extrato.linhas.length && <tr><td colSpan={8} className="p-6 text-center text-gray-400">Sem movimentos no período.</td></tr>}
+                    {extrato && !extrato.linhas.length && <tr><td colSpan={8} className="p-6 text-center text-subtle">Sem movimentos no período.</td></tr>}
                     {(extrato?.linhas || []).map((l: any) => (
                       <tr key={l.id} className="border-t border-line">
                         <td className="px-3 py-2.5 whitespace-nowrap">{formatarDataBR(l.data)}</td>
-                        <td className="px-3 py-2.5 min-w-[220px]"><p className="font-semibold">{l.descricao}</p>{(l.parceiro || l.documento) && <p className="text-[11px] text-gray-500">{[l.parceiro, l.documento].filter(Boolean).join(' · ')}</p>}</td>
-                        <td className="px-3 py-2.5 text-gray-600 min-w-[160px]">{l.categoria || '—'}</td>
-                        <td className="px-3 py-2.5 whitespace-nowrap text-gray-500">{ORIGEM[l.origem] || l.origem}{l.conciliado ? <> · <Icone emoji="✔" /> conciliado</> : ''}</td>
+                        <td className="px-3 py-2.5 min-w-[220px]"><p className="font-semibold">{l.descricao}</p>{(l.parceiro || l.documento) && <p className="text-[11px] text-muted">{[l.parceiro, l.documento].filter(Boolean).join(' · ')}</p>}</td>
+                        <td className="px-3 py-2.5 text-muted min-w-[160px]">{l.categoria || '—'}</td>
+                        <td className="px-3 py-2.5 whitespace-nowrap text-muted">{ORIGEM[l.origem] || l.origem}{l.conciliado ? <> · <Icone emoji="✔" /> conciliado</> : ''}</td>
                         <td className="px-3 py-2.5 text-right text-emerald-700 font-semibold whitespace-nowrap">{l.tipo === 'ENTRADA' ? formatarMoeda(l.valor) : ''}</td>
                         <td className="px-3 py-2.5 text-right text-red-600 font-semibold whitespace-nowrap">{l.tipo === 'SAIDA' ? formatarMoeda(l.valor) : ''}</td>
                         <td className={`p-3 text-right font-bold whitespace-nowrap ${l.saldo < 0 ? 'text-red-600' : ''}`}>{formatarMoeda(l.saldo)}</td>
@@ -263,7 +263,7 @@ export default function CaixaPage() {
               <label className="text-xs font-semibold">Saldo inicial (R$)<input placeholder="0,00" inputMode="numeric" value={formConta.saldo_inicial} onChange={e => setFormConta({ ...formConta, saldo_inicial: mascaraMoedaBR(e.target.value) })} className={`${inp} text-right tabular-nums`} /></label>
               <label className="text-xs font-semibold">Saldo no fim do dia<input type="date" value={formConta.data_saldo_inicial} onChange={e => setFormConta({ ...formConta, data_saldo_inicial: e.target.value })} className={inp} /></label>
             </div>
-            <p className="text-[11px] text-gray-500">Use o saldo do extrato do banco no fim de um dia. Os movimentos contam a partir do dia seguinte.</p>
+            <p className="text-[11px] text-muted">Use o saldo do extrato do banco no fim de um dia. Os movimentos contam a partir do dia seguinte.</p>
             <label className="block text-xs font-semibold">Conta(s) no P2S<input value={formConta.nomes_p2s} onChange={e => setFormConta({ ...formConta, nomes_p2s: e.target.value })} placeholder='ex.: Itaú - Rentech  (várias separadas por ";")' className={inp} /></label>
             <label className="block text-xs font-semibold">Observações<input value={formConta.observacoes} onChange={e => setFormConta({ ...formConta, observacoes: e.target.value })} className={inp} /></label>
             <label className="flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={formConta.ativa} onChange={e => setFormConta({ ...formConta, ativa: e.target.checked })} /> Conta ativa</label>

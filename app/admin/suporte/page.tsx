@@ -174,7 +174,7 @@ export default function SuportePage() {
 
           <div className="p-4 flex flex-col lg:flex-row gap-3 lg:items-center">
             <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por número, assunto, pessoa…"
-              className="flex-1 min-w-0 border border-line-strong rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent" />
+              className="flex-1 min-w-0 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <div className="flex flex-wrap gap-2">
               <div className="inline-flex rounded-lg border border-line-strong overflow-hidden text-[12px] font-medium">
                 {(['ABERTOS', 'RESOLVIDOS', 'ENCERRADOS', 'TODOS'] as FiltroStatus[]).map(s => (
@@ -185,13 +185,13 @@ export default function SuportePage() {
               </div>
               {aba !== 'MEUS' && areasDoFiltro.length > 1 && (
                 <select value={filtroArea} onChange={e => setFiltroArea(e.target.value === 'TODAS' ? 'TODAS' : Number(e.target.value))}
-                  className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold bg-white">
+                  className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="TODAS">Todas as áreas</option>
                   {areasDoFiltro.map(a => <option key={a.id} value={a.id}>{a.icone} {a.nome}</option>)}
                 </select>
               )}
               {aba !== 'MEUS' && (
-                <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 px-2 cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted px-2 cursor-pointer">
                   <input type="checkbox" checked={soMeus} onChange={e => setSoMeus(e.target.checked)} /> Só comigo
                 </label>
               )}
@@ -222,12 +222,12 @@ export default function SuportePage() {
                         <div className="flex items-center gap-2 min-w-0">
                           {c.nao_lido && <span className="w-2 h-2 rounded-full bg-accent shrink-0" title="Novidade" />}
                           <span className="text-[11px] font-bold text-subtle shrink-0">#{c.id}</span>
-                          <span className={`truncate text-sm ${c.nao_lido ? 'font-bold text-navy' : 'font-semibold text-slate-700'}`}>{c.titulo}</span>
+                          <span className={`truncate text-sm ${c.nao_lido ? 'font-bold text-navy' : 'font-semibold text-ink'}`}>{c.titulo}</span>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-muted">
                           <span className="font-semibold"><Icone emoji={area?.icone} /> {area?.nome || '—'}{c.categoria ? ` · ${c.categoria}` : ''}</span>
-                          {aba !== 'MEUS' && <span>de <strong className="text-slate-600">{c.solicitante_nome}</strong></span>}
-                          <span>{c.responsavel_nome ? <>com <strong className="text-slate-600">{c.responsavel_nome}</strong></> : <em className="text-subtle">na fila</em>}</span>
+                          {aba !== 'MEUS' && <span>de <strong className="text-muted">{c.solicitante_nome}</strong></span>}
+                          <span>{c.responsavel_nome ? <>com <strong className="text-muted">{c.responsavel_nome}</strong></> : <em className="text-subtle">na fila</em>}</span>
                           <span>{dataHora(c.ultima_interacao_em)}</span>
                           {emp && <span className={`px-1.5 py-0.5 rounded font-semibold text-[11px] ${corSeloEmpresa(emp.id)}`}>{emp.nome}</span>}
                         </div>

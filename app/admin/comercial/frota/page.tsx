@@ -18,11 +18,11 @@ const STATUS_VEICULO = ['ATIVO', 'EM MANUTENÇÃO', 'INATIVO'];
 const COR_STATUS: Record<string, string> = {
   'ATIVO': 'bg-green-100 text-green-700 border-green-300',
   'EM MANUTENÇÃO': 'bg-amber-100 text-amber-700 border-amber-300',
-  'INATIVO': 'bg-gray-100 text-gray-500 border-gray-300'
+  'INATIVO': 'bg-surface-muted text-muted border-line-strong'
 };
 const PROPRIEDADE_VEICULO = ['PRÓPRIO', 'ALUGADO'];
 const COR_PROPRIEDADE: Record<string, string> = {
-  'PRÓPRIO': 'bg-slate-100 text-slate-600 border-slate-300',
+  'PRÓPRIO': 'bg-surface-muted text-muted border-line-strong',
   'ALUGADO': 'bg-indigo-100 text-indigo-700 border-indigo-300'
 };
 const ICONE_DOCUMENTO: Record<string, string> = {
@@ -77,7 +77,7 @@ interface Documento {
 
 // Calcula o status de vencimento de uma data (seguro, CRLV, locação)
 function getStatusVencimento(dataStr?: string | null): { texto: string; cor: string } {
-  if (!dataStr) return { texto: 'Sem data cadastrada', cor: 'bg-gray-100 text-gray-500 border-gray-300' };
+  if (!dataStr) return { texto: 'Sem data cadastrada', cor: 'bg-surface-muted text-muted border-line-strong' };
   const hoje = new Date();
   hoje.setHours(0, 0, 0, 0);
   const alvo = new Date(`${dataStr}T00:00:00`);
@@ -248,13 +248,13 @@ export default function ComercialFrotaPage() {
               <input
                 type="text"
                 placeholder="Buscar..."
-                className="p-2.5 border-2 border-line rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none bg-white"
+                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
               />
               <div className="flex gap-2">
                 <select
-                  className="flex-1 p-2 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white"
+                  className="flex-1 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroStatus}
                   onChange={(e) => setFiltroStatus(e.target.value)}
                 >
@@ -262,7 +262,7 @@ export default function ComercialFrotaPage() {
                   {STATUS_VEICULO.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
                 <select
-                  className="flex-1 p-2 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white"
+                  className="flex-1 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroPropriedade}
                   onChange={(e) => setFiltroPropriedade(e.target.value)}
                 >
@@ -271,7 +271,7 @@ export default function ComercialFrotaPage() {
                 </select>
               </div>
               <select
-                className="p-2 border-2 border-line rounded-lg text-[11px] font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+                className="text-[13px] cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={filtroEmpresaId ?? ''}
                 onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                 disabled={empresasCatalogoVisivel.length <= 1}
@@ -426,7 +426,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
         ) : (
           <div className="flex flex-col gap-2">
             {documentos.map(doc => (
-              <a key={doc.id} href={doc.arquivo_url} target="_blank" rel="noopener noreferrer" className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-2 w-fit">
+              <a key={doc.id} href={doc.arquivo_url} target="_blank" rel="noopener noreferrer" className="bg-surface-muted hover:bg-line text-ink font-semibold text-xs px-3 py-2 rounded-lg transition-colors flex items-center gap-2 w-fit">
                 <span>{comIcones(ICONE_DOCUMENTO[doc.tipo] || <><Icone emoji="📎" /></>)}</span>
                 <span className="uppercase">{doc.tipo}</span>
                 {doc.descricao && <span className="text-subtle font-medium normal-case">— {doc.descricao}</span>}
@@ -439,7 +439,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
       {veiculo.observacoes && (
         <div>
           <h4 className="text-[11px] font-bold text-ink border-b border-line pb-2 mb-3">Observações</h4>
-          <p className="text-sm text-slate-600 font-medium whitespace-pre-wrap">{veiculo.observacoes}</p>
+          <p className="text-sm text-muted font-medium whitespace-pre-wrap">{veiculo.observacoes}</p>
         </div>
       )}
     </div>

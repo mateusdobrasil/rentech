@@ -218,7 +218,7 @@ export default function GestorDownloads() {
 
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Categoria</label>
-              <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold outline-none focus:border-accent bg-white cursor-pointer">
+              <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="COMERCIAL">Apresentações Comerciais</option>
                 <option value="OPERACIONAL">Manuais Operacionais</option>
                 <option value="SOFTWARES">Softwares e Drivers</option>
@@ -229,12 +229,12 @@ export default function GestorDownloads() {
 
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Nome de Exibição</label>
-              <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Manual Painel LED P2.5" className="w-full p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent" />
+              <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Manual Painel LED P2.5" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
 
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Breve Descrição</label>
-              <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Especifique detalhes ou versão do arquivo..." className="w-full p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent h-20 resize-none" />
+              <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Especifique detalhes ou versão do arquivo..." className="w-full text-sm h-20 resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
 
             {/* CAMPOS DINÂMICOS CONFORME A ORIGEM SELECIONADA */}
@@ -248,11 +248,11 @@ export default function GestorDownloads() {
               <div className="space-y-4 animate-fadeIn">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">URL Externa do Arquivo</label>
-                  <input type="url" required={tipoOrigem === 'LINK'} value={linkExterno} onChange={(e) => setLinkExterno(e.target.value)} placeholder="https://drive.google.com/..." className="w-full p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent" />
+                  <input type="url" required={tipoOrigem === 'LINK'} value={linkExterno} onChange={(e) => setLinkExterno(e.target.value)} placeholder="https://drive.google.com/..." className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Tamanho Estimado (MB) - Opcional</label>
-                  <input type="number" step="0.01" value={tamanhoManual} onChange={(e) => setTamanhoManual(e.target.value)} placeholder="Ex: 350" className="w-full p-2.5 border border-line-strong rounded-lg text-sm outline-none focus:border-accent" />
+                  <input type="number" step="0.01" value={tamanhoManual} onChange={(e) => setTamanhoManual(e.target.value)} placeholder="Ex: 350" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
               </div>
             )}
@@ -286,7 +286,7 @@ export default function GestorDownloads() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 mb-1 flex-wrap">
                           <span className="bg-blue-100 text-accent text-[11px] font-semibold px-2 py-0.5 rounded">{arq.categoria}</span>
-                          <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${ehLink ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-slate-50 text-slate-700 ring-slate-200'}`}>
+                          <span className={`text-[11px] font-semibold px-2 py-0.5 rounded ${ehLink ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-surface-alt text-ink ring-line'}`}>
                             {ehLink ? <><Icone emoji="🔗" /> Link Externo</> : <><Icone emoji="📄" /> Local</>}
                           </span>
                         </div>
@@ -300,7 +300,7 @@ export default function GestorDownloads() {
                         <a href={arq.file_url} target="_blank" rel="noreferrer" className="bg-sky-100 text-sky-700 hover:bg-sky-200 px-3 py-2 rounded-lg text-xs font-semibold transition-colors shadow-sm">
                           Testar
                         </a>
-                        <button onClick={() => handleDeletar(arq)} className="bg-slate-100 text-slate-600 hover:bg-slate-200 px-3 py-2 rounded-lg text-xs font-bold transition-colors">
+                        <button onClick={() => handleDeletar(arq)} className="bg-surface-muted text-muted hover:bg-line px-3 py-2 rounded-lg text-xs font-bold transition-colors">
                           Remover
                         </button>
                       </div>

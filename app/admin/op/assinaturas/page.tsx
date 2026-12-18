@@ -240,7 +240,7 @@ export default function AssinaturasOPPage() {
             <p className="text-sm text-ink font-medium">{contagem.total} OP(s) • {pctAssinado}% assinada(s)</p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-            <label className="flex items-center justify-center gap-2 text-[11px] font-medium cursor-pointer bg-gray-50 px-3 h-[42px] rounded-lg border border-gray-200 select-none min-w-[100px]">
+            <label className="flex items-center justify-center gap-2 text-[11px] font-medium cursor-pointer bg-surface-alt px-3 h-[42px] rounded-lg border border-line select-none min-w-[100px]">
               <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} className="accent-amber-600" />
               <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? <><Icone emoji="🧪" /> Teste</> : <><Icone emoji="⚠" /> Real</>}</span>
             </label>
@@ -260,7 +260,7 @@ export default function AssinaturasOPPage() {
             { k: 'REJEITADO', lbl: 'Rejeitadas', val: contagem.REJEITADO, bg: 'border-t-red-600' },
           ].map(c => (
             <div key={c.k} className={`bg-white rounded-xl shadow-sm border border-line border-t-4 ${c.bg} p-4 text-center`}>
-              <p className="text-[12px] font-medium text-gray-400 mb-1">{c.lbl}</p>
+              <p className="text-[12px] font-medium text-subtle mb-1">{c.lbl}</p>
               <p className="text-3xl font-bold text-navy">{c.val}</p>
             </div>
           ))}
@@ -288,7 +288,7 @@ export default function AssinaturasOPPage() {
           </select>
           <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1 flex-wrap">
             {(['TODOS', 'NAO_ENVIADO', 'ENVIADO', 'VISUALIZADO', 'ASSINADO', 'REJEITADO'] as const).map(f => (
-              <button key={f} onClick={() => setFiltro(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-gray-50'}`}>
+              <button key={f} onClick={() => setFiltro(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-surface-alt'}`}>
                 {f === 'TODOS' ? 'Todos' : STATUS_INFO[f].label}
               </button>
             ))}
@@ -298,12 +298,12 @@ export default function AssinaturasOPPage() {
         {/* Tabela de Dados */}
         <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
-            <div className="p-16 text-center text-gray-400 font-semibold flex flex-col items-center justify-center gap-3">
+            <div className="p-16 text-center text-subtle font-semibold flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
               Buscando registros...
             </div>
           ) : filtradas.length === 0 ? (
-            <div className="p-16 text-center text-gray-400 font-semibold">
+            <div className="p-16 text-center text-subtle font-semibold">
               {ops.length === 0 ? 'Nenhuma OP encontrada.' : busca ? 'Nenhuma OP encontrada para esta busca.' : 'Nenhuma OP com este status.'}
             </div>
           ) : (
@@ -328,7 +328,7 @@ export default function AssinaturasOPPage() {
                       <tr key={op.id} className="hover:bg-surface-alt transition-colors">
                         <td className="p-4">
                           <span className="font-bold text-navy text-sm block">OP #{op.numero_op} — {op.empresa_recebedora}</span>
-                          <span className="text-[12px] text-gray-400 font-medium block mt-0.5">OS {op.os_numero || 'S/N'} — {op.os_cliente}</span>
+                          <span className="text-[12px] text-subtle font-medium block mt-0.5">OS {op.os_numero || 'S/N'} — {op.os_cliente}</span>
                           {!completos && (
                             <span className="text-[11px] text-amber-600 font-bold block mt-0.5"><Icone emoji="⚠" /> CPF/celular do signatário incompletos — edite a OP</span>
                           )}
@@ -341,8 +341,8 @@ export default function AssinaturasOPPage() {
                             <Icone emoji={info?.icone} /> {info.label}
                           </span>
                         </td>
-                        <td className="p-4 text-[11px] text-gray-600">{dataHora(op.assinatura?.enviado_em || null)}</td>
-                        <td className="p-4 text-[11px] text-gray-600">{dataHora(op.assinatura?.assinado_em || null)}</td>
+                        <td className="p-4 text-[11px] text-muted">{dataHora(op.assinatura?.enviado_em || null)}</td>
+                        <td className="p-4 text-[11px] text-muted">{dataHora(op.assinatura?.assinado_em || null)}</td>
                         <td className="p-4 text-right text-[12px] font-bold text-navy">{formatarMoeda(op.total_geral)}</td>
                         <td className="p-4 text-center">
                           <div className="flex items-center justify-center gap-1.5 flex-wrap">
@@ -377,7 +377,7 @@ export default function AssinaturasOPPage() {
           )}
         </div>
 
-        <p className="text-[12px] text-gray-400 font-medium mt-2 text-center">
+        <p className="text-[12px] text-subtle font-medium mt-2 text-center">
           A atualização sincroniza nativamente através dos webhooks da infraestrutura da Autentique. Use "↻ Consultar" ou "↻ Atualizar Todas" se precisar forçar uma varredura manual.
         </p>
       </div>

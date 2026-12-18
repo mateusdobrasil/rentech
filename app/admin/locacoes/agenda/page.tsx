@@ -126,22 +126,22 @@ export default function AgendaPage() {
             <button onClick={() => { setSoConflito(true); setSoComReserva(true); }}
               className={`text-left bg-white p-4 rounded-xl border shadow-sm ${comConflito.length ? 'border-red-200 hover:border-red-400' : 'border-line'}`}>
               <p className={`text-2xl font-bold ${comConflito.length ? 'text-red-600' : 'text-navy'}`}>{carregando ? '—' : comConflito.length}</p>
-              <p className="text-[12px] font-medium text-gray-500 mt-1">Equipamentos com falta</p>
-              <p className="text-[11px] text-gray-400 mt-1">{carregando ? '' : `${diasConflito} dia(s)-equipamento acima do estoque`}</p>
+              <p className="text-[12px] font-medium text-muted mt-1">Equipamentos com falta</p>
+              <p className="text-[11px] text-subtle mt-1">{carregando ? '' : `${diasConflito} dia(s)-equipamento acima do estoque`}</p>
             </button>
             <div className="bg-white p-4 rounded-xl border border-line shadow-sm">
               <p className="text-2xl font-bold text-navy">{carregando ? '—' : produtos.filter(temReserva).length}</p>
-              <p className="text-[12px] font-medium text-gray-500 mt-1">Equipamentos reservados</p>
-              <p className="text-[11px] text-gray-400 mt-1">{carregando ? '' : `de ${produtos.length} com estoque/reserva`}</p>
+              <p className="text-[12px] font-medium text-muted mt-1">Equipamentos reservados</p>
+              <p className="text-[11px] text-subtle mt-1">{carregando ? '' : `de ${produtos.length} com estoque/reserva`}</p>
             </div>
             <div className="bg-white p-4 rounded-xl border border-line shadow-sm">
               <p className="text-2xl font-bold text-navy">{carregando ? '—' : fichasNoPeriodo}</p>
-              <p className="text-[12px] font-medium text-gray-500 mt-1">Fichas ocupando o período</p>
+              <p className="text-[12px] font-medium text-muted mt-1">Fichas ocupando o período</p>
             </div>
             <div className="bg-white p-4 rounded-xl border border-line shadow-sm">
               <p className="text-xs font-bold text-navy mt-1">{ultimaImportacao ? new Date(ultimaImportacao).toLocaleString('pt-BR') : '—'}</p>
-              <p className="text-[12px] font-medium text-gray-500 mt-1">Última importação do P2S</p>
-              <p className="text-[11px] text-gray-400 mt-1">automática às 11h e 17h</p>
+              <p className="text-[12px] font-medium text-muted mt-1">Última importação do P2S</p>
+              <p className="text-[11px] text-subtle mt-1">automática às 11h e 17h</p>
             </div>
           </div>
 
@@ -149,7 +149,7 @@ export default function AgendaPage() {
             <div className="flex flex-wrap items-center gap-2">
               {empresas.length > 1 && empresas.map(e => (
                 <button key={e.id} onClick={() => setEmpresaId(e.id)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-line'}`}>{e.nome}</button>
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-muted border-line'}`}>{e.nome}</button>
               ))}
               <div className="flex items-center gap-1 ml-1">
                 <button onClick={() => setInicio(somarDias(inicio, -periodo))} className={botaoCls('secundario', 'sm')} title="Período anterior"><Icone emoji="◀" /></button>
@@ -159,7 +159,7 @@ export default function AgendaPage() {
               </div>
               <div className="flex rounded-lg border border-line-strong overflow-hidden">
                 {PERIODOS.map(p => (
-                  <button key={p} onClick={() => setPeriodo(p)} className={`px-2.5 py-1.5 text-[11px] font-bold ${periodo === p ? 'bg-navy text-white' : 'bg-white text-gray-500'}`}>{p}d</button>
+                  <button key={p} onClick={() => setPeriodo(p)} className={`px-2.5 py-1.5 text-[11px] font-bold ${periodo === p ? 'bg-navy text-white' : 'bg-white text-muted'}`}>{p}d</button>
                 ))}
               </div>
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar equipamento..."
@@ -168,10 +168,10 @@ export default function AgendaPage() {
                 <option value="">Todas as categorias</option>
                 {categorias.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
-              <label className="flex items-center gap-1.5 text-[12px] font-medium text-gray-500"><input type="checkbox" checked={soComReserva} onChange={e => setSoComReserva(e.target.checked)} />Só reservados</label>
+              <label className="flex items-center gap-1.5 text-[12px] font-medium text-muted"><input type="checkbox" checked={soComReserva} onChange={e => setSoComReserva(e.target.checked)} />Só reservados</label>
               <label className="flex items-center gap-1.5 text-[12px] font-medium text-red-600"><input type="checkbox" checked={soConflito} onChange={e => setSoConflito(e.target.checked)} />Só com falta</label>
             </div>
-            <div className="flex flex-wrap items-center gap-3 mt-3 text-[11px] text-gray-500">
+            <div className="flex flex-wrap items-center gap-3 mt-3 text-[11px] text-muted">
               <span className="font-semibold ">Célula = quanto sobra livre:</span>
               <span className="flex items-center gap-1"><span className="w-4 h-3 rounded bg-emerald-100 border border-emerald-200" />pouco uso</span>
               <span className="flex items-center gap-1"><span className="w-4 h-3 rounded bg-amber-100" />40%+</span>
@@ -184,9 +184,9 @@ export default function AgendaPage() {
 
           <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
             {carregando ? (
-              <p className="text-sm text-gray-400 py-10 text-center">Carregando agenda...</p>
+              <p className="text-sm text-subtle py-10 text-center">Carregando agenda...</p>
             ) : visiveis.length === 0 ? (
-              <p className="text-sm text-gray-400 py-10 text-center">Nenhum equipamento com esses filtros no período.</p>
+              <p className="text-sm text-subtle py-10 text-center">Nenhum equipamento com esses filtros no período.</p>
             ) : (
               <div className="overflow-auto max-h-[70vh]">
                 <table className="text-[11px] border-separate border-spacing-0">
@@ -196,10 +196,10 @@ export default function AgendaPage() {
                       {dias.map(d => {
                         const ds = diaSemana(d), fds = ds === 0 || ds === 6;
                         return (
-                          <th key={d} className={`border-b border-line px-0.5 py-1 min-w-[34px] text-center font-semibold ${d === hoje ? 'bg-navy text-white' : fds ? 'bg-slate-100 text-gray-500' : 'bg-white text-gray-500'}`}>
+                          <th key={d} className={`border-b border-line px-0.5 py-1 min-w-[34px] text-center font-semibold ${d === hoje ? 'bg-navy text-white' : fds ? 'bg-surface-muted text-muted' : 'bg-white text-muted'}`}>
                             <div className="text-[11px]">{SEMANA[ds]}</div>
                             <div>{d.slice(8, 10)}</div>
-                            {(d.slice(8, 10) === '01' || d === dias[0]) && <div className="text-[7px] uppercase">{['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(d.slice(5, 7)) - 1]}</div>}
+                            {(d.slice(8, 10) === '01' || d === dias[0]) && <div className="text-[11px] uppercase">{['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(d.slice(5, 7)) - 1]}</div>}
                           </th>
                         );
                       })}
@@ -211,7 +211,7 @@ export default function AgendaPage() {
                         <td className="sticky left-0 z-10 bg-white group-hover:bg-surface-alt border-b border-r border-surface-muted p-1.5">
                           <button onClick={() => setDetalhe({ produto: p, dia: null })} className="text-left w-full">
                             <p className={`font-semibold text-[11px] leading-tight truncate max-w-[250px] ${temConflito(p) ? 'text-red-600' : 'text-navy'}`} title={p.nome}>{p.nome}</p>
-                            <p className="text-[11px] text-gray-400 truncate max-w-[250px]">
+                            <p className="text-[11px] text-subtle truncate max-w-[250px]">
                               {[p.codigo, `estoque ${fmt(p.capacidade)}${p.unidade ? ` ${p.unidade}` : ''}`, p.controle === 'INDIVIDUAL' ? 'patrimônio' : null].filter(Boolean).join(' · ')}
                             </p>
                           </button>
@@ -223,7 +223,7 @@ export default function AgendaPage() {
                           return (
                             <td key={d} onClick={() => o > 0 && setDetalhe({ produto: p, dia: d })}
                               title={o > 0 ? `${formatarDataBR(d)}: ${fmt(o)} reservado(s) de ${fmt(p.capacidade)} — ${livre < 0 ? `FALTAM ${fmt(-livre)}` : `${fmt(livre)} livre(s)`}` : `${formatarDataBR(d)}: livre (${fmt(p.capacidade)})`}
-                              className={`border-b border-surface-muted text-center h-8 ${o > 0 ? 'cursor-pointer hover:ring-2 hover:ring-accent hover:ring-inset' : ''} ${corCelula(o, p.capacidade) || (ds === 0 || ds === 6 ? 'bg-slate-50' : '')} ${d === hoje ? 'border-x-2 border-x-navy/30' : ''}`}>
+                              className={`border-b border-surface-muted text-center h-8 ${o > 0 ? 'cursor-pointer hover:ring-2 hover:ring-accent hover:ring-inset' : ''} ${corCelula(o, p.capacidade) || (ds === 0 || ds === 6 ? 'bg-surface-alt' : '')} ${d === hoje ? 'border-x-2 border-x-navy/30' : ''}`}>
                               {o > 0 ? fmt(livre) : ''}
                             </td>
                           );
@@ -235,7 +235,7 @@ export default function AgendaPage() {
               </div>
             )}
             {!carregando && visiveis.length > 0 && (
-              <p className="text-[11px] text-gray-400 px-4 py-2 border-t border-surface-muted">
+              <p className="text-[11px] text-subtle px-4 py-2 border-t border-surface-muted">
                 {visiveis.length} equipamento(s) · {formatarDataBR(dias[0])} a {formatarDataBR(dias[dias.length - 1])}. Estoque = saldo menos manutenção (ou patrimônios ativos). O período de cada reserva já inclui os dias de preparo e retorno do equipamento.
               </p>
             )}
@@ -257,10 +257,10 @@ export default function AgendaPage() {
                   <span className={livre < 0 ? 'text-red-600 font-bold' : 'text-emerald-700 font-semibold'}>{livre < 0 ? `Faltam ${fmt(-livre)}` : `Livre: ${fmt(livre)}`}</span>
                 </>;
               })()}
-              {!detalhe.dia && <span className="text-gray-500">Todas as reservas no período mostrado</span>}
+              {!detalhe.dia && <span className="text-muted">Todas as reservas no período mostrado</span>}
             </div>
             {fichasDoDetalhe.length === 0 ? (
-              <p className="text-sm text-gray-400">Nenhuma reserva.</p>
+              <p className="text-sm text-subtle">Nenhuma reserva.</p>
             ) : (
               <table className={tab.tabela}>
                 <thead>
@@ -277,7 +277,7 @@ export default function AgendaPage() {
                           {f?.origem === 'P2S' && <span className="text-[11px] font-bold px-1 py-0.5 rounded bg-orange-100 text-orange-700 mr-1">P2S</span>}
                           {rotuloFicha(f, a.ficha_id)}
                         </td>
-                        <td className="px-3 py-2"><p className="font-semibold">{f?.cliente || '—'}</p>{f?.evento && <p className="text-[11px] text-gray-500">{f.evento}</p>}</td>
+                        <td className="px-3 py-2"><p className="font-semibold">{f?.cliente || '—'}</p>{f?.evento && <p className="text-[11px] text-muted">{f.evento}</p>}</td>
                         <td className="px-3 py-2 whitespace-nowrap">{formatarDataBR(a.inicio)} a {semDataDeFim(a.fim) ? <span className="font-semibold text-red-600" title="Passou o retorno e não houve baixa: segue preso até a devolução">até a baixa (atrasado)</span> : formatarDataBR(a.fim)}</td>
                         <td className="px-3 py-2 text-right font-bold">{fmt(a.quantidade)}</td>
                         <td className="px-3 py-2">{f && <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap ${STATUS_FICHA[f.status]?.cls}`}>{STATUS_FICHA[f.status]?.rotulo}</span>}</td>
@@ -287,7 +287,7 @@ export default function AgendaPage() {
                 </tbody>
               </table>
             )}
-            <p className="text-[11px] text-gray-400">"Na agenda" já inclui preparo e retorno. Clique na ficha para abrir.</p>
+            <p className="text-[11px] text-subtle">"Na agenda" já inclui preparo e retorno. Clique na ficha para abrir.</p>
           </>
         )}
       </Modal>

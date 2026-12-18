@@ -168,10 +168,10 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
     <div className="space-y-4">
       <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3">
         <select value={empresaId ?? ''} onChange={e => onEmpresa(Number(e.target.value))} disabled={empresas.length <= 1 || !!editor}
-          className="p-2 border border-gray-300 rounded-lg text-[11px] font-semibold text-gray-600 bg-surface-alt disabled:opacity-70">
+          className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
           {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
         </select>
-        <p className="text-xs text-gray-500 font-medium flex-1 min-w-[220px]">
+        <p className="text-xs text-muted font-medium flex-1 min-w-[220px]">
           Quem está no recesso não recebe o benefício dos dias úteis entre as suas datas. Férias agendadas já são descontadas sozinhas e não contam duas vezes.
         </p>
         {!editor && (
@@ -189,33 +189,33 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
       )}
 
       {editor ? (
-        <div className="bg-white rounded-xl shadow-sm border-2 border-navy p-5 space-y-4">
+        <div className="bg-white rounded-xl shadow-sm border border-navy p-5 space-y-4">
           <h2 className="text-sm font-semibold text-navy">{editor.id ? <><Icone emoji="✏️" /> Editar recesso</> : <><Icone emoji="🎄" /> Novo recesso</>}</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-3">
             <label className="block">
-              <span className="text-[12px] font-medium text-gray-500">Descrição</span>
+              <span className="text-[12px] font-medium text-muted">Descrição</span>
               <input value={editor.descricao} onChange={e => setEditor({ ...editor, descricao: e.target.value })}
-                className="w-full mt-1 p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
+                className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </label>
             <label className="block">
-              <span className="text-[12px] font-medium text-gray-500">De (padrão)</span>
+              <span className="text-[12px] font-medium text-muted">De (padrão)</span>
               <input type="date" value={editor.dataInicio} onChange={e => e.target.value && mudarDatasPadrao('dataInicio', e.target.value)}
-                className="w-full mt-1 p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
+                className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </label>
             <label className="block">
-              <span className="text-[12px] font-medium text-gray-500">Até (padrão)</span>
+              <span className="text-[12px] font-medium text-muted">Até (padrão)</span>
               <input type="date" value={editor.dataFim} onChange={e => e.target.value && mudarDatasPadrao('dataFim', e.target.value)}
-                className="w-full mt-1 p-2.5 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt" />
+                className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </label>
           </div>
-          <p className="text-[11px] text-gray-500">
+          <p className="text-[11px] text-muted">
             Cada colaborador marcado começa com as datas padrão. Quem sai ou volta em outra data: mude só a linha dele. As datas são inclusivas (o primeiro e o último dia são de recesso).
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
             <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar colaborador..."
-              className="p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt w-full sm:w-64" />
+              className="text-sm w-full sm:w-64 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <button onClick={() => marcarVisiveis(true)} className={botaoCls('secundario', 'sm')}><Icone emoji="☑" /> Marcar {busca ? 'os filtrados' : 'todos'}</button>
             <button onClick={() => marcarVisiveis(false)} className={botaoCls('secundario', 'sm')}><Icone emoji="☐" /> Desmarcar {busca ? 'os filtrados' : 'todos'}</button>
             <button onClick={aplicarDatasPadraoNosMarcados} title="Volta as datas de todos os marcados para as datas padrão"
@@ -247,7 +247,7 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
                       </td>
                       <td className="px-3 py-2.5">
                         <span className="font-bold text-navy block">{nome}</span>
-                        <span className="text-[12px] text-gray-400 font-medium">{f ? [f.cargo, f.departamento].filter(Boolean).join(' · ') || '—' : 'Fora da lista de ativos'}</span>
+                        <span className="text-[12px] text-subtle font-medium">{f ? [f.cargo, f.departamento].filter(Boolean).join(' · ') || '—' : 'Fora da lista de ativos'}</span>
                         {ferias.length > 0 && (
                           <span className="block text-[11px] font-semibold text-sky-700 mt-0.5">
                             <Icone emoji="🏖" /> Férias agendadas: {ferias.map(g => periodo(g.ini, g.fim)).join('; ')} — esses dias já são descontados como férias.
@@ -256,18 +256,18 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
                       </td>
                       <td className="px-3 py-2.5">
                         <input type="date" value={l.dataInicio} disabled={!l.marcado} onChange={e => e.target.value && mudarLinha(nome, { dataInicio: e.target.value })}
-                          className={`p-2 border rounded-lg text-xs font-semibold bg-white disabled:opacity-40 ${datasErradas ? 'border-red-400' : diferente && l.marcado ? 'border-amber-400' : 'border-gray-300'}`} />
+                          className={`p-2 border rounded-lg text-xs font-semibold bg-white disabled:opacity-40 ${datasErradas ? 'border-red-400' : diferente && l.marcado ? 'border-amber-400' : 'border-line-strong'}`} />
                       </td>
                       <td className="px-3 py-2.5">
                         <input type="date" value={l.dataFim} disabled={!l.marcado} onChange={e => e.target.value && mudarLinha(nome, { dataFim: e.target.value })}
-                          className={`p-2 border rounded-lg text-xs font-semibold bg-white disabled:opacity-40 ${datasErradas ? 'border-red-400' : diferente && l.marcado ? 'border-amber-400' : 'border-gray-300'}`} />
+                          className={`p-2 border rounded-lg text-xs font-semibold bg-white disabled:opacity-40 ${datasErradas ? 'border-red-400' : diferente && l.marcado ? 'border-amber-400' : 'border-line-strong'}`} />
                         {datasErradas && <span className="block text-[11px] font-semibold text-red-600 mt-0.5">Volta antes da saída</span>}
                       </td>
                     </tr>
                   );
                 })}
                 {nomesVisiveis.length === 0 && (
-                  <tr><td colSpan={4} className="p-8 text-center text-gray-400 font-semibold text-xs">Nenhum colaborador encontrado.</td></tr>
+                  <tr><td colSpan={4} className="p-8 text-center text-subtle font-semibold text-xs">Nenhum colaborador encontrado.</td></tr>
                 )}
               </tbody>
             </table>
@@ -282,12 +282,12 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
           </div>
         </div>
       ) : carregando ? (
-        <div className="bg-white rounded-xl shadow-sm border border-line p-16 text-center text-gray-400 font-semibold flex flex-col items-center gap-3">
+        <div className="bg-white rounded-xl shadow-sm border border-line p-16 text-center text-subtle font-semibold flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
           Carregando...
         </div>
       ) : !erro && recessos.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border border-line p-16 text-center text-gray-400 font-semibold">
+        <div className="bg-white rounded-xl shadow-sm border border-line p-16 text-center text-subtle font-semibold">
           Nenhum recesso cadastrado para esta empresa.
         </div>
       ) : (
@@ -300,7 +300,7 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
                 <div className="p-4 flex flex-wrap items-center gap-3">
                   <button onClick={() => alternarAberto(r.id)} className="flex-1 min-w-[220px] text-left">
                     <span className="font-bold text-navy block"><Icone emoji="🎄" /> {r.descricao}</span>
-                    <span className="text-xs text-gray-500 font-semibold">
+                    <span className="text-xs text-muted font-semibold">
                       {periodo(r.dataInicio, r.dataFim)} · {r.colaboradores.length} colaborador(es)
                       {fora > 0 && <> · {fora} com datas próprias</>}
                     </span>
@@ -317,14 +317,14 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
                       {r.colaboradores.map(c => {
                         const proprio = c.dataInicio !== r.dataInicio || c.dataFim !== r.dataFim;
                         return (
-                          <div key={c.nome} className="flex justify-between gap-3 text-xs py-1 border-b border-gray-100">
+                          <div key={c.nome} className="flex justify-between gap-3 text-xs py-1 border-b border-line">
                             <span className="font-semibold text-navy truncate">{c.nome}</span>
-                            <span className={`font-semibold whitespace-nowrap ${proprio ? 'text-amber-700' : 'text-gray-500'}`}>{periodo(c.dataInicio, c.dataFim)}</span>
+                            <span className={`font-semibold whitespace-nowrap ${proprio ? 'text-amber-700' : 'text-muted'}`}>{periodo(c.dataInicio, c.dataFim)}</span>
                           </div>
                         );
                       })}
                     </div>
-                    <p className="text-[12px] text-gray-400 font-medium mt-2">
+                    <p className="text-[12px] text-subtle font-medium mt-2">
                       {r.atualizadoPor ? `Última alteração: ${r.atualizadoPor}` : r.criadoPor ? `Criado por ${r.criadoPor}` : ''}
                     </p>
                   </div>

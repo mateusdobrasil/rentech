@@ -57,7 +57,7 @@ export default function Header() {
               aria-expanded={isAccessMenuOpen}
               aria-controls="access-menu"
               aria-label="Menu de acesso"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-neutral-300 text-neutral-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line-strong text-ink transition-colors hover:border-brand-crimson hover:text-brand-crimson"
             >
               <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
                 <path
@@ -81,7 +81,7 @@ export default function Header() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setIsAccessMenuOpen(false)}
-                    className="px-4 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-brand-pink-light hover:text-brand-crimson"
+                    className="px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-brand-pink-light hover:text-brand-crimson"
                   >
                     {link.label}
                   </a>
@@ -105,7 +105,7 @@ export default function Header() {
             aria-expanded={isMenuOpen}
             aria-controls="mobile-nav"
             aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-black/5 lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-black/5 lg:hidden"
           >
             <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
               {isMenuOpen ? (
@@ -149,7 +149,7 @@ export default function Header() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setIsMenuOpen(false)}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full border border-neutral-300 px-4 py-2.5 text-sm font-semibold text-neutral-700 transition-colors hover:border-brand-crimson hover:text-brand-crimson"
+              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full border border-line-strong px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-brand-crimson hover:text-brand-crimson"
             >
               {link.label}
             </a>

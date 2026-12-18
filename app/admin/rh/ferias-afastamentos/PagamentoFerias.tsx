@@ -351,7 +351,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
     || linhasContab.some(l => l.documento && l.statusAssinatura !== 'ASSINADO');
 
   const carregando = (
-    <div className="p-12 text-center text-gray-400 font-semibold flex flex-col items-center gap-3">
+    <div className="p-12 text-center text-subtle font-semibold flex flex-col items-center gap-3">
       <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
       Carregando...
     </div>
@@ -368,12 +368,12 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <select value={empresaId ?? ''} onChange={e => setEmpresaId(Number(e.target.value))} disabled={empresas.length <= 1}
-            className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none disabled:opacity-70">
+            className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
             {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
           </select>
-          <input type="number" value={ano} onChange={e => setAno(Number(e.target.value) || ano)} className="w-24 p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none" />
+          <input type="number" value={ano} onChange={e => setAno(Number(e.target.value) || ano)} className="w-24 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           {temAssinaturaDisponivel && (
-            <label className="flex items-center gap-2 text-[11px] font-semibold cursor-pointer bg-gray-50 px-3 h-[42px] rounded-lg border border-gray-200 select-none">
+            <label className="flex items-center gap-2 text-[11px] font-semibold cursor-pointer bg-surface-alt px-3 h-[42px] rounded-lg border border-line select-none">
               <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} className="accent-amber-600" />
               <span className={sandbox ? 'text-amber-600' : 'text-red-600'}>{sandbox ? <><Icone emoji="🧪" /> Teste</> : <><Icone emoji="⚠" /> Real</>}</span>
             </label>
@@ -424,7 +424,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
       )}
 
       {semRegraConfigurada && (
-        <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-5 text-sm text-amber-800 font-medium">
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 text-sm text-amber-800 font-medium">
           <Icone emoji="⚠" /> Nenhum Modelo de Contrato está marcado com "Recebe Férias pela empresa?" ainda. Configure em{' '}
           <button onClick={() => router.push('/admin/rh/parametros')} className="underline font-semibold">/admin/rh/parametros</button>.
         </div>
@@ -434,7 +434,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
       <h3 className="text-xs font-bold text-muted pl-1"><Icone emoji="💰" /> Via Empresa</h3>
       <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
         {loading ? carregando : linhasEmpresa.length === 0 ? (
-          <div className="p-12 text-center text-gray-400 font-semibold">Nenhuma férias agendada neste ano para quem recebe pela empresa.</div>
+          <div className="p-12 text-center text-subtle font-semibold">Nenhuma férias agendada neste ano para quem recebe pela empresa.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className={tab.tabela}>
@@ -460,27 +460,27 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                     <tr key={l.id} className="hover:bg-surface-alt align-top">
                       <td className="p-4">
                         <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
-                        <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
+                        <span className="text-[12px] text-subtle font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                         <span className="text-[11px] text-navy font-semibold block mt-1"><Icone emoji="📄" /> Salário contrato: <span className="tabular-nums">{l.func.salario_contrato ? BRL(Number(l.func.salario_contrato)) : '—'}</span></span>
                         <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'bg-indigo-50 text-indigo-700 ring-indigo-200' : 'bg-teal-50 text-teal-700 ring-teal-200'}`}>
                           {l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'Holerite + contrato' : 'Só contrato'}
                         </span>
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ml-1 bg-gray-100 text-gray-600" title="Base do valor das férias — muda em /admin/rh/parametros, no Modelo de Contrato">
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ml-1 bg-surface-muted text-muted" title="Base do valor das férias — muda em /admin/rh/parametros, no Modelo de Contrato">
                           Base: {rotuloBaseFerias(l.fechamento ? v.base : l.baseFerias)}
                         </span>
                       </td>
-                      <td className="p-4 text-[11px] font-semibold text-gray-600 whitespace-nowrap">
+                      <td className="p-4 text-[11px] font-semibold text-muted whitespace-nowrap">
                         {fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}
-                        <span className="text-[11px] text-gray-400 font-semibold block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span>
+                        <span className="text-[11px] text-subtle font-semibold block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span>
                       </td>
                       <td className="p-4 text-right tabular-nums">
                         {manual ? '—' : BRL(v.valorGozo + v.valorTerco)}
-                        {!manual && v.valorTerco > 0 && <span className="text-[11px] text-gray-400 font-semibold block">com 1/3</span>}
+                        {!manual && v.valorTerco > 0 && <span className="text-[11px] text-subtle font-semibold block">com 1/3</span>}
                       </td>
                       <td className="p-4 text-right tabular-nums">{manual ? '—' : BRL(v.valorAbono + v.valorTercoAbono)}</td>
                       <td className="p-4 text-right tabular-nums">
                         {l.modo !== 'HOLERITE_MAIS_CONTRATO' || manual ? '—'
-                          : l.holeriteContab?.valor != null ? <span className="text-gray-500" title="Só informação — não é descontado do valor das férias">{BRL(l.holeriteContab.valor)}</span>
+                          : l.holeriteContab?.valor != null ? <span className="text-muted" title="Só informação — não é descontado do valor das férias">{BRL(l.holeriteContab.valor)}</span>
                           : <span className="text-[11px] font-semibold text-amber-600 " title="Importe o aviso e o recibo de férias em 📥 Importar Aviso + Recibo (o líquido do recibo já entra lido)"><Icone emoji="⚠" /> {l.holeriteContab?.importado ? 'aguardando leitura' : 'recibo não importado'}</span>}
                         {l.modo === 'HOLERITE_MAIS_CONTRATO' && l.holeriteContab?.importado && !l.holeriteContab.aviso && (
                           <span className="text-[11px] font-semibold text-amber-600 block mt-1" title="O aviso de férias da contabilidade vai junto na assinatura — importe em 📥 Importar Aviso + Recibo"><Icone emoji="⚠" /> sem aviso</span>
@@ -509,7 +509,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                         ) : (
                           <div className="flex flex-col gap-1 items-center">
                             <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-emerald-100 text-emerald-700"><Icone emoji="🔒" /> Fechado</span>
-                            <span className="text-[11px] font-semibold text-gray-500">{l.fechamento.pagoEm ? <><Icone emoji="✅" /> Paga{l.fechamento.pagoLoteId ? ` (lote #${l.fechamento.pagoLoteId})` : ''}</> : comIcones((SELO_ASSINATURA[l.statusAssinatura || ''] || '— Pendente'))}</span>
+                            <span className="text-[11px] font-semibold text-muted">{l.fechamento.pagoEm ? <><Icone emoji="✅" /> Paga{l.fechamento.pagoLoteId ? ` (lote #${l.fechamento.pagoLoteId})` : ''}</> : comIcones((SELO_ASSINATURA[l.statusAssinatura || ''] || '— Pendente'))}</span>
                             {!l.fechamento.pagoEm && l.fechamento.enviadoLoteId && (
                               <span className="text-[11px] font-semibold text-[#c95f00] px-2 py-1 rounded border border-orange-200 bg-orange-50" title="Enviada pelo lote PIX — a baixa vem quando o Itaú confirmar o pagamento"><Icone emoji="🏦" /> No banco #{l.fechamento.enviadoLoteId}</span>
                             )}
@@ -552,7 +552,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
           </div>
         )}
       </div>
-      <p className="text-[12px] text-gray-400 font-medium text-center">
+      <p className="text-[12px] text-subtle font-medium text-center">
         Sem INSS/IRRF: o total é o que a empresa paga. Base no Modelo de Contrato (/admin/rh/parametros): Contrato = salário do contrato ÷ 30 × dias de gozo (+ dias vendidos); Contrato + 1/3 = o mesmo + 1/3; Holerite = o valor do recibo de férias da contabilidade. O valor é cheio: o holerite da contabilidade aparece só como informação, não é descontado. Total digitado substitui o sugerido. Agende o gozo na aba Férias; sem data de admissão na ficha, não fecha.
       </p>
 
@@ -576,7 +576,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
       )}
       <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
         {loading ? carregando : linhasContab.length === 0 ? (
-          <div className="p-12 text-center text-gray-400 font-semibold">Ninguém com férias pela contabilidade neste ano.</div>
+          <div className="p-12 text-center text-subtle font-semibold">Ninguém com férias pela contabilidade neste ano.</div>
         ) : (
           <div className="overflow-x-auto">
             <table className={tab.tabela}>
@@ -592,10 +592,10 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                   <tr key={l.func.nome_completo} className="hover:bg-surface-alt align-top">
                     <td className="p-4">
                       <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
-                      <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
+                      <span className="text-[12px] text-subtle font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                     </td>
-                    <td className="p-4 text-[11px] font-semibold text-gray-600">
-                      {l.periodo ? <>{fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}<span className="text-[11px] text-gray-400 block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span></> : <span className="text-[11px] font-semibold text-amber-600 "><Icone emoji="⚠" /> Sem agendamento no sistema</span>}
+                    <td className="p-4 text-[11px] font-semibold text-muted">
+                      {l.periodo ? <>{fmtData(l.periodo.gozoInicio)} — {fmtData(l.periodo.gozoFim)}<span className="text-[11px] text-subtle block">{l.periodo.diasGozo}d gozo{l.periodo.diasAbono ? ` + ${l.periodo.diasAbono}d vendidos` : ''}</span></> : <span className="text-[11px] font-semibold text-amber-600 "><Icone emoji="⚠" /> Sem agendamento no sistema</span>}
                     </td>
                     <td className="p-4">
                       <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -621,7 +621,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                               {processando === `${l.func.nome_completo}::assinar` ? '...' : <><Icone emoji="📤" /> Assinatura</>}
                             </button>
                           )}
-                          {l.statusAssinatura && <span className="text-[11px] font-semibold text-gray-500">{comIcones(SELO_ASSINATURA[l.statusAssinatura] || l.statusAssinatura)}</span>}
+                          {l.statusAssinatura && <span className="text-[11px] font-semibold text-muted">{comIcones(SELO_ASSINATURA[l.statusAssinatura] || l.statusAssinatura)}</span>}
                         </div>
                       )}
                     </td>
@@ -632,7 +632,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
           </div>
         )}
       </div>
-      <p className="text-[12px] text-gray-400 font-medium text-center">
+      <p className="text-[12px] text-subtle font-medium text-center">
         Via Contabilidade: valor = líquido do recibo de férias (<Icone emoji="📥" /> Importar Aviso + Recibo), por ano do início do gozo. A assinatura leva o aviso e o recibo num PDF só. O pagamento roda pela fonte "Férias (contabilidade)" do lote de /admin/financeiro/rh.
       </p>
 
@@ -656,10 +656,10 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                   <tr key={l.func.nome_completo} className="hover:bg-surface-alt align-top">
                     <td className="p-4">
                       <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
-                      <span className="text-[12px] text-gray-400 font-medium block mt-0.5">{l.func.cargo || '—'}</span>
+                      <span className="text-[12px] text-subtle font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                     </td>
                     <td className="p-4 text-xs font-semibold text-navy ">{l.func.tipo_contrato || '—'}</td>
-                    <td className="p-4 text-xs text-gray-600">{l.motivo}</td>
+                    <td className="p-4 text-xs text-muted">{l.motivo}</td>
                   </tr>
                 ))}
               </tbody>

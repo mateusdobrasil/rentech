@@ -61,30 +61,30 @@ export default function AnexosConta({ titulo, accessToken, onClose, onMudou }: P
   const fechar = () => { setDados(null); onClose(); };
   return (
     <Modal open={!!titulo} onClose={fechar} title={`📎 Anexos · ${titulo?.fornecedor_nome || titulo?.descricao || ''}`} maxWidthClassName="max-w-xl">
-      {!dados ? <p className="text-sm text-gray-500">Carregando…</p> : (
+      {!dados ? <p className="text-sm text-muted">Carregando…</p> : (
         <div className="space-y-3">
-          {dados.anexos.length === 0 && dados.daOp.length === 0 && <p className="text-sm text-gray-500">Nenhum anexo ainda.</p>}
+          {dados.anexos.length === 0 && dados.daOp.length === 0 && <p className="text-sm text-muted">Nenhum anexo ainda.</p>}
           {dados.anexos.length > 0 && (
             <ul className="divide-y divide-surface-muted border border-line rounded-lg">
               {dados.anexos.map(a => (
                 <li key={a.caminho} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
                   {a.url ? <a href={a.url} target="_blank" rel="noreferrer" className="text-accent font-semibold hover:underline truncate">{a.nome}</a> : <span className="truncate">{a.nome}</span>}
-                  <button onClick={() => remover(a.caminho, a.nome)} className="text-[11px] font-bold text-gray-400 hover:text-red-500 shrink-0">remover</button>
+                  <button onClick={() => remover(a.caminho, a.nome)} className="text-[11px] font-bold text-subtle hover:text-red-500 shrink-0">remover</button>
                 </li>
               ))}
             </ul>
           )}
           {dados.daOp.length > 0 && (
             <div>
-              <p className="text-[12px] font-medium text-gray-500 mb-1">Anexos da OP</p>
+              <p className="text-[12px] font-medium text-muted mb-1">Anexos da OP</p>
               <ul className="space-y-1">{dados.daOp.map(a => <li key={a.url}><a href={a.url} target="_blank" rel="noreferrer" className="text-sm text-accent font-semibold hover:underline">{a.nome}</a></li>)}</ul>
             </div>
           )}
-          <label className={`inline-block text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm cursor-pointer ${enviando ? 'bg-gray-200 text-gray-500' : 'bg-navy text-white'}`}>
+          <label className={`inline-block text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm cursor-pointer ${enviando ? 'bg-line text-muted' : 'bg-navy text-white'}`}>
             {enviando ? 'Enviando…' : '+ Anexar arquivos'}
             <input type="file" multiple disabled={enviando} className="hidden" onChange={e => { enviar(e.target.files); e.target.value = ''; }} />
           </label>
-          <p className="text-[11px] text-gray-400">Boleto, nota fiscal, comprovante… até 20 MB por arquivo.</p>
+          <p className="text-[11px] text-subtle">Boleto, nota fiscal, comprovante… até 20 MB por arquivo.</p>
         </div>
       )}
     </Modal>

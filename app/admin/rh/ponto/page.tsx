@@ -54,7 +54,7 @@ interface Abono {
 
 // Botões do card "2. Ponto via WhatsApp" — todos no mesmo padrão neutro
 // (pedido de 2026-12-15: estavam coloridos demais).
-const BOTAO_CARD_WHATSAPP = 'w-full bg-white border-2 border-line-strong text-slate-700 hover:border-navy hover:text-navy font-semibold text-xs py-4 rounded-lg transition-colors flex items-center justify-center gap-2';
+const BOTAO_CARD_WHATSAPP = 'w-full bg-white border-2 border-line-strong text-ink hover:border-navy hover:text-navy font-semibold text-xs py-4 rounded-lg transition-colors flex items-center justify-center gap-2';
 
 export default function GestaoDePonto() {
   const toast = useToast();
@@ -941,7 +941,7 @@ export default function GestaoDePonto() {
           <div className="hidden print:block mb-2"><Image src={logoColorido} alt="Rentech" width={180} height={55} /></div>
           <div className="text-left print:text-right w-full">
             <h2 className="text-2xl font-bold text-black tracking-tight">Espelho de Ponto Eletrônico</h2>
-            <div className="mt-2 text-sm text-gray-700 space-y-0.5">
+            <div className="mt-2 text-sm text-ink space-y-0.5">
               <p><strong>Colaborador:</strong> {nome}</p>
               <p><strong>Competência:</strong> {mesAnoSelecionado.split('-').reverse().join('/')}</p>
               <p><strong>Jornada Padrão:</strong> 08:00h (Segunda a Sexta)</p>
@@ -959,7 +959,7 @@ export default function GestaoDePonto() {
                 <th className="p-3">Entrada 2</th>
                 <th className="p-3">Saída 2</th>
                 <th className="p-3 bg-blue-50 print:bg-transparent">H. Trabalhadas</th>
-                <th className="p-3 bg-slate-50 print:bg-transparent">Saldo Diário</th>
+                <th className="p-3 bg-surface-alt print:bg-transparent">Saldo Diário</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line border-b-2 border-black font-medium">
@@ -991,12 +991,12 @@ export default function GestaoDePonto() {
                 const diaSemTrabalho = minutosTotaisDoDia === 0 && !is100;
 
                 return (
-                  <tr key={idx} className={`hover:bg-surface-alt transition-colors ${erroBatida ? 'bg-red-50' : ''} ${diaSemTrabalho ? 'text-gray-400' : ''}`}>
+                  <tr key={idx} className={`hover:bg-surface-alt transition-colors ${erroBatida ? 'bg-red-50' : ''} ${diaSemTrabalho ? 'text-subtle' : ''}`}>
                     <td className="p-3 text-left font-semibold flex gap-2 items-center flex-wrap">
                       {dataFormatada} 
                       {is100 && minutosTotaisDoDia > 0 && <span className="text-[9px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-semibold print:hidden">{isFeriado ? 'Feriado' : '100% extra'}</span>}
                       {abonoDoDia && !is100 && <span className="text-[9px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-semibold print:hidden">{abonoDoDia.dia_todo ? 'Abono total' : 'Abono parcial'}</span>}
-                      {abonoDoDia && is100 && <span className="text-[9px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded font-semibold print:hidden">Abono (dia não útil)</span>}
+                      {abonoDoDia && is100 && <span className="text-[9px] bg-surface-muted text-muted px-1.5 py-0.5 rounded font-semibold print:hidden">Abono (dia não útil)</span>}
                     </td>
                     <td className="p-3">{e1 || '--:--'}{diasEspelho[0] && <div className="text-[9px] font-bold text-amber-600 uppercase print:text-black">dia seguinte</div>}</td>
                     <td className="p-3">{s1 || '--:--'}{diasEspelho[1] && <div className="text-[9px] font-bold text-amber-600 uppercase print:text-black">dia seguinte</div>}</td>
@@ -1005,7 +1005,7 @@ export default function GestaoDePonto() {
                     <td className="p-3 font-semibold bg-blue-50/50 print:bg-transparent text-accent print:text-black">
                       {minutesToTimeStr(minutosTotaisDoDia)}
                     </td>
-                    <td className={`p-3 font-bold bg-slate-50/50 print:bg-transparent ${saldoDiarioCalculado >= 0 ? 'text-green-600' : 'text-red-500'} print:text-black`}>
+                    <td className={`p-3 font-bold bg-surface-alt/50 print:bg-transparent ${saldoDiarioCalculado >= 0 ? 'text-green-600' : 'text-red-500'} print:text-black`}>
                       {saldoDiarioCalculado !== 0 || minutosTotaisDoDia > 0 ? minutesToTimeStr(saldoDiarioCalculado) : '--:--'}
                     </td>
                   </tr>
@@ -1017,12 +1017,12 @@ export default function GestaoDePonto() {
           <div className="mt-8 print:mt-4 flex justify-end">
             <table className="w-full max-w-sm border-2 border-black text-sm">
               <tbody>
-                <tr className="border-b border-gray-300">
-                  <td className="p-3 font-semibold bg-gray-100 w-2/3">Total de Horas Trabalhadas</td>
+                <tr className="border-b border-line-strong">
+                  <td className="p-3 font-semibold bg-surface-muted w-2/3">Total de Horas Trabalhadas</td>
                   <td className="p-3 font-bold text-right">{totais.trabalhadoStr}</td>
                 </tr>
                 <tr>
-                  <td className="p-3 font-semibold bg-gray-100">Saldo Mensal Total</td>
+                  <td className="p-3 font-semibold bg-surface-muted">Saldo Mensal Total</td>
                   <td className="p-3 font-bold text-right">{totais.extraStr}</td>
                 </tr>
               </tbody>
@@ -1031,8 +1031,8 @@ export default function GestaoDePonto() {
 
           <div className="assinatura-espelho mt-24 pt-8 border-t-2 border-black flex flex-col items-center justify-center w-2/3 mx-auto hidden print:flex">
             <strong className="text-base uppercase tracking-wider">{nome}</strong>
-            <p className="text-xs mt-1 text-gray-600">Assinatura do Colaborador</p>
-            <div className="mt-6 text-xs text-gray-500">São Paulo, ____ de ____________________ de 20____.</div>
+            <p className="text-xs mt-1 text-muted">Assinatura do Colaborador</p>
+            <div className="mt-6 text-xs text-muted">São Paulo, ____ de ____________________ de 20____.</div>
           </div>
         </div>
       </main>
@@ -1115,7 +1115,7 @@ export default function GestaoDePonto() {
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   <span className="text-[9px] font-bold px-2 py-0.5 rounded-full uppercase bg-emerald-100 text-emerald-700">{estatisticasWhatsapp?.funcionariosHabilitados ?? '…'} habilitados</span>
                   <span className="text-[9px] font-bold px-2 py-0.5 rounded-full uppercase bg-blue-100 text-blue-700">{estatisticasWhatsapp?.batidasHoje ?? '…'} batidas hoje</span>
-                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full uppercase bg-gray-100 text-gray-600">{estatisticasWhatsapp?.batidasMes ?? '…'} no mês</span>
+                  <span className="text-[9px] font-bold px-2 py-0.5 rounded-full uppercase bg-surface-muted text-muted">{estatisticasWhatsapp?.batidasMes ?? '…'} no mês</span>
                 </div>
                 <div className="flex flex-col gap-2">
                   <button onClick={abrirLedgerWhatsapp} className={BOTAO_CARD_WHATSAPP}>
@@ -1173,7 +1173,7 @@ export default function GestaoDePonto() {
                     {loading ? (
                       <tr><td colSpan={6} className="p-8 text-center text-subtle font-semibold">Carregando base de dados...</td></tr>
                     ) : resumoGeral.length === 0 ? (
-                      <tr><td colSpan={6} className="p-8 text-center text-subtle font-semibold border-2 border-dashed border-gray-200 rounded-lg m-4 block w-auto">Nenhum registro encontrado para este mês.</td></tr>
+                      <tr><td colSpan={6} className="p-8 text-center text-subtle font-semibold border-2 border-dashed border-line rounded-lg m-4 block w-auto">Nenhum registro encontrado para este mês.</td></tr>
                     ) : (
                       resumoGeral.map((item, idx) => (
                         <tr key={idx} className="hover:bg-surface-alt transition-colors">
@@ -1285,15 +1285,15 @@ export default function GestaoDePonto() {
                             <td className="p-4 font-mono font-semibold text-navy">{r.nsr}</td>
                             <td className="p-4 font-bold text-navy">{r.funcionario_nome}</td>
                             <td className="p-4">{r.data_referencia.split('-').reverse().join('/')}</td>
-                            <td className={`p-4 font-semibold ${r.desconsiderada ? 'line-through text-gray-400' : ''}`}>
+                            <td className={`p-4 font-semibold ${r.desconsiderada ? 'line-through text-subtle' : ''}`}>
                               {new Date(r.data_hora_batida).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}
                               {new Date(r.data_hora_batida).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) > r.data_referencia && <span className="ml-1 text-[9px] text-indigo-600 font-bold no-underline"><Icone emoji="📅" /> dia seguinte</span>}
                             </td>
-                            <td className="p-4 font-mono text-[10px] text-gray-400">{r.hash_registro.slice(0, 16)}…</td>
+                            <td className="p-4 font-mono text-[10px] text-subtle">{r.hash_registro.slice(0, 16)}…</td>
                             <td className="p-4">
                               {r.desconsiderada ? (
                                 <div className="flex items-center gap-2">
-                                  <span className="text-[9px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded font-bold uppercase" title={`${r.desconsiderada.motivo || ''}${r.desconsiderada.autor ? ` — ${r.desconsiderada.autor}` : ''}`}>Desconsiderada</span>
+                                  <span className="text-[9px] bg-surface-muted text-muted px-2 py-0.5 rounded font-bold uppercase" title={`${r.desconsiderada.motivo || ''}${r.desconsiderada.autor ? ` — ${r.desconsiderada.autor}` : ''}`}>Desconsiderada</span>
                                   <button disabled={desconsiderandoNsr !== null} onClick={() => desconsiderarBatida(r, true)} className="text-[10px] font-bold text-accent hover:underline disabled:opacity-50">Reativar</button>
                                 </div>
                               ) : (
@@ -1345,7 +1345,7 @@ export default function GestaoDePonto() {
                             </td>
                             <td className="p-4 font-semibold">{s.data_referencia.split('-').reverse().join('/')}</td>
                             <td className="p-4 text-xs">{s.tipo === 'JUSTIFICATIVA_BATIDA' ? `${descreverBatidaSolicitada(s)} às ${s.horario_solicitado}` : '—'}</td>
-                            <td className="p-4 text-xs text-gray-600">{s.motivo}</td>
+                            <td className="p-4 text-xs text-muted">{s.motivo}</td>
                             <td className="p-4 text-xs">
                               {s.anexo_nome
                                 ? <button onClick={() => verAnexoSolicitacao(s.id)} className="text-accent hover:underline font-semibold"><Icone emoji="📎" /> Ver anexo</button>
@@ -1401,7 +1401,7 @@ export default function GestaoDePonto() {
                                 : <span className="text-[9px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-bold uppercase">Abono</span>}
                             </td>
                             <td className="p-4 font-semibold">{s.data_referencia.split('-').reverse().join('/')}</td>
-                            <td className="p-4 text-xs text-gray-600">{s.motivo}</td>
+                            <td className="p-4 text-xs text-muted">{s.motivo}</td>
                             <td className="p-4 text-xs">
                               {s.anexo_nome
                                 ? <button onClick={() => verAnexoSolicitacao(s.id)} className="text-accent hover:underline font-semibold"><Icone emoji="📎" /> Ver</button>
@@ -1414,7 +1414,7 @@ export default function GestaoDePonto() {
                                 <span className="text-[9px] bg-red-100 text-red-600 px-2 py-0.5 rounded font-bold uppercase" title={s.motivo_rejeicao || ''}>Rejeitada</span>
                               )}
                             </td>
-                            <td className="p-4 text-xs text-gray-500">{s.resolvido_por || '—'}</td>
+                            <td className="p-4 text-xs text-muted">{s.resolvido_por || '—'}</td>
                           </tr>
                         ))
                       )}
@@ -1482,21 +1482,21 @@ export default function GestaoDePonto() {
                                 ? <span className="text-[9px] bg-green-100 text-green-700 px-2 py-0.5 rounded font-bold uppercase">Dia Todo</span>
                                 : <span className="text-[9px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-bold uppercase">Parcial</span>}
                             </td>
-                            <td className="p-4 text-center text-xs font-medium text-gray-600">
+                            <td className="p-4 text-center text-xs font-medium text-muted">
                               {a.dia_todo ? '—' : `${a.hora_inicio || '--:--'} às ${a.hora_fim || '--:--'}`}
                             </td>
                             <td className="p-4 text-center font-semibold">
                               {diaNaoUtil
-                                ? <span className="text-gray-400" title="Dia não útil: abono não gera crédito de horas">{minutesToTimeStr(a.minutos_abonados)} *</span>
+                                ? <span className="text-subtle" title="Dia não útil: abono não gera crédito de horas">{minutesToTimeStr(a.minutos_abonados)} *</span>
                                 : minutesToTimeStr(a.minutos_abonados)}
                             </td>
-                            <td className="p-4 text-xs font-medium text-gray-600">{a.motivo || '—'}</td>
+                            <td className="p-4 text-xs font-medium text-muted">{a.motivo || '—'}</td>
                           </tr>
                         );
                       })}
                     </tbody>
                   </table>
-                  <p className="p-4 text-[10px] text-gray-400 font-medium">* Abono em dia não útil (sábado, domingo ou feriado): registrado, mas não gera crédito de horas no cálculo.</p>
+                  <p className="p-4 text-[10px] text-subtle font-medium">* Abono em dia não útil (sábado, domingo ou feriado): registrado, mas não gera crédito de horas no cálculo.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -1551,7 +1551,7 @@ export default function GestaoDePonto() {
                   <input type="date" value={manualData} onChange={e => setManualData(e.target.value)} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
 
                   {verificandoExistente && (
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider"><Icone emoji="🔎" /> Verificando batidas já lançadas...</p>
+                    <p className="text-[10px] font-bold text-subtle uppercase tracking-wider"><Icone emoji="🔎" /> Verificando batidas já lançadas...</p>
                   )}
                   {!verificandoExistente && registroExistente === null && manualFuncionario && manualData && (
                     <p className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 uppercase"><Icone emoji="✅" /> Nenhum ponto lançado neste dia ainda.</p>
@@ -1568,28 +1568,28 @@ export default function GestaoDePonto() {
                     return (
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="block text-[9px] font-bold text-gray-500 uppercase mb-1">Entrada</label>
+                          <label className="block text-[9px] font-bold text-muted uppercase mb-1">Entrada</label>
                           <input type="time" value={manualE1} onChange={e => setManualE1(e.target.value)} className="w-full p-2 border border-line-strong rounded-lg text-sm font-semibold" />
                         </div>
                         <div>
-                          <label className="block text-[9px] font-bold text-gray-500 uppercase mb-1">Saída{(manualE2 || manualS2) ? ' (Almoço)' : ''}</label>
+                          <label className="block text-[9px] font-bold text-muted uppercase mb-1">Saída{(manualE2 || manualS2) ? ' (Almoço)' : ''}</label>
                           <input type="time" value={manualS1} onChange={e => setManualS1(e.target.value)} className="w-full p-2 border border-line-strong rounded-lg text-sm font-semibold" />
                           {diasManual[1] && <p className="text-[9px] font-bold text-amber-600 uppercase mt-0.5"><Icone emoji="📅" /> dia seguinte</p>}
                         </div>
                         <div>
-                          <label className="block text-[9px] font-bold text-gray-500 uppercase mb-1">Retorno Almoço</label>
+                          <label className="block text-[9px] font-bold text-muted uppercase mb-1">Retorno Almoço</label>
                           <input type="time" value={manualE2} onChange={e => setManualE2(e.target.value)} className="w-full p-2 border border-line-strong rounded-lg text-sm font-semibold" />
                           {diasManual[2] && <p className="text-[9px] font-bold text-amber-600 uppercase mt-0.5"><Icone emoji="📅" /> dia seguinte</p>}
                         </div>
                         <div>
-                          <label className="block text-[9px] font-bold text-gray-500 uppercase mb-1">Saída</label>
+                          <label className="block text-[9px] font-bold text-muted uppercase mb-1">Saída</label>
                           <input type="time" value={manualS2} onChange={e => setManualS2(e.target.value)} className="w-full p-2 border border-line-strong rounded-lg text-sm font-semibold" />
                           {diasManual[3] && <p className="text-[9px] font-bold text-amber-600 uppercase mt-0.5"><Icone emoji="📅" /> dia seguinte</p>}
                         </div>
                       </div>
                     );
                   })()}
-                  <p className="text-[9px] text-gray-400 font-semibold uppercase">Deixe Retorno/Saída em branco para lançar só Entrada + Saída.</p>
+                  <p className="text-[9px] text-subtle font-semibold uppercase">Deixe Retorno/Saída em branco para lançar só Entrada + Saída.</p>
                   <button onClick={handleLancarPontoManual} disabled={lancandoManual || descartandoManual} className={`${botaoCls('primario', 'sm')} w-full`}>
                     {lancandoManual ? <><Icone emoji="⏳" /> Lançando...</> : registroExistente ? <><Icone emoji="💾" /> Substituir ponto</> : <><Icone emoji="💾" /> Lançar ponto</>}
                   </button>
@@ -1612,7 +1612,7 @@ export default function GestaoDePonto() {
                   <input type="date" value={abonoData} onChange={e => setAbonoData(e.target.value)} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
 
                   {verificandoAbonoExistente && (
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider"><Icone emoji="🔎" /> Verificando abonos já lançados...</p>
+                    <p className="text-[10px] font-bold text-subtle uppercase tracking-wider"><Icone emoji="🔎" /> Verificando abonos já lançados...</p>
                   )}
                   {!verificandoAbonoExistente && abonoExistente === null && abonoFuncionario && abonoData && (
                     <p className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 uppercase"><Icone emoji="✅" /> Nenhum abono lançado neste dia ainda.</p>
@@ -1625,7 +1625,7 @@ export default function GestaoDePonto() {
                   )}
 
                   <div>
-                    <label className="block text-[9px] font-bold text-gray-500 uppercase mb-1">Motivo</label>
+                    <label className="block text-[9px] font-bold text-muted uppercase mb-1">Motivo</label>
                     <textarea value={abonoMotivo} onChange={e => setAbonoMotivo(e.target.value)} rows={3} placeholder="Ex.: Atestado médico, folga combinada..." className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold resize-none" />
                   </div>
                   <button onClick={handleAbonarDia} disabled={abonando} className={`${botaoCls('primario', 'sm')} w-full`}>
@@ -1638,7 +1638,7 @@ export default function GestaoDePonto() {
             <main className="flex-grow flex flex-col gap-4">
               <div className="bg-white p-6 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row sm:items-end gap-4">
                 <div>
-                  <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Mês de Competência</label>
+                  <label className="block text-[10px] font-bold text-muted uppercase mb-1">Mês de Competência</label>
                   <input type="month" value={mesAnoSelecionado} onChange={(e) => setMesAnoSelecionado(e.target.value)} className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
                 </div>
                 <button onClick={verificarInconsistenciasPonto} disabled={loading} className={botaoCls('alerta', 'sm')}>
@@ -1646,7 +1646,7 @@ export default function GestaoDePonto() {
                 </button>
                 {(inconsistencias !== null || faltasEncontradas !== null) && (
                   <div>
-                    <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">Filtrar por funcionário</label>
+                    <label className="block text-[10px] font-bold text-muted uppercase mb-1">Filtrar por funcionário</label>
                     <select value={filtroFuncionarioPendencia} onChange={e => setFiltroFuncionarioPendencia(e.target.value)} className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent">
                       <option value="">Todos ({nomesComPendencia.length})</option>
                       {nomesComPendencia.map(n => <option key={n} value={n}>{n}</option>)}

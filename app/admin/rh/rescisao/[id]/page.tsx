@@ -55,8 +55,8 @@ function ListaAnexos({ anexos, podeEditar, enviando, removendoId, onAdd, onRemov
       {anexos.length > 0 ? (
         <ul className="space-y-2 mb-3">
           {anexos.map(a => (
-            <li key={a.id} className="flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
-              <span className="text-xs text-gray-600 font-medium flex-1 truncate">{a.nome_arquivo}</span>
+            <li key={a.id} className="flex items-center gap-3 bg-surface-alt border border-line rounded-lg px-3 py-2">
+              <span className="text-xs text-muted font-medium flex-1 truncate">{a.nome_arquivo}</span>
               <button onClick={() => onView(a.id)} className="text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg shrink-0"><Icone emoji="📎" /> Ver</button>
               {podeEditar && (
                 <button onClick={() => onRemove(a.id)} disabled={removendoId === a.id} className="text-[11px] font-bold text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg shrink-0 disabled:opacity-50">
@@ -67,7 +67,7 @@ function ListaAnexos({ anexos, podeEditar, enviando, removendoId, onAdd, onRemov
           ))}
         </ul>
       ) : (
-        <p className="text-xs text-gray-400 font-semibold uppercase mb-3">Nenhum anexo enviado ainda.</p>
+        <p className="text-xs text-subtle font-semibold uppercase mb-3">Nenhum anexo enviado ainda.</p>
       )}
       {podeEditar && (
         <div>
@@ -97,18 +97,18 @@ const MOTIVO_LABEL: Record<string, string> = {
 const AVISO_LABEL: Record<string, string> = { INDENIZADO: 'Indenizado', TRABALHADO: 'Trabalhado', ISENTO: 'Não se aplica' };
 
 const STATUS_INFO: Record<string, { label: string; cor: string }> = {
-  RASCUNHO: { label: 'Rascunho', cor: 'bg-gray-50 text-gray-500 ring-gray-200' },
+  RASCUNHO: { label: 'Rascunho', cor: 'bg-surface-alt text-muted ring-line' },
   EM_CALCULO: { label: 'Em cálculo', cor: 'bg-indigo-50 text-indigo-700 ring-indigo-200' },
   AGUARDANDO_DOCUMENTO: { label: 'Aguardando documento', cor: 'bg-amber-50 text-amber-700 ring-amber-200' },
   AGUARDANDO_HOMOLOGACAO: { label: 'Aguardando homologação', cor: 'bg-amber-50 text-amber-700 ring-amber-200' },
   HOMOLOGADA: { label: 'Homologada', cor: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
-  CANCELADA: { label: 'Cancelada', cor: 'bg-gray-50 text-gray-400 ring-gray-200' }
+  CANCELADA: { label: 'Cancelada', cor: 'bg-surface-alt text-subtle ring-line' }
 };
 
 const TIPO_LABEL: Record<ItemRescisao['tipo'], { label: string; cor: string }> = {
   PROVENTO: { label: 'Proventos', cor: 'text-emerald-700' },
   DESCONTO: { label: 'Descontos', cor: 'text-red-700' },
-  INFORMATIVO: { label: 'Informativo', cor: 'text-gray-500' }
+  INFORMATIVO: { label: 'Informativo', cor: 'text-muted' }
 };
 
 interface DadosCalculo {
@@ -155,12 +155,12 @@ const TermoRescisaoDoc = ({ rescisao, itens, totais, saldoFgts, valorMultaFgts, 
   const linhasMax = Math.max(creditos.length, debitos.length, 1);
 
   return (
-    <div className="termo-rescisao-doc w-full max-w-5xl bg-white p-2 md:p-8 border border-gray-200 shadow-lg print:border-none print:shadow-none print:p-0 print:max-w-none mx-auto">
+    <div className="termo-rescisao-doc w-full max-w-5xl bg-white p-2 md:p-8 border border-line shadow-lg print:border-none print:shadow-none print:p-0 print:max-w-none mx-auto">
       <div className="flex justify-between items-start border-b-2 border-black pb-3 mb-3">
         <Image src={logoColorido} alt="Rentech Logo" width={140} height={44} />
         <div className="text-right">
           <h1 className="text-lg font-semibold text-navy print:text-black">Termo de Rescisão do Contrato de Trabalho</h1>
-          <p className="text-sm font-semibold text-gray-700">Desligamento: {fmtData(rescisao.data_desligamento)}</p>
+          <p className="text-sm font-semibold text-ink">Desligamento: {fmtData(rescisao.data_desligamento)}</p>
           {rescisao.status !== 'HOMOLOGADA' && <p className="text-[11px] font-semibold text-amber-600 print:hidden">Prévia — ainda não homologada</p>}
         </div>
       </div>
@@ -168,33 +168,33 @@ const TermoRescisaoDoc = ({ rescisao, itens, totais, saldoFgts, valorMultaFgts, 
       <table className="w-full text-xs border-2 border-black mb-3 uppercase font-semibold">
         <tbody>
           <tr className="border-b border-black">
-            <td className="p-1.5 w-32 border-r border-black bg-gray-100">NOME:</td>
+            <td className="p-1.5 w-32 border-r border-black bg-surface-muted">NOME:</td>
             <td className="p-1.5" colSpan={3}>{rescisao.funcionario_nome}</td>
           </tr>
           <tr className="border-b border-black">
-            <td className="p-1.5 w-32 border-r border-black bg-gray-100">FUNÇÃO:</td>
+            <td className="p-1.5 w-32 border-r border-black bg-surface-muted">FUNÇÃO:</td>
             <td className="p-1.5 border-r border-black">{rescisao.cargo || '—'}</td>
-            <td className="p-1.5 w-28 border-r border-black bg-gray-100">DEPARTAMENTO:</td>
+            <td className="p-1.5 w-28 border-r border-black bg-surface-muted">DEPARTAMENTO:</td>
             <td className="p-1.5">{rescisao.departamento || '—'}</td>
           </tr>
           <tr className="border-b border-black">
-            <td className="p-1.5 w-32 border-r border-black bg-gray-100">ADMISSÃO:</td>
+            <td className="p-1.5 w-32 border-r border-black bg-surface-muted">ADMISSÃO:</td>
             <td className="p-1.5 border-r border-black">{fmtData(rescisao.data_admissao)}</td>
-            <td className="p-1.5 w-28 border-r border-black bg-gray-100">DESLIGAMENTO:</td>
+            <td className="p-1.5 w-28 border-r border-black bg-surface-muted">DESLIGAMENTO:</td>
             <td className="p-1.5">{fmtData(rescisao.data_desligamento)}</td>
           </tr>
           <tr>
-            <td className="p-1.5 w-32 border-r border-black bg-gray-100">MOTIVO:</td>
+            <td className="p-1.5 w-32 border-r border-black bg-surface-muted">MOTIVO:</td>
             <td className="p-1.5 border-r border-black">{MOTIVO_LABEL[rescisao.motivo] || rescisao.motivo}</td>
-            <td className="p-1.5 w-28 border-r border-black bg-gray-100">AVISO PRÉVIO:</td>
+            <td className="p-1.5 w-28 border-r border-black bg-surface-muted">AVISO PRÉVIO:</td>
             <td className="p-1.5">{AVISO_LABEL[rescisao.tipo_aviso_previo || ''] || '—'} {rescisao.dias_aviso_previo ? `(${rescisao.dias_aviso_previo}d)` : ''}</td>
           </tr>
         </tbody>
       </table>
 
       <div className="grid grid-cols-2 border-2 border-black border-b-0">
-        <div className="text-center font-bold uppercase py-0.5 border-r-2 border-black bg-gray-100 text-navy print:text-black text-xs">CRÉDITOS</div>
-        <div className="text-center font-bold uppercase py-0.5 bg-gray-100 text-navy print:text-black text-xs">DÉBITOS</div>
+        <div className="text-center font-bold uppercase py-0.5 border-r-2 border-black bg-surface-muted text-navy print:text-black text-xs">CRÉDITOS</div>
+        <div className="text-center font-bold uppercase py-0.5 bg-surface-muted text-navy print:text-black text-xs">DÉBITOS</div>
       </div>
 
       <div className="grid grid-cols-2 border-2 border-black">
@@ -206,14 +206,14 @@ const TermoRescisaoDoc = ({ rescisao, itens, totais, saldoFgts, valorMultaFgts, 
                 <th className="p-1 text-right uppercase tracking-wider">Valores</th>
               </tr>
             </thead>
-            <tbody className="font-semibold text-gray-800">
+            <tbody className="font-semibold text-ink">
               {creditos.map(item => (
                 <tr key={item.codigo}><td className="p-1">{item.descricao}</td><td className="p-1 text-right">{fmtMoeda(item.valor)}</td></tr>
               ))}
               {Array.from({ length: Math.max(0, linhasMax - creditos.length) }).map((_, i) => <tr key={`esp-cred-${i}`}><td className="p-1 text-transparent">_</td><td></td></tr>)}
             </tbody>
           </table>
-          <div className="mt-auto border-t-2 border-black bg-gray-100 flex justify-between p-1.5 font-bold text-xs"><span>TOTAL CRÉDITO</span><span>{fmtMoeda(totais.totalProventos)}</span></div>
+          <div className="mt-auto border-t-2 border-black bg-surface-muted flex justify-between p-1.5 font-bold text-xs"><span>TOTAL CRÉDITO</span><span>{fmtMoeda(totais.totalProventos)}</span></div>
         </div>
 
         <div className="flex flex-col">
@@ -224,34 +224,34 @@ const TermoRescisaoDoc = ({ rescisao, itens, totais, saldoFgts, valorMultaFgts, 
                 <th className="p-1 text-right uppercase tracking-wider">Valores</th>
               </tr>
             </thead>
-            <tbody className="font-semibold text-gray-800">
+            <tbody className="font-semibold text-ink">
               {debitos.map(item => (
                 <tr key={item.codigo}><td className="p-1">{item.descricao}</td><td className="p-1 text-right">{fmtMoeda(item.valor)}</td></tr>
               ))}
               {Array.from({ length: Math.max(0, linhasMax - debitos.length) }).map((_, i) => <tr key={`esp-deb-${i}`}><td className="p-1 text-transparent">_</td><td></td></tr>)}
             </tbody>
           </table>
-          <div className="mt-auto border-t-2 border-black bg-gray-100 flex justify-between p-1.5 font-bold text-xs"><span>TOTAL DÉBITO</span><span>{fmtMoeda(totais.totalDescontos)}</span></div>
+          <div className="mt-auto border-t-2 border-black bg-surface-muted flex justify-between p-1.5 font-bold text-xs"><span>TOTAL DÉBITO</span><span>{fmtMoeda(totais.totalDescontos)}</span></div>
         </div>
       </div>
 
       {informativos.length > 0 && (
-        <div className="border-x-2 border-b-2 border-black text-[11px] text-gray-500 p-1.5">
+        <div className="border-x-2 border-b-2 border-black text-[11px] text-muted p-1.5">
           {informativos.map(i => <p key={i.codigo}><Icone emoji="ℹ" /> {i.descricao}: {fmtMoeda(i.valor)}</p>)}
         </div>
       )}
 
       <table className="w-full border-x-2 border-b-2 border-black text-xs">
         <tbody>
-          <tr className="border-b border-gray-300"><td className="p-1.5 font-semibold bg-gray-100 w-2/3">Valor Líquido a Receber</td><td className="p-1.5 font-bold text-right text-base text-emerald-700 print:text-black">{fmtMoeda(totais.valorLiquido)}</td></tr>
-          <tr><td className="p-1.5 font-semibold bg-gray-100">Valor por Extenso</td><td className="p-1.5 font-semibold text-[11px] uppercase">{numeroParaExtenso(totais.valorLiquido)}</td></tr>
+          <tr className="border-b border-line-strong"><td className="p-1.5 font-semibold bg-surface-muted w-2/3">Valor Líquido a Receber</td><td className="p-1.5 font-bold text-right text-base text-emerald-700 print:text-black">{fmtMoeda(totais.valorLiquido)}</td></tr>
+          <tr><td className="p-1.5 font-semibold bg-surface-muted">Valor por Extenso</td><td className="p-1.5 font-semibold text-[11px] uppercase">{numeroParaExtenso(totais.valorLiquido)}</td></tr>
         </tbody>
       </table>
 
       <table className="w-full border-x-2 border-b-2 border-black text-xs mt-3">
         <tbody>
-          <tr className="border-b border-gray-300 bg-gray-50">
-            <td className="p-1.5 font-bold uppercase text-[11px] text-gray-500" colSpan={2}>FGTS (depositado à parte — não soma ao valor líquido acima)</td>
+          <tr className="border-b border-line-strong bg-surface-alt">
+            <td className="p-1.5 font-bold uppercase text-[11px] text-muted" colSpan={2}>FGTS (depositado à parte — não soma ao valor líquido acima)</td>
           </tr>
           <tr>
             <td className="p-1.5 font-semibold w-2/3">Saldo FGTS informado × multa ({percentualFgts || 0}%)</td>
@@ -263,8 +263,8 @@ const TermoRescisaoDoc = ({ rescisao, itens, totais, saldoFgts, valorMultaFgts, 
       <div className="mt-10 print:mt-8 flex-col items-center justify-center w-2/3 mx-auto flex">
         <div className="border-t-2 border-black w-full mb-1"></div>
         <strong className="text-sm uppercase tracking-wider">{rescisao.funcionario_nome}</strong>
-        <p className="text-[11px] mt-0.5 text-gray-600">Assinatura de Quitação de Contrato</p>
-        <div className="mt-3 text-[11px] text-gray-500">São Paulo, ____ de ____________________ de 20____.</div>
+        <p className="text-[11px] mt-0.5 text-muted">Assinatura de Quitação de Contrato</p>
+        <div className="mt-3 text-[11px] text-muted">São Paulo, ____ de ____________________ de 20____.</div>
       </div>
     </div>
   );
@@ -555,7 +555,7 @@ export default function DetalheRescisaoPage() {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
         <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full">
-          <p className="text-sm text-gray-500 mb-6">Rescisão não encontrada.</p>
+          <p className="text-sm text-muted mb-6">Rescisão não encontrada.</p>
           <button onClick={() => router.push('/admin/rh/rescisao')} className={`${botaoCls('primario', 'sm')} w-full`}>Voltar</button>
         </div>
       </div>
@@ -584,7 +584,7 @@ export default function DetalheRescisaoPage() {
           <div className="flex flex-wrap justify-between items-start gap-3">
             <div>
               <h1 className="text-xl font-semibold text-navy">{rescisao.funcionario_nome}</h1>
-              <p className="text-[11px] text-gray-500 font-semibold uppercase mt-1">{rescisao.cargo || '—'} · {rescisao.departamento || '—'}</p>
+              <p className="text-[11px] text-muted font-semibold uppercase mt-1">{rescisao.cargo || '—'} · {rescisao.departamento || '—'}</p>
             </div>
             <span className={`text-[11px] font-bold px-3 py-1 rounded-full uppercase ${STATUS_INFO[rescisao.status]?.cor}`}>
               {STATUS_INFO[rescisao.status]?.label || rescisao.status}
@@ -592,20 +592,20 @@ export default function DetalheRescisaoPage() {
           </div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
             <div>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Admissão</p>
-              <p className="text-sm font-semibold text-gray-700">{fmtData(rescisao.data_admissao)}</p>
+              <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Admissão</p>
+              <p className="text-sm font-semibold text-ink">{fmtData(rescisao.data_admissao)}</p>
             </div>
             <div>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Desligamento</p>
-              <p className="text-sm font-semibold text-gray-700">{fmtData(rescisao.data_desligamento)}</p>
+              <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Desligamento</p>
+              <p className="text-sm font-semibold text-ink">{fmtData(rescisao.data_desligamento)}</p>
             </div>
             <div>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Motivo</p>
-              <p className="text-sm font-semibold text-gray-700">{MOTIVO_LABEL[rescisao.motivo] || rescisao.motivo}</p>
+              <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Motivo</p>
+              <p className="text-sm font-semibold text-ink">{MOTIVO_LABEL[rescisao.motivo] || rescisao.motivo}</p>
             </div>
             <div>
-              <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Aviso prévio</p>
-              <p className="text-sm font-semibold text-gray-700">{AVISO_LABEL[rescisao.tipo_aviso_previo || ''] || '—'} {rescisao.dias_aviso_previo ? `(${rescisao.dias_aviso_previo}d)` : ''}</p>
+              <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Aviso prévio</p>
+              <p className="text-sm font-semibold text-ink">{AVISO_LABEL[rescisao.tipo_aviso_previo || ''] || '—'} {rescisao.dias_aviso_previo ? `(${rescisao.dias_aviso_previo}d)` : ''}</p>
             </div>
           </div>
           {rescisao.status === 'HOMOLOGADA' && (
@@ -636,7 +636,7 @@ export default function DetalheRescisaoPage() {
 
               {!assinatura ? (
                 <>
-                  <label className="flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-wider cursor-pointer bg-gray-50 px-3 h-[38px] rounded-lg border border-gray-200 select-none">
+                  <label className="flex items-center justify-center gap-2 text-[11px] font-bold uppercase tracking-wider cursor-pointer bg-surface-alt px-3 h-[38px] rounded-lg border border-line select-none">
                     <input type="checkbox" checked={sandboxAssinatura} onChange={e => setSandboxAssinatura(e.target.checked)} className="accent-amber-600" />
                     <span className={sandboxAssinatura ? 'text-amber-600' : 'text-red-600'}>{sandboxAssinatura ? <><Icone emoji="🧪" /> Teste</> : <><Icone emoji="⚠" /> Real</>}</span>
                   </label>
@@ -646,11 +646,11 @@ export default function DetalheRescisaoPage() {
                   >
                     {enviandoAssinatura ? 'Enviando...' : <><Icone emoji="📤" /> Enviar para assinatura</>}
                   </button>
-                  {!podeEnviarAssinatura && <span className="text-[11px] text-gray-400 font-semibold uppercase">Anexe o TRCT antes de enviar.</span>}
+                  {!podeEnviarAssinatura && <span className="text-[11px] text-subtle font-semibold uppercase">Anexe o TRCT antes de enviar.</span>}
                 </>
               ) : (
                 <>
-                  <span className={`text-[11px] font-bold px-3 py-1.5 rounded-full uppercase ${ASSINATURA_STATUS_INFO[assinatura.status]?.cor || 'bg-gray-50 text-gray-500 ring-gray-200'}`}>
+                  <span className={`text-[11px] font-bold px-3 py-1.5 rounded-full uppercase ${ASSINATURA_STATUS_INFO[assinatura.status]?.cor || 'bg-surface-alt text-muted ring-line'}`}>
                     {ASSINATURA_STATUS_INFO[assinatura.status]?.label || assinatura.status}
                     {assinatura.sandbox && ' · teste'}
                   </span>
@@ -694,11 +694,11 @@ export default function DetalheRescisaoPage() {
                   {marcandoPago ? 'Salvando...' : <><Icone emoji="💰" /> Marcar como paga</>}
                 </button>
               ) : !rescisao.pago_lote_id ? (
-                <button onClick={() => marcarPago(false)} disabled={marcandoPago} className="text-[11px] font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 px-4 py-2.5 rounded-lg disabled:opacity-50">
+                <button onClick={() => marcarPago(false)} disabled={marcandoPago} className="text-[11px] font-bold text-muted bg-surface-muted hover:bg-line px-4 py-2.5 rounded-lg disabled:opacity-50">
                   {marcandoPago ? 'Salvando...' : '↺ Desfazer marcação de paga'}
                 </button>
               ) : (
-                <span className="text-[11px] font-bold text-gray-400 uppercase">Paga via lote bancário — não pode ser desmarcada por aqui.</span>
+                <span className="text-[11px] font-bold text-subtle uppercase">Paga via lote bancário — não pode ser desmarcada por aqui.</span>
               )}
             </div>
           </div>
@@ -707,12 +707,12 @@ export default function DetalheRescisaoPage() {
         {rescisao.tipo_folha === 'CONTABILIDADE' ? (
           <>
             {/* CASO CONTABILIDADE */}
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-5">
-              <p className="text-sm font-semibold text-gray-600"><Icone emoji="📎" /> Folha administrada pela contabilidade — nenhum valor é calculado aqui. Anexe o TRCT enviado pela contabilidade para poder homologar.</p>
+            <div className="bg-surface-alt border border-line rounded-xl p-5">
+              <p className="text-sm font-semibold text-muted"><Icone emoji="📎" /> Folha administrada pela contabilidade — nenhum valor é calculado aqui. Anexe o TRCT enviado pela contabilidade para poder homologar.</p>
             </div>
             <div className="bg-white rounded-xl shadow-sm border border-line p-5">
               <h3 className="text-sm font-semibold text-navy mb-3">TRCT</h3>
-              <p className="text-[11px] text-gray-400 font-medium mb-3">Pode anexar mais de um arquivo (ex.: TRCT + extrato do FGTS + exame demissional) — todos vão juntos, num documento só, pra assinatura.</p>
+              <p className="text-[11px] text-subtle font-medium mb-3">Pode anexar mais de um arquivo (ex.: TRCT + extrato do FGTS + exame demissional) — todos vão juntos, num documento só, pra assinatura.</p>
               <ListaAnexos
                 anexos={anexos} podeEditar={!ehFinal} enviando={enviandoArquivo} removendoId={removendoAnexoId}
                 onAdd={adicionarAnexo} onRemove={removerAnexo} onView={abrirAnexo}
@@ -750,17 +750,17 @@ export default function DetalheRescisaoPage() {
                 </div>
               )}
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 px-4 py-3 border-b border-line bg-gray-50">
-                <label className="text-[11px] font-bold text-gray-500 uppercase whitespace-nowrap">Base salarial do cálculo</label>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 px-4 py-3 border-b border-line bg-surface-alt">
+                <label className="text-[11px] font-bold text-muted uppercase whitespace-nowrap">Base salarial do cálculo</label>
                 {ehFinal ? (
                   <span className="text-xs font-semibold text-navy">{BASES_SALARIAIS.find(b => b.value === rescisao.base_salarial_calculo)?.label || rescisao.base_salarial_calculo}</span>
                 ) : (
-                  <select value={baseEscolhida} onChange={e => setBaseEscolhida(e.target.value as BaseSalarialRescisao)} className="p-2 border border-gray-300 rounded-lg text-xs font-semibold bg-white w-full sm:w-auto">
+                  <select value={baseEscolhida} onChange={e => setBaseEscolhida(e.target.value as BaseSalarialRescisao)} className="p-2 border border-line-strong rounded-lg text-xs font-semibold bg-white w-full sm:w-auto">
                     {BASES_SALARIAIS.map(b => <option key={b.value} value={b.value}>{b.label}</option>)}
                   </select>
                 )}
-                <span className="text-[11px] font-semibold text-gray-400">
-                  Folha: {fmtMoeda(salarioFolha)} • Contrato: {fmtMoeda(salarioContrato)} • Usado no último cálculo: <strong className="text-gray-600">{fmtMoeda(rescisao.base_salarial_valor)}</strong>
+                <span className="text-[11px] font-semibold text-subtle">
+                  Folha: {fmtMoeda(salarioFolha)} • Contrato: {fmtMoeda(salarioContrato)} • Usado no último cálculo: <strong className="text-muted">{fmtMoeda(rescisao.base_salarial_valor)}</strong>
                   {!ehFinal && baseEscolhida !== rescisao.base_salarial_calculo && ' — clique em "Recalcular" para aplicar'}
                 </span>
               </div>
@@ -774,23 +774,23 @@ export default function DetalheRescisaoPage() {
                     {linhas.map(item => (
                       <div key={item.codigo} className="flex items-center gap-3 px-4 py-2">
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-gray-700 truncate">{item.codigo === 'OUTROS_DESCONTOS' ? 'Outros descontos' : item.descricao}</p>
+                          <p className="text-sm font-semibold text-ink truncate">{item.codigo === 'OUTROS_DESCONTOS' ? 'Outros descontos' : item.descricao}</p>
                           {item.codigo === 'OUTROS_DESCONTOS' ? (
                             <input
                               type="text" disabled={ehFinal}
                               placeholder="Descreva do que se trata (ex.: uniforme não devolvido, dano a equipamento)"
                               value={item.descricao.replace(/^Outros descontos:\s*/, '').replace(/^Outros descontos$/, '')}
                               onChange={e => editarDescricaoItem(item.codigo, e.target.value ? `Outros descontos: ${e.target.value}` : 'Outros descontos')}
-                              className="text-[11px] text-gray-500 w-full border-b border-dashed border-gray-300 focus:border-indigo-400 outline-none bg-transparent py-0.5 disabled:text-gray-400"
+                              className="text-[11px] text-muted w-full border-b border-dashed border-line-strong focus:border-indigo-400 outline-none bg-transparent py-0.5 disabled:text-subtle"
                             />
                           ) : (
-                            <p className="text-[11px] text-gray-400 truncate">{item.formula}</p>
+                            <p className="text-[11px] text-subtle truncate">{item.formula}</p>
                           )}
                         </div>
                         <InputMoeda
                           value={item.valor} disabled={ehFinal}
                           onChange={v => editarValorItem(item.codigo, v)}
-                          className="w-36 p-2 border border-gray-300 rounded-lg text-sm font-bold text-right tabular-nums disabled:bg-gray-100"
+                          className="w-36 p-2 border border-line-strong rounded-lg text-sm font-bold text-right tabular-nums disabled:bg-surface-muted"
                         />
                       </div>
                     ))}
@@ -808,15 +808,15 @@ export default function DetalheRescisaoPage() {
 
               <div className="bg-surface-alt p-4 grid grid-cols-3 gap-3 text-center">
                 <div>
-                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Proventos</p>
+                  <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Proventos</p>
                   <p className="text-lg font-bold text-emerald-700">{fmtMoeda(totaisLocais.totalProventos)}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Descontos</p>
+                  <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Descontos</p>
                   <p className="text-lg font-bold text-red-700">{fmtMoeda(totaisLocais.totalDescontos)}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">Valor líquido</p>
+                  <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Valor líquido</p>
                   <p className="text-lg font-bold text-navy">{fmtMoeda(totaisLocais.valorLiquido)}</p>
                 </div>
               </div>
@@ -825,18 +825,18 @@ export default function DetalheRescisaoPage() {
             {/* FGTS */}
             <div className="bg-white rounded-xl shadow-sm border border-line p-5">
               <h3 className="text-sm font-semibold text-navy mb-1">Multa do FGTS</h3>
-              <p className="text-[11px] text-gray-400 font-medium mb-3">O saldo abaixo já vem com um cálculo prévio (estimativa de 8% do salário × meses de casa) — corrija com o valor real do extrato do FGTS/contabilidade antes de homologar. Valor depositado na conta do FGTS, não soma ao valor líquido pago no TRCT.</p>
+              <p className="text-[11px] text-subtle font-medium mb-3">O saldo abaixo já vem com um cálculo prévio (estimativa de 8% do salário × meses de casa) — corrija com o valor real do extrato do FGTS/contabilidade antes de homologar. Valor depositado na conta do FGTS, não soma ao valor líquido pago no TRCT.</p>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">Saldo FGTS informado</label>
-                  <InputMoeda value={saldoFgts} disabled={ehFinal} onChange={setSaldoFgts} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold disabled:bg-gray-100" />
+                  <label className="block text-[11px] font-bold text-muted uppercase mb-1">Saldo FGTS informado</label>
+                  <InputMoeda value={saldoFgts} disabled={ehFinal} onChange={setSaldoFgts} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold disabled:bg-surface-muted" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">Percentual da multa</label>
-                  <input type="number" step="0.01" value={percentualFgts} disabled={ehFinal} onChange={e => setPercentualFgts(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold disabled:bg-gray-100" />
+                  <label className="block text-[11px] font-bold text-muted uppercase mb-1">Percentual da multa</label>
+                  <input type="number" step="0.01" value={percentualFgts} disabled={ehFinal} onChange={e => setPercentualFgts(e.target.value)} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold disabled:bg-surface-muted" />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">Valor da multa</label>
+                  <label className="block text-[11px] font-bold text-muted uppercase mb-1">Valor da multa</label>
                   <p className="p-2.5 text-sm font-bold text-navy">{fmtMoeda(valorMultaFgts)}</p>
                 </div>
               </div>
@@ -854,7 +854,7 @@ export default function DetalheRescisaoPage() {
                 substituem. */}
             <div className="bg-white rounded-xl shadow-sm border border-line p-5">
               <h3 className="text-sm font-semibold text-navy mb-1">Anexos da Contabilidade (opcional)</h3>
-              <p className="text-[11px] text-gray-400 font-medium mb-3">Ex.: extrato do FGTS, exame demissional. Pode anexar mais de um — todos são enviados JUNTO com o nosso termo de rescisão calculado acima, num documento só, mesma assinatura. Não substitui o cálculo.</p>
+              <p className="text-[11px] text-subtle font-medium mb-3">Ex.: extrato do FGTS, exame demissional. Pode anexar mais de um — todos são enviados JUNTO com o nosso termo de rescisão calculado acima, num documento só, mesma assinatura. Não substitui o cálculo.</p>
               {/* Diferente do resto do painel (travado em !ehFinal): estes
                   anexos continuam editáveis mesmo já HOMOLOGADA, porque o
                   envio pra assinatura só é permitido DEPOIS de homologar — o
@@ -871,7 +871,7 @@ export default function DetalheRescisaoPage() {
         {/* Ações finais */}
         {!ehFinal && (
           <div className="flex justify-end gap-3 pb-8">
-            <button onClick={cancelar} disabled={cancelando} className="text-xs font-bold text-gray-500 bg-gray-100 hover:bg-gray-200 px-5 py-3 rounded-lg disabled:opacity-50">
+            <button onClick={cancelar} disabled={cancelando} className="text-xs font-bold text-muted bg-surface-muted hover:bg-line px-5 py-3 rounded-lg disabled:opacity-50">
               {cancelando ? 'Cancelando...' : 'Cancelar rescisão'}
             </button>
             <button onClick={homologar} disabled={!podeHomologar || homologando} className={botaoCls('sucesso', 'sm')}>

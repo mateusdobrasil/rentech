@@ -156,7 +156,7 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border-2 border-indigo-200 overflow-hidden">
+    <div className="bg-white rounded-xl shadow-sm border border-indigo-200 overflow-hidden">
       <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-line">
         <div>
           <h3 className="text-sm font-semibold text-navy"><Icone emoji="📥" /> Importar Aviso + Recibo de Férias</h3>
@@ -218,9 +218,9 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
                         <td className="px-3 py-2.5">
                           <input type="checkbox" checked={l.incluir} disabled={!pronta(l)} onChange={e => alterar(l.chave, { incluir: e.target.checked })} className="accent-indigo-600 w-4 h-4" />
                         </td>
-                        <td className="px-3 py-2.5 text-[11px] font-semibold text-gray-600 max-w-[220px]">
+                        <td className="px-3 py-2.5 text-[11px] font-semibold text-muted max-w-[220px]">
                           <span className="block truncate" title={l.nomeArquivo}>{l.nomeArquivo}</span>
-                          {l.paginas.length > 0 && <span className="text-[11px] text-gray-400 block">pág. {l.paginas.join(', ')}</span>}
+                          {l.paginas.length > 0 && <span className="text-[11px] text-subtle block">pág. {l.paginas.join(', ')}</span>}
                         </td>
                         <td className="px-3 py-2.5">
                           <select value={l.tipo || ''} onChange={e => alterar(l.chave, { tipo: (e.target.value || null) as Linha['tipo'] })}
@@ -241,10 +241,10 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
                             {l.funcionarioNome && <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${corSeloEmpresa(l.empresaId)}`}>{nomeEmpresa(l.empresaId)}</span>}
                             {l.confianca === 'ALTA' && <span className="text-[11px] font-semibold text-emerald-600 ">✓ pelo CPF</span>}
                             {l.confianca === 'MEDIA' && <span className="text-[11px] font-semibold text-amber-600 " title={`CPF do PDF: ${l.cpfLido || 'não lido'}`}><Icone emoji="⚠" /> pelo nome — confira</span>}
-                            {!l.funcionarioNome && l.nomeLido && <span className="text-[11px] font-semibold text-gray-400">PDF: {l.nomeLido}{l.cpfLido ? ` · CPF ${l.cpfLido}` : ''}</span>}
+                            {!l.funcionarioNome && l.nomeLido && <span className="text-[11px] font-semibold text-subtle">PDF: {l.nomeLido}{l.cpfLido ? ` · CPF ${l.cpfLido}` : ''}</span>}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 text-[11px] font-semibold text-gray-600 whitespace-nowrap">
+                        <td className="px-3 py-2.5 text-[11px] font-semibold text-muted whitespace-nowrap">
                           {l.gozoInicio ? `${formatarDataBR(l.gozoInicio)} — ${formatarDataBR(l.gozoFim)}` : <span className="text-amber-600">não lido</span>}
                           {seloAgendamento(l)}
                         </td>
@@ -259,7 +259,7 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
                           {!pronta(l) && <span className="text-red-600 block"><Icone emoji="⛔" /> Falta {[!l.tipo && 'tipo', !l.funcionarioNome && 'colaborador', !l.ano && 'ano'].filter(Boolean).join(', ')}</span>}
                           {repetida && <span className="text-amber-600 block"><Icone emoji="⚠" /> Repetido no lote</span>}
                           {l.jaAssinado && <span className="text-red-600 block" title="As férias deste ano já foram assinadas"><Icone emoji="⚠" /> Férias já assinadas</span>}
-                          {l.jaImportado && <span className="text-gray-500 block">↻ Substitui o já importado</span>}
+                          {l.jaImportado && <span className="text-muted block">↻ Substitui o já importado</span>}
                           {pronta(l) && !repetida && !l.jaAssinado && !l.jaImportado && <span className="text-emerald-600 block">✓ Pronto</span>}
                         </td>
                       </tr>

@@ -298,15 +298,15 @@ export default function CadastroFreelance() {
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-[12px] font-medium text-muted mb-1">Nome Completo</label>
-                  <input required type="text" name="nome" value={formData.nome} onChange={handleChange} className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                  <input required type="text" name="nome" value={formData.nome} onChange={handleChange} className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">CPF</label>
-                  <input required type="text" name="cpf" value={formData.cpf} onChange={handleChange} placeholder="Apenas números" className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                  <input required type="text" name="cpf" value={formData.cpf} onChange={handleChange} placeholder="Apenas números" className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Data de Nascimento</label>
-                  <input required type="date" name="data_nascimento" value={formData.data_nascimento} onChange={handleChange} className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none text-muted" />
+                  <input required type="date" name="data_nascimento" value={formData.data_nascimento} onChange={handleChange} className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
               </div>
             </div>
@@ -317,15 +317,15 @@ export default function CadastroFreelance() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">WhatsApp</label>
-                  <input required type="tel" name="telefone" value={formData.telefone} onChange={handleChange} placeholder="(11) 90000-0000" className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                  <input required type="tel" name="telefone" value={formData.telefone} onChange={handleChange} placeholder="(11) 90000-0000" className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">E-mail</label>
-                  <input required type="email" name="email" value={formData.email} onChange={handleChange} className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                  <input required type="email" name="email" value={formData.email} onChange={handleChange} className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-[12px] font-medium text-muted mb-1">Endereço Completo</label>
-                  <input required type="text" name="endereco" value={formData.endereco} onChange={handleChange} placeholder="Rua, Número, Bairro, Cidade" className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                  <input required type="text" name="endereco" value={formData.endereco} onChange={handleChange} placeholder="Rua, Número, Bairro, Cidade" className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
               </div>
             </div>
@@ -336,7 +336,7 @@ export default function CadastroFreelance() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Tipo de Chave</label>
-                  <select name="pix_tipo" value={formData.pix_tipo} onChange={handleChange} className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none cursor-pointer">
+                  <select name="pix_tipo" value={formData.pix_tipo} onChange={handleChange} className="w-full text-sm cursor-pointer h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                     <option value="CPF">CPF</option>
                     <option value="Celular">Celular</option>
                     <option value="E-mail">E-mail</option>
@@ -346,7 +346,7 @@ export default function CadastroFreelance() {
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-[12px] font-medium text-muted mb-1">A sua Chave PIX</label>
-                  <input required type="text" name="pix_chave" value={formData.pix_chave} onChange={handleChange} className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                  <input required type="text" name="pix_chave" value={formData.pix_chave} onChange={handleChange} className="w-full text-sm h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 
                 {/* NOVO CAMPO: Valor da Diária */}
@@ -362,7 +362,7 @@ export default function CadastroFreelance() {
                       value={formData.valor_diaria}
                       onChange={e => setFormData({ ...formData, valor_diaria: mascaraMoedaBR(e.target.value) })}
                       placeholder="Ex: 350,00"
-                      className="w-full p-3 pl-10 bg-white border border-sky-200 rounded-lg text-sm font-semibold text-navy focus:border-sky-700 outline-none tabular-nums"
+                      className="w-full pl-10 text-sm tabular-nums h-9 pr-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     />
                   </div>
                   <p className="text-[11px] text-muted font-semibold mt-1">* Valor base orientativo para cotação das Ordens de Pagamento.</p>
@@ -393,7 +393,7 @@ export default function CadastroFreelance() {
                         <select
                           value={niveisEscolhidos[setor.id] || ''}
                           onChange={e => setNiveisEscolhidos(prev => ({ ...prev, [setor.id]: e.target.value }))}
-                          className="w-full md:w-64 p-2 bg-white border border-line-strong rounded-lg text-xs font-semibold text-navy focus:border-accent outline-none cursor-pointer"
+                          className="w-full md:w-64 text-[13px] cursor-pointer h-11 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                         >
                           <option value="">Não trabalho com o Item</option>
                           {niveis.map(n => <option key={n.id} value={n.id}>{n.nome}</option>)}
@@ -409,7 +409,7 @@ export default function CadastroFreelance() {
             <div>
               <h2 className="text-navy font-semibold text-base mb-4 border-b border-line pb-2">📝 Resumo Profissional</h2>
               <label className="block text-[12px] font-medium text-muted mb-1">Fale um pouco sobre si (Opcional)</label>
-              <textarea name="comentarios" rows={4} value={formData.comentarios} onChange={handleChange} placeholder="Descreva a sua experiência, empresas que já atendeu, softwares que domina (ex: NovaStar, vMix, MA, etc)..." className="w-full p-3 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none resize-none"></textarea>
+              <textarea name="comentarios" rows={4} value={formData.comentarios} onChange={handleChange} placeholder="Descreva a sua experiência, empresas que já atendeu, softwares que domina (ex: NovaStar, vMix, MA, etc)..." className="w-full text-sm resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"></textarea>
             </div>
 
             {/* REGRAS OPERACIONAIS E CHECKBOX DE ACEITE */}

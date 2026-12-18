@@ -82,7 +82,7 @@ function PainelCatalogo({
           onChange={(e) => setNovoNome(e.target.value.toUpperCase())}
           onKeyDown={(e) => { if (e.key === 'Enter') onAdicionar(); }}
           placeholder={`Novo item...`}
-          className="flex-1 p-2.5 border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none"
+          className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
         />
         <button onClick={onAdicionar} className={`${botaoCls('primario', 'sm')} shrink-0`}>
           Adicionar
@@ -112,7 +112,7 @@ function PainelCatalogo({
                   {item.nome}
                 </span>
               )}
-              <button onClick={() => onAlternarAtivo(item)} className={`shrink-0 text-[11px] font-bold px-2 py-1 rounded-full border ${item.ativo ? 'bg-green-50 text-green-700 border-green-200' : 'bg-gray-100 text-gray-500 border-gray-300'}`}>
+              <button onClick={() => onAlternarAtivo(item)} className={`shrink-0 text-[11px] font-bold px-2 py-1 rounded-full border ${item.ativo ? 'bg-green-50 text-green-700 border-green-200' : 'bg-surface-muted text-muted border-line-strong'}`}>
                 {item.ativo ? 'Ativo' : 'Inativo'}
               </button>
             </div>
@@ -476,14 +476,14 @@ export default function GestaoFreelancers() {
                 <input
                   type="text"
                   placeholder="Buscar por Nome ou Telefone..."
-                  className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink focus:border-accent outline-none transition-all"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                 />
               </div>
               <div className="w-full lg:w-56 shadow-sm">
                 <select
-                  className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-navy outline-none transition-all cursor-pointer focus:border-accent bg-surface-alt disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroSetorId}
                   onChange={(e) => setFiltroSetorId(e.target.value)}
                   disabled={!filtroEmpresaId}
@@ -495,7 +495,7 @@ export default function GestaoFreelancers() {
               </div>
               <div className="w-full lg:w-56 shadow-sm">
                 <select
-                  className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-navy outline-none transition-all cursor-pointer focus:border-accent bg-surface-alt disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroNivelId}
                   onChange={(e) => setFiltroNivelId(e.target.value)}
                   disabled={!filtroEmpresaId}
@@ -507,7 +507,7 @@ export default function GestaoFreelancers() {
               </div>
               <div className="w-full lg:w-56 shadow-sm">
                 <select
-                  className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-navy outline-none transition-all cursor-pointer focus:border-accent bg-surface-alt disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroEmpresaId ?? ''}
                   onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                   disabled={empresasCatalogoVisivel.length <= 1}
@@ -596,7 +596,7 @@ export default function GestaoFreelancers() {
               value={parametrosEmpresaId ?? ''}
               onChange={(e) => setParametrosEmpresaId(e.target.value ? Number(e.target.value) : null)}
               disabled={empresasCatalogoVisivel.length <= 1}
-              className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-navy outline-none focus:border-accent disabled:opacity-70 disabled:cursor-not-allowed"
+              className="text-sm disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             >
               {empresasCatalogoVisivel.length !== 1 && <option value="">-- Selecione --</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -733,27 +733,27 @@ export default function GestaoFreelancers() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="md:col-span-2">
                       <label className="block text-[12px] font-medium text-muted mb-1">Nome Completo</label>
-                      <input type="text" name="nome" value={editForm.nome || ''} onChange={handleEditChange} className="w-full p-2.5 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                      <input type="text" name="nome" value={editForm.nome || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">CPF</label>
-                      <input type="text" name="cpf" value={editForm.cpf || ''} onChange={handleEditChange} className="w-full p-2.5 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                      <input type="text" name="cpf" value={editForm.cpf || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">Data de Nascimento (AAAA-MM-DD)</label>
-                      <input type="date" name="data_nascimento" value={editForm.data_nascimento || ''} onChange={handleEditChange} className="w-full p-2.5 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                      <input type="date" name="data_nascimento" value={editForm.data_nascimento || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">WhatsApp</label>
-                      <input type="text" name="telefone" value={editForm.telefone || ''} onChange={handleEditChange} className="w-full p-2.5 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                      <input type="text" name="telefone" value={editForm.telefone || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">E-mail</label>
-                      <input type="email" name="email" value={editForm.email || ''} onChange={handleEditChange} className="w-full p-2.5 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                      <input type="email" name="email" value={editForm.email || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div className="md:col-span-2">
                       <label className="block text-[12px] font-medium text-muted mb-1">Endereço Completo</label>
-                      <input type="text" name="endereco" value={editForm.endereco || ''} onChange={handleEditChange} className="w-full p-2.5 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                      <input type="text" name="endereco" value={editForm.endereco || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                   </div>
 
@@ -761,7 +761,7 @@ export default function GestaoFreelancers() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-line pt-4">
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">Tipo de PIX</label>
-                      <select name="pix_tipo" value={editForm.pix_tipo || ''} onChange={handleEditChange} className="w-full p-2.5 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none">
+                      <select name="pix_tipo" value={editForm.pix_tipo || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                         <option value="CPF">CPF</option>
                         <option value="Celular">Celular</option>
                         <option value="E-mail">E-mail</option>
@@ -771,7 +771,7 @@ export default function GestaoFreelancers() {
                     </div>
                     <div className="md:col-span-2">
                       <label className="block text-[12px] font-medium text-muted mb-1">Chave PIX</label>
-                      <input type="text" name="pix_chave" value={editForm.pix_chave || ''} onChange={handleEditChange} className="w-full p-2.5 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none" />
+                      <input type="text" name="pix_chave" value={editForm.pix_chave || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div className="md:col-span-3">
                       <label className="block text-[11px] font-semibold text-sky-700 mb-1">Valor da Diária (Apenas números)</label>
@@ -789,7 +789,7 @@ export default function GestaoFreelancers() {
                           <select
                             value={editSetorNiveis[s.id] || ''}
                             onChange={(e) => setEditSetorNiveis(prev => ({ ...prev, [s.id]: e.target.value }))}
-                            className="w-full p-2.5 bg-surface-alt border border-line-strong rounded-lg text-xs font-semibold focus:border-accent outline-none"
+                            className="w-full text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                           >
                             <option value="">Não trabalho com o Item</option>
                             {niveisCatalogo.filter(n => n.empresa_id === modalOpen.free!.empresa_id && n.ativo).map(n => <option key={n.id} value={n.id}>{n.nome}</option>)}
@@ -802,7 +802,7 @@ export default function GestaoFreelancers() {
                   {/* Comentários */}
                   <div className="border-t border-line pt-4">
                     <label className="block text-[12px] font-medium text-muted mb-1">Comentários e Experiência</label>
-                    <textarea name="comentarios" rows={3} value={editForm.comentarios || ''} onChange={handleEditChange} className="w-full p-2.5 bg-surface-alt border border-line-strong rounded-lg text-sm font-semibold focus:border-accent outline-none resize-none"></textarea>
+                    <textarea name="comentarios" rows={3} value={editForm.comentarios || ''} onChange={handleEditChange} className="w-full text-sm resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"></textarea>
                   </div>
                 </div>
               )}

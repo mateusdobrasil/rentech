@@ -501,15 +501,15 @@ export default function PainelFinanceiro() {
         <Image src={logoColorido} alt="Rentech Logo" width={180} height={55} className="print:grayscale" />
         <div className="text-right">
           <h1 className="text-2xl font-semibold">RECIBO</h1>
-          <p className="text-lg font-semibold text-gray-700">
+          <p className="text-lg font-semibold text-ink">
             Nº da OP: <span className="text-black">#{op.numero_op}</span>
             <span className="text-sm font-normal ml-2">/ OS: {op.os_numero || 'S/N'}</span>
           </p>
         </div>
       </div>
 
-      <div className="bg-gray-100 border border-gray-400 p-5 rounded-lg flex justify-between items-center mb-10 print:bg-gray-100">
-        <span className="text-sm font-semibold uppercase tracking-widest text-gray-600">Valor Deste Recibo</span>
+      <div className="bg-surface-muted border border-line-strong p-5 rounded-lg flex justify-between items-center mb-10 print:bg-surface-muted">
+        <span className="text-sm font-semibold uppercase tracking-widest text-muted">Valor Deste Recibo</span>
         <span className="text-4xl font-bold">{formatarMoeda(op.total_geral)}</span>
       </div>
 
@@ -523,7 +523,7 @@ export default function PainelFinanceiro() {
       </div>
 
       <div className="mb-16">
-        <h4 className="font-bold text-xs mb-3 border-b border-gray-400 pb-2">Detalhamento dos Serviços</h4>
+        <h4 className="font-bold text-xs mb-3 border-b border-line-strong pb-2">Detalhamento dos Serviços</h4>
         <table className={tab.tabela}>
           <thead>
             <tr className={tab.cabecalho}>
@@ -535,7 +535,7 @@ export default function PainelFinanceiro() {
           </thead>
           <tbody>
             {op.itens?.map((it, idx) => (
-              <tr key={idx} className="border-b border-gray-300">
+              <tr key={idx} className="border-b border-line-strong">
                 <td className="py-3 uppercase">{it.descricao}</td>
                 <td className="py-3 text-center">{it.qtd}</td>
                 <td className="py-3 text-right">{formatarMoeda(it.valor_unitario)}</td>
@@ -863,7 +863,7 @@ export default function PainelFinanceiro() {
         {/* Modal: Preview do Recibo */}
         {modalRecibo.open && modalRecibo.op && (
           <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
-            <div className="bg-gray-100 rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[95vh]">
+            <div className="bg-surface-muted rounded-xl shadow-2xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[95vh]">
               <div className="bg-navy p-4 flex justify-between items-center text-white flex-shrink-0">
                 <h3 className="font-bold text-sm"><Icone emoji="📄" /> Gerador de Recibo de Pagamento</h3>
                 <div className="flex gap-3">
@@ -875,7 +875,7 @@ export default function PainelFinanceiro() {
                   </button>
                 </div>
               </div>
-              <div className="p-6 overflow-y-auto flex justify-center bg-gray-200">
+              <div className="p-6 overflow-y-auto flex justify-center bg-line">
                 <div className="bg-white shadow-xl">
                   {renderReciboLayout(modalRecibo.op)}
                 </div>

@@ -83,7 +83,7 @@ function SolicitarAcesso() {
               <input
                 type="text"
                 placeholder="000.000.000-00"
-                className="h-11 w-full px-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none"
+                className="h-11 w-full text-[15px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={formatarCpf(cpf)}
                 onChange={(e) => setCpf(somenteDigitos(e.target.value).slice(0, 11))}
                 maxLength={14}
@@ -110,7 +110,7 @@ function SolicitarAcesso() {
               <input
                 type="text"
                 placeholder="000000"
-                className="h-12 w-full px-3 border border-line-strong rounded-lg text-lg font-semibold tracking-[0.5em] text-center text-ink bg-white focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none"
+                className="h-12 w-full text-lg tracking-[0.5em] text-center py-3 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={codigo}
                 onChange={(e) => setCodigo(somenteDigitos(e.target.value).slice(0, 6))}
                 maxLength={6}
@@ -135,7 +135,7 @@ function SolicitarAcesso() {
               <label className="block text-[12px] font-medium text-muted mb-1">{redefinindo ? 'Senha nova' : 'Crie uma senha'} (mín. 8 caracteres)</label>
               <input
                 type="password"
-                className="h-11 w-full px-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none"
+                className="h-11 w-full text-[15px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
               />
@@ -144,7 +144,7 @@ function SolicitarAcesso() {
               <label className="block text-[12px] font-medium text-muted mb-1">Confirme a senha</label>
               <input
                 type="password"
-                className="h-11 w-full px-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none"
+                className="h-11 w-full text-[15px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={confirmarSenha}
                 onChange={(e) => setConfirmarSenha(e.target.value)}
               />

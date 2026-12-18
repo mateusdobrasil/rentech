@@ -114,23 +114,23 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-sm font-semibold text-navy">{dataBR}</h3>
-            <p className="text-[12px] text-gray-500 font-medium">{falta ? 'Falta' : 'Ponto incompleto'}</p>
+            <p className="text-[12px] text-muted font-medium">{falta ? 'Falta' : 'Ponto incompleto'}</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">✕</button>
+          <button onClick={onClose} className="text-subtle hover:text-muted text-xl leading-none">✕</button>
         </div>
 
         {sucesso ? (
           <div className="text-center py-4">
             <div className="text-4xl mb-2"><Icone emoji="✅" /></div>
             <p className="text-sm font-semibold text-navy mb-1">Solicitação enviada!</p>
-            <p className="text-xs text-gray-500 mb-4">Ela segue para análise do RH/gestor. Você será avisado pelo WhatsApp quando for decidida.</p>
+            <p className="text-xs text-muted mb-4">Ela segue para análise do RH/gestor. Você será avisado pelo WhatsApp quando for decidida.</p>
             <button onClick={onClose} className={`${botaoCls('primario', 'lg')} w-full`}>
               Fechar
             </button>
           </div>
         ) : modo === 'menu' ? (
           <div className="space-y-2">
-            <p className="text-xs text-gray-500 font-medium mb-3">
+            <p className="text-xs text-muted font-medium mb-3">
               {falta
                 ? 'Você pode pedir abono do dia inteiro, ou incluir uma batida que esqueceu de registrar.'
                 : 'Informe o horário da batida que você esqueceu. O sistema organiza entrada e saída pela ordem dos horários.'}
@@ -146,7 +146,7 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
                   Batida às {sol.horario_solicitado}{sol.dia_seguinte ? ' (madrugada seguinte)' : ''}
                 </span>
                 <span className={`block text-[11px] font-semibold mt-0.5 ${STATUS_COR[sol.status]}`}>{STATUS_LABEL[sol.status]}</span>
-                {sol.status === 'REJEITADA' && sol.motivo_rejeicao && <span className="block text-[11px] text-gray-500 mt-0.5">{sol.motivo_rejeicao}</span>}
+                {sol.status === 'REJEITADA' && sol.motivo_rejeicao && <span className="block text-[11px] text-muted mt-0.5">{sol.motivo_rejeicao}</span>}
               </div>
             ))}
 
@@ -158,7 +158,7 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
                 <span className="block text-sm font-semibold text-navy">Incluir batida esquecida</span>
               </button>
             ) : !falta && (
-              <p className="text-xs text-gray-400 font-medium">O dia já tem {MAX_BATIDAS_DIA} batidas (contando pedidos em análise). Se alguma está errada, fale com o RH.</p>
+              <p className="text-xs text-subtle font-medium">O dia já tem {MAX_BATIDAS_DIA} batidas (contando pedidos em análise). Se alguma está errada, fale com o RH.</p>
             )}
 
             {falta && (
@@ -174,17 +174,17 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
           </div>
         ) : modo === 'justificar' ? (
           <div className="space-y-3">
-            <p className="text-xs text-gray-500 font-semibold ">Incluir batida esquecida</p>
-            {batidasDoDia.length > 0 && <p className="text-xs text-gray-500">Batidas do dia: {batidasDoDia.join(', ')}</p>}
+            <p className="text-xs text-muted font-semibold ">Incluir batida esquecida</p>
+            {batidasDoDia.length > 0 && <p className="text-xs text-muted">Batidas do dia: {batidasDoDia.join(', ')}</p>}
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Horário da batida</label>
               <input
                 type="time" value={horario} onChange={e => setHorario(e.target.value)}
-                className="h-11 w-full px-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none"
+                className="h-11 w-full text-[15px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
             </div>
             {madrugada && (
-              <label className="flex items-start gap-2 p-3 rounded-lg border-2 border-line text-xs font-semibold text-navy cursor-pointer">
+              <label className="flex items-start gap-2 p-3 rounded-lg border border-line text-xs font-semibold text-navy cursor-pointer">
                 <input type="checkbox" checked={diaSeguinte} onChange={e => setDiaSeguinte(e.target.checked)} className="mt-0.5" />
                 <span>Foi na madrugada seguinte ({dataSeguinteBR}), fechando o turno deste dia</span>
               </label>
@@ -194,7 +194,7 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
               <textarea
                 value={motivo} onChange={e => setMotivo(e.target.value)} rows={3}
                 placeholder="Ex: esqueci de bater o ponto"
-                className="w-full p-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none resize-none"
+                className="w-full text-[15px] resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
             </div>
             {erro && <p className="text-xs text-red-600 font-semibold">{erro}</p>}
@@ -215,13 +215,13 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
               <textarea
                 value={motivo} onChange={e => setMotivo(e.target.value)} rows={3}
                 placeholder="Ex: atestado médico, falta justificada"
-                className="w-full p-3 border border-line-strong rounded-lg text-[15px] text-ink bg-white placeholder:text-subtle focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none resize-none"
+                className="w-full text-[15px] resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
             </div>
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Atestado (opcional)</label>
               {atestado ? (
-                <div className="flex items-center justify-between gap-2 p-3 border-2 border-line rounded-lg bg-surface-alt">
+                <div className="flex items-center justify-between gap-2 p-3 border border-line rounded-lg bg-surface-alt">
                   <span className="text-xs font-semibold text-navy truncate"><Icone emoji="📎" /> {atestado.name}</span>
                   <button type="button" onClick={() => setAtestado(null)} className="text-[11px] font-bold text-red-600 shrink-0">Remover</button>
                 </div>
@@ -231,7 +231,7 @@ export default function JustificarPonto({ accessToken, dataIso, reg, falta, soli
                   <input type="file" accept="image/*,application/pdf" className="hidden" onChange={e => { setAtestado(e.target.files?.[0] || null); e.target.value = ''; }} />
                 </label>
               )}
-              <p className="text-[11px] text-gray-400 mt-1">Até {LIMITE_ATESTADO_MB} MB. Só o RH vê o atestado. Sem anexo, o pedido segue para análise do mesmo jeito.</p>
+              <p className="text-[11px] text-subtle mt-1">Até {LIMITE_ATESTADO_MB} MB. Só o RH vê o atestado. Sem anexo, o pedido segue para análise do mesmo jeito.</p>
             </div>
             {erro && <p className="text-xs text-red-600 font-semibold">{erro}</p>}
             <div className="flex gap-2 pt-1">

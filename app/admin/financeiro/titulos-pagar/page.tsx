@@ -21,7 +21,7 @@ import { Icone } from '../../../components/ui/Icone';
 // Contas a Pagar próprio + Recorrentes + OP (Financeiro completo, 2026-11-20).
 const FORMAS = ['BOLETO', 'TRANSFERÊNCIA', 'PIX', 'DÉBITO AUTOMÁTICO', 'CARTÃO', 'DINHEIRO'];
 const PERIODOS: Record<string, string> = { MENSAL: 'Mensal', BIMESTRAL: 'Bimestral', TRIMESTRAL: 'Trimestral', SEMESTRAL: 'Semestral', ANUAL: 'Anual' };
-const ORIGEM: Record<string, { rot: string; cls: string }> = { MANUAL: { rot: 'lançada', cls: 'bg-slate-50 text-slate-600 ring-slate-200' }, OP: { rot: 'OP', cls: 'bg-blue-50 text-blue-700 ring-blue-200' }, RECORRENCIA: { rot: 'recorrente', cls: 'bg-violet-50 text-violet-700 ring-violet-200' } };
+const ORIGEM: Record<string, { rot: string; cls: string }> = { MANUAL: { rot: 'lançada', cls: 'bg-surface-alt text-muted ring-line' }, OP: { rot: 'OP', cls: 'bg-blue-50 text-blue-700 ring-blue-200' }, RECORRENCIA: { rot: 'recorrente', cls: 'bg-violet-50 text-violet-700 ring-violet-200' } };
 const num = (s: string) => { const x = Number(String(s || '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
 const vs = (v: number | null | undefined) => (v == null ? '' : numeroParaMoedaBR(v));
 const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
@@ -162,14 +162,14 @@ export default function TitulosPagarPage() {
       <input value={obj.fornecedor_nome} onChange={e => { set({ ...obj, fornecedor_nome: e.target.value, fornecedor_id: null }); setFornBusca(e.target.value); if (e.target.value.trim().length < 2) setFornAchados([]); }} placeholder="Busque no cadastro ou digite o nome" className={inp} />
       {fornAchados.length > 0 && (
         <div className="border border-line rounded-lg max-h-36 overflow-y-auto divide-y divide-line mt-1 font-normal">
-          {fornAchados.map(p => <button key={p.id} onClick={() => { set({ ...obj, fornecedor_id: p.id, fornecedor_nome: p.nome }); setFornAchados([]); setFornBusca(''); }} className="w-full text-left px-3 py-2 text-xs hover:bg-surface-alt"><strong>{p.nome}</strong> <span className="text-gray-400">{p.detalhe}</span></button>)}
+          {fornAchados.map(p => <button key={p.id} onClick={() => { set({ ...obj, fornecedor_id: p.id, fornecedor_nome: p.nome }); setFornAchados([]); setFornBusca(''); }} className="w-full text-left px-3 py-2 text-xs hover:bg-surface-alt"><strong>{p.nome}</strong> <span className="text-subtle">{p.detalhe}</span></button>)}
         </div>
       )}
       {obj.fornecedor_id && <span className="text-[11px] text-emerald-700 font-normal">ligado ao cadastro</span>}
     </div>
   );
   const kpi = (rot: string, v: { qtd: number; valor: number } | undefined, tom: string) => (
-    <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className={`text-xl font-bold ${tom}`}>{v ? formatarMoeda(v.valor) : '—'}</p><p className="text-[12px] font-medium text-gray-500 mt-1">{rot} {v ? `· ${v.qtd}` : ''}</p></div>
+    <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className={`text-xl font-bold ${tom}`}>{v ? formatarMoeda(v.valor) : '—'}</p><p className="text-[12px] font-medium text-muted mt-1">{rot} {v ? `· ${v.qtd}` : ''}</p></div>
   );
 
   return (
@@ -182,12 +182,12 @@ export default function TitulosPagarPage() {
         <div className="max-w-7xl mx-auto space-y-5">
           <div className="flex flex-wrap gap-2 items-center">
             <div className="flex rounded-lg border border-line overflow-hidden text-[11px] font-semibold bg-white">
-              {([['contas', 'Contas'], ['recorrentes', 'Recorrentes'], ['virada', 'Virada da chave']] as const).map(([v, r]) => <button key={v} onClick={() => setAba(v)} className={`px-4 py-2.5 ${aba === v ? 'bg-emerald-700 text-white' : 'text-gray-600 hover:bg-gray-50'}`}>{r}</button>)}
+              {([['contas', 'Contas'], ['recorrentes', 'Recorrentes'], ['virada', 'Virada da chave']] as const).map(([v, r]) => <button key={v} onClick={() => setAba(v)} className={`px-4 py-2.5 ${aba === v ? 'bg-emerald-700 text-white' : 'text-muted hover:bg-surface-alt'}`}>{r}</button>)}
             </div>
-            <select value={empresaId ?? ''} onChange={e => setEmpresaId(e.target.value ? Number(e.target.value) : null)} className="border border-line rounded-lg px-3 py-2 text-sm bg-white"><option value="">Todas as empresas</option>{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</select>
+            <select value={empresaId ?? ''} onChange={e => setEmpresaId(e.target.value ? Number(e.target.value) : null)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"><option value="">Todas as empresas</option>{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</select>
             {aba === 'contas' && <button onClick={() => abrirTitulo()} className={`${btn} bg-navy text-white`}>+ Nova conta</button>}
             {aba === 'recorrentes' && <button onClick={() => abrirRec()} className={`${btn} bg-navy text-white`}>+ Nova recorrente</button>}
-            {carregando && <span className="text-xs text-gray-400">carregando…</span>}
+            {carregando && <span className="text-xs text-subtle">carregando…</span>}
           </div>
           {empresas.some(e => e.fonte === 'P2S') && aba !== 'virada' && (
             <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Transição: enquanto a fonte da empresa for o P2S, pagar aqui é ENSAIO — fica registrado, mas o caixa usa o pagamento lançado no P2S. Na virada da chave, os pagamentos daqui passam a movimentar o caixa.</p>
@@ -201,10 +201,10 @@ export default function TitulosPagarPage() {
                 {kpi('Pagas no mês', info?.kpis.pagosMes, 'text-emerald-700')}
               </div>
               <div className="bg-white rounded-xl border border-line shadow-sm p-3 flex flex-wrap gap-2 items-end">
-                <select value={status} onChange={e => setStatus(e.target.value)} className="border border-line rounded-lg px-3 py-2 text-sm"><option value="ABERTO">Em aberto</option><option value="VENCIDO">Vencidas</option><option value="PAGO">Pagas</option><option value="CANCELADO">Canceladas</option><option value="">Todas</option></select>
+                <select value={status} onChange={e => setStatus(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"><option value="ABERTO">Em aberto</option><option value="VENCIDO">Vencidas</option><option value="PAGO">Pagas</option><option value="CANCELADO">Canceladas</option><option value="">Todas</option></select>
                 <label className="text-[11px] font-semibold">Vencimento de<input type="date" value={de} onChange={e => setDe(e.target.value)} className="block border border-line rounded-lg px-2 py-1.5 text-xs" /></label>
                 <label className="text-[11px] font-semibold">até<input type="date" value={ate} onChange={e => setAte(e.target.value)} className="block border border-line rounded-lg px-2 py-1.5 text-xs" /></label>
-                <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar fornecedor, descrição, documento…" className="flex-1 min-w-[200px] border border-line rounded-lg px-3 py-2 text-sm" />
+                <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar fornecedor, descrição, documento…" className="flex-1 min-w-[200px] text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 <button onClick={exportar} disabled={!titulos.length} className={`${btn} bg-white border border-line`}>Excel</button>
               </div>
               <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
@@ -213,7 +213,7 @@ export default function TitulosPagarPage() {
                     <th className={tab.th}>Vencimento</th><th className={tab.th}>Fornecedor / descrição</th><th className={tab.th}>Classificação</th><th className={`${tab.th} text-right`}>Valor</th><th className={tab.th}>Situação</th><th className={tab.th}></th>
                   </tr></thead>
                   <tbody>
-                    {!carregando && !titulos.length && <tr><td colSpan={6} className="p-8 text-center text-gray-400">Nenhuma conta nesse filtro.</td></tr>}
+                    {!carregando && !titulos.length && <tr><td colSpan={6} className="p-8 text-center text-subtle">Nenhuma conta nesse filtro.</td></tr>}
                     {titulos.map(x => {
                       const vencida = x.status === 'ABERTO' && x.vencimento < hoje;
                       return (
@@ -221,22 +221,22 @@ export default function TitulosPagarPage() {
                           <td className={`p-3 whitespace-nowrap font-semibold ${vencida ? 'text-red-600' : ''}`}>{formatarDataBR(x.vencimento)}</td>
                           <td className="px-3 py-2.5 min-w-[240px]">
                             <p className="font-semibold">{x.fornecedor_nome} <span className={`ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${ORIGEM[x.origem]?.cls}`}>{ORIGEM[x.origem]?.rot}</span> <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(x.empresa_id)}`}>{nomeEmpresa(x.empresa_id)}</span></p>
-                            <p className="text-[11px] text-gray-500">{x.descricao}{x.documento ? ` · ${x.documento}` : ''}{x.forma_pagamento ? ` · ${x.forma_pagamento}` : ''}</p>
+                            <p className="text-[11px] text-muted">{x.descricao}{x.documento ? ` · ${x.documento}` : ''}{x.forma_pagamento ? ` · ${x.forma_pagamento}` : ''}</p>
                           </td>
-                          <td className="px-3 py-2.5 text-gray-600 min-w-[160px]">{x.classificacao || <span className="text-amber-700">sem classificação</span>}</td>
+                          <td className="px-3 py-2.5 text-muted min-w-[160px]">{x.classificacao || <span className="text-amber-700">sem classificação</span>}</td>
                           <td className="px-3 py-2.5 text-right font-bold whitespace-nowrap">{formatarMoeda(x.valor)}</td>
                           <td className="px-3 py-2.5 whitespace-nowrap">
                             {x.status === 'PAGO' ? <span className="text-emerald-700 font-semibold">pago {formatarDataBR(x.data_pagamento)}{x.conta_pagamento ? ` · ${x.conta_pagamento}` : ''}</span>
-                              : x.status === 'CANCELADO' ? <span className="text-gray-400">cancelada</span>
-                                : vencida ? <span className="text-red-600 font-semibold">vencida</span> : <span className="text-gray-600">em aberto</span>}
+                              : x.status === 'CANCELADO' ? <span className="text-subtle">cancelada</span>
+                                : vencida ? <span className="text-red-600 font-semibold">vencida</span> : <span className="text-muted">em aberto</span>}
                           </td>
                           <td className="px-3 py-2.5 whitespace-nowrap text-right space-x-2">
-                            <button onClick={() => setAnexosDe(x)} title="Anexos (boleto, nota, comprovante)" className={`text-[11px] font-bold ${(x.anexos || []).length || x.op_id ? 'text-accent' : 'text-gray-300 hover:text-accent'}`}><Icone emoji="📎" />{(x.anexos || []).length ? ` ${x.anexos.length}` : ''}</button>
+                            <button onClick={() => setAnexosDe(x)} title="Anexos (boleto, nota, comprovante)" className={`text-[11px] font-bold ${(x.anexos || []).length || x.op_id ? 'text-accent' : 'text-subtle hover:text-accent'}`}><Icone emoji="📎" />{(x.anexos || []).length ? ` ${x.anexos.length}` : ''}</button>
                             {x.status === 'ABERTO' && x.origem !== 'OP' && <button onClick={() => abrirBaixa(x)} className="text-[11px] font-bold text-white bg-emerald-700 px-3 py-1.5 rounded-lg">Pagar</button>}
-                            {x.status === 'ABERTO' && x.origem === 'OP' && <span className="text-[11px] text-gray-400">paga pela OP</span>}
+                            {x.status === 'ABERTO' && x.origem === 'OP' && <span className="text-[11px] text-subtle">paga pela OP</span>}
                             {x.status === 'ABERTO' && x.origem !== 'OP' && <button onClick={() => abrirTitulo(x)} className="text-[11px] font-bold text-accent">editar</button>}
-                            {x.status === 'ABERTO' && x.origem !== 'OP' && <button onClick={() => cancelar(x)} className="text-[11px] font-bold text-gray-400 hover:text-red-500">cancelar</button>}
-                            {x.status === 'PAGO' && x.origem !== 'OP' && <button onClick={() => estornar(x)} className="text-[11px] font-bold text-gray-400 hover:text-red-500">estornar</button>}
+                            {x.status === 'ABERTO' && x.origem !== 'OP' && <button onClick={() => cancelar(x)} className="text-[11px] font-bold text-subtle hover:text-red-500">cancelar</button>}
+                            {x.status === 'PAGO' && x.origem !== 'OP' && <button onClick={() => estornar(x)} className="text-[11px] font-bold text-subtle hover:text-red-500">estornar</button>}
                           </td>
                         </tr>
                       );
@@ -254,10 +254,10 @@ export default function TitulosPagarPage() {
                   <th className={tab.th}>Conta recorrente</th><th className={tab.th}>Periodicidade</th><th className={`${tab.th} text-right`}>Valor base</th><th className={tab.th}>Próximo vencimento</th><th className={tab.th}>Vigência</th><th className={tab.th}></th>
                 </tr></thead>
                 <tbody>
-                  {!(info?.recorrencias || []).length && <tr><td colSpan={6} className="p-8 text-center text-gray-400">Nenhuma conta recorrente. Cadastre aluguel, luz, água, internet, sistemas, contador… — os vencimentos aparecem sozinhos em Contas para pagar.</td></tr>}
+                  {!(info?.recorrencias || []).length && <tr><td colSpan={6} className="p-8 text-center text-subtle">Nenhuma conta recorrente. Cadastre aluguel, luz, água, internet, sistemas, contador… — os vencimentos aparecem sozinhos em Contas para pagar.</td></tr>}
                   {(info?.recorrencias || []).map((r: any) => (
                     <tr key={r.id} className={`border-t border-line ${r.ativa ? '' : 'opacity-50'}`}>
-                      <td className="px-3 py-2.5"><p className="font-semibold">{r.descricao}</p><p className="text-[11px] text-gray-500">{[r.fornecedor_nome, r.subcentro_nome, nomeEmpresa(r.empresa_id)].filter(Boolean).join(' · ')}</p></td>
+                      <td className="px-3 py-2.5"><p className="font-semibold">{r.descricao}</p><p className="text-[11px] text-muted">{[r.fornecedor_nome, r.subcentro_nome, nomeEmpresa(r.empresa_id)].filter(Boolean).join(' · ')}</p></td>
                       <td className="px-3 py-2.5">{PERIODOS[r.periodicidade]} · dia {r.dia_vencimento}</td>
                       <td className="px-3 py-2.5 text-right font-semibold">{formatarMoeda(r.valor)}</td>
                       <td className="px-3 py-2.5">{r.proximo ? <>{formatarDataBR(r.proximo.vencimento)} · {formatarMoeda(Number(r.proximo.valor))}</> : '—'}</td>
@@ -267,21 +267,21 @@ export default function TitulosPagarPage() {
                   ))}
                 </tbody>
               </table>
-              <p className="p-3 text-[11px] text-gray-500">Os vencimentos dos próximos 45 dias viram contas a pagar sozinhos (uma por vencimento). Conta de valor variável (luz, água): ajuste o valor da conta do mês em Contas antes de pagar.</p>
+              <p className="p-3 text-[11px] text-muted">Os vencimentos dos próximos 45 dias viram contas a pagar sozinhos (uma por vencimento). Conta de valor variável (luz, água): ajuste o valor da conta do mês em Contas antes de pagar.</p>
             </div>
           )}
 
           {aba === 'virada' && (
             <div className="bg-white rounded-xl border border-line shadow-sm p-5 space-y-4">
-              <p className="text-sm text-gray-700">Enquanto o P2S é oficial, o financeiro de cada empresa roda <strong>em paralelo</strong>: caixa, fluxo e DRE usam os pagamentos/recebimentos do P2S. Na virada da chave, passam a usar as contas a pagar/receber do sistema e os pagamentos daqui movimentam o caixa.</p>
+              <p className="text-sm text-ink">Enquanto o P2S é oficial, o financeiro de cada empresa roda <strong>em paralelo</strong>: caixa, fluxo e DRE usam os pagamentos/recebimentos do P2S. Na virada da chave, passam a usar as contas a pagar/receber do sistema e os pagamentos daqui movimentam o caixa.</p>
               {empresas.map(e => (
                 <div key={e.id} className="flex flex-col md:flex-row md:items-center justify-between gap-3 border border-line rounded-lg p-4">
-                  <div><p className="font-bold text-navy">{e.nome}</p><p className="text-xs text-gray-500">Fonte atual: <strong className={e.fonte === 'SISTEMA' ? 'text-emerald-700' : 'text-amber-700'}>{e.fonte === 'SISTEMA' ? 'SISTEMA (rentech-web)' : 'P2S (paralelo)'}</strong></p></div>
+                  <div><p className="font-bold text-navy">{e.nome}</p><p className="text-xs text-muted">Fonte atual: <strong className={e.fonte === 'SISTEMA' ? 'text-emerald-700' : 'text-amber-700'}>{e.fonte === 'SISTEMA' ? 'SISTEMA (rentech-web)' : 'P2S (paralelo)'}</strong></p></div>
                   {info?.podeVirarChave
                     ? (e.fonte === 'SISTEMA'
-                      ? <button onClick={() => virar(e, 'P2S')} className={`${btn} bg-white border border-line text-gray-600`}>Voltar ao P2S</button>
+                      ? <button onClick={() => virar(e, 'P2S')} className={`${btn} bg-white border border-line text-muted`}>Voltar ao P2S</button>
                       : <button onClick={() => virar(e, 'SISTEMA')} className={`${btn} bg-red-600 text-white`}>Virar a chave</button>)
-                    : <span className="text-xs text-gray-400">só o Administrador</span>}
+                    : <span className="text-xs text-subtle">só o Administrador</span>}
                 </div>
               ))}
             </div>

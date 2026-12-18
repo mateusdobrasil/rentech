@@ -99,7 +99,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
               <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${STATUS[c.status as keyof typeof STATUS]?.cor}`}>{STATUS[c.status as keyof typeof STATUS]?.rotulo}</span>
               {prio && <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full border ${prio.cor}`}>{prio.rotulo}</span>}
               {d.area && <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full text-white" style={{ background: d.area.cor }}><Icone emoji={d.area?.icone} /> {d.area.nome}</span>}
-              {c.categoria && <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-surface-muted text-slate-600">{c.categoria}</span>}
+              {c.categoria && <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-surface-muted text-muted">{c.categoria}</span>}
               {empresa && <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${corSeloEmpresa(empresa.id)}`}>{empresa.nome}</span>}
               {prazo && <span className={`text-[11px] ${prazo.cor}`}><Icone emoji="⏱" /> {prazo.texto}</span>}
             </div>
@@ -110,7 +110,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                 <strong className="text-navy">{c.solicitante_nome}</strong>
                 <span>{dataHora(c.created_at)}</span>
               </div>
-              <p className="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed">{c.descricao}</p>
+              <p className="text-sm text-ink whitespace-pre-wrap break-words leading-relaxed">{c.descricao}</p>
               <ListaAnexos anexos={c.anexos || []} urls={d.urls} />
             </div>
 
@@ -135,7 +135,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                         <strong className="text-navy">{m.autor_nome}{ehNota && <span className="ml-1.5 text-amber-700 text-[11px]"><Icone emoji="🔒" /> nota interna</span>}</strong>
                         <span className="text-subtle">{dataHora(m.created_at)}</span>
                       </div>
-                      <p className="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed">{m.texto}</p>
+                      <p className="text-sm text-ink whitespace-pre-wrap break-words leading-relaxed">{m.texto}</p>
                       <ListaAnexos anexos={m.anexos || []} urls={d.urls} />
                     </div>
                   </div>
@@ -146,7 +146,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
 
             {/* solicitante: confirmar solução / reabrir */}
             {d.sou_solicitante && c.status === 'RESOLVIDO' && (
-              <div className="mt-5 border-2 border-emerald-200 bg-emerald-50 rounded-lg p-4">
+              <div className="mt-5 border border-emerald-200 bg-emerald-50 rounded-lg p-4">
                 {reabrir === null ? (
                   <>
                     <div className="font-semibold text-emerald-800 text-sm">Ficou resolvido?</div>
@@ -158,7 +158,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                       ))}
                     </div>
                     <input value={comentario} onChange={e => setComentario(e.target.value)} placeholder="Comentário (opcional)" maxLength={2000}
-                      className="w-full mt-3 border border-emerald-200 bg-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+                      className="w-full mt-3 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     <div className="flex flex-wrap gap-2 mt-3">
                       <button disabled={!nota || enviando} onClick={() => executar({ acao: 'FECHAR', avaliacao: nota, comentario }, 'Obrigado! Chamado fechado.')}
                         className={botaoCls('sucesso', 'sm')}>Confirmar e fechar</button>
@@ -169,7 +169,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                   <>
                     <div className="font-semibold text-navy text-sm">Reabrir chamado</div>
                     <textarea value={reabrir} onChange={e => setReabrir(e.target.value)} rows={3} autoFocus placeholder="O que ainda não ficou resolvido?"
-                      className="w-full mt-2 border border-line-strong bg-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent" />
+                      className="w-full mt-2 text-sm py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     <div className="flex gap-2 mt-2">
                       <button disabled={!reabrir.trim() || enviando} onClick={async () => { if (await executar({ acao: 'REABRIR', motivo: reabrir }, 'Chamado reaberto.')) setReabrir(null); }}
                         className={botaoCls('primario', 'sm')}>Reabrir</button>

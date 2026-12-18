@@ -230,9 +230,9 @@ export default function MinhaConta() {
           </div>
 
           <div className="bg-white p-5 rounded-xl shadow-sm border border-line space-y-4">
-            <div className="border-b border-gray-100 pb-2">
+            <div className="border-b border-line pb-2">
               <h2 className="text-base font-semibold text-navy">Tema da Tela</h2>
-              <p className="text-[12px] text-gray-400 font-medium mt-0.5">Fica salvo no seu usuário e vale em qualquer aparelho</p>
+              <p className="text-[12px] text-subtle font-medium mt-0.5">Fica salvo no seu usuário e vale em qualquer aparelho</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {([
@@ -267,31 +267,31 @@ export default function MinhaConta() {
           </div>
 
           <div className="bg-white p-5 rounded-xl shadow-sm border border-line space-y-4">
-            <div className="border-b border-gray-100 pb-2">
+            <div className="border-b border-line pb-2">
               <h2 className="text-base font-semibold text-navy">Alterar Senha</h2>
-              <p className="text-[12px] text-gray-400 font-medium mt-0.5">Defina uma nova senha para o seu acesso</p>
+              <p className="text-[12px] text-subtle font-medium mt-0.5">Defina uma nova senha para o seu acesso</p>
             </div>
 
             <div>
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">Nova Senha</label>
+              <label className="block text-[12px] font-medium text-muted mb-1">Nova Senha</label>
               <input
                 type="password"
                 placeholder="Mínimo 8 caracteres"
                 value={novaSenha}
                 onChange={e => setNovaSenha(e.target.value)}
-                className="w-full p-3 border-2 border-line-strong rounded-lg text-sm font-semibold bg-gray-50 text-navy outline-none focus:border-accent"
+                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
             </div>
 
             <div>
-              <label className="block text-[12px] font-medium text-gray-500 mb-1">Confirmar Nova Senha</label>
+              <label className="block text-[12px] font-medium text-muted mb-1">Confirmar Nova Senha</label>
               <input
                 type="password"
                 placeholder="Repita a nova senha"
                 value={confirmarSenha}
                 onChange={e => setConfirmarSenha(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && alterarSenha()}
-                className="w-full p-3 border-2 border-line-strong rounded-lg text-sm font-semibold bg-gray-50 text-navy outline-none focus:border-accent"
+                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
             </div>
 
@@ -305,21 +305,21 @@ export default function MinhaConta() {
           </div>
 
           <div className="bg-white p-5 rounded-xl shadow-sm border border-line space-y-4">
-            <div className="border-b border-gray-100 pb-2 flex items-center justify-between">
+            <div className="border-b border-line pb-2 flex items-center justify-between">
               <div>
                 <h2 className="text-base font-semibold text-navy"><Icone emoji="🔐" /> Autenticação em Duas Etapas</h2>
-                <p className="text-[12px] text-gray-400 font-medium mt-0.5">Obrigatória para acessar a área Financeira</p>
+                <p className="text-[12px] text-subtle font-medium mt-0.5">Obrigatória para acessar a área Financeira</p>
               </div>
               {!carregandoMfa && fatorMfa && !ativacaoMfa && (
                 <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 shrink-0">✓ Ativado</span>
               )}
             </div>
 
-            {carregandoMfa && <p className="text-xs text-gray-400 text-center py-2">Carregando...</p>}
+            {carregandoMfa && <p className="text-xs text-subtle text-center py-2">Carregando...</p>}
 
             {!carregandoMfa && !ativacaoMfa && !fatorMfa && (
               <div className="text-center py-2">
-                <p className="text-xs text-gray-500 mb-4">Ative um aplicativo autenticador (Google Authenticator, Authy, etc.) para proteger seu acesso ao Financeiro com um código extra.</p>
+                <p className="text-xs text-muted mb-4">Ative um aplicativo autenticador (Google Authenticator, Authy, etc.) para proteger seu acesso ao Financeiro com um código extra.</p>
                 <button onClick={iniciarAtivacaoMfa} className={`${botaoCls('primario', 'sm')} w-full`}>
                   <Icone emoji="🔐" /> Ativar 2FA
                 </button>
@@ -328,7 +328,7 @@ export default function MinhaConta() {
 
             {!carregandoMfa && !ativacaoMfa && fatorMfa && (
               <div className="text-center py-2">
-                <p className="text-xs text-gray-500 mb-4">Seu acesso à área Financeira está protegido por um código de verificação adicional.</p>
+                <p className="text-xs text-muted mb-4">Seu acesso à área Financeira está protegido por um código de verificação adicional.</p>
                 <button onClick={desativarMfa} disabled={processandoMfa} className={`${botaoCls('secundario', 'sm')} w-full`}>
                   {processandoMfa ? '...' : 'Desativar 2FA'}
                 </button>
@@ -337,22 +337,22 @@ export default function MinhaConta() {
 
             {ativacaoMfa && (
               <div className="space-y-3">
-                <p className="text-xs text-gray-500 text-center">Escaneie o QR code com seu aplicativo autenticador, ou digite o código manualmente.</p>
+                <p className="text-xs text-muted text-center">Escaneie o QR code com seu aplicativo autenticador, ou digite o código manualmente.</p>
                 <div className="flex justify-center">
-                  <img src={ativacaoMfa.qrCode} alt="QR code para ativar 2FA" className="w-40 h-40 border border-gray-200 rounded-lg" />
+                  <img src={ativacaoMfa.qrCode} alt="QR code para ativar 2FA" className="w-40 h-40 border border-line rounded-lg" />
                 </div>
-                <div className="bg-gray-50 rounded-lg p-2 text-center">
-                  <p className="text-[12px] font-medium text-gray-400 mb-1">Código manual</p>
+                <div className="bg-surface-alt rounded-lg p-2 text-center">
+                  <p className="text-[12px] font-medium text-subtle mb-1">Código manual</p>
                   <p className="text-xs font-mono font-semibold text-navy break-all">{ativacaoMfa.segredo}</p>
                 </div>
                 <div>
-                  <label className="block text-[12px] font-medium text-gray-500 mb-1">Código de 6 dígitos do app</label>
+                  <label className="block text-[12px] font-medium text-muted mb-1">Código de 6 dígitos do app</label>
                   <input
                     type="text" inputMode="numeric" maxLength={6} value={codigoMfa} autoFocus
                     onChange={e => setCodigoMfa(e.target.value.replace(/\D/g, ''))}
                     onKeyDown={e => e.key === 'Enter' && confirmarAtivacaoMfa()}
                     placeholder="000000"
-                    className="w-full text-center text-xl font-bold tracking-[0.4em] p-3 border-2 border-line-strong rounded-lg outline-none focus:border-accent"
+                    className="w-full text-center text-xl tracking-[0.4em] py-3 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   />
                 </div>
                 {erroMfa && <p className="text-xs text-red-600 font-semibold text-center">{erroMfa}</p>}

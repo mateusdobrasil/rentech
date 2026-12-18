@@ -127,7 +127,7 @@ export default function AreasSuportePage() {
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {semAtendente
                     ? <span className="text-[11px] font-bold text-red-600 bg-red-50 px-2 py-1 rounded-lg"><Icone emoji="⚠" /> Sem atendentes — chamados ficam sem aviso</span>
-                    : a.membros.map(m => <span key={m.perfil_id} className="text-[11px] font-semibold bg-surface-muted text-slate-600 px-2 py-0.5 rounded-full">{usuarioPor.get(m.perfil_id)?.nome?.split(' ').slice(0, 2).join(' ') || '—'}{!m.receber_avisos && <> <Icone emoji="🔕" /></>}</span>)}
+                    : a.membros.map(m => <span key={m.perfil_id} className="text-[11px] font-semibold bg-surface-muted text-muted px-2 py-0.5 rounded-full">{usuarioPor.get(m.perfil_id)?.nome?.split(' ').slice(0, 2).join(' ') || '—'}{!m.receber_avisos && <> <Icone emoji="🔕" /></>}</span>)}
                 </div>
 
                 <div className="mt-4 grid grid-cols-3 sm:grid-cols-5 gap-2 text-center">
@@ -147,7 +147,7 @@ export default function AreasSuportePage() {
       <Modal open={!!form} onClose={() => setForm(null)} title={form?.id ? `Editar área · ${form.nome}` : 'Nova área'} maxWidthClassName="max-w-3xl"
         footer={
           <div className="flex flex-col-reverse sm:flex-row justify-between gap-3 items-center">
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-muted">
               <input type="checkbox" checked={form?.ativo ?? true} onChange={e => form && setForm({ ...form, ativo: e.target.checked })} />
               Área ativa (recebe chamados novos)
             </label>
@@ -161,11 +161,11 @@ export default function AreasSuportePage() {
             <div className="grid grid-cols-[64px_1fr_64px] gap-3 items-end">
               <label className="block">
                 <span className="text-[12px] font-medium text-muted">Ícone</span>
-                <input value={form.icone} onChange={e => setForm({ ...form, icone: e.target.value })} maxLength={8} className="w-full mt-1 border border-line-strong rounded-lg px-2 py-2 text-2xl text-center" />
+                <input value={form.icone} onChange={e => setForm({ ...form, icone: e.target.value })} maxLength={8} className="w-full mt-1 text-2xl text-center py-3 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </label>
               <label className="block">
                 <span className="text-[12px] font-medium text-muted">Nome *</span>
-                <input value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} maxLength={60} placeholder="Ex.: TI" className="w-full mt-1 border border-line-strong rounded-lg px-3 py-2.5 text-sm" />
+                <input value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} maxLength={60} placeholder="Ex.: TI" className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </label>
               <label className="block">
                 <span className="text-[12px] font-medium text-muted">Cor</span>
@@ -175,11 +175,11 @@ export default function AreasSuportePage() {
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_100px] gap-3">
               <label className="block">
                 <span className="text-[12px] font-medium text-muted">Descrição (aparece ao abrir chamado)</span>
-                <input value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} maxLength={400} className="w-full mt-1 border border-line-strong rounded-lg px-3 py-2.5 text-sm" />
+                <input value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} maxLength={400} className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </label>
               <label className="block">
                 <span className="text-[12px] font-medium text-muted">Ordem</span>
-                <input type="number" value={form.ordem} onChange={e => setForm({ ...form, ordem: Number(e.target.value) })} className="w-full mt-1 border border-line-strong rounded-lg px-3 py-2.5 text-sm" />
+                <input type="number" value={form.ordem} onChange={e => setForm({ ...form, ordem: Number(e.target.value) })} className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </label>
             </div>
 
@@ -187,7 +187,7 @@ export default function AreasSuportePage() {
               <span className="text-[12px] font-medium text-muted">Categorias</span>
               <div className="flex flex-wrap gap-2 mt-1.5">
                 {form.categorias.map(c => (
-                  <span key={c} className="inline-flex items-center gap-1 bg-surface-muted text-slate-700 text-xs font-semibold pl-3 pr-1.5 py-1 rounded-full">
+                  <span key={c} className="inline-flex items-center gap-1 bg-surface-muted text-ink text-xs font-semibold pl-3 pr-1.5 py-1 rounded-full">
                     {c}<button onClick={() => setForm({ ...form, categorias: form.categorias.filter(x => x !== c) })} className="text-subtle hover:text-red-500 px-1" aria-label={`Remover ${c}`}>×</button>
                   </span>
                 ))}

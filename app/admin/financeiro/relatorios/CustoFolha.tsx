@@ -129,8 +129,8 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
     ['Colaborador', 'Cargo', 'Departamento', 'Contrato', 'Salário/mês', 'Meses no ano', 'Salários', 'Benefícios', '13º', 'Férias', 'Encargos', 'Total ano'],
     pessoas.map(p => [p.nome, p.cargo || '', p.departamento || '', p.tipoContrato || '', p.salarioMensal, p.mesesNoAno, p.anual.salarios, p.anual.beneficios, p.anual.decimo, p.anual.ferias, p.encargos, p.total]));
 
-  const campo = 'p-2 border border-gray-300 rounded-lg text-sm font-semibold bg-surface-alt';
-  const rotulo = 'text-[12px] font-medium text-gray-500';
+  const campo = 'p-2 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt';
+  const rotulo = 'text-[12px] font-medium text-muted';
 
   return (
     <div className="space-y-6">
@@ -139,17 +139,17 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
         <div><label className={`${rotulo} block mb-1`}>Ano</label>
           <input type="number" value={ano} onChange={e => setAno(Number(e.target.value) || ano)} className={`${campo} w-24`} /></div>
         <div><label className={`${rotulo} block mb-1`}>Visão</label>
-          <div className="flex bg-gray-100 p-1 rounded-lg">
+          <div className="flex bg-surface-muted p-1 rounded-lg">
             {([['competencia', 'Competência'], ['caixa', 'Caixa']] as const).map(([v, r]) => (
-              <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg ${visao === v ? 'bg-navy text-white' : 'text-gray-500'}`}>{r}</button>
+              <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg ${visao === v ? 'bg-navy text-white' : 'text-muted'}`}>{r}</button>
             ))}
           </div></div>
         <div><label className={`${rotulo} block mb-1`}>Encargos</label>
-          <div className="flex items-center gap-2 text-xs font-semibold text-gray-600">
+          <div className="flex items-center gap-2 text-xs font-semibold text-muted">
             FGTS 8% + INSS patronal
             <input type="text" inputMode="decimal" value={patronal} onChange={e => setPatronal(e.target.value)} className={`${campo} w-16 text-right`} />%
           </div></div>
-        <p className="text-[11px] font-semibold text-gray-400 ml-auto max-w-md">
+        <p className="text-[11px] font-semibold text-subtle ml-auto max-w-md">
           {visao === 'competencia'
             ? 'Competência: custo do mês, com 13º e férias provisionados em 1/12 (custo real de manter a equipe).'
             : 'Caixa: quando o dinheiro sai — 13º em nov/dez, férias no mês do gozo agendado, lotes pela data de pagamento.'}
@@ -166,7 +166,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
           <select value={reajusteMes} onChange={e => setReajusteMes(Number(e.target.value))} className={campo}>
             {MESES_CURTOS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
           </select></div>
-        <div className="w-px h-10 bg-gray-200 hidden sm:block" />
+        <div className="w-px h-10 bg-line hidden sm:block" />
         <div><label className={`${rotulo} block mb-1`}>Contratações</label>
           <input type="number" min={0} value={novas} onChange={e => setNovas(e.target.value)} className={`${campo} w-20 text-right`} /></div>
         <div><label className={`${rotulo} block mb-1`}>Salário de cada</label>
@@ -175,7 +175,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
           <select value={mesNovas} onChange={e => setMesNovas(Number(e.target.value))} className={campo}>
             {MESES_CURTOS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
           </select></div>
-        <label className="flex items-center gap-2 text-[11px] font-semibold text-gray-600 pb-2">
+        <label className="flex items-center gap-2 text-[11px] font-semibold text-muted pb-2">
           <input type="checkbox" checked={beneficioNovas} onChange={e => setBeneficioNovas(e.target.checked)} />
           Com benefícios (média {BRL(dados?.simulacaoBase.beneficioMedio || 0)}/mês)
         </label>
@@ -183,7 +183,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
       </div>
 
       {loading ? (
-        <div className="bg-white p-16 rounded-xl text-center text-gray-400 font-semibold">Calculando o custo da folha...</div>
+        <div className="bg-white p-16 rounded-xl text-center text-subtle font-semibold">Calculando o custo da folha...</div>
       ) : erro ? (
         <div className="bg-red-50 border border-red-200 p-6 rounded-xl text-sm font-semibold text-red-700">{erro}</div>
       ) : dados && (<>
@@ -197,9 +197,9 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
             ['Por colaborador/ano', BRL(headcount ? totalAno / headcount : 0), `${headcount} ativo(s)${numero(novas) > 0 ? ' com as contratações' : ''}`],
           ].map(([l, v, s]) => (
             <div key={l} className="bg-white rounded-xl shadow-sm border border-line p-4">
-              <p className="text-[12px] font-medium text-gray-400 mb-1">{l}</p>
+              <p className="text-[12px] font-medium text-subtle mb-1">{l}</p>
               <p className="text-xl font-bold text-navy tabular-nums">{v}</p>
-              <p className="text-[11px] font-semibold text-gray-400 mt-0.5">{s}</p>
+              <p className="text-[11px] font-semibold text-subtle mt-0.5">{s}</p>
             </div>
           ))}
         </div>
@@ -208,7 +208,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
         <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
           <div className="flex items-center justify-between p-4 border-b border-line">
             <h3 className="text-sm font-semibold text-navy">Mês a mês — {visao === 'competencia' ? 'Competência' : 'Caixa'}</h3>
-            <button onClick={exportarMeses} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg"><Icone emoji="⬇" /> CSV</button>
+            <button onClick={exportarMeses} className="text-[11px] font-bold bg-surface-muted hover:bg-line text-muted px-3 py-2 rounded-lg"><Icone emoji="⬇" /> CSV</button>
           </div>
           <div className="overflow-x-auto">
             <table className={tab.tabela}>
@@ -225,7 +225,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
                       {MESES_CURTOS[i]}
                       <span className={`ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded ${l.realizado ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-sky-50 text-sky-700 ring-sky-200'}`}>{l.realizado ? 'Realizado' : 'Projetado'}</span>
                     </td>
-                    {[l.salarios, l.beneficios, l.decimo, l.ferias, l.encargos, l.rescisoes].map((v, j) => <td key={j} className="p-3 text-right tabular-nums text-gray-700">{v ? BRL(v) : '—'}</td>)}
+                    {[l.salarios, l.beneficios, l.decimo, l.ferias, l.encargos, l.rescisoes].map((v, j) => <td key={j} className="p-3 text-right tabular-nums text-ink">{v ? BRL(v) : '—'}</td>)}
                     <td className="px-3 py-2.5 text-right tabular-nums font-bold text-navy">{BRL(l.total)}</td>
                   </tr>
                 ))}
@@ -239,7 +239,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
               </tfoot>
             </table>
           </div>
-          <p className="text-[11px] font-semibold text-gray-400 p-4 border-t border-line">
+          <p className="text-[11px] font-semibold text-subtle p-4 border-t border-line">
             Realizado = o que saiu nos lotes de pagamento (sem os com erro e os desativados) e nos pedidos Flash. Projetado = cadastro de hoje: salário do contrato (nossa folha) ou registrado (só holerite), benefícios do mês (com férias e desligamento), 13º e férias dos contratos que têm direito.
             Encargos = (FGTS 8% + patronal) sobre o salário registrado, 13º e férias de quem recebe holerite da contabilidade — estimativa, não são as guias pagas.
             Hora extra, diárias e bônus variáveis não entram na projeção. Rescisões só aparecem no realizado.
@@ -252,7 +252,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
           <div className="flex flex-wrap gap-2">
             {porDepartamento.map(([dep, g]) => (
               <div key={dep} className="bg-surface-alt border border-line rounded-lg px-3 py-2">
-                <p className="text-[12px] font-medium text-gray-500">{dep} · {g.qtd}</p>
+                <p className="text-[12px] font-medium text-muted">{dep} · {g.qtd}</p>
                 <p className="text-sm font-bold text-navy tabular-nums">{BRL(g.total)}</p>
               </div>
             ))}
@@ -265,7 +265,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
             <h3 className="text-sm font-semibold text-navy">Por colaborador — custo anual (cadastro de hoje, competência)</h3>
             <div className="flex gap-2">
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar..." className={`${campo} w-48`} />
-              <button onClick={exportarPessoas} className="text-[11px] font-bold bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-2 rounded-lg"><Icone emoji="⬇" /> CSV</button>
+              <button onClick={exportarPessoas} className="text-[11px] font-bold bg-surface-muted hover:bg-line text-muted px-3 py-2 rounded-lg"><Icone emoji="⬇" /> CSV</button>
             </div>
           </div>
           <div className="overflow-x-auto max-h-[600px]">
@@ -281,11 +281,11 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
                 {pessoasFiltradas.map(p => (
                   <tr key={p.nome} className="hover:bg-surface-alt">
                     <td className="px-3 py-2.5">
-                      <span className="font-semibold text-navy block text-xs">{p.nome}{!p.ativo && <span className="ml-1 text-[11px] font-semibold bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded ">desligado</span>}</span>
-                      <span className="text-[12px] text-gray-400 font-medium">{p.cargo || '—'} · {p.tipoContrato || '—'} · {p.mesesNoAno} mês(es)</span>
+                      <span className="font-semibold text-navy block text-xs">{p.nome}{!p.ativo && <span className="ml-1 text-[11px] font-semibold bg-surface-muted text-muted px-1.5 py-0.5 rounded ">desligado</span>}</span>
+                      <span className="text-[12px] text-subtle font-medium">{p.cargo || '—'} · {p.tipoContrato || '—'} · {p.mesesNoAno} mês(es)</span>
                     </td>
                     <td className="px-3 py-2.5 text-right tabular-nums">{BRL(p.salarioMensal)}</td>
-                    {[p.anual.salarios, p.anual.beneficios, p.anual.decimo, p.anual.ferias, p.encargos].map((v, j) => <td key={j} className="p-3 text-right tabular-nums text-gray-700">{v ? BRL(v) : '—'}</td>)}
+                    {[p.anual.salarios, p.anual.beneficios, p.anual.decimo, p.anual.ferias, p.encargos].map((v, j) => <td key={j} className="p-3 text-right tabular-nums text-ink">{v ? BRL(v) : '—'}</td>)}
                     <td className="px-3 py-2.5 text-right tabular-nums font-bold text-navy">{BRL(p.total)}</td>
                   </tr>
                 ))}

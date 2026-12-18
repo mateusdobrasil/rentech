@@ -54,7 +54,7 @@ const SITUACAO_DOC: Record<Documento['situacao'], { label: string; classe: strin
   VENCIDO: { label: 'Vencido', classe: 'bg-red-100 text-red-700 border-red-300' },
   VENCENDO: { label: 'Vencendo', classe: 'bg-amber-100 text-amber-800 border-amber-300' },
   OK: { label: 'Em dia', classe: 'bg-green-100 text-green-800 border-green-300' },
-  SEM: { label: 'Sem validade', classe: 'bg-gray-100 text-gray-600 border-gray-300' },
+  SEM: { label: 'Sem validade', classe: 'bg-surface-muted text-muted border-line-strong' },
 };
 const dataHora = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '');
 const mesBR = (aaaamm: string | null) => (aaaamm ? aaaamm.split('-').reverse().join('/') : '');
@@ -202,11 +202,11 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
     <div className="flex flex-col lg:flex-row gap-6">
       {/* ===== lista de colaboradores ===== */}
       <aside className="w-full lg:w-80 flex-shrink-0 space-y-3">
-        <div className="bg-navy p-4 rounded-xl shadow-md text-white space-y-2">
+        <div className="bg-navy p-4 rounded-xl shadow-sm text-white space-y-2">
           <h2 className="font-bold text-sm">Colaboradores</h2>
-          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar nome..." className="w-full p-2.5 rounded-lg text-sm text-white bg-[#1E3A6E] outline-none font-semibold placeholder:text-blue-200" />
+          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar nome..." className="w-full p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold placeholder:text-blue-200" />
           {empresasVisiveis.length > 1 && (
-            <select value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} className="w-full p-2.5 rounded-lg text-sm text-white bg-[#1E3A6E] outline-none font-semibold cursor-pointer">
+            <select value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} className="w-full p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold cursor-pointer">
               <option value="TODAS">Todas as empresas</option>
               {empresasVisiveis.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
@@ -216,16 +216,16 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
           </label>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden max-h-[65vh] overflow-y-auto overscroll-contain">
-          {carregandoLista && <p className="p-6 text-center text-xs font-semibold text-gray-400 ">Carregando...</p>}
-          {!carregandoLista && lista.length === 0 && <p className="p-6 text-center text-xs font-semibold text-gray-400 ">Ninguém com esses filtros.</p>}
+          {carregandoLista && <p className="p-6 text-center text-xs font-semibold text-subtle ">Carregando...</p>}
+          {!carregandoLista && lista.length === 0 && <p className="p-6 text-center text-xs font-semibold text-subtle ">Ninguém com esses filtros.</p>}
           {lista.map(c => (
             <button key={c.id} onClick={() => setSelecionado(c.id)}
-              className={`w-full text-left p-3 border-b border-line transition-colors ${selecionado === c.id ? 'bg-blue-50 border-l-4 border-l-accent' : 'hover:bg-gray-50'}`}>
+              className={`w-full text-left p-3 border-b border-line transition-colors ${selecionado === c.id ? 'bg-blue-50 border-l-4 border-l-accent' : 'hover:bg-surface-alt'}`}>
               <div className="flex items-center justify-between gap-2">
-                <strong className={`block text-xs ${c.ativo ? 'text-navy' : 'text-gray-400 line-through'}`}>{c.nome}</strong>
+                <strong className={`block text-xs ${c.ativo ? 'text-navy' : 'text-subtle line-through'}`}>{c.nome}</strong>
                 {c.pendentes > 0 && <span className="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full flex-shrink-0" title="Aguardando assinatura">{c.pendentes} pend.</span>}
               </div>
-              <span className="text-[11px] text-gray-500 font-medium">{c.cargo || 'Sem função'} • {c.assinados} assinado(s){c.rejeitados ? ` • ${c.rejeitados} rejeitado(s)` : ''}</span>
+              <span className="text-[11px] text-muted font-medium">{c.cargo || 'Sem função'} • {c.assinados} assinado(s){c.rejeitados ? ` • ${c.rejeitados} rejeitado(s)` : ''}</span>
             </button>
           ))}
         </div>
@@ -234,18 +234,18 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
       {/* ===== dossiê ===== */}
       <main className="flex-grow min-w-0 space-y-4">
         {!selecionado && (
-          <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold">
+          <div className="bg-white border-2 border-dashed border-line-strong rounded-xl p-16 text-center text-subtle font-semibold">
             Escolha um colaborador na lista para ver tudo o que ele assinou.
           </div>
         )}
         {selecionado && carregandoDossie && !dossie && (
-          <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold">Carregando...</div>
+          <div className="bg-white border-2 border-dashed border-line-strong rounded-xl p-16 text-center text-subtle font-semibold">Carregando...</div>
         )}
         {dossie && (<>
           <div className="bg-white p-5 rounded-xl shadow-sm border border-line flex flex-col md:flex-row justify-between gap-4">
             <div>
               <h2 className="text-base font-semibold text-navy">{dossie.colaborador.nome}</h2>
-              <p className="text-xs text-gray-500 font-semibold">
+              <p className="text-xs text-muted font-semibold">
                 {[dossie.colaborador.cargo, dossie.colaborador.departamento, dossie.colaborador.tipoContrato].filter(Boolean).join(' • ')}
                 {dossie.colaborador.dataAdmissao && ` • Admissão ${formatarDataBR(dossie.colaborador.dataAdmissao)}`}
                 {!dossie.colaborador.ativo && ` • Desligado${dossie.colaborador.dataDesligamento ? ` em ${formatarDataBR(dossie.colaborador.dataDesligamento)}` : ''}`}
@@ -253,7 +253,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
               <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(dossie.colaborador.empresaId)}`}>{dossie.colaborador.empresa || 'Sem empresa'}</span>
             </div>
             <div className="flex items-start gap-2">
-              <button onClick={() => carregarDossie(dossie.colaborador.id)} disabled={carregandoDossie} className={`${btn} border-line-strong text-gray-600 hover:bg-gray-50`}>{carregandoDossie ? '...' : '↻ Recarregar'}</button>
+              <button onClick={() => carregarDossie(dossie.colaborador.id)} disabled={carregandoDossie} className={`${btn} border-line-strong text-muted hover:bg-surface-alt`}>{carregandoDossie ? '...' : '↻ Recarregar'}</button>
               <button onClick={exportarExcel} className={`${btn} border-green-600 bg-green-600 text-white hover:bg-green-700`}><Icone emoji="📗" /> Excel</button>
             </div>
           </div>
@@ -268,7 +268,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
               { t: 'Docs vencidos/vencendo', v: resumo.docsAlerta, c: '#DC2626' },
             ].map(k => (
               <div key={k.t} className="bg-white rounded-xl shadow-sm border border-line p-3 text-center">
-                <p className="text-[12px] font-medium text-gray-400 mb-1">{k.t}</p>
+                <p className="text-[12px] font-medium text-subtle mb-1">{k.t}</p>
                 <p className="text-2xl font-bold" style={{ color: k.v > 0 ? k.c : '#CBD5E1' }}>{k.v}</p>
               </div>
             ))}
@@ -288,16 +288,16 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
           <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="p-4 border-b border-surface-muted flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-navy"><Icone emoji="✍️" /> Enviados para assinatura ({dossie.assinaturas.length})</h3>
-              <div className="flex bg-gray-100 p-1 rounded-lg">
+              <div className="flex bg-surface-muted p-1 rounded-lg">
                 {(['TODOS', 'HOLERITE', 'DECIMO_TERCEIRO', 'FERIAS', 'AVULSO', 'RESCISAO'] as const).map(t => (
-                  <button key={t} onClick={() => setFiltroTipo(t)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg ${filtroTipo === t ? 'bg-navy text-white' : 'text-gray-500'}`}>
+                  <button key={t} onClick={() => setFiltroTipo(t)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg ${filtroTipo === t ? 'bg-navy text-white' : 'text-muted'}`}>
                     {t === 'TODOS' ? 'Todos' : t === 'HOLERITE' ? 'Holerites' : t === 'DECIMO_TERCEIRO' ? '13º' : t === 'FERIAS' ? 'Férias' : t === 'AVULSO' ? 'Avulsos' : 'Rescisão'}
                   </button>
                 ))}
               </div>
             </div>
             {itens.length === 0 ? (
-              <p className="p-10 text-center text-xs font-semibold text-gray-400 ">Nada enviado para assinar{filtroTipo !== 'TODOS' ? ' neste tipo' : ''}.</p>
+              <p className="p-10 text-center text-xs font-semibold text-subtle ">Nada enviado para assinar{filtroTipo !== 'TODOS' ? ' neste tipo' : ''}.</p>
             ) : (
               <div className="divide-y divide-surface-muted">
                 {itens.map(a => {
@@ -310,9 +310,9 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
                           <strong className="text-sm text-navy">{a.titulo}</strong>
                           <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border " style={{ color: st.cor, background: st.bg, borderColor: st.cor + '55' }}>{comIcones(st.icone)} {st.label}</span>
                           {a.sandbox && <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 ">Teste</span>}
-                          {a.tipo === 'AVULSO' && a.competencia && <span className="text-[11px] text-gray-400 font-semibold">enviado no mês {mesBR(a.competencia)}</span>}
+                          {a.tipo === 'AVULSO' && a.competencia && <span className="text-[11px] text-subtle font-semibold">enviado no mês {mesBR(a.competencia)}</span>}
                         </div>
-                        <p className="text-[11px] text-gray-500 mt-1">
+                        <p className="text-[11px] text-muted mt-1">
                           {a.enviadoEm && <>Enviado {dataHora(a.enviadoEm)}{a.enviadoPor ? ` por ${a.enviadoPor}` : ''}</>}
                           {a.visualizadoEm && <> • Visto {dataHora(a.visualizadoEm)}</>}
                           {a.assinadoEm && <> • <strong className="text-green-700">Assinado {dataHora(a.assinadoEm)}</strong></>}
@@ -324,7 +324,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
                           <button onClick={() => baixar(a)} disabled={ocupado !== null} className={`${btn} border-green-300 text-green-700 hover:bg-green-50`}>{ocupado === `b${a.id}` ? '...' : <><Icone emoji="📄" /> Assinado</>}</button>
                         )}
                         {pendente(a.status) && (
-                          <button onClick={() => consultar(a)} disabled={ocupado !== null} className={`${btn} border-line-strong text-gray-600 hover:bg-gray-50`}>{ocupado === `c${a.id}` ? '...' : '↻ Status'}</button>
+                          <button onClick={() => consultar(a)} disabled={ocupado !== null} className={`${btn} border-line-strong text-muted hover:bg-surface-alt`}>{ocupado === `c${a.id}` ? '...' : '↻ Status'}</button>
                         )}
                         {pendente(a.status) && (
                           <button onClick={() => cancelar(a)} disabled={ocupado !== null} className={`${btn} border-red-200 text-red-600 hover:bg-red-50`}>{ocupado === `x${a.id}` ? '...' : 'Cancelar'}</button>
@@ -345,16 +345,16 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
             <div className="p-4 border-b border-surface-muted flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="text-sm font-semibold text-navy"><Icone emoji="🪪" /> Documentos oficiais ({documentosVisiveis.length})</h3>
-                <p className="text-[11px] text-gray-500">Arquivos guardados em RH → Documentos (não passam pela assinatura digital).</p>
+                <p className="text-[11px] text-muted">Arquivos guardados em RH → Documentos (não passam pela assinatura digital).</p>
               </div>
               {dossie.documentos.some(d => d.historico) && (
-                <label className="flex items-center gap-2 text-[11px] font-semibold text-gray-600 cursor-pointer">
+                <label className="flex items-center gap-2 text-[11px] font-semibold text-muted cursor-pointer">
                   <input type="checkbox" checked={verHistoricoDocs} onChange={e => setVerHistoricoDocs(e.target.checked)} /> Mostrar versões antigas
                 </label>
               )}
             </div>
             {documentosVisiveis.length === 0 ? (
-              <p className="p-10 text-center text-xs font-semibold text-gray-400 ">Nenhum documento cadastrado.</p>
+              <p className="p-10 text-center text-xs font-semibold text-subtle ">Nenhum documento cadastrado.</p>
             ) : (
               <div className="divide-y divide-surface-muted">
                 {documentosVisiveis.map(d => (
@@ -362,21 +362,21 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <strong className="text-sm text-navy">{d.categoria}</strong>
-                        {d.titulo && <span className="text-xs text-gray-600">— {d.titulo}</span>}
+                        {d.titulo && <span className="text-xs text-muted">— {d.titulo}</span>}
                         {d.exigeValidade && !d.validade
                           ? <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border bg-amber-100 text-amber-800 border-amber-300">Sem data de validade</span>
                           : <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border ${SITUACAO_DOC[d.situacao].classe}`}>{SITUACAO_DOC[d.situacao].label}</span>}
-                        {d.historico && <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-gray-100 text-gray-500 ">Versão antiga</span>}
+                        {d.historico && <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-surface-muted text-muted ">Versão antiga</span>}
                         {d.visivelPortal && <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 ">No Portal</span>}
                       </div>
-                      <p className="text-[11px] text-gray-500 mt-1">
+                      <p className="text-[11px] text-muted mt-1">
                         {d.validade && <>Validade {formatarDataBR(d.validade)}{d.dias != null && (d.dias < 0 ? ` (vencido há ${-d.dias} dia(s))` : ` (${d.dias === 0 ? 'vence hoje' : `vence em ${d.dias} dia(s)`})`)} • </>}
                         Enviado {dataHora(d.enviadoEm)}{d.enviadoPor ? ` por ${d.enviadoPor}` : ''}
                       </p>
                     </div>
                     <div className="flex gap-1.5 flex-shrink-0">
                       <button onClick={() => abrirDocumento(d)} disabled={ocupado !== null} className={`${btn} border-line-strong text-accent hover:bg-blue-50`}>{ocupado === `d${d.id}` ? '...' : <><Icone emoji="👁" /> Abrir</>}</button>
-                      <button onClick={() => abrirDocumento(d, true)} disabled={ocupado !== null} className={`${btn} border-line-strong text-gray-600 hover:bg-gray-50`}><Icone emoji="⬇" /> Baixar</button>
+                      <button onClick={() => abrirDocumento(d, true)} disabled={ocupado !== null} className={`${btn} border-line-strong text-muted hover:bg-surface-alt`}><Icone emoji="⬇" /> Baixar</button>
                     </div>
                   </div>
                 ))}

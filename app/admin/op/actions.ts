@@ -13,6 +13,8 @@ import { opEmEmpresaCongelada, MSG_P2S_CONGELADO } from '../../lib/virada/estado
 import { conferirCobrancaOp, devolverSublocacaoParaCorrecao } from '../../lib/locacao/sublocacaoFinanceiro';
 import { registrarHistoricoSublocacao, faltaSqlSublocacao, MSG_SQL_SUBLOCACAO } from '../../lib/locacao/sublocacaoPagamento';
 import { avisarCorrecaoSublocacao } from '../../lib/locacao/avisoSublocacao';
+import { limparEmv, TIPO_CHAVE_QRCODE } from '../../lib/pixQrCode';
+import { conferirQrPix, problemaQrPixParaOp } from '../../lib/pixQrCodeServidor';
 
 // ============================================================================
 // CLIENTE ADMIN: IGNORA RLS PARA OPERAÇÕES DO SERVIDOR
@@ -159,6 +161,21 @@ async function validarAcessoAlgumaRota(accessToken: string, rotas: string[]): Pr
   return validarAcessoAlgumaRotaCentral(accessToken, rotas);
 }
 
+// PIX por QR Code / copia e cola (boleto híbrido ou cobrança com QR): lê o
+// código, o valor (no próprio código ou no endereço do QR dinâmico) e diz se
+// o Itaú vai aceitar pagar o total da OP. Usado pela Nova OP antes de salvar.
+export async function conferirQrPixOpAction(emv: string, totalOp: number, accessToken: string) {
+  const acesso = await validarAcesso(accessToken, '/admin/op/nova');
+  if (!acesso.ok) return { ok: false as const, erro: acesso.message };
+  const c = await conferirQrPix(emv);
+  return {
+    ok: true as const,
+    problema: problemaQrPixParaOp(c, totalOp),
+    nome: c.nome, cidade: c.cidade, valor: c.valorCobrado, dinamico: c.dinamico,
+    situacao: c.situacao, devedor: c.devedor, vencimento: c.vencimento, aviso: c.consultaFalhou,
+  };
+}
+
 // 1. Criar Nova OP (exige acesso à rota /admin/op/nova)
 export async function criarOP(data: NovaOPData, accessToken: string) {
   const acesso = await validarAcesso(accessToken, '/admin/op/nova');
@@ -171,6 +188,15 @@ export async function criarOP(data: NovaOPData, accessToken: string) {
   // valores inválidos ou sem data de vencimento.
   const erroValidacao = validarNovaOP(data);
   if (erroValidacao) return { success: false, message: erroValidacao };
+
+  // PIX por QR Code: o código precisa estar inteiro e o valor bater com o
+  // total (senão o Itaú recusa no lote — motivo 908). Se o banco do
+  // recebedor não responder, deixa salvar: o Itaú confere no envio.
+  if (String(data.tipo_pagamento || '').toUpperCase() === 'PIX' && String(data.chave_pix || '').toUpperCase() === TIPO_CHAVE_QRCODE) {
+    data.dados_pagamento = limparEmv(data.dados_pagamento);
+    const problemaQr = problemaQrPixParaOp(await conferirQrPix(data.dados_pagamento), Number(data.total_geral) || 0);
+    if (problemaQr) return { success: false, message: problemaQr };
+  }
 
   // A empresa escolhida na tela precisa estar entre as que o usuário
   // realmente pode enxergar (resolvido aqui no servidor via

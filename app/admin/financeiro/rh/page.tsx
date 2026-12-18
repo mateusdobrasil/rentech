@@ -22,6 +22,15 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { formatarDataBR, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { extrairBoletos, validarBoletosItem, gerarArquivoSispagBoletos, type BoletoLote, type PagamentoBoletoCnab } from '../../../lib/sispagBoletos';
 import { formatarLinhaDigitavel } from '../../../lib/boletoMulta';
+import { lerQrPix, TIPO_CHAVE_QRCODE } from '../../../lib/pixQrCode';
+
+// PIX por QR Code / copia e cola (boleto híbrido): só vai pela API ("Enviar ao
+// banco"); o arquivo CNAB de PIX daqui é por chave. Na tela, resume o código.
+const ehPixQr = (i: { metodo?: string; pix_tipo?: string | null }) => i.metodo === 'PIX' && String(i.pix_tipo || '').toUpperCase() === TIPO_CHAVE_QRCODE;
+const resumoPixQr = (emv: string | null | undefined) => {
+  const q = lerQrPix(emv);
+  return `PIX QR Code${q.nome ? ` · ${q.nome}` : ''}${q.valor != null ? ` · R$ ${q.valor.toFixed(2).replace('.', ',')}` : ''}`;
+};
 import { AcessoNegado, botaoCls, CabecalhoPagina, tab } from '../../../components/ui/erp';
 import { Icone, comIcones } from '../../../components/ui/Icone';
 
@@ -745,7 +754,8 @@ export default function FinanceiroPage() {
     if (prontos.length === 0) { toast('Nenhum pagamento pronto para exportar.', 'info'); return; }
     const cab = 'Funcionário;CPF;Fonte;Método;Chave PIX / Conta;Valor';
     const linhas = prontos.map(i => {
-      const destino = i.metodo === 'PIX' ? `${i.pix_tipo}: ${i.pix_chave}`
+      const destino = ehPixQr(i) ? `${resumoPixQr(i.pix_chave)} (copia e cola: ${i.pix_chave})`
+        : i.metodo === 'PIX' ? `${i.pix_tipo}: ${i.pix_chave}`
         : i.metodo === 'BOLETO' ? `Boleto ${(i.boletos || []).map(b => b.linha).join(' / ')}`
         : `Ag ${i.banco_agencia} C/C ${i.banco_conta} (${i.banco_codigo})`;
       return `"${i.funcionario_nome}";${i.cpf};"${i.fonte_rotulo}";${i.metodo};"${destino}";${i.valor.toFixed(2).replace('.', ',')}`;
@@ -759,7 +769,9 @@ export default function FinanceiroPage() {
   };
 
   const exportarCnabItauPix = async () => {
-    const candidatosPix = prontos.filter(i => i.metodo === 'PIX');
+    const qrForaDoArquivo = prontos.filter(i => ehPixQr(i) && !STATUS_JA_PAGO_VIA_API.includes(i.api_status || '')).length;
+    if (qrForaDoArquivo > 0) toast(`${qrForaDoArquivo} PIX por QR Code (boleto com QR / copia e cola) ficam fora do arquivo — eles vão pelo botão de envio ao banco (API).`, 'info');
+    const candidatosPix = prontos.filter(i => i.metodo === 'PIX' && !ehPixQr(i));
     const pagamentosPix = candidatosPix.filter(i => !STATUS_JA_PAGO_VIA_API.includes(i.api_status || ''));
     const jaPagosViaApi = candidatosPix.length - pagamentosPix.length;
 
@@ -1118,7 +1130,7 @@ export default function FinanceiroPage() {
   // pagamento" da montagem, que pode estar com outro dia (caso de 2026-12-11).
   const enviarLote = async (loteId: number, dataDoLote: string | null) => {
     const dataEnvio = dataDoLote || dataPagamento;
-    if (!(await confirmar(`Enviar os pagamentos deste lote via API do Itaú (Pix por chave, ou por dados bancários pra quem não tem chave cadastrada), com data de pagamento ${dataEnvio.split('-').reverse().join('/')}?\n\nIsso move dinheiro de verdade (ou do sandbox, conforme o Ambiente configurado em Integrações). Se algum favorecido não tiver chave PIX nem conta bancária cadastrada, ou o banco não for reconhecido, esse item fica pendente pra exportação manual (CNAB).`))) return;
+    if (!(await confirmar(`Enviar os pagamentos deste lote via API do Itaú (Pix por chave, Pix por QR Code / copia e cola, ou por dados bancários pra quem não tem chave cadastrada), com data de pagamento ${dataEnvio.split('-').reverse().join('/')}?\n\nIsso move dinheiro de verdade (ou do sandbox, conforme o Ambiente configurado em Integrações). Se algum favorecido não tiver chave PIX nem conta bancária cadastrada, ou o banco não for reconhecido, esse item fica pendente pra exportação manual (CNAB).`))) return;
     setEnviandoLoteId(loteId);
     try {
       const res = await enviarLoteAoBancoAction({ loteId, dataPagamento: dataEnvio, usuarioNome: usuarioAtual }, accessToken);
@@ -1688,6 +1700,7 @@ export default function FinanceiroPage() {
                                     : it.fonte === 'OP' && it.nota
                                     ? <span className="text-amber-600 font-semibold"><Icone emoji="⚠" /> Pagar manualmente: {it.nota}</span>
                                     : <span className="text-amber-600 font-semibold"><Icone emoji="⚠" /> Sem dados bancários na ficha</span>)
+                                : ehPixQr(it) ? <span title={it.pix_chave || ''}>{resumoPixQr(it.pix_chave)}</span>
                                 : it.metodo === 'PIX' ? `PIX ${it.pix_tipo}: ${it.pix_chave}`
                                 : it.metodo === 'BOLETO'
                                 ? <span className="font-mono" title={(it.boletos || []).map(b => `${b.rotulo ? b.rotulo + ': ' : ''}${formatarLinhaDigitavel(b.linha)}`).join('\n')}>

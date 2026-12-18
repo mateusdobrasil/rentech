@@ -121,8 +121,9 @@ export default function VisualizarOP({ op, accessToken, onFechar }: { op: any; a
             <Secao titulo="💳 Como pagar">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Campo rotulo="Forma" valor={op.tipo_pagamento} />
-                {ehPix && <Campo rotulo="Tipo da chave PIX" valor={op.chave_pix} />}
-                <Campo rotulo={ehPix ? 'Chave PIX' : ehTransf ? 'Observação bancária' : 'Dados do pagamento'} valor={op.dados_pagamento} largo />
+                {ehPix && <Campo rotulo="Tipo da chave PIX" valor={String(op.chave_pix || '').toUpperCase() === 'QRCODE' ? 'QR Code / copia e cola' : op.chave_pix} />}
+                <Campo rotulo={ehPix ? (String(op.chave_pix || '').toUpperCase() === 'QRCODE' ? 'PIX copia e cola' : 'Chave PIX') : ehTransf ? 'Observação bancária' : 'Dados do pagamento'}
+                  valor={ehPix && String(op.chave_pix || '').toUpperCase() === 'QRCODE' ? <span className="font-mono text-[11px] font-normal break-all">{op.dados_pagamento}</span> : op.dados_pagamento} largo />
                 {ehTransf && <>
                   <Campo rotulo="Banco" valor={op.banco_codigo} />
                   <Campo rotulo="Agência" valor={op.banco_agencia} />

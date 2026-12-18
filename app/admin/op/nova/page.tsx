@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { criarOP, NovaOPData } from '../actions';
+import { criarOP, NovaOPData, conferirQrPixOpAction } from '../actions';
+import { lerQrPix, TIPO_CHAVE_QRCODE } from '../../../lib/pixQrCode';
 import { supabase } from '../../../lib/supabase';
 import { Analytics } from "@vercel/analytics/next";
 import { useAcessoRota } from '../useAcessoRota';
@@ -139,6 +140,11 @@ function NovaOrdemPagamentoForm() {
   const [tipoPagamento, setTipoPagamento] = useState('PIX');
   const [chavePix, setChavePix] = useState('CELULAR');
   const [dadosPagamento, setDadosPagamento] = useState('');
+  // PIX por QR Code / copia e cola (boleto com QR): resultado da conferência
+  // no servidor (nome, valor do QR e se bate com o total da OP).
+  type ConferenciaQr = Extract<Awaited<ReturnType<typeof conferirQrPixOpAction>>, { ok: true }>;
+  const [qrInfo, setQrInfo] = useState<ConferenciaQr | null>(null);
+  const [conferindoQr, setConferindoQr] = useState(false);
   // Só usados quando tipoPagamento === 'TRANSFERÊNCIA' — dados estruturados
   // (mesmo formato de folha_funcionarios) pra a OP entrar no lote automático
   // do Financeiro RH junto com PIX, em vez de cair só como texto livre.
@@ -310,6 +316,16 @@ function NovaOrdemPagamentoForm() {
   const totalGeral = useMemo(() => {
     return itens.reduce((acc, item) => acc + (item.qtd * item.valorUnitario), 0);
   }, [itens]);
+
+  // PIX copia e cola: lê o QR no servidor (valor do QR dinâmico fica no banco
+  // do recebedor) e compara com o total atual da OP.
+  const conferirQr = async () => {
+    setConferindoQr(true);
+    const c = await conferirQrPixOpAction(dadosPagamento, totalGeral, perfil?.accessToken || '');
+    setConferindoQr(false);
+    if (!c.ok) { toast(c.erro || 'Erro.', 'error'); return; }
+    setQrInfo(c);
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || e.target.files.length === 0) return;
@@ -699,6 +715,18 @@ function NovaOrdemPagamentoForm() {
       setModal({ open: true, success: false, title: 'Atenção', msg: 'Informe banco, agência e conta do favorecido — obrigatório para o Financeiro conseguir incluir esta OP no lote de pagamento.' });
       setLoading(false);
       return;
+    }
+    if (tipoPagamento === 'PIX' && chavePix === TIPO_CHAVE_QRCODE) {
+      setUploadStatus('Conferindo o QR Code...');
+      const c = await conferirQrPixOpAction(dadosPagamento, totalGeral, perfil?.accessToken || '');
+      setUploadStatus('');
+      if (!c.ok || c.problema) {
+        if (c.ok) setQrInfo(c);
+        setModal({ open: true, success: false, title: 'PIX copia e cola', msg: c.ok ? c.problema! : c.erro });
+        setLoading(false);
+        return;
+      }
+      setQrInfo(c);
     }
 
     const urlsAnexos: string[] = [];
@@ -1188,6 +1216,7 @@ function NovaOrdemPagamentoForm() {
                     <option value="EMAIL">E-mail</option>
                     <option value="CPF/CNPJ">CPF / CNPJ</option>
                     <option value="ALEATÓRIO">Chave aleatória</option>
+                    <option value={TIPO_CHAVE_QRCODE}>QR Code / copia e cola</option>
                   </select>
                 </div>
               )}
@@ -1219,6 +1248,31 @@ function NovaOrdemPagamentoForm() {
                   <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Conta</label>
                   <input type="text" placeholder="00000-0" className="w-full p-2.5 bg-surface border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoConta} onChange={(e) => setBancoConta(e.target.value)} />
                 </div>
+              </div>
+            ) : tipoPagamento === 'PIX' && chavePix === TIPO_CHAVE_QRCODE ? (
+              <div className="space-y-2">
+                <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider">PIX copia e cola (boleto com QR Code ou cobrança)</label>
+                <textarea rows={3} placeholder="Cole aqui o código PIX copia e cola (começa com 000201). Não é a linha digitável do boleto."
+                  className="w-full p-3 bg-surface border border-sky-200 rounded-lg text-xs font-mono text-ink outline-none focus:ring-2 focus:ring-[#00A8E8] break-all"
+                  value={dadosPagamento} onChange={(e) => { setDadosPagamento(e.target.value); setQrInfo(null); }} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={conferirQr} disabled={conferindoQr || !dadosPagamento.trim()} className={botaoCls('secundario', 'sm')}>
+                    {conferindoQr ? 'Conferindo...' : <><Icone emoji="🔎" /> Conferir QR Code</>}
+                  </button>
+                  {!qrInfo && dadosPagamento.trim() && (() => { const l = lerQrPix(dadosPagamento); return l.valido
+                    ? <span className="text-xs text-sky-800">{l.nome || 'Recebedor'}{l.valor != null ? ` · R$ ${l.valor.toFixed(2).replace('.', ',')}` : ' · valor no QR dinâmico'} — confira antes de enviar</span>
+                    : <span className="text-xs text-red-600">{l.erro}</span>; })()}
+                </div>
+                {qrInfo && (
+                  <div className={`rounded-lg border px-3 py-2 text-xs leading-relaxed ${qrInfo.problema ? 'border-red-200 bg-red-50 text-red-800' : 'border-emerald-200 bg-emerald-50 text-emerald-900'}`}>
+                    <p className="font-semibold">{qrInfo.problema ? <><Icone emoji="⚠" /> {qrInfo.problema}</> : <><Icone emoji="✔" /> QR Code conferido — o valor bate com o total da OP.</>}</p>
+                    <p>Recebedor: <strong>{qrInfo.nome || '—'}</strong>{qrInfo.cidade ? ` (${qrInfo.cidade})` : ''}
+                      {qrInfo.valor != null ? <> · Valor do QR: <strong>R$ {qrInfo.valor.toFixed(2).replace('.', ',')}</strong></> : ' · QR sem valor fixo'}
+                      {qrInfo.devedor ? ` · Pagador: ${qrInfo.devedor}` : ''}{qrInfo.vencimento ? ` · Vence ${qrInfo.vencimento.split('-').reverse().join('/')}` : ''}</p>
+                    {qrInfo.aviso && <p className="text-amber-700">{qrInfo.aviso} O Itaú confere o valor no envio do lote.</p>}
+                  </div>
+                )}
+                <p className="text-[11px] text-sky-800">O pagamento sai pela API do Itaú, no envio do lote, como um PIX. O total da OP precisa ser igual ao valor do QR Code.</p>
               </div>
             ) : (
               <input type="text" placeholder="DIGITE A CHAVE PIX, CÓDIGO DE BARRAS OU AGÊNCIA/CONTA" className="w-full p-3 bg-surface border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={dadosPagamento} onChange={(e) => setDadosPagamento(e.target.value)} />

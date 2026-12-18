@@ -12,7 +12,8 @@ import { validarAcesso, validarAcessoAlgumaRota, obterEmpresasPermitidas, empres
 import { resolverFontesPagamento } from './actions-fontes-pagamento';
 import { extrairTextoPdf, extrairValorLiquido } from '../../../lib/textract';
 import { registrarLogAuditoria } from '../../../actions';
-import { enviarPixPorChave, enviarPixPorDadosBancarios, consultarPagamentoSispag, credenciaisItauConfiguradas, contextoEnvioItau, semAcento, STATUS_ITAU_EFETUADO, type PagadorSispag } from '../../../lib/itauSispag';
+import { lerQrPix, limparEmv, TIPO_CHAVE_QRCODE } from '../../../lib/pixQrCode';
+import { enviarPixPorChave, enviarPixPorDadosBancarios, enviarPixPorQrCode, consultarPagamentoSispag, credenciaisItauConfiguradas, contextoEnvioItau, semAcento, STATUS_ITAU_EFETUADO, type PagadorSispag } from '../../../lib/itauSispag';
 import { gravarStatusItauItemLote, motivoRejeicaoItau } from '../../../lib/loteStatusItau';
 import { gravarGeracaoBeneficios, beneficiosGeradosParaLote } from '../../../lib/beneficiosGeracoes';
 import { marcarContaPagarQuitada } from '../../../lib/p2s';
@@ -96,7 +97,12 @@ function validarDadosPagamentoItem(item: {
     const chave = chavePixParaEnvio(item);
     if (!chave) return 'Chave PIX está vazia.';
     const tipo = String(item.pix_tipo || '').toUpperCase();
-    if (tipo.includes('CPF') || tipo.includes('CNPJ')) {
+    if (tipo === TIPO_CHAVE_QRCODE) {
+      // PIX copia e cola (boleto híbrido / cobrança com QR): confere o código
+      // inteiro (CRC). O valor já foi conferido ao salvar a OP.
+      const qr = lerQrPix(chave);
+      if (!qr.valido) return `PIX copia e cola inválido: ${qr.erro}`;
+    } else if (tipo.includes('CPF') || tipo.includes('CNPJ')) {
       const digitos = chave.replace(/\D/g, '');
       if (digitos.length !== 11 && digitos.length !== 14) {
         return `Chave PIX tipo CPF/CNPJ com formato inválido ("${item.pix_chave}") — tem ${digitos.length} dígito(s), esperado 11 (CPF) ou 14 (CNPJ).`;
@@ -1575,7 +1581,18 @@ export async function enviarLoteAoBancoAction(payload: { loteId: number; dataPag
       const dataPagamentoItem = dataBasePagamento && dataBasePagamento >= hojeIso ? dataBasePagamento : hojeIso;
 
       let resultado;
-      if (item.pix_chave) {
+      if (item.pix_chave && String(item.pix_tipo || '').toUpperCase() === TIPO_CHAVE_QRCODE) {
+        // Boleto híbrido / cobrança com QR: Pix pelo copia e cola (mesmo
+        // POST /transferencias, campo "emv" no lugar de "chave").
+        resultado = await enviarPixPorQrCode({
+          ambiente: ambienteItau,
+          valor_pagamento: Number(item.valor || 0),
+          data_pagamento: dataPagamentoItem,
+          emv: limparEmv(item.pix_chave),
+          referencia_empresa, identificacao_comprovante, informacoes_entre_usuarios,
+          pagador,
+        });
+      } else if (item.pix_chave) {
         resultado = await enviarPixPorChave({
           ambiente: ambienteItau,
           valor_pagamento: Number(item.valor || 0),

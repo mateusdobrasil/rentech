@@ -114,6 +114,11 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/beneficios.md',
   },
   {
+    slug: 'pagamentos-itau', titulo: 'Pagamentos pelo Itaú (OP e lote)', grupo: 'SISTEMA', icone: '💸', atualizadoEm: '2026-12-18',
+    descricao: 'Como cada forma de pagamento da OP sai do Itaú: PIX por chave, por agência/conta e por QR Code / copia e cola (boleto com QR) pela API; boleto só com código de barras pelo arquivo SISPAG.',
+    fonte: 'docs/manuais/pagamentos-itau.md',
+  },
+  {
     slug: 'roteiro-testes-locacao', titulo: 'Roteiro de testes da locação', grupo: 'TESTES', icone: '✅', atualizadoEm: '2026-12-17',
     descricao: 'As 12 partes que precisam estar aprovadas antes da virada da chave, com as regras da fase paralela.',
     fonte: 'docs/manuais/roteiro-testes-locacao.md',

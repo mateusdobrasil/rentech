@@ -401,8 +401,8 @@ function mensagemErroValidacao(data: any): string | undefined {
 // todos como type:"string"). Testamos exatamente isso e a API devolveu
 // HTTP 500 — confirma que o schema está certo, esses campos precisam ser
 // string mesmo.
-// Inclui uma transferência Pix por chave (DICT) no SISPAG. Não cobre QR
-// Code — não é usado hoje pela folha da empresa. Pix por dados bancários
+// Inclui uma transferência Pix por chave (DICT) no SISPAG. QR Code / copia e
+// cola é enviarPixPorQrCode (mais abaixo). Pix por dados bancários
 // (agência+conta) é enviarPixPorDadosBancarios, logo abaixo.
 export async function enviarPixPorChave(params: EnviarPixPorChaveParams): Promise<ResultadoTransferenciaSispag> {
   const { ambiente, valor_pagamento, ...resto } = params;
@@ -515,6 +515,55 @@ export interface ConsultaPagamentosSispagFiltros {
   status?: 'AE' | 'EF' | 'NE' | 'TD';
   page?: number;
   pageSize?: number;
+}
+
+export interface EnviarPixPorQrCodeParams {
+  ambiente: AmbienteItau;
+  valor_pagamento: number;
+  data_pagamento: string; // "yyyy-MM-dd" — ver nota no topo do arquivo
+  emv: string;            // PIX copia e cola (BR Code), inteiro
+  referencia_empresa?: string;
+  identificacao_comprovante?: string;
+  informacoes_entre_usuarios?: string;
+  pagador: PagadorSispag;
+}
+
+// Inclui um Pix por QR Code / copia e cola no SISPAG — boleto híbrido
+// (BoleCode) ou qualquer cobrança com QR. Mesmo POST /transferencias do Pix
+// por chave, com "emv" no lugar de "chave": confirmado no Postman oficial
+// "API Pagamentos PIX", request "Post/QrCode copia e cola" (2026-12-18). O
+// Itaú recusa com motivo 908 "Valor do pagamento divergente do valor do
+// qrcode" quando valor_pagamento ≠ valor do QR — a Nova OP confere antes
+// (app/lib/pixQrCodeServidor.ts). Tratamento da resposta igual ao do Pix por
+// chave (400/422 de validação de campo × 200/422 com status_pagamento).
+export async function enviarPixPorQrCode(params: EnviarPixPorQrCodeParams): Promise<ResultadoTransferenciaSispag> {
+  const { ambiente, valor_pagamento, ...resto } = params;
+  try {
+    const { status, data } = await chamarApi(ambiente, '/transferencias', {
+      method: 'POST',
+      body: JSON.stringify({ ...resto, valor_pagamento: valor_pagamento.toFixed(2) }),
+    });
+    if (status === 400) {
+      return { httpStatus: status, erro: mensagemErroValidacao(data) || 'Requisição inválida (dados do pagamento rejeitados pela API antes de tentar o pagamento).', respostaBruta: data };
+    }
+    if (status === 422 && !data?.status_pagamento && data?.mensagem) {
+      return { httpStatus: status, erro: mensagemErroValidacao(data) || data.mensagem, respostaBruta: data };
+    }
+    if (status === 200 || status === 422) {
+      return {
+        httpStatus: status,
+        statusPagamento: data?.status_pagamento,
+        codPagamento: data?.cod_pagamento,
+        numeroLote: data?.numero_lote,
+        numeroLancamento: data?.numero_lancamento,
+        motivoRecusa: data?.motivo_recusa,
+        respostaBruta: data,
+      };
+    }
+    return { httpStatus: status, erro: `Resposta inesperada da API do Itaú (HTTP ${status}).`, respostaBruta: data };
+  } catch (e: any) {
+    return { httpStatus: 0, erro: e.message, respostaBruta: e.respostaBruta };
+  }
 }
 
 // Consulta pagamentos já lançados no SISPAG (por API ou por arquivo CNAB

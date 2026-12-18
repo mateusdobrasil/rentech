@@ -17,6 +17,7 @@ export const CONTEUDO: Record<string, () => Promise<ConteudoManual>> = {
   "decimo-terceiro": () => import("./decimo-terceiro"),
   "ferias": () => import("./ferias"),
   "beneficios": () => import("./beneficios"),
+  "pagamentos-itau": () => import("./pagamentos-itau"),
   "roteiro-testes-locacao": () => import("./roteiro-testes-locacao"),
   "integracao-p2s": () => import("./integracao-p2s"),
   "emissor-fiscal": () => import("./emissor-fiscal"),

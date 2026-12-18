@@ -24,7 +24,7 @@ import { Icone } from '../../../components/ui/Icone';
 // coluna Estande / endereço no lugar da Empresa.
 
 interface FichaLista {
-  id: number; empresa_id: number; status: StatusFicha; modalidade: string; data_inicio: string; data_fim: string;
+  id: number; empresa_id: number; status: StatusFicha; modalidade: string; data_inicio: string; data_fim: string; data_emissao: string | null;
   valor_total: number; vendedor_nome: string | null; desconto_pendente?: boolean; validade_orcamento: string | null; updated_at: string;
   endereco_estande: string | null; local_entrega: string | null;
   cliente: string; evento_nome: string | null; p2s_numero: string | null; p2s_status: string | null; origem: 'SISTEMA' | 'P2S'; motivo_perda: string | null;
@@ -54,12 +54,14 @@ export default function ReservasPage() {
   const POR_VEZ = 300;
   const [mostrando, setMostrando] = useState(POR_VEZ);
   const [filtroEmpresa, setFiltroEmpresa] = useState<number | null>(null);
-  const [busca, setBusca] = useState('');
+  // busca por cliente e por evento (2026-12-18)
+  const [buscaCliente, setBuscaCliente] = useState('');
+  const [buscaEvento, setBuscaEvento] = useState('');
   const [de, setDe] = useState('');
   const [ate, setAte] = useState('');
   // a 1ª carga escolhe a empresa padrão no servidor; a troca do estado não recarrega de novo
   const pularCarga = useRef(false);
-  const [buscaAplicada, setBuscaAplicada] = useState('');
+  const [buscaAplicada, setBuscaAplicada] = useState({ cliente: '', evento: '' });
   const [total, setTotal] = useState(0);
   const [recarregar, setRecarregar] = useState(0);
   const [acesso, setAcesso] = useState<AcessoTela | null>(null);
@@ -71,9 +73,13 @@ export default function ReservasPage() {
 
   // busca: espera a pessoa parar de digitar
   useEffect(() => {
-    const t = setTimeout(() => { setBuscaAplicada(busca.trim()); setMostrando(POR_VEZ); }, 400);
+    const t = setTimeout(() => {
+      const nova = { cliente: buscaCliente.trim(), evento: buscaEvento.trim() };
+      setBuscaAplicada(a => a.cliente === nova.cliente && a.evento === nova.evento ? a : nova);
+      setMostrando(POR_VEZ);
+    }, 400);
     return () => clearTimeout(t);
-  }, [busca]);
+  }, [buscaCliente, buscaEvento]);
 
   useEffect(() => {
     if (authLoading || acessoNegado || erro || !accessToken) return;
@@ -82,7 +88,7 @@ export default function ReservasPage() {
     (async () => {
       setCarregando(true);
       const r = await listarFichasAction(accessToken, {
-        status: GRUPOS.find(g => g.chave === grupo)?.status || [], empresaId: filtroEmpresa, de, ate, busca: buscaAplicada, limite: mostrando,
+        status: GRUPOS.find(g => g.chave === grupo)?.status || [], empresaId: filtroEmpresa, de, ate, cliente: buscaAplicada.cliente, evento: buscaAplicada.evento, limite: mostrando,
       });
       if (!vivo) return;
       if (r.ok) {
@@ -108,7 +114,7 @@ export default function ReservasPage() {
 
   const hoje = hojeISO();
   // com texto na busca, o servidor procura em TODAS as situações
-  const buscando = buscaAplicada.length > 0;
+  const buscando = !!(buscaAplicada.cliente || buscaAplicada.evento);
   const visiveis = fichas;
   const somaVisiveis = visiveis.reduce((s, f) => s + Number(f.valor_total || 0), 0);
 
@@ -148,8 +154,10 @@ export default function ReservasPage() {
                 className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 {GRUPOS.map(g => <option key={g.chave} value={g.chave}>{g.rotulo}</option>)}
               </select>
-              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Cliente, evento, estande, local, nº da ficha, vendedor..."
-                className="text-[13px] w-72 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <input value={buscaCliente} onChange={e => setBuscaCliente(e.target.value)} placeholder="🔍 Buscar cliente…"
+                className="text-[13px] w-56 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15" />
+              <input value={buscaEvento} onChange={e => setBuscaEvento(e.target.value)} placeholder="🔍 Buscar evento…"
+                className="text-[13px] w-56 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15" />
               <label className="text-[12px] font-medium text-muted">Evento entre</label>
               <input type="date" value={de} onChange={e => { setDe(e.target.value); setMostrando(POR_VEZ); }} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
               <span className="text-xs text-subtle">e</span>
@@ -184,7 +192,7 @@ export default function ReservasPage() {
                       const vencido = (f.status === 'ORCAMENTO' || f.status === 'ENVIADO') && f.validade_orcamento && f.validade_orcamento < hoje;
                       return (
                         <tr key={f.id} onClick={() => router.push(`/admin/locacoes/reservas/${f.id}`)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer">
-                          <td className="px-3 py-2 font-bold text-title whitespace-nowrap">{f.origem === 'P2S' ? <><span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 mr-1">P2S</span>{f.p2s_numero}</> : numeroFicha(f.id)}{f.origem === 'P2S' && <span className="block text-[11px] text-subtle font-semibold">{numeroFicha(f.id)}</span>}</td>
+                          <td className="px-3 py-2 font-bold text-title whitespace-nowrap">{f.origem === 'P2S' ? <><span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 mr-1">P2S</span>{f.p2s_numero}</> : numeroFicha(f.id)}{f.origem === 'P2S' && <span className="block text-[11px] text-subtle font-semibold">{numeroFicha(f.id)}</span>}{f.data_emissao && <span className="block text-[11px] font-normal text-subtle">emitida {formatarDataBR(f.data_emissao)}</span>}</td>
                           <td className="px-3 py-2 min-w-[220px]">
                             <p className="font-semibold text-title">{f.cliente}</p>
                             {f.evento_nome && <p className="text-[11px] text-muted">{f.evento_nome}</p>}

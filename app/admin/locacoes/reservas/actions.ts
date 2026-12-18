@@ -133,13 +133,16 @@ const semCorporativo = <T extends Record<string, unknown>>(c: T) => { const { ev
 // LISTA
 // ============================================================================
 export interface FiltrosListaFichas {
-  /** Situações do grupo escolhido; ignorado quando há busca (procura em todas). */
+  /** Situações do grupo escolhido; ignorado quando há busca por cliente ou evento (procura em todas). */
   status?: string[];
   /** Empresa da lista; sem ela (ou sem acesso a ela) vale a Rentech, ou a 1ª empresa permitida. */
   empresaId?: number | null;
   /** Evento entre (data_fim ≥ de, data_inicio ≤ ate). */
   de?: string; ate?: string;
-  busca?: string;
+  /** Busca pelo nome do cliente (nome de exibição ou razão social). */
+  cliente?: string;
+  /** Busca pelo nome do evento. */
+  evento?: string;
   /** Quantas fichas trazer (300 por vez na tela). */
   limite?: number;
 }
@@ -166,34 +169,35 @@ export async function listarFichasAction(accessToken: string, filtros: FiltrosLi
     const empresaId = filtros.empresaId && empresas.some(e => e.id === filtros.empresaId) ? filtros.empresaId
       : (empresas.find(e => /rentech/i.test(e.nome)) || empresas[0]).id;
     const limite = Math.min(3000, Math.max(50, Math.trunc(Number(filtros.limite) || 300)));
-    const busca = String(filtros.busca || '').trim();
+    const limpar = (v?: string) => String(v || '').replace(/[,()*%\\]/g, ' ').replace(/\s+/g, ' ').trim();
+    const buscaCliente = limpar(filtros.cliente), buscaEvento = limpar(filtros.evento);
+    const busca = buscaCliente || buscaEvento;
 
     let q = db.from('locacao_fichas_reserva')
-      .select('id, empresa_id, status, modalidade, data_inicio, data_fim, valor_total, vendedor_nome, endereco_estande, local_entrega, validade_orcamento, updated_at, created_at, p2s_numero, p2s_status, origem, motivo_perda, desconto_pct, desconto_aprovado_pct, parceiro_id, parceiro:parceiros(id, nome_exibicao, nome_completo), evento:eventos_feiras(id, nome)', { count: 'exact' })
+      .select('id, empresa_id, status, modalidade, data_inicio, data_fim, data_emissao, valor_total, vendedor_nome, endereco_estande, local_entrega, validade_orcamento, updated_at, created_at, p2s_numero, p2s_status, origem, motivo_perda, desconto_pct, desconto_aprovado_pct, parceiro_id, parceiro:parceiros(id, nome_exibicao, nome_completo), evento:eventos_feiras(id, nome)', { count: 'exact' })
       .eq('empresa_id', empresaId);
     if (!busca && filtros.status?.length) q = q.in('status', filtros.status);
     if (filtros.de && dataValida(filtros.de)) q = q.gte('data_fim', filtros.de);
     if (filtros.ate && dataValida(filtros.ate)) q = q.lte('data_inicio', filtros.ate);
     if (carteira && carteira.length <= 2000) q = q.in('parceiro_id', carteira);
-    if (busca) {
-      const t = busca.replace(/[,()*%\\]/g, ' ').replace(/\s+/g, ' ').trim();
-      const partes: string[] = [];
-      const digitos = t.replace(/\D/g, '');
-      if (digitos && digitos.length <= 9) partes.push(`id.eq.${Number(digitos)}`, `p2s_numero.ilike.%${digitos}%`);
-      if (t.length >= 2 && /[a-zA-ZÀ-ÿ]/.test(t)) {
-        const [rP, rE] = await Promise.all([
-          db.from('parceiros').select('id').or(`nome_exibicao.ilike.%${t}%,nome_completo.ilike.%${t}%`).limit(1000),
-          db.from('eventos_feiras').select('id').ilike('nome', `%${t}%`).limit(1000),
-        ]);
-        const idsP = ((rP.data || []) as any[]).map(r => r.id), idsE = ((rE.data || []) as any[]).map(r => r.id);
-        if (idsP.length) partes.push(`parceiro_id.in.(${idsP.join(',')})`);
-        if (idsE.length) partes.push(`evento_id.in.(${idsE.join(',')})`);
-        partes.push(`vendedor_nome.ilike.%${t}%`, `endereco_estande.ilike.%${t}%`, `local_entrega.ilike.%${t}%`);
-      }
-      if (!partes.length) return vazio({ empresaId, clientesCarteira: carteira ? carteira.length : null });
-      q = q.or(partes.join(','));
+    // busca por cliente e por evento (2026-12-18): as duas juntas se somam (cliente E evento)
+    const semResultado = () => vazio({ empresaId, clientesCarteira: carteira ? carteira.length : null });
+    if (buscaCliente) {
+      if (buscaCliente.length < 2) return semResultado();
+      const { data: ps } = await db.from('parceiros').select('id').or(`nome_exibicao.ilike.%${buscaCliente}%,nome_completo.ilike.%${buscaCliente}%`).limit(1000);
+      const ids = ((ps || []) as any[]).map(r => r.id);
+      if (!ids.length) return semResultado();
+      q = q.in('parceiro_id', ids);
     }
-    const { data, error, count } = await q.order('data_inicio', { ascending: false }).order('id', { ascending: false }).range(0, limite - 1);
+    if (buscaEvento) {
+      if (buscaEvento.length < 2) return semResultado();
+      const { data: es } = await db.from('eventos_feiras').select('id').ilike('nome', `%${buscaEvento}%`).limit(1000);
+      const ids = ((es || []) as any[]).map(r => r.id);
+      if (!ids.length) return semResultado();
+      q = q.in('evento_id', ids);
+    }
+    // mais recente primeiro: emissão da ficha (no P2S, a data de cadastro de lá), depois a hora de criação
+    const { data, error, count } = await q.order('data_emissao', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).order('id', { ascending: false }).range(0, limite - 1);
     if (error) throw error;
     const naCarteira = carteira && carteira.length > 2000 ? new Set(carteira) : null;
     const fichas = ((data || []) as any[]).filter(f => !naCarteira || naCarteira.has(f.parceiro_id)).map(f => ({

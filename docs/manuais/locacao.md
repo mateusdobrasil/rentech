@@ -50,7 +50,7 @@ Todo pedido vira uma Ficha de Reserva (FR), que é a OS da locação. Ela nasce 
 
 **Onde fica:** Locações → Orçamentos e Reservas.
 
-**A lista:** escolha a situação na caixa ao lado da busca (Todas as fichas, Orçamentos abertos, Reservadas, Em locação, Finalizadas, Perdidas / canceladas) e use os filtros de datas do evento e de empresa. A empresa é escolhida na lista ao lado das datas, uma por vez, e a Rentech vem selecionada. Fichas do P2S e criadas aqui aparecem juntas (as do P2S com o selo P2S). A coluna **Estande / endereço** mostra o estande ou endereço da ficha e, embaixo, o local de entrega. Nas fichas do P2S, o estande vem do campo adicional 3 da ficha de lá (na API, "TextoSeguro"); a importação traz esse campo, e as fichas com evento terminando de 2024 em diante foram preenchidas em 18/12/2026. Antes de 2024 o P2S usava esse campo para outras coisas, por isso as fichas mais antigas ficam sem estande. A lista mostra 300 fichas por vez; **Mostrar mais** traz as próximas. A busca (cliente, evento, estande ou endereço, local de entrega, vendedor, nº da ficha ou do P2S) procura em todas as situações. O rodapé mostra quantas fichas há no filtro e a soma das exibidas.
+**A lista:** escolha a situação na primeira caixa (Todas as fichas, Orçamentos abertos, Reservadas, Em locação, Finalizadas, Perdidas / canceladas) e use os filtros de datas do evento e de empresa. A empresa é escolhida na lista ao lado das datas, uma por vez, e a Rentech vem selecionada. Fichas do P2S e criadas aqui aparecem juntas (as do P2S com o selo P2S). A coluna **Estande / endereço** mostra o estande ou endereço da ficha e, embaixo, o local de entrega. Nas fichas do P2S, o estande vem do campo adicional 3 da ficha de lá (na API, "TextoSeguro"); a importação traz esse campo, e as fichas com evento terminando de 2024 em diante foram preenchidas em 18/12/2026. Antes de 2024 o P2S usava esse campo para outras coisas, por isso as fichas mais antigas ficam sem estande. A lista vem da ficha **mais recente para a mais antiga**, pela data de emissão (no P2S, a data de cadastro de lá), que aparece embaixo do número da ficha. Mostra 300 fichas por vez; **Mostrar mais** traz as próximas. Há duas buscas: **🔍 Buscar cliente** (nome ou razão social) e **🔍 Buscar evento** (nome do evento). Preenchidas as duas, a lista traz só as fichas daquele cliente naquele evento. Com busca, a lista procura em todas as situações. O rodapé mostra quantas fichas há no filtro e a soma das exibidas.
 
 ### Como o pedido chega
 
@@ -80,7 +80,7 @@ Todo pedido vira uma Ficha de Reserva (FR), que é a OS da locação. Ela nasce 
 
 ### Montar o orçamento
 
-1. **Cliente e evento:** cliente (obrigatório), evento ou feira (opcional; evento novo é cadastrado em Comercial → Eventos e Feiras, botão + Novo evento), contato, telefone, e-mail, local de entrega e estande.
+1. **Cliente e evento:** cliente (obrigatório; a busca acha pelo nome, razão social, CNPJ ou CPF com ou sem pontuação, código do cliente, e-mail, telefone ou cidade, e aceita várias palavras em qualquer ordem, como "gl events são paulo"), evento ou feira (opcional; evento novo é cadastrado em Comercial → Eventos e Feiras, botão + Novo evento), contato, telefone, e-mail, local de entrega e estande.
 2. **Comercial:** empresa (Rentech ou Alfa Light), modalidade, vendedor da comissão, validade, condição e forma de pagamento.
    - **Por diária:** preço pelas faixas de dias da tabela.
    - **Período fechado:** a tabela sugere e o vendedor ajusta o valor do evento.

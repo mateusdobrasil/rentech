@@ -882,7 +882,7 @@ const cardCls = 'bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6';
                     <label className={labelCls}>Cliente *</label>
                     {editavel && <a href="/admin/comercial/parceiros?novo=1" target="_blank" rel="noopener" className="text-[11px] font-semibold text-accent hover:underline">+ cadastrar cliente novo</a>}
                   </div>
-                  <CampoBusca placeholder="Buscar cliente por nome, CNPJ ou CPF..." buscar={buscarClientes} valor={cliente} desabilitado={!editavel}
+                  <CampoBusca placeholder="Buscar cliente por nome, CNPJ/CPF, código, e-mail, telefone ou cidade..." buscar={buscarClientes} valor={cliente} desabilitado={!editavel}
                     onEscolher={o => {
                       setCliente(o); setAlterado(true);
                       const ex = (o.extra || {}) as any;

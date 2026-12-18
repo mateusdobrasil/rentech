@@ -13,18 +13,29 @@ export interface OpcaoBusca { id: number | string; nome: string; detalhe?: strin
 export async function buscarClientes(db: Db, texto: string): Promise<OpcaoBusca[]> {
   const t = limpar(texto);
   if (t.length < 2) return [];
-  // nome, ou CPF/CNPJ quando a busca tem dígitos (cadastro próprio, 2026-11-23)
-  const digitos = t.replace(/\D/g, '');
-  const porDoc = digitos.length >= 5 ? `,cnpj_digitos.ilike.%${digitos}%,cpf_digitos.ilike.%${digitos}%` : '';
-  const { data, error } = await db.from('parceiros')
-    .select('id, nome_exibicao, nome_completo, cidade1, estado1, telefone1, email1')
-    .eq('flag_cliente', true)
-    .or(`nome_exibicao.ilike.%${t}%,nome_completo.ilike.%${t}%${porDoc}`)
-    .order('nome_exibicao').limit(30);
+  // cada palavra precisa aparecer em algum campo (em qualquer ordem): nome, razão social, código,
+  // CPF/CNPJ (com ou sem pontuação), e-mail, telefone ou cidade (2026-12-18)
+  const palavras = t.split(/\s+/).filter(Boolean).slice(0, 5);
+  let q = db.from('parceiros')
+    .select('id, codigo_parceiro, nome_exibicao, nome_completo, cnpj, cpf, cidade1, estado1, telefone1, email1')
+    .eq('flag_cliente', true);
+  for (const p of palavras) {
+    const campos = ['nome_exibicao', 'nome_completo', 'email1', 'email2', 'telefone1', 'telefone2', 'cidade1'].map(c => `${c}.ilike.%${p}%`);
+    const digitos = p.replace(/\D/g, '');
+    if (/^\d{1,9}$/.test(p)) campos.push(`codigo_parceiro.eq.${Number(p)}`); // código do cliente: número exato
+    if (digitos.length >= 3) campos.push(`cnpj_digitos.ilike.%${digitos}%`, `cpf_digitos.ilike.%${digitos}%`);
+    q = q.or(campos.join(','));
+  }
+  const { data, error } = await q.order('nome_exibicao').limit(30);
   if (error) throw error;
   return (data || []).map((p: any) => ({
     id: p.id, nome: p.nome_exibicao || p.nome_completo,
-    detalhe: [p.nome_completo !== p.nome_exibicao ? p.nome_completo : null, [p.cidade1, p.estado1].filter(Boolean).join('/')].filter(Boolean).join(' · '),
+    detalhe: [
+      p.nome_completo !== p.nome_exibicao ? p.nome_completo : null,
+      p.cnpj || p.cpf || null,
+      [p.cidade1, p.estado1].filter(Boolean).join('/'),
+      p.codigo_parceiro ? `cód. ${p.codigo_parceiro}` : null,
+    ].filter(Boolean).join(' · '),
     extra: { telefone: p.telefone1 || null, email: p.email1 || null },
   }));
 }

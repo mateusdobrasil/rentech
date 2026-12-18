@@ -438,10 +438,10 @@ Com o boleto emitido, a linha mostra o selo 🧾 Boleto emitido. O botão **🧾
 
 **Como o pagamento chega:** o título é baixado sozinho, com a data, o valor e a forma (Boleto ou PIX) que o Itaú informa, de dois jeitos:
 
-- **Aviso do Itaú:** o banco avisa o sistema quando o boleto é pago.
-- **Conferência no Itaú:** de hora em hora, das 8h20 às 20h20, o sistema consulta no Itaú todos os boletos emitidos e baixa os que foram pagos. Isso cobre o pagamento pelo QR do PIX, que não gera aviso, e qualquer aviso perdido.
+- **Aviso do Itaú:** o banco avisa o sistema quando o boleto é pago pelo código de barras e, em outro aviso, quando é pago pelo QR do PIX. A baixa sai na hora.
+- **Conferência no Itaú:** de hora em hora, das 8h20 às 20h20, o sistema consulta no Itaú todos os boletos emitidos e baixa os que foram pagos. É a garantia para qualquer aviso que não chegue.
 
-Para conferir na hora, abra o **🧾 Boleto** e clique em **🔄 Conferir pagamento no Itaú**. A baixa automática aparece com "ITAÚ (CONFERÊNCIA AUTOMÁTICA)" ou "ITAÚ (AVISO DE PAGAMENTO)" no campo de quem baixou.
+Para conferir na hora, abra o **🧾 Boleto** e clique em **🔄 Conferir pagamento no Itaú**. A baixa automática aparece com "ITAÚ (AVISO DE PAGAMENTO)", "ITAÚ (AVISO DE PIX)" ou "ITAÚ (CONFERÊNCIA AUTOMÁTICA)" no campo de quem baixou.
 
 **Pago depois de cancelado:** se o cliente pagar o boleto de um título já cancelado, o título ganha o selo ⚠ Pago depois de cancelado, com o valor e a data. Confira com o Financeiro se reativa a cobrança ou devolve o valor.
 

@@ -68,9 +68,9 @@ export async function situacaoNoItau(ambiente: AmbienteItau, idBeneficiario: str
   };
 }
 
-async function registrarNotificacao(db: Db, t: any, idBeneficiario: string, s: Awaited<ReturnType<typeof situacaoNoItau>>, resultado: string, mensagem: string) {
+async function registrarNotificacao(db: Db, t: any, idBeneficiario: string, s: Awaited<ReturnType<typeof situacaoNoItau>>, resultado: string, mensagem: string, origem: string) {
   await db.from('financeiro_itau_notificacoes').insert({
-    empresa_id: t.empresa_id, origem: 'CONFERENCIA', id_beneficiario: idBeneficiario, nosso_numero: t.boleto_nosso_numero,
+    empresa_id: t.empresa_id, origem, id_beneficiario: idBeneficiario, nosso_numero: t.boleto_nosso_numero,
     id_boleto: t.boleto_id_boleto, txid: t.boleto_txid, end_to_end_id: null,
     valor_pago: s?.valorPago || null, data_pagamento: s?.dataPagamento || null,
     titulo_id: t.id, resultado, mensagem: mensagem || null,
@@ -78,7 +78,7 @@ async function registrarNotificacao(db: Db, t: any, idBeneficiario: string, s: A
   });
 }
 
-async function conferirUm(db: Db, t: any, idBeneficiario: string, usuario: string): Promise<ResultadoConferencia> {
+async function conferirUm(db: Db, t: any, idBeneficiario: string, usuario: string, origem = 'CONFERENCIA'): Promise<ResultadoConferencia> {
   const nn = t.boleto_nosso_numero ? String(t.boleto_nosso_numero) : null;
   const fim = (situacao: SituacaoConferencia, mensagem: string): ResultadoConferencia => ({ id: t.id, nossoNumero: nn, situacao, mensagem });
   if (!nn || !t.boleto_ambiente) return fim('ERRO', 'Título sem nosso número/ambiente do boleto.');
@@ -100,8 +100,8 @@ async function conferirUm(db: Db, t: any, idBeneficiario: string, usuario: strin
     if (t.status === 'ABERTO') {
       const b = await baixarTituloPagoNoItau(db, t, {
         valorPago: s.valorPago, dataPagamento: s.dataPagamento || agora.slice(0, 10), pix: s.pix, nossoNumero: nn,
-      }, usuario, 'pela conferência no Itaú');
-      await registrarNotificacao(db, t, idBeneficiario, s, b.resultado, b.mensagem);
+      }, usuario, origem === 'PIX' ? 'pelo aviso de PIX do Itaú' : 'pela conferência no Itaú');
+      await registrarNotificacao(db, t, idBeneficiario, s, b.resultado, b.mensagem, origem);
       if (b.resultado === 'BAIXADO') return fim('BAIXADO', `Pago${quando}${como}: ${formatarMoeda(s.valorPago)}. Título baixado.`);
       if (b.resultado === 'JA_BAIXADO') return fim('JA_PAGO', 'O título já estava pago.');
       return fim('ERRO', `Pago no Itaú${quando}, mas a baixa falhou: ${b.mensagem}`);
@@ -116,7 +116,7 @@ async function conferirUm(db: Db, t: any, idBeneficiario: string, usuario: strin
       boleto_status: 'BAIXADO', atualizado_em: agora,
       boleto_resposta: { ...resposta, pago_apos_cancelar: { valor: s.valorPago, data: s.dataPagamento, formas: s.formas, conferido_em: agora } },
     }).eq('id', t.id).eq('boleto_status', 'EMITIDO');
-    await registrarNotificacao(db, t, idBeneficiario, s, 'IGNORADO', msg);
+    await registrarNotificacao(db, t, idBeneficiario, s, 'IGNORADO', msg, origem);
     return fim('PAGO_APOS_CANCELAR', msg);
   }
 
@@ -138,14 +138,14 @@ async function conferirUm(db: Db, t: any, idBeneficiario: string, usuario: strin
 }
 
 /** Botão do modal: confere um título. */
-export async function conferirPagamentoTitulo(db: Db, tituloId: number, usuario: string): Promise<ResultadoConferencia | { erro: string }> {
+export async function conferirPagamentoTitulo(db: Db, tituloId: number, usuario: string, origem = 'CONFERENCIA'): Promise<ResultadoConferencia | { erro: string }> {
   const { data: t, error } = await db.from('financeiro_titulos_receber').select(COLUNAS).eq('id', tituloId).maybeSingle();
   if (error) return { erro: error.message };
   if (!t) return { erro: 'Título não encontrado.' };
   if (!t.boleto_nosso_numero || !['EMITIDO', 'BAIXADO'].includes(String(t.boleto_status))) return { erro: 'Este título não tem boleto emitido.' };
   const conta = await contaCobrancaEmpresa(db, t.empresa_id);
   if ('erro' in conta) return { erro: conta.erro };
-  return conferirUm(db, t, conta.idBeneficiario, usuario);
+  return conferirUm(db, t, conta.idBeneficiario, usuario, origem);
 }
 
 /** Cron: confere todos os boletos emitidos ainda não resolvidos, dentro do tempo dado. */

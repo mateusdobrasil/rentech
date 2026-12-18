@@ -63,8 +63,18 @@ function baixarPdf(base64: string, nome: string) {
 function lerValor(s: string): number | null {
   const t = (s || '').replace(/\s|R\$/g, '');
   if (!t) return null;
-  const v = Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t);
+  // Padrão BR: vírgula = decimal, ponto = milhar. Sem vírgula, "1.500" é mil
+  // e quinhentos (antes virava 1,50); só "12.5" (ponto com 1–2 casas) é decimal.
+  const v = Number(t.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t);
   return Number.isFinite(v) ? v : NaN;
+}
+
+// Máscara de moeda BR para digitação: os dígitos entram pela direita e os dois
+// últimos são sempre os centavos — "150000" vira "1.500,00".
+function mascaraValorBR(s: string): string {
+  const digitos = (s || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  if (!digitos) return '';
+  return (Number(digitos.slice(-15)) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 export default function TitulosReceberPage() {
@@ -535,7 +545,7 @@ export default function TitulosReceberPage() {
         <div><label className={labelCls}>Cliente</label><CampoBusca placeholder="Buscar cliente..." buscar={buscarCli} valor={clienteNovo} onEscolher={setClienteNovo} onLimpar={() => setClienteNovo(null)} /></div>
         <div><label className={labelCls}>Descrição</label><input value={novo.descricao} onChange={e => setNovo({ ...novo, descricao: e.target.value })} className={inputCls} /></div>
         <div className="grid grid-cols-2 gap-3">
-          <div><label className={labelCls}>Valor</label><input value={novo.valor} onChange={e => setNovo({ ...novo, valor: e.target.value })} inputMode="decimal" className={inputCls} /></div>
+          <div><label className={labelCls}>Valor</label><input value={novo.valor} onChange={e => setNovo({ ...novo, valor: mascaraValorBR(e.target.value) })} inputMode="numeric" placeholder="0,00" className={`${inputCls} text-right tabular-nums`} /></div>
           <div><label className={labelCls}>Vencimento</label><input type="date" value={novo.vencimento} onChange={e => setNovo({ ...novo, vencimento: e.target.value })} className={inputCls} /></div>
         </div>
         <div><label className={labelCls}>Observação</label><input value={novo.obs} onChange={e => setNovo({ ...novo, obs: e.target.value })} className={inputCls} /></div>

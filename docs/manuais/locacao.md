@@ -406,7 +406,7 @@ Cada valor a receber da locação é um título em Títulos a Receber, e o receb
 | Fichas | Parcelas da Nota de Débito, ou do Só gerar títulos da OS |
 | Avarias | Formalizar cobrança, na ocorrência do cliente com as condições definidas (uma parcela por título) |
 | Reposição (não devolvido) | Idem, na ocorrência de extravio aberta na devolução final |
-| Avulsos | + Título avulso: empresa, cliente, descrição, valor, vencimento |
+| Avulsos | + Título avulso: empresa, cliente, descrição, valor (digite só os números: os dois últimos são os centavos, `150000` vira 1.500,00), vencimento |
 
 No exemplo ficaram três títulos: as duas parcelas de R$ 875,00 da ENS-0002 e a avaria nº 21, de R$ 80,00 com vencimento em 15/01/2027.
 

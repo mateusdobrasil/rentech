@@ -1,7 +1,11 @@
 // app/lib/virada/estado.ts
 // Estado da virada da chave por empresa (2026-11-21). Empresa CONGELADA ou
-// CONCLUIDA não é mais lida nem escrita no P2S: os importadores pulam, e as
-// chamadas que escreviam lá (OP, baixas, devolução da expedição) não escrevem.
+// CONCLUIDA tem a LOCAÇÃO fora do P2S: os importadores de fichas pulam, a
+// devolução da expedição não escreve lá, e as OS/orçamentos migram.
+// O FINANCEIRO congela depois (usuário, 2026-12-18: "congelar a parte de
+// locações, fica pendente só a parte financeira"): OP e baixas continuam indo
+// ao P2S até a empresa migrar as contas (resultado_receber/resultado_pagar) ou
+// concluir — ver empresasFinanceiroCongelado.
 // Sem a tabela (SQL ainda não rodado) nada está congelado.
 import type { supabaseAdmin } from '../supabase';
 
@@ -22,18 +26,28 @@ export async function p2sCongelado(db: Db, empresaId: number | null | undefined)
 
 export const MSG_P2S_CONGELADO = 'Empresa já virou a chave — nada mais é enviado ao P2S.';
 
-/** OP de empresa que já virou: não envia, não atualiza, não baixa nem exclui no P2S. */
+/**
+ * Empresas com o FINANCEIRO fora do P2S: já migraram contas a receber ou a
+ * pagar na virada, ou concluíram. Congelar sozinho trava só a locação.
+ */
+export async function empresasFinanceiroCongelado(db: Db): Promise<Set<number>> {
+  const { data, error } = await db.from('parametros_virada').select('empresa_id, etapa, resultado_receber, resultado_pagar').neq('etapa', 'PREPARACAO');
+  if (error) return new Set();
+  return new Set(((data || []) as any[]).filter(r => r.etapa === 'CONCLUIDA' || r.resultado_receber || r.resultado_pagar).map(r => r.empresa_id as number));
+}
+
+/** OP de empresa com o financeiro já fora do P2S: não envia, não atualiza, não baixa nem exclui no P2S. */
 export async function opEmEmpresaCongelada(db: Db, opId: string | null | undefined): Promise<boolean> {
   if (!opId) return false;
-  const congeladas = await empresasCongeladas(db);
+  const congeladas = await empresasFinanceiroCongelado(db);
   if (!congeladas.size) return false;
   const { data } = await db.from('op_ordens_pagamento').select('empresa_id').eq('id', opId).maybeSingle();
   return !!data?.empresa_id && congeladas.has(data.empresa_id);
 }
 
-/** Conta a pagar do espelho do P2S (pelo oid ou pelo id) de empresa que já virou. */
+/** Conta a pagar do espelho do P2S (pelo oid ou pelo id) de empresa com o financeiro já fora do P2S. */
 export async function contaPagarEmEmpresaCongelada(db: Db, chave: { p2sOid?: string | null; id?: number | null }): Promise<boolean> {
-  const congeladas = await empresasCongeladas(db);
+  const congeladas = await empresasFinanceiroCongelado(db);
   if (!congeladas.size) return false;
   let q = db.from('financeiro_contas_pagar').select('empresa_id');
   if (chave.id) q = q.eq('id', chave.id); else if (chave.p2sOid) q = q.eq('p2s_oid', chave.p2sOid); else return false;
@@ -72,4 +86,15 @@ export async function p2sDesligado(db: Db): Promise<boolean> {
   }
   cacheDesligado = { valor, ate: Date.now() + 60_000 };
   return valor;
+}
+
+// Importação de FICHAS do P2S encerrada (usuário, 2026-12-18): a última leitura
+// foi feita à mão nesse dia e a equipe orça e opera só no sistema. Nenhum
+// importador de fichas (cron, botões de Indicadores/Fichas de Reserva, "Ler o
+// P2S agora" da virada, histórico) roda mais — assim nada do que for editado
+// aqui nas fichas vindas do P2S é sobrescrito. Contas a pagar/receber seguem.
+export const IMPORTACAO_FICHAS_P2S_ENCERRADA = true;
+export const MSG_FICHAS_P2S_ENCERRADA = 'A importação de fichas do P2S foi encerrada em 18/12/2026 — as fichas agora são mantidas só no sistema.';
+export function barrarImportacaoFichasP2s() {
+  if (IMPORTACAO_FICHAS_P2S_ENCERRADA) throw new Error(MSG_FICHAS_P2S_ENCERRADA);
 }

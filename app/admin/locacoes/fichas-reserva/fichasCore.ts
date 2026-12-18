@@ -24,6 +24,7 @@ import { consultarObjetos, buscarObjeto, criterio, p2sParaData, type AmbienteP2s
 import { obterCursorIncremental, registrarSincronizacao, calcularProximoCursor, cursorParaSerialP2s } from '../../../lib/syncLog';
 import { resolverCentrosP2s, empresaIdDoCentroP2s } from '../../../lib/empresaP2s';
 import type { LinhaEmpresa } from '../../../lib/empresa';
+import { IMPORTACAO_FICHAS_P2S_ENCERRADA, MSG_FICHAS_P2S_ENCERRADA } from '../../../lib/virada/estado';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -103,6 +104,7 @@ export interface SincronizarFichasReservaOpcoes {
 // PrimeStart e grava (upsert por "numero") na mesma tabela fichas_reserva
 // usada pelo upload manual — sem exigir a exportação/upload de planilha.
 export async function sincronizarFichasReservaCore(opcoes: SincronizarFichasReservaOpcoes = {}): Promise<Resultado> {
+  if (IMPORTACAO_FICHAS_P2S_ENCERRADA) return { ok: false, erro: MSG_FICHAS_P2S_ENCERRADA };
   const ambiente = opcoes.ambiente || 'PRODUCAO';
   const diasRetroativos = opcoes.diasRetroativos ?? 90;
   const iniciadoEm = new Date();

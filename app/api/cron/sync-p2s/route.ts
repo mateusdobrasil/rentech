@@ -6,8 +6,6 @@ import { supabaseAdmin } from '../../../lib/supabase';
 // server"), não das actions.ts — esta rotina roda sem sessão de usuário
 // (protegida só por CRON_SECRET), então não pode passar pelas actions que
 // exigem accessToken de admin. Mesmo padrão de app/api/cron/consignado/route.ts.
-import { sincronizarFichasReservaCore } from '../../../admin/locacoes/fichas-reserva/fichasCore';
-import { importarFichasP2sCore } from '../../../lib/locacao/importarFichasP2s';
 import { estenderAtrasos } from '../../../lib/locacao/fichaLocacao';
 import { importarPlanoContasP2s } from '../../../lib/financeiro/planoContas';
 import { sincronizarMovimentosP2s } from '../../../lib/financeiro/caixa';
@@ -55,10 +53,10 @@ export async function GET(request: Request) {
   const integracoes: { nome: string; p2s?: boolean; fn: () => Promise<any> }[] = [
     // Produtos, parceiros e colaboradores: sem sincronização desde 2026-12-17
     // (cadastro no sistema / RH).
-    { nome: 'fichas_reserva', p2s: true, fn: () => sincronizarFichasReservaCore() },
-    // Fichas do P2S → locacao_fichas_reserva (somente leitura) + agenda de
-    // disponibilidade. Depois de parceiros/produtos, que ela usa pelo p2s_oid.
-    { nome: 'locacao_fichas_p2s', p2s: true, fn: () => importarFichasP2sCore(db) },
+    // Fichas (orçamentos/OS, fichas de locação e a tabela da Expedição): sem
+    // importação desde 2026-12-18 — última leitura feita à mão nesse dia; a
+    // equipe orça e opera só no sistema (as fichas vindas do P2S passam a ser
+    // editáveis aqui e não podem mais ser sobrescritas).
     // Eventos/Feiras: sem sincronização desde 2026-12-16 — criados só no sistema.
     { nome: 'contas_pagar', p2s: true, fn: () => sincronizarContasPagarCore() },
     { nome: 'contas_receber', p2s: true, fn: () => sincronizarContasReceberCore() },

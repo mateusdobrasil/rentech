@@ -22,8 +22,115 @@ const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x :
 const arred = (v: number, c = 2) => Math.round(v * 10 ** c) / 10 ** c;
 const limpo = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim();
 const dig = (v: unknown) => String(v ?? '').replace(/\D/g, '');
-const RE_FICHA_LOC = /Ficha\s+Loc\.?\s*(\d+\s*\/\s*[A-Z]+)/gi;
-const fichasNaDescricao = (d: string) => [...String(d || '').matchAll(RE_FICHA_LOC)].map(m => m[1].replace(/\s/g, ''));
+// Fichas citadas no histórico do recebível do P2S (2026-12-18). Formatos reais: "Ficha Loc.
+// 028250/A", "Ficha Loc. 027272 /A", "Ficha Loc. 026296" (sem letra — ~10% das NDs),
+// "Fichas 022348/A, 022427/A, …" (lista) e "020268A" (sem barra). Em texto que fala de
+// "Ficha", vale todo nº no formato do P2S (0 + 5 dígitos), com ou sem letra. O histórico do
+// P2S corta em 120 caracteres: listas longas perdem o fim — aí vale o vínculo exato.
+const RE_NUM_FICHA = /(?<!\d)(0\d{5})(?:\s*\/?\s*([A-Z]{1,2}))?(?![\dA-Z])/g;
+type RefFicha = { os: string; fl: string | null };
+const refsFicha = (d: string): RefFicha[] => (/ficha/i.test(String(d || '')) ? [...String(d).toUpperCase().matchAll(RE_NUM_FICHA)].map(m => ({ os: m[1], fl: m[2] ? `${m[1]}/${m[2]}` : null })) : []);
+const fichasNaDescricao = (d: string) => refsFicha(d).map(r => r.fl).filter((x): x is string => !!x);
+const serialP2s = (iso: string) => Math.floor((Date.parse(`${iso}T00:00:00Z`) - Date.UTC(1899, 11, 30)) / 86_400_000);
+
+/**
+ * Quanto o P2S já faturou de cada OS (2026-12-18, para nada ser cobrado em dobro nem ficar sem
+ * cobrar). Duas fontes, por documento:
+ *  1) vínculo exato documento ↔ ficha de locação (TCustomDocFatFichaLocacao, lido na hora da API;
+ *     sem API, da cópia p2s_arquivo) — valor certo por ficha e sabe o que foi cancelado;
+ *  2) recebíveis do espelho que citam "Ficha Loc." (com ou sem letra, qualquer documento) — o
+ *     P2S lança muita ND assim, sem o vínculo.
+ * Documento com vínculo exato vale o vínculo; sem ele, vale a descrição (rateada se citar várias
+ * OS); documento cancelado não conta.
+ */
+export async function faturadoP2sPorOs(db: Db, empresaId: number, oss: { id: number; p2s_numero?: string | null }[], fls: { numero: string; p2s_oid?: string | null; ficha_reserva_id: number; data_saida?: string | null }[], desdeMin: string) {
+  const osDaFl = new Map(fls.map(f => [f.numero, f.ficha_reserva_id]));
+  const osDaFlOid = new Map(fls.filter(f => f.p2s_oid).map(f => [f.p2s_oid as string, f.ficha_reserva_id]));
+  const osPorNumero = new Map(oss.filter(o => o.p2s_numero).map(o => [String(o.p2s_numero).padStart(6, '0'), o.id]));
+  const nossas = new Set(oss.map(o => o.id));
+  const desde = somarDias(desdeMin, -15);
+  // 1) vínculo exato
+  const exato = new Map<number, Map<string, number>>();
+  const cancelados = new Set<string>();
+  const chaveDoc = (tipo: unknown, num: unknown) => (String(tipo) === '0' ? `nd:${num}` : `t${tipo}:${num}`);
+  let docfat: any[] = [];
+  try {
+    const { consultarObjetos, criterio } = await import('../p2s');
+    docfat = (await consultarObjetos('PRODUCAO', 'TCustomDocFatFichaLocacao', [criterio('DataEmissaoDocFat', 'ge', 'dbl', serialP2s(desde))])).objectlist as any[];
+  } catch {
+    const oids = [...osDaFlOid.keys()];
+    docfat = await emLotes<any>(oids, 200, async lote => (((await db.from('p2s_arquivo').select('dados').eq('classe', 'TCustomDocFatFichaLocacao').in('dados->>FichaLocacao', lote)).data || []) as any[]).map(x => x.dados));
+  }
+  for (const d of docfat) {
+    const os = osDaFlOid.get(String(d.FichaLocacao));
+    const chave = chaveDoc(d.TipoDocFat, d.NumeroDocFat);
+    if (String(d.FlagDocFatCancelado) === 'true') { cancelados.add(chave); continue; }
+    if (!os || !nossas.has(os)) continue;
+    const m = exato.get(os) || new Map<string, number>();
+    m.set(chave, n(m.get(chave)) + n(d.ValorFatAssociado));
+    exato.set(os, m);
+  }
+  for (const m of exato.values()) for (const k of m.keys()) cancelados.delete(k); // cancelado numa ficha, válido noutra: vale
+  // 2) recebíveis que citam a ficha
+  const { data: crs } = await buscarTodasPaginas<any>((d, a) => db.from('financeiro_contas_receber').select('p2s_oid, documento, num_documento, descricao, valor_final')
+    .eq('empresa_id', empresaId).ilike('descricao', '%Ficha%').gte('data_emissao', desde).order('id').range(d, a), 1000, 200000);
+  const descr = new Map<number, Map<string, number>>();
+  for (const r of (crs || []) as any[]) {
+    const ids = [...new Set(refsFicha(r.descricao).map(x => (x.fl && osDaFl.get(x.fl)) || osPorNumero.get(x.os)).filter((x): x is number => !!x && nossas.has(x)))];
+    if (!ids.length) continue;
+    const chave = r.num_documento ? (/nota de d/i.test(String(r.documento || '')) ? `nd:${r.num_documento}` : `${limpo(r.documento) || 'doc'}:${r.num_documento}`) : `oid:${r.p2s_oid}`;
+    if (cancelados.has(chave)) continue;
+    for (const os of ids) {
+      const m = descr.get(os) || new Map<string, number>();
+      m.set(chave, n(m.get(chave)) + n(r.valor_final) / ids.length);
+      descr.set(os, m);
+    }
+  }
+  const total = new Map<number, number>();
+  for (const os of nossas) {
+    const ex = exato.get(os) || new Map(), de = descr.get(os) || new Map();
+    let soma = 0;
+    for (const k of new Set([...ex.keys(), ...de.keys()])) soma += ex.has(k) ? n(ex.get(k)) : n(de.get(k));
+    if (soma) total.set(os, arred(soma));
+  }
+  return total;
+}
+
+const formatarReais = (v: number) => `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/**
+ * O P2S cobra o evento inteiro numa ND que cita uma ficha só (ex.: M A VINCE, CONARH: ND 11204
+ * de R$ 240 mil citando 024826/A). O que as OS do mesmo cliente e evento receberam A MAIS que o
+ * valor delas abate das OS que vão migrar — por ordem de nº — até o valor de cada uma.
+ * Devolve o crédito por OS (2026-12-18).
+ */
+async function creditoDeIrmas(db: Db, empresaId: number, oss: any[], faturado: Map<number, number>, desde: string) {
+  const res = new Map<number, number>();
+  const comEvento = oss.filter(o => o.evento_id && o.parceiro_id);
+  if (!comEvento.length) return res;
+  const chave = (o: any) => `${o.parceiro_id}|${o.evento_id}`;
+  const grupos = new Set(comEvento.map(chave));
+  const idsOss = new Set(oss.map(o => o.id));
+  const eventos = [...new Set(comEvento.map(o => o.evento_id))];
+  const irmas = (await emLotes<any>(eventos, 200, async lote => ((await db.from('locacao_fichas_reserva').select('id, p2s_numero, parceiro_id, evento_id, valor_total')
+    .eq('empresa_id', empresaId).eq('origem', 'P2S').in('evento_id', lote).neq('status', 'CANCELADA')).data || []) as any[]))
+    .filter(x => !idsOss.has(x.id) && grupos.has(chave(x)));
+  const flsI = await emLotes<any>(irmas.map(i => i.id), 200, async lote => ((await db.from('locacao_fichas_locacao').select('numero, p2s_oid, ficha_reserva_id, data_saida').in('ficha_reserva_id', lote)).data || []) as any[]);
+  const fatI = irmas.length ? await faturadoP2sPorOs(db, empresaId, irmas, flsI, somarDias(desde, -180)) : new Map<number, number>();
+  const excesso = new Map<string, number>();
+  const somar = (o: any, fat: number) => { const e = fat - n(o.valor_total); if (e > 0.009) excesso.set(chave(o), n(excesso.get(chave(o))) + e); };
+  for (const i of irmas) somar(i, n(fatI.get(i.id)));
+  for (const o of comEvento) somar(o, n(faturado.get(o.id)));
+  for (const o of [...comEvento].sort((a, b) => a.id - b.id)) {
+    const e = n(excesso.get(chave(o)));
+    const falta = n(o.valor_total) - n(faturado.get(o.id));
+    if (e <= 0.009 || falta <= 0.009) continue;
+    const c = arred(Math.min(e, falta));
+    res.set(o.id, c);
+    excesso.set(chave(o), e - c);
+  }
+  return res;
+}
 const parcelaDe = (s: unknown) => { const m = [...String(s || '').matchAll(/(\d+)\s*\/\s*(\d+)/g)].at(-1); return m ? { parcela: Number(m[1]) || 1, total: Number(m[2]) || 1 } : { parcela: 1, total: 1 }; };
 const OS_ABERTAS = ['APROVADO', 'RESERVADA', 'EM_LOCACAO'];
 
@@ -222,7 +329,7 @@ export async function checklistVirada(db: Db, empresaId: number) {
 // ============================================================================
 async function osDaVirada(db: Db, empresaId: number, finalizadasDesde: string) {
   const { data: abertas } = await buscarTodasPaginas<any>((d, a) => db.from('locacao_fichas_reserva')
-    .select('id, p2s_numero, origem, status, data_saida, data_montagem, data_inicio, data_fim, data_desmontagem, data_retorno, valor_total, parceiro:parceiros(nome_exibicao, nome_completo)')
+    .select('id, p2s_numero, origem, status, data_saida, data_montagem, data_inicio, data_fim, data_desmontagem, data_retorno, valor_total, parceiro_id, evento_id, parceiro:parceiros(nome_exibicao, nome_completo)')
     .eq('empresa_id', empresaId).eq('origem', 'P2S').in('status', OS_ABERTAS).order('id').range(d, a), 1000, 20000);
   // finalizadas no P2S mas ainda não faturadas (ficha de locação "Não faturado", devolvida nos últimos 180 dias)
   const { data: flN } = await buscarTodasPaginas<any>((d, a) => db.from('locacao_fichas_locacao').select('ficha_reserva_id')
@@ -231,7 +338,7 @@ async function osDaVirada(db: Db, empresaId: number, finalizadasDesde: string) {
   const idsAbertas = new Set(((abertas || []) as any[]).map(x => x.id));
   const outrasIds = [...new Set(((flN || []) as any[]).map(x => x.ficha_reserva_id).filter((id: number) => !idsAbertas.has(id)))];
   const outras = await emLotes<any>(outrasIds, 300, async lote => ((await db.from('locacao_fichas_reserva')
-    .select('id, p2s_numero, origem, status, data_saida, data_montagem, data_inicio, data_fim, data_desmontagem, data_retorno, valor_total, parceiro:parceiros(nome_exibicao, nome_completo)')
+    .select('id, p2s_numero, origem, status, data_saida, data_montagem, data_inicio, data_fim, data_desmontagem, data_retorno, valor_total, parceiro_id, evento_id, parceiro:parceiros(nome_exibicao, nome_completo)')
     .in('id', lote).eq('origem', 'P2S').neq('status', 'CANCELADA')).data || []) as any[]);
   return [...((abertas || []) as any[]), ...outras];
 }
@@ -248,7 +355,7 @@ export async function migrarOs(db: Db, empresaId: number, finalizadasDesde: stri
   const ids = oss.map(o => o.id);
   const [itens, fls] = await Promise.all([
     emLotesPag<any>(ids, 200, lote => db.from('locacao_fichas_reserva_itens').select('id, ficha_id, produto_id, quantidade, ordem, descricao').in('ficha_id', lote).in('tipo', ['EQUIPAMENTO', 'KIT']).not('produto_id', 'is', null)),
-    emLotesPag<any>(ids, 200, lote => db.from('locacao_fichas_locacao').select('id, numero, ficha_reserva_id, data_saida, data_devolucao, origem').in('ficha_reserva_id', lote).eq('origem', 'P2S')),
+    emLotesPag<any>(ids, 200, lote => db.from('locacao_fichas_locacao').select('id, numero, p2s_oid, ficha_reserva_id, data_saida, data_devolucao, origem').in('ficha_reserva_id', lote).eq('origem', 'P2S')),
   ]);
   const movs = await emLotesPag<any>(fls.map(f => f.id), 200, lote => db.from('locacao_fichas_locacao_movimentos').select('id, ficha_locacao_id, tipo, produto_id, quantidade, troca, data_movimentacao').in('ficha_locacao_id', lote).not('produto_id', 'is', null));
   // itens em ordem da OS e fichas em ordem de letra (a paginação ordena por id)
@@ -256,16 +363,14 @@ export async function migrarOs(db: Db, empresaId: number, finalizadasDesde: stri
   fls.sort((a, b) => String(a.numero).localeCompare(String(b.numero)));
   const prodIds = [...new Set([...itens.map(i => i.produto_id), ...movs.map(m => m.produto_id)])];
   const prods = new Map<number, any>((await emLotes<any>(prodIds, 300, async lote => ((await db.from('produtos').select('id, nome_item, dias_preparo, dias_retorno').in('id', lote)).data || []) as any[])).map(p => [p.id, p]));
-  // o que o P2S já faturou de cada OS (Notas de Débito que citam as fichas de locação dela)
-  const osDaFl = new Map(fls.map(f => [f.numero, f.ficha_reserva_id]));
-  const desde = fls.map(f => f.data_saida).filter(Boolean).sort()[0] || somarDias(hoje, -365);
-  const { data: nds } = await buscarTodasPaginas<any>((d, a) => db.from('financeiro_contas_receber').select('descricao, valor_final')
-    .eq('empresa_id', empresaId).ilike('documento', 'Nota de D%').gte('data_emissao', somarDias(desde, -15)).order('id').range(d, a), 1000, 100000);
-  const faturadoP2s = new Map<number, number>();
-  for (const r of (nds || []) as any[]) {
-    const osIds = [...new Set(fichasNaDescricao(r.descricao).map(x => osDaFl.get(x)).filter(Boolean))] as number[];
-    for (const os of osIds) faturadoP2s.set(os, (faturadoP2s.get(os) || 0) + n(r.valor_final) / osIds.length);
-  }
+  // o que o P2S já faturou de cada OS (vínculo exato + recebíveis que citam a ficha — faturadoP2sPorOs)
+  // ND costuma sair ANTES do evento (faturamento antecipado): procura até 1 ano antes da 1ª data
+  const desde = somarDias([...fls.map(f => f.data_saida), ...oss.map(o => o.data_inicio)].filter(Boolean).sort()[0] || hoje, -365);
+  const faturadoP2s = await faturadoP2sPorOs(db, empresaId, oss, fls, desde);
+  // o P2S cobra o evento inteiro numa ND que cita uma ficha só: o que outra OS do mesmo cliente e
+  // evento recebeu A MAIS abate desta (senão a OS migrada seria cobrada de novo) — fica o alerta.
+  const creditoIrmas = await creditoDeIrmas(db, empresaId, oss, faturadoP2s, desde);
+  for (const [id, v] of creditoIrmas) faturadoP2s.set(id, arred(n(faturadoP2s.get(id)) + v));
 
   // finalizada sem valor (uso interno, cortesia) ou que o P2S já faturou por inteiro: nada a faturar aqui — fica no P2S
   const foraFinalizadas = oss.filter(o => o.status === 'FINALIZADA' && (n(o.valor_total) <= 0.009 || n(faturadoP2s.get(o.id)) >= n(o.valor_total) - 0.009));
@@ -293,10 +398,12 @@ export async function migrarOs(db: Db, empresaId: number, finalizadasDesde: stri
     plano.push({
       os: numeroFicha(os), id: os.id, cliente: limpo(os.parceiro?.nome_exibicao || os.parceiro?.nome_completo) || '—', status: os.status,
       fichasLocacao: flsOs.map(f => f.numero).join(', ') || '—', unidadesNaRua: arred(unidadesFora, 3), unidadesASair: arred(unidadesPend, 3),
-      valorOs: arred(n(os.valor_total)), faturadoP2s: arred(faturadoP2s.get(os.id) || 0),
-      alerta: os.status === 'EM_LOCACAO' && !flsOs.length ? 'em locação no P2S, mas a ficha de locação não foi lida — rode a leitura das fichas de locação'
-        : finalizada && unidadesFora > 0.0001 ? 'finalizada no P2S com unidades sem retorno lançado — não ocupa a agenda; confira o retorno'
-        : null,
+      valorOs: arred(n(os.valor_total)), faturadoP2s: arred(faturadoP2s.get(os.id) || 0), creditoIrmas: arred(creditoIrmas.get(os.id) || 0),
+      alerta: [
+        os.status === 'EM_LOCACAO' && !flsOs.length ? 'em locação no P2S sem ficha de locação no P2S — confira a OS' : null,
+        finalizada && unidadesFora > 0.0001 ? 'finalizada no P2S com unidades sem retorno lançado — não ocupa a agenda; confira o retorno' : null,
+        creditoIrmas.get(os.id) ? `${formatarReais(creditoIrmas.get(os.id)!)} abatidos: faturados a mais em outra OS do mesmo cliente e evento — confira antes de faturar` : null,
+      ].filter(Boolean).join(' · ') || null,
     });
     if (simular) continue;
 
@@ -370,9 +477,42 @@ export async function migrarOs(db: Db, empresaId: number, finalizadasDesde: stri
       erros.push(`${numeroFicha(os)}: ${e.message || e}`);
     }
   }
-  const resumo = { os: oss.length, migradas: feitas, finalizadasDesde, finalizadasSemSaldo: foraFinalizadas.length, comAlerta: plano.filter(p => p.alerta).length, naRua: arred(plano.reduce((a, p) => a + p.unidadesNaRua, 0), 3), aSair: arred(plano.reduce((a, p) => a + p.unidadesASair, 0), 3), faturadoP2s: arred(plano.reduce((a, p) => a + p.faturadoP2s, 0)), erros };
-  if (!simular) await registrar(db, empresaId, usuario, 'MIGROU OS', `${feitas} de ${oss.length} OS${erros.length ? ` · ${erros.length} erro(s)` : ''}`, { resultado_os: { ...resumo, em: new Date().toISOString() } });
+  // Orçamentos em aberto do P2S (2026-12-18) viram do sistema junto com as OS: sem isso
+  // ficavam só leitura para sempre (não ocupam agenda nem têm ficha de locação).
+  const orc = await migrarOrcamentos(db, empresaId, usuario, simular);
+  erros.push(...orc.erros);
+  const resumo = { os: oss.length, migradas: feitas, orcamentos: orc.total, orcamentosMigrados: orc.migrados, finalizadasDesde, finalizadasSemSaldo: foraFinalizadas.length, comAlerta: plano.filter(p => p.alerta).length, naRua: arred(plano.reduce((a, p) => a + p.unidadesNaRua, 0), 3), aSair: arred(plano.reduce((a, p) => a + p.unidadesASair, 0), 3), faturadoP2s: arred(plano.reduce((a, p) => a + p.faturadoP2s, 0)), erros };
+  if (!simular) await registrar(db, empresaId, usuario, 'MIGROU OS', `${feitas} de ${oss.length} OS + ${orc.migrados} de ${orc.total} orçamento(s)${erros.length ? ` · ${erros.length} erro(s)` : ''}`, { resultado_os: { ...resumo, em: new Date().toISOString() } });
   return { resumo, plano };
+}
+
+const ORCAMENTOS_ABERTOS = ['ORCAMENTO', 'ENVIADO'];
+
+/**
+ * Orçamentos em aberto (Em orçamento / Enviado) importados do P2S passam a ser do
+ * sistema: editáveis, aprováveis, com o mesmo nº do P2S, itens e valores. Não ocupam
+ * agenda e não têm ficha de locação — basta trocar a origem. Só com a empresa congelada.
+ */
+export async function migrarOrcamentos(db: Db, empresaId: number, usuario: string, simular: boolean) {
+  const { data, error } = await buscarTodasPaginas<any>((d, a) => db.from('locacao_fichas_reserva').select('id, p2s_numero, status')
+    .eq('empresa_id', empresaId).eq('origem', 'P2S').in('status', ORCAMENTOS_ABERTOS).order('id').range(d, a), 1000, 20000);
+  if (error) throw error;
+  const lista = (data || []) as any[];
+  const res = { total: lista.length, migrados: 0, erros: [] as string[] };
+  if (simular || !lista.length) return res;
+  const est = await estadoVirada(db, empresaId);
+  if (est.etapa !== 'CONGELADA') throw new Error('Congele o P2S da empresa antes de migrar.');
+  const agora = new Date().toISOString();
+  for (let i = 0; i < lista.length; i += 200) {
+    const lote = lista.slice(i, i + 200);
+    const { data: feitos, error: eU } = await db.from('locacao_fichas_reserva').update({ origem: 'SISTEMA', migrada_p2s_em: agora, updated_at: agora })
+      .in('id', lote.map(f => f.id)).eq('origem', 'P2S').in('status', ORCAMENTOS_ABERTOS).select('id, status');
+    if (eU) { res.erros.push(`orçamentos ${lote[0].p2s_numero}…${lote[lote.length - 1].p2s_numero}: ${eU.message}`); continue; }
+    const ok = (feitos || []) as any[];
+    res.migrados += ok.length;
+    if (ok.length) await db.from('locacao_fichas_reserva_historico').insert(ok.map(f => ({ ficha_id: f.id, usuario, acao: 'MIGRADA_DO_P2S', detalhe: 'Virada da chave: orçamento do P2S liberado para edição no sistema (mesmo nº, itens e valores)', status_de: f.status, status_para: f.status })));
+  }
+  return res;
 }
 
 // ============================================================================
@@ -412,6 +552,11 @@ export async function migrarContasReceber(db: Db, empresaId: number, desde: stri
   const fls = [...new Set(migrar.flatMap(x => fichasNaDescricao(x.r.descricao)))];
   const osDaFl = new Map<string, number>();
   for (const f of await emLotes<any>(fls, 300, async lote => ((await db.from('locacao_fichas_locacao').select('numero, ficha_reserva_id').in('numero', lote)).data || []) as any[])) if (f.ficha_reserva_id) osDaFl.set(f.numero, f.ficha_reserva_id);
+  // ND que cita só o nº da OS ("Ficha Loc. 026296", sem letra): liga pela OS
+  const numsOs = [...new Set(migrar.flatMap(x => refsFicha(x.r.descricao).filter(rf => !rf.fl).map(rf => rf.os)))];
+  const osPorNumero = new Map<string, number>();
+  for (const o of await emLotes<any>(numsOs, 300, async lote => ((await db.from('locacao_fichas_reserva').select('id, p2s_numero').eq('empresa_id', empresaId).in('p2s_numero', lote)).data || []) as any[])) osPorNumero.set(String(o.p2s_numero).padStart(6, '0'), o.id);
+  const osDoTitulo = (desc: string) => { for (const rf of refsFicha(desc)) { const id = (rf.fl && osDaFl.get(rf.fl)) || osPorNumero.get(rf.os); if (id) return id; } return null; };
 
   const semCliente = migrar.filter(x => !parceiro.has(x.r.cliente_oid));
   const ok = migrar.filter(x => parceiro.has(x.r.cliente_oid));
@@ -421,9 +566,8 @@ export async function migrarContasReceber(db: Db, empresaId: number, desde: stri
       const lote = ok.slice(i, i + 200);
       const { data: ins, error } = await db.from('financeiro_titulos_receber').insert(lote.map(({ r, saldo }) => {
         const pc = parcelaDe(r.num_parcela);
-        const fl = fichasNaDescricao(r.descricao)[0];
         return {
-          empresa_id: empresaId, parceiro_id: parceiro.get(r.cliente_oid), origem: 'MIGRADO', ficha_id: fl ? osDaFl.get(fl) || null : null,
+          empresa_id: empresaId, parceiro_id: parceiro.get(r.cliente_oid), origem: 'MIGRADO', ficha_id: osDoTitulo(r.descricao),
           descricao: limpo([`${limpo(r.documento) || 'Título'} ${limpo(r.num_documento)}`.trim(), limpo(r.descricao)].filter(Boolean).join(' · ')).slice(0, 200),
           parcela: pc.parcela, total_parcelas: pc.total, valor: saldo, data_emissao: r.data_emissao || hojeISO(), vencimento: r.data_vencimento,
           forma_pagamento: limpo(r.forma_pagamento) || null, p2s_oid: r.p2s_oid,
@@ -517,7 +661,7 @@ export async function congelar(db: Db, empresaId: number, usuario: string) {
   const est = await estadoVirada(db, empresaId);
   if (est.etapa !== 'PREPARACAO') throw new Error('Esta empresa já está congelada.');
   const agora = new Date().toISOString();
-  await registrar(db, empresaId, usuario, 'CONGELOU O P2S', 'P2S não é mais lido nem escrito para esta empresa', { etapa: 'CONGELADA' as EtapaVirada, congelada_em: agora, congelada_por: usuario, data_corte: hojeISO() });
+  await registrar(db, empresaId, usuario, 'CONGELOU O P2S', 'locação fora do P2S (fichas não são mais importadas); financeiro segue no P2S até migrar as contas', { etapa: 'CONGELADA' as EtapaVirada, congelada_em: agora, congelada_por: usuario, data_corte: hojeISO() });
 }
 
 export async function descongelar(db: Db, empresaId: number, usuario: string) {

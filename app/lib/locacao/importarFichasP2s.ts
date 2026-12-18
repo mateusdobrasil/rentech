@@ -30,7 +30,7 @@ import { consultarObjetos, criterio, p2sParaData, type AmbienteP2s, type ObjetoP
 import { resolverCentrosP2s, empresaIdDoCentroP2s } from '../empresaP2s';
 import type { LinhaEmpresa } from '../empresa';
 import { periodoAlocacao, daterangeInclusivo, diasInclusivos, somarDias, ATE_A_BAIXA } from './datas';
-import { empresasCongeladas } from '../virada/estado';
+import { empresasCongeladas, barrarImportacaoFichasP2s } from '../virada/estado';
 import { sincronizarParceirosPorOidsCore } from '../../admin/comercial/parceiros/parceirosCore';
 import { garantirEventosPorOid } from './eventosP2s';
 import { listarVendedores } from '../comercial/vendedores';
@@ -92,6 +92,7 @@ type OpcoesImportacao = { ambiente?: AmbienteP2s; diasPassados?: number; de?: st
 // cruzar — duas importações juntas duplicavam as reservas na agenda. A trava
 // expira sozinha em 6 min (caso a função morra sem liberar).
 export async function importarFichasP2sCore(db: Db, opcoes: OpcoesImportacao = {}): Promise<ResultadoImportacaoP2s> {
+  barrarImportacaoFichasP2s();
   const { data: pegou, error } = await db.rpc('adquirir_lock_integracao', { p_chave: 'importar_fichas_p2s', p_segundos: 360, p_por: opcoes.de ? `historico ${opcoes.de}` : 'janela' });
   if (error) throw error;
   if (!pegou) throw new Error('Outra importação de fichas do P2S está em andamento — tente de novo em alguns minutos.');

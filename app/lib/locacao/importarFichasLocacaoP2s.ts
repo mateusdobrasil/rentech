@@ -10,7 +10,7 @@ import { consultarObjetos, criterio, p2sParaData, type AmbienteP2s, type ObjetoP
 import { resolverCentrosP2s, empresaIdDoCentroP2s } from '../empresaP2s';
 import { carregarEmpresasCadastro } from '../empresa';
 import { sincronizarParceirosPorOidsCore } from '../../admin/comercial/parceiros/parceirosCore';
-import { empresasCongeladas } from '../virada/estado';
+import { empresasCongeladas, barrarImportacaoFichasP2s } from '../virada/estado';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 const ref = (v: unknown) => { const s = v ? String(v) : ''; return s && s !== 'null' ? s : null; };
@@ -41,6 +41,7 @@ export interface ResultadoFichasLocacao { lidas: number; gravadas: number; movim
 
 /** Fichas de locação com a 1ª saída entre de e ate (AAAA-MM-DD, inclusive). */
 export async function importarFichasLocacaoP2s(db: Db, opcoes: { de: string; ate: string; ambiente?: AmbienteP2s }): Promise<ResultadoFichasLocacao> {
+  barrarImportacaoFichasP2s();
   const ambiente = opcoes.ambiente || 'PRODUCAO';
   const r = await consultarObjetos(ambiente, 'TCustomFichaLocacao', [
     criterio('DataPrimeiraMovSaida', 'ge', 'dbl', serial(opcoes.de)),

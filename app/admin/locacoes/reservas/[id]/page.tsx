@@ -761,7 +761,7 @@ const cardCls = 'bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6';
             </div>
           </td>
           <td className="p-1"><input value={i.desconto} onChange={e => mudarItem(i.chave, { desconto: mascaraMoedaBR(e.target.value) })} disabled={!editavel} inputMode="numeric" placeholder="—" className="w-full border border-line rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent tabular-nums" /></td>
-          <td className="px-3 py-2 text-right font-bold text-title whitespace-nowrap">{formatarMoeda(totalItem(i))}</td>
+          <td className="px-3 py-2 text-right font-semibold text-title whitespace-nowrap">{formatarMoeda(totalItem(i))}</td>
           <td className="px-3 py-2">{editavel && <button onClick={() => removerItem(i.chave)} title="Remover" className="text-subtle hover:text-red-500 text-lg leading-none">×</button>}</td>
         </tr>
     );
@@ -1089,7 +1089,7 @@ const cardCls = 'bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6';
                 {/* EQUIPAMENTOS */}
                 <div className="flex justify-between items-center bg-navy text-white rounded-lg px-3 py-2 mb-1">
                   <span className="text-[11px] font-semibold">Equipamentos{itensEquip.length ? ` · ${itensEquip.length}` : ''}</span>
-                  <span className="text-xs font-bold">{formatarMoeda(totEquip)}</span>
+                  <span className="text-xs font-semibold">{formatarMoeda(totEquip)}</span>
                 </div>
                 {tabelaItens(itensEquip, 'Nenhum equipamento ainda — busque abaixo.')}
                 {editavel && (
@@ -1101,7 +1101,7 @@ const cardCls = 'bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6';
                 {/* SERVIÇOS / EXTRAS */}
                 <div className="flex justify-between items-center bg-amber-600 text-white rounded-lg px-3 py-2 mb-1 mt-6">
                   <span className="text-[11px] font-semibold">Serviços / Extras{itensServ.length ? ` · ${itensServ.length}` : ''}</span>
-                  <span className="text-xs font-bold">{formatarMoeda(totServ)}</span>
+                  <span className="text-xs font-semibold">{formatarMoeda(totServ)}</span>
                 </div>
                 {tabelaItens(itensServ, 'Nenhum serviço ou extra (montagem, operação, frete...).')}
                 {editavel && (
@@ -1129,7 +1129,7 @@ const cardCls = 'bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6';
                           className="bg-white/10 border border-white/25 rounded px-2 py-1 text-sm font-semibold text-white placeholder-white/50 min-w-[180px] flex-1 max-w-sm" />
                       ) : <span className="text-sm font-semibold">{l ? l.nome : 'Geral (sem local)'}</span>}
                       <span className="text-[11px] opacity-80">{lista.length} item(ns)</span>
-                      <span className="ml-auto text-xs font-bold">{formatarMoeda(subtotal)}</span>
+                      <span className="ml-auto text-xs font-semibold">{formatarMoeda(subtotal)}</span>
                       {l && editavel && (
                         <span className="flex gap-1">
                           <button onClick={() => moverLocal(l.ref, -1)} disabled={k === 0} title="Subir o local" className={btnLocal}>▲</button>
@@ -1198,7 +1198,7 @@ const cardCls = 'bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6';
           {disp && (
             <div className={`${cardCls} ${disp.temFalta ? 'border-red-200' : 'border-emerald-200'}`}>
               <div className="flex justify-between items-center mb-3">
-                <h2 className={`text-sm font-bold ${disp.temFalta ? 'text-red-600' : 'text-emerald-700'}`}>{disp.temFalta ? <><Icone emoji="✖" /> Falta equipamento</> : <><Icone emoji="✔" /> Tudo disponível</>}</h2>
+                <h2 className={`text-sm font-semibold ${disp.temFalta ? 'text-red-600' : 'text-emerald-700'}`}>{disp.temFalta ? <><Icone emoji="✖" /> Falta equipamento</> : <><Icone emoji="✔" /> Tudo disponível</>}</h2>
                 <div className="flex items-center gap-3">
                   {disp.temFalta && podeSublocarOs && (
                     <button disabled={alterado} title={alterado ? 'Salve a ficha antes' : ''} onClick={abrirSublocarFaltas}
@@ -1228,7 +1228,7 @@ const cardCls = 'bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6';
                         <td className="px-3 py-2 text-right">{mostrarQtd(l.ocupado)}</td>
                         <td className="px-3 py-2 text-right font-semibold">{mostrarQtd(l.disponivel)}</td>
                         {disp.linhas.some(x => (x.sublocado || 0) > 0) && <td className="px-3 py-2 text-right text-blue-700 font-semibold">{l.sublocado ? mostrarQtd(l.sublocado) : '—'}</td>}
-                        <td className={`p-2 text-right font-bold ${l.falta > 0 ? 'text-red-600' : 'text-subtle'}`}>{l.falta > 0 ? mostrarQtd(l.falta) : '—'}</td>
+                        <td className={`p-2 text-right font-semibold ${l.falta > 0 ? 'text-red-600' : 'text-subtle'}`}>{l.falta > 0 ? mostrarQtd(l.falta) : '—'}</td>
                       </tr>
                     ))}
                   </tbody>

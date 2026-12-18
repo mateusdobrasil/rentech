@@ -164,11 +164,11 @@ export default function ReservasPage() {
               <input type="date" value={ate} onChange={e => { setAte(e.target.value); setMostrando(POR_VEZ); }} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
               {empresas.length > 1 ? (
                 <select value={filtroEmpresa ?? ''} onChange={e => { setFiltroEmpresa(Number(e.target.value)); setMostrando(POR_VEZ); }}
-                  className={`border-2 border-current rounded-lg px-2 py-1.5 text-xs font-bold ${corSeloEmpresa(filtroEmpresa)}`}>
+                  className={`border-2 border-current rounded-lg px-2 py-1.5 text-xs font-semibold ${corSeloEmpresa(filtroEmpresa)}`}>
                   {filtroEmpresa === null && <option value="">Carregando…</option>}
                   {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                 </select>
-              ) : empresas[0] ? <span className={`px-3 py-1.5 rounded-lg text-xs font-bold ${corSeloEmpresa(empresas[0].id)}`}>{empresas[0].nome}</span> : null}
+              ) : empresas[0] ? <span className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${corSeloEmpresa(empresas[0].id)}`}>{empresas[0].nome}</span> : null}
             </div>
 
             {carregando && !visiveis.length ? (
@@ -192,7 +192,7 @@ export default function ReservasPage() {
                       const vencido = (f.status === 'ORCAMENTO' || f.status === 'ENVIADO') && f.validade_orcamento && f.validade_orcamento < hoje;
                       return (
                         <tr key={f.id} onClick={() => router.push(`/admin/locacoes/reservas/${f.id}`)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer">
-                          <td className="px-3 py-2 font-bold text-title whitespace-nowrap">{f.origem === 'P2S' ? <><span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 mr-1">P2S</span>{f.p2s_numero}</> : numeroFicha(f.id)}{f.origem === 'P2S' && <span className="block text-[11px] text-subtle font-semibold">{numeroFicha(f.id)}</span>}{f.data_emissao && <span className="block text-[11px] font-normal text-subtle">emitida {formatarDataBR(f.data_emissao)}</span>}</td>
+                          <td className="px-3 py-2 font-semibold text-title whitespace-nowrap">{f.origem === 'P2S' ? <><span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 mr-1">P2S</span>{f.p2s_numero}</> : numeroFicha(f.id)}{f.origem === 'P2S' && <span className="block text-[11px] text-subtle font-semibold">{numeroFicha(f.id)}</span>}{f.data_emissao && <span className="block text-[11px] font-normal text-subtle">emitida {formatarDataBR(f.data_emissao)}</span>}</td>
                           <td className="px-3 py-2 min-w-[220px]">
                             <p className="font-semibold text-title">{f.cliente}</p>
                             {f.evento_nome && <p className="text-[11px] text-muted">{f.evento_nome}</p>}
@@ -211,7 +211,7 @@ export default function ReservasPage() {
                             {!f.endereco_estande && !f.local_entrega ? <span className="text-subtle">—</span> : null}
                           </td>
                           <td className="px-3 py-2 text-muted">{f.vendedor_nome || '—'}</td>
-                          <td className="px-3 py-2 text-right font-bold text-title whitespace-nowrap">{formatarMoeda(Number(f.valor_total || 0))}</td>
+                          <td className="px-3 py-2 text-right font-semibold text-title whitespace-nowrap">{formatarMoeda(Number(f.valor_total || 0))}</td>
                         </tr>
                       );
                     })}
@@ -243,7 +243,7 @@ export default function ReservasPage() {
             <div key={p.id} className="border border-line rounded-lg p-3 space-y-1">
               <div className="flex justify-between items-start gap-2">
                 <div>
-                  <p className="font-bold text-title">{p.cliente_nome} <span className="text-[11px] text-subtle">#{p.id} · {new Date(p.criado_em).toLocaleString('pt-BR')}</span></p>
+                  <p className="font-semibold text-title">{p.cliente_nome} <span className="text-[11px] text-subtle">#{p.id} · {new Date(p.criado_em).toLocaleString('pt-BR')}</span></p>
                   <p className="text-xs text-muted">{[p.contato_nome, p.email, p.contato_telefone].filter(Boolean).join(' · ')}</p>
                 </div>
                 <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${p.status === 'NOVA' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-blue-50 text-blue-700 ring-blue-200'}`}>{p.status === 'NOVA' ? 'Novo' : 'Em atendimento'}</span>

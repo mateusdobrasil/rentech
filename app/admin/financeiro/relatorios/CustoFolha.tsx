@@ -7,7 +7,7 @@
 // simulação são aplicados aqui, na hora.
 import { useState, useEffect, useMemo } from 'react';
 import { relatorioCustoFolhaAction } from '../actions-custo-folha';
-import { formatarMoeda } from '../../../lib/formatadores';
+import { formatarMoeda, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { tab } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
 
@@ -50,7 +50,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
     relatorioCustoFolhaAction({ ano, empresaId }, accessToken).then(res => {
       if (res.ok) {
         setDados(res.info);
-        setSalarioNovas(prev => prev || String(res.info.simulacaoBase.salarioMedio || ''));
+        setSalarioNovas(prev => prev || numeroParaMoedaBR(res.info.simulacaoBase.salarioMedio || ''));
       } else { setErro(res.erro || 'Não foi possível montar o relatório.'); setDados(null); }
       setLoading(false);
     });
@@ -170,7 +170,7 @@ export default function CustoFolha({ accessToken, empresaId, nomeEmpresa }: { ac
         <div><label className={`${rotulo} block mb-1`}>Contratações</label>
           <input type="number" min={0} value={novas} onChange={e => setNovas(e.target.value)} className={`${campo} w-20 text-right`} /></div>
         <div><label className={`${rotulo} block mb-1`}>Salário de cada</label>
-          <input type="text" inputMode="decimal" value={salarioNovas} onChange={e => setSalarioNovas(e.target.value)} className={`${campo} w-28 text-right`} /></div>
+          <input type="text" inputMode="numeric" placeholder="0,00" value={salarioNovas} onChange={e => setSalarioNovas(mascaraMoedaBR(e.target.value))} className={`${campo} w-28 text-right tabular-nums`} /></div>
         <div><label className={`${rotulo} block mb-1`}>A partir de</label>
           <select value={mesNovas} onChange={e => setMesNovas(Number(e.target.value))} className={campo}>
             {MESES_CURTOS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}

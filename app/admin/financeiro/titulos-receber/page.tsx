@@ -15,7 +15,7 @@ import Modal from '../../../components/ui/Modal';
 import CampoBusca, { type OpcaoBusca } from '../../../components/ui/CampoBusca';
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
-import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
+import { formatarMoeda, formatarDataBR, lerMoedaBR, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { somarDias, hojeISO } from '../../../lib/locacao/datas';
 import { AcessoNegado, Aviso, BarraFiltros, Botao, CabecalhoPagina, Card, Carregando, CarregandoPagina, ChipFiltro, Indicador, Indicadores, PaginaErp, Selo, Vazio, botaoCls, cls, tab } from '../../../components/ui/erp';
 import type { TomSelo } from '../../../components/ui/erp';
@@ -60,23 +60,6 @@ function baixarPdf(base64: string, nome: string) {
   const bin = atob(base64); const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
   const url = URL.createObjectURL(new Blob([b], { type: 'application/pdf' })); const a = document.createElement('a'); a.href = url; a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-function lerValor(s: string): number | null {
-  const t = (s || '').replace(/\s|R\$/g, '');
-  if (!t) return null;
-  // Padrão BR: vírgula = decimal, ponto = milhar. Sem vírgula, "1.500" é mil
-  // e quinhentos (antes virava 1,50); só "12.5" (ponto com 1–2 casas) é decimal.
-  const v = Number(t.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t);
-  return Number.isFinite(v) ? v : NaN;
-}
-
-// Máscara de moeda BR para digitação: os dígitos entram pela direita e os dois
-// últimos são sempre os centavos — "150000" vira "1.500,00".
-function mascaraValorBR(s: string): string {
-  const digitos = (s || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
-  if (!digitos) return '';
-  return (Number(digitos.slice(-15)) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-}
-
 export default function TitulosReceberPage() {
   const router = useRouter();
   const toast = useToast();
@@ -142,12 +125,12 @@ export default function TitulosReceberPage() {
   const selecionaveis = visiveis.filter(t => t.status === 'ABERTO' && !temBoleto(t));
 
   const abrirBaixa = (t: Titulo) => {
-    setFormBaixa({ data: hoje, valor: String(t.valor).replace('.', ','), forma: 'PIX', juros: '', desconto: '', obs: '' });
+    setFormBaixa({ data: hoje, valor: numeroParaMoedaBR(t.valor), forma: 'PIX', juros: '', desconto: '', obs: '' });
     setBaixa(t);
   };
   const confirmarBaixa = async () => {
     if (!baixa) return;
-    const v = lerValor(formBaixa.valor), j = lerValor(formBaixa.juros), d = lerValor(formBaixa.desconto);
+    const v = lerMoedaBR(formBaixa.valor), j = lerMoedaBR(formBaixa.juros), d = lerMoedaBR(formBaixa.desconto);
     if (!v || Number.isNaN(v) || Number.isNaN(j) || Number.isNaN(d)) return toast('Valores inválidos.', 'error');
     setSalvando(true);
     const r = await baixarTituloAction(baixa.id, { data_pagamento: formBaixa.data, valor_pago: v, forma_pagamento: formBaixa.forma, juros_multa: j || 0, desconto: d || 0, observacoes: formBaixa.obs }, accessToken);
@@ -258,7 +241,7 @@ export default function TitulosReceberPage() {
   };
 
   const criarAvulso = async () => {
-    const v = lerValor(novo.valor);
+    const v = lerMoedaBR(novo.valor);
     if (!clienteNovo) return toast('Escolha o cliente.', 'error');
     if (!v || Number.isNaN(v)) return toast('Valor inválido.', 'error');
     setSalvando(true);
@@ -429,11 +412,11 @@ export default function TitulosReceberPage() {
         {baixa && <p className="text-sm"><strong>{baixa.cliente_nome}</strong> — {baixa.descricao} · {formatarMoeda(Number(baixa.valor))} venc. {formatarDataBR(baixa.vencimento)}</p>}
         <div className="grid grid-cols-2 gap-3">
           <div><label className={labelCls}>Data do pagamento</label><input type="date" value={formBaixa.data} onChange={e => setFormBaixa({ ...formBaixa, data: e.target.value })} className={inputCls} /></div>
-          <div><label className={labelCls}>Valor recebido</label><input value={formBaixa.valor} onChange={e => setFormBaixa({ ...formBaixa, valor: e.target.value })} inputMode="decimal" className={inputCls} /></div>
+          <div><label className={labelCls}>Valor recebido</label><input placeholder="0,00" value={formBaixa.valor} onChange={e => setFormBaixa({ ...formBaixa, valor: mascaraMoedaBR(e.target.value) })} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} /></div>
           <div><label className={labelCls}>Forma</label><select value={formBaixa.forma} onChange={e => setFormBaixa({ ...formBaixa, forma: e.target.value })} className={inputCls}>{FORMAS.map(f => <option key={f}>{f}</option>)}</select></div>
           <div className="grid grid-cols-2 gap-2">
-            <div><label className={labelCls}>Juros/multa</label><input value={formBaixa.juros} onChange={e => setFormBaixa({ ...formBaixa, juros: e.target.value })} inputMode="decimal" className={inputCls} /></div>
-            <div><label className={labelCls}>Desconto</label><input value={formBaixa.desconto} onChange={e => setFormBaixa({ ...formBaixa, desconto: e.target.value })} inputMode="decimal" className={inputCls} /></div>
+            <div><label className={labelCls}>Juros/multa</label><input placeholder="0,00" value={formBaixa.juros} onChange={e => setFormBaixa({ ...formBaixa, juros: mascaraMoedaBR(e.target.value) })} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} /></div>
+            <div><label className={labelCls}>Desconto</label><input placeholder="0,00" value={formBaixa.desconto} onChange={e => setFormBaixa({ ...formBaixa, desconto: mascaraMoedaBR(e.target.value) })} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} /></div>
           </div>
         </div>
         <div><label className={labelCls}>Observação</label><input value={formBaixa.obs} onChange={e => setFormBaixa({ ...formBaixa, obs: e.target.value })} className={inputCls} /></div>
@@ -545,7 +528,7 @@ export default function TitulosReceberPage() {
         <div><label className={labelCls}>Cliente</label><CampoBusca placeholder="Buscar cliente..." buscar={buscarCli} valor={clienteNovo} onEscolher={setClienteNovo} onLimpar={() => setClienteNovo(null)} /></div>
         <div><label className={labelCls}>Descrição</label><input value={novo.descricao} onChange={e => setNovo({ ...novo, descricao: e.target.value })} className={inputCls} /></div>
         <div className="grid grid-cols-2 gap-3">
-          <div><label className={labelCls}>Valor</label><input value={novo.valor} onChange={e => setNovo({ ...novo, valor: mascaraValorBR(e.target.value) })} inputMode="numeric" placeholder="0,00" className={`${inputCls} text-right tabular-nums`} /></div>
+          <div><label className={labelCls}>Valor</label><input value={novo.valor} onChange={e => setNovo({ ...novo, valor: mascaraMoedaBR(e.target.value) })} inputMode="numeric" placeholder="0,00" className={`${inputCls} text-right tabular-nums`} /></div>
           <div><label className={labelCls}>Vencimento</label><input type="date" value={novo.vencimento} onChange={e => setNovo({ ...novo, vencimento: e.target.value })} className={inputCls} /></div>
         </div>
         <div><label className={labelCls}>Observação</label><input value={novo.obs} onChange={e => setNovo({ ...novo, obs: e.target.value })} className={inputCls} /></div>

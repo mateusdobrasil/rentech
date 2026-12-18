@@ -15,6 +15,7 @@ import { buscarTodasPaginas } from '../../../lib/paginacao';
 import { hojeISO, somarDias, dataValida } from '../../../lib/locacao/datas';
 import { condicaoPorId } from '../../../lib/financeiro/condicoesPagamentoDb';
 import { calcularParcelasCondicao, resumoCondicao } from '../../../lib/financeiro/condicoesPagamento';
+import { formatarMoeda } from '../../../lib/formatadores';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTA = '/admin/financeiro/faturamento';
@@ -124,7 +125,7 @@ export async function emitirFaturaAction(reservaId: number, dados: { parcelas: P
   try {
     if (!(await osVisivel(ctx, reservaId))) return { ok: false, erro: 'OS não encontrada.' };
     const r = await emitirFatura(ctx.db, reservaId, dados, ctx.perfil.nome);
-    log(ctx.perfil.nome, 'EMITIU NOTA DE DÉBITO', `${r.numero}${r.serie === 'ENSAIO' ? ' (ensaio)' : ''} · OS FR-${String(reservaId).padStart(5, '0')} · R$ ${r.total}`);
+    log(ctx.perfil.nome, 'EMITIU NOTA DE DÉBITO', `${r.numero}${r.serie === 'ENSAIO' ? ' (ensaio)' : ''} · OS FR-${String(reservaId).padStart(5, '0')} · ${formatarMoeda(Number(r.total))}`);
     return { ok: true, info: r };
   } catch (e: any) {
     return { ok: false, erro: e.message };

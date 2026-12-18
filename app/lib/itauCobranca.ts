@@ -29,6 +29,7 @@ import { segredo, gravarNoCofre } from './cofre/segredos';
 import { chamarApiItauUrl, type AmbienteItau } from './itauSispag';
 import { registrarBaixaTituloReceber } from './financeiro/baixaTituloReceber';
 import { registrarLogAuditoria } from '../actions';
+import { formatarMoeda } from './formatadores';
 
 export const URL_NOTIFICACOES_BOLETOS = 'https://boletos.cloud.itau.com.br/boletos/v3/notificacoes_boletos';
 export const CAMPO_WEBHOOK_CLIENT_ID = 'ITAU_WEBHOOK_COBRANCA_CLIENT_ID';
@@ -295,7 +296,7 @@ export async function processarAvisoCobranca(empresaId: number, corpo: unknown):
               await db.from('financeiro_titulos_receber').update({ boleto_status: 'BAIXADO', atualizado_em: new Date().toISOString() }).eq('id', t.id);
               registrarLogAuditoria({
                 usuario_nome: USUARIO_WEBHOOK, acao: 'BAIXOU TÍTULO A RECEBER (AVISO DO ITAÚ)', setor: 'FINANCEIRO',
-                equipamento_nome: `#${t.id} ${t.descricao}: R$ ${aviso.valorPago.toFixed(2)} em ${aviso.dataPagamento} — nosso número ${aviso.nossoNumero ?? '—'}`,
+                equipamento_nome: `#${t.id} ${t.descricao}: ${formatarMoeda(aviso.valorPago)} em ${aviso.dataPagamento} — nosso número ${aviso.nossoNumero ?? '—'}`,
               });
             } else if (r.jaBaixado) {
               resultado = 'JA_BAIXADO'; mensagem = 'Título já estava pago (outro aviso chegou primeiro).';

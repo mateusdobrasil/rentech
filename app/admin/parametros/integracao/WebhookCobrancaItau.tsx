@@ -25,7 +25,7 @@ const COR_RESULTADO: Record<string, string> = {
   IGNORADO: 'bg-amber-50 text-amber-800 ring-amber-200',
   ERRO: 'bg-red-50 text-red-700 ring-red-200',
 };
-const BRL = (v: number | null) => v == null ? '—' : 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
+const BRL = (v: number | null) => v == null ? '—' : 'R$ ' + Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function WebhookCobrancaItau({ empresaId, accessToken }: { empresaId: number; accessToken: string }) {
   const toast = useToast();

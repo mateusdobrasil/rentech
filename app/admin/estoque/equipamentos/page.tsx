@@ -13,7 +13,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import Modal from '../../../components/ui/Modal';
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
-import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
+import { formatarMoeda, formatarDataBR, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { gerarEtiquetasPatrimonioPdf } from '../../../lib/locacao/etiquetasPatrimonio';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, cls, tab } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
@@ -398,7 +398,7 @@ function DetalheEquipamento({ produtoId, accessToken, onFechar, toast, confirmar
   const editarPatrimonio = (p: Patrimonio) => {
     setFormPat({
       id: p.id, produto_id: produtoId, empresa_id: p.empresa_id, numero_patrimonio: p.numero_patrimonio, numero_serie: p.numero_serie || '',
-      situacao: p.situacao, local: p.local || '', custo_aquisicao: p.custo_aquisicao, custoTxt: p.custo_aquisicao ? String(p.custo_aquisicao).replace('.', ',') : '',
+      situacao: p.situacao, local: p.local || '', custo_aquisicao: p.custo_aquisicao, custoTxt: p.custo_aquisicao ? numeroParaMoedaBR(p.custo_aquisicao) : '',
       data_aquisicao: p.data_aquisicao || '', nota_fiscal_compra: p.nota_fiscal_compra || '', observacoes: p.observacoes || '',
     });
   };
@@ -636,7 +636,7 @@ const p = det?.produto;
                       </select>
                     </div>
                     <div><label className={labelCls}>Local</label><input value={formPat.local || ''} onChange={e => setFormPat({ ...formPat, local: e.target.value })} placeholder="PRINCIPAL" className={inputCls} /></div>
-                    <div><label className={labelCls}>Custo de aquisição</label><input value={formPat.custoTxt} onChange={e => setFormPat({ ...formPat, custoTxt: e.target.value })} inputMode="decimal" className={inputCls} /></div>
+                    <div><label className={labelCls}>Custo de aquisição</label><input placeholder="0,00" value={formPat.custoTxt} onChange={e => setFormPat({ ...formPat, custoTxt: mascaraMoedaBR(e.target.value) })} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} /></div>
                     <div><label className={labelCls}>Data de aquisição</label><input type="date" value={formPat.data_aquisicao || ''} onChange={e => setFormPat({ ...formPat, data_aquisicao: e.target.value })} className={inputCls} /></div>
                     <div><label className={labelCls}>NF de compra</label><input value={formPat.nota_fiscal_compra || ''} onChange={e => setFormPat({ ...formPat, nota_fiscal_compra: e.target.value })} className={inputCls} /></div>
                   </div>
@@ -665,7 +665,7 @@ const p = det?.produto;
                     <div><label className={labelCls}>Quantidade</label><input value={lote.quantidade} onChange={e => setLote({ ...lote, quantidade: e.target.value.replace(/\D/g, '') })} className={inputCls} /></div>
                     <div><label className={labelCls}>Dígitos</label><input value={lote.digitos} onChange={e => setLote({ ...lote, digitos: e.target.value.replace(/\D/g, '') })} className={inputCls} /></div>
                     <div><label className={labelCls}>Local</label><input value={lote.local} onChange={e => setLote({ ...lote, local: e.target.value })} placeholder="PRINCIPAL" className={inputCls} /></div>
-                    <div><label className={labelCls}>Custo unitário</label><input value={lote.custo} onChange={e => setLote({ ...lote, custo: e.target.value })} inputMode="decimal" className={inputCls} /></div>
+                    <div><label className={labelCls}>Custo unitário</label><input placeholder="0,00" value={lote.custo} onChange={e => setLote({ ...lote, custo: mascaraMoedaBR(e.target.value) })} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} /></div>
                     <div><label className={labelCls}>Data de aquisição</label><input type="date" value={lote.data} onChange={e => setLote({ ...lote, data: e.target.value })} className={inputCls} /></div>
                     <div><label className={labelCls}>NF de compra</label><input value={lote.nf} onChange={e => setLote({ ...lote, nf: e.target.value })} className={inputCls} /></div>
                   </div>

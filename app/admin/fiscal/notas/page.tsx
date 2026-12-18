@@ -6,7 +6,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
-import { formatarMoeda } from '../../../lib/formatadores';
+import { formatarMoeda, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { hojeISO } from '../../../lib/locacao/datas';
 import {
   painelFiscalAction, buscarClientesAction, dadosClienteAction, buscarProdutosAction, itemProdutoAction, buscarFichasLocacaoAction,
@@ -38,7 +38,7 @@ const MODOS: { m: Modo; rot: string; dica: string }[] = [
 const FORMAS: [string, string][] = [['15', 'Boleto'], ['17', 'PIX'], ['18', 'Transferência'], ['16', 'Depósito'], ['03', 'Cartão de crédito'], ['01', 'Dinheiro'], ['99', 'Outros']];
 const FRETES: [number, string][] = [[0, 'Por conta do emitente'], [1, 'Por conta do destinatário'], [2, 'Terceiros'], [9, 'Sem frete']];
 interface Item { produto_id?: number | null; codigo: string; descricao: string; ncm: string; unidade: string; quantidade: string; valor_unitario: string; origem?: string | null }
-const paraItem = (i: any): Item => ({ produto_id: i.produto_id ?? null, codigo: String(i.codigo || ''), descricao: String(i.descricao || ''), ncm: String(i.ncm || ''), unidade: String(i.unidade || 'UN'), quantidade: numBR(Number(i.quantidade), 4), valor_unitario: numBR(Number(i.valor_unitario), 2), origem: i.origem ?? '0' });
+const paraItem = (i: any): Item => ({ produto_id: i.produto_id ?? null, codigo: String(i.codigo || ''), descricao: String(i.descricao || ''), ncm: String(i.ncm || ''), unidade: String(i.unidade || 'UN'), quantidade: numBR(Number(i.quantidade), 4), valor_unitario: numeroParaMoedaBR(Number(i.valor_unitario)), origem: i.origem ?? '0' });
 
 function Conteudo() {
   const router = useRouter();
@@ -190,7 +190,7 @@ function Conteudo() {
     const x = r.info;
     setPrefaturas(x); setEmpresaId(x.empresaId);
     setVinculo({ faturaId: x.faturaId, fichaReservaId: x.fichaReservaId, rotulo: `Nota de Débito ${x.numero}` });
-    setValor(numBR(x.valorServicos || x.total)); setDisc(x.discServicos);
+    setValor(numeroParaMoedaBR(x.valorServicos || x.total)); setDisc(x.discServicos);
     await escolherCliente(x.parceiroId);
   }
 
@@ -351,13 +351,13 @@ function Conteudo() {
                   </div>
                   {!ehNfe && (
                     <div className="grid grid-cols-2 gap-3">
-                      <label className="text-xs"><span className={lbl}>Valor (R$)</span><input value={valor} onChange={e => setValor(e.target.value)} inputMode="decimal" className={inp} /></label>
+                      <label className="text-xs"><span className={lbl}>Valor (R$)</span><input placeholder="0,00" value={valor} onChange={e => setValor(mascaraMoedaBR(e.target.value))} inputMode="numeric" className={`${inp} text-right tabular-nums`} /></label>
                       {modo === 'SERVICO' && <label className="text-xs flex items-end gap-2 pb-2"><input type="checkbox" checked={issRetido} onChange={e => setIssRetido(e.target.checked)} /> ISS retido pelo tomador</label>}
                       {prefaturas && (
                         <div className="col-span-2 flex flex-wrap gap-2 text-xs">
-                          <button onClick={() => { setModo('SERVICO'); setValor(numBR(prefaturas.valorServicos)); setDisc(prefaturas.discServicos); }} className={mini}>Só os serviços ({formatarMoeda(prefaturas.valorServicos)})</button>
-                          <button onClick={() => { setModo('LOCACAO'); setValor(numBR(prefaturas.total - prefaturas.valorServicos)); setDisc(prefaturas.discLocacao); }} className={mini}>Locação ({formatarMoeda(prefaturas.total - prefaturas.valorServicos)})</button>
-                          <button onClick={() => { setValor(numBR(prefaturas.total)); }} className={mini}>Nota inteira ({formatarMoeda(prefaturas.total)})</button>
+                          <button onClick={() => { setModo('SERVICO'); setValor(numeroParaMoedaBR(prefaturas.valorServicos)); setDisc(prefaturas.discServicos); }} className={mini}>Só os serviços ({formatarMoeda(prefaturas.valorServicos)})</button>
+                          <button onClick={() => { setModo('LOCACAO'); setValor(numeroParaMoedaBR(prefaturas.total - prefaturas.valorServicos)); setDisc(prefaturas.discLocacao); }} className={mini}>Locação ({formatarMoeda(prefaturas.total - prefaturas.valorServicos)})</button>
+                          <button onClick={() => { setValor(numeroParaMoedaBR(prefaturas.total)); }} className={mini}>Nota inteira ({formatarMoeda(prefaturas.total)})</button>
                         </div>
                       )}
                     </div>
@@ -388,7 +388,7 @@ function Conteudo() {
                               <td className="p-1"><input value={i.ncm} onChange={e => setItem(k, 'ncm', e.target.value)} className={`w-full border rounded px-2 py-1 ${i.ncm.replace(/\D/g, '').length === 8 ? 'border-line' : 'border-red-400 bg-red-50'}`} /></td>
                               <td className="p-1"><input value={i.unidade} onChange={e => setItem(k, 'unidade', e.target.value)} className="w-full border border-line rounded px-2 py-1" /></td>
                               <td className="p-1"><input value={i.quantidade} onChange={e => setItem(k, 'quantidade', e.target.value)} inputMode="decimal" className="w-full border border-line rounded px-2 py-1 text-right" /></td>
-                              <td className="p-1"><input value={i.valor_unitario} onChange={e => setItem(k, 'valor_unitario', e.target.value)} inputMode="decimal" className={`w-full border rounded px-2 py-1 text-right ${num(i.valor_unitario) > 0 ? 'border-line' : 'border-red-400 bg-red-50'}`} /></td>
+                              <td className="p-1"><input placeholder="0,00" value={i.valor_unitario} onChange={e => setItem(k, 'valor_unitario', mascaraMoedaBR(e.target.value))} inputMode="numeric" className={`w-full border rounded px-2 py-1 text-right ${num(i.valor_unitario) > 0 ? 'border-line' : 'border-red-400 bg-red-50'}`} /></td>
                               <td className="px-3 py-2 text-right font-semibold">{formatarMoeda(Math.round(num(i.quantidade) * num(i.valor_unitario) * 100) / 100)}</td>
                               <td className="p-1 text-center"><button onClick={() => setItens(p => p.filter((_, j) => j !== k))} className="text-red-600 font-bold" title="Remover">×</button></td>
                             </tr>

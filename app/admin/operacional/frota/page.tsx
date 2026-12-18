@@ -10,6 +10,7 @@ import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
+import { CampoMoeda } from '../../../components/ui/CampoMoeda';
 import { Icone, comIcones } from '../../../components/ui/Icone';
 
 const ROTA_CONTROLE = '/admin/operacional/frota/controle';
@@ -1024,7 +1025,7 @@ export default function VisualizacaoFrota() {
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Custo (R$)</label>
-                  <input type="number" step="0.01" className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" value={modalManutencao.m.custo ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, custo: e.target.value ? parseFloat(e.target.value) : undefined } })} />
+                  <CampoMoeda className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" valor={modalManutencao.m.custo ?? null} onChange={v => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, custo: v ?? undefined } })} />
                 </div>
               </div>
 

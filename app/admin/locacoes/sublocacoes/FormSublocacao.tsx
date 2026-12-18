@@ -10,7 +10,7 @@
 import { useState, useEffect } from 'react';
 import Modal from '../../../components/ui/Modal';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
-import { formatarMoeda } from '../../../lib/formatadores';
+import { formatarMoeda, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { FORMAS_PAGAMENTO_SUB, TIPOS_CHAVE_PIX, type FormaPagamentoSub } from '../../../lib/locacao/sublocacaoPagamento';
 import {
   criarSublocacaoAction, editarSublocacaoAction, buscarFornecedoresAction, buscarProdutosSublocacaoAction, buscarOsSublocacaoAction,
@@ -47,7 +47,7 @@ export interface InicialSublocacao {
 const num = (s: string) => { const x = Number(String(s || '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
 const numSimples = (s: string) => { const x = Number(String(s || '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
 const arred = (v: number) => Math.round(v * 100) / 100;
-const reais = (v: number) => v.toFixed(2).replace('.', ',');
+const reais = (v: number) => numeroParaMoedaBR(v);
 const dataBR = (iso?: string | null) => (iso ? iso.split('-').reverse().join('/') : '—');
 const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
 const inp = 'mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm';
@@ -101,7 +101,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
     setForn(inicial.fornecedor || null); setFornBusca(''); setFornAchados([]);
     setItens(inicial.itens); setProdBusca(''); setProdAchados([]);
     setRetirada(inicial.data_retirada || ''); setDevolucao(inicial.data_devolucao || '');
-    setFrete(inicial.valor_frete ? String(inicial.valor_frete).replace('.', ',') : '');
+    setFrete(inicial.valor_frete ? numeroParaMoedaBR(inicial.valor_frete) : '');
     setContato(inicial.contato || ''); setCondicoes(inicial.condicoes || ''); setObs(inicial.observacoes || ''); setConfirmado(true);
     setOsBusca(''); setOsAchadas([]);
     const p = inicial.pagamento || {};
@@ -261,7 +261,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
             <div key={`${it.produto_id}-${k}`} className="p-3 flex flex-col md:flex-row md:items-center gap-2 text-xs">
               <span className="flex-1 font-semibold">{it.nome} {it.codigo && <span className="text-gray-400 font-normal">{it.codigo}</span>}</span>
               <label className="flex items-center gap-1">Qtd<input value={it.quantidade} disabled={travado} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, quantidade: e.target.value } : x))} className="w-20 border rounded-lg px-2 py-1.5 text-right disabled:bg-surface-alt" /></label>
-              <label className="flex items-center gap-1">Custo unit. (período)<input value={it.valor_unitario} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, valor_unitario: e.target.value } : x))} placeholder="0,00" className="w-28 border rounded-lg px-2 py-1.5 text-right" /></label>
+              <label className="flex items-center gap-1">Custo unit. (período)<input inputMode="numeric" value={it.valor_unitario} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, valor_unitario: mascaraMoedaBR(e.target.value) } : x))} placeholder="0,00" className="w-28 border rounded-lg px-2 py-1.5 text-right tabular-nums" /></label>
               <span className="w-28 text-right font-semibold">{formatarMoeda(numSimples(it.quantidade) * num(it.valor_unitario))}</span>
               {!travado && <button onClick={() => setItens(prev => prev.filter((_, j) => j !== k))} className="text-red-500 font-bold px-2">✕</button>}
             </div>
@@ -276,7 +276,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
       </div>
 
       <div className="grid md:grid-cols-3 gap-3">
-        <label className="text-xs font-semibold">Frete (R$)<input value={frete} onChange={e => setFrete(e.target.value)} placeholder="0,00" className={inp} /></label>
+        <label className="text-xs font-semibold">Frete (R$)<input inputMode="numeric" value={frete} onChange={e => setFrete(mascaraMoedaBR(e.target.value))} placeholder="0,00" className={`${inp} text-right tabular-nums`} /></label>
         <label className="text-xs font-semibold md:col-span-2">Contato no parceiro<input value={contato} onChange={e => setContato(e.target.value)} placeholder="nome / telefone" className={inp} /></label>
       </div>
 
@@ -332,7 +332,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
               <div key={i} className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="w-8 font-semibold text-gray-500">{i + 1}ª</span>
                 <input type="date" value={p.vencimento} onChange={e => setParcelas(prev => prev.map((x, j) => j === i ? { ...x, vencimento: e.target.value } : x))} className={`border rounded-lg px-2 py-1.5 ${antesDoLimite(p.vencimento) ? 'border-red-400 bg-red-50' : 'border-line'}`} />
-                <input value={p.valor} onChange={e => setParcelas(prev => prev.map((x, j) => j === i ? { ...x, valor: e.target.value } : x))} placeholder="0,00" className="w-28 border border-line rounded-lg px-2 py-1.5 text-right" />
+                <input inputMode="numeric" value={p.valor} onChange={e => setParcelas(prev => prev.map((x, j) => j === i ? { ...x, valor: mascaraMoedaBR(e.target.value) } : x))} placeholder="0,00" className="w-28 border border-line rounded-lg px-2 py-1.5 text-right tabular-nums" />
                 <button type="button" onClick={() => setParcelas(prev => prev.filter((_, j) => j !== i))} className="text-red-500 font-bold px-2">✕</button>
                 {antesDoLimite(p.vencimento) && <span className="font-semibold text-red-600">⚠ antes do recebimento previsto + margem</span>}
               </div>

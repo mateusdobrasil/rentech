@@ -10,7 +10,7 @@ import CampoBusca, { type OpcaoBusca } from '../../../components/ui/CampoBusca';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { Aviso, botaoCls, cls, Selo, type TomSelo } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
-import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
+import { formatarMoeda, formatarDataBR, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { buscarFichasAction, urlsFotosAction } from './actions';
 import { formalizarOcorrenciaAction } from '../../financeiro/titulos-receber/actions';
 import {
@@ -43,7 +43,7 @@ const TERMO: Record<string, { r: string; tom: TomSelo }> = {
 const GRAV: Record<string, string> = { LEVE: 'Leve', MEDIA: 'Média', GRAVE: 'Grave', PERDA_TOTAL: 'Perda total' };
 const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
 const arred = (v: number) => Math.round(v * 100) / 100;
-const br = (v: number | null | undefined) => (v == null || !Number.isFinite(Number(v)) ? '' : String(Number(v)).replace('.', ','));
+const br = (v: number | null | undefined) => (v == null || !Number.isFinite(Number(v)) ? '' : numeroParaMoedaBR(Number(v)));
 const somarDias = (iso: string, d: number) => { const x = new Date(`${iso}T12:00:00`); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
 const mesAtual = () => new Date().toISOString().slice(0, 7);
 const mesBR = (am: string) => (am ? am.split('-').reverse().join('/') : '—');
@@ -294,7 +294,7 @@ function BlocoCliente({ a, p, titulos, indenizacao, ocupado, executar, accessTok
               <CampoBusca placeholder="Buscar pelo cliente ou nº da OS..." buscar={buscarFichas} valor={ficha} onEscolher={setFicha} onLimpar={() => setFicha(null)} /></div>
           )}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div><label className={labelCls}>Valor total</label><input value={valor} onChange={e => setValor(e.target.value)} inputMode="decimal" className={inputCls} />
+            <div><label className={labelCls}>Valor total</label><input placeholder="0,00" value={valor} onChange={e => setValor(mascaraMoedaBR(e.target.value))} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} />
               {indenizacao ? <p className="text-[11px] text-gray-500 mt-1">Indenização: {formatarMoeda(indenizacao)}</p> : null}</div>
             <div><label className={labelCls}>Parcelas</label><select value={parcelas} onChange={e => setParcelas(e.target.value)} className={inputCls}>{Array.from({ length: 24 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}x</option>)}</select></div>
             <div><label className={labelCls}>1º vencimento</label><input type="date" value={venc} min={hoje} onChange={e => setVenc(e.target.value)} className={inputCls} /></div>
@@ -422,7 +422,7 @@ function BlocoApuracao({ a, p, responsaveis, indenizacao, ocupado, executar, acc
       {editavel ? (
         <>
           <div className="grid md:grid-cols-4 gap-3">
-            <div><label className={labelCls}>Prejuízo total</label><input value={total} onChange={e => setTotal(e.target.value)} inputMode="decimal" className={inputCls} />
+            <div><label className={labelCls}>Prejuízo total</label><input placeholder="0,00" value={total} onChange={e => setTotal(mascaraMoedaBR(e.target.value))} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} />
               {indenizacao ? <p className="text-[11px] text-gray-500 mt-1">Indenização: {formatarMoeda(indenizacao)}</p> : null}</div>
             <div className="md:col-span-3"><label className={labelCls}>Conclusão da apuração *</label><textarea value={conclusao} onChange={e => setConclusao(e.target.value)} rows={2} className={cls.textarea} placeholder="O que foi apurado: como aconteceu, quem estava responsável pelo equipamento, testemunhas..." /></div>
           </div>
@@ -439,8 +439,8 @@ function BlocoApuracao({ a, p, responsaveis, indenizacao, ocupado, executar, acc
                       : <button onClick={() => setLinhas(ls => ls.filter((_, j) => j !== i))} className="text-xs text-red-600 hover:underline">tirar</button>}
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
-                    <div><label className={labelCls}>Parte</label><input value={l.valor} disabled={tr} onChange={e => set(i, 'valor', e.target.value)} inputMode="decimal" className={inputCls} /></div>
-                    <div><label className={labelCls}>Abatimento</label><input value={l.abatimento} disabled={tr} onChange={e => set(i, 'abatimento', e.target.value)} inputMode="decimal" className={inputCls} /></div>
+                    <div><label className={labelCls}>Parte</label><input placeholder="0,00" value={l.valor} disabled={tr} onChange={e => set(i, 'valor', mascaraMoedaBR(e.target.value))} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} /></div>
+                    <div><label className={labelCls}>Abatimento</label><input placeholder="0,00" value={l.abatimento} disabled={tr} onChange={e => set(i, 'abatimento', mascaraMoedaBR(e.target.value))} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} /></div>
                     <div><label className={labelCls}>Parcelas</label><select value={l.parcelas} disabled={tr} onChange={e => set(i, 'parcelas', e.target.value)} className={inputCls}>{Array.from({ length: 24 }, (_, k) => <option key={k + 1} value={k + 1}>{k + 1}x</option>)}</select></div>
                     <div><label className={labelCls}>1º desconto</label><input type="month" value={l.mes_inicio} min={mes} disabled={tr} onChange={e => set(i, 'mes_inicio', e.target.value)} className={inputCls} /></div>
                     <div className="text-xs pt-5"><span className="font-semibold">{liq > 0 ? `${l.parcelas}x de ${formatarMoeda(parc)}` : 'nada a descontar'}</span></div>

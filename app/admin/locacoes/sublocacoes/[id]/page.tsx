@@ -7,7 +7,7 @@ import { usePageAccess } from '../../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../../components/ui/HubStates';
 import { useToast, usePrompt } from '../../../../components/ui/NotificationProvider';
 import Modal from '../../../../components/ui/Modal';
-import { formatarDataBR, formatarMoeda } from '../../../../lib/formatadores';
+import { formatarDataBR, formatarMoeda, mascaraMoedaBR, numeroParaMoedaBR } from '../../../../lib/formatadores';
 import { carregarSublocacaoAction, confirmarSublocacaoAction, cancelarSublocacaoAction, registrarAvariaSublocacaoAction } from '../actions';
 import FormSublocacao from '../FormSublocacao';
 import ModalMovimentoSublocacao from '../ModalMovimentoSublocacao';
@@ -270,7 +270,7 @@ export default function SublocacaoPage() {
           empresa_id: s.empresa_id, ficha_reserva_id: s.ficha_reserva_id, osRotulo: info.os ? `${info.os.numero} — ${info.os.cliente}` : null,
           fornecedor: info.fornecedor ? { id: info.fornecedor.id, nome: info.fornecedor.nome } : null, data_retirada: s.data_retirada, data_devolucao: s.data_devolucao,
           valor_frete: Number(s.valor_frete) || null, vencimento: s.vencimento, contato: s.contato, condicoes: s.condicoes, observacoes: s.observacoes,
-          itens: info.itens.map((i: any) => ({ produto_id: i.produto_id, nome: i.descricao, codigo: i.codigo, quantidade: String(i.quantidade).replace('.', ','), valor_unitario: String(i.valor_unitario).replace('.', ',') })),
+          itens: info.itens.map((i: any) => ({ produto_id: i.produto_id, nome: i.descricao, codigo: i.codigo, quantidade: String(i.quantidade).replace('.', ','), valor_unitario: numeroParaMoedaBR(i.valor_unitario) })),
           pagamento: { forma: s.forma_pagamento, pix_tipo: pg.pix_tipo, pix_chave: pg.pix_chave, banco_codigo: pg.banco_codigo, banco_agencia: pg.banco_agencia, banco_conta: pg.banco_conta, banco_tipo: pg.banco_tipo, signatario_cpf: s.signatario_cpf, signatario_celular: s.signatario_celular, parcelas },
           correcaoMotivo: emCorrecao ? s.correcao_motivo || 'Devolvida pelo Financeiro.' : null,
           itensTravados: info.movimentos.length > 0,
@@ -287,12 +287,12 @@ export default function SublocacaoPage() {
           </div>
         </div>
         <label className="block text-xs font-semibold">O que aconteceu<input value={av.descricao} onChange={e => setAv({ ...av, descricao: e.target.value })} className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm" /></label>
-        <label className="block text-xs font-semibold">Quanto o parceiro nos cobra (R$)<input value={av.valor_parceiro} onChange={e => setAv({ ...av, valor_parceiro: e.target.value })} placeholder="0,00 — entra no custo da sublocação (OP)" className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm" /></label>
+        <label className="block text-xs font-semibold">Quanto o parceiro nos cobra (R$)<input inputMode="numeric" value={av.valor_parceiro} onChange={e => setAv({ ...av, valor_parceiro: mascaraMoedaBR(e.target.value) })} placeholder="0,00 — entra no custo da sublocação (OP)" className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm text-right tabular-nums" /></label>
         <label className={`flex items-start gap-2 text-xs rounded-lg border p-3 ${av.repassar ? 'bg-red-50 border-red-200' : 'border-line'} ${info.os ? '' : 'opacity-50'}`}>
           <input type="checkbox" disabled={!info.os} checked={av.repassar} onChange={e => setAv({ ...av, repassar: e.target.checked })} className="mt-0.5" />
           <span><strong>Repassar ao cliente</strong>{info.os ? ` (${info.os.cliente})` : ' — sublocação sem OS'}: entra em Avarias como “a cobrar”, onde gera o título.</span>
         </label>
-        {av.repassar && <label className="block text-xs font-semibold">Valor a cobrar do cliente (R$)<input value={av.valor_cliente} onChange={e => setAv({ ...av, valor_cliente: e.target.value })} placeholder="em branco = o Financeiro define" className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm" /></label>}
+        {av.repassar && <label className="block text-xs font-semibold">Valor a cobrar do cliente (R$)<input inputMode="numeric" value={av.valor_cliente} onChange={e => setAv({ ...av, valor_cliente: mascaraMoedaBR(e.target.value) })} placeholder="em branco = o Financeiro define" className="mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm text-right tabular-nums" /></label>}
       </Modal>
     </div>
   );

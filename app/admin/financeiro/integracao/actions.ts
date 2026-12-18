@@ -17,6 +17,7 @@ import { contaPagarEmEmpresaCongelada, MSG_P2S_CONGELADO } from '../../../lib/vi
 import { consultarObjetos, buscarObjeto, criterio, marcarContaPagarQuitada, dataParaP2s, type AmbienteP2s, type ObjetoP2s } from '../../../lib/p2s';
 import { resolverNomes, paraDataISO, refOuNull, textoOuNull } from '../contas-pagar/contasPagarCore';
 import { revalidatePath } from 'next/cache';
+import { formatarMoeda } from '../../../lib/formatadores';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTA = '/admin/financeiro/integracao';
@@ -626,7 +627,7 @@ export async function darBaixaContaPagarConciliacaoAction(payload: {
     if (!jaEstavaQuitada) {
       registrarLogAuditoria({
         usuario_nome: acesso.perfil.nome,
-        acao: `DEU BAIXA NA CONTA A PAGAR (P2S ${payload.p2sOid}) VIA CONCILIAÇÃO COM ITAÚ — FORNECEDOR: ${payload.fornecedor || 's/nome'} — VALOR: R$ ${payload.valor.toFixed(2)}`,
+        acao: `DEU BAIXA NA CONTA A PAGAR (P2S ${payload.p2sOid}) VIA CONCILIAÇÃO COM ITAÚ — FORNECEDOR: ${payload.fornecedor || 's/nome'} — VALOR: ${formatarMoeda(payload.valor)}`,
         setor: 'FINANCEIRO / RH',
       });
     }

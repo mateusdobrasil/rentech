@@ -13,6 +13,7 @@ import {
 } from '../../../lib/financeiro/pagar';
 import { fontesDasEmpresas } from '../../../lib/financeiro/caixa';
 import { dataValida, hojeISO } from '../../../lib/locacao/datas';
+import { formatarMoeda } from '../../../lib/formatadores';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTA = '/admin/financeiro/titulos-pagar';
@@ -93,11 +94,11 @@ export async function salvarTituloAction(id: number | null, dados: DadosTitulo, 
     if (id) {
       if (!(await tituloVisivel(ctx, id))) return { ok: false, erro: 'Conta não encontrada.' };
       await editarTitulo(ctx.db, id, dados);
-      log(ctx.perfil.nome, 'EDITOU CONTA A PAGAR', `#${id} ${dados.descricao} R$ ${dados.valor}`);
+      log(ctx.perfil.nome, 'EDITOU CONTA A PAGAR', `#${id} ${dados.descricao} ${formatarMoeda(Number(dados.valor))}`);
       return { ok: true, info: { ids: [id] } };
     }
     const ids = await criarTitulo(ctx.db, dados, ctx.perfil.nome);
-    log(ctx.perfil.nome, 'LANÇOU CONTA A PAGAR', `${dados.fornecedor_nome} · ${dados.descricao} R$ ${dados.valor}${ids.length > 1 ? ` em ${ids.length}x` : ''}`);
+    log(ctx.perfil.nome, 'LANÇOU CONTA A PAGAR', `${dados.fornecedor_nome} · ${dados.descricao} ${formatarMoeda(Number(dados.valor))}${ids.length > 1 ? ` em ${ids.length}x` : ''}`);
     return { ok: true, info: { ids } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
@@ -156,7 +157,7 @@ export async function salvarRecorrenciaAction(id: number | null, dados: DadosRec
       if (!data || !empresaPermitida(ctx.permitidas, data.empresa_id)) return { ok: false, erro: 'Recorrência não encontrada.' };
     }
     const rid = await salvarRecorrencia(ctx.db, id, dados, ctx.perfil.nome);
-    log(ctx.perfil.nome, id ? 'EDITOU CONTA RECORRENTE' : 'CRIOU CONTA RECORRENTE', `${dados.descricao} R$ ${dados.valor} dia ${dados.dia_vencimento} (${dados.periodicidade})`);
+    log(ctx.perfil.nome, id ? 'EDITOU CONTA RECORRENTE' : 'CRIOU CONTA RECORRENTE', `${dados.descricao} ${formatarMoeda(Number(dados.valor))} dia ${dados.dia_vencimento} (${dados.periodicidade})`);
     return { ok: true, info: { id: rid } };
   } catch (e: any) {
     return { ok: false, erro: e.message };

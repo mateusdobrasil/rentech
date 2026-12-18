@@ -29,7 +29,7 @@ Cada linha mostra o colaborador, o cargo e o **📄 Salário folha** (o salário
 - 1ª parcela = 50% do bruto (prazo legal: 30/11).
 - 2ª parcela = bruto − 1ª parcela (prazo legal: 20/12).
 
-**Digitar as parcelas:** os campos **1ª Parcela** e **2ª Parcela** aceitam o valor que a empresa vai pagar (ex.: `1.500,50`).
+**Digitar as parcelas:** os campos **1ª Parcela** e **2ª Parcela** aceitam o valor que a empresa vai pagar. Digite só os números: os dois últimos são os centavos (`150050` vira 1.500,50).
 
 - O valor digitado é **exatamente o que se paga**. O bruto vira 1ª + 2ª.
 - Digite **as duas**: com uma só preenchida, a outra conta como zero e a linha não fecha.

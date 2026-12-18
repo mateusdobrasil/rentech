@@ -15,7 +15,7 @@
 Na linha do colaborador, **+ Add** (ou **+**, se ele já tem benefício) abre o cadastro:
 
 - **Tipo** (VR, VT, cesta…) e **meio de pagamento** (Cartão Flash, transferência…). Tipos e meios novos são criados em **⚙ Tipos e Meios**.
-- **Valor** e **modalidade**:
+- **Valor** (digite só os números: os dois últimos são os centavos, `3250` vira 32,50) e **modalidade**:
 
 | Modalidade | Como entra no mês |
 | --- | --- |

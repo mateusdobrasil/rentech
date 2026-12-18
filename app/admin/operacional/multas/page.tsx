@@ -27,7 +27,7 @@ import {
   type DebitoMulta, type VeiculoMultas, type ConsultaMulta, type TipoDebitoMulta, type StatusDebito, type PedagioFreeFlow,
   consultarPedagiosAction, marcarPedagioPagoAction,
 } from '../actions/actions-multas';
-import { formatarMoeda } from '../../../lib/formatadores';
+import { formatarMoeda, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 import { Icone, comIcones } from '../../../components/ui/Icone';
 
@@ -344,7 +344,7 @@ export default function MultasDebitosPage() {
   const tratarResultadoPrazos = async (v: VeiculoMultas, res: Awaited<ReturnType<typeof buscarPrazosSenatranAction>>) => {
     if (!res.ok) { toast(`${v.apelido}: ${res.erro}`, 'error'); return; }
     const i = res.info;
-    toast(`${v.apelido}: ${i.infracoes} infração(ões) em aberto na Senatran · ${i.novas} nova(s) · ${i.prazos} prazo(s) atualizado(s)${i.indicadas ? ` · ${i.indicadas} já com condutor indicado` : ''}${i.historico ? ` · ${i.historico} paga(s) no histórico` : ''}${i.pagasFora ? ` · ${i.pagasFora} marcada(s) como paga(s) (pagas fora do sistema)` : ''} · custo ~R$ ${Number(i.preco || 0).toFixed(2).replace('.', ',')}`, 'success');
+    toast(`${v.apelido}: ${i.infracoes} infração(ões) em aberto na Senatran · ${i.novas} nova(s) · ${i.prazos} prazo(s) atualizado(s)${i.indicadas ? ` · ${i.indicadas} já com condutor indicado` : ''}${i.historico ? ` · ${i.historico} paga(s) no histórico` : ''}${i.pagasFora ? ` · ${i.pagasFora} marcada(s) como paga(s) (pagas fora do sistema)` : ''} · custo ~${formatarMoeda(Number(i.preco || 0))}`, 'success');
     (i.avisos || []).slice(0, 2).forEach((a: string) => toast(a, 'info'));
     await carregar();
   };
@@ -895,7 +895,7 @@ export default function MultasDebitosPage() {
               </select>
             </Campo>
             <Campo label="Valor (R$) *">
-              <input inputMode="decimal" value={manual.valor} onChange={e => setManual({ ...manual, valor: e.target.value })} className="w-full p-2 border border-line rounded-lg text-sm" placeholder="0,00" />
+              <input inputMode="numeric" value={manual.valor} onChange={e => setManual({ ...manual, valor: mascaraMoedaBR(e.target.value) })} className="w-full p-2 border border-line rounded-lg text-sm text-right tabular-nums" placeholder="0,00" />
             </Campo>
             {manual.tipo === 'MULTA' && (
               <>
@@ -1002,7 +1002,7 @@ function AbaPedagios({ pedagios, disponivel, provedorOk, veiculoPorId, accessTok
       setConsultando(false);
       if (!res.ok) { toast(res.erro || 'Falha na consulta.', 'error'); return; }
       const i = res.info;
-      toast(`${i.encontrados} passagem(ns) em aberto · ${i.novos} nova(s) · ${i.baixados} paga(s) · custo ~R$ ${Number(i.preco || 0).toFixed(2).replace('.', ',')}`, 'success');
+      toast(`${i.encontrados} passagem(ns) em aberto · ${i.novos} nova(s) · ${i.baixados} paga(s) · custo ~${formatarMoeda(Number(i.preco || 0))}`, 'success');
       if (i.aviso) toast(i.aviso, 'info');
       await onAlterado();
     } finally {
@@ -1267,7 +1267,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
 
   const [parcelas, setParcelas] = useState(1);
   const [mesInicio, setMesInicio] = useState(mesAtualIso());
-  const [valorDesconto, setValorDesconto] = useState(String(d.valor.toFixed(2)).replace('.', ','));
+  const [valorDesconto, setValorDesconto] = useState(numeroParaMoedaBR(d.valor));
   const [observacao, setObservacao] = useState(d.observacao || '');
 
   const s = SELO_SITUACAO[situacao(d)];
@@ -1595,7 +1595,7 @@ function DetalheDebito({ debito: d, veiculo, empresaNome, origem, nicsDaOrigem, 
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2 items-end">
               <Campo label="Valor a descontar">
-                <input inputMode="decimal" value={valorDesconto} onChange={e => setValorDesconto(e.target.value)} className="w-full p-2 border border-line rounded-lg text-sm" />
+                <input inputMode="numeric" placeholder="0,00" value={valorDesconto} onChange={e => setValorDesconto(mascaraMoedaBR(e.target.value))} className="w-full p-2 border border-line rounded-lg text-sm text-right tabular-nums" />
               </Campo>
               <Campo label="Parcelas">
                 <select value={parcelas} onChange={e => setParcelas(Number(e.target.value))} className="w-full p-2 border border-line rounded-lg text-sm">

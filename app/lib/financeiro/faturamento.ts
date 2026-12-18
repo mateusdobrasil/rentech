@@ -23,6 +23,7 @@ import { randomBytes } from 'crypto';
 import { exigirSmtp } from '../cofre/smtp';
 import { baixarBoletoNoItau, marcarBaixaPendente } from './bolecodeEmissao';
 import { locaisDaFichaReserva, LOCAL_GERAL } from '../locacao/locaisFicha';
+import { formatarMoeda } from '../formatadores';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
@@ -158,7 +159,7 @@ export async function emitirFatura(db: Db, reservaId: number, o: { parcelas: Par
   if (!parcelas.length) throw new Error('Informe as parcelas.');
   if (parcelas.some(p => !dataValida(p.vencimento))) throw new Error('Há parcela sem vencimento.');
   const somaParc = arred(parcelas.reduce((a, p) => a + n(p.valor), 0));
-  if (Math.abs(somaParc - total) > 0.009) throw new Error(`As parcelas somam ${somaParc.toFixed(2)} e a fatura é de ${total.toFixed(2)}.`);
+  if (Math.abs(somaParc - total) > 0.009) throw new Error(`As parcelas somam ${formatarMoeda(somaParc)} e a fatura é de ${formatarMoeda(total)}.`);
   const emissao = o.data_emissao && dataValida(o.data_emissao) ? o.data_emissao : hojeISO();
 
   // itens: se nada foi cobrado antes, a OS inteira; senão, a OS e o abatimento do que já foi cobrado
@@ -197,7 +198,7 @@ export async function emitirFatura(db: Db, reservaId: number, o: { parcelas: Par
     throw eT;
   }
   await db.from('locacao_fichas_reserva_historico').insert({
-    ficha_id: r.id, usuario, acao: 'FATURADA', detalhe: `Nota de Débito ${nf}${serie === 'ENSAIO' ? ' (ensaio)' : ''} · R$ ${total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} em ${parcelas.length} parcela(s)`,
+    ficha_id: r.id, usuario, acao: 'FATURADA', detalhe: `Nota de Débito ${nf}${serie === 'ENSAIO' ? ' (ensaio)' : ''} · R$ ${total.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} em ${parcelas.length} parcela(s)`,
   });
   return { id: fat.id as number, numero: nf, serie, total };
 }
@@ -253,11 +254,11 @@ export async function enviarFaturaEmail(db: Db, id: number, para: string, pdf: U
   if (f.status === 'CANCELADA') throw new Error('Fatura cancelada.');
   const nf = numeroExibicao(f);
   const empresa = limpo(d.empresa?.nome_curto || d.empresa?.nome);
-  const venc = d.parcelas.map(p => `${p.vencimento.split('-').reverse().join('/')} — R$ ${n(p.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`).join('\n');
+  const venc = d.parcelas.map(p => `${p.vencimento.split('-').reverse().join('/')} — R$ ${n(p.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join('\n');
   const texto = [
     `Olá${d.cliente ? `, ${limpo(d.cliente.nome_exibicao || d.cliente.nome_completo)}` : ''}.`, '',
     `Segue a Nota de Débito nº ${nf} da ${empresa}${d.os?.evento?.nome ? `, referente à locação para ${d.os.evento.nome}` : ''}.`, '',
-    `Valor: R$ ${n(f.valor_total).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, `Vencimento(s):\n${venc}`, '',
+    `Valor: R$ ${n(f.valor_total).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, `Vencimento(s):\n${venc}`, '',
     d.conta ? `Dados para pagamento: ${d.conta.nome}${d.conta.banco_codigo ? ` · banco ${d.conta.banco_codigo}` : ''}${d.conta.agencia ? ` · ag. ${d.conta.agencia}` : ''}${d.conta.numero_conta ? ` · c/c ${d.conta.numero_conta}` : ''}` : '',
     `A fatura também pode ser vista neste link: ${linkFatura(f.token_publico)}`, '', `Qualquer dúvida, estamos à disposição.`, empresa,
   ].filter(x => x !== null).join('\n');
@@ -277,8 +278,8 @@ export async function mensagemWhatsapp(db: Db, id: number) {
   const nf = numeroExibicao(f);
   const fone = String(d.os?.contato_telefone || d.cliente?.telefone1 || '').replace(/\D/g, '');
   const e164 = fone ? (fone.startsWith('55') ? fone : `55${fone}`) : '';
-  const venc = d.parcelas.map(p => `${p.vencimento.split('-').reverse().join('/')}: R$ ${n(p.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`).join(' · ');
-  const texto = `Olá! Segue a Nota de Débito nº ${nf} da ${limpo(d.empresa?.nome_curto || d.empresa?.nome)}${d.os?.evento?.nome ? ` (${d.os.evento.nome})` : ''} — total R$ ${n(f.valor_total).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}, vencimento ${venc}. Fatura: ${linkFatura(f.token_publico)}`;
+  const venc = d.parcelas.map(p => `${p.vencimento.split('-').reverse().join('/')}: R$ ${n(p.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join(' · ');
+  const texto = `Olá! Segue a Nota de Débito nº ${nf} da ${limpo(d.empresa?.nome_curto || d.empresa?.nome)}${d.os?.evento?.nome ? ` (${d.os.evento.nome})` : ''} — total R$ ${n(f.valor_total).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, vencimento ${venc}. Fatura: ${linkFatura(f.token_publico)}`;
   return { telefone: e164, texto, link: `https://wa.me/${e164}?text=${encodeURIComponent(texto)}`, emailSugerido: limpo(d.os?.contato_email || d.cliente?.email1) || null, serie: f.serie };
 }
 

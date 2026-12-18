@@ -8,6 +8,8 @@ A reserva é o ponto de virada: só ela prende equipamento na agenda e libera a 
 
 As telas deste manual são do sistema real. Elas mostram um ciclo de exemplo feito em 16/12/2026 com um cliente fictício. Esse ciclo é ensaio e é cancelado em seguida pelo "Limpar o ensaio".
 
+**Campos de valor em reais:** na OS, na tabela de preço, na sublocação, no faturamento, nos títulos, no Caixa, nas avarias e nas notas fiscais, digite só os números. Os dois últimos são sempre os centavos: `150000` vira 1.500,00 e `5` vira 0,05. O ponto do milhar e a vírgula entram sozinhos, letras são ignoradas e o Backspace tira o último dígito. No saldo inicial de uma conta do Caixa, comece com `-` para um saldo negativo.
+
 | Etapa | Quem faz | Onde fica | O que muda |
 | --- | --- | --- | --- |
 | 1. Cliente | Comercial | Comercial → Parceiros e Carteira | Cliente é um parceiro do cadastro (novo pelo sistema ou vindo do P2S); a carteira define o vendedor |

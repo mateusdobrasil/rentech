@@ -19,7 +19,7 @@ import { HubErro } from '../../../../components/ui/HubStates';
 import CampoBusca, { type OpcaoBusca } from '../../../../components/ui/CampoBusca';
 import { useToast, useConfirm, usePrompt } from '../../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../../lib/coresEmpresa';
-import { formatarMoeda, formatarDataBR } from '../../../../lib/formatadores';
+import { formatarMoeda, formatarDataBR, mascaraMoedaBR } from '../../../../lib/formatadores';
 import { diasInclusivos, dataValida, hojeISO } from '../../../../lib/locacao/datas';
 import { STATUS_FICHA, MODALIDADES, numeroFicha } from '../statusFicha';
 import PainelProposta from './PainelProposta';
@@ -738,14 +738,14 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
           </td>
           <td className="p-1">
             <div className="flex items-center gap-1">
-              <input value={i.valor_unitario} onChange={e => mudarItem(i.chave, { valor_unitario: e.target.value, preco_manual: true })} disabled={!editavel} inputMode="decimal"
+              <input placeholder="0,00" value={i.valor_unitario} onChange={e => mudarItem(i.chave, { valor_unitario: mascaraMoedaBR(e.target.value), preco_manual: true })} disabled={!editavel} inputMode="numeric"
                 className={`w-full border rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent ${i.preco_manual && equip ? 'border-amber-300 bg-amber-50' : 'border-line'}`} />
               {equip && i.preco_manual && editavel && (
                 <button onClick={() => mudarItem(i.chave, { preco_manual: false }, true)} title="Voltar ao preço da tabela" className="text-accent font-semibold text-sm">↺</button>
               )}
             </div>
           </td>
-          <td className="p-1"><input value={i.desconto} onChange={e => mudarItem(i.chave, { desconto: e.target.value })} disabled={!editavel} inputMode="decimal" placeholder="—" className="w-full border border-line rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent" /></td>
+          <td className="p-1"><input value={i.desconto} onChange={e => mudarItem(i.chave, { desconto: mascaraMoedaBR(e.target.value) })} disabled={!editavel} inputMode="numeric" placeholder="—" className="w-full border border-line rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent tabular-nums" /></td>
           <td className="px-3 py-2 text-right font-bold text-navy whitespace-nowrap">{formatarMoeda(totalItem(i))}</td>
           <td className="px-3 py-2">{editavel && <button onClick={() => removerItem(i.chave)} title="Remover" className="text-gray-300 hover:text-red-500 text-lg leading-none">×</button>}</td>
         </tr>
@@ -1132,7 +1132,7 @@ const cardCls = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
                 <div className="flex justify-between"><span className="text-gray-500">Serviços / frete</span><span className="font-semibold">{formatarMoeda(totServ)}</span></div>
                 <div className="flex justify-between items-center gap-3">
                   <span className="text-gray-500">Desconto geral</span>
-                  <input value={cab.desconto} onChange={e => mudarCab({ desconto: e.target.value })} disabled={!editavel} inputMode="decimal" placeholder="0,00"
+                  <input value={cab.desconto} onChange={e => mudarCab({ desconto: mascaraMoedaBR(e.target.value) })} disabled={!editavel} inputMode="numeric" placeholder="0,00"
                     className="w-28 border border-line rounded px-2 py-1 text-right disabled:bg-transparent disabled:border-transparent" />
                 </div>
                 <div className="flex justify-between border-t border-line pt-2 mt-2"><span className="font-semibold text-navy">Total</span><span className="font-semibold text-xl text-navy">{formatarMoeda(totalGeral)}</span></div>

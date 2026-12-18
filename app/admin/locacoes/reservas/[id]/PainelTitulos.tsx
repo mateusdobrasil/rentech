@@ -7,7 +7,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { titulosDaFichaAction, gerarTitulosFichaAction } from '../../../financeiro/titulos-receber/actions';
 import { useToast } from '../../../../components/ui/NotificationProvider';
-import { formatarMoeda, formatarDataBR } from '../../../../lib/formatadores';
+import { formatarMoeda, formatarDataBR, mascaraMoedaBR } from '../../../../lib/formatadores';
 import { somarDias, hojeISO } from '../../../../lib/locacao/datas';
 import { botaoCls, tab } from '../../../../components/ui/erp';
 import { Icone } from '../../../../components/ui/Icone';
@@ -98,7 +98,7 @@ export default function PainelTitulos({ fichaId, accessToken, statusFicha, alter
           {editando.map((p, i) => (
             <div key={i} className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold w-10">{i + 1}ª</span>
-              <input value={p.valor} onChange={e => setEditando(l => l!.map((x, j) => j === i ? { ...x, valor: e.target.value } : x))} inputMode="decimal" className="w-32 border border-line-strong rounded-lg px-2 py-1.5 text-sm text-right" />
+              <input placeholder="0,00" value={p.valor} onChange={e => setEditando(l => l!.map((x, j) => j === i ? { ...x, valor: mascaraMoedaBR(e.target.value) } : x))} inputMode="numeric" className="w-32 border border-line-strong rounded-lg px-2 py-1.5 text-sm text-right tabular-nums" />
               <input type="date" value={p.vencimento} onChange={e => setEditando(l => l!.map((x, j) => j === i ? { ...x, vencimento: e.target.value } : x))} className="border border-line-strong rounded-lg px-2 py-1.5 text-sm" />
               <span className="text-[11px] text-gray-400">{p.descricao}</span>
               {editando.length > 1 && <button onClick={() => setEditando(l => l!.filter((_, j) => j !== i))} className="text-red-400 font-semibold text-lg leading-none">×</button>}

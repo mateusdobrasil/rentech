@@ -8,7 +8,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import Modal from '../../../components/ui/Modal';
 import { useToast, useConfirm } from '../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
-import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
+import { formatarMoeda, formatarDataBR, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { hojeISO, somarDias } from '../../../lib/locacao/datas';
 import {
   painelCaixaAction, salvarContaAction, criarContasDoP2sAction, sincronizarP2sAction, extratoContaAction, transferirAction,
@@ -86,8 +86,8 @@ export default function CaixaPage() {
 
   const abrirConta = (c?: any) => setFormConta(c ? {
     id: c.id, empresa_id: c.empresa_id, nome: c.nome, tipo: c.tipo, banco_codigo: c.banco_codigo || '', agencia: c.agencia || '', numero_conta: c.numero_conta || '',
-    nomes_p2s: (c.nomes_p2s || []).join('; '), saldo_inicial: String(c.saldo_inicial).replace('.', ','), data_saldo_inicial: c.data_saldo_inicial, ativa: c.ativa, observacoes: c.observacoes || '',
-  } : { id: null, empresa_id: filtroEmpresa || empresas[0]?.id, nome: '', tipo: 'BANCO', banco_codigo: '341', agencia: '', numero_conta: '', nomes_p2s: '', saldo_inicial: '0', data_saldo_inicial: somarDias(hojeISO(), -1), ativa: true, observacoes: '' });
+    nomes_p2s: (c.nomes_p2s || []).join('; '), saldo_inicial: numeroParaMoedaBR(c.saldo_inicial), data_saldo_inicial: c.data_saldo_inicial, ativa: c.ativa, observacoes: c.observacoes || '',
+  } : { id: null, empresa_id: filtroEmpresa || empresas[0]?.id, nome: '', tipo: 'BANCO', banco_codigo: '341', agencia: '', numero_conta: '', nomes_p2s: '', saldo_inicial: '0,00', data_saldo_inicial: somarDias(hojeISO(), -1), ativa: true, observacoes: '' });
 
   const salvarConta = async () => {
     if (!formConta) return;
@@ -260,7 +260,7 @@ export default function CaixaPage() {
                 <label className="text-xs font-semibold">Agência<input value={formConta.agencia} onChange={e => setFormConta({ ...formConta, agencia: e.target.value })} className={inp} /></label>
                 <label className="text-xs font-semibold">Conta<input value={formConta.numero_conta} onChange={e => setFormConta({ ...formConta, numero_conta: e.target.value })} className={inp} /></label>
               </div>
-              <label className="text-xs font-semibold">Saldo inicial (R$)<input value={formConta.saldo_inicial} onChange={e => setFormConta({ ...formConta, saldo_inicial: e.target.value })} className={inp} /></label>
+              <label className="text-xs font-semibold">Saldo inicial (R$)<input placeholder="0,00" inputMode="numeric" value={formConta.saldo_inicial} onChange={e => setFormConta({ ...formConta, saldo_inicial: mascaraMoedaBR(e.target.value) })} className={`${inp} text-right tabular-nums`} /></label>
               <label className="text-xs font-semibold">Saldo no fim do dia<input type="date" value={formConta.data_saldo_inicial} onChange={e => setFormConta({ ...formConta, data_saldo_inicial: e.target.value })} className={inp} /></label>
             </div>
             <p className="text-[11px] text-gray-500">Use o saldo do extrato do banco no fim de um dia. Os movimentos contam a partir do dia seguinte.</p>
@@ -278,7 +278,7 @@ export default function CaixaPage() {
             <label className="text-xs font-semibold">De<select value={transf.de} onChange={e => setTransf({ ...transf, de: e.target.value })} className={inp}>{ativas.map(c => <option key={c.id} value={c.id}>{c.nome} ({nomeEmpresa(c.empresa_id)})</option>)}</select></label>
             <label className="text-xs font-semibold">Para<select value={transf.para} onChange={e => setTransf({ ...transf, para: e.target.value })} className={inp}>{ativas.map(c => <option key={c.id} value={c.id}>{c.nome} ({nomeEmpresa(c.empresa_id)})</option>)}</select></label>
             <label className="text-xs font-semibold">Data<input type="date" value={transf.data} onChange={e => setTransf({ ...transf, data: e.target.value })} className={inp} /></label>
-            <label className="text-xs font-semibold">Valor (R$)<input value={transf.valor} onChange={e => setTransf({ ...transf, valor: e.target.value })} className={inp} /></label>
+            <label className="text-xs font-semibold">Valor (R$)<input placeholder="0,00" inputMode="numeric" value={transf.valor} onChange={e => setTransf({ ...transf, valor: mascaraMoedaBR(e.target.value) })} className={`${inp} text-right tabular-nums`} /></label>
             <label className="text-xs font-semibold md:col-span-2">Descrição<input value={transf.descricao} onChange={e => setTransf({ ...transf, descricao: e.target.value })} placeholder="opcional" className={inp} /></label>
           </div>
         )}
@@ -293,7 +293,7 @@ export default function CaixaPage() {
               <label className="text-xs font-semibold">Conta<select value={avulso.conta} onChange={e => setAvulso({ ...avulso, conta: e.target.value })} className={inp}>{ativas.map(c => <option key={c.id} value={c.id}>{c.nome} ({nomeEmpresa(c.empresa_id)})</option>)}</select></label>
               <label className="text-xs font-semibold">Tipo<select value={avulso.tipo} onChange={e => setAvulso({ ...avulso, tipo: e.target.value as any })} className={inp}><option value="SAIDA">Saída</option><option value="ENTRADA">Entrada</option></select></label>
               <label className="text-xs font-semibold">Data<input type="date" value={avulso.data} onChange={e => setAvulso({ ...avulso, data: e.target.value })} className={inp} /></label>
-              <label className="text-xs font-semibold">Valor (R$)<input value={avulso.valor} onChange={e => setAvulso({ ...avulso, valor: e.target.value })} className={inp} /></label>
+              <label className="text-xs font-semibold">Valor (R$)<input placeholder="0,00" inputMode="numeric" value={avulso.valor} onChange={e => setAvulso({ ...avulso, valor: mascaraMoedaBR(e.target.value) })} className={`${inp} text-right tabular-nums`} /></label>
               <label className="text-xs font-semibold md:col-span-2">Descrição<input value={avulso.descricao} onChange={e => setAvulso({ ...avulso, descricao: e.target.value })} className={inp} /></label>
               <label className="text-xs font-semibold md:col-span-2">Classificação (plano de contas)
                 <select value={avulso.subcentro} onChange={e => setAvulso({ ...avulso, subcentro: e.target.value })} className={inp}><option value="">— sem classificação —</option>{(info?.subcentros || []).map((s: any) => <option key={s.id} value={s.id}>{s.nome}</option>)}</select>

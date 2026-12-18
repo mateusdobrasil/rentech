@@ -586,7 +586,7 @@ export async function prorrogarLocacao(db: Db, reservaId: number, novoFim: strin
     ficha_reserva_id: reservaId, ficha_locacao_id: fichaLocacaoId ?? null, fim_anterior: r.data_fim, fim_novo: novoFim,
     dias_adicionais: delta, valor_estimado: valorEstimado, motivo: motivo.trim(), registrado_por: usuario,
   });
-  await historicoReserva(db, reservaId, usuario, 'PRORROGOU', `Término ${r.data_fim.split('-').reverse().join('/')} → ${novoFim.split('-').reverse().join('/')} (+${delta} dia(s))${valorEstimado != null ? ` · estimado R$ ${valorEstimado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : ''}: ${motivo.trim()}`);
+  await historicoReserva(db, reservaId, usuario, 'PRORROGOU', `Término ${r.data_fim.split('-').reverse().join('/')} → ${novoFim.split('-').reverse().join('/')} (+${delta} dia(s))${valorEstimado != null ? ` · estimado R$ ${valorEstimado.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : ''}: ${motivo.trim()}`);
   return { ok: true, dias: delta, valorEstimado };
 }
 
@@ -768,7 +768,7 @@ export async function complementarLocacao(db: Db, reservaId: number, itens: { pr
   let fl: { id: number; numero: string } | null = null;
   if (novaLetra) fl = await abrirFichaLocacao(db, reservaId, usuario, novosIds);
   else if (aSemSaida) await sincronizarPrevistosSemMovimento(db, existentes[0].id);
-  await historicoReserva(db, reservaId, usuario, 'COMPLEMENTO', `${fl ? fl.numero : 'incluído na OS'}: ${linhas.map(l => `${l.quantidade}× ${l.descricao}`).join(', ')} · R$ ${soma.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`);
+  await historicoReserva(db, reservaId, usuario, 'COMPLEMENTO', `${fl ? fl.numero : 'incluído na OS'}: ${linhas.map(l => `${l.quantidade}× ${l.descricao}`).join(', ')} · R$ ${soma.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
   return { ok: true, fichaLocacaoId: fl?.id ?? existentes[0]?.id ?? null, numero: fl?.numero ?? null, valor: soma };
 }
 

@@ -15,7 +15,7 @@ import Modal from '../../../components/ui/Modal';
 import CampoBusca, { type OpcaoBusca } from '../../../components/ui/CampoBusca';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
-import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
+import { formatarMoeda, formatarDataBR, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { hojeISO } from '../../../lib/locacao/datas';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, cls, Selo, tab } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
@@ -334,8 +334,8 @@ function ModalOS({ os, accessToken, onFechar, onSalvo }: { os: any; accessToken:
   const aberta = ABERTOS.includes(os.status);
   const [status, setStatus] = useState<StatusOS>(os.status);
   const [servico, setServico] = useState(os.servico_executado || '');
-  const [pecas, setPecas] = useState(os.custo_pecas ? String(os.custo_pecas).replace('.', ',') : '');
-  const [mao, setMao] = useState(os.custo_mao_obra ? String(os.custo_mao_obra).replace('.', ',') : '');
+  const [pecas, setPecas] = useState(os.custo_pecas ? numeroParaMoedaBR(os.custo_pecas) : '');
+  const [mao, setMao] = useState(os.custo_mao_obra ? numeroParaMoedaBR(os.custo_mao_obra) : '');
   const [nf, setNf] = useState(os.nota_fiscal || '');
   const [previsao, setPrevisao] = useState(os.previsao || '');
   const [responsavel, setResponsavel] = useState(os.responsavel || '');
@@ -381,8 +381,8 @@ function ModalOS({ os, accessToken, onFechar, onSalvo }: { os: any; accessToken:
       </div>
       <div><label className={labelCls}>Serviço executado</label><textarea value={servico} onChange={e => setServico(e.target.value)} rows={3} className={inputCls} /></div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div><label className={labelCls}>Peças (R$)</label><input value={pecas} onChange={e => setPecas(e.target.value)} inputMode="decimal" className={inputCls} /></div>
-        <div><label className={labelCls}>Mão de obra (R$)</label><input value={mao} onChange={e => setMao(e.target.value)} inputMode="decimal" className={inputCls} /></div>
+        <div><label className={labelCls}>Peças (R$)</label><input placeholder="0,00" value={pecas} onChange={e => setPecas(mascaraMoedaBR(e.target.value))} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} /></div>
+        <div><label className={labelCls}>Mão de obra (R$)</label><input placeholder="0,00" value={mao} onChange={e => setMao(mascaraMoedaBR(e.target.value))} inputMode="numeric" className={`${inputCls} text-right tabular-nums`} /></div>
         <div><label className={labelCls}>Nota fiscal</label><input value={nf} onChange={e => setNf(e.target.value)} className={inputCls} /></div>
         <div><label className={labelCls}>Previsão</label><input type="date" value={previsao} onChange={e => setPrevisao(e.target.value)} className={inputCls} /></div>
       </div>

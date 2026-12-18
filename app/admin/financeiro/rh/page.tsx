@@ -19,7 +19,7 @@ import { usePageAccess } from '../../../components/hooks/usePageAccess';
 import { HubErro } from '../../../components/ui/HubStates';
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
-import { formatarDataBR } from '../../../lib/formatadores';
+import { formatarDataBR, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { extrairBoletos, validarBoletosItem, gerarArquivoSispagBoletos, type BoletoLote, type PagamentoBoletoCnab } from '../../../lib/sispagBoletos';
 import { formatarLinhaDigitavel } from '../../../lib/boletoMulta';
 import { AcessoNegado, botaoCls, CabecalhoPagina, tab } from '../../../components/ui/erp';
@@ -1808,15 +1808,15 @@ export default function FinanceiroPage() {
                             {editavel ? (
                               editandoValor === chaveEdit ? (
                                 <input
-                                  type="text" autoFocus inputMode="decimal" value={textoEdicao}
-                                  onChange={e => setTextoEdicao(e.target.value)}
+                                  type="text" autoFocus inputMode="numeric" value={textoEdicao}
+                                  onChange={e => setTextoEdicao(mascaraMoedaBR(e.target.value))}
                                   onBlur={() => { ajustarValorLinha(it.funcionario_nome, it.fonte, parseBRL(textoEdicao) || 0); setEditandoValor(null); setTextoEdicao(''); }}
                                   onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { setEditandoValor(null); setTextoEdicao(''); } }}
                                   className="w-32 p-1.5 border border-purple-400 rounded text-right font-bold text-purple-700 tabular-nums bg-white"
                                 />
                               ) : (
                                 <button
-                                  onClick={() => { setEditandoValor(chaveEdit); setTextoEdicao(it.valor.toFixed(2).replace('.', ',')); }}
+                                  onClick={() => { setEditandoValor(chaveEdit); setTextoEdicao(numeroParaMoedaBR(it.valor)); }}
                                   className={`w-32 p-1.5 border rounded text-right font-bold tabular-nums bg-white hover:bg-purple-50 ${semValor ? 'border-amber-300 text-amber-600 border-dashed' : 'border-purple-200 text-purple-700'}`}
                                 >
                                   {semValor ? 'Digitar' : BRL(it.valor)}

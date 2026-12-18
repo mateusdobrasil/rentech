@@ -23,6 +23,7 @@ import { dataValida, hojeISO, somarDias } from './datas';
 import { formatarDocumento } from './pdfBase';
 import { naturezaSublocacao } from '../financeiro/planoContas';
 import { iniciarOcorrencia } from './ocorrencias';
+import { formatarMoeda } from '../formatadores';
 import {
   validarPagamentoSublocacao, colunasPagamento, previsaoRecebimentoOs, alertaVencimentos, registrarHistoricoSublocacao,
   faltaSqlSublocacao, MSG_SQL_SUBLOCACAO, type PagamentoSublocacao,
@@ -341,7 +342,7 @@ export async function dadosOpSublocacao(db: Db, id: number) {
   const s = atual.sublocacao;
   if (!['CONFIRMADO', 'ENCERRADO'].includes(s.status)) throw new Error('Confirme a sublocação com o parceiro antes de gerar a OP.');
   const v = atual.valores;
-  if (v.aGerarOp <= 0.009) throw new Error(`Não há valor a pagar fora de OP (custo ${v.custoTotal.toFixed(2)}, já em OP ${v.emOp.toFixed(2)}).`);
+  if (v.aGerarOp <= 0.009) throw new Error(`Não há valor a pagar fora de OP (custo ${formatarMoeda(v.custoTotal)}, já em OP ${formatarMoeda(v.emOp)}).`);
   const { data: forn } = await db.from('parceiros').select('nome_completo, nome_exibicao, cnpj, cpf, telefone1, endereco1, numero1, complemento1, bairro1, cidade1, estado1, cep1').eq('id', s.fornecedor_id).single();
   // itens: na 1ª OP, os equipamentos + frete + avarias; nas seguintes, só o que falta (uma linha)
   const primeira = v.emOp <= 0.009;

@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase';
 import { registrarLogAuditoria } from '../actions';
 import { Analytics } from "@vercel/analytics/next";
 import { botaoCls } from '../components/ui/erp';
+import { lerMoedaBR, mascaraMoedaBR } from '../lib/formatadores';
 
 export default function CadastroFreelance() {
   const router = useRouter();
@@ -123,7 +124,7 @@ export default function CadastroFreelance() {
         id: idFreelancer,
         empresa_id: formData.empresa_id ? Number(formData.empresa_id) : null,
         // Garante que o valor da diária seja salvo como número no banco, mesmo se o usuário digitar vírgula
-        valor_diaria: formData.valor_diaria ? parseFloat(formData.valor_diaria.replace(',', '.')) : null,
+        valor_diaria: lerMoedaBR(formData.valor_diaria) || null,
         lgpd_aceite: true,
       };
 
@@ -355,14 +356,13 @@ export default function CadastroFreelance() {
                     <span className="absolute left-3 top-3 text-muted font-semibold text-sm">R$</span>
                     <input 
                       required 
-                      type="number" 
-                      step="0.01" 
-                      min="0"
-                      name="valor_diaria" 
-                      value={formData.valor_diaria} 
-                      onChange={handleChange} 
-                      placeholder="Ex: 350.00" 
-                      className="w-full p-3 pl-10 bg-white border border-sky-200 rounded-lg text-sm font-semibold text-navy focus:border-sky-700 outline-none" 
+                      type="text"
+                      inputMode="numeric"
+                      name="valor_diaria"
+                      value={formData.valor_diaria}
+                      onChange={e => setFormData({ ...formData, valor_diaria: mascaraMoedaBR(e.target.value) })}
+                      placeholder="Ex: 350,00"
+                      className="w-full p-3 pl-10 bg-white border border-sky-200 rounded-lg text-sm font-semibold text-navy focus:border-sky-700 outline-none tabular-nums"
                     />
                   </div>
                   <p className="text-[11px] text-muted font-semibold mt-1">* Valor base orientativo para cotação das Ordens de Pagamento.</p>

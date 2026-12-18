@@ -9,7 +9,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import Modal from '../../../components/ui/Modal';
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
-import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
+import { formatarMoeda, formatarDataBR, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { hojeISO, somarDias } from '../../../lib/locacao/datas';
 import {
   painelFaturamentoAction, composicaoOsAction, emitirFaturaAction, emitirLoteAction, cancelarFaturaAction, pdfFaturaAction,
@@ -91,7 +91,7 @@ function Conteudo() {
 
   const gerarParcelas = (total: number, k: number, primeiro: string) => {
     const q = Math.max(1, Math.min(24, k || 1)); const base = Math.floor((total / q) * 100) / 100;
-    return Array.from({ length: q }, (_, i) => ({ valor: String(i === q - 1 ? Math.round((total - base * (q - 1)) * 100) / 100 : base).replace('.', ','), vencimento: somarDias(primeiro, i * 30) }));
+    return Array.from({ length: q }, (_, i) => ({ valor: numeroParaMoedaBR(i === q - 1 ? Math.round((total - base * (q - 1)) * 100) / 100 : base), vencimento: somarDias(primeiro, i * 30) }));
   };
   async function abrirEmitir(id: number) {
     setOcupado(true);
@@ -101,7 +101,7 @@ function Conteudo() {
     const c = r.info;
     const primeiro = c.parcelasSugeridas[0]?.vencimento || somarDias(hojeISO(), 7);
     setEmitir(c);
-    const pelaCondicao = c.porCondicao ? c.parcelasSugeridas.map((p: any) => ({ valor: String(p.valor).replace('.', ','), vencimento: p.vencimento })) : null;
+    const pelaCondicao = c.porCondicao ? c.parcelasSugeridas.map((p: any) => ({ valor: numeroParaMoedaBR(p.valor), vencimento: p.vencimento })) : null;
     setEf({ nParcelas: String(pelaCondicao?.length || 1), primeiro, forma: c.os.forma || 'TRANSFERÊNCIA', obs: '', desconto: '', parcelas: pelaCondicao || gerarParcelas(c.saldo, 1, primeiro) });
   }
   const totalEmitir = emitir ? Math.round((emitir.saldo - num(ef.desconto)) * 100) / 100 : 0;
@@ -112,7 +112,7 @@ function Conteudo() {
     if (sug.length && Number(k) === sug.length && primeiro === sug[0].vencimento && emitir?.saldo > 0) {
       const vals = sug.map(x => Math.round((total * x.valor / emitir.saldo) * 100) / 100);
       vals[vals.length - 1] = Math.round((vals[vals.length - 1] + total - vals.reduce((a, v) => a + v, 0)) * 100) / 100;
-      return { ...p, nParcelas: k, primeiro, desconto, parcelas: sug.map((x, i) => ({ valor: String(vals[i]).replace('.', ','), vencimento: x.vencimento })) };
+      return { ...p, nParcelas: k, primeiro, desconto, parcelas: sug.map((x, i) => ({ valor: numeroParaMoedaBR(vals[i]), vencimento: x.vencimento })) };
     }
     return { ...p, nParcelas: k, primeiro, desconto, parcelas: gerarParcelas(total, Number(k) || 1, primeiro) };
   });
@@ -299,7 +299,7 @@ function Conteudo() {
             <div className="grid md:grid-cols-4 gap-3">
               <label className="text-xs font-semibold">Parcelas<input type="number" min={1} max={24} value={ef.nParcelas} onChange={e => recalc(e.target.value, ef.primeiro, ef.desconto)} className={inp} /></label>
               <label className="text-xs font-semibold">1º vencimento<input type="date" value={ef.primeiro} onChange={e => recalc(ef.nParcelas, e.target.value, ef.desconto)} className={inp} /></label>
-              <label className="text-xs font-semibold">Desconto (R$)<input value={ef.desconto} onChange={e => recalc(ef.nParcelas, ef.primeiro, e.target.value)} placeholder="0,00" className={inp} /></label>
+              <label className="text-xs font-semibold">Desconto (R$)<input inputMode="numeric" value={ef.desconto} onChange={e => recalc(ef.nParcelas, ef.primeiro, mascaraMoedaBR(e.target.value))} placeholder="0,00" className={`${inp} text-right tabular-nums`} /></label>
               <label className="text-xs font-semibold">Forma<select value={ef.forma} onChange={e => setEf({ ...ef, forma: e.target.value })} className={inp}>{FORMAS.map(f => <option key={f} value={f}>{f}</option>)}</select></label>
             </div>
             {emitir.os.condicao && <p className="text-[11px] text-gray-500">Condição combinada na OS: {emitir.os.condicao}{emitir.os.condicaoResumo ? ` — ${emitir.os.condicaoResumo}` : ''}{emitir.porCondicao ? ' (parcelas já sugeridas por ela; confira antes de emitir)' : ''}</p>}
@@ -308,7 +308,7 @@ function Conteudo() {
                 <div key={k} className="flex items-center gap-2 text-xs">
                   <span className="w-10 font-semibold">{k + 1}/{ef.parcelas.length}</span>
                   <input type="date" value={p.vencimento} onChange={e => setEf(prev => ({ ...prev, parcelas: prev.parcelas.map((x, j) => j === k ? { ...x, vencimento: e.target.value } : x) }))} className="border rounded-lg px-2 py-1.5" />
-                  <input value={p.valor} onChange={e => setEf(prev => ({ ...prev, parcelas: prev.parcelas.map((x, j) => j === k ? { ...x, valor: e.target.value } : x) }))} className="w-32 border rounded-lg px-2 py-1.5 text-right" />
+                  <input placeholder="0,00" inputMode="numeric" value={p.valor} onChange={e => setEf(prev => ({ ...prev, parcelas: prev.parcelas.map((x, j) => j === k ? { ...x, valor: mascaraMoedaBR(e.target.value) } : x) }))} className="w-32 border rounded-lg px-2 py-1.5 text-right tabular-nums" />
                 </div>
               ))}
             </div>

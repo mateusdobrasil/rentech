@@ -12,6 +12,7 @@ import { indexarFeriados, feriadosDaEmpresa } from '../../../lib/feriados';
 import { quintoDiaUtilAposCompetencia, referenciaPensaoFolha } from '../../../lib/pensaoAlimenticia';
 import { gerarOpsPensao, resultadoOpsVazio, juntarResultadosOps } from '../../../lib/opPensao';
 import { gerarOpPensaoPelaContabilidade, avisoConferenciaPensao } from '../../../lib/pensaoContabil';
+import { formatarMoeda } from '../../../lib/formatadores';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 
@@ -458,7 +459,7 @@ export async function fecharFolhaLoteAction(payload: {
     const totalLiquido = registros.reduce((s, r) => s + r.valor_liquido, 0);
     await registrarLogAuditoria({
       usuario_nome: usuarioNome,
-      acao: `FECHAMENTO DE FOLHA EM LOTE (${mesReferencia}): ${registros.length} funcionário(s), líquido total R$ ${totalLiquido.toFixed(2)}`,
+      acao: `FECHAMENTO DE FOLHA EM LOTE (${mesReferencia}): ${registros.length} funcionário(s), líquido total ${formatarMoeda(totalLiquido)}`,
       setor: 'RECURSOS HUMANOS / HOLERITES'
     });
 

@@ -12,6 +12,7 @@ import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { buscarColaboradoresParaOpAction, type ColaboradorParaOp } from '../../comercial/parceiros/actions';
 import { formatarMoeda } from '../../../lib/formatadores';
+import { CampoMoeda } from '../../../components/ui/CampoMoeda';
 import VisualizarOP from '../VisualizarOP';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
@@ -874,7 +875,7 @@ export default function PainelResponsavel() {
                         <tr key={idx}>
                           <td className="px-3 py-2"><input type="text" className="w-full p-2 border border-line-strong rounded outline-none uppercase" value={it.descricao} onChange={e => updateEditItem(idx, 'descricao', e.target.value)} /></td>
                           <td className="px-3 py-2"><input type="number" min="0" className="w-full p-2 border border-line-strong rounded outline-none text-center font-semibold" value={it.qtd || ''} onChange={e => updateEditItem(idx, 'qtd', parseFloat(e.target.value) || 0)} /></td>
-                          <td className="px-3 py-2"><input type="number" min="0" step="0.01" className="w-full p-2 border border-line-strong rounded outline-none font-semibold" value={it.valor_unitario || ''} onChange={e => updateEditItem(idx, 'valor_unitario', parseFloat(e.target.value) || 0)} /></td>
+                          <td className="px-3 py-2"><CampoMoeda className="w-full p-2 border border-line-strong rounded outline-none font-semibold" valor={it.valor_unitario || null} onChange={v => updateEditItem(idx, 'valor_unitario', v || 0)} /></td>
                           <td className="px-3 py-2 text-center"><button onClick={() => removeEditItem(idx)} className="text-red-500 font-semibold bg-red-100 p-2 rounded hover:bg-red-200">&times;</button></td>
                         </tr>
                       ))}

@@ -230,7 +230,7 @@ export default function ParametrosFinanceiroPage() {
               {previa.length > 0 && (
                 <p className="mt-1 text-xs text-muted">
                   Exemplo — R$ 10.000,00 faturados hoje, evento de {dataBR(exemplo.inicio)} a {dataBR(exemplo.fim)}, retorno em {dataBR(exemplo.retorno)}:{' '}
-                  {previa.map(x => `${dataBR(x.vencimento)} R$ ${x.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`).join(' · ')}
+                  {previa.map(x => `${dataBR(x.vencimento)} R$ ${x.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`).join(' · ')}
                 </p>
               )}
             </div>

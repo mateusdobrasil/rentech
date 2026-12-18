@@ -12,7 +12,7 @@ import {
 } from '../../fichas-locacao/actions';
 import Modal from '../../../../components/ui/Modal';
 import { useToast } from '../../../../components/ui/NotificationProvider';
-import { formatarDataBR, formatarMoeda } from '../../../../lib/formatadores';
+import { formatarDataBR, formatarMoeda, lerMoedaBR, mascaraMoedaBR } from '../../../../lib/formatadores';
 import type { StatusFicha } from '../actions';
 import { Icone } from '../../../../components/ui/Icone';
 
@@ -79,7 +79,7 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
 
   const enviarCompl = async () => {
     setFaltas([]);
-    const lista = itens.filter(i => num(i.quantidade) > 0).map(i => ({ produto_id: i.produto_id, quantidade: num(i.quantidade), valor_unitario: i.valor.trim() ? num(i.valor) : null }));
+    const lista = itens.filter(i => num(i.quantidade) > 0).map(i => ({ produto_id: i.produto_id, quantidade: num(i.quantidade), valor_unitario: i.valor.trim() ? (lerMoedaBR(i.valor) || 0) : null }));
     if (!lista.length) { toast('Inclua ao menos um equipamento.', 'error'); return; }
     setOcupado(true);
     const x = await complementoReservaAction(fichaId, lista, accessToken);
@@ -152,7 +152,7 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
           <div key={it.produto_id} className="flex items-center gap-2 text-xs">
             <span className="flex-1 font-semibold">{it.nome} <span className="text-gray-400 font-normal">{it.codigo}</span></span>
             <input value={it.quantidade} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, quantidade: e.target.value } : x))} className="w-20 border rounded-lg px-2 py-1.5 text-right" placeholder="Qtd" />
-            <input value={it.valor} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, valor: e.target.value } : x))} className="w-32 border rounded-lg px-2 py-1.5 text-right" placeholder="R$ unit. (tabela)" />
+            <input inputMode="numeric" value={it.valor} onChange={e => setItens(prev => prev.map((x, j) => j === k ? { ...x, valor: mascaraMoedaBR(e.target.value) } : x))} className="w-32 border rounded-lg px-2 py-1.5 text-right tabular-nums" placeholder="R$ unit. (tabela)" />
             <button onClick={() => setItens(prev => prev.filter((_, j) => j !== k))} className="text-red-500 font-bold px-2">✕</button>
           </div>
         ))}

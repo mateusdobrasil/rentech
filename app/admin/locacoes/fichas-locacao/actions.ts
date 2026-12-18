@@ -34,6 +34,7 @@ import { buscarProdutosLocaveis } from '../../../lib/locacao/buscas';
 import { numeroFichaPorId } from '../../../lib/locacao/fichaNumero';
 import { formatarDocumento } from '../../../lib/locacao/pdfBase';
 import { hojeISO, lerDaterange } from '../../../lib/locacao/datas';
+import { formatarMoeda } from '../../../lib/formatadores';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTAS = ['/admin/locacoes/fichas-locacao', '/admin/locacoes/reservas'];
@@ -341,7 +342,7 @@ export async function complementoReservaAction(reservaId: number, itens: { produ
     if ('erro' in v) return { ok: false, erro: v.erro };
     const r = await complementarLocacao(ctx.db, reservaId, itens, ctx.perfil.nome);
     if (!r.ok) return { ok: false, erro: r.erro, info: { faltas: r.faltas || [] } };
-    log(ctx.perfil.nome, 'OS: COMPLEMENTO', `${numeroFichaPorId(reservaId)} · ${r.numero || 'incluído na OS'} · R$ ${r.valor}`);
+    log(ctx.perfil.nome, 'OS: COMPLEMENTO', `${numeroFichaPorId(reservaId)} · ${r.numero || 'incluído na OS'} · ${formatarMoeda(Number(r.valor))}`);
     return { ok: true, info: r };
   } catch (e: any) {
     return { ok: false, erro: e.message };

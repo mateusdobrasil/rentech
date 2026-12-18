@@ -6,6 +6,7 @@
 // Regras em app/lib/cadastros/produtos.ts. Saldos, patrimônios e kits ficam
 // em Estoque → Equipamentos de Locação; preço em Locações → Tabelas de Preço.
 import { useEffect, useRef, useState } from 'react';
+import { mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import Modal from '../../../components/ui/Modal';
 import { useToast } from '../../../components/ui/NotificationProvider';
 import { carregarProdutoAction, salvarProdutoAction, sugerirCodigoProdutoAction } from './actions-cadastro';
@@ -70,7 +71,7 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
         nome_item: s(p.nome_item), categoria_nome: s(p.categoria_nome).trim(), sub_categoria_nome: s(p.sub_categoria_nome).trim(), codigo_formatado: s(p.codigo_formatado),
         unidade: s(p.unidade) || 'UN', marca_nome: s(p.marca_nome), modelo: s(p.modelo), descricao_detalhada: s(p.descricao_detalhada),
         habilitado_para_locacao: !!p.habilitado_para_locacao, habilitado_para_venda: !!p.habilitado_para_venda, flag_em_desuso: !!p.flag_em_desuso,
-        custo_reposicao: num(p.custo_reposicao), valor_indenizacao: num(p.valor_indenizacao), classificacao_fiscal: s(p.classificacao_fiscal),
+        custo_reposicao: numeroParaMoedaBR(p.custo_reposicao), valor_indenizacao: numeroParaMoedaBR(p.valor_indenizacao), classificacao_fiscal: s(p.classificacao_fiscal),
         origem_nfe: s(p.origem_nfe ?? '0') || '0', peso_unitario: num(p.peso_unitario),
         controle_locacao: p.controle_locacao === 'INDIVIDUAL' ? 'INDIVIDUAL' : 'QUANTIDADE', dias_preparo: s(p.dias_preparo ?? 0), dias_retorno: s(p.dias_retorno ?? 0), observacoes: s(p.observacoes),
       });
@@ -183,8 +184,8 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
               </div>
               <div><label className={lab}>Dias de preparo</label><input value={f.dias_preparo} disabled={ro} inputMode="numeric" onChange={e => muda({ dias_preparo: e.target.value.replace(/\D/g, '') })} className={inp} /></div>
               <div><label className={lab}>Dias de retorno</label><input value={f.dias_retorno} disabled={ro} inputMode="numeric" onChange={e => muda({ dias_retorno: e.target.value.replace(/\D/g, '') })} className={inp} /></div>
-              <div><label className={lab}>Custo de reposição (R$)</label><input value={f.custo_reposicao} disabled={ro} inputMode="decimal" onChange={e => muda({ custo_reposicao: e.target.value })} placeholder="0,00" className={inp} /></div>
-              <div><label className={lab}>Valor de indenização (R$)</label><input value={f.valor_indenizacao} disabled={ro} inputMode="decimal" onChange={e => muda({ valor_indenizacao: e.target.value })} placeholder="0,00" className={inp} /></div>
+              <div><label className={lab}>Custo de reposição (R$)</label><input value={f.custo_reposicao} disabled={ro} inputMode="numeric" onChange={e => muda({ custo_reposicao: mascaraMoedaBR(e.target.value) })} placeholder="0,00" className={`${inp} text-right tabular-nums`} /></div>
+              <div><label className={lab}>Valor de indenização (R$)</label><input value={f.valor_indenizacao} disabled={ro} inputMode="numeric" onChange={e => muda({ valor_indenizacao: mascaraMoedaBR(e.target.value) })} placeholder="0,00" className={`${inp} text-right tabular-nums`} /></div>
               <p className="md:col-span-2 text-[11px] text-gray-500 self-end">Preparo e retorno prendem a agenda antes e depois da locação. A indenização é cobrada no extravio. Saldos, patrimônios e kit ficam em Estoque → Equipamentos de Locação; o preço, em Locações → Tabelas de Preço.</p>
             </div>
           </section>

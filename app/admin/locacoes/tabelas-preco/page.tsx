@@ -14,7 +14,7 @@ import Modal from '../../../components/ui/Modal';
 import CampoBusca, { type OpcaoBusca } from '../../../components/ui/CampoBusca';
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
-import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
+import { formatarMoeda, formatarDataBR, mascaraMoedaBR } from '../../../lib/formatadores';
 import { calcularPrecoPorFaixas, faixasIncoerentes, tabelaVigente, type FaixaPreco, type TipoTabelaPreco } from '../../../lib/locacao/preco';
 import { hojeISO } from '../../../lib/locacao/datas';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, cls, tab } from '../../../components/ui/erp';
@@ -703,17 +703,17 @@ return (
                               </td>
                               {colunasFaixa.map(d => (
                                 <td key={d} className="p-1">
-                                  <input value={l.faixas[d] ?? ''} onChange={e => editarCelula(l.produto_id, { faixa: d }, e.target.value)}
-                                    inputMode="decimal" placeholder="—"
+                                  <input value={l.faixas[d] ?? ''} onChange={e => editarCelula(l.produto_id, { faixa: d }, mascaraMoedaBR(e.target.value))}
+                                    inputMode="numeric" placeholder="—"
                                     className={`w-24 border rounded px-2 py-1 text-right ${Number.isNaN(lerValor(l.faixas[d] ?? '')) ? 'border-red-400 bg-red-50' : 'border-line'} focus:outline-none focus:border-accent`} />
                                 </td>
                               ))}
                               <td className="p-1">
-                                <input value={l.extra} onChange={e => editarCelula(l.produto_id, 'extra', e.target.value)} inputMode="decimal" placeholder="—"
+                                <input value={l.extra} onChange={e => editarCelula(l.produto_id, 'extra', mascaraMoedaBR(e.target.value))} inputMode="numeric" placeholder="—"
                                   className={`w-24 border rounded px-2 py-1 text-right ${Number.isNaN(lerValor(l.extra)) ? 'border-red-400 bg-red-50' : 'border-line'} focus:outline-none focus:border-accent`} />
                               </td>
                               <td className="p-1">
-                                <input value={l.mensal} onChange={e => editarCelula(l.produto_id, 'mensal', e.target.value)} inputMode="decimal" placeholder="—"
+                                <input value={l.mensal} onChange={e => editarCelula(l.produto_id, 'mensal', mascaraMoedaBR(e.target.value))} inputMode="numeric" placeholder="—"
                                   className={`w-28 border rounded px-2 py-1 text-right ${Number.isNaN(lerValor(l.mensal)) ? 'border-red-400 bg-red-50' : 'border-line'} focus:outline-none focus:border-accent`} />
                               </td>
                               {simular && (

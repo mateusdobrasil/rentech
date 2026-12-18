@@ -9,7 +9,7 @@ import { useState, useCallback } from 'react';
 import { supabase } from '../../../lib/supabase';
 import Modal from '../../../components/ui/Modal';
 import CampoBusca, { type OpcaoBusca } from '../../../components/ui/CampoBusca';
-import { formatarMoeda } from '../../../lib/formatadores';
+import { formatarMoeda, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import {
   registrarAvariaAction, buscarItemEstoqueAction, buscarFornecedoresAction, buscarFichasAction, urlUploadFotoAction,
 } from './actions';
@@ -80,7 +80,7 @@ export default function FormAvaria({ empresaId, accessToken, itemInicial, checkl
 
   const sugerirIndenizacao = () => {
     const q = item?.patrimonio_id ? 1 : (lerValorBR(quantidade) || 1);
-    if (item?.valor_indenizacao && !valor) setValor(String(Math.round(item.valor_indenizacao * q * 100) / 100).replace('.', ','));
+    if (item?.valor_indenizacao && !valor) setValor(numeroParaMoedaBR(Math.round(item.valor_indenizacao * q * 100) / 100));
   };
   const escolherGravidade = (g: typeof gravidade) => {
     setGravidade(g);
@@ -194,7 +194,7 @@ return (
             <CampoBusca placeholder="Buscar pelo cliente ou nº da OS..." buscar={buscarFichas} valor={ficha} onEscolher={setFicha} onLimpar={() => setFicha(null)} />
             {!ficha && <p className="text-[11px] text-amber-700 mt-1">Sem a OS dá para registrar, mas a cobrança só sai depois de vincular o cliente.</p>}
           </div>
-          <div><label className={labelCls}>Valor sugerido</label><input value={valor} onChange={e => setValor(e.target.value)} inputMode="decimal" placeholder="R$ (opcional)" className={inputCls} /></div>
+          <div><label className={labelCls}>Valor sugerido</label><input value={valor} onChange={e => setValor(mascaraMoedaBR(e.target.value))} inputMode="numeric" placeholder="R$ (opcional)" className={`${inputCls} text-right tabular-nums`} /></div>
         </div>
       )}
       {resp === 'OPERACIONAL' && (

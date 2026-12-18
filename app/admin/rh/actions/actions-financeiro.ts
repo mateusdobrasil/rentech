@@ -1904,7 +1904,7 @@ export async function importarRetornoSispagAction(payload: { conteudo: string; a
       let aviso: string | null = null;
       if (situacao === 'PARCIAL') aviso = `Só ${partes.filter(p => p.situacao === 'PAGO').length} de ${qtdBoletos} boletos vieram pagos neste arquivo — dê baixa manual quando todos forem pagos.`;
       else if (reprovada) aviso = 'OP está REPROVADA no sistema — confira, o banco diz que pagou.';
-      else if (todasPagas && Math.abs(valorPago - valorEsperado) > 0.009) aviso = `Valor pago (R$ ${valorPago.toFixed(2).replace('.', ',')}) diferente do valor no sistema (R$ ${valorEsperado.toFixed(2).replace('.', ',')}).`;
+      else if (todasPagas && Math.abs(valorPago - valorEsperado) > 0.009) aviso = `Valor pago (${formatarMoeda(valorPago)}) diferente do valor no sistema (${formatarMoeda(valorEsperado)}).`;
 
       let acao: LinhaRetornoSispag['acao'] = !todasPagas || reprovada ? 'SEM_ACAO' : jaBaixada ? 'JA_BAIXADA' : 'BAIXAR';
       if (acao === 'BAIXAR' && payload.aplicar) {

@@ -20,6 +20,7 @@ import { listarConvencoesAction } from '../actions/actions-convencao';
 import { convencaoNaData, extrasAbaixoDaConvencao, type ConvencaoColetiva as Convencao } from '../../../lib/convencaoColetiva';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
+import { CampoMoeda } from '../../../components/ui/CampoMoeda';
 
 interface RegraRH {
   id?: string;
@@ -1012,7 +1013,7 @@ export default function ParametrosRH() {
                 ) : (
                   <div>
                     <label className="block text-[11px] font-semibold text-amber-700 mb-1">Valor da Diária Fechada (R$)</label>
-                    <input type="number" step="0.01" min="0" value={form.valor_diaria_fds} onChange={e => setForm({...form, valor_diaria_fds: Number(e.target.value)})} className="w-full p-2.5 border border-amber-300 rounded-lg text-sm font-bold text-amber-700 bg-white" />
+                    <CampoMoeda valor={form.valor_diaria_fds ?? null} onChange={v => setForm({...form, valor_diaria_fds: v ?? 0})} className="w-full p-2.5 border border-amber-300 rounded-lg text-sm font-bold text-amber-700 bg-white" />
                     <p className="text-[11px] font-semibold text-amber-600 mt-1 ">Cada dia trabalhado em dom/fer/sáb paga uma diária deste valor.</p>
                   </div>
                 )}

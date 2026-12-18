@@ -19,6 +19,7 @@
 // igual aos arquivos de PIX e TED da mesma tela).
 
 import { normalizarBoleto, soDigitos } from './boletoMulta';
+import { formatarMoeda } from './formatadores';
 
 export type BoletoLote = {
   codigo: string;               // código de barras, 44 dígitos
@@ -111,13 +112,13 @@ export function validarBoletosItem(params: {
     }
     const soma = boletos.reduce((s, b) => s + (b.valor || 0), 0);
     if (Math.abs(soma - valorTotal) > 0.009) {
-      return `A soma dos ${boletos.length} boletos (R$ ${soma.toFixed(2).replace('.', ',')}) não bate com o total da OP (R$ ${valorTotal.toFixed(2).replace('.', ',')}).`;
+      return `A soma dos ${boletos.length} boletos (${formatarMoeda(soma)}) não bate com o total da OP (${formatarMoeda(valorTotal)}).`;
     }
   } else if (boletos.length === 1) {
     const b = boletos[0];
     // Guia de arrecadação tem valor fixo: pagar diferente é recusado.
     if (b.tipo === 'ARRECADACAO' && b.valor && Math.abs(b.valor - valorTotal) > 0.009) {
-      return `O valor do código de barras (R$ ${b.valor.toFixed(2).replace('.', ',')}) não bate com o valor a pagar (R$ ${valorTotal.toFixed(2).replace('.', ',')}).`;
+      return `O valor do código de barras (${formatarMoeda(b.valor)}) não bate com o valor a pagar (${formatarMoeda(valorTotal)}).`;
     }
   }
   return null;

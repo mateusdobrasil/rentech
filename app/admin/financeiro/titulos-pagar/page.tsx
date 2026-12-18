@@ -8,7 +8,7 @@ import { HubErro } from '../../../components/ui/HubStates';
 import Modal from '../../../components/ui/Modal';
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
-import { formatarMoeda, formatarDataBR } from '../../../lib/formatadores';
+import { formatarMoeda, formatarDataBR, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { hojeISO, somarDias } from '../../../lib/locacao/datas';
 import {
   painelPagarAction, buscarFornecedoresPagarAction, salvarTituloAction, baixarTituloAction, estornarTituloAction, cancelarTituloPagarAction,
@@ -23,7 +23,7 @@ const FORMAS = ['BOLETO', 'TRANSFERÊNCIA', 'PIX', 'DÉBITO AUTOMÁTICO', 'CART�
 const PERIODOS: Record<string, string> = { MENSAL: 'Mensal', BIMESTRAL: 'Bimestral', TRIMESTRAL: 'Trimestral', SEMESTRAL: 'Semestral', ANUAL: 'Anual' };
 const ORIGEM: Record<string, { rot: string; cls: string }> = { MANUAL: { rot: 'lançada', cls: 'bg-slate-50 text-slate-600 ring-slate-200' }, OP: { rot: 'OP', cls: 'bg-blue-50 text-blue-700 ring-blue-200' }, RECORRENCIA: { rot: 'recorrente', cls: 'bg-violet-50 text-violet-700 ring-violet-200' } };
 const num = (s: string) => { const x = Number(String(s || '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(x) ? x : 0; };
-const vs = (v: number | null | undefined) => (v == null ? '' : String(v).replace('.', ','));
+const vs = (v: number | null | undefined) => (v == null ? '' : numeroParaMoedaBR(v));
 const btn = 'text-[11px] md:text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
 const inp = 'mt-1 w-full border border-line rounded-lg px-3 py-2 text-sm';
 
@@ -298,7 +298,7 @@ export default function TitulosPagarPage() {
             {campoFornecedor(form, setForm)}
             <label className="text-xs font-semibold md:col-span-2">Descrição<input value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} className={inp} /></label>
             <label className="text-xs font-semibold md:col-span-2">Classificação (plano de contas)<select value={form.subcentro_id} onChange={e => setForm({ ...form, subcentro_id: e.target.value })} className={inp}><option value="">— escolha —</option>{(info?.subcentros || []).map((s: any) => <option key={s.id} value={s.id}>{s.nome}</option>)}</select></label>
-            <label className="text-xs font-semibold">Valor{!form.id && Number(form.parcelas) > 1 ? ' total' : ''} (R$)<input value={form.valor} onChange={e => setForm({ ...form, valor: e.target.value })} className={inp} /></label>
+            <label className="text-xs font-semibold">Valor{!form.id && Number(form.parcelas) > 1 ? ' total' : ''} (R$)<input placeholder="0,00" inputMode="numeric" value={form.valor} onChange={e => setForm({ ...form, valor: mascaraMoedaBR(e.target.value) })} className={`${inp} text-right tabular-nums`} /></label>
             {!form.id ? <label className="text-xs font-semibold">Parcelas (mensais)<input type="number" min={1} max={60} value={form.parcelas} onChange={e => setForm({ ...form, parcelas: e.target.value })} className={inp} /></label> : <div />}
             <label className="text-xs font-semibold">{!form.id && Number(form.parcelas) > 1 ? '1º vencimento' : 'Vencimento'}<input type="date" value={form.vencimento} onChange={e => setForm({ ...form, vencimento: e.target.value })} className={inp} /></label>
             <label className="text-xs font-semibold">Competência (mês da despesa)<input type="date" value={form.competencia} onChange={e => setForm({ ...form, competencia: e.target.value })} className={inp} /></label>
@@ -322,8 +322,8 @@ export default function TitulosPagarPage() {
             <div className="grid md:grid-cols-2 gap-3">
               <label className="text-xs font-semibold">Data do pagamento<input type="date" value={baixa.data} max={hoje} onChange={e => setBaixa({ ...baixa, data: e.target.value })} className={inp} /></label>
               <label className="text-xs font-semibold">Conta de onde saiu<select value={baixa.conta} onChange={e => setBaixa({ ...baixa, conta: e.target.value })} className={inp}><option value="">—</option>{contasDaEmpresa(baixa.empresa_id).map((c: any) => <option key={c.id} value={c.id}>{c.nome}</option>)}</select></label>
-              <label className="text-xs font-semibold">Juros / multa (R$)<input value={baixa.juros} onChange={e => setBaixa({ ...baixa, juros: e.target.value })} placeholder="0,00" className={inp} /></label>
-              <label className="text-xs font-semibold">Desconto (R$)<input value={baixa.desconto} onChange={e => setBaixa({ ...baixa, desconto: e.target.value })} placeholder="0,00" className={inp} /></label>
+              <label className="text-xs font-semibold">Juros / multa (R$)<input inputMode="numeric" value={baixa.juros} onChange={e => setBaixa({ ...baixa, juros: mascaraMoedaBR(e.target.value) })} placeholder="0,00" className={`${inp} text-right tabular-nums`} /></label>
+              <label className="text-xs font-semibold">Desconto (R$)<input inputMode="numeric" value={baixa.desconto} onChange={e => setBaixa({ ...baixa, desconto: mascaraMoedaBR(e.target.value) })} placeholder="0,00" className={`${inp} text-right tabular-nums`} /></label>
             </div>
             <p className="text-sm font-bold text-emerald-700">Valor pago: {formatarMoeda(baixa.valor + num(baixa.juros) - num(baixa.desconto))}</p>
           </>
@@ -338,7 +338,7 @@ export default function TitulosPagarPage() {
             <label className="text-xs font-semibold md:col-span-2">Descrição<input value={rec.descricao} onChange={e => setRec({ ...rec, descricao: e.target.value })} placeholder="ex.: Aluguel galpão, Energia (Enel), Internet" className={inp} /></label>
             {campoFornecedor(rec, setRec)}
             <label className="text-xs font-semibold md:col-span-2">Classificação (plano de contas)<select value={rec.subcentro_id} onChange={e => setRec({ ...rec, subcentro_id: e.target.value })} className={inp}><option value="">— escolha —</option>{(info?.subcentros || []).map((s: any) => <option key={s.id} value={s.id}>{s.nome}</option>)}</select></label>
-            <label className="text-xs font-semibold">Valor (R$)<input value={rec.valor} onChange={e => setRec({ ...rec, valor: e.target.value })} className={inp} /></label>
+            <label className="text-xs font-semibold">Valor (R$)<input placeholder="0,00" inputMode="numeric" value={rec.valor} onChange={e => setRec({ ...rec, valor: mascaraMoedaBR(e.target.value) })} className={`${inp} text-right tabular-nums`} /></label>
             <div className="grid grid-cols-2 gap-2">
               <label className="text-xs font-semibold">Dia do vencimento<input type="number" min={1} max={31} value={rec.dia_vencimento} onChange={e => setRec({ ...rec, dia_vencimento: e.target.value })} className={inp} /></label>
               <label className="text-xs font-semibold">Periodicidade<select value={rec.periodicidade} onChange={e => setRec({ ...rec, periodicidade: e.target.value })} className={inp}>{Object.entries(PERIODOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>

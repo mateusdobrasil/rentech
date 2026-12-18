@@ -65,7 +65,7 @@ O P2S continua oficial até a virada da chave. Por isso a regra muda conforme a 
 - **Para locação / Para venda**, e **Em desuso** (some das listas).
 - **Controle:** Por quantidade (saldo) ou Por patrimônio (cada peça com número e QR).
 - **Dias de preparo e de retorno:** prendem a agenda antes e depois da locação.
-- **Valor de indenização:** é o que se cobra no extravio. O custo de reposição fica ao lado.
+- **Valor de indenização:** é o que se cobra no extravio. O custo de reposição fica ao lado. Nos dois campos, digite só os números: os dois últimos são os centavos (`150000` vira 1.500,00).
 - **Nota fiscal:** NCM, origem da mercadoria e peso.
 
 ![Novo produto: o código 01.01.0026 foi gerado pela subcategoria](img/cadastros/04-novo-produto.png)

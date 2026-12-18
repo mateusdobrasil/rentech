@@ -34,6 +34,7 @@ import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
 import { Icone, comIcones } from '../../../components/ui/Icone';
+import { mascaraMoedaBR } from '../../../lib/formatadores';
 
 const BRL = (v: number) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -635,9 +636,9 @@ export default function DecimoTerceiroPage() {
                         <td className="p-4 text-right tabular-nums">
                           {!l.fechamento ? (
                             <input
-                              type="text" inputMode="decimal"
-                              value={parcelasDigitadas[key]?.p1 ?? ''}
-                              onChange={e => setParcelasDigitadas(prev => ({ ...prev, [key]: { p1: e.target.value, p2: prev[key]?.p2 ?? '' } }))}
+                              type="text"
+                              inputMode="numeric" value={parcelasDigitadas[key]?.p1 ?? ''}
+                              onChange={e => setParcelasDigitadas(prev => ({ ...prev, [key]: { p1: mascaraMoedaBR(e.target.value), p2: prev[key]?.p2 ?? '' } }))}
                               placeholder={BRL(l.dados.parcela1Valor)}
                               title="Digite o valor a pagar na 1ª parcela. Vazio = cálculo sugerido."
                               className="w-28 p-1.5 border border-line-strong rounded-lg text-right text-sm font-semibold bg-surface-alt outline-none focus:border-accent"
@@ -648,9 +649,9 @@ export default function DecimoTerceiroPage() {
                         <td className="p-4 text-right tabular-nums font-semibold">
                           {!l.fechamento ? (
                             <input
-                              type="text" inputMode="decimal"
-                              value={parcelasDigitadas[key]?.p2 ?? ''}
-                              onChange={e => setParcelasDigitadas(prev => ({ ...prev, [key]: { p1: prev[key]?.p1 ?? '', p2: e.target.value } }))}
+                              type="text"
+                              inputMode="numeric" value={parcelasDigitadas[key]?.p2 ?? ''}
+                              onChange={e => setParcelasDigitadas(prev => ({ ...prev, [key]: { p1: prev[key]?.p1 ?? '', p2: mascaraMoedaBR(e.target.value) } }))}
                               placeholder={BRL(l.dados.parcela2Valor)}
                               title="Digite o valor a pagar na 2ª parcela. Vazio = cálculo sugerido."
                               className="w-28 p-1.5 border border-line-strong rounded-lg text-right text-sm font-semibold bg-surface-alt outline-none focus:border-accent"

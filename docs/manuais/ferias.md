@@ -108,7 +108,7 @@ Escolha a empresa e o **ano**. Aparece um item por período **agendado** com in�
 - **Base Holerite:** o valor é o do **recibo de férias da contabilidade**.
 - **Holerite + contrato:** a coluna **Holerite contab.** mostra o recibo só como informação, sem descontar. Se o aviso não foi importado, aparece **⚠ sem aviso**.
 
-**Digitar o valor:** o campo **Total** aceita o valor que a empresa vai pagar (ex.: `4.000,00`). Vazio = vale o sugerido.
+**Digitar o valor:** o campo **Total** aceita o valor que a empresa vai pagar. Digite só os números: os dois últimos são os centavos (`400000` vira 4.000,00). Vazio = vale o sugerido.
 
 Cada linha mostra o 📄 **Salário contrato**, o selo **Só contrato** ou **Holerite + contrato** e a **Base** (Contrato, Contrato + 1/3 ou Holerite), que muda em RH → Parâmetros.
 

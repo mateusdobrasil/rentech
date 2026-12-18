@@ -34,12 +34,12 @@ const SO_GESTAO = ['ADMINISTRADOR', 'DIRETORIA'];
 
 export const MANUAIS: ManualCatalogo[] = [
   {
-    slug: 'locacao', titulo: 'Sistema de Locação', grupo: 'SISTEMA', icone: '🎛️', atualizadoEm: '2026-12-16',
+    slug: 'locacao', titulo: 'Sistema de Locação', grupo: 'SISTEMA', icone: '🎛️', atualizadoEm: '2026-12-18',
     descricao: 'O ciclo completo com as telas reais: cliente, pedido e orçamento, reserva, agenda, saída, retorno, ocorrências de avaria/extravio, faturamento, cobrança e recebimento.',
     fonte: 'docs/manuais/locacao.md',
   },
   {
-    slug: 'cadastros', titulo: 'Cadastros do sistema', grupo: 'SISTEMA', icone: '🗂️', atualizadoEm: '2026-12-17',
+    slug: 'cadastros', titulo: 'Cadastros do sistema', grupo: 'SISTEMA', icone: '🗂️', atualizadoEm: '2026-12-18',
     descricao: 'Clientes e fornecedores, produtos, marcas, eventos, plano de contas, os papéis comerciais na Ficha do RH e o religamento de colaborador (histórico de vínculos), com as regras antes e depois da virada.',
     fonte: 'docs/manuais/cadastros.md',
   },
@@ -69,7 +69,7 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/suporte-chamados.md',
   },
   {
-    slug: 'diretor-ia', titulo: 'Diretor (IA)', grupo: 'SISTEMA', icone: '🧭', atualizadoEm: '2026-11-23',
+    slug: 'diretor-ia', titulo: 'Diretor (IA)', grupo: 'SISTEMA', icone: '🧭', atualizadoEm: '2026-12-18',
     descricao: 'Relatórios, alertas, caixa, chat e parâmetros do Diretor (IA), com as fontes antes e depois da virada da chave.',
     fonte: 'docs/manuais/diretor-ia.md', restrito: SO_GESTAO, // mesma audiência da tela /admin/diretoria
   },
@@ -99,17 +99,17 @@ export const MANUAIS: ManualCatalogo[] = [
     fonte: 'docs/manuais/pensao-alimenticia.md',
   },
   {
-    slug: 'decimo-terceiro', titulo: '13º Salário', grupo: 'SISTEMA', icone: '🎄', atualizadoEm: '2026-12-05',
+    slug: 'decimo-terceiro', titulo: '13º Salário', grupo: 'SISTEMA', icone: '🎄', atualizadoEm: '2026-12-18',
     descricao: 'Via Empresa (parcelas digitadas, fechamento, assinatura) e Via Contabilidade (os 2 holerites, leitura do valor, assinatura), envio de assinaturas para todos, pagamento pelo lote PIX com baixa na confirmação do Itaú e a lista de quem fica sem 13º.',
     fonte: 'docs/manuais/decimo-terceiro.md',
   },
   {
-    slug: 'ferias', titulo: 'Férias e Afastamentos', grupo: 'SISTEMA', icone: '🏖️', atualizadoEm: '2026-12-05',
+    slug: 'ferias', titulo: 'Férias e Afastamentos', grupo: 'SISTEMA', icone: '🏖️', atualizadoEm: '2026-12-18',
     descricao: 'Prazos e agendamento (inclusive o período em aquisição para as férias coletivas), importação em lote do aviso e do recibo da contabilidade, pagamento Via Empresa e Via Contabilidade com prévia, assinatura e lote, e os afastamentos.',
     fonte: 'docs/manuais/ferias.md',
   },
   {
-    slug: 'beneficios', titulo: 'Benefícios', grupo: 'SISTEMA', icone: '🎁', atualizadoEm: '2026-12-05',
+    slug: 'beneficios', titulo: 'Benefícios', grupo: 'SISTEMA', icone: '🎁', atualizadoEm: '2026-12-18',
     descricao: 'Cadastro por colaborador, como o mês é calculado (desligamento, férias, recesso e valor único ÷ 22), Gerar Grid e Gerar Benefício por empresa, Recesso / Ausência, pedidos Flash e Benefícios por Mês.',
     fonte: 'docs/manuais/beneficios.md',
   },

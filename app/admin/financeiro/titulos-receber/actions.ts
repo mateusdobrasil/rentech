@@ -22,6 +22,7 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { prepararBolecode, simularBolecode, emitirBolecode, espiarProximoNossoNumero, baixarBoletoNoItau, marcarBaixaPendente } from '../../../lib/financeiro/bolecodeEmissao';
 import { gerarBoletoPdf } from '../../../lib/financeiro/gerarBoletoPdf';
 import { aoCancelarTituloDaOcorrencia, aoMudarPagamentoDaOcorrencia, formalizarCobrancaCliente } from '../../../lib/locacao/ocorrencias';
+import { formatarMoeda } from '../../../lib/formatadores';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTA = '/admin/financeiro/titulos-receber';
@@ -147,7 +148,7 @@ export async function gerarTitulosFichaAction(fichaId: number, parcelas: { valor
     const gerado = (existentes || []).filter((t: any) => t.status !== 'CANCELADO' && t.origem === 'FICHA').reduce((s: number, t: any) => s + n(t.valor), 0);
     const novo = parcelas.reduce((s, p) => s + n(p.valor), 0);
     if (gerado + novo > n(f.valor_total) + 0.01) {
-      return { ok: false, erro: `As parcelas (${novo.toFixed(2)}) passam do saldo da ficha (${(n(f.valor_total) - gerado).toFixed(2)}).` };
+      return { ok: false, erro: `As parcelas (${formatarMoeda(novo)}) passam do saldo da ficha (${formatarMoeda((n(f.valor_total) - gerado))}).` };
     }
     const numero = `FR-${String(f.id).padStart(5, '0')}`;
     const evento = (f as any).evento?.nome;
@@ -160,9 +161,9 @@ export async function gerarTitulosFichaAction(fichaId: number, parcelas: { valor
     if (error) throw error;
     await db.from('locacao_fichas_reserva_historico').insert({
       ficha_id: f.id, usuario: ctx.perfil.nome, acao: 'TITULOS_GERADOS',
-      detalhe: `${linhas.length} título(s) a receber gerado(s): ${linhas.map(l => `R$ ${l.valor.toFixed(2)} venc. ${l.vencimento.split('-').reverse().join('/')}`).join('; ')}`,
+      detalhe: `${linhas.length} título(s) a receber gerado(s): ${linhas.map(l => `${formatarMoeda(l.valor)} venc. ${l.vencimento.split('-').reverse().join('/')}`).join('; ')}`,
     });
-    log(ctx.perfil.nome, 'GEROU TÍTULOS A RECEBER', `${numero}: ${linhas.length} parcela(s), R$ ${novo.toFixed(2)}`);
+    log(ctx.perfil.nome, 'GEROU TÍTULOS A RECEBER', `${numero}: ${linhas.length} parcela(s), ${formatarMoeda(novo)}`);
     return { ok: true, info: { gerados: linhas.length } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
@@ -231,7 +232,7 @@ export async function criarTituloAvulsoAction(d: { empresa_id: number; parceiro_
     vencimento: d.vencimento, observacoes: d.observacoes?.trim() || null, criado_por: ctx.perfil.nome,
   });
   if (error) return { ok: false, erro: error.message };
-  log(ctx.perfil.nome, 'CRIOU TÍTULO A RECEBER AVULSO', `${d.descricao.trim()} R$ ${n(d.valor).toFixed(2)}`);
+  log(ctx.perfil.nome, 'CRIOU TÍTULO A RECEBER AVULSO', `${d.descricao.trim()} ${formatarMoeda(n(d.valor))}`);
   return { ok: true };
 }
 
@@ -249,7 +250,7 @@ export async function baixarTituloAction(id: number, d: { data_pagamento: string
     // app/lib/financeiro/baixaTituloReceber.ts (também usado pelo webhook do Itaú).
     const r = await registrarBaixaTituloReceber(db, a.t, d, ctx.perfil.nome);
     if (!r.ok) return { ok: false, erro: r.erro };
-    log(ctx.perfil.nome, 'BAIXOU TÍTULO A RECEBER', `#${id} ${a.t.descricao}: R$ ${n(d.valor_pago).toFixed(2)} em ${d.data_pagamento}`);
+    log(ctx.perfil.nome, 'BAIXOU TÍTULO A RECEBER', `#${id} ${a.t.descricao}: ${formatarMoeda(n(d.valor_pago))} em ${d.data_pagamento}`);
     return { ok: true };
   } catch (e: any) {
     return { ok: false, erro: e.message };
@@ -387,7 +388,7 @@ export async function emitirBoletoAction(id: number, vencimento: string, accessT
   try {
     const r = await emitirBolecode(supabaseAdmin(), id, vencimento, ctx.perfil.nome);
     log(ctx.perfil.nome, r.ok ? 'EMITIU BOLETO (BOLECODE)' : 'ERRO AO EMITIR BOLETO (BOLECODE)',
-      `#${id} ${a.t.descricao} R$ ${n(a.t.valor).toFixed(2)} venc. ${vencimento}: ${r.ok ? `nosso número ${r.nossoNumero}${r.recuperado ? ' (confirmado na consulta)' : ''}` : r.erro}`);
+      `#${id} ${a.t.descricao} ${formatarMoeda(n(a.t.valor))} venc. ${vencimento}: ${r.ok ? `nosso número ${r.nossoNumero}${r.recuperado ? ' (confirmado na consulta)' : ''}` : r.erro}`);
     return r.ok ? { ok: true, info: r } : { ok: false, erro: r.erro };
   } catch (e: any) {
     return { ok: false, erro: e.message };

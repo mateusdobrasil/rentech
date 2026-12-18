@@ -9,6 +9,7 @@ import { HubErro } from '../../components/ui/HubStates';
 import { useToast } from '../../components/ui/NotificationProvider';
 import { ehAdministradorGlobal } from '../../lib/permissoes';
 import { Abas, AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../components/ui/erp';
+import { CampoMoeda } from '../../components/ui/CampoMoeda';
 import { Icone } from '../../components/ui/Icone';
 
 interface Freelancer {
@@ -774,7 +775,7 @@ export default function GestaoFreelancers() {
                     </div>
                     <div className="md:col-span-3">
                       <label className="block text-[11px] font-semibold text-sky-700 mb-1">Valor da Diária (Apenas números)</label>
-                      <input type="number" step="0.01" name="valor_diaria" value={editForm.valor_diaria || ''} onChange={handleEditChange} className="w-full p-2.5 bg-blue-50 border border-sky-200 rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none" />
+                      <CampoMoeda name="valor_diaria" valor={editForm.valor_diaria ?? null} onChange={v => setEditForm({ ...editForm, valor_diaria: v })} className="w-full p-2.5 bg-blue-50 border border-sky-200 rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none" />
                     </div>
                   </div>
 

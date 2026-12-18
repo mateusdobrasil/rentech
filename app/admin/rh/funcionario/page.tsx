@@ -814,7 +814,7 @@ export default function FuncionarioPage() {
                               <div key={h.id} className="text-[11px] bg-slate-50 border border-slate-100 rounded p-2 flex flex-wrap gap-x-4 gap-y-0.5">
                                 <span className="font-bold text-navy">{br(h.data_admissao)} a {br(h.data_desligamento)}</span>
                                 <span className="text-gray-600 uppercase">{h.cargo || 'sem cargo'} · {h.tipo_contrato || '—'}</span>
-                                {h.salario_folha != null && <span className="text-gray-600">Salário folha: R$ {Number(h.salario_folha).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>}
+                                {h.salario_folha != null && <span className="text-gray-600">Salário folha: R$ {Number(h.salario_folha).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
                                 <span className="text-gray-400">Religado em {new Date(h.religado_em).toLocaleDateString('pt-BR')}{h.religado_por ? ` por ${h.religado_por}` : ''} (nova admissão {br(h.nova_data_admissao)})</span>
                               </div>
                             );

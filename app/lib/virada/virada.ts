@@ -16,6 +16,7 @@ import { focus } from '../fiscal/focus';
 import { sincronizarParceirosPorOidsCore } from '../../admin/comercial/parceiros/parceirosCore';
 import type { EtapaVirada } from './estado';
 import { previaEnsaio } from './ensaio';
+import { formatarMoeda } from '../formatadores';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
@@ -471,7 +472,7 @@ export async function migrarOs(db: Db, empresaId: number, finalizadasDesde: stri
         origem: 'SISTEMA', migrada_p2s_em: new Date().toISOString(), valor_faturado_p2s: arred(faturadoP2s.get(os.id) || 0), updated_at: new Date().toISOString(),
       }).eq('id', os.id).eq('origem', 'P2S');
       if (eR) throw eR;
-      await db.from('locacao_fichas_reserva_historico').insert({ ficha_id: os.id, usuario, acao: 'MIGRADA_DO_P2S', detalhe: `Virada da chave: ${flsOs.length} ficha(s) de locação, ${arred(unidadesFora, 3)} un. na rua, ${arred(unidadesPend, 3)} a sair, R$ ${arred(faturadoP2s.get(os.id) || 0).toFixed(2)} já faturado no P2S` });
+      await db.from('locacao_fichas_reserva_historico').insert({ ficha_id: os.id, usuario, acao: 'MIGRADA_DO_P2S', detalhe: `Virada da chave: ${flsOs.length} ficha(s) de locação, ${arred(unidadesFora, 3)} un. na rua, ${arred(unidadesPend, 3)} a sair, ${formatarMoeda(arred(faturadoP2s.get(os.id) || 0))} já faturado no P2S` });
       feitas++;
     } catch (e: any) {
       erros.push(`${numeroFicha(os)}: ${e.message || e}`);
@@ -571,7 +572,7 @@ export async function migrarContasReceber(db: Db, empresaId: number, desde: stri
           descricao: limpo([`${limpo(r.documento) || 'Título'} ${limpo(r.num_documento)}`.trim(), limpo(r.descricao)].filter(Boolean).join(' · ')).slice(0, 200),
           parcela: pc.parcela, total_parcelas: pc.total, valor: saldo, data_emissao: r.data_emissao || hojeISO(), vencimento: r.data_vencimento,
           forma_pagamento: limpo(r.forma_pagamento) || null, p2s_oid: r.p2s_oid,
-          observacoes: `Migrado do P2S na virada da chave${n(r.valor_pago) > 0 ? ` — já recebido R$ ${n(r.valor_pago).toFixed(2)} no P2S` : ''}.`, criado_por: usuario,
+          observacoes: `Migrado do P2S na virada da chave${n(r.valor_pago) > 0 ? ` — já recebido ${formatarMoeda(n(r.valor_pago))} no P2S` : ''}.`, criado_por: usuario,
         };
       })).select('id, p2s_oid');
       if (error) throw error;
@@ -584,7 +585,7 @@ export async function migrarContasReceber(db: Db, empresaId: number, desde: stri
     abertos: avaliadas.length, aMigrar: migrar.length, valorAMigrar: arred(migrar.reduce((a, x) => a + x.saldo, 0)), gravados,
     semCliente: semCliente.length, ficamNoP2s: avaliadas.length - migrar.length, valorFica: arred(avaliadas.filter(x => !migrar.includes(x)).reduce((a, x) => a + x.saldo, 0)), desde,
   };
-  if (!simular) await registrar(db, empresaId, usuario, 'MIGROU CONTAS A RECEBER', `${gravados} título(s) · R$ ${resumo.valorAMigrar.toFixed(2)} (vencendo desde ${desde})`, { resultado_receber: { ...resumo, em: new Date().toISOString() }, contas_desde: desde });
+  if (!simular) await registrar(db, empresaId, usuario, 'MIGROU CONTAS A RECEBER', `${gravados} título(s) · ${formatarMoeda(resumo.valorAMigrar)} (vencendo desde ${desde})`, { resultado_receber: { ...resumo, em: new Date().toISOString() }, contas_desde: desde });
   return { resumo, anos: resumoAnos, pendencias: semCliente.slice(0, 200).map(x => ({ cliente: limpo(x.r.cliente), descricao: limpo(x.r.descricao), vencimento: x.venc, valor: x.saldo, motivo: 'cliente não encontrado no cadastro' })) };
 }
 
@@ -637,7 +638,7 @@ const { data: subs } = await db.from('financeiro_subcentros').select('id, nome_p
           descricao: limpo(r.descricao) || 'Conta a pagar (P2S)', documento: limpo(r.num_documento) || null, subcentro_id: subDe.get(chaveSub(r.centro, r.sub_centro)) || null,
           competencia: r.data_emissao || null, vencimento: r.data_vencimento, valor: saldo, parcela: pc.parcela, total_parcelas: pc.total,
           forma_pagamento: limpo(r.forma_pagamento) || null, boleto_linha: limpo(r.boleto_linha) || null, pix_chave: limpo(r.pix_chave) || null, p2s_oid: r.p2s_oid,
-          observacoes: `Migrado do P2S na virada da chave${n(r.valor_pago) > 0 ? ` — já pago R$ ${n(r.valor_pago).toFixed(2)} no P2S` : ''}.`, criado_por: usuario,
+          observacoes: `Migrado do P2S na virada da chave${n(r.valor_pago) > 0 ? ` — já pago ${formatarMoeda(n(r.valor_pago))} no P2S` : ''}.`, criado_por: usuario,
         };
       })).select('id, p2s_oid');
       if (error) throw error;
@@ -650,7 +651,7 @@ const { data: subs } = await db.from('financeiro_subcentros').select('id, nome_p
     semSubcentro: novas.filter(x => !subDe.has(chaveSub(x.r.centro, x.r.sub_centro))).length, semFornecedor: novas.filter(x => !fornecedorDe(x.r)).length,
     ficamNoP2s: avaliadas.length - migrar.length, valorFica: arred(avaliadas.filter(x => !migrar.includes(x)).reduce((a, x) => a + x.saldo, 0)), desde,
   };
-  if (!simular) await registrar(db, empresaId, usuario, 'MIGROU CONTAS A PAGAR', `${gravados} título(s) novos + ${ligados} ligados à OP · R$ ${resumo.valorAMigrar.toFixed(2)} (vencendo desde ${desde})`, { resultado_pagar: { ...resumo, em: new Date().toISOString() }, contas_desde: desde });
+  if (!simular) await registrar(db, empresaId, usuario, 'MIGROU CONTAS A PAGAR', `${gravados} título(s) novos + ${ligados} ligados à OP · ${formatarMoeda(resumo.valorAMigrar)} (vencendo desde ${desde})`, { resultado_pagar: { ...resumo, em: new Date().toISOString() }, contas_desde: desde });
   return { resumo, anos: resumoAnos };
 }
 

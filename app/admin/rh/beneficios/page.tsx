@@ -15,7 +15,7 @@ import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { corSeloEmpresa } from '../../../lib/coresEmpresa';
 import BeneficiosPorMes from './BeneficiosPorMes';
 import Recessos from './Recessos';
-import { formatarMoeda } from '../../../lib/formatadores';
+import { formatarMoeda, lerMoedaBR, mascaraMoedaBR, numeroParaMoedaBR } from '../../../lib/formatadores';
 import { listarConvencoesAction } from '../actions/actions-convencao';
 import { convencaoNaData, avisoVrAbaixoDoMinimo, type ConvencaoColetiva } from '../../../lib/convencaoColetiva';
 import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, tab } from '../../../components/ui/erp';
@@ -328,7 +328,7 @@ export default function BeneficiosPage() {
   const abrirEdicao = (nome: string, b: LinhaFunc['beneficiosFixos'][0]) => {
     setModalFunc(nome); setEditId(b.id);
     setFormTipo(String(b.tipoId)); setFormMeio(String(b.meioId));
-    setFormValor(String(b.valor)); setFormModalidade(b.modalidade as any);
+    setFormValor(numeroParaMoedaBR(b.valor)); setFormModalidade(b.modalidade as any);
     setFormQtdDias(b.qtdDias ? String(b.qtdDias) : ''); setFormObs(b.observacao || '');
   };
 
@@ -342,7 +342,7 @@ export default function BeneficiosPage() {
       const res = await salvarBeneficioAction({
         id: editId || undefined,
         funcionarioNome: modalFunc!, tipoId: Number(formTipo), meioId: Number(formMeio),
-        valorMensal: Number(formValor) || 0, modalidade: formModalidade,
+        valorMensal: (lerMoedaBR(formValor) || 0) || 0, modalidade: formModalidade,
         qtdDias: formModalidade === 'DIAS_FIXOS' ? Number(formQtdDias) : null,
         observacao: formObs || null, usuarioNome: usuarioAtual
       }, accessToken);
@@ -901,7 +901,7 @@ export default function BeneficiosPage() {
                   <label className="block text-[12px] font-medium text-gray-500 mb-1">
                     {formModalidade === 'VALOR_UNICO' ? 'Valor mensal (R$)' : 'Valor da diária (R$)'}
                   </label>
-                  <input type="number" step="0.01" value={formValor} onChange={e => setFormValor(e.target.value)} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold" />
+                  <input type="text" inputMode="numeric" placeholder="0,00" value={formValor} onChange={e => setFormValor(mascaraMoedaBR(e.target.value))} className="w-full p-2.5 border border-gray-300 rounded-lg text-sm font-semibold text-right tabular-nums" />
                 </div>
                 {formModalidade === 'DIAS_FIXOS' && (
                   <div>
@@ -910,13 +910,13 @@ export default function BeneficiosPage() {
                   </div>
                 )}
               </div>
-              {avisoVrAbaixoDoMinimo(tipos.find(t => String(t.id) === formTipo)?.nome, Number(formValor), formModalidade, convencaoAtual) && (
-                <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 "><Icone emoji="⚠" /> {avisoVrAbaixoDoMinimo(tipos.find(t => String(t.id) === formTipo)?.nome, Number(formValor), formModalidade, convencaoAtual)}</p>
+              {avisoVrAbaixoDoMinimo(tipos.find(t => String(t.id) === formTipo)?.nome, (lerMoedaBR(formValor) || 0), formModalidade, convencaoAtual) && (
+                <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 "><Icone emoji="⚠" /> {avisoVrAbaixoDoMinimo(tipos.find(t => String(t.id) === formTipo)?.nome, (lerMoedaBR(formValor) || 0), formModalidade, convencaoAtual)}</p>
               )}
               {formModalidade === 'POR_DIARIA' && <p className="text-[11px] font-semibold text-indigo-500 ">Total do mês = diária × dias úteis (calculado por mês no grid/relatório).</p>}
               {formModalidade === 'VALOR_UNICO' && <p className="text-[11px] font-semibold text-indigo-500 ">Mês inteiro trabalhado = valor cheio. Mês incompleto (admissão, desligamento, férias ou recesso) = valor ÷ 22 × dias úteis trabalhados, até o valor cheio.</p>}
-              {formModalidade === 'DIAS_FIXOS' && Number(formValor) > 0 && Number(formQtdDias) > 0 && (
-                <p className="text-[11px] font-semibold text-indigo-600 ">Total: {BRL(Number(formValor) * Number(formQtdDias))} ({BRL(Number(formValor))}/dia × {formQtdDias} dias)</p>
+              {formModalidade === 'DIAS_FIXOS' && (lerMoedaBR(formValor) || 0) > 0 && Number(formQtdDias) > 0 && (
+                <p className="text-[11px] font-semibold text-indigo-600 ">Total: {BRL((lerMoedaBR(formValor) || 0) * Number(formQtdDias))} ({BRL((lerMoedaBR(formValor) || 0))}/dia × {formQtdDias} dias)</p>
               )}
               <div>
                 <label className="block text-[12px] font-medium text-gray-500 mb-1">Observação (opcional)</label>

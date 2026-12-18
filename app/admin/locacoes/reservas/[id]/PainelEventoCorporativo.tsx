@@ -9,6 +9,7 @@ import {
   type ChecklistCorporativo, type ItemResponsavel, type Responsavel, type CobrancaTestes,
 } from '../../../../lib/locacao/checklistCorporativo';
 import { cls } from '../../../../components/ui/erp';
+import { CampoMoeda } from '../../../../components/ui/CampoMoeda';
 
 interface Props {
   corporativo: boolean | null;
@@ -158,8 +159,8 @@ export default function PainelEventoCorporativo({ corporativo, checklist: c, edi
             </div>
             <div>
               <label className={labelCls}>Valor (R$)</label>
-              <input type="number" min={0} step="0.01" value={c.testes.valor ?? ''} disabled={!editavel || !c.testes.precisa || c.testes.cobranca !== 'COBRADO'} className={inputCls}
-                onChange={e => mudar({ testes: { ...c.testes, valor: e.target.value === '' ? null : Number(e.target.value) } })} />
+              <CampoMoeda valor={c.testes.valor ?? null} disabled={!editavel || !c.testes.precisa || c.testes.cobranca !== 'COBRADO'} className={inputCls}
+                onChange={v => mudar({ testes: { ...c.testes, valor: v } })} />
             </div>
             <div>
               <label className={labelCls}>Observação</label>

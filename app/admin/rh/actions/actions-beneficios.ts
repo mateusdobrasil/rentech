@@ -697,9 +697,9 @@ export async function gridBeneficiosAction(payload: { mesReferencia: string; mei
       else porFunc[it.funcionario_nome].totalLote += it.valorMes;
       if (it.modalidade === 'POR_DIARIA' || it.modalidade === 'DIAS_FIXOS') {
         const dias = it.valorBase > 0 ? Math.round(it.valorMes / it.valorBase) : 0;
-        porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}×${dias}${notaDescontos(it)}`;
+        porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}×${dias}${notaDescontos(it)}`;
       } else if (it.modalidade === 'VALOR_UNICO' && !it.mesInteiro) {
-        porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}÷22×${it.diasTrab}${notaDescontos(it)}`;
+        porFunc[it.funcionario_nome].detalhes[it.tipo] = `${it.valorBase.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}÷22×${it.diasTrab}${notaDescontos(it)}`;
       }
       porFunc[it.funcionario_nome].total += it.valorMes;
     });

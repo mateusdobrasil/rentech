@@ -11,6 +11,7 @@ import {
   fontesDasEmpresas, type DadosConta,
 } from '../../../lib/financeiro/caixa';
 import { hojeISO } from '../../../lib/locacao/datas';
+import { formatarMoeda } from '../../../lib/formatadores';
 
 type Resultado = { ok: boolean; erro?: string; info?: any };
 const ROTA = '/admin/financeiro/caixa';
@@ -116,7 +117,7 @@ export async function transferirAction(dados: { de_conta_id: number; para_conta_
   try {
     for (const id of [dados.de_conta_id, dados.para_conta_id]) { const v = await contaVisivel(ctx, id); if ('erro' in v) return { ok: false, erro: v.erro }; }
     const r = await transferir(ctx.db, dados, ctx.perfil.nome);
-    log(ctx.perfil.nome, 'TRANSFERÊNCIA ENTRE CONTAS', `R$ ${dados.valor} em ${dados.data}`);
+    log(ctx.perfil.nome, 'TRANSFERÊNCIA ENTRE CONTAS', `${formatarMoeda(Number(dados.valor))} em ${dados.data}`);
     return { ok: true, info: r };
   } catch (e: any) {
     return { ok: false, erro: e.message };
@@ -130,7 +131,7 @@ export async function lancarAvulsoAction(dados: Parameters<typeof lancarAvulso>[
     const v = await contaVisivel(ctx, dados.conta_id);
     if ('erro' in v) return { ok: false, erro: v.erro };
     const id = await lancarAvulso(ctx.db, dados, ctx.perfil.nome);
-    log(ctx.perfil.nome, dados.ajuste ? 'AJUSTE DE SALDO' : 'LANÇAMENTO AVULSO NO CAIXA', `${dados.tipo} R$ ${dados.valor} · ${dados.descricao}`);
+    log(ctx.perfil.nome, dados.ajuste ? 'AJUSTE DE SALDO' : 'LANÇAMENTO AVULSO NO CAIXA', `${dados.tipo} ${formatarMoeda(Number(dados.valor))} · ${dados.descricao}`);
     return { ok: true, info: { id } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
@@ -144,7 +145,7 @@ export async function excluirMovimentoAction(id: number, accessToken: string): P
     const { data: m } = await ctx.db.from('financeiro_movimentos').select('empresa_id, descricao, valor').eq('id', id).maybeSingle();
     if (!m || !empresaPermitida(ctx.permitidas, m.empresa_id)) return { ok: false, erro: 'Movimento não encontrado.' };
     await excluirMovimento(ctx.db, id);
-    log(ctx.perfil.nome, 'EXCLUIU MOVIMENTO DO CAIXA', `${m.descricao} R$ ${m.valor}`);
+    log(ctx.perfil.nome, 'EXCLUIU MOVIMENTO DO CAIXA', `${m.descricao} ${formatarMoeda(Number(m.valor))}`);
     return { ok: true };
   } catch (e: any) {
     return { ok: false, erro: e.message };

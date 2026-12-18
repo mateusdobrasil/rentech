@@ -16,6 +16,7 @@ import { listarNaturezasPagamentoParaSelectAction } from '../actions-naturezas';
 import { buscarColaboradoresParaOpAction, type ColaboradorParaOp } from '../../comercial/parceiros/actions';
 import { AcessoNegado, botaoCls, CarregandoPagina } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
+import { CampoMoeda } from '../../../components/ui/CampoMoeda';
 
 interface ItemOP {
   id: number;
@@ -1249,7 +1250,7 @@ function NovaOrdemPagamentoForm() {
                         <input type="number" min="0" className="w-full p-2 border border-line-strong rounded text-center text-sm font-semibold outline-none focus:border-[#00A8E8]" value={item.qtd || ''} onChange={(e) => atualizarItem(item.id, 'qtd', parseFloat(e.target.value) || 0)} />
                       </td>
                       <td className="p-2">
-                        <input type="number" min="0" step="0.01" className="w-full p-2 border border-line-strong rounded text-sm font-semibold outline-none focus:border-[#00A8E8]" value={item.valorUnitario || ''} onChange={(e) => atualizarItem(item.id, 'valorUnitario', parseFloat(e.target.value) || 0)} />
+                        <CampoMoeda className="w-full p-2 border border-line-strong rounded text-sm font-semibold outline-none focus:border-[#00A8E8]" valor={item.valorUnitario || null} onChange={v => atualizarItem(item.id, 'valorUnitario', v || 0)} />
                       </td>
                       <td className="p-2 text-right font-semibold text-navy">
                         {formatarMoeda(item.qtd * item.valorUnitario)}

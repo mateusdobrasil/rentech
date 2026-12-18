@@ -22,7 +22,7 @@ import { urlDocumentoContabilAction } from '../actions/actions-documentos';
 import { listarPdfsContabilidadeAction, processarOcrAwsAction } from '../actions/actions-financeiro';
 import { useToast, useConfirm, usePrompt } from '../../../components/ui/NotificationProvider';
 import ImportarArquivosFerias from './ImportarArquivosFerias';
-import { formatarDataBR } from '../../../lib/formatadores';
+import { formatarDataBR, mascaraMoedaBR } from '../../../lib/formatadores';
 import { rotuloBaseFerias, type BaseFerias } from '../../../lib/calculoFerias';
 import { pensoesSobrePagamento, totalPensoes, chaveContabilFerias, type PensaoCalculo } from '../../../lib/pensaoAlimenticia';
 import { botaoCls, tab } from '../../../components/ui/erp';
@@ -488,8 +488,8 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                       </td>
                       <td className="p-4 text-right tabular-nums font-semibold">
                         {!l.fechamento ? (
-                          <input type="text" inputMode="decimal" value={valorDigitado[l.id] ?? ''}
-                            onChange={e => setValorDigitado(prev => ({ ...prev, [l.id]: e.target.value }))}
+                          <input type="text" inputMode="numeric" value={valorDigitado[l.id] ?? ''}
+                            onChange={e => setValorDigitado(prev => ({ ...prev, [l.id]: mascaraMoedaBR(e.target.value) }))}
                             placeholder={BRL(v.valorTotal)} title="Digite o total a pagar. Vazio = valor sugerido (sem descontos)."
                             className="w-32 p-1.5 border border-line-strong rounded-lg text-right text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
                         ) : BRL(v.valorTotal)}

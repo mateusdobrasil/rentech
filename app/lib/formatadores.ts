@@ -21,6 +21,39 @@ export const formatarDataBR = (iso: string | null | undefined, vazio = '—'): s
 };
 
 // ============================================================================
+// DIGITAÇÃO DE VALOR EM REAIS (padrão BR, 2026-12-18)
+// Campo de valor: os dígitos entram pela direita e os dois últimos são sempre
+// os centavos ("150000" → "1.500,00"). O texto do campo fica sem "R$".
+// ============================================================================
+
+// 1500.5 → "1.500,50" (sem símbolo) — para preencher o campo ao editar.
+export const numeroParaMoedaBR = (valor: number | string | null | undefined): string => {
+  if (valor === null || valor === undefined || valor === '') return '';
+  const n = Number(valor);
+  return Number.isFinite(n) ? n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+};
+
+// Máscara aplicada a cada tecla: "150000" → "1.500,00"; vazio fica vazio.
+export const mascaraMoedaBR = (texto: string): string => {
+  const negativo = /^\s*-/.test(texto || '');
+  const digitos = (texto || '').replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+  if (!digitos) return negativo ? '-' : '';
+  const txt = (Number(digitos.slice(-15)) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return negativo ? `-${txt}` : txt;
+};
+
+// Lê o valor digitado no padrão BR: vírgula = decimal, ponto = milhar.
+// "1.500,00" → 1500 · "1.500" → 1500 · "12,5" → 12.5 · "12.5" → 12.5 (ponto
+// com 1–2 casas ainda é decimal) · "R$ 10" → 10. Vazio → null; inválido → NaN.
+export const lerMoedaBR = (texto: string | number | null | undefined): number | null => {
+  if (typeof texto === 'number') return Number.isFinite(texto) ? texto : NaN;
+  const t = String(texto ?? '').replace(/\s|R\$|\u00A0/g, '');
+  if (!t || t === '-') return null;
+  const v = Number(t.includes(',') || /^-?\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '').replace(',', '.') : t);
+  return Number.isFinite(v) ? v : NaN;
+};
+
+// ============================================================================
 // VALOR POR EXTENSO (pt-BR) — holerite e rescisão (protege o valor numérico
 // contra adulteração). Ex.: 1234.5 → "MIL DUZENTOS E TRINTA E QUATRO REAIS E
 // CINQUENTA CENTAVOS".

@@ -14,6 +14,7 @@ import { buscarTodasPaginas } from '../paginacao';
 import { somarDias } from '../locacao/datas';
 import { lerOfx, decodificarOfx } from './ofx';
 import { contasComSaldo } from './caixa';
+import { formatarMoeda } from '../formatadores';
 
 type Db = ReturnType<typeof supabaseAdmin>;
 const n = (v: unknown) => { const x = Number(v); return Number.isFinite(x) ? x : 0; };
@@ -115,7 +116,7 @@ export async function conciliarManual(db: Db, linhaId: number, movimentoIds: num
   if (lista.some(m => m.tipo !== tipo)) throw new Error(`O lançamento do banco é ${tipo === 'ENTRADA' ? 'crédito' : 'débito'} — escolha só ${tipo === 'ENTRADA' ? 'entradas' : 'saídas'}.`);
   if (lista.some(m => m.extrato_linha_id)) throw new Error('Algum movimento já está conciliado com outro lançamento.');
   const soma = arred(lista.reduce((a, m) => a + n(m.valor), 0));
-  if (Math.abs(soma - Math.abs(n(l.valor))) > 0.009) throw new Error(`A soma dos movimentos (${soma.toFixed(2)}) não bate com o banco (${Math.abs(n(l.valor)).toFixed(2)}).`);
+  if (Math.abs(soma - Math.abs(n(l.valor))) > 0.009) throw new Error(`A soma dos movimentos (${formatarMoeda(soma)}) não bate com o banco (${formatarMoeda(Math.abs(n(l.valor)))}).`);
   await db.from('financeiro_extrato_linhas').update({ status: 'CONCILIADO', movimento_id: lista[0].id, conciliado_por: usuario, conciliado_em: new Date().toISOString() }).eq('id', linhaId);
   await db.from('financeiro_movimentos').update({ extrato_linha_id: linhaId }).in('id', movimentoIds);
 }

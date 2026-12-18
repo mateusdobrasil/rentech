@@ -10,6 +10,7 @@ import { buscarTodasPaginas } from '../../lib/paginacao';
 import { dataValida } from '../../lib/locacao/datas';
 import { numeroFicha } from '../../lib/locacao/fichaNumero';
 import { numeroExibicao } from '../../lib/financeiro/faturamento';
+import { formatarMoeda } from '../../lib/formatadores';
 import {
   emitirNfse, emitirNfe, consultarNota, cancelarNota, cartaCorrecao, arquivoNota, atualizarProcessando, operacoesNfe,
   itensRemessaDaFicha, itensRetornoDaRemessa, itemDoProduto, dadosParceiro, type ItemNfe, type VolumeNfe,
@@ -193,7 +194,7 @@ export async function emitirNfseAction(a: { empresaId: number; operacao: 'SERVIC
   if (!['SERVICO', 'LOCACAO'].includes(a.operacao)) return { ok: false, erro: 'Operação inválida.' };
   try {
     const r = await emitirNfse(ctx.db, a, ctx.perfil.nome);
-    log(ctx.perfil.nome, 'EMITIU NFS-e', `nota #${r.id} · ${a.operacao} · R$ ${n(a.valor).toFixed(2)} → ${r.status}`);
+    log(ctx.perfil.nome, 'EMITIU NFS-e', `nota #${r.id} · ${a.operacao} · ${formatarMoeda(n(a.valor))} → ${r.status}`);
     return { ok: true, info: r };
   } catch (e) { return falha(e); }
 }

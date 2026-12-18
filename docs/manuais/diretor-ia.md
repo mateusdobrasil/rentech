@@ -160,7 +160,7 @@ Para cadastrar:
 
 1. Selecione a empresa no topo e abra Parâmetros.
 2. Escolha o ano.
-3. Digite os valores em reais (ex.: 3.500.000). Deixe em branco o que não tiver meta.
+3. Digite os valores em reais só com os números: os dois últimos são os centavos (`350000000` vira 3.500.000,00). Deixe em branco o que não tiver meta.
 4. "copiar ↓" repete as metas daquele mês nos meses seguintes.
 5. Clique em **Salvar**. As células alteradas ficam azuis até salvar.
 

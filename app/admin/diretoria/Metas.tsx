@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { listarMetasDiretoriaAction, salvarMetasDiretoriaAction } from './actions';
 import { useToast } from '../../components/ui/NotificationProvider';
-import { formatarMoeda } from '../../lib/formatadores';
+import { formatarMoeda, mascaraMoedaBR, numeroParaMoedaBR } from '../../lib/formatadores';
 import { botaoCls, tab } from '../../components/ui/erp';
 
 // Editor das metas mensais por empresa (aba Parâmetros de /admin/diretoria) —
@@ -18,7 +18,7 @@ const TIPOS = [
 ] as const;
 const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
-const paraTexto = (v: number | null | undefined) => (v == null ? '' : v.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 }));
+const paraTexto = (v: number | null | undefined) => (v == null ? '' : numeroParaMoedaBR(v));
 const paraNumero = (s: string): number | null => {
   const limpo = s.replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.');
   if (!limpo) return null;
@@ -118,8 +118,8 @@ export default function Metas({ accessToken, empresaId, empresaNome }: { accessT
                       const mudou = (valores[k] || '') !== (originais[k] || '');
                       return (
                         <td key={t.tipo} className="py-1 pr-2">
-                          <input type="text" inputMode="decimal" value={valores[k] || ''} placeholder="—"
-                            onChange={e => setValores({ ...valores, [k]: e.target.value })}
+                          <input type="text" inputMode="numeric" value={valores[k] || ''} placeholder="—"
+                            onChange={e => setValores({ ...valores, [k]: mascaraMoedaBR(e.target.value) })}
                             className={`w-full p-1.5 border rounded-md text-right font-semibold outline-none focus:border-accent ${mudou ? 'border-accent bg-blue-50' : 'border-gray-200 bg-gray-50'} text-gray-700`} />
                         </td>
                       );

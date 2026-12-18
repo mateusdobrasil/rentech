@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Analytics } from "@vercel/analytics/next";
 import type { AcessoTela } from '../../../lib/locacao/acessoFichas';
@@ -19,11 +19,14 @@ import { Icone } from '../../../components/ui/Icone';
 
 // Orçamentos e Reservas — lista das Fichas de Reserva próprias (2026-11-16).
 // 2026-12-18: sem os cartões de contagem e sem o botão "Importar do P2S"; o
-// servidor filtra (situação, origem, empresa, datas, busca) e manda 300 por vez.
+// servidor filtra (situação, empresa, datas, busca) e manda 300 por vez.
+// 2026-12-18 (2): sem filtro de origem; uma empresa por vez (Rentech padrão);
+// coluna Estande / endereço no lugar da Empresa.
 
 interface FichaLista {
   id: number; empresa_id: number; status: StatusFicha; modalidade: string; data_inicio: string; data_fim: string;
   valor_total: number; vendedor_nome: string | null; desconto_pendente?: boolean; validade_orcamento: string | null; updated_at: string;
+  endereco_estande: string | null; local_entrega: string | null;
   cliente: string; evento_nome: string | null; p2s_numero: string | null; p2s_status: string | null; origem: 'SISTEMA' | 'P2S'; motivo_perda: string | null;
 }
 interface EmpresaOpcao { id: number; nome: string }
@@ -54,7 +57,8 @@ export default function ReservasPage() {
   const [busca, setBusca] = useState('');
   const [de, setDe] = useState('');
   const [ate, setAte] = useState('');
-  const [origem, setOrigem] = useState<'' | 'SISTEMA' | 'P2S'>('');
+  // a 1ª carga escolhe a empresa padrão no servidor; a troca do estado não recarrega de novo
+  const pularCarga = useRef(false);
   const [buscaAplicada, setBuscaAplicada] = useState('');
   const [total, setTotal] = useState(0);
   const [recarregar, setRecarregar] = useState(0);
@@ -73,14 +77,16 @@ export default function ReservasPage() {
 
   useEffect(() => {
     if (authLoading || acessoNegado || erro || !accessToken) return;
+    if (pularCarga.current) { pularCarga.current = false; return; }
     let vivo = true;
     (async () => {
       setCarregando(true);
       const r = await listarFichasAction(accessToken, {
-        status: GRUPOS.find(g => g.chave === grupo)?.status || [], origem, empresaId: filtroEmpresa, de, ate, busca: buscaAplicada, limite: mostrando,
+        status: GRUPOS.find(g => g.chave === grupo)?.status || [], empresaId: filtroEmpresa, de, ate, busca: buscaAplicada, limite: mostrando,
       });
       if (!vivo) return;
       if (r.ok) {
+        if (filtroEmpresa === null && r.info.empresaId) { pularCarga.current = true; setFiltroEmpresa(r.info.empresaId); }
         setEmpresas(r.info.empresas); setFichas(r.info.fichas); setTotal(r.info.total ?? r.info.fichas.length); setEmpresaConversao(e => e || r.info.empresas[0]?.id || 0);
         setAcesso(r.info.acesso || null); setClientesCarteira(r.info.clientesCarteira ?? null);
       } else toast(r.erro || 'Erro ao carregar.', 'error');
@@ -88,7 +94,7 @@ export default function ReservasPage() {
     })();
     return () => { vivo = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authLoading, acessoNegado, erro, accessToken, recarregar, grupo, origem, filtroEmpresa, de, ate, buscaAplicada, mostrando]);
+  }, [authLoading, acessoNegado, erro, accessToken, recarregar, grupo, filtroEmpresa, de, ate, buscaAplicada, mostrando]);
 
   // pedidos do Portal do Cliente: só na abertura e depois de atender um
   useEffect(() => {
@@ -105,7 +111,6 @@ export default function ReservasPage() {
   const buscando = buscaAplicada.length > 0;
   const visiveis = fichas;
   const somaVisiveis = visiveis.reduce((s, f) => s + Number(f.valor_total || 0), 0);
-  const nomeEmpresa = (id: number) => empresas.find(e => e.id === id)?.nome || '';
 
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
@@ -143,27 +148,19 @@ export default function ReservasPage() {
                 className="border border-line-strong rounded-lg px-2 py-2 text-xs font-semibold text-navy disabled:opacity-50">
                 {GRUPOS.map(g => <option key={g.chave} value={g.chave}>{g.rotulo}</option>)}
               </select>
-              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Cliente, evento, nº da ficha, vendedor..."
+              <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Cliente, evento, estande, local, nº da ficha, vendedor..."
                 className="border border-line-strong rounded-lg px-3 py-2 text-xs w-72 focus:outline-none focus:border-accent" />
               <label className="text-[12px] font-medium text-gray-500">Evento entre</label>
               <input type="date" value={de} onChange={e => { setDe(e.target.value); setMostrando(POR_VEZ); }} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
               <span className="text-xs text-gray-400">e</span>
               <input type="date" value={ate} onChange={e => { setAte(e.target.value); setMostrando(POR_VEZ); }} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
-              <select value={origem} onChange={e => { setOrigem(e.target.value as any); setMostrando(POR_VEZ); }} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs font-semibold text-navy">
-                <option value="">Todas as origens</option>
-                <option value="SISTEMA">Criadas aqui</option>
-                <option value="P2S">Do P2S</option>
-              </select>
-              {empresas.length > 1 && (
-                <>
-                  <button onClick={() => { setFiltroEmpresa(null); setMostrando(POR_VEZ); }}
-                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-gray-500 border-line'}`}>Todas</button>
-                  {empresas.map(e => (
-                    <button key={e.id} onClick={() => { setFiltroEmpresa(e.id); setMostrando(POR_VEZ); }}
-                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-gray-500 border-line'}`}>{e.nome}</button>
-                  ))}
-                </>
-              )}
+              {empresas.length > 1 ? (
+                <select value={filtroEmpresa ?? ''} onChange={e => { setFiltroEmpresa(Number(e.target.value)); setMostrando(POR_VEZ); }}
+                  className={`border-2 border-current rounded-lg px-2 py-1.5 text-xs font-bold ${corSeloEmpresa(filtroEmpresa)}`}>
+                  {filtroEmpresa === null && <option value="">Carregando…</option>}
+                  {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
+                </select>
+              ) : empresas[0] ? <span className={`px-3 py-1.5 rounded-lg text-xs font-bold ${corSeloEmpresa(empresas[0].id)}`}>{empresas[0].nome}</span> : null}
             </div>
 
             {carregando && !visiveis.length ? (
@@ -171,7 +168,7 @@ export default function ReservasPage() {
             ) : visiveis.length === 0 ? (
               <div className="text-center py-10">
                 <p className="text-sm text-gray-500 font-medium">Nenhuma ficha aqui.</p>
-                {!buscando && grupo === 'todas' && !origem && !de && !ate && <p className="text-xs text-gray-400 mt-1">Comece com <strong>+ Novo orçamento</strong>.</p>}
+                {!buscando && grupo === 'todas' && !de && !ate && <p className="text-xs text-gray-400 mt-1">Comece com <strong>+ Novo orçamento</strong>.</p>}
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -179,7 +176,7 @@ export default function ReservasPage() {
                   <thead>
                     <tr className={tab.cabecalho}>
                       <th className={tab.th}>Ficha</th><th className={tab.th}>Cliente / Evento</th><th className={tab.th}>Período</th>
-                      <th className={tab.th}>Status</th><th className={tab.th}>Empresa</th><th className={tab.th}>Vendedor</th><th className={`${tab.th} text-right`}>Total</th>
+                      <th className={tab.th}>Status</th><th className={tab.th}>Estande / endereço</th><th className={tab.th}>Vendedor</th><th className={`${tab.th} text-right`}>Total</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -200,7 +197,11 @@ export default function ReservasPage() {
                             {vencido && <span className="block text-[11px] text-amber-600 font-semibold mt-0.5">validade vencida</span>}
                             {f.desconto_pendente && <span className="block text-[11px] text-amber-700 font-semibold mt-0.5"><Icone emoji="⏳" /> desconto a aprovar</span>}
                           </td>
-                          <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap ${corSeloEmpresa(f.empresa_id)}`}>{nomeEmpresa(f.empresa_id)}</span></td>
+                          <td className="px-3 py-2 min-w-[160px]">
+                            {f.endereco_estande ? <p className="font-semibold text-navy">{f.endereco_estande}</p> : null}
+                            {f.local_entrega ? <p className="text-[11px] text-gray-500">{f.local_entrega}</p> : null}
+                            {!f.endereco_estande && !f.local_entrega ? <span className="text-gray-400">—</span> : null}
+                          </td>
                           <td className="px-3 py-2 text-gray-500">{f.vendedor_nome || '—'}</td>
                           <td className="px-3 py-2 text-right font-bold text-navy whitespace-nowrap">{formatarMoeda(Number(f.valor_total || 0))}</td>
                         </tr>

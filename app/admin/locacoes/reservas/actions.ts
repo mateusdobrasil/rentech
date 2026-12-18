@@ -135,7 +135,7 @@ const semCorporativo = <T extends Record<string, unknown>>(c: T) => { const { ev
 export interface FiltrosListaFichas {
   /** Situações do grupo escolhido; ignorado quando há busca (procura em todas). */
   status?: string[];
-  origem?: '' | 'SISTEMA' | 'P2S';
+  /** Empresa da lista; sem ela (ou sem acesso a ela) vale a Rentech, ou a 1ª empresa permitida. */
   empresaId?: number | null;
   /** Evento entre (data_fim ≥ de, data_inicio ≤ ate). */
   de?: string; ate?: string;
@@ -162,15 +162,16 @@ export async function listarFichasAction(accessToken: string, filtros: FiltrosLi
     // vendedor padrão: só os clientes da carteira dele
     const carteira = ctx.acesso.escopo === 'CARTEIRA' ? await clientesDaCarteira(db, ctx.acesso.vendedorId) : null;
     if (carteira && !carteira.length) return vazio({ clientesCarteira: 0 });
-    const idsEmpresas = filtros.empresaId && empresas.some(e => e.id === filtros.empresaId) ? [filtros.empresaId] : empresas.map(e => e.id);
+    // uma empresa por vez (2026-12-18): Rentech por padrão
+    const empresaId = filtros.empresaId && empresas.some(e => e.id === filtros.empresaId) ? filtros.empresaId
+      : (empresas.find(e => /rentech/i.test(e.nome)) || empresas[0]).id;
     const limite = Math.min(3000, Math.max(50, Math.trunc(Number(filtros.limite) || 300)));
     const busca = String(filtros.busca || '').trim();
 
     let q = db.from('locacao_fichas_reserva')
-      .select('id, empresa_id, status, modalidade, data_inicio, data_fim, valor_total, vendedor_nome, validade_orcamento, updated_at, created_at, p2s_numero, p2s_status, origem, motivo_perda, desconto_pct, desconto_aprovado_pct, parceiro_id, parceiro:parceiros(id, nome_exibicao, nome_completo), evento:eventos_feiras(id, nome)', { count: 'exact' })
-      .in('empresa_id', idsEmpresas);
+      .select('id, empresa_id, status, modalidade, data_inicio, data_fim, valor_total, vendedor_nome, endereco_estande, local_entrega, validade_orcamento, updated_at, created_at, p2s_numero, p2s_status, origem, motivo_perda, desconto_pct, desconto_aprovado_pct, parceiro_id, parceiro:parceiros(id, nome_exibicao, nome_completo), evento:eventos_feiras(id, nome)', { count: 'exact' })
+      .eq('empresa_id', empresaId);
     if (!busca && filtros.status?.length) q = q.in('status', filtros.status);
-    if (filtros.origem) q = q.eq('origem', filtros.origem);
     if (filtros.de && dataValida(filtros.de)) q = q.gte('data_fim', filtros.de);
     if (filtros.ate && dataValida(filtros.ate)) q = q.lte('data_inicio', filtros.ate);
     if (carteira && carteira.length <= 2000) q = q.in('parceiro_id', carteira);
@@ -187,9 +188,9 @@ export async function listarFichasAction(accessToken: string, filtros: FiltrosLi
         const idsP = ((rP.data || []) as any[]).map(r => r.id), idsE = ((rE.data || []) as any[]).map(r => r.id);
         if (idsP.length) partes.push(`parceiro_id.in.(${idsP.join(',')})`);
         if (idsE.length) partes.push(`evento_id.in.(${idsE.join(',')})`);
-        partes.push(`vendedor_nome.ilike.%${t}%`);
+        partes.push(`vendedor_nome.ilike.%${t}%`, `endereco_estande.ilike.%${t}%`, `local_entrega.ilike.%${t}%`);
       }
-      if (!partes.length) return vazio({ clientesCarteira: carteira ? carteira.length : null });
+      if (!partes.length) return vazio({ empresaId, clientesCarteira: carteira ? carteira.length : null });
       q = q.or(partes.join(','));
     }
     const { data, error, count } = await q.order('data_inicio', { ascending: false }).order('id', { ascending: false }).range(0, limite - 1);
@@ -202,7 +203,7 @@ export async function listarFichasAction(accessToken: string, filtros: FiltrosLi
       desconto_pendente: descontoPendente(f),
       parceiro: undefined, evento: undefined,
     }));
-    return { ok: true, info: { empresas, fichas, total: count ?? fichas.length, acesso, clientesCarteira: carteira ? carteira.length : null } };
+    return { ok: true, info: { empresas, empresaId, fichas, total: count ?? fichas.length, acesso, clientesCarteira: carteira ? carteira.length : null } };
   } catch (e: any) {
     return { ok: false, erro: e.message };
   }

@@ -67,7 +67,7 @@ Locações → Orçamentos e Reservas.
 
 ## 3. Agenda e indicadores
 
-- [ ] **Fichas do P2S:** em Orçamentos e Reservas, filtrar a origem Do P2S. Esperado: as fichas importadas (às 11h e 17h, até a virada) aparecem com o selo P2S e só para leitura.
+- [ ] **Fichas do P2S:** em Orçamentos e Reservas. Esperado: as fichas importadas (às 11h e 17h, até a virada) aparecem com o selo P2S e só para leitura.
 - [ ] **Agenda:** Locações → Agenda de Disponibilidade, 30 dias. Esperado: células coloridas pelo que sobra livre; a reserva da parte 2 aparece nas datas certas, contando os dias de preparo e retorno.
 - [ ] **Detalhe do dia:** clicar numa célula ocupada. Esperado: fichas que ocupam o dia; clicar abre a ficha.
 - [ ] **Faltas:** marcar "só com falta". Esperado: lista de equipamentos acima do estoque. Conferir 2 ou 3 casos com o P2S e anotar se é saldo errado lá (vai para o inventário da virada).

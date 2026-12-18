@@ -623,7 +623,7 @@ export const modulosRh: ModuloCard[] = [
   },
   {
     titulo: 'Gestão de Funcionários',
-    descricao: 'Gestão de cadastro e gerenciamento dos os funcionários.',
+    descricao: 'Cadastro e gerenciamento dos funcionários.',
     icone: '🧑', link: '/admin/rh/funcionario',
     cor: 'bg-green-50 border-green-200 text-green-700', hover: 'hover:border-green-500'
   },

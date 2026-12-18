@@ -15,7 +15,7 @@ import { useToast, useConfirm, usePrompt } from '../../../components/ui/Notifica
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import PapeisComerciais from './PapeisComerciais';
 import ExportarFichas from './ExportarFichas';
-import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina } from '../../../components/ui/erp';
+import { Abas, AcessoNegado, Botao, botaoCls, CabecalhoPagina, CarregandoPagina, cls, Selo } from '../../../components/ui/erp';
 import { Icone } from '../../../components/ui/Icone';
 
 // Utilitários
@@ -109,6 +109,9 @@ interface FuncionarioFin {
 
 interface Dependente { id?: string; funcionario_nome?: string; tipo_dependente: string; nome_completo: string; cpf: string; data_nascimento: string; }
 interface Movimentacao { id?: string; funcionario_nome?: string; motivo: 'ADMISSAO' | 'ALTERACAO_CARGO' | 'DEMISSAO'; cargo: string; data_movimentacao: string; }
+
+const SECAO = 'space-y-4 rounded-xl border border-line bg-surface p-5 shadow-sm';
+const TITULO_SECAO = 'border-b border-line pb-2 text-[15px] font-semibold text-title';
 
 export default function FuncionarioPage() {
   const router = useRouter();
@@ -503,42 +506,42 @@ export default function FuncionarioPage() {
       <Analytics />
 
       <div className="px-4 pt-2 md:px-8 print:hidden">
-        <div className="mx-auto max-w-[1500px]"><CabecalhoPagina titulo="Gestão de Funcionários" descricao="Gestão de cadastro e gerenciamento dos os funcionários." /></div>
+        <div className="mx-auto max-w-[1500px]"><CabecalhoPagina titulo="Gestão de Funcionários" descricao="Cadastro e gerenciamento dos funcionários." /></div>
       </div>
 
       <div className="p-4 md:px-8 pt-6 flex-grow flex flex-col lg:flex-row gap-6 max-w-[1500px] mx-auto w-full">
 
         {/* LISTAGEM LATERAL */}
         <aside className="w-full lg:w-80 flex-shrink-0 space-y-4 print:hidden">
-          <div className="bg-navy p-5 rounded-xl shadow-sm text-white">
-            <h2 className="font-bold mb-4">Colaboradores</h2>
+          <div className="space-y-2 rounded-xl border border-line bg-surface p-4 shadow-sm">
+            <h2 className="mb-1 text-[15px] font-semibold text-title">Colaboradores</h2>
             <input
               type="text" placeholder="Buscar nome..." value={buscaGrid} onChange={e => setBuscaGrid(e.target.value)}
-              className="w-full p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold placeholder:text-blue-200"
+              className={`${cls.filtro} w-full`}
             />
             <select
               value={filtroDepartamento} onChange={e => setFiltroDepartamento(e.target.value)}
-              className="w-full mt-3 p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold cursor-pointer"
+              className={`${cls.filtro} w-full`}
             >
               <option value="TODOS">Todos os departamentos</option>
               {departamentosDisponiveis.map(d => <option key={d} value={d}>{d}</option>)}
             </select>
             <select
               value={filtroContrato} onChange={e => setFiltroContrato(e.target.value)}
-              className="w-full mt-3 p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold cursor-pointer"
+              className={`${cls.filtro} w-full`}
             >
               <option value="TODOS">Todos os contratos</option>
               {contratosDisponiveis.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
             <select
               value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
-              className="w-full mt-2 p-2.5 rounded-lg text-sm text-white bg-navy-hover outline-none font-semibold cursor-pointer"
+              className={`${cls.filtro} w-full`}
             >
               <option value="TODAS">Todas as empresas</option>
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
             {(filtroContrato !== 'TODOS' || filtroEmpresa !== 'TODAS' || filtroDepartamento !== 'TODOS') && (
-              <p className="text-[11px] text-blue-200 font-semibold mt-2">
+              <p className="text-[12px] font-medium text-muted">
                 {funcFiltrados.length} de {funcVisiveis.length} — filtrado
               </p>
             )}
@@ -561,7 +564,7 @@ export default function FuncionarioPage() {
               ) : (
                 <div className="space-y-2">
                   <p className="text-[11px] text-amber-700 font-semibold">Marque abaixo quem pertence à mesma empresa e escolha qual.</p>
-                  <select value={empresaMassa} onChange={e => setEmpresaMassa(e.target.value)} className="w-full p-2 rounded-lg text-xs font-semibold border border-amber-300">
+                  <select value={empresaMassa} onChange={e => setEmpresaMassa(e.target.value)} className={`${cls.filtro} w-full`}>
                     <option value="">— Escolha a empresa —</option>
                     {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                   </select>
@@ -582,18 +585,18 @@ export default function FuncionarioPage() {
             {(modoAtribuicaoMassa ? funcFiltrados.filter(f => !f.empresa_id) : funcFiltrados).map((f, i) => (
               <div
                 key={i} onClick={() => modoAtribuicaoMassa ? alternarSelecaoMassa(f.nome_completo) : trocarFuncionario(f.nome_completo)}
-                className={`p-4 border-b border-line cursor-pointer transition-colors flex justify-between items-center ${modoAtribuicaoMassa ? (selecionadosMassa.has(f.nome_completo) ? 'bg-amber-50 border-l-4 border-l-amber-500' : 'hover:bg-surface-alt') : (funcionarioSelecionado === f.nome_completo ? 'bg-blue-50 border-l-4 border-l-accent' : 'hover:bg-surface-alt')}`}
+                className={`px-4 py-3 border-b border-line cursor-pointer transition-colors flex justify-between items-center ${modoAtribuicaoMassa ? (selecionadosMassa.has(f.nome_completo) ? 'bg-amber-50 border-l-4 border-l-amber-500' : 'hover:bg-surface-alt') : (funcionarioSelecionado === f.nome_completo ? 'bg-info-soft border-l-4 border-l-accent' : 'hover:bg-surface-alt')}`}
               >
                 <div className="flex items-center gap-2">
                   {modoAtribuicaoMassa && (
                     <input type="checkbox" checked={selecionadosMassa.has(f.nome_completo)} onChange={() => alternarSelecaoMassa(f.nome_completo)} className="w-4 h-4 accent-amber-600" onClick={e => e.stopPropagation()} />
                   )}
                   <div>
-                    <strong className={`block text-xs ${f.ativo ? 'text-title' : 'text-subtle line-through'}`}>{f.nome_completo}</strong>
+                    <strong className={`block text-[13px] font-medium ${f.ativo ? 'text-title' : 'text-subtle line-through'}`}>{f.nome_completo}</strong>
                     <span className="text-[11px] text-muted font-medium">{f.cargo || 'Sem função'}</span>
                   </div>
                 </div>
-                {!f.ativo && <span className="bg-red-100 text-red-700 text-[11px] font-bold px-2 py-0.5 rounded">Inativo</span>}
+                {!f.ativo && <Selo tom="perigo">Inativo</Selo>}
               </div>
             ))}
           </div>
@@ -602,31 +605,19 @@ export default function FuncionarioPage() {
         {/* CORPO */}
         <main className="flex-grow flex flex-col gap-4">
 
-          <div className="bg-surface p-3 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row items-center gap-2 print:hidden">
-            <div className="flex bg-surface-muted p-1 rounded-lg border border-line w-full sm:w-auto">
-              <button
-                onClick={() => setAbaAtiva('ESSENCIAL')}
-                className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${abaAtiva === 'ESSENCIAL' ? 'bg-navy text-white' : 'text-muted hover:text-title'}`}
-              >
-                <Icone emoji="👤" /> Ficha Individual
-              </button>
-              <button
-                onClick={() => setAbaAtiva('COMPLETO')}
-                className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${abaAtiva === 'COMPLETO' ? 'bg-navy text-white' : 'text-muted hover:text-title'}`}
-              >
-                <Icone emoji="📋" /> Dados Completos
-              </button>
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-end print:hidden">
+            <div className="min-w-0 flex-1">
+              <Abas
+                abas={[{ id: 'ESSENCIAL' as const, rotulo: '👤 Ficha individual' }, { id: 'COMPLETO' as const, rotulo: '📋 Dados completos' }]}
+                ativa={abaAtiva}
+                onChange={setAbaAtiva}
+              />
             </div>
-            <button
-              onClick={prepararNovo}
-              className="w-full sm:w-auto sm:ml-auto bg-blue-500 hover:bg-blue-400 text-white font-bold text-xs px-6 py-2.5 rounded-lg transition-all shadow-sm"
-            >
-              + Novo Colaborador
-            </button>
+            <Botao variante="primario" onClick={prepararNovo} className="sm:mb-1">+ Novo colaborador</Botao>
           </div>
 
           {!funcionarioSelecionado ? (
-            <div className="bg-surface border-2 border-dashed border-line-strong rounded-xl h-full flex items-center justify-center text-subtle font-semibold print:hidden p-20">
+            <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface p-20 text-sm text-muted print:hidden">
               Selecione um colaborador no menu lateral
             </div>
           ) : (
@@ -634,7 +625,7 @@ export default function FuncionarioPage() {
             {abaAtiva === 'ESSENCIAL' && (
             <>
               <div className="grid grid-cols-1 xl:grid-cols-1 gap-6">
-                <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4 h-fit">
+                <div className={`${SECAO} h-fit`}>
                   <div className="flex justify-between items-center border-b border-line pb-2">
                     <div className="flex items-center gap-3">
                       <label className="relative w-14 h-14 rounded-full flex-shrink-0 cursor-pointer group" title="Alterar foto (usada no Crachá do Portal)">
@@ -649,7 +640,7 @@ export default function FuncionarioPage() {
                         <input type="file" accept="image/*" onChange={handleFotoChange} disabled={enviandoFoto} className="hidden" />
                       </label>
                       <div>
-                        <h3 className="font-bold text-title">{form.nome_completo || 'Novo Colaborador'}</h3>
+                        <h3 className="text-[15px] font-semibold text-title">{form.nome_completo || 'Novo Colaborador'}</h3>
                         <span className="text-[12px] text-subtle font-medium">{form.cargo || 'sem cargo'} • {form.tipo_contrato}</span>
                         {form.id && (
                           <button type="button" onClick={() => router.push(`/admin/rh/assinaturas?aba=colaborador&funcionario=${form.id}`)} className="block mt-1 text-[12px] font-medium text-accent hover:underline">
@@ -658,23 +649,23 @@ export default function FuncionarioPage() {
                         )}
                       </div>
                     </div>
-                    <button onClick={alternarStatusAtivo} className={`text-[11px] px-3 py-1 rounded font-bold transition-colors flex-shrink-0 ${form.ativo ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-green-50 text-green-600 hover:bg-green-100'}`}>
+                    <button onClick={alternarStatusAtivo} className={botaoCls(form.ativo ? 'perigo' : 'sucesso', 'sm')}>
                       {form.ativo ? 'Suspender' : 'Reativar'}
                     </button>
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="col-span-2">
-                        <label className="block text-[12px] font-medium text-muted mb-1">Nome Completo</label>
-                        <input type="text" value={form.nome_completo} onChange={e => setForm({...form, nome_completo: e.target.value.toUpperCase()})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface-alt uppercase" />
+                        <label className={cls.rotulo}>Nome Completo</label>
+                        <input type="text" value={form.nome_completo} onChange={e => setForm({...form, nome_completo: e.target.value.toUpperCase()})} className={`${cls.input} bg-surface-alt uppercase`} />
                     </div>
 
                     <div className="col-span-2 grid grid-cols-2 gap-4 bg-indigo-50/50 p-3 rounded-lg border border-indigo-100">
                       <div className="col-span-2 text-[11px] font-semibold text-indigo-600">Dados Pessoais (para assinatura digital)</div>
-                      <div><label className="block text-[12px] font-medium text-muted mb-1">CPF</label><input type="text" inputMode="numeric" maxLength={14} value={form.cpf || ''} onChange={e => setForm({...form, cpf: maskCpf(e.target.value) || null})} placeholder="000.000.000-00" className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-                      <div><label className="block text-[12px] font-medium text-muted mb-1">Data de Nascimento</label><input type="date" value={form.data_nascimento || ''} onChange={e => setForm({...form, data_nascimento: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-                      <div><label className="block text-[12px] font-medium text-muted mb-1">Celular (WhatsApp)</label><input type="tel" inputMode="numeric" maxLength={15} value={form.celular || ''} onChange={e => setForm({...form, celular: maskCelular(e.target.value) || null})} placeholder="(11) 90000-0000" className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-                      <div><label className="block text-[12px] font-medium text-muted mb-1">E-mail</label><input type="email" value={form.email || ''} onChange={e => setForm({...form, email: e.target.value || null})} placeholder="nome@email.com" className="w-full p-2 border border-line-strong rounded text-sm lowercase" /></div>
+                      <div><label className={cls.rotulo}>CPF</label><input type="text" inputMode="numeric" maxLength={14} value={form.cpf || ''} onChange={e => setForm({...form, cpf: maskCpf(e.target.value) || null})} placeholder="000.000.000-00" className={cls.input} /></div>
+                      <div><label className={cls.rotulo}>Data de Nascimento</label><input type="date" value={form.data_nascimento || ''} onChange={e => setForm({...form, data_nascimento: e.target.value || null})} className={cls.input} /></div>
+                      <div><label className={cls.rotulo}>Celular (WhatsApp)</label><input type="tel" inputMode="numeric" maxLength={15} value={form.celular || ''} onChange={e => setForm({...form, celular: maskCelular(e.target.value) || null})} placeholder="(11) 90000-0000" className={cls.input} /></div>
+                      <div><label className={cls.rotulo}>E-mail</label><input type="email" value={form.email || ''} onChange={e => setForm({...form, email: e.target.value || null})} placeholder="nome@email.com" className={`${cls.input} lowercase`} /></div>
                       <div className="col-span-2 flex items-center gap-2 bg-surface p-2.5 rounded-lg border border-indigo-100">
                         <input type="checkbox" id="ponto_whatsapp_ativo" checked={form.ponto_whatsapp_ativo} onChange={e => setForm({...form, ponto_whatsapp_ativo: e.target.checked})} className="w-4 h-4" />
                         <label htmlFor="ponto_whatsapp_ativo" className="text-[12px] font-medium text-muted"><Icone emoji="📲" /> Bate ponto pelo WhatsApp (usa o Celular acima)</label>
@@ -689,14 +680,14 @@ export default function FuncionarioPage() {
                       {form.pode_dirigir && (
                         <div className="col-span-2 grid grid-cols-3 gap-3 bg-surface p-2.5 rounded-lg border border-indigo-100">
                           <div className="col-span-3 text-[12px] font-medium text-muted"><Icone emoji="🪪" /> CNH — usada na indicação do condutor de multas</div>
-                          <div><label className="block text-[12px] font-medium text-muted mb-1">Nº de registro</label><input type="text" inputMode="numeric" maxLength={11} value={form.cnh_numero || ''} onChange={e => setForm({...form, cnh_numero: e.target.value.replace(/\D/g, '') || null})} placeholder="00000000000" className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-                          <div><label className="block text-[12px] font-medium text-muted mb-1">Categoria</label>
-                            <select value={form.cnh_categoria || ''} onChange={e => setForm({...form, cnh_categoria: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm bg-surface">
+                          <div><label className={cls.rotulo}>Nº de registro</label><input type="text" inputMode="numeric" maxLength={11} value={form.cnh_numero || ''} onChange={e => setForm({...form, cnh_numero: e.target.value.replace(/\D/g, '') || null})} placeholder="00000000000" className={cls.input} /></div>
+                          <div><label className={cls.rotulo}>Categoria</label>
+                            <select value={form.cnh_categoria || ''} onChange={e => setForm({...form, cnh_categoria: e.target.value || null})} className={cls.input}>
                               <option value="">—</option>
                               {['A', 'B', 'AB', 'C', 'AC', 'D', 'AD', 'E', 'AE'].map(c => <option key={c} value={c}>{c}</option>)}
                             </select>
                           </div>
-                          <div><label className="block text-[12px] font-medium text-muted mb-1">Validade</label><input type="date" value={form.cnh_validade || ''} onChange={e => setForm({...form, cnh_validade: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
+                          <div><label className={cls.rotulo}>Validade</label><input type="date" value={form.cnh_validade || ''} onChange={e => setForm({...form, cnh_validade: e.target.value || null})} className={cls.input} /></div>
                           {form.cnh_validade && form.cnh_validade < new Date().toISOString().slice(0, 10) && (
                             <p className="col-span-3 text-[11px] font-semibold text-red-600"><Icone emoji="⚠" /> CNH vencida.</p>
                           )}
@@ -705,7 +696,7 @@ export default function FuncionarioPage() {
 
                       <div className="col-span-2 text-[11px] font-semibold text-indigo-600 mt-2">Dados Bancários (para pagamento)</div>
                       <div>
-                        <label className="block text-[12px] font-medium text-muted mb-1">Chave PIX</label>
+                        <label className={cls.rotulo}>Chave PIX</label>
                         <div className="flex gap-1">
                           <select value={form.pix_tipo || ''} onChange={e => setForm({...form, pix_tipo: e.target.value || null})} className="p-2 border border-line-strong rounded text-xs font-semibold bg-surface">
                             <option value="">Tipo</option>
@@ -718,36 +709,36 @@ export default function FuncionarioPage() {
                         </div>
                       </div>
                       <div>
-                        <label className="block text-[12px] font-medium text-muted mb-1">Tipo de conta</label>
-                        <select value={form.banco_tipo || ''} onChange={e => setForm({...form, banco_tipo: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
+                        <label className={cls.rotulo}>Tipo de conta</label>
+                        <select value={form.banco_tipo || ''} onChange={e => setForm({...form, banco_tipo: e.target.value || null})} className={cls.input}>
                           <option value="">— Selecione —</option>
                           <option value="CORRENTE">Corrente</option>
                           <option value="POUPANCA">Poupança</option>
                         </select>
                       </div>
-                      <div><label className="block text-[12px] font-medium text-muted mb-1">Banco (código)</label><input type="text" value={form.banco_codigo || ''} onChange={e => setForm({...form, banco_codigo: e.target.value || null})} placeholder="341" className="w-full p-2 border border-line-strong rounded text-sm" /></div>
+                      <div><label className={cls.rotulo}>Banco (código)</label><input type="text" value={form.banco_codigo || ''} onChange={e => setForm({...form, banco_codigo: e.target.value || null})} placeholder="341" className={cls.input} /></div>
                       <div className="grid grid-cols-2 gap-2">
-                        <div><label className="block text-[12px] font-medium text-muted mb-1">Agência</label><input type="text" value={form.banco_agencia || ''} onChange={e => setForm({...form, banco_agencia: e.target.value || null})} placeholder="0000" className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-                        <div><label className="block text-[12px] font-medium text-muted mb-1">Conta</label><input type="text" value={form.banco_conta || ''} onChange={e => setForm({...form, banco_conta: e.target.value || null})} placeholder="00000-0" className="w-full p-2 border border-line-strong rounded text-sm" /></div>
+                        <div><label className={cls.rotulo}>Agência</label><input type="text" value={form.banco_agencia || ''} onChange={e => setForm({...form, banco_agencia: e.target.value || null})} placeholder="0000" className={cls.input} /></div>
+                        <div><label className={cls.rotulo}>Conta</label><input type="text" value={form.banco_conta || ''} onChange={e => setForm({...form, banco_conta: e.target.value || null})} placeholder="00000-0" className={cls.input} /></div>
                       </div>
                       <div className="col-span-2 text-[11px] text-subtle font-medium"><Icone emoji="💡" /> PIX tem prioridade no pagamento. Se não houver PIX, usa a conta bancária.</div>
 
                       <div className="col-span-2 text-[11px] font-semibold text-indigo-600 mt-2">O que este funcionário recebe</div>
                       <div>
-                        <label className="block text-[12px] font-medium text-muted mb-1">Recebe fechamento (nossa folha)</label>
+                        <label className={cls.rotulo}>Recebe fechamento (nossa folha)</label>
                         <select value={form.recebe_fechamento === null ? 'HERDA' : form.recebe_fechamento ? 'SIM' : 'NAO'}
                           onChange={e => setForm({...form, recebe_fechamento: e.target.value === 'HERDA' ? null : e.target.value === 'SIM'})}
-                          className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
+                          className={cls.input}>
                           <option value="HERDA">↑ Herda (cargo/contrato)</option>
                           <option value="SIM">✓ Sim, recebe</option>
                           <option value="NAO">✕ Não recebe</option>
                         </select>
                       </div>
                       <div>
-                        <label className="block text-[12px] font-medium text-muted mb-1">Recebe holerite (contabilidade)</label>
+                        <label className={cls.rotulo}>Recebe holerite (contabilidade)</label>
                         <select value={form.recebe_holerite === null ? 'HERDA' : form.recebe_holerite ? 'SIM' : 'NAO'}
                           onChange={e => setForm({...form, recebe_holerite: e.target.value === 'HERDA' ? null : e.target.value === 'SIM'})}
-                          className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
+                          className={cls.input}>
                           <option value="HERDA">↑ Herda (cargo/contrato)</option>
                           <option value="SIM">✓ Sim, recebe</option>
                           <option value="NAO">✕ Não recebe</option>
@@ -757,8 +748,8 @@ export default function FuncionarioPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[12px] font-medium text-muted mb-1">Cargo</label>
-                      <select value={form.cargo} onChange={e => setForm({...form, cargo: e.target.value})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface text-title">
+                      <label className={cls.rotulo}>Cargo</label>
+                      <select value={form.cargo} onChange={e => setForm({...form, cargo: e.target.value})} className={cls.input}>
                         <option value="">— Selecione —</option>
                         {form.cargo && !cargosCatalogo.includes(form.cargo) && <option value={form.cargo}>{form.cargo} (fora do catálogo)</option>}
                         {cargosCatalogo.map(c => <option key={c} value={c}>{c}</option>)}
@@ -766,8 +757,8 @@ export default function FuncionarioPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[12px] font-medium text-muted mb-1">Departamento</label>
-                      <select value={form.departamento} onChange={e => setForm({...form, departamento: e.target.value})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface text-title">
+                      <label className={cls.rotulo}>Departamento</label>
+                      <select value={form.departamento} onChange={e => setForm({...form, departamento: e.target.value})} className={cls.input}>
                         <option value="">— Selecione —</option>
                         {form.departamento && !departamentosCatalogo.includes(form.departamento) && <option value={form.departamento}>{form.departamento} (fora do catálogo)</option>}
                         {departamentosCatalogo.map(d => <option key={d} value={d}>{d}</option>)}
@@ -775,16 +766,16 @@ export default function FuncionarioPage() {
                     </div>
 
                     <div>
-                      <label className="block text-[12px] font-medium text-muted mb-1">Empresa</label>
-                      <select value={form.empresa_id ?? ''} onChange={e => setForm({...form, empresa_id: e.target.value ? Number(e.target.value) : null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface text-title">
+                      <label className={cls.rotulo}>Empresa</label>
+                      <select value={form.empresa_id ?? ''} onChange={e => setForm({...form, empresa_id: e.target.value ? Number(e.target.value) : null})} className={cls.input}>
                         <option value="">— Selecione —</option>
                         {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                       </select>
                     </div>
 
                     <div>
-                      <label className="block text-[12px] font-medium text-muted mb-1">Tipo de Regra de Contrato</label>
-                      <select value={form.tipo_contrato} onChange={e => setForm({...form, tipo_contrato: e.target.value})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface text-title">
+                      <label className={cls.rotulo}>Tipo de Regra de Contrato</label>
+                      <select value={form.tipo_contrato} onChange={e => setForm({...form, tipo_contrato: e.target.value})} className={cls.input}>
                         {form.tipo_contrato && !regrasContrato[form.tipo_contrato] && (
                           <option value={form.tipo_contrato}>{form.tipo_contrato} (não existe em Parâmetros — escolha outro)</option>
                         )}
@@ -794,12 +785,12 @@ export default function FuncionarioPage() {
 
                     <div className="col-span-2 grid grid-cols-2 gap-4 bg-surface-alt p-3 rounded-lg border border-line">
                       <div>
-                        <label className="block text-[12px] font-medium text-muted mb-1">Data de Admissão</label>
-                        <input type="date" value={form.data_admissao || ''} onChange={e => setForm({...form, data_admissao: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold" />
+                        <label className={cls.rotulo}>Data de Admissão</label>
+                        <input type="date" value={form.data_admissao || ''} onChange={e => setForm({...form, data_admissao: e.target.value || null})} className={cls.input} />
                       </div>
                       <div>
-                        <label className="block text-[12px] font-medium text-muted mb-1">Data de Desligamento</label>
-                        <input type="date" value={form.data_desligamento || ''} onChange={e => setForm({...form, data_desligamento: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold text-red-600" />
+                        <label className={cls.rotulo}>Data de Desligamento</label>
+                        <input type="date" value={form.data_desligamento || ''} onChange={e => setForm({...form, data_desligamento: e.target.value || null})} className={`${cls.input} text-red-600`} />
                         {form.data_desligamento && <p className="text-[11px] font-semibold text-red-500 mt-0.5 ">Faltas não contam após esta data</p>}
                       </div>
                     </div>
@@ -845,7 +836,7 @@ export default function FuncionarioPage() {
             )}
 
               <div className="w-full mt-4">
-                <button onClick={salvarColaborador} disabled={loading} className={`w-full font-bold text-sm py-4 rounded-lg shadow-sm transition-all active:scale-[0.99] disabled:opacity-50 ${temAlteracoesNaoSalvas ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-navy hover:bg-navy-hover text-white'}`}>
+                <button onClick={salvarColaborador} disabled={loading} className={`${botaoCls(temAlteracoesNaoSalvas ? 'sucesso' : 'primario', 'lg')} w-full`}>
                   {loading ? <><Icone emoji="⏳" /> Gravando...</> : temAlteracoesNaoSalvas ? <><Icone emoji="💾" /> Gravar Alterações</> : <><Icone emoji="💾" /> Gravar Ficha</>}
                 </button>
               </div>
@@ -886,33 +877,33 @@ function DadosCompletos({
 
   return (
     <>
-      <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
-        <h3 className="font-bold text-title">{form.nome_completo || 'Novo Colaborador'}</h3>
+      <div className="rounded-xl border border-line bg-surface p-5 shadow-sm">
+        <h3 className="text-[15px] font-semibold text-title">{form.nome_completo || 'Novo Colaborador'}</h3>
         <span className="text-[12px] text-subtle font-medium">{form.cargo || 'sem cargo'} • {form.tipo_contrato}</span>
       </div>
 
       {/* DEFINIÇÕES DE REGISTRO */}
-      <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
-        <h3 className="font-bold text-title border-b border-line pb-2">Definições de Registro</h3>
+      <div className={SECAO}>
+        <h3 className={TITULO_SECAO}>Definições de Registro</h3>
         <div className="grid grid-cols-2 gap-4">
-          <div><label className="block text-[12px] font-medium text-muted mb-1">PIS</label><input type="text" value={form.pis || ''} onChange={e => setForm({...form, pis: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-          <div><label className="block text-[12px] font-medium text-muted mb-1">Matrícula eSocial</label><input type="text" value={form.matricula_esocial || ''} onChange={e => setForm({...form, matricula_esocial: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
+          <div><label className={cls.rotulo}>PIS</label><input type="text" value={form.pis || ''} onChange={e => setForm({...form, pis: e.target.value || null})} className={cls.input} /></div>
+          <div><label className={cls.rotulo}>Matrícula eSocial</label><input type="text" value={form.matricula_esocial || ''} onChange={e => setForm({...form, matricula_esocial: e.target.value || null})} className={cls.input} /></div>
         </div>
       </div>
 
       {/* DADOS PESSOAIS */}
-      <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
-        <h3 className="font-bold text-title border-b border-line pb-2">Dados Pessoais</h3>
+      <div className={SECAO}>
+        <h3 className={TITULO_SECAO}>Dados Pessoais</h3>
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2 flex items-center gap-2 bg-indigo-50 p-2.5 rounded-lg border border-indigo-100">
             <input type="checkbox" id="aposentado" checked={!!form.aposentado} onChange={e => setForm({...form, aposentado: e.target.checked})} className="w-4 h-4" />
             <label htmlFor="aposentado" className="text-[12px] font-medium text-muted">É aposentado?</label>
           </div>
-          <div><label className="block text-[12px] font-medium text-muted mb-1">País de Nascimento</label><input type="text" value={form.pais_nascimento || ''} onChange={e => setForm({...form, pais_nascimento: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-          <div><label className="block text-[12px] font-medium text-muted mb-1">Cidade de Nascimento</label><input type="text" value={form.cidade_nascimento || ''} onChange={e => setForm({...form, cidade_nascimento: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
+          <div><label className={cls.rotulo}>País de Nascimento</label><input type="text" value={form.pais_nascimento || ''} onChange={e => setForm({...form, pais_nascimento: e.target.value || null})} className={cls.input} /></div>
+          <div><label className={cls.rotulo}>Cidade de Nascimento</label><input type="text" value={form.cidade_nascimento || ''} onChange={e => setForm({...form, cidade_nascimento: e.target.value || null})} className={cls.input} /></div>
           <div>
-            <label className="block text-[12px] font-medium text-muted mb-1">Estado Civil</label>
-            <select value={form.estado_civil || ''} onChange={e => setForm({...form, estado_civil: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
+            <label className={cls.rotulo}>Estado Civil</label>
+            <select value={form.estado_civil || ''} onChange={e => setForm({...form, estado_civil: e.target.value || null})} className={cls.input}>
               <option value="">— Selecione —</option>
               <option value="SOLTEIRO">Solteiro(a)</option>
               <option value="CASADO">Casado(a)</option>
@@ -923,8 +914,8 @@ function DadosCompletos({
             </select>
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-muted mb-1">Gênero</label>
-            <select value={form.genero || ''} onChange={e => setForm({...form, genero: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
+            <label className={cls.rotulo}>Gênero</label>
+            <select value={form.genero || ''} onChange={e => setForm({...form, genero: e.target.value || null})} className={cls.input}>
               <option value="">— Selecione —</option>
               <option value="MASCULINO">Masculino</option>
               <option value="FEMININO">Feminino</option>
@@ -932,11 +923,11 @@ function DadosCompletos({
               <option value="PREFIRO_NAO_INFORMAR">Prefiro não informar</option>
             </select>
           </div>
-          <div><label className="block text-[12px] font-medium text-muted mb-1">Nome da Mãe</label><input type="text" value={form.nome_mae || ''} onChange={e => setForm({...form, nome_mae: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-          <div><label className="block text-[12px] font-medium text-muted mb-1">Nome do Pai</label><input type="text" value={form.nome_pai || ''} onChange={e => setForm({...form, nome_pai: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
+          <div><label className={cls.rotulo}>Nome da Mãe</label><input type="text" value={form.nome_mae || ''} onChange={e => setForm({...form, nome_mae: e.target.value || null})} className={cls.input} /></div>
+          <div><label className={cls.rotulo}>Nome do Pai</label><input type="text" value={form.nome_pai || ''} onChange={e => setForm({...form, nome_pai: e.target.value || null})} className={cls.input} /></div>
           <div>
-            <label className="block text-[12px] font-medium text-muted mb-1">Etnia</label>
-            <select value={form.etnia || ''} onChange={e => setForm({...form, etnia: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
+            <label className={cls.rotulo}>Etnia</label>
+            <select value={form.etnia || ''} onChange={e => setForm({...form, etnia: e.target.value || null})} className={cls.input}>
               <option value="">— Selecione —</option>
               <option value="BRANCA">Branca</option>
               <option value="PRETA">Preta</option>
@@ -947,8 +938,8 @@ function DadosCompletos({
             </select>
           </div>
           <div>
-            <label className="block text-[12px] font-medium text-muted mb-1">Escolaridade</label>
-            <select value={form.escolaridade || ''} onChange={e => setForm({...form, escolaridade: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
+            <label className={cls.rotulo}>Escolaridade</label>
+            <select value={form.escolaridade || ''} onChange={e => setForm({...form, escolaridade: e.target.value || null})} className={cls.input}>
               <option value="">— Selecione —</option>
               <option value="ANALFABETO">Analfabeto</option>
               <option value="FUNDAMENTAL_INCOMPLETO">Fundamental Incompleto</option>
@@ -966,34 +957,34 @@ function DadosCompletos({
       </div>
 
       {/* CONTATO E ENDEREÇO */}
-      <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
-        <h3 className="font-bold text-title border-b border-line pb-2">Contato e Endereço</h3>
+      <div className={SECAO}>
+        <h3 className={TITULO_SECAO}>Contato e Endereço</h3>
         <div className="grid grid-cols-2 gap-4">
-          <div><label className="block text-[12px] font-medium text-muted mb-1">Telefone Alternativo</label><input type="tel" value={form.telefone_alternativo || ''} onChange={e => setForm({...form, telefone_alternativo: e.target.value || null})} placeholder="(11) 90000-0000" className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-          <div><label className="block text-[12px] font-medium text-muted mb-1">E-mail Alternativo</label><input type="email" value={form.email_alternativo || ''} onChange={e => setForm({...form, email_alternativo: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm lowercase" /></div>
-          <div><label className="block text-[12px] font-medium text-muted mb-1">CEP</label><input type="text" value={form.cep || ''} onChange={e => setForm({...form, cep: e.target.value || null})} placeholder="00000-000" className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-          <div><label className="block text-[12px] font-medium text-muted mb-1">Cidade</label><input type="text" value={form.cidade || ''} onChange={e => setForm({...form, cidade: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-          <div className="col-span-2"><label className="block text-[12px] font-medium text-muted mb-1">Endereço</label><input type="text" value={form.endereco || ''} onChange={e => setForm({...form, endereco: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-          <div><label className="block text-[12px] font-medium text-muted mb-1">Número</label><input type="text" value={form.numero || ''} onChange={e => setForm({...form, numero: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-          <div><label className="block text-[12px] font-medium text-muted mb-1">Complemento</label><input type="text" value={form.complemento || ''} onChange={e => setForm({...form, complemento: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-          <div className="col-span-2"><label className="block text-[12px] font-medium text-muted mb-1">Bairro</label><input type="text" value={form.bairro || ''} onChange={e => setForm({...form, bairro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
+          <div><label className={cls.rotulo}>Telefone Alternativo</label><input type="tel" value={form.telefone_alternativo || ''} onChange={e => setForm({...form, telefone_alternativo: e.target.value || null})} placeholder="(11) 90000-0000" className={cls.input} /></div>
+          <div><label className={cls.rotulo}>E-mail Alternativo</label><input type="email" value={form.email_alternativo || ''} onChange={e => setForm({...form, email_alternativo: e.target.value || null})} className={`${cls.input} lowercase`} /></div>
+          <div><label className={cls.rotulo}>CEP</label><input type="text" value={form.cep || ''} onChange={e => setForm({...form, cep: e.target.value || null})} placeholder="00000-000" className={cls.input} /></div>
+          <div><label className={cls.rotulo}>Cidade</label><input type="text" value={form.cidade || ''} onChange={e => setForm({...form, cidade: e.target.value || null})} className={cls.input} /></div>
+          <div className="col-span-2"><label className={cls.rotulo}>Endereço</label><input type="text" value={form.endereco || ''} onChange={e => setForm({...form, endereco: e.target.value || null})} className={cls.input} /></div>
+          <div><label className={cls.rotulo}>Número</label><input type="text" value={form.numero || ''} onChange={e => setForm({...form, numero: e.target.value || null})} className={cls.input} /></div>
+          <div><label className={cls.rotulo}>Complemento</label><input type="text" value={form.complemento || ''} onChange={e => setForm({...form, complemento: e.target.value || null})} className={cls.input} /></div>
+          <div className="col-span-2"><label className={cls.rotulo}>Bairro</label><input type="text" value={form.bairro || ''} onChange={e => setForm({...form, bairro: e.target.value || null})} className={cls.input} /></div>
         </div>
       </div>
 
       {/* DEPENDENTES E HISTÓRICO DE MOVIMENTAÇÃO */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <div className="bg-surface p-5 rounded-xl shadow-sm border border-purple-200">
-          <div className="flex justify-between items-center border-b border-purple-100 pb-2 mb-4">
-            <h3 className="font-bold text-purple-700">Dependentes</h3>
-            <button onClick={addDependente} className="text-[11px] bg-purple-100 text-purple-700 font-bold px-3 py-1.5 rounded">+ Adicionar</button>
+        <div className="rounded-xl border border-line bg-surface p-5 shadow-sm">
+          <div className="mb-4 flex items-center justify-between border-b border-line pb-2">
+            <h3 className="text-[15px] font-semibold text-title">Dependentes</h3>
+            <button onClick={addDependente} className={botaoCls('secundario', 'sm')}>+ Adicionar</button>
           </div>
           <div className="space-y-3">
             {dependentes.map((d, idx) => (
-              <div key={idx} className="p-3 border rounded-lg grid grid-cols-2 gap-2 relative group bg-purple-50/30 border-purple-100">
-                <button onClick={() => removeDependente(idx)} className={`${botaoCls('perigo', 'md')} w-5`}>X</button>
+              <div key={idx} className="p-3 pt-9 border rounded-lg grid grid-cols-2 gap-2 relative group bg-surface-alt border-line">
+                <button onClick={() => removeDependente(idx)} className={`${botaoCls('perigo', 'icone')} absolute right-2 top-2`} title="Remover">✕</button>
                 <div>
-                  <label className="text-[12px] font-medium text-muted block mb-0.5">Tipo</label>
-                  <select value={d.tipo_dependente} onChange={e => handleDependenteChange(idx, 'tipo_dependente', e.target.value)} className="w-full p-1.5 border border-line rounded text-xs bg-surface">
+                  <label className={cls.rotulo}>Tipo</label>
+                  <select value={d.tipo_dependente} onChange={e => handleDependenteChange(idx, 'tipo_dependente', e.target.value)} className={cls.input}>
                     <option value="">— Selecione —</option>
                     <option value="CONJUGE">Cônjuge</option>
                     <option value="FILHO">Filho</option>
@@ -1005,9 +996,9 @@ function DadosCompletos({
                     <option value="OUTROS">Outros</option>
                   </select>
                 </div>
-                <div><label className="text-[12px] font-medium text-muted block mb-0.5">Data de Nascimento</label><input type="date" value={d.data_nascimento} onChange={e => handleDependenteChange(idx, 'data_nascimento', e.target.value)} className="w-full p-1.5 border border-line rounded text-xs" /></div>
-                <div className="col-span-2"><label className="text-[12px] font-medium text-muted block mb-0.5">Nome Completo</label><input type="text" value={d.nome_completo} onChange={e => handleDependenteChange(idx, 'nome_completo', e.target.value.toUpperCase())} className="w-full p-1.5 border border-line rounded text-xs uppercase" /></div>
-                <div className="col-span-2"><label className="text-[12px] font-medium text-muted block mb-0.5">CPF</label><input type="text" value={d.cpf} onChange={e => handleDependenteChange(idx, 'cpf', e.target.value)} placeholder="000.000.000-00" className="w-full p-1.5 border border-line rounded text-xs" /></div>
+                <div><label className={cls.rotulo}>Data de Nascimento</label><input type="date" value={d.data_nascimento} onChange={e => handleDependenteChange(idx, 'data_nascimento', e.target.value)} className={cls.input} /></div>
+                <div className="col-span-2"><label className={cls.rotulo}>Nome Completo</label><input type="text" value={d.nome_completo} onChange={e => handleDependenteChange(idx, 'nome_completo', e.target.value.toUpperCase())} className={`${cls.input} uppercase`} /></div>
+                <div className="col-span-2"><label className={cls.rotulo}>CPF</label><input type="text" value={d.cpf} onChange={e => handleDependenteChange(idx, 'cpf', e.target.value)} placeholder="000.000.000-00" className={cls.input} /></div>
               </div>
             ))}
             {dependentes.length === 0 && (
@@ -1016,27 +1007,27 @@ function DadosCompletos({
           </div>
         </div>
 
-        <div className="bg-surface p-5 rounded-xl shadow-sm border border-blue-200">
-          <div className="flex justify-between items-center border-b border-blue-100 pb-2 mb-4">
-            <h3 className="font-bold text-accent">Dados da Empresa (Movimentação)</h3>
-            <button onClick={addMovimentacao} className="text-[11px] bg-blue-100 text-blue-700 font-bold px-3 py-1.5 rounded">+ Adicionar</button>
+        <div className="rounded-xl border border-line bg-surface p-5 shadow-sm">
+          <div className="mb-4 flex items-center justify-between border-b border-line pb-2">
+            <h3 className="text-[15px] font-semibold text-title">Dados da Empresa (Movimentação)</h3>
+            <button onClick={addMovimentacao} className={botaoCls('secundario', 'sm')}>+ Adicionar</button>
           </div>
           <div className="space-y-3">
             {movimentacoes.map((m, idx) => (
-              <div key={idx} className="p-3 border rounded-lg grid grid-cols-2 gap-2 relative group bg-blue-50/30 border-blue-100">
-                <button onClick={() => removeMovimentacao(idx)} className={`${botaoCls('perigo', 'md')} w-5`}>X</button>
+              <div key={idx} className="p-3 pt-9 border rounded-lg grid grid-cols-2 gap-2 relative group bg-surface-alt border-line">
+                <button onClick={() => removeMovimentacao(idx)} className={`${botaoCls('perigo', 'icone')} absolute right-2 top-2`} title="Remover">✕</button>
                 <div>
-                  <label className="text-[12px] font-medium text-muted block mb-0.5">Motivo</label>
-                  <select value={m.motivo} onChange={e => handleMovimentacaoChange(idx, 'motivo', e.target.value as Movimentacao['motivo'])} className="w-full p-1.5 border border-line rounded text-xs bg-surface">
+                  <label className={cls.rotulo}>Motivo</label>
+                  <select value={m.motivo} onChange={e => handleMovimentacaoChange(idx, 'motivo', e.target.value as Movimentacao['motivo'])} className={cls.input}>
                     <option value="ADMISSAO">Admissão</option>
                     <option value="ALTERACAO_CARGO">Alteração de Cargo</option>
                     <option value="DEMISSAO">Demissão</option>
                   </select>
                 </div>
-                <div><label className="text-[12px] font-medium text-muted block mb-0.5">Data da Movimentação</label><input type="date" value={m.data_movimentacao} onChange={e => handleMovimentacaoChange(idx, 'data_movimentacao', e.target.value)} className="w-full p-1.5 border border-line rounded text-xs" /></div>
+                <div><label className={cls.rotulo}>Data da Movimentação</label><input type="date" value={m.data_movimentacao} onChange={e => handleMovimentacaoChange(idx, 'data_movimentacao', e.target.value)} className={cls.input} /></div>
                 <div className="col-span-2">
-                  <label className="text-[12px] font-medium text-muted block mb-0.5">Cargo</label>
-                  <select value={m.cargo} onChange={e => handleMovimentacaoChange(idx, 'cargo', e.target.value)} className="w-full p-1.5 border border-line rounded text-xs bg-surface ">
+                  <label className={cls.rotulo}>Cargo</label>
+                  <select value={m.cargo} onChange={e => handleMovimentacaoChange(idx, 'cargo', e.target.value)} className={cls.input}>
                     <option value="">— Selecione —</option>
                     {m.cargo && !cargosCatalogo.includes(m.cargo) && <option value={m.cargo}>{m.cargo} (fora do catálogo)</option>}
                     {cargosCatalogo.map(c => <option key={c} value={c}>{c}</option>)}
@@ -1052,8 +1043,8 @@ function DadosCompletos({
       </div>
 
       {/* INFORMAÇÕES ESPECIAIS */}
-      <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
-        <h3 className="font-bold text-title border-b border-line pb-2">Informações Especiais</h3>
+      <div className={SECAO}>
+        <h3 className={TITULO_SECAO}>Informações Especiais</h3>
         <div className="grid grid-cols-2 gap-3">
           {([
             ['deficiencia_fisica', 'Possui deficiência física?'],
@@ -1070,14 +1061,14 @@ function DadosCompletos({
           ))}
         </div>
         <div>
-          <label className="block text-[12px] font-medium text-muted mb-1">Notas</label>
-          <textarea value={form.notas_especiais || ''} onChange={e => setForm({...form, notas_especiais: e.target.value || null})} rows={3} className="w-full p-2 border border-line-strong rounded text-sm" />
+          <label className={cls.rotulo}>Notas</label>
+          <textarea value={form.notas_especiais || ''} onChange={e => setForm({...form, notas_especiais: e.target.value || null})} rows={3} className={cls.textarea} />
         </div>
       </div>
 
       {/* TRABALHADOR ESTRANGEIRO */}
-      <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
-        <h3 className="font-bold text-title border-b border-line pb-2">Trabalhador Estrangeiro</h3>
+      <div className={SECAO}>
+        <h3 className={TITULO_SECAO}>Trabalhador Estrangeiro</h3>
         <div className="flex items-center gap-2 bg-cyan-50 p-2.5 rounded-lg border border-cyan-100">
           <input type="checkbox" id="estrangeiro" checked={!!form.estrangeiro} onChange={e => setForm({...form, estrangeiro: e.target.checked})} className="w-4 h-4" />
           <label htmlFor="estrangeiro" className="text-[12px] font-medium text-muted">É estrangeiro?</label>
@@ -1093,10 +1084,10 @@ function DadosCompletos({
               <input type="checkbox" id="filhos_brasileiros" checked={!!form.filhos_brasileiros} onChange={e => setForm({...form, filhos_brasileiros: e.target.checked})} className="w-4 h-4" />
               <label htmlFor="filhos_brasileiros" className="text-[12px] font-medium text-muted">Tem filhos brasileiros?</label>
             </div>
-            <div><label className="block text-[12px] font-medium text-muted mb-1">Data de Chegada</label><input type="date" value={form.data_chegada_estrangeiro || ''} onChange={e => setForm({...form, data_chegada_estrangeiro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
+            <div><label className={cls.rotulo}>Data de Chegada</label><input type="date" value={form.data_chegada_estrangeiro || ''} onChange={e => setForm({...form, data_chegada_estrangeiro: e.target.value || null})} className={cls.input} /></div>
             <div>
-              <label className="block text-[12px] font-medium text-muted mb-1">Tipo de Visto</label>
-              <select value={form.tipo_visto_estrangeiro || ''} onChange={e => setForm({...form, tipo_visto_estrangeiro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
+              <label className={cls.rotulo}>Tipo de Visto</label>
+              <select value={form.tipo_visto_estrangeiro || ''} onChange={e => setForm({...form, tipo_visto_estrangeiro: e.target.value || null})} className={cls.input}>
                 <option value="">— Selecione —</option>
                 <option value="PERMANENTE">Permanente</option>
                 <option value="TEMPORARIO">Temporário</option>
@@ -1106,13 +1097,13 @@ function DadosCompletos({
                 <option value="OUTRO">Outro</option>
               </select>
             </div>
-            <div><label className="block text-[12px] font-medium text-muted mb-1">CEP</label><input type="text" value={form.cep_estrangeiro || ''} onChange={e => setForm({...form, cep_estrangeiro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-            <div><label className="block text-[12px] font-medium text-muted mb-1">País</label><input type="text" value={form.pais_estrangeiro || ''} onChange={e => setForm({...form, pais_estrangeiro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-            <div><label className="block text-[12px] font-medium text-muted mb-1">Cidade</label><input type="text" value={form.cidade_estrangeiro || ''} onChange={e => setForm({...form, cidade_estrangeiro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-            <div className="col-span-2"><label className="block text-[12px] font-medium text-muted mb-1">Endereço</label><input type="text" value={form.endereco_estrangeiro || ''} onChange={e => setForm({...form, endereco_estrangeiro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-            <div><label className="block text-[12px] font-medium text-muted mb-1">Número</label><input type="text" value={form.numero_estrangeiro || ''} onChange={e => setForm({...form, numero_estrangeiro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-            <div><label className="block text-[12px] font-medium text-muted mb-1">Complemento</label><input type="text" value={form.complemento_estrangeiro || ''} onChange={e => setForm({...form, complemento_estrangeiro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
-            <div className="col-span-2"><label className="block text-[12px] font-medium text-muted mb-1">Bairro</label><input type="text" value={form.bairro_estrangeiro || ''} onChange={e => setForm({...form, bairro_estrangeiro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
+            <div><label className={cls.rotulo}>CEP</label><input type="text" value={form.cep_estrangeiro || ''} onChange={e => setForm({...form, cep_estrangeiro: e.target.value || null})} className={cls.input} /></div>
+            <div><label className={cls.rotulo}>País</label><input type="text" value={form.pais_estrangeiro || ''} onChange={e => setForm({...form, pais_estrangeiro: e.target.value || null})} className={cls.input} /></div>
+            <div><label className={cls.rotulo}>Cidade</label><input type="text" value={form.cidade_estrangeiro || ''} onChange={e => setForm({...form, cidade_estrangeiro: e.target.value || null})} className={cls.input} /></div>
+            <div className="col-span-2"><label className={cls.rotulo}>Endereço</label><input type="text" value={form.endereco_estrangeiro || ''} onChange={e => setForm({...form, endereco_estrangeiro: e.target.value || null})} className={cls.input} /></div>
+            <div><label className={cls.rotulo}>Número</label><input type="text" value={form.numero_estrangeiro || ''} onChange={e => setForm({...form, numero_estrangeiro: e.target.value || null})} className={cls.input} /></div>
+            <div><label className={cls.rotulo}>Complemento</label><input type="text" value={form.complemento_estrangeiro || ''} onChange={e => setForm({...form, complemento_estrangeiro: e.target.value || null})} className={cls.input} /></div>
+            <div className="col-span-2"><label className={cls.rotulo}>Bairro</label><input type="text" value={form.bairro_estrangeiro || ''} onChange={e => setForm({...form, bairro_estrangeiro: e.target.value || null})} className={cls.input} /></div>
           </div>
         )}
       </div>

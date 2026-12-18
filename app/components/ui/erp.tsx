@@ -56,8 +56,8 @@ export function CabecalhoPagina({ titulo, descricao, acoes, children }: {
 /* ─────────────── Botões ─────────────── */
 
 export type VarianteBotao = 'primario' | 'secundario' | 'perigo' | 'sucesso' | 'alerta' | 'fantasma' | 'link';
-/** lg = alvo de toque de 44px, para as telas de celular (portais). */
-export type TamanhoBotao = 'sm' | 'md' | 'lg';
+/** lg = alvo de toque de 44px, para as telas de celular (portais). icone = quadrado de 32px (coluna de ações de tabela). */
+export type TamanhoBotao = 'sm' | 'md' | 'lg' | 'icone';
 
 const VARIANTES: Record<VarianteBotao, string> = {
   primario: 'bg-navy text-white hover:bg-navy-hover border border-navy',
@@ -73,6 +73,7 @@ const TAMANHOS: Record<TamanhoBotao, string> = {
   sm: 'h-8 px-3 text-[13px] gap-1.5',
   md: 'h-9 px-4 text-sm gap-2',
   lg: 'h-11 px-5 text-[15px] gap-2',
+  icone: 'h-8 w-8 px-0 text-sm',
 };
 
 export function botaoCls(variante: VarianteBotao = 'secundario', tamanho: TamanhoBotao = 'md') {

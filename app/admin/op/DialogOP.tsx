@@ -58,7 +58,7 @@ export function BotaoLinkAssinatura({ opId, disabled }: { opId: string; disabled
       onClick={() => !disabled && router.push('/admin/op/assinaturas')}
       disabled={disabled}
       title={disabled ? 'OP reprovada — sem ações disponíveis' : 'Assinatura Digital (Autentique)'}
-      className="w-8 h-8 flex items-center justify-center bg-sky-100 hover:bg-sky-200 border border-[#7DD3FC] text-sky-700 rounded transition-colors shadow-sm shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-sky-100"
+      className={botaoCls('secundario', 'icone')}
     >
       <Icone emoji="✍️" />
     </button>

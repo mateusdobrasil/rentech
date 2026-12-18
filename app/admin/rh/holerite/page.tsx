@@ -1517,7 +1517,7 @@ export default function HoleritePage() {
                         .filter(({ encerrado }) => mostrarBonusEncerrados || !encerrado)
                         .map(({ b, idx, encerrado }) => (
                         <div key={idx} className={`p-3 border rounded-lg grid grid-cols-2 gap-2 relative group ${encerrado ? 'bg-surface-muted border-line' : 'bg-green-50/30 border-green-100'}`}>
-                          {!encerrado && <button onClick={() => removeBonus(idx)} className={`${botaoCls('perigo', 'md')} w-5`}>X</button>}
+                          {!encerrado && <button onClick={() => removeBonus(idx)} className={botaoCls('perigo', 'icone')} title="Remover">✕</button>}
                           <div className="col-span-2 flex items-center justify-between gap-2">
                             <input type="text" placeholder="Descrição" value={b.descricao} disabled={encerrado} onChange={e => { const n = [...bonusSelecionado]; n[idx].descricao = e.target.value; setBonusSelecionado(n); }} className="w-full p-1.5 border border-line rounded text-xs uppercase disabled:bg-line disabled:text-muted disabled:cursor-not-allowed" />
                             {encerrado && <span className="text-[9px] bg-line-strong text-muted px-2 py-0.5 rounded font-bold uppercase whitespace-nowrap"><Icone emoji="🔒" /> Pago</span>}
@@ -1584,7 +1584,7 @@ export default function HoleritePage() {
                         .map(({ d, idx, quitado }) => {
                         return (
                         <div key={idx} className={`p-3 border rounded-lg grid grid-cols-2 gap-2 relative group ${quitado ? 'bg-surface-muted border-line' : 'bg-red-50/30 border-red-100'}`}>
-                          {!quitado && <button onClick={() => removeDesconto(idx)} className={`${botaoCls('perigo', 'md')} w-5`}>X</button>}
+                          {!quitado && <button onClick={() => removeDesconto(idx)} className={botaoCls('perigo', 'icone')} title="Remover">✕</button>}
                           <div className="col-span-2 flex items-center justify-between gap-2">
                             <input type="text" placeholder="Descrição do Desconto" value={d.descricao} disabled={quitado} onChange={e => handleDescontoChange(idx, 'descricao', e.target.value)} className="w-full p-1.5 border border-line rounded text-xs uppercase disabled:bg-line disabled:text-muted disabled:cursor-not-allowed" />
                             {quitado && <span className="text-[9px] bg-line-strong text-muted px-2 py-0.5 rounded font-bold uppercase whitespace-nowrap"><Icone emoji="🔒" /> Quitado</span>}

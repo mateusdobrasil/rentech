@@ -15,7 +15,8 @@ import { DialogOP, DialogOPState, BotaoLinkAssinatura } from '../../op/DialogOP'
 import { supabase } from '../../../lib/supabase';
 import { ehAdministradorGlobal } from '../../../lib/permissoes';
 import { formatarMoeda } from '../../../lib/formatadores';
-import { AcessoNegado, botaoCls, CabecalhoPagina, CarregandoPagina, cls, tab } from '../../../components/ui/erp';
+import { AcessoNegado, BarraFiltros, Botao, botaoCls, CabecalhoPagina, Campo, Card, Carregando, CarregandoPagina, cls, PaginaErp, Selo, tab, Vazio } from '../../../components/ui/erp';
+import Modal from '../../../components/ui/Modal';
 import { Icone } from '../../../components/ui/Icone';
 
 // Os itens em memória já chegam normalizados (ver normalizarItensOP) — não há
@@ -65,8 +66,6 @@ interface OP {
 
 // Barra de filtros: rótulo fixo em cima de cada campo, pra saber qual é qual
 // mesmo depois de escolher um valor.
-const ROTULO_FILTRO = 'block text-[10px] font-semibold text-muted mb-1';
-const SELECT_FILTRO = 'w-full min-w-0 p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink truncate';
 
 export default function PainelFinanceiro() {
   const perguntar = usePrompt();
@@ -557,78 +556,68 @@ export default function PainelFinanceiro() {
     </div>
   );
 
+  const tomStatus = (s: string): 'roxo' | 'sucesso' | 'perigo' | 'alerta' =>
+    s.includes('ASSINADO') ? 'roxo' : s === 'PAGO' ? 'sucesso' : s === 'REPROVADA' ? 'perigo' : 'alerta';
+  const rotuloStatus = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, ' ');
+
   return (
     <>
-      {/* Interface Admin (Escondida na hora de imprimir) */}
-      <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6 print:hidden">
+      {/* Interface Admin (escondida na hora de imprimir) */}
+      <div className="print:hidden">
+      <PaginaErp larga>
         <Analytics />
-
-        <div className="px-4 md:px-8 pt-2">
-          <CabecalhoPagina
-            titulo="Ordens de Pagamento"
-            descricao="Aprovação, pagamento e conciliação das OPs solicitadas pelas áreas."
-            acoes={<>
-            <button
+        <CabecalhoPagina
+          titulo="Ordens de Pagamento"
+          descricao="Aprovação, pagamento e conciliação das OPs solicitadas pelas áreas."
+          acoes={<>
+            <Botao
               onClick={sincronizarContasPagar}
-              disabled={sincronizandoContasPagar}
+              carregando={sincronizandoContasPagar}
               title="Puxa contas a pagar quitadas, parceiros e colaboradores direto do PrimeStart — atualiza a base usada pra vincular o fornecedor ao enviar uma OP"
-              className={botaoCls('secundario', 'sm')}
             >
-              {sincronizandoContasPagar ? <><Icone emoji="🔄" /> Sincronizando...</> : <><Icone emoji="🔄" /> Sincronizar Contas a Pagar</>}
-            </button>
-            <button
+              {!sincronizandoContasPagar && <Icone emoji="🔄" />} {sincronizandoContasPagar ? 'Sincronizando…' : 'Sincronizar Contas a Pagar'}
+            </Botao>
+            <Botao
+              variante="primario"
               onClick={conciliarPagamentos}
-              disabled={conciliando}
+              carregando={conciliando}
               title='Busca contas a pagar já quitadas no PrimeStart com "OP: número" ou "#número" na descrição, E reconsulta o Itaú pras OPs já enviadas via nosso lote — baixa pra PAGO o que confirmar nos dois'
-              className={botaoCls('sucesso', 'sm')}
             >
-              {conciliando ? 'Conciliando...' : <><Icone emoji="🔗" /> Conciliar Contas Pagas</>}
-            </button>
-            </>}
-          />
-        </div>
+              {!conciliando && <Icone emoji="🔗" />} {conciliando ? 'Conciliando…' : 'Conciliar contas pagas'}
+            </Botao>
+          </>}
+        />
 
-        {/* Filtros — os cartões de total que ficavam aqui foram pro hub
-            /admin/financeiro (indicadores, 2026-11-05). */}
-        <div className="px-4 md:px-8 pt-6 pb-2 flex-shrink-0">
-          {/* Busca numa linha; filtros numa grade com rótulo em cima de cada um.
-              Antes era tudo numa linha só a partir de 1024px (~1.500px de
-              controles) — em notebook de 13–14" a busca sumia e os selects
-              ficavam espremidos, sem dar pra saber qual filtro era qual. */}
-          <div className="bg-surface p-4 rounded-lg shadow-sm border border-line flex flex-col gap-3">
-            <div className="flex flex-col sm:flex-row gap-3">
-              <input type="text" placeholder="Busca livre (Nº OP, OS, Cliente, Evento, Período, etc)..." className={`${cls.input} flex-1 min-w-0`} value={busca} onChange={(e) => setBusca(e.target.value)} />
-              {temFiltroAtivo && (
-                <button onClick={limparFiltros} className={botaoCls('perigo', 'md')}>
-                  ✕ Limpar filtros
-                </button>
-              )}
-            </div>
+        {/* Filtros: busca numa linha; filtros numa grade com rótulo em cima
+            (em notebook de 13–14" a linha única espremia os selects). */}
+        <Card semPadding>
+          <div className="space-y-3 border-b border-line p-4">
+            <BarraFiltros acoes={temFiltroAtivo ? <Botao variante="fantasma" tamanho="sm" onClick={limparFiltros}>✕ Limpar filtros</Botao> : undefined}>
+              <input type="text" placeholder="Nº OP, OS, cliente, evento, período…" className={`${cls.filtro} w-full min-w-0 sm:w-96`} value={busca} onChange={(e) => setBusca(e.target.value)} />
+            </BarraFiltros>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              <div className="min-w-0">
-                <label className={ROTULO_FILTRO}><Icone emoji="📅" /> Criação</label>
-                <div className="flex shadow-sm rounded-lg">
-                  <select className="p-2.5 border-y border-l border-line-strong rounded-l-lg text-xs font-semibold text-title outline-none focus:border-accent bg-surface-alt cursor-pointer shrink-0" value={tipoFiltroData} onChange={(e) => { setTipoFiltroData(e.target.value as 'DIA' | 'MES' | 'ANO'); setFiltroData(''); }}>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+              <Campo rotulo="Criação" className="min-w-0 lg:col-span-2">
+                <div className="flex gap-1.5">
+                  <select className={`${cls.filtro} shrink-0`} value={tipoFiltroData} onChange={(e) => { setTipoFiltroData(e.target.value as 'DIA' | 'MES' | 'ANO'); setFiltroData(''); }}>
                     <option value="DIA">Dia</option>
                     <option value="MES">Mês</option>
                     <option value="ANO">Ano</option>
                   </select>
-                  {tipoFiltroData === 'DIA' && <input type="date" className="w-full min-w-0 p-2.5 border border-line-strong rounded-r-lg text-sm font-semibold text-ink outline-none" value={filtroData} onChange={(e) => setFiltroData(e.target.value)} />}
-                  {tipoFiltroData === 'MES' && <input type="month" className="w-full min-w-0 p-2.5 border border-line-strong rounded-r-lg text-sm font-semibold text-ink outline-none" value={filtroData} onChange={(e) => setFiltroData(e.target.value)} />}
+                  {tipoFiltroData === 'DIA' && <input type="date" className={`${cls.filtro} w-full min-w-0`} value={filtroData} onChange={(e) => setFiltroData(e.target.value)} />}
+                  {tipoFiltroData === 'MES' && <input type="month" className={`${cls.filtro} w-full min-w-0`} value={filtroData} onChange={(e) => setFiltroData(e.target.value)} />}
                   {tipoFiltroData === 'ANO' && (
-                    <select className="w-full min-w-0 p-2.5 border border-line-strong rounded-r-lg text-sm font-semibold text-muted outline-none cursor-pointer" value={filtroData} onChange={(e) => setFiltroData(e.target.value)}>
+                    <select className={`${cls.filtro} w-full min-w-0`} value={filtroData} onChange={(e) => setFiltroData(e.target.value)}>
                       <option value="">Todos</option>
                       {anosDisponiveis.map(ano => <option key={ano} value={ano}>{ano}</option>)}
                     </select>
                   )}
                 </div>
-              </div>
+              </Campo>
 
-              <div className="min-w-0">
-                <label className={ROTULO_FILTRO}><Icone emoji="🏭" /> Empresa</label>
+              <Campo rotulo="Empresa" className="min-w-0">
                 <select
-                  className={`${SELECT_FILTRO} disabled:opacity-70 disabled:cursor-not-allowed`}
+                  className={`${cls.filtro} w-full min-w-0 disabled:opacity-70`}
                   value={filtroEmpresa ?? ''}
                   onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
                   disabled={empresasCatalogoVisivel.length <= 1}
@@ -638,227 +627,205 @@ export default function PainelFinanceiro() {
                     <option key={e.id} value={e.id}>{e.nome}</option>
                   ))}
                 </select>
-              </div>
+              </Campo>
 
-              <div className="min-w-0">
-                <label className={ROTULO_FILTRO}><Icone emoji="👤" /> Solicitante</label>
-                <select className={SELECT_FILTRO} value={filtroResponsavel} onChange={(e) => setFiltroResponsavel(e.target.value)}>
+              <Campo rotulo="Solicitante" className="min-w-0">
+                <select className={`${cls.filtro} w-full min-w-0`} value={filtroResponsavel} onChange={(e) => setFiltroResponsavel(e.target.value)}>
                   <option value="">Todos</option>
                   {responsaveisUnicos.map(r => <option key={r} value={r}>{r}</option>)}
                 </select>
-              </div>
+              </Campo>
 
-              <div className="min-w-0">
-                <label className={ROTULO_FILTRO}><Icone emoji="🏢" /> Favorecido</label>
-                <select className={SELECT_FILTRO} value={filtroFavorecido} onChange={(e) => setFiltroFavorecido(e.target.value)}>
+              <Campo rotulo="Favorecido" className="min-w-0">
+                <select className={`${cls.filtro} w-full min-w-0`} value={filtroFavorecido} onChange={(e) => setFiltroFavorecido(e.target.value)}>
                   <option value="">Todos</option>
                   {favorecidosUnicos.map(f => <option key={f} value={f}>{f}</option>)}
                 </select>
-              </div>
+              </Campo>
 
-              <div className="min-w-0">
-                <label className={ROTULO_FILTRO}><Icone emoji="🏷️" /> Status</label>
-                <select className={SELECT_FILTRO} value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)}>
+              <Campo rotulo="Status" className="min-w-0">
+                <select className={`${cls.filtro} w-full min-w-0`} value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)}>
                   <option value="">Todos</option>
                   {statusUnicos.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
-              </div>
+              </Campo>
 
-              <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-                <label className={ROTULO_FILTRO}><Icone emoji="📆" /> Vencimento</label>
-                <div className="flex items-center gap-1.5">
-                  <input type="date" title="Vencimento de" className="w-full min-w-0 p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent" value={filtroVencimentoDe} onChange={(e) => setFiltroVencimentoDe(e.target.value)} />
-                  <span className="text-subtle text-xs shrink-0">até</span>
-                  <input type="date" title="Vencimento até" className="w-full min-w-0 p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink outline-none focus:border-accent" value={filtroVencimentoAte} onChange={(e) => setFiltroVencimentoAte(e.target.value)} />
+              <Campo rotulo="Vencimento" className="min-w-0 sm:col-span-2 lg:col-span-6">
+                <div className="flex max-w-md items-center gap-1.5">
+                  <input type="date" title="Vencimento de" className={`${cls.filtro} w-full min-w-0`} value={filtroVencimentoDe} onChange={(e) => setFiltroVencimentoDe(e.target.value)} />
+                  <span className="shrink-0 text-[12px] text-subtle">até</span>
+                  <input type="date" title="Vencimento até" className={`${cls.filtro} w-full min-w-0`} value={filtroVencimentoAte} onChange={(e) => setFiltroVencimentoAte(e.target.value)} />
                 </div>
-              </div>
+              </Campo>
             </div>
           </div>
-        </div>
 
-        {/* Tabela de Dados */}
-        <div className="px-4 md:px-8 pb-8 flex-grow overflow-hidden flex flex-col mt-2">
-          <div className="bg-surface rounded-lg shadow-sm border border-line flex-grow overflow-auto">
-            <table className={`${tab.tabela} min-w-[1000px]`}>
-              <thead className="sticky top-0 z-10">
-                <tr className={tab.cabecalho}>
-                  <th className={`${tab.th} border-b-2 border-line w-20`}>Data OP</th>
-                  <th className={`${tab.th} border-b-2 border-line w-16`}>Nº OP</th>
-                  <th className={`${tab.th} border-b-2 border-line min-w-[120px] max-w-[135px]`}>OS / Evento / Período</th>
-                  <th className={`${tab.th} border-b-2 border-line w-28`}>Solicitante</th>
-                  <th className={`${tab.th} border-b-2 border-line min-w-[100px] max-w-[115px]`}>Cliente</th>
-                  <th className={`${tab.th} border-b-2 border-line min-w-[130px] max-w-[150px]`}>Descrição Resumida</th>
-                  <th className={`${tab.th} border-b-2 border-line min-w-[110px] max-w-[130px]`}>Favorecido</th>
-                  <th className={`${tab.th} border-b-2 border-line w-24`}>Valor Total</th>
-                  <th className={`${tab.th} border-b-2 border-line w-20`}>Vencimento</th>
-                  <th className={`${tab.th} border-b-2 border-line w-20`}>Status</th>
-                  <th className={`${tab.th} border-b-2 border-line w-32 text-center`}>Ações</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line text-xs">
-                {loading ? (
-                  <tr><td colSpan={11} className="text-center py-12 text-subtle font-semibold text-sm">Carregando registros do banco de dados...</td></tr>
-                ) : opsFiltradas.length === 0 ? (
-                  <tr><td colSpan={11} className="text-center py-12 text-subtle font-semibold text-sm">Nenhuma Ordem de Pagamento encontrada.</td></tr>
-                ) : (
-                  opsFiltradas.map((op) => {
+          {loading ? <Carregando texto="Carregando as ordens de pagamento…" /> : opsFiltradas.length === 0 ? (
+            <Vazio icone="📭">Nenhuma ordem de pagamento encontrada com esses filtros.</Vazio>
+          ) : (
+            <div className={`${tab.rolagem} max-h-[70vh]`}>
+              <table className={`${tab.tabela} min-w-[980px]`}>
+                <thead className="sticky top-0 z-10">
+                  <tr className={tab.cabecalho}>
+                    <th className={tab.th}>OP / Data</th>
+                    <th className={tab.th}>OS / Cliente / Evento</th>
+                    <th className={tab.th}>Solicitante</th>
+                    <th className={tab.th}>Descrição</th>
+                    <th className={tab.th}>Favorecido</th>
+                    <th className={`${tab.th} text-right`}>Valor total</th>
+                    <th className={tab.th}>Vencimento</th>
+                    <th className={tab.th}>Status</th>
+                    <th className={`${tab.th} text-center`}>Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {opsFiltradas.map((op) => {
                     const statusAtual = op.status;
+                    const reprovada = statusAtual === 'REPROVADA';
+                    const semAcao = 'OP reprovada — sem ações disponíveis';
+                    const anexos = (op.file_urls && op.file_urls.length > 0) ? op.file_urls : (op.file_url ? [op.file_url] : []);
                     return (
-                      <tr key={op.id} className="hover:bg-surface-alt transition-colors">
-                        <td className="px-3 py-2.5 font-semibold text-subtle whitespace-nowrap">{formatarData(op.data_criacao)}</td>
-                        <td className="px-3 py-2.5 font-bold text-title">#{op.numero_op}</td>
-                        <td className="px-3 py-2.5">
-                          <div className="whitespace-nowrap mb-1">
-                            <span className="bg-sky-100 text-sky-700 font-semibold px-2 py-1 rounded-md text-xs mr-1.5 inline-block">{op.os_numero || 'S/N'}</span>
-                            {((op.file_urls && op.file_urls.length > 0) ? op.file_urls : (op.file_url ? [op.file_url] : [])).map((url, i, arr) => (
-                              <a key={i} href={url} target="_blank" rel="noreferrer" className="text-base hover:scale-110 transition-transform inline-block mr-0.5" title={arr.length > 1 ? `Ver Comprovante ${i + 1} de ${arr.length}` : 'Ver Comprovante'}><Icone emoji="📎" /></a>
+                      <tr key={op.id} className={tab.linha}>
+                        <td className={`${tab.td} whitespace-nowrap`}>
+                          <span className="block font-semibold text-title">#{op.numero_op}</span>
+                          <span className="block text-[12px] text-muted">{formatarData(op.data_criacao)}</span>
+                        </td>
+                        <td className={`${tab.td} max-w-[160px]`}>
+                          <div className="mb-1 flex items-center gap-1.5 whitespace-nowrap">
+                            <Selo tom="info">{op.os_numero || 'S/N'}</Selo>
+                            {anexos.map((url, i, arr) => (
+                              <a key={i} href={url} target="_blank" rel="noreferrer" className="text-accent hover:text-title" title={arr.length > 1 ? `Ver comprovante ${i + 1} de ${arr.length}` : 'Ver comprovante'}><Icone emoji="📎" /></a>
                             ))}
                           </div>
-                          <div className="text-xs text-muted font-semibold truncate max-w-[120px]" title={op.os_evento}>{op.os_evento || '—'}</div>
-                          <div className="text-xs text-subtle truncate max-w-[120px]" title={op.os_periodo}>{op.os_periodo || '—'}</div>
+                          {op.os_cliente && <div className="truncate font-medium text-ink" title={op.os_cliente}>{op.os_cliente}</div>}
+                          <div className="truncate text-[12px] text-muted" title={op.os_evento}>{op.os_evento || '—'}</div>
+                          <div className="truncate text-[12px] text-subtle" title={op.os_periodo}>{op.os_periodo || '—'}</div>
                         </td>
-                        <td className="px-3 py-2.5 font-semibold text-accent truncate max-w-[110px]" title={op.responsavel_nome}>{op.responsavel_nome}</td>
-                        <td className="px-3 py-2.5 font-semibold truncate max-w-[115px]" title={op.os_cliente}>{op.os_cliente}</td>
-                        <td className="px-3 py-2.5">
-                          <div className="truncate max-w-[150px] font-semibold text-muted mb-1">
+                        <td className={`${tab.td} max-w-[110px] truncate font-medium text-accent`} title={op.responsavel_nome}>{op.responsavel_nome}</td>
+                        <td className={`${tab.td} max-w-[150px]`}>
+                          <div className="mb-0.5 truncate text-ink">
                             {op.itens && op.itens.length > 0 ? op.itens[0].descricao : 'Sem descrição'}
                           </div>
-                          <button onClick={() => setModalDetalhes({ open: true, op })} className="text-[9px] font-bold text-accent hover:underline">
-                            Ver Detalhes ({op.itens?.length || 0})
-                          </button>
+                          <Botao variante="link" onClick={() => setModalDetalhes({ open: true, op })}>
+                            Ver detalhes ({op.itens?.length || 0})
+                          </Botao>
                         </td>
-                        <td className="px-3 py-2.5 font-semibold truncate max-w-[130px]" title={op.empresa_recebedora}>{op.empresa_recebedora}</td>
-                        <td className="px-3 py-2.5 font-bold text-title whitespace-nowrap">{formatarMoeda(op.total_geral)}</td>
-                        <td className="px-3 py-2.5 font-semibold text-red-500 whitespace-nowrap">{formatarData(op.data_vencimento)}</td>
-                        <td className="px-3 py-2.5">
-                          <span className={`px-2 py-1 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap ${statusAtual.includes('ASSINADO') ? 'bg-purple-100 text-purple-700 border border-purple-200' : statusAtual === 'PAGO' ? 'bg-green-100 text-green-700 border border-green-200' : statusAtual === 'REPROVADA' ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-amber-100 text-amber-700 border border-amber-200'}`}>
-                            {statusAtual}
-                          </span>
-                          {statusAtual === 'PENDENTE' && op.aguardando_cobranca && (
-                            <span title="OP de sublocação: aguardando a cobrança formal do fornecedor. Confira (📨) antes de pagar — só então entra em lote e libera o BV da OS." className="block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap bg-sky-100 text-sky-700 border border-sky-200">
-                              <Icone emoji="📨" /> Aguardando cobrança
-                            </span>
-                          )}
-                          {op.cobranca_conferida_em && (
-                            <span title={`Cobrança conferida por ${op.cobranca_conferida_por || '—'} em ${formatarData(op.cobranca_conferida_em)}`} className="block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              <Icone emoji="✔" /> Cobrança conferida
-                            </span>
-                          )}
-                          {op.alerta_vencimento && statusAtual !== 'REPROVADA' && (
-                            <span title={op.alerta_vencimento} className="block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap bg-red-50 text-red-700 border border-red-200">
-                              <Icone emoji="⚠" /> Vence antes do recebimento
-                            </span>
-                          )}
-                          {statusAtual === 'PENDENTE' && op.pago_em && (
-                            <span title={`Enviado via Pix pelo lote do Financeiro em ${formatarData(op.pago_em)} — aguardando confirmação bancária, ainda não baixado como pago.`} className="block mt-1 px-2 py-0.5 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap bg-blue-100 text-blue-700 border border-blue-200">
-                              <Icone emoji="📡" /> Enviado via Pix
-                            </span>
-                          )}
+                        <td className={`${tab.td} max-w-[120px] truncate`} title={op.empresa_recebedora}>{op.empresa_recebedora}</td>
+                        <td className={`${tab.td} ${tab.num} font-semibold text-title`}>{formatarMoeda(op.total_geral)}</td>
+                        <td className={`${tab.td} whitespace-nowrap font-medium text-danger`}>{formatarData(op.data_vencimento)}</td>
+                        <td className={tab.td}>
+                          <div className="flex flex-col gap-1">
+                            <Selo tom={tomStatus(statusAtual)}>{rotuloStatus(statusAtual)}</Selo>
+                            {statusAtual === 'PENDENTE' && op.aguardando_cobranca && (
+                              <Selo tom="info" title="OP de sublocação: aguardando a cobrança formal do fornecedor. Confira (📨) antes de pagar — só então entra em lote e libera o BV da OS.">
+                                <Icone emoji="📨" /> Aguardando cobrança
+                              </Selo>
+                            )}
+                            {op.cobranca_conferida_em && (
+                              <Selo tom="sucesso" title={`Cobrança conferida por ${op.cobranca_conferida_por || '—'} em ${formatarData(op.cobranca_conferida_em)}`}>
+                                <Icone emoji="✔" /> Cobrança conferida
+                              </Selo>
+                            )}
+                            {op.alerta_vencimento && !reprovada && (
+                              <Selo tom="perigo" title={op.alerta_vencimento}>
+                                <Icone emoji="⚠" /> Vence antes do recebimento
+                              </Selo>
+                            )}
+                            {statusAtual === 'PENDENTE' && op.pago_em && (
+                              <Selo tom="info" title={`Enviado via Pix pelo lote do Financeiro em ${formatarData(op.pago_em)} — aguardando confirmação bancária, ainda não baixado como pago.`}>
+                                <Icone emoji="📡" /> Enviado via Pix
+                              </Selo>
+                            )}
+                          </div>
                         </td>
 
-                        {/* Ações Inteligentes e Modulares — ícones lado a lado em vez de
-                            botões de texto empilhados, pra caber sem estourar a largura */}
-                        <td className="px-3 py-2.5">
-                          <div className="flex items-center justify-center gap-1 flex-wrap">
+                        {/* Ações: ícones lado a lado, para caber sem estourar a largura */}
+                        <td className={tab.td}>
+                          <div className="mx-auto grid w-[140px] grid-cols-4 gap-1">
                             {statusAtual === 'PENDENTE' ? (
                               <>
                                 {op.aguardando_cobranca ? (
-                                  <button onClick={() => conferirCobranca(op)} title="Cobrança do fornecedor recebida e conferida" className={`${botaoCls('primario', 'md')} w-8 justify-center shrink-0`}>
-                                    <Icone emoji="📨" />
-                                  </button>
+                                  <Botao variante="primario" tamanho="icone" onClick={() => conferirCobranca(op)} title="Cobrança do fornecedor recebida e conferida"><Icone emoji="📨" /></Botao>
                                 ) : (
-                                  <button onClick={() => confirmarBaixa(op.id, op.os_numero)} title="Baixar OP" className={`${botaoCls('sucesso', 'md')} w-8 justify-center shrink-0`}>
-                                    <Icone emoji="✅" />
-                                  </button>
+                                  <Botao variante="sucesso" tamanho="icone" onClick={() => confirmarBaixa(op.id, op.os_numero)} title="Baixar OP"><Icone emoji="✅" /></Botao>
                                 )}
-                                <button onClick={() => reprovarOP(op)} title="Reprovar OP" className={`${botaoCls('perigo', 'md')} w-8 justify-center shrink-0`}>
-                                  <Icone emoji="❌" />
-                                </button>
+                                <Botao variante="perigo" tamanho="icone" onClick={() => reprovarOP(op)} title="Reprovar OP"><Icone emoji="❌" /></Botao>
                               </>
-                            ) : statusAtual === 'REPROVADA' ? (
-                              <>
-                                <span title="Reprovada" className="w-8 h-8 flex items-center justify-center bg-red-50 text-red-600 rounded shrink-0"><Icone emoji="❌" /></span>
-                                <button onClick={() => reabrirOP(op)} title="Reabrir OP (volta pra Pendente)" className={`${botaoCls('secundario', 'md')} w-8 justify-center shrink-0`}>
-                                  ↺
-                                </button>
-                              </>
+                            ) : reprovada ? (
+                              <Botao tamanho="icone" onClick={() => reabrirOP(op)} title="Reabrir OP (volta pra Pendente)">↺</Botao>
                             ) : (
-                              <span title="Pago" className="w-8 h-8 flex items-center justify-center bg-green-50 text-green-600 rounded shrink-0"><Icone emoji="✅" /></span>
+                              <span title="Pago" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-success-soft text-success"><Icone emoji="✅" /></span>
                             )}
 
-                            <button onClick={() => setModalRecibo({ open: true, op })} disabled={statusAtual === 'REPROVADA'} title={statusAtual === 'REPROVADA' ? 'OP reprovada — sem ações disponíveis' : 'Gerar Recibo'} className={`${botaoCls('secundario', 'md')} w-8 justify-center shrink-0`}>
-                              <Icone emoji="📄" />
-                            </button>
+                            <Botao tamanho="icone" onClick={() => setModalRecibo({ open: true, op })} disabled={reprovada} title={reprovada ? semAcao : 'Gerar recibo'}><Icone emoji="📄" /></Botao>
 
-                            <BotaoLinkAssinatura opId={op.id} disabled={statusAtual === 'REPROVADA'} />
+                            <BotaoLinkAssinatura opId={op.id} disabled={reprovada} />
 
                             {op.recibo_url && (
-                              statusAtual === 'REPROVADA' ? (
-                                <span title="OP reprovada — sem ações disponíveis" className="w-8 h-8 flex items-center justify-center bg-purple-50 border border-purple-100 text-purple-300 rounded shrink-0 opacity-40 cursor-not-allowed"><Icone emoji="👁️" /></span>
+                              reprovada ? (
+                                <span title={semAcao} className="flex h-8 w-8 shrink-0 cursor-not-allowed items-center justify-center rounded-lg border border-line text-subtle opacity-40"><Icone emoji="👁️" /></span>
                               ) : (
-                                <a href={op.recibo_url} target="_blank" rel="noreferrer" title="Ver Assinatura" className="w-8 h-8 flex items-center justify-center bg-purple-100 hover:bg-purple-200 border border-purple-300 text-purple-700 rounded transition-colors shadow-sm shrink-0">
-                                  <Icone emoji="👁️" />
-                                </a>
+                                <a href={op.recibo_url} target="_blank" rel="noreferrer" title="Ver assinatura" className={botaoCls('secundario', 'icone')}><Icone emoji="👁️" /></a>
                               )
                             )}
 
-                            <button onClick={() => dispararReenvio(op)} disabled={statusAtual === 'REPROVADA'} title={statusAtual === 'REPROVADA' ? 'OP reprovada — sem ações disponíveis' : 'Reenviar'} className="w-8 h-8 flex items-center justify-center bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-600 rounded transition-colors shrink-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-orange-50">
-                              <Icone emoji="🔄" />
-                            </button>
+                            <Botao tamanho="icone" onClick={() => dispararReenvio(op)} disabled={reprovada} title={reprovada ? semAcao : 'Reenviar'}><Icone emoji="🔄" /></Botao>
 
-                            {statusAtual === 'REPROVADA' ? (
-                              op.p2s_conta_pagar_oid && (
-                                <span title="Já enviado pro PrimeStart" className="w-8 h-8 flex items-center justify-center bg-blue-50 text-blue-600 rounded shrink-0 opacity-40"><Icone emoji="🏦" /></span>
-                              )
-                            ) : op.p2s_conta_pagar_oid ? (
-                              <span title="Já enviado pro PrimeStart" className="w-8 h-8 flex items-center justify-center bg-blue-50 text-blue-600 rounded shrink-0"><Icone emoji="🏦" /></span>
-                            ) : (
-                              <button onClick={() => enviarParaPrimeStart(op)} title="Enviar pro PrimeStart (cria Conta a Pagar)" className={`${botaoCls('secundario', 'md')} w-8 justify-center shrink-0`}>
-                                <Icone emoji="🏦" />
-                              </button>
+                            {op.p2s_conta_pagar_oid ? (
+                              <span title="Já enviado pro PrimeStart" className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-info-soft text-info ${reprovada ? 'opacity-40' : ''}`}><Icone emoji="🏦" /></span>
+                            ) : !reprovada && (
+                              <Botao tamanho="icone" onClick={() => enviarParaPrimeStart(op)} title="Enviar pro PrimeStart (cria Conta a Pagar)"><Icone emoji="🏦" /></Botao>
                             )}
                           </div>
                         </td>
                       </tr>
                     );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </Card>
 
         {/* Modal: Detalhes dos Itens */}
-        {modalDetalhes.open && modalDetalhes.op && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-            <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
-              <div className="bg-navy p-5 flex justify-between items-center text-white">
-                <h3 className="font-bold text-sm">Detalhes da OP: #{modalDetalhes.op.numero_op} - OS: {modalDetalhes.op.os_numero}</h3>
-                <button onClick={() => setModalDetalhes({ open: false, op: null })} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
+        <Modal
+          open={modalDetalhes.open && !!modalDetalhes.op}
+          onClose={() => setModalDetalhes({ open: false, op: null })}
+          title={modalDetalhes.op ? `OP #${modalDetalhes.op.numero_op} · OS ${modalDetalhes.op.os_numero || 'S/N'}` : ''}
+          maxWidthClassName="max-w-2xl"
+          footer={modalDetalhes.op && (
+            <div className="flex w-full items-center justify-between">
+              <span className="text-[13px] font-medium text-muted">Valor total a pagar</span>
+              <span className="text-xl font-semibold tabular-nums text-title">{formatarMoeda(modalDetalhes.op.total_geral)}</span>
+            </div>
+          )}
+        >
+          {modalDetalhes.op && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface-alt p-4 md:grid-cols-3">
+                <div><span className={cls.rotulo}>Natureza</span><strong className="text-[13px] font-medium text-ink">{modalDetalhes.op.natureza_pagamento}</strong></div>
+                <div className="min-w-0"><span className={cls.rotulo}>Favorecido</span><strong className="block truncate text-[13px] font-medium text-ink" title={modalDetalhes.op.empresa_recebedora}>{modalDetalhes.op.empresa_recebedora}</strong></div>
+                <div><span className={cls.rotulo}>Pagamento</span><strong className="text-[13px] font-medium text-ink">{modalDetalhes.op.tipo_pagamento}</strong></div>
               </div>
-              <div className="p-6 overflow-y-auto">
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6 bg-surface-alt p-4 rounded-lg border border-line">
-                  <div><span className="block text-[10px] uppercase text-muted font-semibold">Natureza</span><strong className="text-xs">{modalDetalhes.op.natureza_pagamento}</strong></div>
-                  <div><span className="block text-[10px] uppercase text-muted font-semibold">Favorecido</span><strong className="text-xs truncate block" title={modalDetalhes.op.empresa_recebedora}>{modalDetalhes.op.empresa_recebedora}</strong></div>
-                  <div><span className="block text-[10px] uppercase text-muted font-semibold">Pagamento</span><strong className="text-xs">{modalDetalhes.op.tipo_pagamento}</strong></div>
-                </div>
-                <h4 className="text-xs font-bold text-title mb-3 border-b border-line pb-2">Itens Solicitados</h4>
-                <div className="space-y-2">
-                  {modalDetalhes.op.itens?.map((it, idx) => (
-                    <div key={idx} className="flex justify-between items-center bg-surface border border-line p-3 rounded-lg text-xs">
-                      <span className="flex-grow font-semibold text-ink uppercase">{it.descricao} <span className="text-subtle font-normal">(x{it.qtd})</span></span>
-                      <strong className="w-24 text-right text-accent">{formatarMoeda(it.total)}</strong>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="bg-surface-alt p-5 border-t border-line flex justify-between items-center">
-                <span className="text-xs font-semibold text-muted uppercase">Valor Total a Pagar</span>
-                <span className="text-2xl font-bold text-title">{formatarMoeda(modalDetalhes.op.total_geral)}</span>
+              <div>
+                <h4 className="mb-2 text-[13px] font-semibold text-title">Itens solicitados</h4>
+                <table className={tab.tabela}>
+                  <thead><tr className={tab.cabecalho}><th className={tab.th}>Item</th><th className={`${tab.th} text-right`}>Qtd</th><th className={`${tab.th} text-right`}>Total</th></tr></thead>
+                  <tbody>
+                    {modalDetalhes.op.itens?.map((it, idx) => (
+                      <tr key={idx} className={tab.linha}>
+                        <td className={tab.td}>{it.descricao}</td>
+                        <td className={`${tab.td} ${tab.num}`}>{it.qtd}</td>
+                        <td className={`${tab.td} ${tab.num} font-semibold text-title`}>{formatarMoeda(it.total)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </Modal>
+      </PaginaErp>
 
         {/* Modal: Preview do Recibo */}
         {modalRecibo.open && modalRecibo.op && (

@@ -445,7 +445,7 @@ export const MAPA_TELAS: TelaMapa[] = [
   {
     "rota": "/admin/rh/funcionario",
     "caminho": "Painel → RH → Gestão de Funcionários",
-    "descricao": "Gestão de cadastro e gerenciamento dos os funcionários."
+    "descricao": "Cadastro e gerenciamento dos funcionários."
   },
   {
     "rota": "/admin/rh/holerite",

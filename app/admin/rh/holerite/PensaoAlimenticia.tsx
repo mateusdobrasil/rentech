@@ -134,7 +134,7 @@ export default function QuadroPensaoAlimenticia({
           return (
             <div key={p.id ?? `nova-${idx}`} className={`p-3 border rounded-lg relative group ${encerrada ? 'bg-surface-muted border-line' : 'bg-purple-50/30 border-purple-100'}`}>
               <button onClick={() => remover(idx)} title={opsDela.length ? 'Já gerou OP: use a competência final para encerrar' : 'Excluir'}
-                className={`${botaoCls('perigo', 'md')} w-5`}>X</button>
+                className={botaoCls('perigo', 'icone')}>✕</button>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 <div className="col-span-2 md:col-span-4 flex items-center gap-2">

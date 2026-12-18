@@ -420,6 +420,8 @@ No exemplo ficaram três títulos: as duas parcelas de R$ 875,00 da ENS-0002 e a
 
 O boleto sai registrado no Itaú com um QR Code de PIX. O cliente paga pelo boleto ou pelo PIX, e o título baixa sozinho quando o Itaú avisa o pagamento.
 
+Só emite boleto a empresa com a integração do Itaú configurada (Integrações → Itaú). Hoje é só a Rentech; num título da Alfa Light, a tela avisa que a empresa não tem a integração.
+
 1. Clique em **Boleto** na linha do título.
 2. Confira o pagador. O nome, o CPF/CNPJ e o endereço vêm do cadastro do cliente. Se faltar algum dado, corrija em Comercial → Parceiros e abra o boleto de novo.
 3. Confira o vencimento. Ele não pode ser no passado. Se você mudar a data, o vencimento do título muda junto na emissão.
@@ -429,6 +431,8 @@ O boleto sai registrado no Itaú com um QR Code de PIX. O cliente paga pelo bole
 Com o boleto emitido, a linha mostra o selo 🧾 Boleto emitido. O botão **🧾 Boleto** mostra a linha digitável e o PIX copia e cola, com botões para copiar, e baixa o **PDF do boleto** (recibo do pagador, QR Code do PIX e ficha de compensação).
 
 **Vários de uma vez:** marque os títulos na primeira coluna e use **Simular boletos** ou **Emitir boletos**. Cada boleto sai com o vencimento do próprio título. Títulos já vencidos ficam de fora; emita esses pela linha, com a nova data.
+
+**Sem resposta do Itaú na emissão:** clique em **Emitir boleto** de novo. Antes de reenviar, o sistema confere no Itaú se aquele boleto chegou a ser registrado, então não sai boleto em dobro.
 
 **Regras do boleto:** multa de 2% e juros de 1% ao mês depois do vencimento, sem protesto e sem negativação. O banco não aceita valor diferente do calculado.
 

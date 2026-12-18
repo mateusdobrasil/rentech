@@ -285,15 +285,15 @@ export default function PainelAuditoria() {
       {/* MÉTRICAS */}
       <div className="px-4 md:px-8 pt-6 pb-2 flex-shrink-0">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-          <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-navy">
+          <div className="bg-surface p-4 rounded-lg shadow-sm border-l-4 border-navy">
             <p className="text-[12px] font-medium text-muted">Total de Registos</p>
-            <p className="text-2xl font-bold text-navy mt-1">{totalCount.toLocaleString('pt-BR')}</p>
+            <p className="text-2xl font-bold text-title mt-1">{totalCount.toLocaleString('pt-BR')}</p>
           </div>
-          <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-purple-500">
+          <div className="bg-surface p-4 rounded-lg shadow-sm border-l-4 border-purple-500">
             <p className="text-[12px] font-medium text-muted">Carregados</p>
             <p className="text-2xl font-bold text-purple-600 mt-1">{logs.length.toLocaleString('pt-BR')}</p>
           </div>
-          <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-accent md:col-span-2">
+          <div className="bg-surface p-4 rounded-lg shadow-sm border-l-4 border-accent md:col-span-2">
             <p className="text-[12px] font-medium text-muted">Filtros Activos</p>
             <p className="text-sm font-bold text-accent mt-1 truncate">
               {temFiltro
@@ -309,7 +309,7 @@ export default function PainelAuditoria() {
         </div>
 
         {/* FILTROS */}
-        <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
+        <div className="bg-surface p-4 rounded-lg shadow-sm border border-line flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
           <div className="flex flex-1 gap-2 min-w-0">
             <input
               type="text"
@@ -317,7 +317,7 @@ export default function PainelAuditoria() {
               value={busca}
               onChange={e => setBusca(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && setBuscaAplicada(busca)}
-              className="flex-1 text-sm min-w-0 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+              className="flex-1 text-sm min-w-0 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             />
             <button
               onClick={() => setBuscaAplicada(busca)}
@@ -330,7 +330,7 @@ export default function PainelAuditoria() {
           <select
             value={filtroSetor}
             onChange={e => setFiltroSetor(e.target.value)}
-            className="text-sm lg:w-44 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+            className="text-sm lg:w-44 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           >
             <option value="">Todos os setores</option>
             {SETORES.map(s => (
@@ -342,14 +342,14 @@ export default function PainelAuditoria() {
             type="date"
             value={filtroData}
             onChange={e => setFiltroData(e.target.value)}
-            className="text-sm lg:w-44 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+            className="text-sm lg:w-44 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           />
 
           <select
             value={filtroEmpresa ?? ''}
             onChange={e => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
             disabled={empresasCatalogoVisivel.length <= 1}
-            className="text-sm lg:w-44 shrink-0 disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+            className="text-sm lg:w-44 shrink-0 disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             title="Aproxima pela empresa do usuário que fez a ação — não reflete necessariamente a empresa do registro afetado"
           >
             {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
@@ -371,7 +371,7 @@ export default function PainelAuditoria() {
 
       {/* TABELA */}
       <div className="px-4 md:px-8 py-4 flex-grow overflow-hidden flex flex-col">
-        <div className="bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+        <div className="bg-surface rounded-lg shadow-sm border border-line flex-grow overflow-auto">
           <table className={`${tab.tabela} min-w-[900px]`}>
             <thead className="sticky top-0 z-10">
               <tr className={tab.cabecalho}>
@@ -415,7 +415,7 @@ export default function PainelAuditoria() {
                     </td>
 
                     <td className="p-4">
-                      <span className="font-semibold text-navy block truncate max-w-[160px]" title={log.usuario_nome}>
+                      <span className="font-semibold text-title block truncate max-w-[160px]" title={log.usuario_nome}>
                         {log.usuario_nome}
                       </span>
                     </td>
@@ -474,15 +474,15 @@ export default function PainelAuditoria() {
       {/* MÉTRICAS */}
       <div className="px-4 md:px-8 pt-6 pb-2 flex-shrink-0">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-          <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-navy">
+          <div className="bg-surface p-4 rounded-lg shadow-sm border-l-4 border-navy">
             <p className="text-[12px] font-medium text-muted">Total de Chamadas</p>
-            <p className="text-2xl font-bold text-navy mt-1">{totalCountIntegracao.toLocaleString('pt-BR')}</p>
+            <p className="text-2xl font-bold text-title mt-1">{totalCountIntegracao.toLocaleString('pt-BR')}</p>
           </div>
-          <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-purple-500">
+          <div className="bg-surface p-4 rounded-lg shadow-sm border-l-4 border-purple-500">
             <p className="text-[12px] font-medium text-muted">Carregadas</p>
             <p className="text-2xl font-bold text-purple-600 mt-1">{logsIntegracao.length.toLocaleString('pt-BR')}</p>
           </div>
-          <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-accent md:col-span-2">
+          <div className="bg-surface p-4 rounded-lg shadow-sm border-l-4 border-accent md:col-span-2">
             <p className="text-[12px] font-medium text-muted">Filtros Activos</p>
             <p className="text-sm font-bold text-accent mt-1 truncate">
               {temFiltroIntegracao
@@ -498,11 +498,11 @@ export default function PainelAuditoria() {
         </div>
 
         {/* FILTROS */}
-        <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
+        <div className="bg-surface p-4 rounded-lg shadow-sm border border-line flex flex-col lg:flex-row gap-3 items-stretch lg:items-center">
           <select
             value={filtroIntegracao}
             onChange={e => setFiltroIntegracao(e.target.value)}
-            className="text-sm lg:w-52 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+            className="text-sm lg:w-52 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           >
             <option value="">Todas as integrações</option>
             {INTEGRACOES.map(i => (
@@ -513,7 +513,7 @@ export default function PainelAuditoria() {
           <select
             value={filtroAmbienteIntegracao}
             onChange={e => setFiltroAmbienteIntegracao(e.target.value)}
-            className="text-sm lg:w-40 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+            className="text-sm lg:w-40 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           >
             <option value="">Todos os ambientes</option>
             <option value="SANDBOX">Sandbox</option>
@@ -523,7 +523,7 @@ export default function PainelAuditoria() {
           <select
             value={filtroStatusIntegracao}
             onChange={e => setFiltroStatusIntegracao(e.target.value)}
-            className="text-sm lg:w-36 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+            className="text-sm lg:w-36 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           >
             <option value="">Todos os status</option>
             <option value="sucesso">Sucesso</option>
@@ -534,7 +534,7 @@ export default function PainelAuditoria() {
             type="date"
             value={filtroDataIntegracao}
             onChange={e => setFiltroDataIntegracao(e.target.value)}
-            className="text-sm lg:w-44 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+            className="text-sm lg:w-44 shrink-0 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           />
 
           {temFiltroIntegracao && (
@@ -550,7 +550,7 @@ export default function PainelAuditoria() {
 
       {/* TABELA */}
       <div className="px-4 md:px-8 py-4 flex-grow overflow-hidden flex flex-col">
-        <div className="bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+        <div className="bg-surface rounded-lg shadow-sm border border-line flex-grow overflow-auto">
           <table className={`${tab.tabela} min-w-[900px]`}>
             <thead className="sticky top-0 z-10">
               <tr className={tab.cabecalho}>
@@ -587,7 +587,7 @@ export default function PainelAuditoria() {
                     </td>
 
                     <td className="p-4">
-                      <span className="font-bold text-navy block">
+                      <span className="font-bold text-title block">
                         {comIcones(INTEGRACAO_LABEL[log.integracao] || log.integracao)}
                       </span>
                     </td>

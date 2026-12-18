@@ -44,22 +44,22 @@ export default function ModalMovimentoSublocacao({ sublocacaoId, numero, fornece
 
   return (
     <Modal open onClose={onClose} title={`${tipo === 'ENTRADA' ? '📥 Entrada do parceiro' : '📤 Devolução ao parceiro'} · ${numero}`} headerColor={tipo === 'ENTRADA' ? '#0C1D4D' : '#EA580C'}
-      footer={<div className="flex justify-end gap-2"><button onClick={onClose} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={enviar} className={`${btn} ${tipo === 'ENTRADA' ? 'bg-navy' : 'bg-orange-600'} text-white`}>{ocupado ? 'Gravando…' : 'Registrar'}</button></div>}>
+      footer={<div className="flex justify-end gap-2"><button onClick={onClose} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado} onClick={enviar} className={`${btn} ${tipo === 'ENTRADA' ? 'bg-navy' : 'bg-orange-600'} text-white`}>{ocupado ? 'Gravando…' : 'Registrar'}</button></div>}>
       <p className="text-xs text-muted">{tipo === 'ENTRADA' ? `Equipamento que chegou de ${fornecedor}. Não entra no nosso saldo — fica controlado só nesta sublocação.` : `Equipamento que voltou para ${fornecedor}. Tudo devolvido encerra a sublocação.`}</p>
       <div className="grid md:grid-cols-[180px_1fr] gap-3 items-end">
-        <label className="text-xs font-semibold">Data<input type="date" value={data} max={hojeISO()} onChange={e => setData(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+        <label className="text-xs font-semibold">Data<input type="date" value={data} max={hojeISO()} onChange={e => setData(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
         <div className="flex justify-end"><button onClick={() => setQtd(Object.fromEntries(itens.map(i => [i.id, limite(i) > 0 ? String(limite(i)) : ''])))} className="text-[12px] font-medium text-accent hover:underline">Preencher tudo</button></div>
       </div>
       <div className="border border-line rounded-lg divide-y divide-line">
         {itens.filter(i => limite(i) > 0).map(i => (
           <div key={i.id} className="p-3 flex items-center gap-3">
             <div className="flex-1"><p className="text-sm font-semibold">{i.descricao}</p><p className="text-[11px] text-muted">{tipo === 'ENTRADA' ? `${q3(i.aReceber)} a receber de ${q3(i.quantidade)}` : `${q3(i.comAgente)} com a gente`}</p></div>
-            <input inputMode="decimal" value={qtd[i.id] || ''} onChange={e => setQtd(prev => ({ ...prev, [i.id]: e.target.value }))} placeholder="0" className="w-24 text-sm text-right h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+            <input inputMode="decimal" value={qtd[i.id] || ''} onChange={e => setQtd(prev => ({ ...prev, [i.id]: e.target.value }))} placeholder="0" className="w-24 text-sm text-right h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           </div>
         ))}
         {!itens.some(i => limite(i) > 0) && <p className="p-3 text-xs text-subtle">Nada {tipo === 'ENTRADA' ? 'a receber' : 'com a gente'}.</p>}
       </div>
-      <label className="block text-xs font-semibold">Observações<input value={obs} onChange={e => setObs(e.target.value)} placeholder="ex.: conferido por fulano, 1 caixa amassada" className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+      <label className="block text-xs font-semibold">Observações<input value={obs} onChange={e => setObs(e.target.value)} placeholder="ex.: conferido por fulano, 1 caixa amassada" className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
     </Modal>
   );
 }

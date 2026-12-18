@@ -72,7 +72,7 @@ export default function VisualizarOP({ op, accessToken, onFechar }: { op: any; a
   const multas: string[] = Array.isArray(op.multa_debito_ids) ? op.multa_debito_ids : [];
 
   return (
-    <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-start justify-center p-3 overflow-y-auto overscroll-contain print:static print:bg-white print:p-0 print:block" onClick={onFechar}>
+    <div className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm flex items-start justify-center p-3 overflow-y-auto overscroll-contain print:static print:bg-surface print:p-0 print:block" onClick={onFechar}>
       <style jsx global>{`
         @media print {
           body * { visibility: hidden; }
@@ -81,7 +81,7 @@ export default function VisualizarOP({ op, accessToken, onFechar }: { op: any; a
           .op-sem-impressao { display: none !important; }
         }
       `}</style>
-      <div className="op-completa bg-white rounded-xl shadow-2xl w-full max-w-4xl my-auto overflow-hidden text-ink" onClick={e => e.stopPropagation()}>
+      <div className="op-completa bg-surface rounded-xl shadow-2xl w-full max-w-4xl my-auto overflow-hidden text-ink" onClick={e => e.stopPropagation()}>
         {/* cabeçalho */}
         <div className="bg-navy text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -166,7 +166,7 @@ export default function VisualizarOP({ op, accessToken, onFechar }: { op: any; a
                         <td className="py-1.5 font-semibold uppercase text-slate-700">{it.descricao}</td>
                         <td className="py-1.5 text-right">{it.qtd}</td>
                         <td className="py-1.5 text-right">{formatarMoeda(it.valor_unitario)}</td>
-                        <td className="py-1.5 text-right font-bold text-navy">{formatarMoeda(it.total)}</td>
+                        <td className="py-1.5 text-right font-bold text-title">{formatarMoeda(it.total)}</td>
                       </tr>
                     ))}
                   </tbody>

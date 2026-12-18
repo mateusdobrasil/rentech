@@ -154,7 +154,7 @@ export default function ErpShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-canvas text-ink">
       {/* Fundo escuro do menu no celular */}
       {menuMobile && (
-        <div data-erp-nav className="fixed inset-0 z-40 bg-ink/40 lg:hidden print:hidden" onClick={() => setMenuMobile(false)} />
+        <div data-erp-nav className="fixed inset-0 z-40 bg-black/40 lg:hidden print:hidden" onClick={() => setMenuMobile(false)} />
       )}
 
       <aside
@@ -167,7 +167,7 @@ export default function ErpShell({ children }: { children: React.ReactNode }) {
           <Link href="/admin" className="erp-logo-rentech flex min-w-0 items-center" title="Início">
             <Image src={logoPB} alt="Rentech" className="h-7 w-auto object-contain" priority />
           </Link>
-          <Link href="/admin" className="erp-logo-alfalight min-w-0 items-center rounded-md bg-white px-2 py-1" title="Início">
+          <Link href="/admin" className="erp-logo-alfalight min-w-0 items-center rounded-md bg-surface px-2 py-1" title="Início">
             <Image src="/logo-alfalight.png" alt="Alfalight" width={96} height={35} className="h-6 w-auto" />
           </Link>
         </div>
@@ -269,7 +269,7 @@ export default function ErpShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="erp-main transition-[padding] duration-200">
-        <header data-erp-nav className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur print:hidden lg:px-6">
+        <header data-erp-nav className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-surface/95 px-4 backdrop-blur print:hidden lg:px-6">
           <button
             type="button"
             onClick={() => setMenuMobile(true)}

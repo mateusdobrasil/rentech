@@ -171,8 +171,8 @@ export default function GestaoConteudo() {
         
         {/* SEÇÃO 1: TEXTOS E CONFIGURAÇÕES */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
-            <h2 className="text-navy font-bold text-sm mb-4 border-b border-line pb-2">
+          <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
+            <h2 className="text-title font-bold text-sm mb-4 border-b border-line pb-2">
               <Icone emoji="📞" /> Canais de Atendimento
             </h2>
             <div className="space-y-4">
@@ -180,7 +180,7 @@ export default function GestaoConteudo() {
                 <label className="block text-[12px] font-medium text-muted mb-1">WhatsApp (Apenas Números)</label>
                 <input 
                   type="text" 
-                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={config.whatsapp}
                   onChange={(e) => setConfig({...config, whatsapp: e.target.value.replace(/\D/g, '')})}
                 />
@@ -189,7 +189,7 @@ export default function GestaoConteudo() {
                 <label className="block text-[12px] font-medium text-muted mb-1">E-mail Principal</label>
                 <input 
                   type="email" 
-                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={config.email_contato}
                   onChange={(e) => setConfig({...config, email_contato: e.target.value})}
                 />
@@ -197,8 +197,8 @@ export default function GestaoConteudo() {
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
-            <h2 className="text-navy font-bold text-sm mb-4 border-b border-line pb-2">
+          <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
+            <h2 className="text-title font-bold text-sm mb-4 border-b border-line pb-2">
               <Icone emoji="🖥️" /> Textos do Banner Principal (Hero)
             </h2>
             <div className="space-y-4">
@@ -206,7 +206,7 @@ export default function GestaoConteudo() {
                 <label className="block text-[12px] font-medium text-muted mb-1">Título Grande</label>
                 <input 
                   type="text" 
-                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={config.hero_titulo}
                   onChange={(e) => setConfig({...config, hero_titulo: e.target.value})}
                 />
@@ -215,7 +215,7 @@ export default function GestaoConteudo() {
                 <label className="block text-[12px] font-medium text-muted mb-1">Subtítulo de Apoio</label>
                 <textarea 
                   rows={3}
-                  className="w-full text-sm resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm resize-none py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={config.hero_subtitulo}
                   onChange={(e) => setConfig({...config, hero_subtitulo: e.target.value})}
                 />
@@ -225,8 +225,8 @@ export default function GestaoConteudo() {
         </div>
 
         {/* SEÇÃO 2: GERENCIAMENTO DE IMAGENS DAS ESPECIALIDADES */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
-          <h2 className="text-navy font-bold text-sm mb-6 border-b border-line pb-2">
+        <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
+          <h2 className="text-title font-bold text-sm mb-6 border-b border-line pb-2">
             <Icone emoji="📸" /> Imagens da Seção de Especialidades
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -237,12 +237,12 @@ export default function GestaoConteudo() {
             ].map(item => (
               <div key={item.campo} className="border border-line p-4 rounded-lg flex flex-col bg-surface-alt gap-3">
                 <div className="flex-shrink-0">
-                  <span className="block text-xs font-medium text-navy mb-2">{item.label}</span>
+                  <span className="block text-xs font-medium text-title mb-2">{item.label}</span>
                   <div className="relative h-32 w-full bg-line rounded-lg overflow-hidden mb-3 border border-line-strong">
                     <img src={config[item.campo]} alt={item.label} className="w-full h-full object-cover" />
                   </div>
                 </div>
-                <label className="w-full text-center bg-white border border-sky-200 hover:bg-blue-50 text-sky-700 font-semibold text-[11px] py-2 rounded-lg cursor-pointer block transition-colors">
+                <label className="w-full text-center bg-surface border border-sky-200 hover:bg-blue-50 text-sky-700 font-semibold text-[11px] py-2 rounded-lg cursor-pointer block transition-colors">
                   {uploadingField === item.campo ? 'Carregando...' : <><Icone emoji="🔄" /> Alterar Imagem</>}
                   <input type="file" className="hidden" accept="image/*" onChange={(e) => handleImageUpload(e, item.campo)} disabled={uploadingField !== null} />
                 </label>
@@ -252,7 +252,7 @@ export default function GestaoConteudo() {
                     <label className="block text-[12px] font-medium text-muted mb-1">Título</label>
                     <input 
                       type="text" 
-                      className="w-full text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                      className="w-full text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                       value={config[item.campoTitulo] || ''}
                       onChange={(e) => setConfig({...config, [item.campoTitulo]: e.target.value})}
                     />
@@ -261,7 +261,7 @@ export default function GestaoConteudo() {
                     <label className="block text-[12px] font-medium text-muted mb-1">Descrição Curta</label>
                     <textarea 
                       rows={2}
-                      className="w-full text-[13px] resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                      className="w-full text-[13px] resize-none py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                       value={config[item.campoDesc] || ''}
                       onChange={(e) => setConfig({...config, [item.campoDesc]: e.target.value})}
                     />
@@ -273,8 +273,8 @@ export default function GestaoConteudo() {
         </div>
 
         {/* SEÇÃO 3: GERENCIAMENTO DE IMAGENS DO PORTFÓLIO / CASES */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
-          <h2 className="text-navy font-bold text-sm mb-6 border-b border-line pb-2">
+        <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
+          <h2 className="text-title font-bold text-sm mb-6 border-b border-line pb-2">
             <Icone emoji="💼" /> Imagens da Seção Cases de Sucesso
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -285,12 +285,12 @@ export default function GestaoConteudo() {
             ].map(item => (
               <div key={item.campo} className="border border-line p-4 rounded-lg flex flex-col bg-surface-alt gap-3">
                 <div className="flex-shrink-0">
-                  <span className="block text-xs font-medium text-navy mb-2">{item.label}</span>
+                  <span className="block text-xs font-medium text-title mb-2">{item.label}</span>
                   <div className="relative h-32 w-full bg-line rounded-lg overflow-hidden mb-3 border border-line-strong">
                     <img src={config[item.campo]} alt={item.label} className="w-full h-full object-cover" />
                   </div>
                 </div>
-                <label className="w-full text-center bg-white border border-sky-200 hover:bg-blue-50 text-sky-700 font-semibold text-[11px] py-2 rounded-lg cursor-pointer block transition-colors">
+                <label className="w-full text-center bg-surface border border-sky-200 hover:bg-blue-50 text-sky-700 font-semibold text-[11px] py-2 rounded-lg cursor-pointer block transition-colors">
                   {uploadingField === item.campo ? 'Carregando...' : <><Icone emoji="🔄" /> Alterar Imagem</>}
                   <input type="file" className="hidden" accept="image/*" onChange={(e) => handleImageUpload(e, item.campo)} disabled={uploadingField !== null} />
                 </label>
@@ -300,7 +300,7 @@ export default function GestaoConteudo() {
                     <label className="block text-[12px] font-medium text-muted mb-1">Título do Case</label>
                     <input 
                       type="text" 
-                      className="w-full text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                      className="w-full text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                       value={config[item.campoTitulo] || ''}
                       onChange={(e) => setConfig({...config, [item.campoTitulo]: e.target.value})}
                     />
@@ -309,7 +309,7 @@ export default function GestaoConteudo() {
                     <label className="block text-[12px] font-medium text-muted mb-1">Descrição Resumida</label>
                     <textarea 
                       rows={2}
-                      className="w-full text-[13px] resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                      className="w-full text-[13px] resize-none py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                       value={config[item.campoDesc] || ''}
                       onChange={(e) => setConfig({...config, [item.campoDesc]: e.target.value})}
                     />
@@ -321,8 +321,8 @@ export default function GestaoConteudo() {
         </div>
 
         {/* SEÇÃO 4: CARROSSEL DE VÍDEOS */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
-          <h2 className="text-navy font-bold text-sm mb-4 border-b border-line pb-2">
+        <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
+          <h2 className="text-title font-bold text-sm mb-4 border-b border-line pb-2">
             <Icone emoji="🎬" /> Carrossel de Vídeos (Página Inicial)
           </h2>
           <div className="space-y-4">
@@ -334,7 +334,7 @@ export default function GestaoConteudo() {
                 <div key={index} className="flex flex-col md:flex-row gap-2 items-center bg-surface-alt border border-line p-2 rounded-lg">
                   <input 
                     type="text" 
-                    className="flex-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                    className="flex-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     placeholder="Ex: https://www.youtube.com/embed/..."
                     value={url}
                     onChange={(e) => {
@@ -400,11 +400,11 @@ export default function GestaoConteudo() {
       {/* DIALOG DE FEEDBACK */}
       {dialog.open && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
+          <div className="bg-surface p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
             <div className="text-5xl mb-4">
               {dialog.isError ? <><Icone emoji="⚠️" /></> : <><Icone emoji="✅" /></>}
             </div>
-            <h3 className="text-lg font-semibold mb-2 text-navy">
+            <h3 className="text-lg font-semibold mb-2 text-title">
               {dialog.title}
             </h3>
             <p className="text-sm text-muted font-medium mb-8">{dialog.msg}</p>

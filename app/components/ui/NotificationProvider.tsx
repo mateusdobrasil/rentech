@@ -147,16 +147,16 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
       {/* Confirm dialog */}
       {confirmState.open && (
-        <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-ink/50 backdrop-blur-[2px] p-4">
-          <div role="alertdialog" aria-modal="true" className="bg-white p-6 rounded-xl shadow-2xl text-left max-w-md w-full">
-            <h3 className="text-base font-semibold mb-2 text-navy">
+        <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+          <div role="alertdialog" aria-modal="true" className="bg-surface p-6 rounded-xl shadow-2xl text-left max-w-md w-full">
+            <h3 className="text-base font-semibold mb-2 text-title">
               {confirmState.title || (confirmState.danger ? 'Atenção' : 'Confirmar ação')}
             </h3>
             <p className="text-sm text-muted leading-relaxed mb-6 whitespace-pre-line max-h-[55vh] overflow-y-auto">{confirmState.message}</p>
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => respondConfirm(false)}
-                className="h-9 px-4 bg-white border border-line-strong text-ink font-medium text-sm rounded-lg hover:bg-surface-alt transition-colors"
+                className="h-9 px-4 bg-surface border border-line-strong text-ink font-medium text-sm rounded-lg hover:bg-surface-alt transition-colors"
               >
                 {confirmState.cancelLabel || 'Cancelar'}
               </button>
@@ -174,9 +174,9 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
       {/* Prompt dialog */}
       {promptState.open && (
-        <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-ink/50 backdrop-blur-[2px] p-4">
-          <div role="dialog" aria-modal="true" className="bg-white p-6 rounded-xl shadow-2xl text-left max-w-md w-full">
-            <h3 className="text-base font-semibold mb-2 text-navy">
+        <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+          <div role="dialog" aria-modal="true" className="bg-surface p-6 rounded-xl shadow-2xl text-left max-w-md w-full">
+            <h3 className="text-base font-semibold mb-2 text-title">
               {promptState.title || 'Informe um valor'}
             </h3>
             <p className="text-sm text-muted leading-relaxed mb-4 whitespace-pre-line max-h-[45vh] overflow-y-auto">{promptState.message}</p>
@@ -187,12 +187,12 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
               onChange={e => setPromptState(prev => ({ ...prev, value: e.target.value }))}
               placeholder={promptState.placeholder}
               onKeyDown={e => { if (e.key === 'Enter') respondPrompt(promptState.value); }}
-              className="w-full h-9 text-sm mb-6 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+              className="w-full h-9 text-sm mb-6 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             />
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => respondPrompt(null)}
-                className="h-9 px-4 bg-white border border-line-strong text-ink font-medium text-sm rounded-lg hover:bg-surface-alt transition-colors"
+                className="h-9 px-4 bg-surface border border-line-strong text-ink font-medium text-sm rounded-lg hover:bg-surface-alt transition-colors"
               >
                 {promptState.cancelLabel || 'Cancelar'}
               </button>

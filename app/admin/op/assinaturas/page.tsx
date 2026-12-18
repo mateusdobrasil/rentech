@@ -235,7 +235,7 @@ export default function AssinaturasOPPage() {
       <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full space-y-6">
 
         {/* Painel Superior de Ações */}
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-line flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div className="bg-surface p-6 rounded-xl shadow-sm border border-line flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
           <div>
             <p className="text-sm text-ink font-medium">{contagem.total} OP(s) • {pctAssinado}% assinada(s)</p>
           </div>
@@ -259,9 +259,9 @@ export default function AssinaturasOPPage() {
             { k: 'ASSINADO', lbl: 'Assinadas', val: contagem.ASSINADO, bg: 'border-t-green-600' },
             { k: 'REJEITADO', lbl: 'Rejeitadas', val: contagem.REJEITADO, bg: 'border-t-red-600' },
           ].map(c => (
-            <div key={c.k} className={`bg-white rounded-xl shadow-sm border border-line border-t-4 ${c.bg} p-4 text-center`}>
+            <div key={c.k} className={`bg-surface rounded-xl shadow-sm border border-line border-t-4 ${c.bg} p-4 text-center`}>
               <p className="text-[12px] font-medium text-subtle mb-1">{c.lbl}</p>
-              <p className="text-3xl font-bold text-navy">{c.val}</p>
+              <p className="text-3xl font-bold text-title">{c.val}</p>
             </div>
           ))}
         </div>
@@ -273,22 +273,22 @@ export default function AssinaturasOPPage() {
             placeholder="Busca livre (Nº OP, OS, Cliente, Favorecido)..."
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            className="w-full md:w-80 p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink bg-white focus:border-accent outline-none transition-all shadow-sm"
+            className="w-full md:w-80 p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink bg-surface focus:border-accent outline-none transition-all shadow-sm"
           />
           <select
             value={filtroEmpresa ?? ''}
             onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
             disabled={empresasCatalogoVisivel.length <= 1}
-            className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink bg-white focus:border-accent outline-none transition-all shadow-sm md:w-52 shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold text-ink bg-surface focus:border-accent outline-none transition-all shadow-sm md:w-52 shrink-0 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
             {empresasCatalogoVisivel.map((e) => (
               <option key={e.id} value={e.id}>{e.nome}</option>
             ))}
           </select>
-          <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1 flex-wrap">
+          <div className="flex bg-surface p-1 rounded-lg border border-line w-fit shadow-sm gap-1 flex-wrap">
             {(['TODOS', 'NAO_ENVIADO', 'ENVIADO', 'VISUALIZADO', 'ASSINADO', 'REJEITADO'] as const).map(f => (
-              <button key={f} onClick={() => setFiltro(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy hover:bg-surface-alt'}`}>
+              <button key={f} onClick={() => setFiltro(f)} className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title hover:bg-surface-alt'}`}>
                 {f === 'TODOS' ? 'Todos' : STATUS_INFO[f].label}
               </button>
             ))}
@@ -296,7 +296,7 @@ export default function AssinaturasOPPage() {
         </div>
 
         {/* Tabela de Dados */}
-        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
             <div className="p-16 text-center text-subtle font-semibold flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
@@ -327,7 +327,7 @@ export default function AssinaturasOPPage() {
                     return (
                       <tr key={op.id} className="hover:bg-surface-alt transition-colors">
                         <td className="p-4">
-                          <span className="font-bold text-navy text-sm block">OP #{op.numero_op} — {op.empresa_recebedora}</span>
+                          <span className="font-bold text-title text-sm block">OP #{op.numero_op} — {op.empresa_recebedora}</span>
                           <span className="text-[12px] text-subtle font-medium block mt-0.5">OS {op.os_numero || 'S/N'} — {op.os_cliente}</span>
                           {!completos && (
                             <span className="text-[11px] text-amber-600 font-bold block mt-0.5"><Icone emoji="⚠" /> CPF/celular do signatário incompletos — edite a OP</span>
@@ -343,7 +343,7 @@ export default function AssinaturasOPPage() {
                         </td>
                         <td className="p-4 text-[11px] text-muted">{dataHora(op.assinatura?.enviado_em || null)}</td>
                         <td className="p-4 text-[11px] text-muted">{dataHora(op.assinatura?.assinado_em || null)}</td>
-                        <td className="p-4 text-right text-[12px] font-bold text-navy">{formatarMoeda(op.total_geral)}</td>
+                        <td className="p-4 text-right text-[12px] font-bold text-title">{formatarMoeda(op.total_geral)}</td>
                         <td className="p-4 text-center">
                           <div className="flex items-center justify-center gap-1.5 flex-wrap">
                             {(status === 'NAO_ENVIADO' || status === 'REJEITADO') && (
@@ -357,7 +357,7 @@ export default function AssinaturasOPPage() {
                               </button>
                             )}
                             {op.assinatura?.link_assinatura && status !== 'ASSINADO' && (
-                              <a href={op.assinatura.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[11px] font-medium text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white transition-colors inline-block">
+                              <a href={op.assinatura.link_assinatura} target="_blank" rel="noopener noreferrer" className="text-[11px] font-medium text-indigo-600 hover:bg-indigo-50 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-surface transition-colors inline-block">
                                 <Icone emoji="🔗" /> Link
                               </a>
                             )}

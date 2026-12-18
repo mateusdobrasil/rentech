@@ -271,7 +271,7 @@ export default function IntegracaoPage() {
             value={filtroEmpresa ?? ''}
             onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
             disabled={empresasCatalogoVisivel.length <= 1}
-            className="text-sm disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+            className="text-sm disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           >
             {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
             {empresasCatalogoVisivel.map((e) => (
@@ -283,12 +283,12 @@ export default function IntegracaoPage() {
           {loading ? <p className="text-subtle font-semibold p-8">Carregando...</p> : integracoesVisiveis.length === 0 ? (
             <p className="text-subtle font-semibold p-8 col-span-full text-center">Nenhuma integração para esta empresa.</p>
           ) : integracoesVisiveis.map(i => (
-            <div key={i.id} className="bg-white rounded-xl shadow-sm border border-line p-5">
+            <div key={i.id} className="bg-surface rounded-xl shadow-sm border border-line p-5">
               <div className="flex justify-between items-start mb-3">
                 <div className="flex items-center gap-3">
                   <span className="text-3xl">{comIcones(ICONE_TIPO[i.tipo] || <><Icone emoji="🔗" /></>)}</span>
                   <div>
-                    <h3 className="font-bold text-navy text-sm">{i.nome_exibicao}</h3>
+                    <h3 className="font-bold text-title text-sm">{i.nome_exibicao}</h3>
                     <p className="text-[12px] text-subtle font-medium">{i.tipo}</p>
                   </div>
                 </div>
@@ -444,7 +444,7 @@ export default function IntegracaoPage() {
 
               <div className="flex items-center justify-between">
                 {i.parceiro === 'WHATSAPP_ROTEAMENTO' ? <span /> : (
-                  <span className={`text-[11px] font-semibold ${i.ambiente === 'PRODUCAO' ? 'text-navy' : 'text-amber-600'}`}>
+                  <span className={`text-[11px] font-semibold ${i.ambiente === 'PRODUCAO' ? 'text-title' : 'text-amber-600'}`}>
                     {i.ambiente === 'PRODUCAO' ? <><Icone emoji="🟢" /> Produção</> : <><Icone emoji="🟡" /> Sandbox</>}
                   </span>
                 )}
@@ -463,15 +463,15 @@ export default function IntegracaoPage() {
 
       {editParceiro && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setEditParceiro(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <h2 className="text-base font-semibold text-navy mb-1">{editParceiro.nome_exibicao}</h2>
+          <div className="bg-surface rounded-xl shadow-xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-title mb-1">{editParceiro.nome_exibicao}</h2>
             <p className="text-[12px] text-subtle font-medium mb-4">{editParceiro.tipo}</p>
 
             <div className="space-y-4">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Empresa</label>
                 <select
-                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={edEmpresaId ?? ''}
                   onChange={e => setEdEmpresaId(e.target.value ? Number(e.target.value) : null)}
                   disabled={empresasCatalogoVisivel.length <= 1}
@@ -487,7 +487,7 @@ export default function IntegracaoPage() {
               {editParceiro.parceiro !== 'WHATSAPP_ROTEAMENTO' && (
                 <>
                   <label className="flex items-center justify-between p-3 bg-surface-alt rounded-lg cursor-pointer">
-                    <span className="text-xs font-medium text-navy">Integração ativa</span>
+                    <span className="text-xs font-medium text-title">Integração ativa</span>
                     <input type="checkbox" checked={edAtivo} onChange={e => setEdAtivo(e.target.checked)} className="w-5 h-5" />
                   </label>
 
@@ -539,7 +539,7 @@ export default function IntegracaoPage() {
               {editParceiro.parceiro === 'META' && (
                 <div className="p-3 bg-surface-alt rounded-lg space-y-2">
                   <label className="block text-[12px] font-medium text-muted">Enviar mensagem de teste (Meta Cloud API)</label>
-                  <input type="tel" value={testeCelular} onChange={e => setTesteCelular(e.target.value)} placeholder="DDD + celular (ex: 11987654321)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="tel" value={testeCelular} onChange={e => setTesteCelular(e.target.value)} placeholder="DDD + celular (ex: 11987654321)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   <button onClick={() => enviarTeste('META')} disabled={testeEnviando} className={`${botaoCls('primario', 'sm')} w-full`}>
                     {testeEnviando ? 'Enviando...' : <><Icone emoji="📨" /> Enviar teste</>}
                   </button>
@@ -564,11 +564,11 @@ export default function IntegracaoPage() {
                     Ignora a janela de 24h e o roteamento — manda o template direto. Use <code>hello_world</code> / <code>en_US</code> (sem parâmetros) pra validar o envio de template mesmo antes dos nossos templates saírem aprovados.
                   </p>
                   <div className="grid grid-cols-2 gap-2">
-                    <input type="text" value={testeTemplateNome} onChange={e => setTesteTemplateNome(e.target.value)} placeholder="Nome do template" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
-                    <input type="text" value={testeTemplateIdioma} onChange={e => setTesteTemplateIdioma(e.target.value)} placeholder="Idioma (ex: en_US)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                    <input type="text" value={testeTemplateNome} onChange={e => setTesteTemplateNome(e.target.value)} placeholder="Nome do template" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                    <input type="text" value={testeTemplateIdioma} onChange={e => setTesteTemplateIdioma(e.target.value)} placeholder="Idioma (ex: en_US)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   </div>
-                  <input type="text" value={testeTemplateParametros} onChange={e => setTesteTemplateParametros(e.target.value)} placeholder="Parâmetros do corpo, separados por vírgula — ou por | se algum valor tiver vírgula" className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
-                  <input type="text" value={testeTemplateBotao} onChange={e => setTesteTemplateBotao(e.target.value)} placeholder={'Código do botão "Copiar código" (só p/ templates de Autenticação com botão)'} className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="text" value={testeTemplateParametros} onChange={e => setTesteTemplateParametros(e.target.value)} placeholder="Parâmetros do corpo, separados por vírgula — ou por | se algum valor tiver vírgula" className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="text" value={testeTemplateBotao} onChange={e => setTesteTemplateBotao(e.target.value)} placeholder={'Código do botão "Copiar código" (só p/ templates de Autenticação com botão)'} className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   <button onClick={enviarTesteTemplate} disabled={testeTemplateEnviando} className={`${botaoCls('primario', 'sm')} w-full`}>
                     {testeTemplateEnviando ? 'Enviando...' : <><Icone emoji="📨" /> Testar template</>}
                   </button>
@@ -592,7 +592,7 @@ export default function IntegracaoPage() {
                     <label className="block text-[12px] font-medium text-muted mb-1">Modo</label>
                     <div className="grid grid-cols-2 gap-2">
                       {(['GLOBAL', 'INDEPENDENTE'] as const).map(modo => (
-                        <button key={modo} onClick={() => setEdModoRoteamento(modo)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edModoRoteamento === modo ? 'border-navy bg-blue-50 text-navy' : 'border-line text-subtle'}`}>
+                        <button key={modo} onClick={() => setEdModoRoteamento(modo)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edModoRoteamento === modo ? 'border-navy bg-blue-50 text-title' : 'border-line text-subtle'}`}>
                           {modo === 'GLOBAL' ? 'Global' : 'Independente'}
                         </button>
                       ))}
@@ -609,7 +609,7 @@ export default function IntegracaoPage() {
                       <label className="block text-[12px] font-medium text-muted mb-1">Provedor (envio + recebimento)</label>
                       <div className="grid grid-cols-2 gap-2">
                         {(['ZAPI', 'META'] as const).map(p => (
-                          <button key={p} onClick={() => setEdProvedorGlobal(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorGlobal === p ? 'border-navy bg-blue-50 text-navy' : 'border-line text-subtle'}`}>
+                          <button key={p} onClick={() => setEdProvedorGlobal(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorGlobal === p ? 'border-navy bg-blue-50 text-title' : 'border-line text-subtle'}`}>
                             {ROTULO_PROVEDOR[p]}
                           </button>
                         ))}
@@ -622,7 +622,7 @@ export default function IntegracaoPage() {
                         <p className="text-[11px] text-subtle font-semibold mb-1.5 leading-snug">Mensagens dos nós de agendadores e lembretes.</p>
                         <div className="grid grid-cols-2 gap-2">
                           {(['ZAPI', 'META'] as const).map(p => (
-                            <button key={p} onClick={() => setEdProvedorEnvio(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorEnvio === p ? 'border-navy bg-blue-50 text-navy' : 'border-line text-subtle'}`}>
+                            <button key={p} onClick={() => setEdProvedorEnvio(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorEnvio === p ? 'border-navy bg-blue-50 text-title' : 'border-line text-subtle'}`}>
                               {ROTULO_PROVEDOR[p]}
                             </button>
                           ))}
@@ -633,7 +633,7 @@ export default function IntegracaoPage() {
                         <p className="text-[11px] text-subtle font-semibold mb-1.5 leading-snug">Mensagens recebidas dos colaboradores/funcionários (fluxo de Ponto via WhatsApp).</p>
                         <div className="grid grid-cols-2 gap-2">
                           {(['ZAPI', 'META'] as const).map(p => (
-                            <button key={p} onClick={() => setEdProvedorRecebimento(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorRecebimento === p ? 'border-navy bg-blue-50 text-navy' : 'border-line text-subtle'}`}>
+                            <button key={p} onClick={() => setEdProvedorRecebimento(p)} className={`p-2.5 rounded-lg text-[11px] font-bold border-2 ${edProvedorRecebimento === p ? 'border-navy bg-blue-50 text-title' : 'border-line text-subtle'}`}>
                               {ROTULO_PROVEDOR[p]}
                             </button>
                           ))}
@@ -663,7 +663,7 @@ export default function IntegracaoPage() {
                       <label className="block text-[12px] font-medium text-muted mb-2">Uso da integração</label>
                       <div className="grid grid-cols-2 gap-2">
                         <div className="p-3 bg-surface-alt rounded-lg text-center">
-                          <p className="text-xl font-bold text-navy">{statsAutentique.total}</p>
+                          <p className="text-xl font-bold text-title">{statsAutentique.total}</p>
                           <p className="text-[12px] font-medium text-subtle">Enviados</p>
                         </div>
                         <div className="p-3 bg-green-50 rounded-lg text-center">
@@ -738,7 +738,7 @@ export default function IntegracaoPage() {
                       <label className="block text-[12px] font-medium text-muted mb-2">Uso da integração</label>
                       <div className="grid grid-cols-2 gap-2">
                         <div className="p-3 bg-surface-alt rounded-lg text-center">
-                          <p className="text-xl font-bold text-navy">{statsZapi.total}</p>
+                          <p className="text-xl font-bold text-title">{statsZapi.total}</p>
                           <p className="text-[12px] font-medium text-subtle">Automações c/ WhatsApp</p>
                         </div>
                         <div className="p-3 bg-green-50 rounded-lg text-center">
@@ -754,7 +754,7 @@ export default function IntegracaoPage() {
 
                   <div className="p-3 bg-surface-alt rounded-lg space-y-2">
                     <label className="block text-[12px] font-medium text-muted">Enviar mensagem de teste (Z-API)</label>
-                    <input type="tel" value={testeCelular} onChange={e => setTesteCelular(e.target.value)} placeholder="DDD + celular (ex: 11987654321)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                    <input type="tel" value={testeCelular} onChange={e => setTesteCelular(e.target.value)} placeholder="DDD + celular (ex: 11987654321)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     <button onClick={() => enviarTeste('ZAPI')} disabled={testeEnviando} className={`${botaoCls('primario', 'sm')} w-full`}>
                       {testeEnviando ? 'Enviando...' : <><Icone emoji="📨" /> Enviar teste</>}
                     </button>
@@ -935,21 +935,21 @@ export default function IntegracaoPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">Agência débito</label>
-                      <input type="text" value={edAgencia} onChange={e => setEdAgencia(e.target.value)} placeholder="0000" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      <input type="text" value={edAgencia} onChange={e => setEdAgencia(e.target.value)} placeholder="0000" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">Conta débito</label>
-                      <input type="text" value={edConta} onChange={e => setEdConta(e.target.value)} placeholder="00000-0" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      <input type="text" value={edConta} onChange={e => setEdConta(e.target.value)} placeholder="00000-0" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">CNPJ da empresa</label>
-                      <input type="text" value={edCnpj} onChange={e => setEdCnpj(e.target.value)} placeholder="00.000.000/0000-00" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      <input type="text" value={edCnpj} onChange={e => setEdCnpj(e.target.value)} placeholder="00.000.000/0000-00" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">Razão social</label>
-                      <input type="text" value={edRazaoSocial} onChange={e => setEdRazaoSocial(e.target.value)} placeholder="Razão social" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      <input type="text" value={edRazaoSocial} onChange={e => setEdRazaoSocial(e.target.value)} placeholder="Razão social" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                   </div>
                   <p className="text-[11px] text-subtle font-semibold leading-snug">Esses dados são usados para montar os arquivos SISPAG (CNAB240) e também como conta pagadora nos envios de PIX via API. Sem eles, os botões "Gerar SISPAG Itaú" ficam bloqueados e o envio via API falha. A conta débito deve ser informada como "número-dígito" (ex: 09312-4).</p>

@@ -139,10 +139,10 @@ export default function PainelProposta({ fichaId, accessToken, status, alterado,
   const inputCls = cls.input;
   const labelCls = cls.rotulo;
 return (
-    <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+    <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
         <div>
-          <h2 className="text-sm font-semibold text-navy">Proposta ao cliente</h2>
+          <h2 className="text-sm font-semibold text-title">Proposta ao cliente</h2>
           <p className="text-[11px] text-muted mt-0.5">PDF com os itens, valores e condições. O cliente assina pela Autentique; ao assinar, a ficha é aprovada e os equipamentos são reservados automaticamente.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -150,7 +150,7 @@ return (
             <input type="checkbox" checked={mostrarValores} onChange={e => setMostrarValores(e.target.checked)} />
             Valor por item
           </label>
-          <button onClick={previa} disabled={gerando} className={`${btn} bg-white border border-line-strong text-navy`}>{gerando ? 'Gerando...' : <><Icone emoji="📄" /> Baixar PDF</>}</button>
+          <button onClick={previa} disabled={gerando} className={`${btn} bg-surface border border-line-strong text-title`}>{gerando ? 'Gerando...' : <><Icone emoji="📄" /> Baixar PDF</>}</button>
           {podeEnviar && <button onClick={abrirEnvio} disabled={!!indisponivel} className={`${btn} bg-navy hover:bg-navy-hover text-white`}><Icone emoji="✍" /> Enviar proposta</button>}
         </div>
       </div>
@@ -174,7 +174,7 @@ return (
             <tbody>
               {propostas.map(p => (
                 <tr key={p.id} className={`border-b border-surface-muted align-top ${p.status === 'CANCELADO' ? 'opacity-60' : ''}`}>
-                  <td className="px-3 py-2 font-bold text-navy">v{p.versao}{p.sandbox && <span className="block text-[11px] text-amber-600 font-semibold">Teste</span>}</td>
+                  <td className="px-3 py-2 font-bold text-title">v{p.versao}{p.sandbox && <span className="block text-[11px] text-amber-600 font-semibold">Teste</span>}</td>
                   <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${COR[p.status]}`}>{ROTULO[p.status]}</span>
                     {p.motivo_cancelamento && <span className="block text-[11px] text-subtle mt-0.5">{p.motivo_cancelamento}</span>}</td>
                   <td className="px-3 py-2"><p className="font-semibold">{p.signatario_nome}</p><p className="text-[11px] text-subtle">{p.signatario_celular || p.signatario_email}</p></td>
@@ -214,7 +214,7 @@ return (
           <div className="grid grid-cols-2 gap-2">
             {(['WHATSAPP', 'EMAIL'] as const).map(c => (
               <button key={c} type="button" onClick={() => setForm({ ...form, canal: c })}
-                className={`py-2 rounded-lg text-xs font-bold border-2 ${form.canal === c ? 'border-accent bg-blue-50 text-navy' : 'border-line text-muted'}`}>{c === 'WHATSAPP' ? 'WhatsApp' : 'E-mail'}</button>
+                className={`py-2 rounded-lg text-xs font-bold border-2 ${form.canal === c ? 'border-accent bg-blue-50 text-title' : 'border-line text-muted'}`}>{c === 'WHATSAPP' ? 'WhatsApp' : 'E-mail'}</button>
             ))}
           </div>
         </div>

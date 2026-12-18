@@ -101,9 +101,9 @@ export default function BuscarFeriados({ accessToken, nomeEmpresa, onImportado }
 
       {mostrar && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-3 overflow-y-auto overscroll-contain text-ink" onClick={() => !buscando && !gravando && setMostrar(false)}>
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-4xl my-auto" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-4xl my-auto" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
-              <h3 className="font-bold text-navy text-sm"><Icone emoji="🔎" /> Buscar feriados do ano</h3>
+              <h3 className="font-bold text-title text-sm"><Icone emoji="🔎" /> Buscar feriados do ano</h3>
               <button onClick={() => !buscando && !gravando && setMostrar(false)} className="text-subtle hover:text-ink text-xl leading-none" aria-label="Fechar">×</button>
             </div>
 
@@ -111,7 +111,7 @@ export default function BuscarFeriados({ accessToken, nomeEmpresa, onImportado }
               <div className="flex flex-wrap items-end gap-4">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Ano</label>
-                  <select value={ano} onChange={e => { setAno(Number(e.target.value)); setResultado(null); }} disabled={buscando} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                  <select value={ano} onChange={e => { setAno(Number(e.target.value)); setResultado(null); }} disabled={buscando} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                     {[anoPadrao - 1, anoPadrao, anoPadrao + 1].map(a => <option key={a} value={a}>{a}</option>)}
                   </select>
                 </div>
@@ -156,12 +156,12 @@ export default function BuscarFeriados({ accessToken, nomeEmpresa, onImportado }
                       <label key={l.chave} className={`flex items-start gap-3 p-3 ${cadastrado ? 'bg-surface-alt opacity-70' : 'cursor-pointer hover:bg-amber-50/40'}`}>
                         <input type="checkbox" className="mt-1" disabled={cadastrado} checked={!cadastrado && marcadas.has(l.chave)} onChange={() => alternar(l.chave)} />
                         <div className="w-24 flex-shrink-0">
-                          <strong className="block text-sm text-navy">{dataBR(l.data)}</strong>
+                          <strong className="block text-sm text-title">{dataBR(l.data)}</strong>
                           <span className={`text-[11px] font-semibold ${domingo ? 'text-subtle' : 'text-muted'}`}>{diaSemana(l.data)}</span>
                         </div>
                         <div className="min-w-0 flex-grow">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <strong className="text-sm text-navy">{l.descricao}</strong>
+                            <strong className="text-sm text-title">{l.descricao}</strong>
                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded border ${ESFERA[l.esfera]}`}>{l.esfera === 'NACIONAL' ? 'Nacional' : l.esfera === 'ESTADUAL' ? `Estadual ${l.local}` : `Municipal ${l.local}`}</span>
                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${l.empresa_id === null ? 'bg-surface-alt text-muted ring-line' : corSeloEmpresa(l.empresa_id)}`}>{l.empresa_id === null ? 'Todas as empresas' : nomeEmpresa(l.empresa_id)}</span>
                             {l.esfera !== 'NACIONAL' && l.confianca && (

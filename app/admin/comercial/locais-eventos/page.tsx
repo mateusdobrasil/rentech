@@ -67,7 +67,7 @@ export default function LocaisEventosPage() {
         </div>
         {erroLista && <p className="px-4 pt-3 text-sm font-medium text-red-600">{erroLista}</p>}
         <div className={`${tab.rolagem} relative min-h-[120px]`}>
-          {carregando && <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/60"><div className="h-7 w-7 animate-spin rounded-full border-4 border-line border-t-accent" /></div>}
+          {carregando && <div className="absolute inset-0 z-10 flex items-center justify-center bg-surface/60"><div className="h-7 w-7 animate-spin rounded-full border-4 border-line border-t-accent" /></div>}
           <table className={tab.tabela}>
             <thead><tr className={tab.cabecalho}>
               <th className={tab.th}>Local</th><th className={tab.th}>Endereço</th><th className={tab.th}>Cidade/UF</th><th className={tab.th}>Contato</th><th className={`${tab.th} text-right`}>Eventos</th>

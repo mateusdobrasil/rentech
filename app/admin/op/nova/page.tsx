@@ -780,7 +780,7 @@ function NovaOrdemPagamentoForm() {
   if (opRescisaoBloqueada) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
+        <div className="bg-surface p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
           <div className="text-5xl mb-4"><Icone emoji="🔒" /></div>
           <h2 className="text-lg font-semibold text-amber-600 mb-2">OP já existe pra esta rescisão</h2>
           <p className="text-sm text-gray-500 mb-6">{opRescisaoBloqueada}</p>
@@ -795,7 +795,7 @@ function NovaOrdemPagamentoForm() {
   if (opSublocacaoBloqueada) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
+        <div className="bg-surface p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
           <div className="text-5xl mb-4"><Icone emoji="🔒" /></div>
           <h2 className="text-lg font-semibold text-amber-600 mb-2">Não dá pra gerar OP</h2>
           <p className="text-sm text-gray-500 mb-6">{opSublocacaoBloqueada}</p>
@@ -810,7 +810,7 @@ function NovaOrdemPagamentoForm() {
   if (opComissaoBloqueada) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
+        <div className="bg-surface p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
           <div className="text-5xl mb-4"><Icone emoji="🔒" /></div>
           <h2 className="text-lg font-semibold text-amber-600 mb-2">Não dá pra gerar OP</h2>
           <p className="text-sm text-gray-500 mb-6">{opComissaoBloqueada}</p>
@@ -825,7 +825,7 @@ function NovaOrdemPagamentoForm() {
   if (opMultaBloqueada) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
+        <div className="bg-surface p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
           <div className="text-5xl mb-4"><Icone emoji="🔒" /></div>
           <h2 className="text-lg font-semibold text-amber-600 mb-2">Não dá pra gerar OP</h2>
           <p className="text-sm text-gray-500 mb-6">{opMultaBloqueada}</p>
@@ -838,13 +838,13 @@ function NovaOrdemPagamentoForm() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas p-4 lg:p-10 font-sans text-ink print:bg-white print:p-0">
+    <div className="min-h-screen bg-canvas p-4 lg:p-10 font-sans text-ink print:bg-surface print:p-0">
       <Analytics/>
       
       {/* Modal de Feedback Principal */}
       {modal.open && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm print:hidden">
-          <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4 transform transition-all">
+          <div className="bg-surface p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4 transform transition-all">
             <div className={`text-6xl mb-4 ${modal.success ? 'text-green-500' : 'text-red-500'}`}>
               {modal.success ? <><Icone emoji="✅" /></> : <><Icone emoji="❌" /></>}
             </div>
@@ -866,7 +866,7 @@ function NovaOrdemPagamentoForm() {
       {/* Modal do Banco de Talentos (Freelancers) */}
       {modalFreelanceAberto && (
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white">
               <h3 className="font-bold text-sm"><Icone emoji="👷" /> Buscar no Banco de Talentos</h3>
               <button onClick={() => setModalFreelanceAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
@@ -882,7 +882,7 @@ function NovaOrdemPagamentoForm() {
               />
             </div>
 
-            <div className="overflow-y-auto flex-grow p-4 bg-white">
+            <div className="overflow-y-auto flex-grow p-4 bg-surface">
               {loadingFree ? (
                 <div className="text-center py-10 text-muted font-semibold text-sm">Carregando freelancers...</div>
               ) : freelancersFiltrados.length === 0 ? (
@@ -892,7 +892,7 @@ function NovaOrdemPagamentoForm() {
                   {freelancersFiltrados.map((free) => (
                     <div key={free.id} className="border border-line rounded-lg p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-accent transition-colors">
                       <div>
-                        <strong className="block text-sm font-bold text-navy">{free.nome}</strong>
+                        <strong className="block text-sm font-bold text-title">{free.nome}</strong>
                         <p className="text-xs text-muted mt-1">CPF: {free.cpf || 'Não info.'} | Cel: {free.telefone}</p>
                       </div>
                       <button 
@@ -913,7 +913,7 @@ function NovaOrdemPagamentoForm() {
       {/* Modal do Banco de Funcionários (REEMBOLSO) */}
       {modalFuncionarioAberto && (
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white">
               <h3 className="font-bold text-sm"><Icone emoji="👷" /> Buscar no Banco de Funcionários</h3>
               <button onClick={() => setModalFuncionarioAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
@@ -929,7 +929,7 @@ function NovaOrdemPagamentoForm() {
               />
             </div>
 
-            <div className="overflow-y-auto flex-grow p-4 bg-white">
+            <div className="overflow-y-auto flex-grow p-4 bg-surface">
               {loadingFunc ? (
                 <div className="text-center py-10 text-muted font-semibold text-sm">Carregando funcionários...</div>
               ) : funcionariosFiltrados.length === 0 ? (
@@ -939,7 +939,7 @@ function NovaOrdemPagamentoForm() {
                   {funcionariosFiltrados.map((func) => (
                     <div key={func.id} className="border border-line rounded-lg p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-accent transition-colors">
                       <div>
-                        <strong className="block text-sm font-bold text-navy">{func.nome_completo}</strong>
+                        <strong className="block text-sm font-bold text-title">{func.nome_completo}</strong>
                         <p className="text-xs text-muted mt-1">CPF: {func.cpf || 'Não info.'} | Cel: {func.celular || 'Não info.'}</p>
                       </div>
                       <button
@@ -960,7 +960,7 @@ function NovaOrdemPagamentoForm() {
       {/* Modal do Banco de Colaboradores (folha_funcionarios) — independente da Natureza */}
       {modalColaboradorAberto && (
         <div className="fixed inset-0 z-[8000] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white">
               <h3 className="font-bold text-sm"><Icone emoji="🪪" /> Buscar no Banco de Colaboradores</h3>
               <button onClick={() => setModalColaboradorAberto(false)} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
@@ -979,7 +979,7 @@ function NovaOrdemPagamentoForm() {
               </p>
             </div>
 
-            <div className="overflow-y-auto flex-grow p-4 bg-white">
+            <div className="overflow-y-auto flex-grow p-4 bg-surface">
               {loadingColaborador ? (
                 <div className="text-center py-10 text-muted font-semibold text-sm">Carregando colaboradores...</div>
               ) : colaboradoresFiltrados.length === 0 ? (
@@ -989,7 +989,7 @@ function NovaOrdemPagamentoForm() {
                   {colaboradoresFiltrados.map((col) => (
                     <div key={col.chave} className="border border-line rounded-lg p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-accent transition-colors">
                       <div>
-                        <strong className="block text-sm font-bold text-navy">{col.nome}</strong>
+                        <strong className="block text-sm font-bold text-title">{col.nome}</strong>
                         <p className="text-xs text-muted mt-1">CPF: {col.cpf || 'Não info.'} | Cel: {col.telefone || 'Não info.'}</p>
                         {(col.pix_chave || col.banco_conta) && (
                           <p className="text-[11px] text-emerald-600 mt-1 font-semibold">✓ PIX/conta cadastrados (folha)</p>
@@ -1010,7 +1010,7 @@ function NovaOrdemPagamentoForm() {
         </div>
       )}
 
-      <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-lg border border-line overflow-hidden print:border-none print:shadow-none">
+      <div className="max-w-4xl mx-auto bg-surface rounded-xl shadow-lg border border-line overflow-hidden print:border-none print:shadow-none">
         
         {/* Cabeçalho — sem logo fixa: a tela é usada por qualquer empresa do grupo (Rentech, AlfaLight, ...) */}
         <div className="bg-navy p-6 lg:p-8 flex flex-col items-end gap-3 print:bg-transparent print:border-b-2 print:border-black">
@@ -1043,7 +1043,7 @@ function NovaOrdemPagamentoForm() {
                     type="text"
                     readOnly
                     placeholder="Nome não identificado"
-                    className="w-full p-3 bg-white border border-sky-200 rounded-lg text-sm text-ink outline-none font-semibold uppercase cursor-default"
+                    className="w-full p-3 bg-surface border border-sky-200 rounded-lg text-sm text-ink outline-none font-semibold uppercase cursor-default"
                     value={responsavelNome}
                   />
                   <p className="text-xs text-sky-700 font-semibold mt-2 truncate">
@@ -1122,19 +1122,19 @@ function NovaOrdemPagamentoForm() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input type="text" placeholder="NOME DA EMPRESA OU PROFISSIONAL" className="w-full p-3 bg-white border border-line-strong rounded-lg text-sm text-ink uppercase font-semibold focus:border-accent outline-none" value={empresaRecebedora} onChange={(e) => setEmpresaRecebedora(e.target.value)} />
+              <input type="text" placeholder="NOME DA EMPRESA OU PROFISSIONAL" className="w-full p-3 bg-surface border border-line-strong rounded-lg text-sm text-ink uppercase font-semibold focus:border-accent outline-none" value={empresaRecebedora} onChange={(e) => setEmpresaRecebedora(e.target.value)} />
               
               {/* CAMPO DE CPF COM O EVENTO onBlur ADICIONADO */}
               <input 
                 type="text" 
                 placeholder="CNPJ OU CPF" 
-                className="w-full p-3 bg-white border border-line-strong rounded-lg text-sm text-ink font-semibold focus:border-accent outline-none" 
+                className="w-full p-3 bg-surface border border-line-strong rounded-lg text-sm text-ink font-semibold focus:border-accent outline-none" 
                 value={cnpjCpf} 
                 onChange={(e) => aplicarMascaraCpfCnpj(e.target.value)} 
                 onBlur={handleCpfBlur} 
               />
             </div>
-            <input type="text" placeholder="ENDEREÇO COMPLETO (OPCIONAL)" className="w-full p-3 bg-white border border-line-strong rounded-lg text-sm text-ink uppercase focus:border-accent outline-none" value={endereco} onChange={(e) => setEndereco(e.target.value)} />
+            <input type="text" placeholder="ENDEREÇO COMPLETO (OPCIONAL)" className="w-full p-3 bg-surface border border-line-strong rounded-lg text-sm text-ink uppercase focus:border-accent outline-none" value={endereco} onChange={(e) => setEndereco(e.target.value)} />
 
             <div className="bg-canvas border border-line-strong rounded-lg p-4 space-y-2">
               <p className="text-[11px] font-bold text-muted uppercase tracking-wider">
@@ -1142,14 +1142,14 @@ function NovaOrdemPagamentoForm() {
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {favorecidoEhPessoaFisica ? (
-                  <div className="w-full p-3 bg-white border border-dashed border-line-strong rounded-lg text-sm text-muted font-medium flex items-center">
+                  <div className="w-full p-3 bg-surface border border-dashed border-line-strong rounded-lg text-sm text-muted font-medium flex items-center">
                     CPF do signatário: <span className="ml-1 font-semibold text-ink">{cnpjCpf}</span> (mesmo do favorecido acima)
                   </div>
                 ) : (
                   <input
                     type="text"
                     placeholder="CPF DE QUEM VAI ASSINAR (a Autentique não aceita CNPJ)"
-                    className="w-full p-3 bg-white border border-line-strong rounded-lg text-sm text-ink font-semibold focus:border-accent outline-none"
+                    className="w-full p-3 bg-surface border border-line-strong rounded-lg text-sm text-ink font-semibold focus:border-accent outline-none"
                     value={cpfSignatario}
                     onChange={(e) => aplicarMascaraCpfSignatario(e.target.value)}
                   />
@@ -1157,7 +1157,7 @@ function NovaOrdemPagamentoForm() {
                 <input
                   type="text"
                   placeholder="CELULAR DO SIGNATÁRIO (COM DDD)"
-                  className="w-full p-3 bg-white border border-line-strong rounded-lg text-sm text-ink font-semibold focus:border-accent outline-none"
+                  className="w-full p-3 bg-surface border border-line-strong rounded-lg text-sm text-ink font-semibold focus:border-accent outline-none"
                   value={celularSignatario}
                   onChange={(e) => aplicarMascaraCelularSignatario(e.target.value)}
                 />
@@ -1172,7 +1172,7 @@ function NovaOrdemPagamentoForm() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
               <div>
                 <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Forma</label>
-                <select className="w-full p-2.5 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={tipoPagamento} onChange={(e) => setTipoPagamento(e.target.value)}>
+                <select className="w-full p-2.5 bg-surface border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={tipoPagamento} onChange={(e) => setTipoPagamento(e.target.value)}>
                   <option value="PIX">PIX</option>
                   <option value="BOLETO">Boleto bancário</option>
                   <option value="TRANSFERÊNCIA">Transferência (TED/DOC)</option>
@@ -1183,7 +1183,7 @@ function NovaOrdemPagamentoForm() {
               {tipoPagamento === 'PIX' && (
                 <div>
                   <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Tipo de Chave</label>
-                  <select className="w-full p-2.5 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={chavePix} onChange={(e) => setChavePix(e.target.value)}>
+                  <select className="w-full p-2.5 bg-surface border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={chavePix} onChange={(e) => setChavePix(e.target.value)}>
                     <option value="CELULAR">Celular</option>
                     <option value="EMAIL">E-mail</option>
                     <option value="CPF/CNPJ">CPF / CNPJ</option>
@@ -1194,7 +1194,7 @@ function NovaOrdemPagamentoForm() {
 
               <div className={tipoPagamento !== 'PIX' ? 'md:col-span-2' : ''}>
                 <label className="block text-[11px] font-semibold text-[#EF4444] uppercase tracking-wider mb-1">Data de Vencimento Obrigatória</label>
-                <input type="date" className="w-full p-2.5 bg-white border border-[#FCA5A5] rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-red-400" value={dataVencimento} onChange={(e) => setDataVencimento(e.target.value)} required />
+                <input type="date" className="w-full p-2.5 bg-surface border border-[#FCA5A5] rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-red-400" value={dataVencimento} onChange={(e) => setDataVencimento(e.target.value)} required />
               </div>
             </div>
 
@@ -1202,26 +1202,26 @@ function NovaOrdemPagamentoForm() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
                   <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Tipo de Conta</label>
-                  <select className="w-full p-2.5 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoTipo} onChange={(e) => setBancoTipo(e.target.value)}>
+                  <select className="w-full p-2.5 bg-surface border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoTipo} onChange={(e) => setBancoTipo(e.target.value)}>
                     <option value="CORRENTE">Corrente</option>
                     <option value="POUPANCA">Poupança</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Banco (código)</label>
-                  <input type="text" placeholder="341" className="w-full p-2.5 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoCodigo} onChange={(e) => setBancoCodigo(e.target.value)} />
+                  <input type="text" placeholder="341" className="w-full p-2.5 bg-surface border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoCodigo} onChange={(e) => setBancoCodigo(e.target.value)} />
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Agência</label>
-                  <input type="text" placeholder="0000" className="w-full p-2.5 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoAgencia} onChange={(e) => setBancoAgencia(e.target.value)} />
+                  <input type="text" placeholder="0000" className="w-full p-2.5 bg-surface border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoAgencia} onChange={(e) => setBancoAgencia(e.target.value)} />
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-sky-700 uppercase tracking-wider mb-1">Conta</label>
-                  <input type="text" placeholder="00000-0" className="w-full p-2.5 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoConta} onChange={(e) => setBancoConta(e.target.value)} />
+                  <input type="text" placeholder="00000-0" className="w-full p-2.5 bg-surface border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={bancoConta} onChange={(e) => setBancoConta(e.target.value)} />
                 </div>
               </div>
             ) : (
-              <input type="text" placeholder="DIGITE A CHAVE PIX, CÓDIGO DE BARRAS OU AGÊNCIA/CONTA" className="w-full p-3 bg-white border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={dadosPagamento} onChange={(e) => setDadosPagamento(e.target.value)} />
+              <input type="text" placeholder="DIGITE A CHAVE PIX, CÓDIGO DE BARRAS OU AGÊNCIA/CONTA" className="w-full p-3 bg-surface border border-sky-200 rounded-lg text-sm text-ink font-semibold outline-none focus:ring-2 focus:ring-[#00A8E8]" value={dadosPagamento} onChange={(e) => setDadosPagamento(e.target.value)} />
             )}
           </section>
 
@@ -1242,7 +1242,7 @@ function NovaOrdemPagamentoForm() {
                 </thead>
                 <tbody className="divide-y divide-line">
                   {itens.map((item) => (
-                    <tr key={item.id} className="bg-white hover:bg-surface-alt">
+                    <tr key={item.id} className="bg-surface hover:bg-surface-alt">
                       <td className="p-2">
                         <input type="text" placeholder={natureza === 'FREELANCE' ? "Ex: Diária de Painel de LED..." : "Detalhes do serviço..."} className="w-full p-2 border border-transparent hover:border-line-strong focus:border-[#00A8E8] rounded bg-transparent uppercase text-sm outline-none" value={item.descricao} onChange={(e) => atualizarItem(item.id, 'descricao', e.target.value)} />
                       </td>
@@ -1252,7 +1252,7 @@ function NovaOrdemPagamentoForm() {
                       <td className="p-2">
                         <CampoMoeda className="w-full p-2 border border-line-strong rounded text-sm font-semibold outline-none focus:border-[#00A8E8]" valor={item.valorUnitario || null} onChange={v => atualizarItem(item.id, 'valorUnitario', v || 0)} />
                       </td>
-                      <td className="p-2 text-right font-semibold text-navy">
+                      <td className="p-2 text-right font-semibold text-title">
                         {formatarMoeda(item.qtd * item.valorUnitario)}
                       </td>
                       <td className="p-2 text-center print:hidden">
@@ -1299,7 +1299,7 @@ function NovaOrdemPagamentoForm() {
                 {arquivos.length > 0 && (
                   <ul className="mt-2 space-y-1">
                     {arquivos.map((f, idx) => (
-                      <li key={`${f.name}-${f.lastModified}-${idx}`} className="flex items-center justify-between gap-2 bg-white border border-line rounded-lg px-3 py-1.5 text-xs">
+                      <li key={`${f.name}-${f.lastModified}-${idx}`} className="flex items-center justify-between gap-2 bg-surface border border-line rounded-lg px-3 py-1.5 text-xs">
                         <span className="truncate text-ink font-semibold" title={f.name}>{f.name}</span>
                         <span className="text-subtle shrink-0">{(f.size / 1024 / 1024).toFixed(1)}MB</span>
                         <button

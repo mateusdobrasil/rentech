@@ -359,19 +359,19 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
 
   return (
     <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full space-y-6">
-      <div className="bg-white p-5 rounded-xl shadow-sm border border-line flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+      <div className="bg-surface p-5 rounded-xl shadow-sm border border-line flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
-          <h2 className="text-base font-semibold text-navy">Pagamento de Férias — {ano}</h2>
+          <h2 className="text-base font-semibold text-title">Pagamento de Férias — {ano}</h2>
           <p className="text-sm text-muted font-medium mt-1">
             Empresa: {linhasEmpresa.length} período(s) · Contabilidade: {linhasContab.length} · Sem férias pagas aqui: {linhasSem.length}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <select value={empresaId ?? ''} onChange={e => setEmpresaId(Number(e.target.value))} disabled={empresas.length <= 1}
-            className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+            className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
             {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
           </select>
-          <input type="number" value={ano} onChange={e => setAno(Number(e.target.value) || ano)} className="w-24 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          <input type="number" value={ano} onChange={e => setAno(Number(e.target.value) || ano)} className="w-24 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           {temAssinaturaDisponivel && (
             <label className="flex items-center gap-2 text-[11px] font-semibold cursor-pointer bg-surface-alt px-3 h-[42px] rounded-lg border border-line select-none">
               <input type="checkbox" checked={sandbox} onChange={e => setSandbox(e.target.checked)} className="accent-amber-600" />
@@ -390,7 +390,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
               {enviandoTodas ? <><Icone emoji="⏳" />{` Enviando ${enviandoTodas}`}</> : <><Icone emoji="📤" />{` Enviar assinaturas (${totalParaEnviar})`}</>}
             </button>
           )}
-          <button onClick={() => setImportando(v => !v)} className={`font-bold text-xs px-5 py-3.5 rounded-lg border-2 ${importando ? 'bg-indigo-50 border-indigo-400 text-indigo-700' : 'bg-white border-indigo-200 text-indigo-700 hover:bg-indigo-50'}`}>
+          <button onClick={() => setImportando(v => !v)} className={`font-bold text-xs px-5 py-3.5 rounded-lg border-2 ${importando ? 'bg-indigo-50 border-indigo-400 text-indigo-700' : 'bg-surface border-indigo-200 text-indigo-700 hover:bg-indigo-50'}`}>
             <Icone emoji="📥" /> Importar Aviso + Recibo
           </button>
           {totalNoBanco > 0 && (
@@ -432,7 +432,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
 
       {/* ============ VIA EMPRESA ============ */}
       <h3 className="text-xs font-bold text-muted pl-1"><Icone emoji="💰" /> Via Empresa</h3>
-      <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+      <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
         {loading ? carregando : linhasEmpresa.length === 0 ? (
           <div className="p-12 text-center text-subtle font-semibold">Nenhuma férias agendada neste ano para quem recebe pela empresa.</div>
         ) : (
@@ -459,9 +459,9 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                   return (
                     <tr key={l.id} className="hover:bg-surface-alt align-top">
                       <td className="p-4">
-                        <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
+                        <span className="font-bold text-title text-sm block">{l.func.nome_completo}</span>
                         <span className="text-[12px] text-subtle font-medium block mt-0.5">{l.func.cargo || '—'}</span>
-                        <span className="text-[11px] text-navy font-semibold block mt-1"><Icone emoji="📄" /> Salário contrato: <span className="tabular-nums">{l.func.salario_contrato ? BRL(Number(l.func.salario_contrato)) : '—'}</span></span>
+                        <span className="text-[11px] text-title font-semibold block mt-1"><Icone emoji="📄" /> Salário contrato: <span className="tabular-nums">{l.func.salario_contrato ? BRL(Number(l.func.salario_contrato)) : '—'}</span></span>
                         <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'bg-indigo-50 text-indigo-700 ring-indigo-200' : 'bg-teal-50 text-teal-700 ring-teal-200'}`}>
                           {l.modo === 'HOLERITE_MAIS_CONTRATO' ? 'Holerite + contrato' : 'Só contrato'}
                         </span>
@@ -574,7 +574,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
           {ocrFalhas.map((f, i) => <div key={i}>{f}</div>)}
         </div>
       )}
-      <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+      <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
         {loading ? carregando : linhasContab.length === 0 ? (
           <div className="p-12 text-center text-subtle font-semibold">Ninguém com férias pela contabilidade neste ano.</div>
         ) : (
@@ -591,7 +591,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                 {linhasContab.map(l => (
                   <tr key={l.func.nome_completo} className="hover:bg-surface-alt align-top">
                     <td className="p-4">
-                      <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
+                      <span className="font-bold text-title text-sm block">{l.func.nome_completo}</span>
                       <span className="text-[12px] text-subtle font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                     </td>
                     <td className="p-4 text-[11px] font-semibold text-muted">
@@ -611,7 +611,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-[11px] font-semibold text-emerald-700 ">✓ Recibo</span>
                           {l.documento.valorOcr != null
-                            ? <span className="text-xs font-semibold text-navy tabular-nums">{BRL(l.documento.valorOcr)}</span>
+                            ? <span className="text-xs font-semibold text-title tabular-nums">{BRL(l.documento.valorOcr)}</span>
                             : <span className="text-[11px] font-semibold text-amber-600 "><Icone emoji="⏳" /> aguardando leitura</span>}
                           <button onClick={() => verDocumento(l.func.nome_completo)} disabled={processando !== null} className={botaoCls('secundario', 'sm')}>
                             {processando === `${l.func.nome_completo}::verFERIAS` ? '...' : <><Icone emoji="👁" /> Recibo</>}
@@ -638,7 +638,7 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
 
       {/* ============ SEM FÉRIAS PAGAS AQUI ============ */}
       <h3 className="text-xs font-bold text-muted pl-1 pt-2"><Icone emoji="🚫" /> Sem férias pela empresa nem pela contabilidade</h3>
-      <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+      <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
         {loading ? carregando : linhasSem.length === 0 ? (
           <div className="p-10 text-center text-emerald-600 font-semibold text-sm">✓ Todos os colaboradores ativos desta empresa estão em Via Empresa ou Via Contabilidade.</div>
         ) : (
@@ -655,10 +655,10 @@ export default function PagamentoFerias({ accessToken, usuarioAtual, empresas }:
                 {linhasSem.map(l => (
                   <tr key={l.func.nome_completo} className="hover:bg-surface-alt align-top">
                     <td className="p-4">
-                      <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
+                      <span className="font-bold text-title text-sm block">{l.func.nome_completo}</span>
                       <span className="text-[12px] text-subtle font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                     </td>
-                    <td className="p-4 text-xs font-semibold text-navy ">{l.func.tipo_contrato || '—'}</td>
+                    <td className="p-4 text-xs font-semibold text-title ">{l.func.tipo_contrato || '—'}</td>
                     <td className="p-4 text-xs text-muted">{l.motivo}</td>
                   </tr>
                 ))}

@@ -94,9 +94,9 @@ export default function ControleMultasPage() {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 md:px-8 mt-6 space-y-4">
-        <div className="bg-white rounded-xl border border-line shadow-sm p-4 text-xs text-muted space-y-1">
-          <p><strong className="text-navy"><Icone emoji="👁️" /> Visível:</strong> o veículo, as multas e os pedágios dele aparecem para todos que acessam Multas e Débitos.</p>
-          <p><strong className="text-navy"><Icone emoji="🔒" /> Restrito:</strong> só quem tem acesso a esta página de controle enxerga — use para os carros da diretoria. Também fica de fora dos avisos automáticos de WhatsApp/push para a equipe.</p>
+        <div className="bg-surface rounded-xl border border-line shadow-sm p-4 text-xs text-muted space-y-1">
+          <p><strong className="text-title"><Icone emoji="👁️" /> Visível:</strong> o veículo, as multas e os pedágios dele aparecem para todos que acessam Multas e Débitos.</p>
+          <p><strong className="text-title"><Icone emoji="🔒" /> Restrito:</strong> só quem tem acesso a esta página de controle enxerga — use para os carros da diretoria. Também fica de fora dos avisos automáticos de WhatsApp/push para a equipe.</p>
           <p className="text-subtle">Quem pode abrir esta página é definido em Parâmetros → Permissões (rota <code className="font-mono">/admin/operacional/multas/controle</code>).</p>
         </div>
 
@@ -108,7 +108,7 @@ export default function ControleMultasPage() {
         )}
 
         <div className="flex flex-wrap items-center gap-2">
-          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar veículo ou placa..." className="flex-1 min-w-[200px] text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar veículo ou placa..." className="flex-1 min-w-[200px] text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           <label className="flex items-center gap-2 text-[12px] font-medium text-muted cursor-pointer">
             <input type="checkbox" checked={mostrarInativos} onChange={e => setMostrarInativos(e.target.checked)} /> Mostrar inativos
           </label>
@@ -116,9 +116,9 @@ export default function ControleMultasPage() {
         </div>
 
         {carregando ? (
-          <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-subtle">Carregando...</div>
+          <div className="bg-surface rounded-xl border border-line p-10 text-center text-sm text-subtle">Carregando...</div>
         ) : (
-          <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
+          <div className="bg-surface rounded-xl border border-line shadow-sm overflow-x-auto">
             <table className={`${tab.tabela} min-w-[720px]`}>
               <thead>
                 <tr className={tab.cabecalho}>
@@ -130,7 +130,7 @@ export default function ControleMultasPage() {
                 {lista.map(v => (
                   <tr key={v.id} className={`border-t border-surface-muted ${v.exibir_em_multas ? '' : 'bg-amber-50/40'}`}>
                     <td className="px-3 py-2.5">
-                      <div className="font-semibold text-navy ">{v.apelido}</div>
+                      <div className="font-semibold text-title ">{v.apelido}</div>
                       <div className="text-[11px] font-mono text-subtle">{v.placa || 'sem placa'}{v.status === 'INATIVO' ? ' · inativo' : ''}{v.exibir_na_frota === false ? ' · fora da Frota' : ''}</div>
                     </td>
                     <td className="px-3 py-2.5"><span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${corSeloEmpresa(v.empresa_id)}`}>{v.empresa_id === null ? <><Icone emoji="🌐" /> Todas</> : empresaNome(v.empresa_id)}</span></td>

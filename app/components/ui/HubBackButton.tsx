@@ -7,7 +7,7 @@ import Link from 'next/link';
 export default function HubBackButton() {
   return (
     <div className="mt-10 pb-10 text-center">
-      <Link href="/admin" className="text-[13px] font-medium text-muted transition-colors hover:text-navy">
+      <Link href="/admin" className="text-[13px] font-medium text-muted transition-colors hover:text-title">
         ← Voltar ao início
       </Link>
     </div>

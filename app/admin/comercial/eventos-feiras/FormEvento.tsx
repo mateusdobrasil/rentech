@@ -144,7 +144,7 @@ export default function FormEvento({ eventoId, accessToken, onClose, onSalvo, on
           <div className="space-y-4">
             <div><label className={lab}>Nome do evento *</label><input value={f.nome} onChange={e => muda({ nome: e.target.value })} placeholder="Ex.: FEICON 2027" className={cls.input} /></div>
             <div className="rounded-lg border border-line p-3">
-              <p className="mb-2 text-[12px] font-semibold text-navy">Datas e horários (vão para a agenda operacional)</p>
+              <p className="mb-2 text-[12px] font-semibold text-title">Datas e horários (vão para a agenda operacional)</p>
               <div className="grid gap-3 md:grid-cols-3">
                 <div><label className={lab}>Inauguração — data *</label><input type="date" value={f.data_inicial} onChange={e => muda({ data_inicial: e.target.value })} className={cls.input} /></div>
                 <div><label className={lab}>Inauguração — hora *</label><input type="time" value={f.hora_inauguracao} onChange={e => muda({ hora_inauguracao: e.target.value })} className={cls.input} /></div>
@@ -181,7 +181,7 @@ export default function FormEvento({ eventoId, accessToken, onClose, onSalvo, on
                     <button type="button" onClick={() => setFormLocal({ id: null })} className={`${botaoCls('secundario', 'sm')} whitespace-nowrap`}>+ Cadastrar local</button>
                   </div>
                   {buscaLocal.trim().length >= 2 && (
-                    <div className="absolute left-0 right-0 z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-line bg-white shadow-lg">
+                    <div className="absolute left-0 right-0 z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-line bg-surface shadow-lg">
                       {buscando && <p className="px-3 py-2 text-xs text-muted">Buscando…</p>}
                       {!buscando && !resultados.length && <p className="px-3 py-2 text-xs text-muted">Nenhum local encontrado. Use “+ Cadastrar local”.</p>}
                       {resultados.map(l => (

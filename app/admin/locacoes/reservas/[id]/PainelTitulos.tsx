@@ -54,10 +54,10 @@ export default function PainelTitulos({ fichaId, accessToken, statusFicha, alter
   };
 
   return (
-    <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+    <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-3">
         <div>
-          <h2 className="text-sm font-semibold text-navy">Faturamento</h2>
+          <h2 className="text-sm font-semibold text-title">Faturamento</h2>
           <p className="text-[11px] text-muted">Gerado {formatarMoeda(info.gerado)} · saldo a faturar <strong>{formatarMoeda(info.saldo)}</strong>{condicao ? ` · condição: ${condicao}` : ''} · ensaio enquanto o P2S for oficial</p>
         </div>
         {info.faturavel && info.saldo > 0.009 && !editando && (

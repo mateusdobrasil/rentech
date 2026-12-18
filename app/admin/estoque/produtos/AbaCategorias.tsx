@@ -171,7 +171,7 @@ export default function AbaCategorias({ accessToken, onMudou }: { accessToken: s
               return [
                 <tr key={c.id} className={`${tab.linha} cursor-pointer ${!c.ativo ? 'opacity-60' : ''}`} onClick={() => alternar(c.id)}>
                   <td className={`${tab.td} font-mono font-semibold`}><Icone emoji={aberta ? '▾' : '▸'} /> {doisDig(c.numero)}</td>
-                  <td className={tab.td}><span className="font-semibold text-navy">{c.nome}</span> <span className="ml-1 inline-flex gap-1">{selos(c)}</span></td>
+                  <td className={tab.td}><span className="font-semibold text-title">{c.nome}</span> <span className="ml-1 inline-flex gap-1">{selos(c)}</span></td>
                   <td className={tab.td}>{emp ? <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium ${corSeloEmpresa(c.empresa_id)}`}>{emp}</span> : <span className="text-[12px] text-subtle">—</span>}</td>
                   <td className={`${tab.td} ${tab.num}`}>{c.subcategorias.length}</td>
                   <td className={`${tab.td} ${tab.num}`}>{c.qtdProdutos}</td>

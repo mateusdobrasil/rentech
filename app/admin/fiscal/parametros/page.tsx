@@ -42,7 +42,7 @@ export default function ParametrosFiscaisPage() {
       <div className="max-w-7xl mx-auto space-y-4">
         <CabecalhoFiscal titulo="Parâmetros Fiscais" subtitulo="Ambiente, regime, códigos da NFS-e (contabilidade), operações da NF-e e dados do MDF-e." emissoras={emissoras} ativaId={emissora?.id ?? null} onEscolher={setEmpresaId} />
         {!info ? <p className="text-sm text-muted">Carregando…</p>
-          : !emissoras.length ? <div className="bg-white border border-line rounded-lg p-6 text-sm text-muted">Nenhuma empresa sua emite nota fiscal pelo sistema (só a Rentech).</div>
+          : !emissoras.length ? <div className="bg-surface border border-line rounded-lg p-6 text-sm text-muted">Nenhuma empresa sua emite nota fiscal pelo sistema (só a Rentech).</div>
           : <Parametros key={emissora.id + ':' + recarregar} empresaId={emissora.id} info={info} tok={accessToken as string} onSalvo={() => setRecarregar(v => v + 1)} />}
       </div>
     </div>
@@ -88,20 +88,20 @@ function Parametros({ empresaId, info, tok, onSalvo }: { empresaId: number; info
   const setOp = (k: number, c: string, v: string) => setOps(l => l.map((o, i) => (i === k ? { ...o, [c]: v } : o)));
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-xl border border-line shadow-sm p-4 space-y-4">
+      <div className="bg-surface rounded-xl border border-line shadow-sm p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-navy">{empresa?.nome} — emissão</h2>
+          <h2 className="text-sm font-semibold text-title">{empresa?.nome} — emissão</h2>
           <div className="flex flex-wrap gap-3">
           <label className="text-xs flex items-center gap-2"><span className={lbl}>Regime</span>
-            <select value={p.regime || 'SIMPLES_NACIONAL'} onChange={e => setP((x: any) => ({ ...x, regime: e.target.value }))} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+            <select value={p.regime || 'SIMPLES_NACIONAL'} onChange={e => setP((x: any) => ({ ...x, regime: e.target.value }))} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               <option value="SIMPLES_NACIONAL">Simples Nacional</option><option value="LUCRO_PRESUMIDO">Lucro Presumido</option>
             </select>
           </label>
           <label className="text-xs flex items-center gap-2"><span className={lbl}>Lucro Presumido a partir de</span>
-            <input type="date" value={p.lucro_presumido_desde || ''} onChange={e => setP((x: any) => ({ ...x, lucro_presumido_desde: e.target.value }))} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+            <input type="date" value={p.lucro_presumido_desde || ''} onChange={e => setP((x: any) => ({ ...x, lucro_presumido_desde: e.target.value }))} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           </label>
           <label className="text-xs flex items-center gap-2"><span className={lbl}>Ambiente</span>
-            <select value={p.ambiente} onChange={e => setP((x: any) => ({ ...x, ambiente: e.target.value }))} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+            <select value={p.ambiente} onChange={e => setP((x: any) => ({ ...x, ambiente: e.target.value }))} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               <option value="HOMOLOGACAO">Homologação (teste)</option><option value="PRODUCAO">Produção (valor fiscal)</option>
             </select>
           </label>
@@ -110,7 +110,7 @@ function Parametros({ empresaId, info, tok, onSalvo }: { empresaId: number; info
         <p className="text-[11px] text-muted">O regime tem de bater com a Prefeitura, a SEFAZ e o cadastro na Focus. Com a data preenchida, o sistema passa sozinho a emitir como Lucro Presumido nesse dia (antes dela a SEFAZ recusa CST e exige CSOSN) — lembre de mudar o regime também no painel da Focus.</p>
         <div className="flex flex-wrap items-center gap-3">
           <label className="text-xs flex items-center gap-2"><span className={lbl}>Rota da NFS-e</span>
-            <select value={p.nfse_rota || 'NACIONAL'} onChange={e => setP((x: any) => ({ ...x, nfse_rota: e.target.value }))} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+            <select value={p.nfse_rota || 'NACIONAL'} onChange={e => setP((x: any) => ({ ...x, nfse_rota: e.target.value }))} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               <option value="NACIONAL">Sistema Nacional da NFS-e (padrão)</option><option value="MUNICIPAL">Prefeitura de SP (antiga)</option>
             </select>
           </label>
@@ -179,8 +179,8 @@ function Parametros({ empresaId, info, tok, onSalvo }: { empresaId: number; info
         <div className="flex justify-end"><button onClick={salvar} disabled={salvando} className={botaoCls('primario')}>Salvar parâmetros</button></div>
       </div>
 
-      <div className="bg-white rounded-xl border border-line shadow-sm p-4 space-y-3">
-        <h2 className="text-sm font-semibold text-navy">Operações da NF-e <span className="text-[11px] font-semibold normal-case text-subtle">— valem para todas as empresas</span></h2>
+      <div className="bg-surface rounded-xl border border-line shadow-sm p-4 space-y-3">
+        <h2 className="text-sm font-semibold text-title">Operações da NF-e <span className="text-[11px] font-semibold normal-case text-subtle">— valem para todas as empresas</span></h2>
         <p className="text-xs text-muted">CST/alíquotas valem no Lucro Presumido; CSOSN e PIS/COFINS (Simples) valem enquanto a empresa for do Simples. Ponto de partida — o contador confere antes de ir para produção.</p>
         {ops.map((o, k) => (
           <div key={o.codigo} className="border border-line rounded-lg p-3 space-y-2">

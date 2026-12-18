@@ -223,10 +223,10 @@ export default function InventarioPage() {
 
           {/* ===================== LISTA ===================== */}
           {!inv && (
-            <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+            <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
                 <div>
-                  <h2 className="text-base font-semibold text-navy">Inventários</h2>
+                  <h2 className="text-base font-semibold text-title">Inventários</h2>
                   <p className="text-xs text-muted">Geral (na virada do P2S) ou parcial, por local e/ou categorias. O que está em locação não é contado no depósito.</p>
                 </div>
                 <button onClick={abrirNovo} disabled={!empresas.length} className={botaoCls('primario', 'sm')}>+ Novo inventário</button>
@@ -240,7 +240,7 @@ export default function InventarioPage() {
                     return (
                       <button key={i.id} onClick={() => abrir(i.id)} className="w-full text-left border border-line hover:border-accent rounded-lg p-3 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-navy">#{i.id} · {i.nome}</p>
+                          <p className="font-bold text-title">#{i.id} · {i.nome}</p>
                           <p className="text-[11px] text-muted">
                             <span className={`font-semibold px-1.5 py-0.5 rounded-full mr-1 ${corSeloEmpresa(i.empresa_id)}`}>{nomeEmpresa(i.empresa_id)}</span>
                             {i.local ? `local ${i.local} · ` : ''}{i.categorias?.length ? `${i.categorias.length} categoria(s) · ` : 'todas as categorias · '}
@@ -263,10 +263,10 @@ export default function InventarioPage() {
           {/* ===================== DETALHE ===================== */}
           {inv && (
             <>
-              <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+              <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
                 <div className="flex flex-col md:flex-row justify-between items-start gap-3">
                   <div>
-                    <h1 className="text-xl font-semibold text-navy">#{inv.id} · {inv.nome}</h1>
+                    <h1 className="text-xl font-semibold text-title">#{inv.id} · {inv.nome}</h1>
                     <p className="text-xs text-muted">
                       <span className={`font-semibold px-1.5 py-0.5 rounded-full mr-1 text-[11px] ${corSeloEmpresa(inv.empresa_id)}`}>{nomeEmpresa(inv.empresa_id)}</span>
                       {inv.local ? `Local ${inv.local}` : 'Todos os locais'} · {inv.categorias?.length ? inv.categorias.join(', ') : 'todas as categorias'}
@@ -287,7 +287,7 @@ export default function InventarioPage() {
                 </div>
               </div>
 
-              <div className="flex rounded-lg border border-line-strong overflow-hidden bg-white">
+              <div className="flex rounded-lg border border-line-strong overflow-hidden bg-surface">
                 {([['contar', '🔢 Contar'], ['qr', '📷 Patrimônios'], ['divergencias', `⚠ Divergências (${comDif.length + naoLidos.length + desconhecidos.length})`]] as [Aba, string][]).map(([a, r]) => (
                   <button key={a} onClick={() => setAba(a)} className={`flex-1 py-3 text-xs font-bold ${aba === a ? 'bg-navy text-white' : 'text-muted'}`}>{comIcones(r)}</button>
                 ))}
@@ -295,14 +295,14 @@ export default function InventarioPage() {
 
               {/* ---------- CONTAR ---------- */}
               {aba === 'contar' && (
-                <div className="bg-white rounded-xl border border-line shadow-sm p-3 md:p-5 space-y-3">
+                <div className="bg-surface rounded-xl border border-line shadow-sm p-3 md:p-5 space-y-3">
                   <div className="flex flex-wrap gap-2 items-center">
-                    <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar produto ou código..." className="text-sm flex-1 min-w-[180px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
-                    <select value={categoria} onChange={e => setCategoria(e.target.value)} className="text-[13px] max-w-[180px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                    <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar produto ou código..." className="text-sm flex-1 min-w-[180px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                    <select value={categoria} onChange={e => setCategoria(e.target.value)} className="text-[13px] max-w-[180px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                       <option value="">Todas as categorias</option>
                       {categoriasInv.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
-                    <select value={filtro} onChange={e => setFiltro(e.target.value as any)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                    <select value={filtro} onChange={e => setFiltro(e.target.value as any)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                       <option value="pendentes">Não contados</option><option value="contados">Contados</option><option value="todos">Todos</option>
                     </select>
                     <label className="flex items-center gap-1.5 text-[12px] font-medium text-muted"><input type="checkbox" checked={cega} onChange={e => setCega(e.target.checked)} />Contagem cega</label>
@@ -313,7 +313,7 @@ export default function InventarioPage() {
                     {visiveis.slice(0, 300).map(i => (
                       <div key={i.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center gap-2">
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-sm text-navy">{i.nome}</p>
+                          <p className="font-semibold text-sm text-title">{i.nome}</p>
                           <p className="text-[11px] text-subtle">
                             {[i.codigo, i.unidade, i.categoria].filter(Boolean).join(' · ')}
                             {!cega && <> · esperado <strong>{fmt(esperado(i))}</strong>{i.em_locacao ? ` (saldo ${fmt(i.saldo_sistema)} − ${fmt(i.em_locacao)} em locação)` : ''}</>}
@@ -343,7 +343,7 @@ export default function InventarioPage() {
 
               {/* ---------- PATRIMÔNIOS (QR) ---------- */}
               {aba === 'qr' && (
-                <div className="bg-white rounded-xl border border-line shadow-sm p-3 md:p-5 space-y-3">
+                <div className="bg-surface rounded-xl border border-line shadow-sm p-3 md:p-5 space-y-3">
                   {aberto ? <LeitorQR onLer={lerQR} /> : <p className="text-xs text-muted">Inventário encerrado — só consulta.</p>}
                   {msgQR && <p className={`text-sm font-semibold rounded-lg p-3 border ${msgQR.tipo === 'ok' ? 'bg-green-50 border-green-200 text-green-700' : msgQR.tipo === 'aviso' ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-red-50 border-red-200 text-red-700'}`}>{msgQR.texto}</p>}
                   <div className="grid md:grid-cols-2 gap-4">
@@ -355,7 +355,7 @@ export default function InventarioPage() {
                           return (
                             <li key={i.id} className="flex justify-between px-3 py-2 gap-2">
                               <span className="truncate">{i.nome}</span>
-                              <span className={`font-bold whitespace-nowrap ${c === e ? 'text-emerald-700' : c > e ? 'text-blue-700' : 'text-navy'}`}>{c} / {fmt(e)}</span>
+                              <span className={`font-bold whitespace-nowrap ${c === e ? 'text-emerald-700' : c > e ? 'text-blue-700' : 'text-title'}`}>{c} / {fmt(e)}</span>
                             </li>
                           );
                         })}
@@ -367,7 +367,7 @@ export default function InventarioPage() {
                       <ul className="text-xs divide-y divide-surface-muted border border-line rounded-lg max-h-80 overflow-y-auto">
                         {[...pecas].reverse().slice(0, 100).map(p => (
                           <li key={p.id} className="flex justify-between px-3 py-1.5 gap-2">
-                            <span className={p.patrimonio_id ? 'font-semibold text-navy' : 'font-semibold text-amber-700'}>{p.numero || p.codigo}{!p.patrimonio_id && ' (desconhecido)'}</span>
+                            <span className={p.patrimonio_id ? 'font-semibold text-title' : 'font-semibold text-amber-700'}>{p.numero || p.codigo}{!p.patrimonio_id && ' (desconhecido)'}</span>
                             <span className="text-subtle whitespace-nowrap">{p.lido_por}{aberto && <button onClick={() => removerPeca(p)} className="ml-2 text-red-400 font-semibold">desfazer</button>}</span>
                           </li>
                         ))}
@@ -382,12 +382,12 @@ export default function InventarioPage() {
               {aba === 'divergencias' && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <div className="bg-white p-4 rounded-xl border border-line"><p className="text-xl font-bold text-navy">{comDif.filter(l => l.diferenca < 0).length}</p><p className="text-[12px] font-medium text-muted">Produtos com falta</p></div>
-                    <div className="bg-white p-4 rounded-xl border border-line"><p className="text-xl font-bold text-navy">{comDif.filter(l => l.diferenca > 0).length}</p><p className="text-[12px] font-medium text-muted">Produtos com sobra</p></div>
-                    <div className="bg-white p-4 rounded-xl border border-line"><p className={`text-xl font-bold ${valorDif < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(valorDif)}</p><p className="text-[12px] font-medium text-muted">Diferença em valor (reposição)</p></div>
-                    <div className="bg-white p-4 rounded-xl border border-line"><p className="text-xl font-bold text-amber-600">{itens.length - contados.length}</p><p className="text-[12px] font-medium text-muted">Ainda não contados</p></div>
+                    <div className="bg-surface p-4 rounded-xl border border-line"><p className="text-xl font-bold text-title">{comDif.filter(l => l.diferenca < 0).length}</p><p className="text-[12px] font-medium text-muted">Produtos com falta</p></div>
+                    <div className="bg-surface p-4 rounded-xl border border-line"><p className="text-xl font-bold text-title">{comDif.filter(l => l.diferenca > 0).length}</p><p className="text-[12px] font-medium text-muted">Produtos com sobra</p></div>
+                    <div className="bg-surface p-4 rounded-xl border border-line"><p className={`text-xl font-bold ${valorDif < 0 ? 'text-red-600' : 'text-emerald-700'}`}>{formatarMoeda(valorDif)}</p><p className="text-[12px] font-medium text-muted">Diferença em valor (reposição)</p></div>
+                    <div className="bg-surface p-4 rounded-xl border border-line"><p className="text-xl font-bold text-amber-600">{itens.length - contados.length}</p><p className="text-[12px] font-medium text-muted">Ainda não contados</p></div>
                   </div>
-                  <div className="bg-white rounded-xl border border-line shadow-sm p-3 md:p-5">
+                  <div className="bg-surface rounded-xl border border-line shadow-sm p-3 md:p-5">
                     <label className="flex items-center gap-2 text-[12px] font-medium text-muted mb-2"><input type="checkbox" checked={soDiferenca} onChange={e => setSoDiferenca(e.target.checked)} />Só com diferença</label>
                     <div className="overflow-x-auto">
                       <table className={tab.tabela}>
@@ -397,7 +397,7 @@ export default function InventarioPage() {
                         <tbody>
                           {(soDiferenca ? comDif : linhasDiv).sort((a, b) => Math.abs(b.diferenca * (b.valor_unitario || 1)) - Math.abs(a.diferenca * (a.valor_unitario || 1))).map(l => (
                             <tr key={l.id} className={tab.linha}>
-                              <td className="px-3 py-2"><p className="font-semibold text-navy">{l.nome}</p><p className="text-[11px] text-subtle">{[l.codigo, l.contado_por].filter(Boolean).join(' · ')}</p></td>
+                              <td className="px-3 py-2"><p className="font-semibold text-title">{l.nome}</p><p className="text-[11px] text-subtle">{[l.codigo, l.contado_por].filter(Boolean).join(' · ')}</p></td>
                               <td className="px-3 py-2 text-right">{fmt(l.saldo_sistema)}</td>
                               <td className="px-3 py-2 text-right text-muted">{fmt(l.em_locacao)}</td>
                               <td className="px-3 py-2 text-right">{fmt(l.esperado)}</td>
@@ -411,7 +411,7 @@ export default function InventarioPage() {
                     </div>
                   </div>
                   {(naoLidos.length > 0 || desconhecidos.length > 0) && (
-                    <div className="bg-white rounded-xl border border-line shadow-sm p-3 md:p-5 grid md:grid-cols-2 gap-4 text-xs">
+                    <div className="bg-surface rounded-xl border border-line shadow-sm p-3 md:p-5 grid md:grid-cols-2 gap-4 text-xs">
                       <div>
                         <p className="text-[11px] font-semibold text-red-600 mb-1">Patrimônios não lidos ({naoLidos.length})</p>
                         <p className="text-[11px] text-subtle mb-1">Se o produto tem peças em locação, parte deles pode estar com cliente.</p>

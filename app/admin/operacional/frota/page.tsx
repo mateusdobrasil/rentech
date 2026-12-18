@@ -600,7 +600,7 @@ export default function VisualizacaoFrota() {
           {loading ? (
             <div className="text-center py-12 text-subtle font-semibold text-sm">Carregando frota...</div>
           ) : veiculos.length === 0 ? (
-            <div className="text-center py-12 text-subtle font-semibold text-sm bg-white rounded-lg border border-dashed border-line-strong">Nenhum veículo disponível para visualização no momento.</div>
+            <div className="text-center py-12 text-subtle font-semibold text-sm bg-surface rounded-lg border border-dashed border-line-strong">Nenhum veículo disponível para visualização no momento.</div>
           ) : (
             <div className="flex flex-col md:flex-row gap-5 flex-grow min-h-0">
               {/* SIDEBAR: busca, filtros e lista de veículos */}
@@ -608,13 +608,13 @@ export default function VisualizacaoFrota() {
                 <input
                   type="text"
                   placeholder="Buscar..."
-                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                 />
                 <div className="flex gap-2">
                   <select
-                    className="flex-1 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                    className="flex-1 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={filtroStatus}
                     onChange={(e) => setFiltroStatus(e.target.value)}
                   >
@@ -622,7 +622,7 @@ export default function VisualizacaoFrota() {
                     {STATUS_VEICULO.map(s => <option key={s} value={s}>{s}</option>)}
                   </select>
                   <select
-                    className="flex-1 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                    className="flex-1 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={filtroPropriedade}
                     onChange={(e) => setFiltroPropriedade(e.target.value)}
                   >
@@ -631,7 +631,7 @@ export default function VisualizacaoFrota() {
                   </select>
                 </div>
                 <select
-                  className="text-[13px] cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="text-[13px] cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroEmpresaId ?? ''}
                   onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                   disabled={empresasCatalogoVisivel.length <= 1}
@@ -640,7 +640,7 @@ export default function VisualizacaoFrota() {
                   {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                 </select>
 
-                <div className="bg-white rounded-lg border border-line shadow-sm overflow-y-auto flex-grow max-h-[70vh] md:max-h-none divide-y divide-surface-muted">
+                <div className="bg-surface rounded-lg border border-line shadow-sm overflow-y-auto flex-grow max-h-[70vh] md:max-h-none divide-y divide-surface-muted">
                   {veiculosFiltrados.length === 0 ? (
                     <p className="text-center text-subtle text-xs font-semibold p-6">Nenhum veículo encontrado.</p>
                   ) : (
@@ -664,7 +664,7 @@ export default function VisualizacaoFrota() {
                           })()}
                         </span>
                         <div className="min-w-0 flex-grow">
-                          <p className="font-medium text-navy text-xs truncate">{v.apelido}</p>
+                          <p className="font-medium text-title text-xs truncate">{v.apelido}</p>
                           <p className="text-[12px] text-muted font-medium">{v.placa}</p>
                         </div>
                         <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded-full border flex-shrink-0 ${COR_STATUS[v.status] || COR_STATUS['INATIVO']}`}>{v.status}</span>
@@ -675,7 +675,7 @@ export default function VisualizacaoFrota() {
               </div>
 
               {/* FICHA COMPLETA DO VEÍCULO SELECIONADO */}
-              <div className="flex-grow bg-white rounded-xl border border-line shadow-sm overflow-y-auto">
+              <div className="flex-grow bg-surface rounded-xl border border-line shadow-sm overflow-y-auto">
                 {!veiculoDetalhe ? (
                   <div className="h-full flex items-center justify-center text-subtle text-sm font-semibold p-12 text-center">Selecione um veículo na lista ao lado para ver a ficha completa.</div>
                 ) : (
@@ -692,10 +692,10 @@ export default function VisualizacaoFrota() {
       {/* ============================================================================ */}
       {abaAtiva === 'manutencao' && (
         <div className="px-4 md:px-8 py-6 flex-grow flex flex-col">
-          <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
+          <div className="bg-surface p-4 rounded-lg shadow-sm border border-line flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
             <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
               <select
-                className="w-full md:w-96 text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="w-full md:w-96 text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={filtroManutencaoVeiculoId}
                 onChange={(e) => setFiltroManutencaoVeiculoId(e.target.value)}
               >
@@ -703,7 +703,7 @@ export default function VisualizacaoFrota() {
                 {veiculosFiltrados.map(v => <option key={v.id} value={v.id}>{v.apelido} ({v.placa})</option>)}
               </select>
               <select
-                className="text-[13px] cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="text-[13px] cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={filtroEmpresaId ?? ''}
                 onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                 disabled={empresasCatalogoVisivel.length <= 1}
@@ -716,7 +716,7 @@ export default function VisualizacaoFrota() {
             <div className="flex gap-2 w-full md:w-auto">
               <button
                 onClick={() => setModalTipos(true)}
-                className="flex-1 md:flex-none bg-line hover:bg-line-strong text-navy px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong"
+                className="flex-1 md:flex-none bg-line hover:bg-line-strong text-title px-4 py-3 rounded-lg font-bold text-xs transition-colors shadow-sm border border-line-strong"
               >
                 <Icone emoji="🏷️" /> Tipos
               </button>
@@ -734,7 +734,7 @@ export default function VisualizacaoFrota() {
           {loading ? (
             <div className="text-center py-12 text-subtle font-semibold text-sm">Carregando manutenções...</div>
           ) : (
-            <div className="bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+            <div className="bg-surface rounded-lg shadow-sm border border-line flex-grow overflow-auto">
               <table className={`${tab.tabela} min-w-[1000px]`}>
                 <thead className="sticky top-0 z-10">
                   <tr className={tab.cabecalho}>
@@ -763,9 +763,9 @@ export default function VisualizacaoFrota() {
                           className="cursor-pointer transition-colors hover:bg-surface-alt"
                           title="Clique para ver os detalhes"
                         >
-                          <td className="p-4 font-medium text-navy text-[11px] truncate max-w-[170px]" title={getVeiculoNome(m.veiculo_id)}>{getVeiculoNome(m.veiculo_id)}</td>
+                          <td className="p-4 font-medium text-title text-[11px] truncate max-w-[170px]" title={getVeiculoNome(m.veiculo_id)}>{getVeiculoNome(m.veiculo_id)}</td>
                           <td className="p-4"><span className="bg-line text-muted font-medium px-2 py-1 rounded text-[11px]">{m.tipo}</span></td>
-                          <td className="p-4 font-semibold text-navy">{new Date(`${m.data}T00:00:00`).toLocaleDateString('pt-BR')}</td>
+                          <td className="p-4 font-semibold text-title">{new Date(`${m.data}T00:00:00`).toLocaleDateString('pt-BR')}</td>
                           <td className="p-4 text-center text-muted font-medium">{m.km_atual ? `${m.km_atual.toLocaleString('pt-BR')} km` : '-'}</td>
                           <td className="p-4 text-center font-semibold text-ink">{m.custo ? m.custo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '-'}</td>
                           <td className="p-4 text-muted">{m.fornecedor || '-'}</td>
@@ -797,18 +797,18 @@ export default function VisualizacaoFrota() {
       {/* ============================================================================ */}
       {abaAtiva === 'checklists' && (
         <div className="px-4 md:px-8 py-6 flex-grow flex flex-col">
-          <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col md:flex-row gap-3 justify-between items-center mb-6">
+          <div className="bg-surface p-4 rounded-lg shadow-sm border border-line flex flex-col md:flex-row gap-3 justify-between items-center mb-6">
             <input
               type="text"
               value={checklistBusca}
               onChange={(e) => { setChecklistBusca(e.target.value); setChecklistPagina(0); }}
               placeholder="Buscar por motorista ou destino..."
-              className="w-full md:flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+              className="w-full md:flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             />
             <select
               value={checklistFiltroStatus}
               onChange={(e) => { setChecklistFiltroStatus(e.target.value); setChecklistPagina(0); }}
-              className="w-full md:w-56 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+              className="w-full md:w-56 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             >
               <option value="">Todos os status</option>
               <option value="EM_ANDAMENTO">Em Andamento</option>
@@ -818,16 +818,16 @@ export default function VisualizacaoFrota() {
               value={filtroEmpresaId ?? ''}
               onChange={(e) => { setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null); setChecklistPagina(0); }}
               disabled={empresasCatalogoVisivel.length <= 1}
-              className="w-full md:w-56 text-[13px] cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+              className="w-full md:w-56 text-[13px] cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             >
               {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           </div>
 
-          <div className="bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto relative min-h-[160px]">
+          <div className="bg-surface rounded-lg shadow-sm border border-line flex-grow overflow-auto relative min-h-[160px]">
             {checklistLoading && (
-              <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
+              <div className="absolute inset-0 bg-surface/70 flex items-center justify-center z-10">
                 <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
               </div>
             )}
@@ -849,8 +849,8 @@ export default function VisualizacaoFrota() {
                 ) : (
                   checklistsVeiculo.map(c => (
                     <tr key={c.id} onClick={() => abrirPreviewChecklist(c)} className="cursor-pointer transition-colors hover:bg-surface-alt" title="Clique para ver os detalhes">
-                      <td className="p-4 font-bold text-navy">{gerarNumeroChecklist(c.numero)}</td>
-                      <td className="p-4 font-semibold text-navy text-[11px] truncate max-w-[170px]" title={getVeiculoNome(c.veiculo_id)}>{getVeiculoNome(c.veiculo_id)}</td>
+                      <td className="p-4 font-bold text-title">{gerarNumeroChecklist(c.numero)}</td>
+                      <td className="p-4 font-semibold text-title text-[11px] truncate max-w-[170px]" title={getVeiculoNome(c.veiculo_id)}>{getVeiculoNome(c.veiculo_id)}</td>
                       <td className="p-4 text-muted font-semibold">{c.motorista_nome}</td>
                       <td className="p-4 text-muted">
                         {formatarDataHoraBR(c.saida_em)}
@@ -874,13 +874,13 @@ export default function VisualizacaoFrota() {
           </div>
 
           <div className="flex justify-between items-center mt-4">
-            <button onClick={() => setChecklistPagina(p => Math.max(0, p - 1))} disabled={checklistPagina === 0 || checklistLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
+            <button onClick={() => setChecklistPagina(p => Math.max(0, p - 1))} disabled={checklistPagina === 0 || checklistLoading} className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
               <Icone emoji="⬅" /> Anterior
             </button>
             <span className="text-xs font-semibold text-muted">
               Página {checklistTotal === 0 ? 0 : checklistPagina + 1} de {Math.max(1, Math.ceil(checklistTotal / TAMANHO_PAGINA_CHECKLIST))}
             </span>
-            <button onClick={() => setChecklistPagina(p => p + 1)} disabled={(checklistPagina + 1) * TAMANHO_PAGINA_CHECKLIST >= checklistTotal || checklistLoading} className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
+            <button onClick={() => setChecklistPagina(p => p + 1)} disabled={(checklistPagina + 1) * TAMANHO_PAGINA_CHECKLIST >= checklistTotal || checklistLoading} className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">
               Próxima <Icone emoji="➡" />
             </button>
           </div>
@@ -892,7 +892,7 @@ export default function VisualizacaoFrota() {
       {/* ============================================================================ */}
       {previewChecklist && (
         <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
                 <h3 className="font-bold text-sm"><Icone emoji="✅" /> {gerarNumeroChecklist(previewChecklist.numero)}</h3>
@@ -927,7 +927,7 @@ export default function VisualizacaoFrota() {
                     )}
                     <ul className="space-y-1">
                       {previewChecklistItens.filter(i => i.etapa === 'SAIDA').map(i => (
-                        <li key={i.id} className="flex items-center gap-2 text-sm text-navy font-medium">
+                        <li key={i.id} className="flex items-center gap-2 text-sm text-title font-medium">
                           <span>{i.marcado ? <><Icone emoji="✅" /></> : <><Icone emoji="⬜" /></>}</span> {i.descricao}
                         </li>
                       ))}
@@ -948,7 +948,7 @@ export default function VisualizacaoFrota() {
                         </div>
                         <ul className="space-y-1">
                           {previewChecklistItens.filter(i => i.etapa === 'RETORNO').map(i => (
-                            <li key={i.id} className="flex items-center gap-2 text-sm text-navy font-medium">
+                            <li key={i.id} className="flex items-center gap-2 text-sm text-title font-medium">
                               <span>{i.marcado ? <><Icone emoji="✅" /></> : <><Icone emoji="⬜" /></>}</span> {i.descricao}
                             </li>
                           ))}
@@ -965,7 +965,7 @@ export default function VisualizacaoFrota() {
                         {previewChecklistAvarias.map(a => (
                           <div key={a.id} className="bg-surface-alt border border-line rounded-lg p-3">
                             <p className="text-[12px] font-medium text-subtle mb-1">{a.etapa === 'SAIDA' ? 'Saída' : 'Retorno'} · {formatarDataHoraBR(a.created_at)}</p>
-                            <p className="text-sm text-navy font-medium">{a.descricao}</p>
+                            <p className="text-sm text-title font-medium">{a.descricao}</p>
                             {a.foto_url && (
                               <a href={a.foto_url} target="_blank" rel="noopener noreferrer" className="inline-block mt-2">
                                 <img src={a.foto_url} alt="Foto da avaria" className="max-h-40 rounded-lg border border-line" />
@@ -980,8 +980,8 @@ export default function VisualizacaoFrota() {
               )}
             </div>
 
-            <div className="p-5 border-t border-line bg-white flex-shrink-0">
-              <button onClick={() => setPreviewChecklist(null)} className="w-full py-3 bg-line text-navy font-semibold text-xs rounded-lg hover:bg-line-strong transition-colors">
+            <div className="p-5 border-t border-line bg-surface flex-shrink-0">
+              <button onClick={() => setPreviewChecklist(null)} className="w-full py-3 bg-line text-title font-semibold text-xs rounded-lg hover:bg-line-strong transition-colors">
                 Fechar
               </button>
             </div>
@@ -994,7 +994,7 @@ export default function VisualizacaoFrota() {
       {/* ============================================================================ */}
       {modalManutencao.open && modalManutencao.m && (
         <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
                 <h3 className="font-bold text-sm">{modalManutencao.isNew ? <><Icone emoji="🔧" /> Nova Manutenção</> : <><Icone emoji="✏️" /> Editar Manutenção</>}</h3>
@@ -1007,59 +1007,59 @@ export default function VisualizacaoFrota() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Tipo</label>
-                  <select className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.tipo || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, tipo: e.target.value } })}>
+                  <select className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.tipo || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, tipo: e.target.value } })}>
                     {tiposManutencao.length === 0 && <option value="">-- Cadastre um tipo em "Tipos" --</option>}
                     {tiposManutencao.map(t => <option key={t.id} value={t.nome}>{t.nome}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Data</label>
-                  <input type="date" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.data || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, data: e.target.value } })} />
+                  <input type="date" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.data || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, data: e.target.value } })} />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">KM Atual</label>
-                  <input type="number" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.km_atual ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, km_atual: e.target.value ? parseFloat(e.target.value) : undefined } })} />
+                  <input type="number" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.km_atual ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, km_atual: e.target.value ? parseFloat(e.target.value) : undefined } })} />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Custo (R$)</label>
-                  <CampoMoeda className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-white" valor={modalManutencao.m.custo ?? null} onChange={v => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, custo: v ?? undefined } })} />
+                  <CampoMoeda className="w-full p-2.5 border border-line-strong rounded-lg outline-none focus:border-accent text-sm bg-surface" valor={modalManutencao.m.custo ?? null} onChange={v => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, custo: v ?? undefined } })} />
                 </div>
               </div>
 
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Oficina / Fornecedor</label>
-                <input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.fornecedor || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, fornecedor: up(e.target.value) } })} />
+                <input type="text" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.fornecedor || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, fornecedor: up(e.target.value) } })} />
               </div>
 
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Descrição</label>
-                <textarea rows={3} className="w-full text-sm resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.descricao || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, descricao: up(e.target.value) } })} />
+                <textarea rows={3} className="w-full text-sm resize-none py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.descricao || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, descricao: up(e.target.value) } })} />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Próxima Manutenção (Data)</label>
-                  <input type="date" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.proxima_data || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, proxima_data: e.target.value } })} />
+                  <input type="date" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.proxima_data || ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, proxima_data: e.target.value } })} />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Próxima Manutenção (KM)</label>
-                  <input type="number" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.proxima_km ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, proxima_km: e.target.value ? parseFloat(e.target.value) : undefined } })} />
+                  <input type="number" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" value={modalManutencao.m.proxima_km ?? ''} onChange={e => setModalManutencao({ ...modalManutencao, m: { ...modalManutencao.m, proxima_km: e.target.value ? parseFloat(e.target.value) : undefined } })} />
                 </div>
               </div>
 
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Anexar Nota Fiscal / Comprovante</label>
-                <input type="file" accept=".pdf,image/*" className="w-full p-1.5 border border-line-strong rounded-lg outline-none text-xs bg-white" onChange={e => setArquivoAnexo(e.target.files?.[0] || null)} />
+                <input type="file" accept=".pdf,image/*" className="w-full p-1.5 border border-line-strong rounded-lg outline-none text-xs bg-surface" onChange={e => setArquivoAnexo(e.target.files?.[0] || null)} />
                 {modalManutencao.m.anexo_url && !arquivoAnexo && (
                   <a href={modalManutencao.m.anexo_url} target="_blank" rel="noopener noreferrer" className="text-[11px] text-accent font-semibold underline mt-1 inline-block"><Icone emoji="📎" /> Ver anexo atual</a>
                 )}
               </div>
             </div>
 
-            <div className="p-5 border-t border-line bg-white flex-shrink-0">
+            <div className="p-5 border-t border-line bg-surface flex-shrink-0">
               <button onClick={salvarManutencao} disabled={enviando} className={`${botaoCls('sucesso', 'md')} w-full`}>
                 {enviando ? <><Icone emoji="⏳" /> Enviando...</> : modalManutencao.isNew ? <><Icone emoji="💾" /> Registrar Manutenção</> : <><Icone emoji="💾" /> Salvar Alterações</>}
               </button>
@@ -1073,7 +1073,7 @@ export default function VisualizacaoFrota() {
       {/* ============================================================================ */}
       {previewManutencao && (
         <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <div>
                 <h3 className="font-bold text-sm"><Icone emoji="🔧" /> {previewManutencao.tipo}</h3>
@@ -1092,7 +1092,7 @@ export default function VisualizacaoFrota() {
 
               <div>
                 <span className="block text-[12px] font-medium text-subtle mb-0.5">Descrição</span>
-                <p className="text-sm font-medium text-navy whitespace-pre-wrap">{previewManutencao.descricao || '—'}</p>
+                <p className="text-sm font-medium text-title whitespace-pre-wrap">{previewManutencao.descricao || '—'}</p>
               </div>
 
               {(previewManutencao.proxima_data || previewManutencao.proxima_km) && (
@@ -1109,8 +1109,8 @@ export default function VisualizacaoFrota() {
               )}
             </div>
 
-            <div className="p-5 border-t border-line bg-white flex-shrink-0 flex gap-3">
-              <button onClick={() => setPreviewManutencao(null)} className="flex-1 py-3 bg-line text-navy font-semibold text-xs rounded-lg hover:bg-line-strong transition-colors">
+            <div className="p-5 border-t border-line bg-surface flex-shrink-0 flex gap-3">
+              <button onClick={() => setPreviewManutencao(null)} className="flex-1 py-3 bg-line text-title font-semibold text-xs rounded-lg hover:bg-line-strong transition-colors">
                 Fechar
               </button>
               {podeGerenciar && (
@@ -1131,20 +1131,20 @@ export default function VisualizacaoFrota() {
       {/* ============================================================================ */}
       {modalTipos && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[85vh]">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[85vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <h3 className="font-bold text-sm"><Icone emoji="🏷️" /> Tipos de Manutenção</h3>
               <button onClick={() => setModalTipos(false)} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
             </div>
 
             <div className="p-6 overflow-y-auto bg-surface-alt">
-              <div className="bg-white p-4 rounded-lg border border-line shadow-sm mb-6">
+              <div className="bg-surface p-4 rounded-lg border border-line shadow-sm mb-6">
                 <h4 className="text-[11px] font-bold text-muted mb-3">Adicionar Novo Tipo</h4>
                 <div className="flex gap-2">
                   <input
                     type="text"
                     placeholder="Ex: TROCA DE FILTRO"
-                    className="flex-grow text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                    className="flex-grow text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={novoTipoNome}
                     onChange={(e) => setNovoTipoNome(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') adicionarTipoManutencao(); }}
@@ -1162,11 +1162,11 @@ export default function VisualizacaoFrota() {
               <h4 className="text-[11px] font-bold text-ink border-b border-line-strong pb-2 mb-3">Tipos Cadastrados</h4>
               <div className="space-y-2">
                 {tiposManutencao.length === 0 ? (
-                  <p className="text-xs text-center text-subtle py-4 bg-white border border-dashed border-line-strong rounded-lg">Nenhum tipo cadastrado ainda.</p>
+                  <p className="text-xs text-center text-subtle py-4 bg-surface border border-dashed border-line-strong rounded-lg">Nenhum tipo cadastrado ainda.</p>
                 ) : (
                   tiposManutencao.map(tipo => (
-                    <div key={tipo.id} className="flex justify-between items-center bg-white p-3 border border-line rounded-lg shadow-sm">
-                      <span className="text-sm font-semibold text-navy">{tipo.nome}</span>
+                    <div key={tipo.id} className="flex justify-between items-center bg-surface p-3 border border-line rounded-lg shadow-sm">
+                      <span className="text-sm font-semibold text-title">{tipo.nome}</span>
                       <button
                         onClick={() => excluirTipoManutencao(tipo)}
                         className="text-red-500 hover:bg-red-50 px-2 py-1 rounded text-xs font-bold transition-colors"
@@ -1186,11 +1186,11 @@ export default function VisualizacaoFrota() {
       {/* DIALOG GERAL DE RESPOSTAS */}
       {dialog.open && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
+          <div className="bg-surface p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4">
             <div className="text-5xl mb-4">
               {dialog.type === 'loading' ? <><Icone emoji="⏳" /></> : dialog.type === 'success' ? <><Icone emoji="✅" /></> : <><Icone emoji="❌" /></>}
             </div>
-            <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-navy'}`}>
+            <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-title'}`}>
               {dialog.title}
             </h3>
             <p className="text-sm text-muted font-medium mb-6">{dialog.msg}</p>
@@ -1212,7 +1212,7 @@ function Campo({ label, valor }: { label: string; valor?: string | number | null
   return (
     <div>
       <span className="block text-[12px] font-medium text-subtle mb-0.5">{label}</span>
-      <span className="block text-sm font-semibold text-navy">{valor || valor === 0 ? valor : '—'}</span>
+      <span className="block text-sm font-semibold text-title">{valor || valor === 0 ? valor : '—'}</span>
     </div>
   );
 }
@@ -1229,7 +1229,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo, onVerManutencoes 
         <div className="flex items-center gap-3">
           <span className="text-4xl">{comIcones(ICONE_TIPO[veiculo.tipo] || <><Icone emoji="🚙" /></>)}</span>
           <div>
-            <h2 className="font-bold text-navy text-lg">{veiculo.apelido}</h2>
+            <h2 className="font-bold text-title text-lg">{veiculo.apelido}</h2>
             <p className="text-xs text-muted font-semibold">{veiculo.placa} · {veiculo.tipo}</p>
           </div>
         </div>

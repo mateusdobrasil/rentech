@@ -95,10 +95,10 @@ export default function EmpresasPage() {
             onSalvou={async id => { await carregar(); setAberta({ tipo: 'empresa', id }); }}
           />
         ) : (
-          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+          <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="p-4 border-b border-line bg-surface-alt flex flex-wrap gap-3 justify-between">
               <input type="text" placeholder="Buscar por nome, razão social ou CNPJ..." value={busca} onChange={e => setBusca(e.target.value)}
-                className="w-full max-w-md text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                className="w-full max-w-md text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <button onClick={() => setAberta({ tipo: 'nova' })} className={botaoCls('primario', 'sm')}>+ Nova empresa</button>
             </div>
 
@@ -109,7 +109,7 @@ export default function EmpresasPage() {
                 {dados.podeCredenciais && (
                   <button onClick={() => setAberta({ tipo: 'sistema' })} className="w-full flex flex-wrap items-center justify-between gap-3 p-4 text-left hover:bg-surface-alt">
                     <div>
-                      <p className="text-sm font-semibold text-navy"><Icone emoji="⚙️" /> Sistema (todas as empresas)</p>
+                      <p className="text-sm font-semibold text-title"><Icone emoji="⚙️" /> Sistema (todas as empresas)</p>
                       <p className="text-[11px] text-muted">Credenciais comuns: WhatsApp, e-mail, PrimeStart, Autentique e Claude.</p>
                     </div>
                     <span className="text-[11px] font-medium text-accent"><Icone emoji="🔐" /> Credenciais ›</span>
@@ -121,7 +121,7 @@ export default function EmpresasPage() {
                     <button onClick={() => setAberta({ tipo: 'empresa', id: e.id })} className="flex-1 min-w-0 text-left">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${corSeloEmpresa(e.id)}`}>{String(e.nome_curto || e.nome)}</span>
-                        <strong className="text-navy font-semibold tracking-tight text-sm">{e.nome}</strong>
+                        <strong className="text-title font-semibold tracking-tight text-sm">{e.nome}</strong>
                         {e.ativo === false && <span className="text-[11px] font-medium text-red-600">Inativa</span>}
                         {e.fonte_recebimentos === 'EXTERNA' && <span className="text-[11px] font-medium text-amber-700">Recebimentos: outra fonte</span>}
                       </div>

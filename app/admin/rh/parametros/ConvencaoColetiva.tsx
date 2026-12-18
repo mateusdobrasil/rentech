@@ -107,7 +107,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
     <div>
       <label className="block text-[12px] font-medium text-muted mb-1">{label}</label>
       <input type="number" min="0" step={opts.step || '1'} value={form?.[k] ?? ''} onChange={campo(k)}
-        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
       {opts.dica && <p className="text-[12px] font-medium text-subtle mt-1">{opts.dica}</p>}
     </div>
   );
@@ -148,12 +148,12 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
             + Nova convenção
           </button>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
           {convencoes.length === 0 && <p className="p-6 text-center text-xs font-semibold text-subtle ">Nenhuma convenção cadastrada.</p>}
           {convencoes.map(c => (
             <div key={c.id} className={`p-4 border-b border-line hover:bg-surface-alt flex justify-between items-center gap-2 ${form?.id === c.id ? 'bg-blue-50' : ''}`}>
               <button onClick={() => { setLeitura(null); setForm({ ...c }); }} className="text-left w-full">
-                <span className="font-semibold text-navy text-sm block">{c.nome}</span>
+                <span className="font-semibold text-title text-sm block">{c.nome}</span>
                 <span className="text-[11px] font-semibold text-muted block">{formatarDataBR(c.vigencia_inicio)} a {formatarDataBR(c.vigencia_fim)}</span>
                 {vigente?.id === c.id && <span className="text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 bg-emerald-100 text-emerald-700"><Icone emoji="✔" /> Vigente</span>}
               </button>
@@ -164,11 +164,11 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
       </aside>
 
       {/* EDITOR / RESUMO */}
-      <main className="flex-grow bg-white p-6 md:p-8 rounded-xl shadow-sm border border-line h-fit">
+      <main className="flex-grow bg-surface p-6 md:p-8 rounded-xl shadow-sm border border-line h-fit">
         {!form ? (
           vigente ? (
             <div className="space-y-4">
-              <h2 className="text-lg font-semibold text-navy border-b-2 border-line pb-4">Vigente: {vigente.nome}</h2>
+              <h2 className="text-lg font-semibold text-title border-b-2 border-line pb-4">Vigente: {vigente.nome}</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                 <div className="p-3 rounded-lg bg-surface-alt border border-line"><b className="text-[12px] text-muted block">Horas extras (mínimo)</b>Semana {vigente.extra_semana_pct}% · Sábado {vigente.extra_sabado_pct}% · Dom/feriado {vigente.extra_dom_fer_pct}%</div>
                 <div className="p-3 rounded-lg bg-surface-alt border border-line"><b className="text-[12px] text-muted block">Início das férias</b>{vigente.ferias_inicio_restrito ? 'Não pode começar sexta, sábado, domingo ou feriado (salvo dia normal de trabalho)' : 'Sem restrição'}</div>
@@ -188,7 +188,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
           )
         ) : (
           <div className="space-y-6">
-            <h2 className="text-lg font-semibold text-navy border-b-2 border-line pb-4">{form.id ? `Editando: ${form.nome}` : 'Nova Convenção'}</h2>
+            <h2 className="text-lg font-semibold text-title border-b-2 border-line pb-4">{form.id ? `Editando: ${form.nome}` : 'Nova Convenção'}</h2>
 
             <div className="border-2 border-dashed border-violet-300 bg-violet-50/60 p-4 rounded-lg space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -217,25 +217,25 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="md:col-span-2">
                 <label className="block text-[12px] font-medium text-muted mb-1">Nome</label>
-                <input type="text" value={form.nome || ''} onChange={campo('nome')} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" placeholder="Convenção Coletiva 2027/2028" />
+                <input type="text" value={form.nome || ''} onChange={campo('nome')} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" placeholder="Convenção Coletiva 2027/2028" />
               </div>
               <div className="md:col-span-2">
                 <label className="block text-[12px] font-medium text-muted mb-1">Sindicatos</label>
-                <input type="text" value={form.sindicato || ''} onChange={campo('sindicato')} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" placeholder="SINDIEVENTOS × SINDIPROM" />
+                <input type="text" value={form.sindicato || ''} onChange={campo('sindicato')} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" placeholder="SINDIEVENTOS × SINDIPROM" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Vigência — início</label>
-                <input type="date" value={form.vigencia_inicio || ''} onChange={campo('vigencia_inicio')} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="date" value={form.vigencia_inicio || ''} onChange={campo('vigencia_inicio')} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Vigência — fim</label>
-                <input type="date" value={form.vigencia_fim || ''} onChange={campo('vigencia_fim')} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="date" value={form.vigencia_fim || ''} onChange={campo('vigencia_fim')} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               {numInput('reajuste_pct', 'Reajuste (%) — informativo', { step: '0.01' })}
             </div>
 
             <div className="border p-5 rounded-lg space-y-3 border-line bg-surface-alt/50">
-              <h3 className="font-bold text-navy text-xs">Horas extras — mínimo da convenção</h3>
+              <h3 className="font-bold text-title text-xs">Horas extras — mínimo da convenção</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {numInput('extra_semana_pct', 'Semana (%)', { step: '0.01' })}
                 {numInput('extra_sabado_pct', 'Sábado (%)', { step: '0.01' })}
@@ -246,7 +246,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
 
             <div className="border p-5 rounded-lg space-y-3 border-teal-200 bg-teal-50/40">
               <h3 className="font-bold text-teal-800 text-xs">Férias</h3>
-              <label className="flex items-center gap-3 font-semibold text-sm text-navy cursor-pointer">
+              <label className="flex items-center gap-3 font-semibold text-sm text-title cursor-pointer">
                 <input type="checkbox" checked={form.ferias_inicio_restrito !== false} onChange={e => setForm(f => ({ ...(f as Form), ferias_inicio_restrito: e.target.checked }))} className="w-4 h-4 accent-teal-600" />
                 Início das férias não pode cair em sexta, sábado, domingo ou feriado
               </label>
@@ -254,7 +254,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
             </div>
 
             <div className="border p-5 rounded-lg space-y-3 border-line bg-surface-alt/50">
-              <h3 className="font-bold text-navy text-xs">Salário e benefícios</h3>
+              <h3 className="font-bold text-title text-xs">Salário e benefícios</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {numInput('piso_salarial', 'Piso salarial (R$)', { step: '0.01', dica: 'Aviso na Ficha quando o salário registrado for menor' })}
                 {numInput('piso_horas_mes', 'Jornada do piso (h/mês)')}
@@ -265,7 +265,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
             </div>
 
             <div className="border p-5 rounded-lg space-y-3 border-line bg-surface-alt/50">
-              <h3 className="font-bold text-navy text-xs">Aviso prévio (Rescisão)</h3>
+              <h3 className="font-bold text-title text-xs">Aviso prévio (Rescisão)</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {numInput('aviso_dias_base', 'Dias base')}
                 {numInput('aviso_dias_por_ano', 'Dias por ano completo')}
@@ -279,7 +279,7 @@ export default function ConvencaoColetiva({ convencoes, accessToken, usuarioAtua
 
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Observações</label>
-              <textarea value={form.observacoes || ''} onChange={campo('observacoes')} rows={form.observacoes && String(form.observacoes).length > 200 ? 10 : 3} className="w-full text-sm py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <textarea value={form.observacoes || ''} onChange={campo('observacoes')} rows={form.observacoes && String(form.observacoes).length > 200 ? 10 : 3} className="w-full text-sm py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
 
             <div className="flex gap-2 justify-end">

@@ -39,19 +39,19 @@ export default function ManuaisHub() {
       <Analytics />
       <div className="w-full max-w-6xl mx-auto px-4 md:px-8 pt-2 pb-8 space-y-8">
         <CabecalhoPagina titulo="Manuais" descricao="Como usar o sistema, passo a passo, com as telas reais."
-          acoes={<input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar manual…" className="w-full md:w-80 h-9 text-sm px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />} />
+          acoes={<input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar manual…" className="w-full md:w-80 h-9 text-sm px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />} />
 
         {GRUPOS.map(g => {
           const itens = visiveis.filter(m => m.grupo === g.grupo);
           if (!itens.length) return null;
           return (
             <section key={g.grupo}>
-              <h2 className="text-xs font-bold text-navy">{g.titulo}</h2>
+              <h2 className="text-xs font-bold text-title">{g.titulo}</h2>
               <p className="text-xs text-muted mb-3">{g.descricao}</p>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {itens.map(m => (
                   <button key={m.slug} onClick={() => router.push(`/admin/manuais/${m.slug}`)}
-                    className="text-left bg-white border border-line hover:border-accent rounded-lg p-5 shadow-sm hover:shadow-md transition-all flex flex-col gap-2">
+                    className="text-left bg-surface border border-line hover:border-accent rounded-lg p-5 shadow-sm hover:shadow-md transition-all flex flex-col gap-2">
                     <div className="flex items-start justify-between gap-2">
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-accent text-[22px]"><Icone emoji={m?.icone} /></span>
                       <span className="flex flex-wrap justify-end gap-1">
@@ -59,7 +59,7 @@ export default function ManuaisHub() {
                         {m.restrito && <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Diretoria</span>}
                       </span>
                     </div>
-                    <h3 className="text-sm font-semibold text-navy">{m.titulo}</h3>
+                    <h3 className="text-sm font-semibold text-title">{m.titulo}</h3>
                     <p className="text-xs text-muted leading-relaxed flex-1">{m.descricao}</p>
                     <p className="text-[11px] font-semibold text-subtle">Atualizado em {formatarDataBR(m.atualizadoEm)}</p>
                   </button>

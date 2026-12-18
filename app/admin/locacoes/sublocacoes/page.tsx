@@ -104,20 +104,20 @@ export default function SublocacoesPage() {
             <>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {kpis.map(k => (
-                  <div key={k.rotulo} className="bg-white p-4 rounded-xl border border-line shadow-sm">
-                    <p className="text-xl font-bold text-navy">{carregando ? '—' : k.valor}</p>
+                  <div key={k.rotulo} className="bg-surface p-4 rounded-xl border border-line shadow-sm">
+                    <p className="text-xl font-bold text-title">{carregando ? '—' : k.valor}</p>
                     <p className="text-[12px] font-medium text-muted mt-1">{k.rotulo}</p>
                   </div>
                 ))}
               </div>
-              <div className="bg-white rounded-xl border border-line shadow-sm p-4 flex flex-col md:flex-row gap-3">
-                <select value={status} onChange={e => setStatus(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+              <div className="bg-surface rounded-xl border border-line shadow-sm p-4 flex flex-col md:flex-row gap-3">
+                <select value={status} onChange={e => setStatus(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">Todas as situações</option>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v.rotulo}</option>)}
                 </select>
-                <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por SL, parceiro, OS, cliente, evento ou equipamento…" className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por SL, parceiro, OS, cliente, evento ou equipamento…" className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
-              <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto relative min-h-[120px]">
-                {carregando && <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10"><div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin" /></div>}
+              <div className="bg-surface rounded-xl border border-line shadow-sm overflow-x-auto relative min-h-[120px]">
+                {carregando && <div className="absolute inset-0 bg-surface/70 flex items-center justify-center z-10"><div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin" /></div>}
                 <table className={tab.tabela}>
                   <thead>
                     <tr className={tab.cabecalho}>
@@ -129,7 +129,7 @@ export default function SublocacoesPage() {
                     {!carregando && !visiveis.length && <tr><td colSpan={8} className="p-8 text-center text-subtle font-semibold text-xs ">Nenhuma sublocação. Elas nascem da falta na OS (“Sublocar o que falta”) ou em “+ Nova sublocação”, sempre vinculadas a uma OS.</td></tr>}
                     {visiveis.map(l => (
                       <tr key={l.id} onClick={() => router.push(`/admin/locacoes/sublocacoes/${l.id}`)} className="border-t border-line hover:bg-surface-alt cursor-pointer">
-                        <td className="px-3 py-2.5 whitespace-nowrap"><span className="font-bold text-navy">{l.numero}</span><span className={`ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(l.empresa_id)}`}>●</span></td>
+                        <td className="px-3 py-2.5 whitespace-nowrap"><span className="font-bold text-title">{l.numero}</span><span className={`ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(l.empresa_id)}`}>●</span></td>
                         <td className="px-3 py-2.5 font-semibold min-w-[160px]">{l.fornecedor}</td>
                         <td className="px-3 py-2.5 min-w-[180px]">{l.os ? <><p className="font-semibold">{l.os}</p><p className="text-[11px] text-muted">{[l.cliente, l.evento].filter(Boolean).join(' · ')}</p></> : <span className="text-subtle">sem OS</span>}</td>
                         <td className="px-3 py-2.5 min-w-[200px] text-muted">{l.itens}</td>
@@ -150,9 +150,9 @@ export default function SublocacoesPage() {
 
           {aba === 'ranking' && (
             <>
-              <div className="bg-white rounded-xl border border-line shadow-sm p-4 flex flex-wrap gap-3 items-end">
-                <label className="text-xs font-semibold">De<input type="date" value={de} onChange={e => setDe(e.target.value)} className="mt-1 block text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
-                <label className="text-xs font-semibold">Até<input type="date" value={ate} onChange={e => setAte(e.target.value)} className="mt-1 block text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+              <div className="bg-surface rounded-xl border border-line shadow-sm p-4 flex flex-wrap gap-3 items-end">
+                <label className="text-xs font-semibold">De<input type="date" value={de} onChange={e => setDe(e.target.value)} className="mt-1 block text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+                <label className="text-xs font-semibold">Até<input type="date" value={ate} onChange={e => setAte(e.target.value)} className="mt-1 block text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
                 {ranking && <p className="text-xs text-muted pb-2">{ranking.sublocacoes} sublocação(ões) pela data de retirada · <strong>{formatarMoeda(ranking.total)}</strong> gastos com parceiros</p>}
               </div>
               <div className="grid lg:grid-cols-2 gap-4">
@@ -177,8 +177,8 @@ export default function SublocacoesPage() {
 
 function TabelaRanking({ titulo, colunas, linhas }: { titulo: string; colunas: string[]; linhas: string[][] }) {
   return (
-    <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
-      <h2 className="px-5 py-3 border-b border-line text-sm font-semibold text-navy">{titulo}</h2>
+    <div className="bg-surface rounded-xl border border-line shadow-sm overflow-hidden">
+      <h2 className="px-5 py-3 border-b border-line text-sm font-semibold text-title">{titulo}</h2>
       <table className={tab.tabela}>
         <thead><tr className={tab.cabecalho}>{colunas.map((c, i) => <th key={c} className={`p-3 ${i ? 'text-right' : 'text-left'}`}>{c}</th>)}</tr></thead>
         <tbody>

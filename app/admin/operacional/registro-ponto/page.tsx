@@ -75,8 +75,8 @@ export default function RegistroDePontoOperacional() {
       </div>
 
       <div className="px-4 md:px-8 pt-6 flex-shrink-0 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm gap-1">
-          <button onClick={() => setAba('consulta')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${aba === 'consulta' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
+        <div className="flex bg-surface p-1 rounded-lg border border-line w-fit shadow-sm gap-1">
+          <button onClick={() => setAba('consulta')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${aba === 'consulta' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
             <Icone emoji="🕒" /> Consulta
           </button>
           <button onClick={() => setAba('folga')} className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 ${aba === 'folga' ? 'bg-cyan-600 text-white shadow-sm' : 'text-muted hover:text-cyan-700'}`}>
@@ -89,7 +89,7 @@ export default function RegistroDePontoOperacional() {
           value={filtroEmpresaId ?? ''}
           onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
           disabled={empresasCatalogoVisivel.length <= 1}
-          className="text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+          className="text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
         >
           {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
           {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}

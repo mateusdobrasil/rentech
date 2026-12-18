@@ -49,7 +49,7 @@ export default function PainelOcorrencias({ accessToken, nomeEmpresa, onMudou }:
           <tbody>
             {itens.map(it => (
               <tr key={it.id} className="border-b border-surface-muted align-top">
-                <td className="px-3 py-2"><a href={`/admin/estoque/manutencao?ocorrencia=${it.id}`} className="font-bold text-navy hover:underline">#{it.id}</a> <Selo tom={it.tipo === 'EXTRAVIO' ? 'perigo' : 'alerta'}>{it.tipo === 'EXTRAVIO' ? 'Extravio' : 'Avaria'}</Selo>
+                <td className="px-3 py-2"><a href={`/admin/estoque/manutencao?ocorrencia=${it.id}`} className="font-bold text-title hover:underline">#{it.id}</a> <Selo tom={it.tipo === 'EXTRAVIO' ? 'perigo' : 'alerta'}>{it.tipo === 'EXTRAVIO' ? 'Extravio' : 'Avaria'}</Selo>
                   <span className="block text-[12px]">{it.equipamento}</span>
                   <span className={`text-[11px] px-1 rounded ${corSeloEmpresa(it.empresa_id)}`}>{nomeEmpresa(it.empresa_id)}</span></td>
                 <td className="px-3 py-2">{it.cliente || '—'}{it.os && <span className="block text-[11px] text-muted">{it.os}</span>}</td>

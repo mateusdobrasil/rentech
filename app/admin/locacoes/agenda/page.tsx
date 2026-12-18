@@ -124,32 +124,32 @@ export default function AgendaPage() {
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <button onClick={() => { setSoConflito(true); setSoComReserva(true); }}
-              className={`text-left bg-white p-4 rounded-xl border shadow-sm ${comConflito.length ? 'border-red-200 hover:border-red-400' : 'border-line'}`}>
-              <p className={`text-2xl font-bold ${comConflito.length ? 'text-red-600' : 'text-navy'}`}>{carregando ? '—' : comConflito.length}</p>
+              className={`text-left bg-surface p-4 rounded-xl border shadow-sm ${comConflito.length ? 'border-red-200 hover:border-red-400' : 'border-line'}`}>
+              <p className={`text-2xl font-bold ${comConflito.length ? 'text-red-600' : 'text-title'}`}>{carregando ? '—' : comConflito.length}</p>
               <p className="text-[12px] font-medium text-muted mt-1">Equipamentos com falta</p>
               <p className="text-[11px] text-subtle mt-1">{carregando ? '' : `${diasConflito} dia(s)-equipamento acima do estoque`}</p>
             </button>
-            <div className="bg-white p-4 rounded-xl border border-line shadow-sm">
-              <p className="text-2xl font-bold text-navy">{carregando ? '—' : produtos.filter(temReserva).length}</p>
+            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm">
+              <p className="text-2xl font-bold text-title">{carregando ? '—' : produtos.filter(temReserva).length}</p>
               <p className="text-[12px] font-medium text-muted mt-1">Equipamentos reservados</p>
               <p className="text-[11px] text-subtle mt-1">{carregando ? '' : `de ${produtos.length} com estoque/reserva`}</p>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-line shadow-sm">
-              <p className="text-2xl font-bold text-navy">{carregando ? '—' : fichasNoPeriodo}</p>
+            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm">
+              <p className="text-2xl font-bold text-title">{carregando ? '—' : fichasNoPeriodo}</p>
               <p className="text-[12px] font-medium text-muted mt-1">Fichas ocupando o período</p>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-line shadow-sm">
-              <p className="text-xs font-bold text-navy mt-1">{ultimaImportacao ? new Date(ultimaImportacao).toLocaleString('pt-BR') : '—'}</p>
+            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm">
+              <p className="text-xs font-bold text-title mt-1">{ultimaImportacao ? new Date(ultimaImportacao).toLocaleString('pt-BR') : '—'}</p>
               <p className="text-[12px] font-medium text-muted mt-1">Última importação do P2S</p>
               <p className="text-[11px] text-subtle mt-1">automática às 11h e 17h</p>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-4">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-4">
             <div className="flex flex-wrap items-center gap-2">
               {empresas.length > 1 && empresas.map(e => (
                 <button key={e.id} onClick={() => setEmpresaId(e.id)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-muted border-line'}`}>{e.nome}</button>
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>
               ))}
               <div className="flex items-center gap-1 ml-1">
                 <button onClick={() => setInicio(somarDias(inicio, -periodo))} className={botaoCls('secundario', 'sm')} title="Período anterior"><Icone emoji="◀" /></button>
@@ -159,12 +159,12 @@ export default function AgendaPage() {
               </div>
               <div className="flex rounded-lg border border-line-strong overflow-hidden">
                 {PERIODOS.map(p => (
-                  <button key={p} onClick={() => setPeriodo(p)} className={`px-2.5 py-1.5 text-[11px] font-bold ${periodo === p ? 'bg-navy text-white' : 'bg-white text-muted'}`}>{p}d</button>
+                  <button key={p} onClick={() => setPeriodo(p)} className={`px-2.5 py-1.5 text-[11px] font-bold ${periodo === p ? 'bg-navy text-white' : 'bg-surface text-muted'}`}>{p}d</button>
                 ))}
               </div>
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar equipamento..."
                 className="border border-line-strong rounded-lg px-3 py-1.5 text-xs w-52 focus:outline-none focus:border-accent" />
-              <select value={categoria} onChange={e => setCategoria(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs font-semibold text-navy max-w-[180px]">
+              <select value={categoria} onChange={e => setCategoria(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs font-semibold text-title max-w-[180px]">
                 <option value="">Todas as categorias</option>
                 {categorias.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
@@ -182,7 +182,7 @@ export default function AgendaPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
+          <div className="bg-surface rounded-xl border border-line shadow-sm overflow-hidden">
             {carregando ? (
               <p className="text-sm text-subtle py-10 text-center">Carregando agenda...</p>
             ) : visiveis.length === 0 ? (
@@ -192,11 +192,11 @@ export default function AgendaPage() {
                 <table className="text-[11px] border-separate border-spacing-0">
                   <thead className="sticky top-0 z-10">
                     <tr className={tab.cabecalho}>
-                      <th className={`${tab.th} sticky left-0 z-30 bg-white border-b border-r border-line text-left min-w-[260px]`}>Equipamento · estoque</th>
+                      <th className={`${tab.th} sticky left-0 z-30 bg-surface border-b border-r border-line text-left min-w-[260px]`}>Equipamento · estoque</th>
                       {dias.map(d => {
                         const ds = diaSemana(d), fds = ds === 0 || ds === 6;
                         return (
-                          <th key={d} className={`border-b border-line px-0.5 py-1 min-w-[34px] text-center font-semibold ${d === hoje ? 'bg-navy text-white' : fds ? 'bg-surface-muted text-muted' : 'bg-white text-muted'}`}>
+                          <th key={d} className={`border-b border-line px-0.5 py-1 min-w-[34px] text-center font-semibold ${d === hoje ? 'bg-navy text-white' : fds ? 'bg-surface-muted text-muted' : 'bg-surface text-muted'}`}>
                             <div className="text-[11px]">{SEMANA[ds]}</div>
                             <div>{d.slice(8, 10)}</div>
                             {(d.slice(8, 10) === '01' || d === dias[0]) && <div className="text-[11px] uppercase">{['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(d.slice(5, 7)) - 1]}</div>}
@@ -208,9 +208,9 @@ export default function AgendaPage() {
                   <tbody>
                     {visiveis.map(p => (
                       <tr key={p.produto_id} className="group">
-                        <td className="sticky left-0 z-10 bg-white group-hover:bg-surface-alt border-b border-r border-surface-muted p-1.5">
+                        <td className="sticky left-0 z-10 bg-surface group-hover:bg-surface-alt border-b border-r border-surface-muted p-1.5">
                           <button onClick={() => setDetalhe({ produto: p, dia: null })} className="text-left w-full">
-                            <p className={`font-semibold text-[11px] leading-tight truncate max-w-[250px] ${temConflito(p) ? 'text-red-600' : 'text-navy'}`} title={p.nome}>{p.nome}</p>
+                            <p className={`font-semibold text-[11px] leading-tight truncate max-w-[250px] ${temConflito(p) ? 'text-red-600' : 'text-title'}`} title={p.nome}>{p.nome}</p>
                             <p className="text-[11px] text-subtle truncate max-w-[250px]">
                               {[p.codigo, `estoque ${fmt(p.capacidade)}${p.unidade ? ` ${p.unidade}` : ''}`, p.controle === 'INDIVIDUAL' ? 'patrimônio' : null].filter(Boolean).join(' · ')}
                             </p>
@@ -273,7 +273,7 @@ export default function AgendaPage() {
                     const f = fichas[a.ficha_id];
                     return (
                       <tr key={a.ficha_id} onClick={() => router.push(`/admin/locacoes/reservas/${a.ficha_id}`)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer">
-                        <td className="px-3 py-2 font-bold text-navy whitespace-nowrap">
+                        <td className="px-3 py-2 font-bold text-title whitespace-nowrap">
                           {f?.origem === 'P2S' && <span className="text-[11px] font-bold px-1 py-0.5 rounded bg-orange-100 text-orange-700 mr-1">P2S</span>}
                           {rotuloFicha(f, a.ficha_id)}
                         </td>

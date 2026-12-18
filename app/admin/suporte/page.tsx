@@ -160,11 +160,11 @@ export default function SuportePage() {
         </Indicadores></div>
 
         {/* abas + filtros */}
-        <div className="bg-white rounded-xl border border-line shadow-sm">
+        <div className="bg-surface rounded-xl border border-line shadow-sm">
           <div className="flex overflow-x-auto border-b border-line px-2">
             {abas.filter(a => a.visivel).map(a => (
               <button key={a.id} onClick={() => { setAba(a.id); setSoMeus(false); if (a.id !== 'FILA') setFiltroArea('TODAS'); else if (minhasAreas.length === 1) setFiltroArea(minhasAreas[0]); }}
-                className={`relative whitespace-nowrap px-4 py-3 text-sm transition-colors ${aba === a.id ? 'text-navy font-semibold' : 'text-muted font-medium hover:text-ink'}`}>
+                className={`relative whitespace-nowrap px-4 py-3 text-sm transition-colors ${aba === a.id ? 'text-title font-semibold' : 'text-muted font-medium hover:text-ink'}`}>
                 {a.rotulo}
                 {a.badge > 0 && <span className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-white text-[11px]">{a.badge}</span>}
                 {aba === a.id && <span className="absolute left-3 right-3 -bottom-px h-[3px] rounded-full bg-navy" />}
@@ -174,18 +174,18 @@ export default function SuportePage() {
 
           <div className="p-4 flex flex-col lg:flex-row gap-3 lg:items-center">
             <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por número, assunto, pessoa…"
-              className="flex-1 min-w-0 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              className="flex-1 min-w-0 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <div className="flex flex-wrap gap-2">
               <div className="inline-flex rounded-lg border border-line-strong overflow-hidden text-[12px] font-medium">
                 {(['ABERTOS', 'RESOLVIDOS', 'ENCERRADOS', 'TODOS'] as FiltroStatus[]).map(s => (
-                  <button key={s} onClick={() => setFiltroStatus(s)} className={`px-3 py-2 ${filtroStatus === s ? 'bg-navy text-white' : 'bg-white text-muted hover:bg-surface-muted'}`}>
+                  <button key={s} onClick={() => setFiltroStatus(s)} className={`px-3 py-2 ${filtroStatus === s ? 'bg-navy text-white' : 'bg-surface text-muted hover:bg-surface-muted'}`}>
                     {s === 'ABERTOS' ? 'Em aberto' : s === 'RESOLVIDOS' ? 'Resolvidos' : s === 'ENCERRADOS' ? 'Encerrados' : 'Todos'}
                   </button>
                 ))}
               </div>
               {aba !== 'MEUS' && areasDoFiltro.length > 1 && (
                 <select value={filtroArea} onChange={e => setFiltroArea(e.target.value === 'TODAS' ? 'TODAS' : Number(e.target.value))}
-                  className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                  className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="TODAS">Todas as áreas</option>
                   {areasDoFiltro.map(a => <option key={a.id} value={a.id}>{a.icone} {a.nome}</option>)}
                 </select>
@@ -205,7 +205,7 @@ export default function SuportePage() {
               <p className="text-sm font-semibold text-muted">
                 {aba === 'MEUS' && chamados.filter(c => c.sou_solicitante).length === 0 ? 'Você ainda não abriu nenhum chamado.' : 'Nada por aqui com esses filtros.'}
               </p>
-              {aba === 'MEUS' && <button onClick={() => setNovo(true)} className="mt-4 text-xs font-bold text-accent hover:text-navy">+ Abrir chamado</button>}
+              {aba === 'MEUS' && <button onClick={() => setNovo(true)} className="mt-4 text-xs font-bold text-accent hover:text-title">+ Abrir chamado</button>}
             </div>
           ) : (
             <ul className="divide-y divide-surface-muted">
@@ -222,7 +222,7 @@ export default function SuportePage() {
                         <div className="flex items-center gap-2 min-w-0">
                           {c.nao_lido && <span className="w-2 h-2 rounded-full bg-accent shrink-0" title="Novidade" />}
                           <span className="text-[11px] font-bold text-subtle shrink-0">#{c.id}</span>
-                          <span className={`truncate text-sm ${c.nao_lido ? 'font-bold text-navy' : 'font-semibold text-ink'}`}>{c.titulo}</span>
+                          <span className={`truncate text-sm ${c.nao_lido ? 'font-bold text-title' : 'font-semibold text-ink'}`}>{c.titulo}</span>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[11px] text-muted">
                           <span className="font-semibold"><Icone emoji={area?.icone} /> {area?.nome || '—'}{c.categoria ? ` · ${c.categoria}` : ''}</span>

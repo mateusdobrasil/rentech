@@ -578,7 +578,7 @@ export default function FuncionarioPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden max-h-[65vh] overflow-y-auto overscroll-contain">
+          <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden max-h-[65vh] overflow-y-auto overscroll-contain">
             {(modoAtribuicaoMassa ? funcFiltrados.filter(f => !f.empresa_id) : funcFiltrados).map((f, i) => (
               <div
                 key={i} onClick={() => modoAtribuicaoMassa ? alternarSelecaoMassa(f.nome_completo) : trocarFuncionario(f.nome_completo)}
@@ -589,7 +589,7 @@ export default function FuncionarioPage() {
                     <input type="checkbox" checked={selecionadosMassa.has(f.nome_completo)} onChange={() => alternarSelecaoMassa(f.nome_completo)} className="w-4 h-4 accent-amber-600" onClick={e => e.stopPropagation()} />
                   )}
                   <div>
-                    <strong className={`block text-xs ${f.ativo ? 'text-navy' : 'text-subtle line-through'}`}>{f.nome_completo}</strong>
+                    <strong className={`block text-xs ${f.ativo ? 'text-title' : 'text-subtle line-through'}`}>{f.nome_completo}</strong>
                     <span className="text-[11px] text-muted font-medium">{f.cargo || 'Sem função'}</span>
                   </div>
                 </div>
@@ -602,17 +602,17 @@ export default function FuncionarioPage() {
         {/* CORPO */}
         <main className="flex-grow flex flex-col gap-4">
 
-          <div className="bg-white p-3 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row items-center gap-2 print:hidden">
+          <div className="bg-surface p-3 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row items-center gap-2 print:hidden">
             <div className="flex bg-surface-muted p-1 rounded-lg border border-line w-full sm:w-auto">
               <button
                 onClick={() => setAbaAtiva('ESSENCIAL')}
-                className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${abaAtiva === 'ESSENCIAL' ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`}
+                className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${abaAtiva === 'ESSENCIAL' ? 'bg-navy text-white' : 'text-muted hover:text-title'}`}
               >
                 <Icone emoji="👤" /> Ficha Individual
               </button>
               <button
                 onClick={() => setAbaAtiva('COMPLETO')}
-                className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${abaAtiva === 'COMPLETO' ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`}
+                className={`flex-1 sm:flex-initial px-5 py-2.5 text-xs font-bold rounded-lg transition-colors shadow-sm ${abaAtiva === 'COMPLETO' ? 'bg-navy text-white' : 'text-muted hover:text-title'}`}
               >
                 <Icone emoji="📋" /> Dados Completos
               </button>
@@ -626,7 +626,7 @@ export default function FuncionarioPage() {
           </div>
 
           {!funcionarioSelecionado ? (
-            <div className="bg-white border-2 border-dashed border-line-strong rounded-xl h-full flex items-center justify-center text-subtle font-semibold print:hidden p-20">
+            <div className="bg-surface border-2 border-dashed border-line-strong rounded-xl h-full flex items-center justify-center text-subtle font-semibold print:hidden p-20">
               Selecione um colaborador no menu lateral
             </div>
           ) : (
@@ -634,7 +634,7 @@ export default function FuncionarioPage() {
             {abaAtiva === 'ESSENCIAL' && (
             <>
               <div className="grid grid-cols-1 xl:grid-cols-1 gap-6">
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-line space-y-4 h-fit">
+                <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4 h-fit">
                   <div className="flex justify-between items-center border-b border-line pb-2">
                     <div className="flex items-center gap-3">
                       <label className="relative w-14 h-14 rounded-full flex-shrink-0 cursor-pointer group" title="Alterar foto (usada no Crachá do Portal)">
@@ -649,7 +649,7 @@ export default function FuncionarioPage() {
                         <input type="file" accept="image/*" onChange={handleFotoChange} disabled={enviandoFoto} className="hidden" />
                       </label>
                       <div>
-                        <h3 className="font-bold text-navy">{form.nome_completo || 'Novo Colaborador'}</h3>
+                        <h3 className="font-bold text-title">{form.nome_completo || 'Novo Colaborador'}</h3>
                         <span className="text-[12px] text-subtle font-medium">{form.cargo || 'sem cargo'} • {form.tipo_contrato}</span>
                         {form.id && (
                           <button type="button" onClick={() => router.push(`/admin/rh/assinaturas?aba=colaborador&funcionario=${form.id}`)} className="block mt-1 text-[12px] font-medium text-accent hover:underline">
@@ -675,11 +675,11 @@ export default function FuncionarioPage() {
                       <div><label className="block text-[12px] font-medium text-muted mb-1">Data de Nascimento</label><input type="date" value={form.data_nascimento || ''} onChange={e => setForm({...form, data_nascimento: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
                       <div><label className="block text-[12px] font-medium text-muted mb-1">Celular (WhatsApp)</label><input type="tel" inputMode="numeric" maxLength={15} value={form.celular || ''} onChange={e => setForm({...form, celular: maskCelular(e.target.value) || null})} placeholder="(11) 90000-0000" className="w-full p-2 border border-line-strong rounded text-sm" /></div>
                       <div><label className="block text-[12px] font-medium text-muted mb-1">E-mail</label><input type="email" value={form.email || ''} onChange={e => setForm({...form, email: e.target.value || null})} placeholder="nome@email.com" className="w-full p-2 border border-line-strong rounded text-sm lowercase" /></div>
-                      <div className="col-span-2 flex items-center gap-2 bg-white p-2.5 rounded-lg border border-indigo-100">
+                      <div className="col-span-2 flex items-center gap-2 bg-surface p-2.5 rounded-lg border border-indigo-100">
                         <input type="checkbox" id="ponto_whatsapp_ativo" checked={form.ponto_whatsapp_ativo} onChange={e => setForm({...form, ponto_whatsapp_ativo: e.target.checked})} className="w-4 h-4" />
                         <label htmlFor="ponto_whatsapp_ativo" className="text-[12px] font-medium text-muted"><Icone emoji="📲" /> Bate ponto pelo WhatsApp (usa o Celular acima)</label>
                       </div>
-                      <div className="col-span-2 flex items-center gap-2 bg-white p-2.5 rounded-lg border border-indigo-100">
+                      <div className="col-span-2 flex items-center gap-2 bg-surface p-2.5 rounded-lg border border-indigo-100">
                         <input type="checkbox" id="pode_dirigir" checked={form.pode_dirigir} onChange={e => setForm({...form, pode_dirigir: e.target.checked})} className="w-4 h-4" />
                         <label htmlFor="pode_dirigir" className="text-[12px] font-medium text-muted"><Icone emoji="🚗" /> Pode dirigir veículos da frota (libera o Checklist de Veículos no Portal)</label>
                       </div>
@@ -687,11 +687,11 @@ export default function FuncionarioPage() {
                         <PapeisComerciais key={form.id + '-' + cpfSalvo} funcionarioId={form.id} accessToken={accessToken} cpfAlterado={String(form.cpf || '').replace(/[^0-9]/g, '') !== cpfSalvo} />
                       )}
                       {form.pode_dirigir && (
-                        <div className="col-span-2 grid grid-cols-3 gap-3 bg-white p-2.5 rounded-lg border border-indigo-100">
+                        <div className="col-span-2 grid grid-cols-3 gap-3 bg-surface p-2.5 rounded-lg border border-indigo-100">
                           <div className="col-span-3 text-[12px] font-medium text-muted"><Icone emoji="🪪" /> CNH — usada na indicação do condutor de multas</div>
                           <div><label className="block text-[12px] font-medium text-muted mb-1">Nº de registro</label><input type="text" inputMode="numeric" maxLength={11} value={form.cnh_numero || ''} onChange={e => setForm({...form, cnh_numero: e.target.value.replace(/\D/g, '') || null})} placeholder="00000000000" className="w-full p-2 border border-line-strong rounded text-sm" /></div>
                           <div><label className="block text-[12px] font-medium text-muted mb-1">Categoria</label>
-                            <select value={form.cnh_categoria || ''} onChange={e => setForm({...form, cnh_categoria: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm bg-white">
+                            <select value={form.cnh_categoria || ''} onChange={e => setForm({...form, cnh_categoria: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm bg-surface">
                               <option value="">—</option>
                               {['A', 'B', 'AB', 'C', 'AC', 'D', 'AD', 'E', 'AE'].map(c => <option key={c} value={c}>{c}</option>)}
                             </select>
@@ -707,7 +707,7 @@ export default function FuncionarioPage() {
                       <div>
                         <label className="block text-[12px] font-medium text-muted mb-1">Chave PIX</label>
                         <div className="flex gap-1">
-                          <select value={form.pix_tipo || ''} onChange={e => setForm({...form, pix_tipo: e.target.value || null})} className="p-2 border border-line-strong rounded text-xs font-semibold bg-white">
+                          <select value={form.pix_tipo || ''} onChange={e => setForm({...form, pix_tipo: e.target.value || null})} className="p-2 border border-line-strong rounded text-xs font-semibold bg-surface">
                             <option value="">Tipo</option>
                             <option value="CPF">CPF</option>
                             <option value="EMAIL">E-mail</option>
@@ -719,7 +719,7 @@ export default function FuncionarioPage() {
                       </div>
                       <div>
                         <label className="block text-[12px] font-medium text-muted mb-1">Tipo de conta</label>
-                        <select value={form.banco_tipo || ''} onChange={e => setForm({...form, banco_tipo: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-white">
+                        <select value={form.banco_tipo || ''} onChange={e => setForm({...form, banco_tipo: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
                           <option value="">— Selecione —</option>
                           <option value="CORRENTE">Corrente</option>
                           <option value="POUPANCA">Poupança</option>
@@ -737,7 +737,7 @@ export default function FuncionarioPage() {
                         <label className="block text-[12px] font-medium text-muted mb-1">Recebe fechamento (nossa folha)</label>
                         <select value={form.recebe_fechamento === null ? 'HERDA' : form.recebe_fechamento ? 'SIM' : 'NAO'}
                           onChange={e => setForm({...form, recebe_fechamento: e.target.value === 'HERDA' ? null : e.target.value === 'SIM'})}
-                          className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-white">
+                          className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
                           <option value="HERDA">↑ Herda (cargo/contrato)</option>
                           <option value="SIM">✓ Sim, recebe</option>
                           <option value="NAO">✕ Não recebe</option>
@@ -747,7 +747,7 @@ export default function FuncionarioPage() {
                         <label className="block text-[12px] font-medium text-muted mb-1">Recebe holerite (contabilidade)</label>
                         <select value={form.recebe_holerite === null ? 'HERDA' : form.recebe_holerite ? 'SIM' : 'NAO'}
                           onChange={e => setForm({...form, recebe_holerite: e.target.value === 'HERDA' ? null : e.target.value === 'SIM'})}
-                          className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-white">
+                          className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
                           <option value="HERDA">↑ Herda (cargo/contrato)</option>
                           <option value="SIM">✓ Sim, recebe</option>
                           <option value="NAO">✕ Não recebe</option>
@@ -758,7 +758,7 @@ export default function FuncionarioPage() {
 
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">Cargo</label>
-                      <select value={form.cargo} onChange={e => setForm({...form, cargo: e.target.value})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-white text-navy">
+                      <select value={form.cargo} onChange={e => setForm({...form, cargo: e.target.value})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface text-title">
                         <option value="">— Selecione —</option>
                         {form.cargo && !cargosCatalogo.includes(form.cargo) && <option value={form.cargo}>{form.cargo} (fora do catálogo)</option>}
                         {cargosCatalogo.map(c => <option key={c} value={c}>{c}</option>)}
@@ -767,7 +767,7 @@ export default function FuncionarioPage() {
 
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">Departamento</label>
-                      <select value={form.departamento} onChange={e => setForm({...form, departamento: e.target.value})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-white text-navy">
+                      <select value={form.departamento} onChange={e => setForm({...form, departamento: e.target.value})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface text-title">
                         <option value="">— Selecione —</option>
                         {form.departamento && !departamentosCatalogo.includes(form.departamento) && <option value={form.departamento}>{form.departamento} (fora do catálogo)</option>}
                         {departamentosCatalogo.map(d => <option key={d} value={d}>{d}</option>)}
@@ -776,7 +776,7 @@ export default function FuncionarioPage() {
 
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">Empresa</label>
-                      <select value={form.empresa_id ?? ''} onChange={e => setForm({...form, empresa_id: e.target.value ? Number(e.target.value) : null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-white text-navy">
+                      <select value={form.empresa_id ?? ''} onChange={e => setForm({...form, empresa_id: e.target.value ? Number(e.target.value) : null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface text-title">
                         <option value="">— Selecione —</option>
                         {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                       </select>
@@ -784,7 +784,7 @@ export default function FuncionarioPage() {
 
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">Tipo de Regra de Contrato</label>
-                      <select value={form.tipo_contrato} onChange={e => setForm({...form, tipo_contrato: e.target.value})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-white text-navy">
+                      <select value={form.tipo_contrato} onChange={e => setForm({...form, tipo_contrato: e.target.value})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface text-title">
                         {form.tipo_contrato && !regrasContrato[form.tipo_contrato] && (
                           <option value={form.tipo_contrato}>{form.tipo_contrato} (não existe em Parâmetros — escolha outro)</option>
                         )}
@@ -805,14 +805,14 @@ export default function FuncionarioPage() {
                     </div>
 
                     {historicoVinculos.length > 0 && (
-                      <div className="col-span-2 bg-white p-3 rounded-lg border border-line">
+                      <div className="col-span-2 bg-surface p-3 rounded-lg border border-line">
                         <div className="text-[12px] font-medium text-muted mb-2"><Icone emoji="🗂" /> Histórico de vínculos (desligado e religado)</div>
                         <div className="space-y-1.5">
                           {historicoVinculos.map(h => {
                             const br = (d: string | null) => d ? d.split('-').reverse().join('/') : '—';
                             return (
                               <div key={h.id} className="text-[11px] bg-surface-alt border border-line rounded p-2 flex flex-wrap gap-x-4 gap-y-0.5">
-                                <span className="font-bold text-navy">{br(h.data_admissao)} a {br(h.data_desligamento)}</span>
+                                <span className="font-bold text-title">{br(h.data_admissao)} a {br(h.data_desligamento)}</span>
                                 <span className="text-muted uppercase">{h.cargo || 'sem cargo'} · {h.tipo_contrato || '—'}</span>
                                 {h.salario_folha != null && <span className="text-muted">Salário folha: R$ {Number(h.salario_folha).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>}
                                 <span className="text-subtle">Religado em {new Date(h.religado_em).toLocaleDateString('pt-BR')}{h.religado_por ? ` por ${h.religado_por}` : ''} (nova admissão {br(h.nova_data_admissao)})</span>
@@ -886,14 +886,14 @@ function DadosCompletos({
 
   return (
     <>
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
-        <h3 className="font-bold text-navy">{form.nome_completo || 'Novo Colaborador'}</h3>
+      <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
+        <h3 className="font-bold text-title">{form.nome_completo || 'Novo Colaborador'}</h3>
         <span className="text-[12px] text-subtle font-medium">{form.cargo || 'sem cargo'} • {form.tipo_contrato}</span>
       </div>
 
       {/* DEFINIÇÕES DE REGISTRO */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-line space-y-4">
-        <h3 className="font-bold text-navy border-b border-line pb-2">Definições de Registro</h3>
+      <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
+        <h3 className="font-bold text-title border-b border-line pb-2">Definições de Registro</h3>
         <div className="grid grid-cols-2 gap-4">
           <div><label className="block text-[12px] font-medium text-muted mb-1">PIS</label><input type="text" value={form.pis || ''} onChange={e => setForm({...form, pis: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
           <div><label className="block text-[12px] font-medium text-muted mb-1">Matrícula eSocial</label><input type="text" value={form.matricula_esocial || ''} onChange={e => setForm({...form, matricula_esocial: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
@@ -901,8 +901,8 @@ function DadosCompletos({
       </div>
 
       {/* DADOS PESSOAIS */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-line space-y-4">
-        <h3 className="font-bold text-navy border-b border-line pb-2">Dados Pessoais</h3>
+      <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
+        <h3 className="font-bold text-title border-b border-line pb-2">Dados Pessoais</h3>
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2 flex items-center gap-2 bg-indigo-50 p-2.5 rounded-lg border border-indigo-100">
             <input type="checkbox" id="aposentado" checked={!!form.aposentado} onChange={e => setForm({...form, aposentado: e.target.checked})} className="w-4 h-4" />
@@ -912,7 +912,7 @@ function DadosCompletos({
           <div><label className="block text-[12px] font-medium text-muted mb-1">Cidade de Nascimento</label><input type="text" value={form.cidade_nascimento || ''} onChange={e => setForm({...form, cidade_nascimento: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
           <div>
             <label className="block text-[12px] font-medium text-muted mb-1">Estado Civil</label>
-            <select value={form.estado_civil || ''} onChange={e => setForm({...form, estado_civil: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-white">
+            <select value={form.estado_civil || ''} onChange={e => setForm({...form, estado_civil: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
               <option value="">— Selecione —</option>
               <option value="SOLTEIRO">Solteiro(a)</option>
               <option value="CASADO">Casado(a)</option>
@@ -924,7 +924,7 @@ function DadosCompletos({
           </div>
           <div>
             <label className="block text-[12px] font-medium text-muted mb-1">Gênero</label>
-            <select value={form.genero || ''} onChange={e => setForm({...form, genero: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-white">
+            <select value={form.genero || ''} onChange={e => setForm({...form, genero: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
               <option value="">— Selecione —</option>
               <option value="MASCULINO">Masculino</option>
               <option value="FEMININO">Feminino</option>
@@ -936,7 +936,7 @@ function DadosCompletos({
           <div><label className="block text-[12px] font-medium text-muted mb-1">Nome do Pai</label><input type="text" value={form.nome_pai || ''} onChange={e => setForm({...form, nome_pai: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
           <div>
             <label className="block text-[12px] font-medium text-muted mb-1">Etnia</label>
-            <select value={form.etnia || ''} onChange={e => setForm({...form, etnia: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-white">
+            <select value={form.etnia || ''} onChange={e => setForm({...form, etnia: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
               <option value="">— Selecione —</option>
               <option value="BRANCA">Branca</option>
               <option value="PRETA">Preta</option>
@@ -948,7 +948,7 @@ function DadosCompletos({
           </div>
           <div>
             <label className="block text-[12px] font-medium text-muted mb-1">Escolaridade</label>
-            <select value={form.escolaridade || ''} onChange={e => setForm({...form, escolaridade: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-white">
+            <select value={form.escolaridade || ''} onChange={e => setForm({...form, escolaridade: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
               <option value="">— Selecione —</option>
               <option value="ANALFABETO">Analfabeto</option>
               <option value="FUNDAMENTAL_INCOMPLETO">Fundamental Incompleto</option>
@@ -966,8 +966,8 @@ function DadosCompletos({
       </div>
 
       {/* CONTATO E ENDEREÇO */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-line space-y-4">
-        <h3 className="font-bold text-navy border-b border-line pb-2">Contato e Endereço</h3>
+      <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
+        <h3 className="font-bold text-title border-b border-line pb-2">Contato e Endereço</h3>
         <div className="grid grid-cols-2 gap-4">
           <div><label className="block text-[12px] font-medium text-muted mb-1">Telefone Alternativo</label><input type="tel" value={form.telefone_alternativo || ''} onChange={e => setForm({...form, telefone_alternativo: e.target.value || null})} placeholder="(11) 90000-0000" className="w-full p-2 border border-line-strong rounded text-sm" /></div>
           <div><label className="block text-[12px] font-medium text-muted mb-1">E-mail Alternativo</label><input type="email" value={form.email_alternativo || ''} onChange={e => setForm({...form, email_alternativo: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm lowercase" /></div>
@@ -982,7 +982,7 @@ function DadosCompletos({
 
       {/* DEPENDENTES E HISTÓRICO DE MOVIMENTAÇÃO */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <div className="bg-white p-5 rounded-xl shadow-sm border border-purple-200">
+        <div className="bg-surface p-5 rounded-xl shadow-sm border border-purple-200">
           <div className="flex justify-between items-center border-b border-purple-100 pb-2 mb-4">
             <h3 className="font-bold text-purple-700">Dependentes</h3>
             <button onClick={addDependente} className="text-[11px] bg-purple-100 text-purple-700 font-bold px-3 py-1.5 rounded">+ Adicionar</button>
@@ -993,7 +993,7 @@ function DadosCompletos({
                 <button onClick={() => removeDependente(idx)} className={`${botaoCls('perigo', 'md')} w-5`}>X</button>
                 <div>
                   <label className="text-[12px] font-medium text-muted block mb-0.5">Tipo</label>
-                  <select value={d.tipo_dependente} onChange={e => handleDependenteChange(idx, 'tipo_dependente', e.target.value)} className="w-full p-1.5 border border-line rounded text-xs bg-white">
+                  <select value={d.tipo_dependente} onChange={e => handleDependenteChange(idx, 'tipo_dependente', e.target.value)} className="w-full p-1.5 border border-line rounded text-xs bg-surface">
                     <option value="">— Selecione —</option>
                     <option value="CONJUGE">Cônjuge</option>
                     <option value="FILHO">Filho</option>
@@ -1016,7 +1016,7 @@ function DadosCompletos({
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-xl shadow-sm border border-blue-200">
+        <div className="bg-surface p-5 rounded-xl shadow-sm border border-blue-200">
           <div className="flex justify-between items-center border-b border-blue-100 pb-2 mb-4">
             <h3 className="font-bold text-accent">Dados da Empresa (Movimentação)</h3>
             <button onClick={addMovimentacao} className="text-[11px] bg-blue-100 text-blue-700 font-bold px-3 py-1.5 rounded">+ Adicionar</button>
@@ -1027,7 +1027,7 @@ function DadosCompletos({
                 <button onClick={() => removeMovimentacao(idx)} className={`${botaoCls('perigo', 'md')} w-5`}>X</button>
                 <div>
                   <label className="text-[12px] font-medium text-muted block mb-0.5">Motivo</label>
-                  <select value={m.motivo} onChange={e => handleMovimentacaoChange(idx, 'motivo', e.target.value as Movimentacao['motivo'])} className="w-full p-1.5 border border-line rounded text-xs bg-white">
+                  <select value={m.motivo} onChange={e => handleMovimentacaoChange(idx, 'motivo', e.target.value as Movimentacao['motivo'])} className="w-full p-1.5 border border-line rounded text-xs bg-surface">
                     <option value="ADMISSAO">Admissão</option>
                     <option value="ALTERACAO_CARGO">Alteração de Cargo</option>
                     <option value="DEMISSAO">Demissão</option>
@@ -1036,7 +1036,7 @@ function DadosCompletos({
                 <div><label className="text-[12px] font-medium text-muted block mb-0.5">Data da Movimentação</label><input type="date" value={m.data_movimentacao} onChange={e => handleMovimentacaoChange(idx, 'data_movimentacao', e.target.value)} className="w-full p-1.5 border border-line rounded text-xs" /></div>
                 <div className="col-span-2">
                   <label className="text-[12px] font-medium text-muted block mb-0.5">Cargo</label>
-                  <select value={m.cargo} onChange={e => handleMovimentacaoChange(idx, 'cargo', e.target.value)} className="w-full p-1.5 border border-line rounded text-xs bg-white ">
+                  <select value={m.cargo} onChange={e => handleMovimentacaoChange(idx, 'cargo', e.target.value)} className="w-full p-1.5 border border-line rounded text-xs bg-surface ">
                     <option value="">— Selecione —</option>
                     {m.cargo && !cargosCatalogo.includes(m.cargo) && <option value={m.cargo}>{m.cargo} (fora do catálogo)</option>}
                     {cargosCatalogo.map(c => <option key={c} value={c}>{c}</option>)}
@@ -1052,8 +1052,8 @@ function DadosCompletos({
       </div>
 
       {/* INFORMAÇÕES ESPECIAIS */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-line space-y-4">
-        <h3 className="font-bold text-navy border-b border-line pb-2">Informações Especiais</h3>
+      <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
+        <h3 className="font-bold text-title border-b border-line pb-2">Informações Especiais</h3>
         <div className="grid grid-cols-2 gap-3">
           {([
             ['deficiencia_fisica', 'Possui deficiência física?'],
@@ -1076,8 +1076,8 @@ function DadosCompletos({
       </div>
 
       {/* TRABALHADOR ESTRANGEIRO */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-line space-y-4">
-        <h3 className="font-bold text-navy border-b border-line pb-2">Trabalhador Estrangeiro</h3>
+      <div className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
+        <h3 className="font-bold text-title border-b border-line pb-2">Trabalhador Estrangeiro</h3>
         <div className="flex items-center gap-2 bg-cyan-50 p-2.5 rounded-lg border border-cyan-100">
           <input type="checkbox" id="estrangeiro" checked={!!form.estrangeiro} onChange={e => setForm({...form, estrangeiro: e.target.checked})} className="w-4 h-4" />
           <label htmlFor="estrangeiro" className="text-[12px] font-medium text-muted">É estrangeiro?</label>
@@ -1096,7 +1096,7 @@ function DadosCompletos({
             <div><label className="block text-[12px] font-medium text-muted mb-1">Data de Chegada</label><input type="date" value={form.data_chegada_estrangeiro || ''} onChange={e => setForm({...form, data_chegada_estrangeiro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm" /></div>
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Tipo de Visto</label>
-              <select value={form.tipo_visto_estrangeiro || ''} onChange={e => setForm({...form, tipo_visto_estrangeiro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-white">
+              <select value={form.tipo_visto_estrangeiro || ''} onChange={e => setForm({...form, tipo_visto_estrangeiro: e.target.value || null})} className="w-full p-2 border border-line-strong rounded text-sm font-semibold bg-surface">
                 <option value="">— Selecione —</option>
                 <option value="PERMANENTE">Permanente</option>
                 <option value="TEMPORARIO">Temporário</option>

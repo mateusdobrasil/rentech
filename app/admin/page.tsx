@@ -34,7 +34,7 @@ export default function HubAdministrativo() {
       <div className="mx-auto max-w-6xl px-4 lg:px-6">
         <div className="mb-6 flex flex-col justify-between gap-4 border-b border-line pb-6 md:flex-row md:items-end">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-navy">
+            <h1 className="text-2xl font-semibold tracking-tight text-title">
               Olá, {perfil.nome.split(' ')[0]}
             </h1>
             <p className="mt-1 text-sm text-muted">
@@ -43,8 +43,8 @@ export default function HubAdministrativo() {
           </div>
 
           <div className="flex items-center gap-3 text-[13px] text-muted">
-            <span className="rounded-md border border-line bg-white px-2.5 py-1" title={`Cargo registrado: ${perfil.permissao}`}>
-              Nível: <strong className="font-semibold text-navy">{perfil.permissaoNormalizada}</strong>
+            <span className="rounded-md border border-line bg-surface px-2.5 py-1" title={`Cargo registrado: ${perfil.permissao}`}>
+              Nível: <strong className="font-semibold text-title">{perfil.permissaoNormalizada}</strong>
             </span>
             <span title="Versão do sistema" className="text-subtle">v{VERSAO_APP}</span>
           </div>
@@ -55,8 +55,8 @@ export default function HubAdministrativo() {
           variant="link-icon"
           emptyWrapsGrid={false}
           emptyState={
-            <div className="rounded-xl border border-dashed border-line-strong bg-white p-10 text-center">
-              <h3 className="mb-1 text-base font-semibold text-navy">Acesso restrito</h3>
+            <div className="rounded-xl border border-dashed border-line-strong bg-surface p-10 text-center">
+              <h3 className="mb-1 text-base font-semibold text-title">Acesso restrito</h3>
               <p className="text-sm text-muted">Você não possui permissão para visualizar nenhum módulo ativo neste momento.</p>
             </div>
           }

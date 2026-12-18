@@ -27,10 +27,10 @@ export default function PainelSublocacoes({ fichaId, accessToken, versao, podeSu
 
   if (!m || (!m.sublocacoes.length && !podeSublocar)) return null;
   return (
-    <div className="bg-white p-6 rounded-xl border border-line shadow-sm">
+    <div className="bg-surface p-6 rounded-xl border border-line shadow-sm">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-navy"><Icone emoji="🤝" /> Sublocação</h2>
+          <h2 className="text-sm font-semibold text-title"><Icone emoji="🤝" /> Sublocação</h2>
           <p className="text-xs text-muted mt-1">Equipamento pego com parceiros para esta OS. Confirmada, a quantidade deixa de pesar no nosso estoque.</p>
         </div>
         {podeSublocar && <button onClick={onSublocar} className={botaoCls('secundario', 'sm')}>+ Sublocar</button>}

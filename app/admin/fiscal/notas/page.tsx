@@ -248,17 +248,17 @@ function Conteudo() {
     <div className="min-h-screen bg-canvas text-ink pt-6 pb-16 px-3 md:px-8">
       <div className="max-w-7xl mx-auto space-y-4">
         <CabecalhoFiscal titulo="Notas Fiscais" subtitulo="NF-e e NFS-e pela Focus NFe. A locação segue na Nota de Débito; aqui saem as notas fiscais." emissoras={emissoras} ativaId={emissora?.id ?? null} onEscolher={setEmpresaId} travaMotivo={vinculo.rotulo ? `A nota em preparo é da ${emissora?.nome} (${vinculo.rotulo})` : null} />
-        {!carregando && !emissoras.length && <div className="bg-white border border-line rounded-lg p-6 text-sm text-muted">Nenhuma empresa sua emite nota fiscal pelo sistema (rode o SQL <code>fiscal_notas.sql</code>; só a Rentech emite).</div>}
+        {!carregando && !emissoras.length && <div className="bg-surface border border-line rounded-lg p-6 text-sm text-muted">Nenhuma empresa sua emite nota fiscal pelo sistema (rode o SQL <code>fiscal_notas.sql</code>; só a Rentech emite).</div>}
 
         <div className="flex gap-1 border-b border-line">
           {([['notas', 'Notas emitidas'], ['emitir', 'Emitir']] as [typeof aba, string][]).map(([k, r]) => (
-            <button key={k} onClick={() => setAba(k)} className={`px-4 py-2 text-xs font-bold rounded-t-lg ${aba === k ? 'bg-white border border-b-white border-line text-navy -mb-px' : 'text-muted hover:text-navy'}`}>{r}</button>
+            <button key={k} onClick={() => setAba(k)} className={`px-4 py-2 text-xs font-bold rounded-t-lg ${aba === k ? 'bg-surface border border-b-white border-line text-title -mb-px' : 'text-muted hover:text-title'}`}>{r}</button>
           ))}
         </div>
 
         {/* ============================== NOTAS ============================== */}
         {aba === 'notas' && (
-          <div className="bg-white rounded-xl border border-line shadow-sm p-4 space-y-3">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-4 space-y-3">
             <div className="flex flex-wrap items-end gap-3">
               <label className="text-xs"><span className={lbl}>De</span><input type="date" value={de} onChange={e => setDe(e.target.value)} className={inp} /></label>
               <label className="text-xs"><span className={lbl}>Até</span><input type="date" value={ate} onChange={e => setAte(e.target.value)} className={inp} /></label>
@@ -310,11 +310,11 @@ function Conteudo() {
 
         {/* ============================== EMITIR ============================== */}
         {aba === 'emitir' && emissora && (
-          <div className="bg-white rounded-xl border border-line shadow-sm p-4 space-y-4">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-4 space-y-4">
             <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
               {MODOS.map(m => (
                 <button key={m.m} onClick={() => trocarModo(m.m)} className={`text-left rounded-lg border p-3 transition-colors ${modo === m.m ? 'border-accent bg-info-soft' : 'border-line hover:bg-surface-alt'}`}>
-                  <div className="text-xs font-medium text-navy">{m.rot}</div>
+                  <div className="text-xs font-medium text-title">{m.rot}</div>
                   <div className="text-[11px] text-muted">{m.dica}</div>
                 </button>
               ))}
@@ -326,7 +326,7 @@ function Conteudo() {
             {modo === 'REMESSA_LOCACAO' && !vinculo.fichaLocacaoId && (
               <div className="relative max-w-lg">
                 <label className="text-xs"><span className={lbl}>Ficha de Locação</span><input value={buscaFl} onChange={e => procurarFl(e.target.value)} placeholder="nº da ficha (ex.: 07050/A)" className={inp} /></label>
-                {achadosFl.length > 0 && <div className="absolute z-20 mt-1 w-full bg-white border border-line rounded-lg shadow-lg max-h-64 overflow-y-auto">{achadosFl.map(f => <button key={f.id} onClick={() => carregarRemessa(f.id)} className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-muted"><strong>{f.numero}</strong> · {f.cliente}{f.origem === 'P2S' ? <span className="text-[11px] text-subtle"> (P2S)</span> : null}</button>)}</div>}
+                {achadosFl.length > 0 && <div className="absolute z-20 mt-1 w-full bg-surface border border-line rounded-lg shadow-lg max-h-64 overflow-y-auto">{achadosFl.map(f => <button key={f.id} onClick={() => carregarRemessa(f.id)} className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-muted"><strong>{f.numero}</strong> · {f.cliente}{f.origem === 'P2S' ? <span className="text-[11px] text-subtle"> (P2S)</span> : null}</button>)}</div>}
               </div>
             )}
             {modo === 'RETORNO_LOCACAO' && !vinculo.notaReferenciadaId && <p className="text-sm text-muted">O retorno sai a partir de uma remessa autorizada: em <strong>Notas emitidas</strong>, use o botão <strong>Retorno</strong> na remessa.</p>}
@@ -345,7 +345,7 @@ function Conteudo() {
                     ) : (
                       <>
                         <input value={buscaCli} onChange={e => procurarCliente(e.target.value)} placeholder="nome ou CNPJ/CPF" className={inp} />
-                        {achadosCli.length > 0 && <div className="absolute z-20 mt-1 w-full bg-white border border-line rounded-lg shadow-lg max-h-64 overflow-y-auto">{achadosCli.map(c => <button key={c.id} onClick={() => escolherCliente(c.id)} className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-muted"><strong>{c.nome}</strong> <span className="text-xs text-muted">{c.doc} {c.cidade}</span></button>)}</div>}
+                        {achadosCli.length > 0 && <div className="absolute z-20 mt-1 w-full bg-surface border border-line rounded-lg shadow-lg max-h-64 overflow-y-auto">{achadosCli.map(c => <button key={c.id} onClick={() => escolherCliente(c.id)} className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-muted"><strong>{c.nome}</strong> <span className="text-xs text-muted">{c.doc} {c.cidade}</span></button>)}</div>}
                       </>
                     )}
                   </div>
@@ -375,7 +375,7 @@ function Conteudo() {
                     {['VENDA_ATIVO', 'VENDA_MERCADORIA'].includes(modo) && (
                       <div className="relative max-w-lg">
                         <label className="text-xs"><span className={lbl}>Adicionar produto</span><input value={buscaProd} onChange={e => procurarProduto(e.target.value)} placeholder="nome ou código" className={inp} /></label>
-                        {achadosProd.length > 0 && <div className="absolute z-20 mt-1 w-full bg-white border border-line rounded-lg shadow-lg max-h-64 overflow-y-auto">{achadosProd.map(p => <button key={p.id} onClick={() => addProduto(p.id)} className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-muted">{p.nome} <span className="text-xs text-subtle">{p.codigo}</span></button>)}</div>}
+                        {achadosProd.length > 0 && <div className="absolute z-20 mt-1 w-full bg-surface border border-line rounded-lg shadow-lg max-h-64 overflow-y-auto">{achadosProd.map(p => <button key={p.id} onClick={() => addProduto(p.id)} className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-muted">{p.nome} <span className="text-xs text-subtle">{p.codigo}</span></button>)}</div>}
                       </div>
                     )}
                     <div className="overflow-x-auto border border-line rounded-lg">

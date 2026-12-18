@@ -191,13 +191,13 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
         @media print { @page { size: A4 landscape; margin: 8mm; } }
       `}</style>
 
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-4 no-print print:hidden">
+      <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-4 no-print print:hidden">
         <div>
           <h2 className="text-base font-semibold text-[#7C3AED]"><Icone emoji="👥" /> Relatório de Colaboradores</h2>
           <p className="text-sm text-muted">Ficha cadastral, contato{podeVerValores ? ' e remuneração' : ''} de cada colaborador — situação de hoje, não depende do mês selecionado acima.{!carregando && !podeVerValores && ' Salário e benefícios aparecem só para quem tem acesso ao Financeiro.'}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <button onClick={onVoltar} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Relatório Completo</button>
+          <button onClick={onVoltar} className="text-muted font-semibold text-sm hover:text-title transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Relatório Completo</button>
           <button onClick={exportarExcel} disabled={carregando || exportando || filtradas.length === 0} className={botaoCls('sucesso', 'sm')}>
             {exportando ? 'Gerando...' : <><Icone emoji="📗" /> Excel</>}
           </button>
@@ -208,7 +208,7 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
       </div>
 
       {/* filtros */}
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3 mb-4 no-print print:hidden">
+      <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3 mb-4 no-print print:hidden">
         <select value={situacao} onChange={e => setSituacao(e.target.value as FiltroSituacao)} className={sel}>
           <option value="EM_QUADRO">Em quadro (sem desligados)</option>
           <option value="ATIVO">Só ativos trabalhando</option>
@@ -245,7 +245,7 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
       </div>
 
       {carregando ? (
-        <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
+        <div className="bg-surface border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
           Montando a lista de colaboradores...
         </div>
       ) : (
@@ -260,10 +260,10 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
 
           <p className="text-xs font-semibold text-muted mb-2 no-print print:hidden">{filtradas.length} colaborador(es) • {descricaoFiltros}</p>
 
-          <div className="bg-white rounded-xl shadow-sm border border-line overflow-x-auto print:overflow-visible print:border-none print:shadow-none">
+          <div className="bg-surface rounded-xl shadow-sm border border-line overflow-x-auto print:overflow-visible print:border-none print:shadow-none">
             <table className="w-full text-left text-xs print:text-[9px]">
               <thead className="bg-surface-alt print:bg-transparent border-b-2 border-line-strong print:border-black">
-                <tr className="text-[10px] print:text-[8px] uppercase font-bold tracking-wider text-navy">
+                <tr className="text-[10px] print:text-[8px] uppercase font-bold tracking-wider text-title">
                   <th className="p-3 print:p-1">Colaborador</th>
                   <th className="p-3 print:p-1">Cargo / Depto.</th>
                   <th className="p-3 print:p-1">Contrato</th>
@@ -281,7 +281,7 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
                 {filtradas.map(l => (
                   <tr key={l.id} className="align-top hover:bg-surface-alt print:hover:bg-transparent print-break">
                     <td className="p-3 print:p-1">
-                      <span className="font-bold text-navy block">{l.nome}</span>
+                      <span className="font-bold text-title block">{l.nome}</span>
                       {l.cpf && <span className="text-[10px] text-gray-500 font-semibold block">CPF {formatarCpf(l.cpf)}</span>}
                       <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded uppercase inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>{nomeEmpresa(l.empresaId)}</span>
                     </td>
@@ -308,7 +308,7 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
                     )}
                     {verRemuneracao && (
                       <td className="p-3 print:p-1 text-right whitespace-nowrap">
-                        <span className="font-bold text-navy block">{salarioReferencia(l) > 0 ? formatarMoeda(salarioReferencia(l)) : <span className="text-gray-400">—</span>}</span>
+                        <span className="font-bold text-title block">{salarioReferencia(l) > 0 ? formatarMoeda(salarioReferencia(l)) : <span className="text-gray-400">—</span>}</span>
                         {l.salarioContrato > 0 && l.salarioFolha > 0 && l.salarioContrato !== l.salarioFolha && (
                           <span className="text-[10px] text-gray-500 font-semibold block">Folha {formatarMoeda(l.salarioFolha)}</span>
                         )}
@@ -325,7 +325,7 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
                           <span key={'x' + i} className="block text-[#7C3AED]"><strong className="font-bold text-[10px] uppercase">Bônus</strong> {b.descricao}: {formatarMoeda(b.valor)}{b.ate ? ` (até ${b.ate.split('-').reverse().join('/')})` : ''}</span>
                         ))}
                         {(l.totalBeneficiosMes + l.totalBonusMes) > 0 && (
-                          <span className="block mt-1 pt-1 border-t border-surface-muted font-bold text-navy">
+                          <span className="block mt-1 pt-1 border-t border-surface-muted font-bold text-title">
                             Total fixo/mês {formatarMoeda(l.totalBeneficiosMes + l.totalBonusMes)}{l.temBeneficioPorDiaria ? ' + diárias' : ''}
                           </span>
                         )}
@@ -343,7 +343,7 @@ export default function RelatorioColaboradores({ accessToken, filtroEmpresa, nom
 }
 
 const Kpi = ({ titulo, valor, cor, sub }: { titulo: string; valor: string; cor: string; sub?: string }) => (
-  <div className="bg-white rounded-xl shadow-sm border border-line p-4 print:p-2">
+  <div className="bg-surface rounded-xl shadow-sm border border-line p-4 print:p-2">
     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{titulo}</p>
     <p className="text-xl font-bold" style={{ color: cor }}>{valor}</p>
     {sub && <p className="text-[10px] font-semibold text-gray-500 mt-0.5">{sub}</p>}

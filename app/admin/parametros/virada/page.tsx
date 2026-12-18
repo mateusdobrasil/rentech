@@ -24,14 +24,14 @@ const dataBR = (iso?: string | null) => (iso ? String(iso).slice(0, 10).split('-
 const quando = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' }) : '—');
 const num = (v: number) => (v || 0).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const btn = 'text-[11px] md:text-xs font-medium px-4 py-2.5 rounded-lg shadow-sm disabled:opacity-40 transition-colors';
-const card = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-5';
+const card = 'bg-surface rounded-xl border border-line shadow-sm p-4 md:p-5';
 
 function Passo({ n, titulo, feito, ativo, children }: { n: number; titulo: string; feito: boolean; ativo: boolean; children: React.ReactNode }) {
   return (
     <div className={`${card} ${ativo ? 'ring-2 ring-accent/30' : ''} ${!ativo && !feito ? 'opacity-70' : ''}`}>
       <div className="flex items-center gap-3 mb-3">
         <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${feito ? 'bg-emerald-600 text-white' : ativo ? 'bg-navy text-white' : 'bg-line text-muted'}`}>{feito ? '✓' : n}</span>
-        <h2 className="text-sm font-semibold text-navy">{titulo}</h2>
+        <h2 className="text-sm font-semibold text-title">{titulo}</h2>
       </div>
       {children}
     </div>
@@ -161,7 +161,7 @@ export default function ViradaPage() {
 
         <div className="flex flex-wrap gap-2">
           {(info?.empresas || []).map((e: any) => (
-            <button key={e.id} onClick={() => { setPrevias({}); setEnsaio(null); carregar(e.id); }} className={`px-3 py-2 rounded-lg border text-[13px] font-medium transition-colors ${e.id === empresaId ? 'border-navy bg-white ring-1 ring-navy' : 'border-line bg-white/60 hover:border-line-strong'}`}>
+            <button key={e.id} onClick={() => { setPrevias({}); setEnsaio(null); carregar(e.id); }} className={`px-3 py-2 rounded-lg border text-[13px] font-medium transition-colors ${e.id === empresaId ? 'border-navy bg-surface ring-1 ring-navy' : 'border-line bg-surface/60 hover:border-line-strong'}`}>
               <span className={`px-2 py-0.5 rounded ${corSeloEmpresa(e.id)}`}>{e.nome}</span>
               <span className={`ml-2 px-2 py-0.5 rounded-full text-[11px] ${ETAPA[e.etapa]?.cls}`}>{ETAPA[e.etapa]?.rot}</span>
             </button>
@@ -200,7 +200,7 @@ export default function ViradaPage() {
                   <p className="text-[12px] font-medium text-muted mb-2">Última leitura do P2S (logo antes de congelar)</p>
                   <div className="flex flex-wrap gap-2">
                     {([['fichas', 'Fichas de reserva'], ['locacao', 'Fichas de locação (150 dias)'], ['receber', 'Contas a receber'], ['pagar', 'Contas a pagar']] as const).map(([q, rot]) => (
-                      <button key={q} disabled={!!ocupado} onClick={() => ler(q, rot)} className={`${btn} bg-white border border-line-strong text-navy hover:bg-surface-alt`}>{ocupado === `ler-${q}` ? 'Lendo…' : rot}</button>
+                      <button key={q} disabled={!!ocupado} onClick={() => ler(q, rot)} className={`${btn} bg-surface border border-line-strong text-title hover:bg-surface-alt`}>{ocupado === `ler-${q}` ? 'Lendo…' : rot}</button>
                     ))}
                   </div>
                 </div>
@@ -210,7 +210,7 @@ export default function ViradaPage() {
                   <p className="text-[12px] font-medium text-muted mb-1">Limpar o ensaio (antes de congelar)</p>
                   <p className="text-xs text-muted mb-2">O que a equipe criou nas telas novas durante a fase paralela pode ser teste: reserva de teste ocupa a agenda e título de teste entra no DRE e no fluxo de caixa depois da virada. <strong>Nada vem marcado: abra cada grupo e marque um a um só o que você identificar como teste</strong> — o resto fica como está. O marcado é cancelado e fica no histórico (lançamento de caixa feito à mão é excluído). OPs, checklists da Expedição e notas fiscais nunca são tocados.</p>
                   {!ensaio ? (
-                    <button disabled={!!ocupado} onClick={verEnsaio} className={`${btn} bg-white border border-line-strong text-navy hover:bg-surface-alt`}>{ocupado === 'ensaio-prev' ? 'Contando…' : 'Ver o que é ensaio'}</button>
+                    <button disabled={!!ocupado} onClick={verEnsaio} className={`${btn} bg-surface border border-line-strong text-title hover:bg-surface-alt`}>{ocupado === 'ensaio-prev' ? 'Contando…' : 'Ver o que é ensaio'}</button>
                   ) : (
                     <>
                       <div className="overflow-x-auto border border-line rounded-lg">
@@ -233,10 +233,10 @@ export default function ViradaPage() {
                                   <tr className="bg-surface-alt/60">
                                     <td colSpan={5} className="px-3 pb-3 pt-1">
                                       <div className="flex gap-3 text-[11px] mb-1">
-                                        <button type="button" className="text-navy underline" onClick={() => setMarcados(m => ({ ...m, [c.chave]: p.itens.map((i: any) => i.id) }))}>marcar os {p.qtd} desta lista</button>
-                                        <button type="button" className="text-navy underline" onClick={() => setMarcados(m => ({ ...m, [c.chave]: [] }))}>desmarcar todos</button>
+                                        <button type="button" className="text-title underline" onClick={() => setMarcados(m => ({ ...m, [c.chave]: p.itens.map((i: any) => i.id) }))}>marcar os {p.qtd} desta lista</button>
+                                        <button type="button" className="text-title underline" onClick={() => setMarcados(m => ({ ...m, [c.chave]: [] }))}>desmarcar todos</button>
                                       </div>
-                                      <div className="max-h-72 overflow-y-auto border border-line rounded bg-white">
+                                      <div className="max-h-72 overflow-y-auto border border-line rounded bg-surface">
                                         {p.itens.map((i: any) => (
                                           <label key={i.id} className={`flex items-start gap-2 px-2 py-1.5 border-b border-surface-muted last:border-0 text-[12px] ${sel.includes(i.id) ? 'bg-red-50' : ''}`}>
                                             <input type="checkbox" className="mt-0.5" checked={sel.includes(i.id)} onChange={e => alternarItem(c.chave, i.id, e.target.checked)} />
@@ -258,7 +258,7 @@ export default function ViradaPage() {
                       </div>
                       <div className="flex flex-wrap gap-2 mt-2">
                         <button disabled={!!ocupado} onClick={limparEnsaio} className={`${btn} bg-navy text-white`}>{ocupado === 'ensaio-limpar' ? 'Limpando…' : `Limpar os marcados (${Object.values(marcados).reduce((s, ids) => s + ids.length, 0)})`}</button>
-                        <button disabled={!!ocupado} onClick={verEnsaio} className={`${btn} bg-white border border-line-strong text-navy`}>{ocupado === 'ensaio-prev' ? 'Contando…' : 'Contar de novo'}</button>
+                        <button disabled={!!ocupado} onClick={verEnsaio} className={`${btn} bg-surface border border-line-strong text-title`}>{ocupado === 'ensaio-prev' ? 'Contando…' : 'Contar de novo'}</button>
                       </div>
                     </>
                   )}
@@ -271,19 +271,19 @@ export default function ViradaPage() {
               {etapa !== 'PREPARACAO' && <p className="text-xs mt-2 text-amber-800">Congelado em {quando(est.congelada_em)} por {est.congelada_por}.</p>}
               <div className="flex flex-wrap gap-2 mt-3">
                 {etapa === 'PREPARACAO' && <button disabled={!!ocupado} onClick={() => executar('congelar', 'Congelar o P2S', `${empresa?.nome}: a locação sai do P2S (fichas não são mais importadas; OS e orçamentos passam a ser do sistema). O financeiro segue no P2S até migrar as contas.${pendentesAuto || pendentesManuais ? ` Atenção: ${pendentesAuto + pendentesManuais} item(ns) do checklist ainda pendente(s).` : ''}`)} className={`${btn} bg-amber-600 text-white`}>Congelar</button>}
-                {etapa === 'CONGELADA' && <button disabled={!!ocupado} onClick={() => executar('descongelar', 'Descongelar', 'Volta a ler e escrever no P2S (só enquanto nada foi migrado).')} className={`${btn} bg-white border border-line-strong text-muted`}>Descongelar</button>}
+                {etapa === 'CONGELADA' && <button disabled={!!ocupado} onClick={() => executar('descongelar', 'Descongelar', 'Volta a ler e escrever no P2S (só enquanto nada foi migrado).')} className={`${btn} bg-surface border border-line-strong text-muted`}>Descongelar</button>}
               </div>
             </Passo>
 
             <Passo n={3} titulo="Migrar OS em andamento" feito={!!est.resultado_os} ativo={etapa === 'CONGELADA' && !est.resultado_os}>
               <p className="text-xs text-muted">OS reservadas, em locação e finalizadas ainda sem Nota de Débito passam a ser do sistema, com o mesmo nº do P2S. As fichas de locação trazem o que já saiu e voltou, a agenda é refeita (na rua = locado, a sair = reservado) e o que o P2S já faturou é abatido do Faturamento.</p>
               <label className="text-xs inline-flex flex-wrap items-center gap-2 mt-3"><span className="font-medium text-muted text-[12px]">Finalizadas &quot;não faturado&quot; devolvidas a partir de</span>
-                <input type="date" value={finDesde} disabled={etapa !== 'PREPARACAO' && etapa !== 'CONGELADA'} onChange={e => { setFinDesde(e.target.value); setPrevias(p => ({ ...p, os: null })); }} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="date" value={finDesde} disabled={etapa !== 'PREPARACAO' && etapa !== 'CONGELADA'} onChange={e => { setFinDesde(e.target.value); setPrevias(p => ({ ...p, os: null })); }} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 <span className="text-[11px] text-muted">O P2S deixa cerca de 1 em cada 5 fichas devolvidas como &quot;não faturado&quot; — as antigas ficam lá. Sem valor ou já faturadas por inteiro também ficam.</span>
               </label>
               {est.resultado_os && <p className="text-xs mt-2 text-emerald-700 font-semibold"><Icone emoji="✔" /> {est.resultado_os.migradas} de {est.resultado_os.os} OS{est.resultado_os.orcamentos != null ? ` e ${est.resultado_os.orcamentosMigrados} de ${est.resultado_os.orcamentos} orçamento(s)` : ""} migrados em {quando(est.resultado_os.em)}.{est.resultado_os.erros?.length ? ` ${est.resultado_os.erros.length} erro(s): ${est.resultado_os.erros.join('; ')}` : ''}</p>}
               <div className="flex flex-wrap gap-2 mt-3">
-                <button disabled={!!ocupado || !finDesde} onClick={() => previa('os')} className={`${btn} bg-white border border-line-strong text-navy`}>{ocupado === 'prev-os' ? 'Calculando…' : 'Prévia'}</button>
+                <button disabled={!!ocupado || !finDesde} onClick={() => previa('os')} className={`${btn} bg-surface border border-line-strong text-title`}>{ocupado === 'prev-os' ? 'Calculando…' : 'Prévia'}</button>
                 {etapa === 'CONGELADA' && <button disabled={!!ocupado || !previas.os} onClick={() => executar('os', 'Migrar as OS', `${previas.os?.resumo.os ?? ''} OS de ${empresa?.nome} passam a ser do sistema.`)} className={`${btn} bg-navy text-white`}>{ocupado === 'exec-os' ? 'Migrando…' : 'Migrar'}</button>}
               </div>
               {previas.os && (
@@ -321,17 +321,17 @@ export default function ViradaPage() {
             <Passo n={5} titulo="Contas em aberto: data de corte" feito={!!est.resultado_receber && !!est.resultado_pagar} ativo={etapa === 'CONGELADA' && (!est.resultado_receber || !est.resultado_pagar)}>
               <p className="text-xs text-muted">O P2S tem muita conta antiga &quot;em aberto&quot; que nunca foi baixada lá. Só migra o que <strong>vence a partir da data abaixo</strong> (o resto fica no histórico do P2S). Veja a prévia por ano antes de gravar.</p>
               <label className="text-xs inline-flex items-center gap-2 mt-3"><span className="font-medium text-muted text-[12px]">Migrar o que vence a partir de</span>
-                <input type="date" value={desde} disabled={etapa === 'CONCLUIDA'} onChange={e => { setDesde(e.target.value); setPrevias(p => ({ ...p, receber: null, pagar: null })); }} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="date" value={desde} disabled={etapa === 'CONCLUIDA'} onChange={e => { setDesde(e.target.value); setPrevias(p => ({ ...p, receber: null, pagar: null })); }} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </label>
               <div className="grid md:grid-cols-2 gap-4 mt-3">
                 {(['receber', 'pagar'] as const).map(parte => {
                   const feito = parte === 'receber' ? est.resultado_receber : est.resultado_pagar;
                   return (
                     <div key={parte} className="border border-line rounded-lg p-3">
-                      <p className="text-xs font-medium text-navy">{parte === 'receber' ? 'Contas a receber' : 'Contas a pagar'}</p>
+                      <p className="text-xs font-medium text-title">{parte === 'receber' ? 'Contas a receber' : 'Contas a pagar'}</p>
                       {feito && <p className="text-xs mt-1 text-emerald-700 font-semibold"><Icone emoji="✔" /> {feito.gravados} título(s){feito.ligadosOp ? ` + ${feito.ligadosOp} ligados à OP` : ''} · {formatarMoeda(feito.valorAMigrar)} · desde {dataBR(feito.desde)} · {quando(feito.em)}</p>}
                       <div className="flex flex-wrap gap-2 mt-2">
-                        <button disabled={!!ocupado || !desde} onClick={() => previa(parte)} className={`${btn} bg-white border border-line-strong text-navy`}>{ocupado === `prev-${parte}` ? 'Calculando…' : 'Prévia'}</button>
+                        <button disabled={!!ocupado || !desde} onClick={() => previa(parte)} className={`${btn} bg-surface border border-line-strong text-title`}>{ocupado === `prev-${parte}` ? 'Calculando…' : 'Prévia'}</button>
                         {etapa === 'CONGELADA' && <button disabled={!!ocupado || !previas[parte]} onClick={() => executar(parte, parte === 'receber' ? 'Migrar contas a receber' : 'Migrar contas a pagar', `${previas[parte]?.resumo.aMigrar ?? ''} título(s), ${formatarMoeda(previas[parte]?.resumo.valorAMigrar || 0)}, vencendo desde ${dataBR(desde)}.`)} className={`${btn} bg-navy text-white`}>{ocupado === `exec-${parte}` ? 'Migrando…' : 'Migrar'}</button>}
                       </div>
                       <ResumoContas p={previas[parte]} />
@@ -348,14 +348,14 @@ export default function ViradaPage() {
             </Passo>
 
             <div className={card}>
-              <h2 className="text-sm font-semibold text-navy mb-2">Fiscal</h2>
+              <h2 className="text-sm font-semibold text-title mb-2">Fiscal</h2>
               {info?.fiscal?.ativo ? (
                 <p className="text-xs text-muted">Ambiente atual: <strong>{info.fiscal.ambiente === 'PRODUCAO' ? 'produção' : 'homologação'}</strong>. A troca para produção fica em <Link href="/admin/fiscal/parametros" className="text-accent font-semibold hover:underline">Fiscal › Parâmetros Fiscais</Link> (depois de ajustar a numeração no painel da Focus). Regime: {info.fiscal.lucro_presumido_desde ? `Simples até ${dataBR(info.fiscal.lucro_presumido_desde)}, depois Lucro Presumido (automático)` : (info.fiscal.regime || '—').toLowerCase().replace('_', ' ')}.</p>
               ) : <p className="text-xs text-muted">Esta empresa não emite nota fiscal pelo sistema.</p>}
             </div>
 
             <div className={card}>
-              <h2 className="text-sm font-semibold text-navy mb-2">Registro</h2>
+              <h2 className="text-sm font-semibold text-title mb-2">Registro</h2>
               {!(est.log || []).length ? <p className="text-xs text-subtle">Nada ainda.</p> : (
                 <ul className="space-y-1 text-xs max-h-60 overflow-y-auto">{[...est.log].reverse().map((l: any, k: number) => <li key={k}><span className="text-subtle">{quando(l.em)}</span> · <strong>{l.acao}</strong> · {l.detalhe} <span className="text-subtle">({l.por})</span></li>)}</ul>
               )}

@@ -66,14 +66,14 @@ export default function ModalConferenciaMontagem({ aberto, onFechar, accessToken
         </div>
       }>
       <p className="text-xs text-muted">Escolha o evento: sai uma folha por OS que está nos checklists dele, com os equipamentos e os serviços/extras e as colunas para conferir na montagem e na desmontagem.</p>
-      <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar evento..." className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+      <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar evento..." className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
       <div className="max-h-80 overflow-y-auto border border-line rounded-lg divide-y divide-surface-muted">
         {carregando && <p className="p-4 text-center text-xs text-gray-400">Carregando...</p>}
         {!carregando && filtrados.length === 0 && <p className="p-4 text-center text-xs text-gray-400">Nenhum evento com checklist.</p>}
         {filtrados.map(e => (
           <button key={e.nome} type="button" onClick={() => setEscolhido(e.nome)}
             className={`w-full text-left px-3 py-2 ${escolhido === e.nome ? 'bg-blue-50 ring-1 ring-accent' : 'hover:bg-surface-alt'}`}>
-            <p className="text-sm font-semibold text-navy">{e.nome}</p>
+            <p className="text-sm font-semibold text-title">{e.nome}</p>
             <p className="text-[11px] text-gray-500">
               {e.periodo_inicio ? `${dataBR(e.periodo_inicio)}${e.periodo_fim && e.periodo_fim !== e.periodo_inicio ? ` a ${dataBR(e.periodo_fim)}` : ''} · ` : ''}
               {e.checklists} checklist{e.checklists > 1 ? 's' : ''} · {e.status.map(st => ROTULO_STATUS[st] || st.toLowerCase()).join(', ')}

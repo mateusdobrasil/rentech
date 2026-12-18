@@ -96,7 +96,7 @@ export default function CarteiraClientesPage() {
 
   const paginas = Math.max(1, Math.ceil(total / porPagina));
   const todosMarcados = clientes.length > 0 && clientes.every(c => selecionados.has(c.id));
-  const chip = (ativo: boolean) => `h-8 px-3 rounded-full text-[12px] font-medium border whitespace-nowrap transition-colors ${ativo ? 'bg-navy text-white border-navy' : 'bg-white text-muted border-line hover:border-line-strong hover:text-ink'}`;
+  const chip = (ativo: boolean) => `h-8 px-3 rounded-full text-[12px] font-medium border whitespace-nowrap transition-colors ${ativo ? 'bg-navy text-white border-navy' : 'bg-surface text-muted border-line hover:border-line-strong hover:text-ink'}`;
   const semCarteira = Math.max(0, totais.totalClientes - totais.naCarteira);
 
   return (
@@ -108,7 +108,7 @@ export default function CarteiraClientesPage() {
 
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-6">
-          <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
             <p className="text-xs text-muted">
               O vendedor que vê "só a carteira" (Parâmetros → Permissões → usuário → Locação) enxerga apenas as fichas dos clientes dele.
               Cliente sem carteira entra na carteira de quem fizer a primeira ficha (aqui ou importada do P2S).
@@ -124,12 +124,12 @@ export default function CarteiraClientesPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
             <div className="flex flex-col lg:flex-row gap-3 justify-between mb-4">
-              <input value={busca} onChange={e => { setBusca(e.target.value); setPagina(0); }} placeholder="Buscar cliente..." className="text-sm w-full lg:w-80 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <input value={busca} onChange={e => { setBusca(e.target.value); setPagina(0); }} placeholder="Buscar cliente..." className="text-sm w-full lg:w-80 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[12px] font-medium text-muted">{selecionados.size} selecionado(s) →</span>
-                <select value={destino} onChange={e => setDestino(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={destino} onChange={e => setDestino(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">Mover para...</option>
                   {ativos.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
                   <option value="SEM">— tirar da carteira —</option>
@@ -153,11 +153,11 @@ export default function CarteiraClientesPage() {
                   {!carregando && clientes.map(c => (
                     <tr key={c.id} className={tab.linha}>
                       <td className="px-3 py-2"><input type="checkbox" checked={selecionados.has(c.id)} onChange={e => setSelecionados(prev => { const s = new Set(prev); if (e.target.checked) s.add(c.id); else s.delete(c.id); return s; })} /></td>
-                      <td className="px-3 py-2 min-w-[220px]"><p className="font-semibold text-navy">{c.nome}</p>{c.razao && <p className="text-[11px] text-subtle">{c.razao}</p>}</td>
+                      <td className="px-3 py-2 min-w-[220px]"><p className="font-semibold text-title">{c.nome}</p>{c.razao && <p className="text-[11px] text-subtle">{c.razao}</p>}</td>
                       <td className="px-3 py-2 text-muted whitespace-nowrap">{c.cidade || '—'}</td>
                       <td className="px-3 py-2">
                         <select value={c.vendedor_id ?? ''} disabled={salvando} onChange={e => mover([c.id], e.target.value ? Number(e.target.value) : null)}
-                          className={`border rounded-lg px-2 py-1 text-xs font-semibold ${c.vendedor_id ? 'border-line-strong text-navy' : 'border-amber-300 bg-amber-50 text-amber-700'}`}>
+                          className={`border rounded-lg px-2 py-1 text-xs font-semibold ${c.vendedor_id ? 'border-line-strong text-title' : 'border-amber-300 bg-amber-50 text-amber-700'}`}>
                           <option value="">— sem carteira —</option>
                           {c.vendedor_id && !ativos.some(v => v.id === c.vendedor_id) && <option value={c.vendedor_id}>{nomeVend(c.vendedor_id)} (histórico)</option>}
                           {ativos.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
@@ -181,16 +181,16 @@ export default function CarteiraClientesPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
-            <h2 className="text-sm font-semibold text-navy mb-1">Transferir carteira inteira</h2>
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
+            <h2 className="text-sm font-semibold text-title mb-1">Transferir carteira inteira</h2>
             <p className="text-xs text-muted mb-3">Para quando um vendedor sai ou muda de região. As fichas já feitas continuam com o vendedor delas (a comissão não muda).</p>
             <div className="flex flex-wrap items-center gap-2">
-              <select value={transfDe} onChange={e => setTransfDe(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+              <select value={transfDe} onChange={e => setTransfDe(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="">De...</option>
                 {vendedores.filter(v => porVendedor[v.id]).map(v => <option key={v.id} value={v.id}>{v.nome} ({porVendedor[v.id]})</option>)}
               </select>
               <span className="text-subtle">→</span>
-              <select value={transfPara} onChange={e => setTransfPara(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+              <select value={transfPara} onChange={e => setTransfPara(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="">Para...</option>
                 {ativos.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
               </select>

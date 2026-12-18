@@ -51,7 +51,7 @@ function Conteudo() {
       <div className="max-w-7xl mx-auto space-y-4">
         <CabecalhoFiscal titulo="MDF-e (viagens)" subtitulo="Manifesto da carga: emitir, incluir motorista, encerrar a viagem e baixar o DAMDFE." emissoras={lista} ativaId={emissora?.id ?? null} onEscolher={setEmpresaId} />
         {!emissoras ? <p className="text-sm text-muted">Carregando…</p>
-          : !emissora ? <div className="bg-white border border-line rounded-lg p-6 text-sm text-muted">Nenhuma empresa sua emite documento fiscal pelo sistema (só a Rentech).</div>
+          : !emissora ? <div className="bg-surface border border-line rounded-lg p-6 text-sm text-muted">Nenhuma empresa sua emite documento fiscal pelo sistema (só a Rentech).</div>
           : <MdfeAba key={emissora.id} tok={accessToken as string} empresaId={emissora.id} homolog={emissora.ambiente !== 'PRODUCAO'} notaInicial={notaInicial} onNotaUsada={notaUsada} />}
       </div>
     </div>

@@ -32,7 +32,7 @@ interface ModuleGridProps {
 }
 
 const DEFAULT_EMPTY = (
-  <div className="col-span-full rounded-xl border border-dashed border-line-strong bg-white p-8 text-center text-sm text-muted">
+  <div className="col-span-full rounded-xl border border-dashed border-line-strong bg-surface p-8 text-center text-sm text-muted">
     Você não tem permissão para acessar nenhum módulo desta área.
   </div>
 );
@@ -42,7 +42,7 @@ const DEFAULT_EMPTY = (
 function corIcone(m: ModuloCard, variant: Variant) {
   if (m.bgIcon) return m.bgIcon;
   if (variant === 'button-plain') return `${m.cor} border`;
-  return 'bg-surface-muted text-navy';
+  return 'bg-surface-muted text-title';
 }
 
 export default function ModuleGrid({ modulos, variant, emptyState = DEFAULT_EMPTY, emptyWrapsGrid = true }: ModuleGridProps) {
@@ -58,13 +58,13 @@ export default function ModuleGrid({ modulos, variant, emptyState = DEFAULT_EMPT
         <Link
           href={m.link}
           key={m.link}
-          className="group relative flex items-start gap-4 rounded-xl border border-line bg-white p-5 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-accent/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="group relative flex items-start gap-4 rounded-xl border border-line bg-surface p-5 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-accent/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${corIcone(m, variant)}`}>
             <Icone emoji={m.icone} className="h-[22px] w-[22px]" />
           </span>
           <span className="min-w-0 flex-1 pr-6">
-            <span className="block text-[15px] font-semibold leading-snug text-navy group-hover:text-accent">{m.titulo}</span>
+            <span className="block text-[15px] font-semibold leading-snug text-title group-hover:text-accent">{m.titulo}</span>
             <span className="mt-1 block text-[13px] leading-relaxed text-muted">{m.descricao}</span>
           </span>
           {!!m.badge && m.badge > 0 ? (

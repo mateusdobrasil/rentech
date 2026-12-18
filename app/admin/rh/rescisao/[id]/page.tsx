@@ -155,11 +155,11 @@ const TermoRescisaoDoc = ({ rescisao, itens, totais, saldoFgts, valorMultaFgts, 
   const linhasMax = Math.max(creditos.length, debitos.length, 1);
 
   return (
-    <div className="termo-rescisao-doc w-full max-w-5xl bg-white p-2 md:p-8 border border-line shadow-lg print:border-none print:shadow-none print:p-0 print:max-w-none mx-auto">
+    <div className="termo-rescisao-doc w-full max-w-5xl bg-surface p-2 md:p-8 border border-line shadow-lg print:border-none print:shadow-none print:p-0 print:max-w-none mx-auto">
       <div className="flex justify-between items-start border-b-2 border-black pb-3 mb-3">
         <Image src={logoColorido} alt="Rentech Logo" width={140} height={44} />
         <div className="text-right">
-          <h1 className="text-lg font-semibold text-navy print:text-black">Termo de Rescisão do Contrato de Trabalho</h1>
+          <h1 className="text-lg font-semibold text-title print:text-black">Termo de Rescisão do Contrato de Trabalho</h1>
           <p className="text-sm font-semibold text-ink">Desligamento: {fmtData(rescisao.data_desligamento)}</p>
           {rescisao.status !== 'HOMOLOGADA' && <p className="text-[11px] font-semibold text-amber-600 print:hidden">Prévia — ainda não homologada</p>}
         </div>
@@ -193,15 +193,15 @@ const TermoRescisaoDoc = ({ rescisao, itens, totais, saldoFgts, valorMultaFgts, 
       </table>
 
       <div className="grid grid-cols-2 border-2 border-black border-b-0">
-        <div className="text-center font-bold uppercase py-0.5 border-r-2 border-black bg-surface-muted text-navy print:text-black text-xs">CRÉDITOS</div>
-        <div className="text-center font-bold uppercase py-0.5 bg-surface-muted text-navy print:text-black text-xs">DÉBITOS</div>
+        <div className="text-center font-bold uppercase py-0.5 border-r-2 border-black bg-surface-muted text-title print:text-black text-xs">CRÉDITOS</div>
+        <div className="text-center font-bold uppercase py-0.5 bg-surface-muted text-title print:text-black text-xs">DÉBITOS</div>
       </div>
 
       <div className="grid grid-cols-2 border-2 border-black">
         <div className="border-r-2 border-black flex flex-col">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b-2 border-black bg-line text-navy print:text-black">
+              <tr className="border-b-2 border-black bg-line text-title print:text-black">
                 <th className="p-1 text-left uppercase tracking-wider">Descrição</th>
                 <th className="p-1 text-right uppercase tracking-wider">Valores</th>
               </tr>
@@ -219,7 +219,7 @@ const TermoRescisaoDoc = ({ rescisao, itens, totais, saldoFgts, valorMultaFgts, 
         <div className="flex flex-col">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b-2 border-black bg-line text-navy print:text-black">
+              <tr className="border-b-2 border-black bg-line text-title print:text-black">
                 <th className="p-1 text-left uppercase tracking-wider">Descrição</th>
                 <th className="p-1 text-right uppercase tracking-wider">Valores</th>
               </tr>
@@ -554,7 +554,7 @@ export default function DetalheRescisaoPage() {
   if (!rescisao) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full">
+        <div className="bg-surface p-8 rounded-xl shadow-xl text-center max-w-md w-full">
           <p className="text-sm text-muted mb-6">Rescisão não encontrada.</p>
           <button onClick={() => router.push('/admin/rh/rescisao')} className={`${botaoCls('primario', 'sm')} w-full`}>Voltar</button>
         </div>
@@ -580,10 +580,10 @@ export default function DetalheRescisaoPage() {
 
       <div className="p-4 md:px-8 pt-6 max-w-[1000px] mx-auto w-full space-y-4">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-line p-5">
+        <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
           <div className="flex flex-wrap justify-between items-start gap-3">
             <div>
-              <h1 className="text-xl font-semibold text-navy">{rescisao.funcionario_nome}</h1>
+              <h1 className="text-xl font-semibold text-title">{rescisao.funcionario_nome}</h1>
               <p className="text-[11px] text-muted font-semibold uppercase mt-1">{rescisao.cargo || '—'} · {rescisao.departamento || '—'}</p>
             </div>
             <span className={`text-[11px] font-bold px-3 py-1 rounded-full uppercase ${STATUS_INFO[rescisao.status]?.cor}`}>
@@ -622,8 +622,8 @@ export default function DetalheRescisaoPage() {
 
         {/* Ações pós-homologação: visualizar TRCT e enviar para assinatura (Autentique) */}
         {rescisao.status === 'HOMOLOGADA' && (
-          <div className="bg-white rounded-xl shadow-sm border border-line p-5">
-            <h3 className="text-sm font-semibold text-navy mb-3">Ações</h3>
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
+            <h3 className="text-sm font-semibold text-title mb-3">Ações</h3>
             <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={visualizarTermoCompleto}
@@ -710,8 +710,8 @@ export default function DetalheRescisaoPage() {
             <div className="bg-surface-alt border border-line rounded-xl p-5">
               <p className="text-sm font-semibold text-muted"><Icone emoji="📎" /> Folha administrada pela contabilidade — nenhum valor é calculado aqui. Anexe o TRCT enviado pela contabilidade para poder homologar.</p>
             </div>
-            <div className="bg-white rounded-xl shadow-sm border border-line p-5">
-              <h3 className="text-sm font-semibold text-navy mb-3">TRCT</h3>
+            <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
+              <h3 className="text-sm font-semibold text-title mb-3">TRCT</h3>
               <p className="text-[11px] text-subtle font-medium mb-3">Pode anexar mais de um arquivo (ex.: TRCT + extrato do FGTS + exame demissional) — todos vão juntos, num documento só, pra assinatura.</p>
               <ListaAnexos
                 anexos={anexos} podeEditar={!ehFinal} enviando={enviandoArquivo} removendoId={removendoAnexoId}
@@ -726,9 +726,9 @@ export default function DetalheRescisaoPage() {
               <p className="text-xs font-semibold text-amber-800"><Icone emoji="⚠️" /> Valores calculados automaticamente com base em regras gerais da CLT. Confira e ajuste com a contabilidade antes de homologar — não é fonte legal autoritativa.</p>
             </div>
 
-            <div id="calculo-rescisao-card" className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+            <div id="calculo-rescisao-card" className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
               <div className="flex justify-between items-center p-4 border-b border-line">
-                <h3 className="text-sm font-semibold text-navy">Cálculo da rescisão</h3>
+                <h3 className="text-sm font-semibold text-title">Cálculo da rescisão</h3>
                 <div className="flex gap-2">
                   <button onClick={() => setMostrarPrevia(m => !m)} className={`text-[11px] font-bold px-3 py-1.5 rounded-lg ${mostrarPrevia ? 'text-white bg-indigo-700' : 'text-indigo-700 bg-indigo-50 hover:bg-indigo-100'}`}>
                     {mostrarPrevia ? '✕ Fechar prévia' : <><Icone emoji="👁" /> Prévia</>}
@@ -753,9 +753,9 @@ export default function DetalheRescisaoPage() {
               <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 px-4 py-3 border-b border-line bg-surface-alt">
                 <label className="text-[11px] font-bold text-muted uppercase whitespace-nowrap">Base salarial do cálculo</label>
                 {ehFinal ? (
-                  <span className="text-xs font-semibold text-navy">{BASES_SALARIAIS.find(b => b.value === rescisao.base_salarial_calculo)?.label || rescisao.base_salarial_calculo}</span>
+                  <span className="text-xs font-semibold text-title">{BASES_SALARIAIS.find(b => b.value === rescisao.base_salarial_calculo)?.label || rescisao.base_salarial_calculo}</span>
                 ) : (
-                  <select value={baseEscolhida} onChange={e => setBaseEscolhida(e.target.value as BaseSalarialRescisao)} className="p-2 border border-line-strong rounded-lg text-xs font-semibold bg-white w-full sm:w-auto">
+                  <select value={baseEscolhida} onChange={e => setBaseEscolhida(e.target.value as BaseSalarialRescisao)} className="p-2 border border-line-strong rounded-lg text-xs font-semibold bg-surface w-full sm:w-auto">
                     {BASES_SALARIAIS.map(b => <option key={b.value} value={b.value}>{b.label}</option>)}
                   </select>
                 )}
@@ -817,14 +817,14 @@ export default function DetalheRescisaoPage() {
                 </div>
                 <div>
                   <p className="text-[11px] font-bold text-subtle uppercase tracking-widest">Valor líquido</p>
-                  <p className="text-lg font-bold text-navy">{fmtMoeda(totaisLocais.valorLiquido)}</p>
+                  <p className="text-lg font-bold text-title">{fmtMoeda(totaisLocais.valorLiquido)}</p>
                 </div>
               </div>
             </div>
 
             {/* FGTS */}
-            <div className="bg-white rounded-xl shadow-sm border border-line p-5">
-              <h3 className="text-sm font-semibold text-navy mb-1">Multa do FGTS</h3>
+            <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
+              <h3 className="text-sm font-semibold text-title mb-1">Multa do FGTS</h3>
               <p className="text-[11px] text-subtle font-medium mb-3">O saldo abaixo já vem com um cálculo prévio (estimativa de 8% do salário × meses de casa) — corrija com o valor real do extrato do FGTS/contabilidade antes de homologar. Valor depositado na conta do FGTS, não soma ao valor líquido pago no TRCT.</p>
               <div className="grid grid-cols-3 gap-3">
                 <div>
@@ -837,7 +837,7 @@ export default function DetalheRescisaoPage() {
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-muted uppercase mb-1">Valor da multa</label>
-                  <p className="p-2.5 text-sm font-bold text-navy">{fmtMoeda(valorMultaFgts)}</p>
+                  <p className="p-2.5 text-sm font-bold text-title">{fmtMoeda(valorMultaFgts)}</p>
                 </div>
               </div>
               {!ehFinal && (
@@ -852,8 +852,8 @@ export default function DetalheRescisaoPage() {
             {/* Anexo(s) opcional(is) da contabilidade — somam ao nosso termo
                 calculado (mergePdfs) na hora de enviar pra assinatura, não o
                 substituem. */}
-            <div className="bg-white rounded-xl shadow-sm border border-line p-5">
-              <h3 className="text-sm font-semibold text-navy mb-1">Anexos da Contabilidade (opcional)</h3>
+            <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
+              <h3 className="text-sm font-semibold text-title mb-1">Anexos da Contabilidade (opcional)</h3>
               <p className="text-[11px] text-subtle font-medium mb-3">Ex.: extrato do FGTS, exame demissional. Pode anexar mais de um — todos são enviados JUNTO com o nosso termo de rescisão calculado acima, num documento só, mesma assinatura. Não substitui o cálculo.</p>
               {/* Diferente do resto do painel (travado em !ehFinal): estes
                   anexos continuam editáveis mesmo já HOMOLOGADA, porque o

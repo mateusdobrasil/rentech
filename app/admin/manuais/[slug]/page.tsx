@@ -80,7 +80,7 @@ export default function LerManual() {
         ) : conteudo.html ? (
           <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-8 items-start">
             {conteudo.sumario.length > 1 && (
-              <nav className="manual-nao-imprimir mb-6 lg:mb-0 lg:sticky lg:top-24 bg-white border border-line rounded-xl p-4 shadow-sm">
+              <nav className="manual-nao-imprimir mb-6 lg:mb-0 lg:sticky lg:top-24 bg-surface border border-line rounded-xl p-4 shadow-sm">
                 <details open className="lg:[&>summary]:pointer-events-none">
                   <summary className="text-[12px] font-medium text-muted cursor-pointer">Neste manual</summary>
                   <ol className="mt-2 space-y-1">
@@ -91,14 +91,14 @@ export default function LerManual() {
                 </details>
               </nav>
             )}
-            <article className="manual-imprimir bg-white border border-line rounded-xl shadow-sm p-5 md:p-10 min-w-0">
+            <article className="manual-imprimir bg-surface border border-line rounded-xl shadow-sm p-5 md:p-10 min-w-0">
               <h1 className="manual-titulo">{manual.titulo}</h1>
               <p className="manual-data">Atualizado em {formatarDataBR(manual.atualizadoEm)}</p>
               <div className="manual-conteudo" dangerouslySetInnerHTML={{ __html: conteudo.html }} />
             </article>
           </div>
         ) : urlPdf ? (
-          <div className="bg-white border border-line rounded-xl shadow-sm overflow-hidden">
+          <div className="bg-surface border border-line rounded-xl shadow-sm overflow-hidden">
             <iframe src={urlPdf} title={manual.titulo} className="w-full h-[80vh]" />
             <p className="text-xs text-muted px-4 py-3 border-t border-line">O PDF não abriu aqui (comum no celular)? Use <a href={urlPdf} download={nomePdf} className="text-accent font-semibold underline">Baixar PDF</a>.</p>
           </div>

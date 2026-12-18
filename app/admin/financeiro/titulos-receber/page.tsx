@@ -331,7 +331,7 @@ export default function TitulosReceberPage() {
 
             {selecionados.size > 0 && (
               <div className="bg-info-soft border border-blue-200 rounded-lg px-3 py-2 flex flex-wrap items-center gap-2 text-[13px]">
-                <span className="font-semibold text-navy">{selecionados.size} selecionado(s) · {formatarMoeda(soma(titulos.filter(t => selecionados.has(t.id))))}</span>
+                <span className="font-semibold text-title">{selecionados.size} selecionado(s) · {formatarMoeda(soma(titulos.filter(t => selecionados.has(t.id))))}</span>
                 <button onClick={() => rodarLote('simulacao')} disabled={!!lote?.rodando} className={botaoCls('secundario', 'sm')}><Icone emoji="🧪" /> Simular boletos</button>
                 {podeEmitirBoleto && <button onClick={() => rodarLote('efetivacao')} disabled={!!lote?.rodando} className={botaoCls('primario', 'sm')}><Icone emoji="🧾" /> Emitir boletos</button>}
                 <button onClick={() => setSelecionados(new Set())} disabled={!!lote?.rodando} className="text-[12px] font-medium text-muted hover:underline disabled:opacity-40">Limpar</button>
@@ -340,7 +340,7 @@ export default function TitulosReceberPage() {
             {lote && (
               <div className="border border-line rounded-lg p-3 text-[13px]">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="font-semibold text-navy">
+                  <p className="font-semibold text-title">
                     {lote.etapa === 'simulacao' ? 'Simulação' : 'Emissão'} de boletos: {lote.feitos}/{lote.total}
                     {lote.rodando ? '…' : ` · ${lote.resultados.filter(r => r.ok).length} ok, ${lote.resultados.filter(r => !r.ok).length} com problema`}
                   </p>
@@ -377,7 +377,7 @@ export default function TitulosReceberPage() {
                         <tr key={t.id} className={`${tab.linha} align-top`}>
                           <td className="px-3 py-2">{t.status === 'ABERTO' && !temBoleto(t) && <input type="checkbox" checked={selecionados.has(t.id)} onChange={() => alternarSelecao(t.id)} />}</td>
                           <td className={`${tab.td} whitespace-nowrap font-medium ${vencido ? 'text-danger' : ''}`}>{formatarDataBR(t.vencimento)}<span className="block text-[11px] text-subtle font-normal">#{t.id}</span></td>
-                          <td className="px-3 py-2 min-w-[160px]"><p className="font-medium text-navy">{t.cliente_nome}</p><span className={`text-[11px] font-medium px-1.5 rounded ${corSeloEmpresa(t.empresa_id)}`}>{empresas.find(e => e.id === t.empresa_id)?.nome}</span></td>
+                          <td className="px-3 py-2 min-w-[160px]"><p className="font-medium text-title">{t.cliente_nome}</p><span className={`text-[11px] font-medium px-1.5 rounded ${corSeloEmpresa(t.empresa_id)}`}>{empresas.find(e => e.id === t.empresa_id)?.nome}</span></td>
                           <td className="px-3 py-2 min-w-[220px]">
                             <p>{t.descricao}</p>
                             <p className="text-[11px] text-subtle">

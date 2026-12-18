@@ -68,10 +68,10 @@ export default function PainelEventoCorporativo({ corporativo, checklist: c, edi
   };
 
   return (
-    <div className={`rounded-xl border bg-white p-5 shadow-sm ${corporativo === null ? 'border-warning ring-2 ring-warning/30' : 'border-line'}`} id="evento-corporativo">
+    <div className={`rounded-xl border bg-surface p-5 shadow-sm ${corporativo === null ? 'border-warning ring-2 ring-warning/30' : 'border-line'}`} id="evento-corporativo">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-navy">🏢 Evento corporativo</h2>
+          <h2 className="text-sm font-semibold text-title">🏢 Evento corporativo</h2>
           <p className="text-xs text-muted">Se for, o checklist abaixo é obrigatório para aprovar e reservar.</p>
         </div>
         <div className="flex items-center gap-3">

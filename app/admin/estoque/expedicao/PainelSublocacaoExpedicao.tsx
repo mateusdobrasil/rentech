@@ -27,7 +27,7 @@ export default function PainelSublocacaoExpedicao({ accessToken }: { accessToken
   if (!lista.length) return null;
   const hoje = hojeISO();
   return (
-    <div className="bg-white rounded-xl border border-indigo-200 shadow-sm p-4 mb-4">
+    <div className="bg-surface rounded-xl border border-indigo-200 shadow-sm p-4 mb-4">
       <h2 className="text-xs font-bold text-indigo-700 mb-3"><Icone emoji="🤝" /> Sublocação — equipamento de parceiros ({lista.length})</h2>
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
         {lista.map(s => {
@@ -35,7 +35,7 @@ export default function PainelSublocacaoExpedicao({ accessToken }: { accessToken
           const atrasadoDevolver = s.comAgente > 0 && s.devolucao < hoje;
           return (
             <div key={s.id} className={`rounded-lg border p-3 text-xs ${atrasadoReceber || atrasadoDevolver ? 'border-red-200 bg-red-50/40' : 'border-line'}`}>
-              <p className="font-bold text-navy">{s.numero} · {s.fornecedor}</p>
+              <p className="font-bold text-title">{s.numero} · {s.fornecedor}</p>
               <p className="text-gray-500">{[s.os, s.cliente, s.evento].filter(Boolean).join(' · ') || 'avulsa'}</p>
               <p className="mt-1">{s.itens.map((i: any) => `${q3(i.quantidade)}× ${i.descricao}`).join(', ')}</p>
               <p className="mt-1 text-gray-600">

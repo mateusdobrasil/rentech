@@ -177,7 +177,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
 
   const inp = 'w-full border border-line-strong rounded-lg px-3 py-2 text-sm disabled:bg-surface-alt disabled:text-muted';
   const lab = 'block text-[12px] font-medium text-muted mb-1';
-  const sec = 'text-xs font-medium text-navy mb-2';
+  const sec = 'text-xs font-medium text-title mb-2';
   const btnMini = 'text-[11px] font-medium px-3 py-2 rounded-lg border border-accent text-accent hover:bg-blue-50 disabled:opacity-40 whitespace-nowrap';
   const titulo = parceiroId ? `${f.nome_exibicao || f.nome_completo || 'Parceiro'}${info.codigo ? ` · código ${info.codigo}` : ''}` : 'Novo cliente / fornecedor';
 
@@ -245,7 +245,7 @@ export default function FormParceiro({ aberto, parceiroId, accessToken, vendedor
                       const marcado = ramos.includes(r.id);
                       return (
                         <button key={r.id} type="button" onClick={() => alternarRamo(r.id)} aria-pressed={marcado}
-                          className={`text-[11px] font-semibold px-3 py-1.5 rounded-full border transition-colors ${marcado ? 'bg-accent border-accent text-white' : 'bg-white border-line-strong text-muted hover:border-accent'}`}>
+                          className={`text-[11px] font-semibold px-3 py-1.5 rounded-full border transition-colors ${marcado ? 'bg-accent border-accent text-white' : 'bg-surface border-line-strong text-muted hover:border-accent'}`}>
                           {marcado ? '✓ ' : ''}{r.nome}
                         </button>
                       );

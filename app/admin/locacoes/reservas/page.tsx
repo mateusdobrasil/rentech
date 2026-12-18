@@ -136,20 +136,20 @@ export default function ReservasPage() {
             </button>
           )}
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-              <h2 className="text-base font-semibold text-navy">{buscando ? 'Busca em todas as situações' : GRUPOS.find(g => g.chave === grupo)?.rotulo}</h2>
+              <h2 className="text-base font-semibold text-title">{buscando ? 'Busca em todas as situações' : GRUPOS.find(g => g.chave === grupo)?.rotulo}</h2>
               {acesso?.podeCriar && <button onClick={() => router.push('/admin/locacoes/reservas/nova')}
                 className={botaoCls('primario', 'sm')}>+ Novo orçamento</button>}
             </div>
 
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <select value={grupo} onChange={e => { setGrupo(e.target.value); setMostrando(POR_VEZ); }} disabled={buscando} title={buscando ? 'Com busca, procura em todas as situações' : ''}
-                className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 {GRUPOS.map(g => <option key={g.chave} value={g.chave}>{g.rotulo}</option>)}
               </select>
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Cliente, evento, estande, local, nº da ficha, vendedor..."
-                className="text-[13px] w-72 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                className="text-[13px] w-72 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <label className="text-[12px] font-medium text-muted">Evento entre</label>
               <input type="date" value={de} onChange={e => { setDe(e.target.value); setMostrando(POR_VEZ); }} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
               <span className="text-xs text-subtle">e</span>
@@ -184,9 +184,9 @@ export default function ReservasPage() {
                       const vencido = (f.status === 'ORCAMENTO' || f.status === 'ENVIADO') && f.validade_orcamento && f.validade_orcamento < hoje;
                       return (
                         <tr key={f.id} onClick={() => router.push(`/admin/locacoes/reservas/${f.id}`)} className="border-b border-surface-muted hover:bg-surface-alt cursor-pointer">
-                          <td className="px-3 py-2 font-bold text-navy whitespace-nowrap">{f.origem === 'P2S' ? <><span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 mr-1">P2S</span>{f.p2s_numero}</> : numeroFicha(f.id)}{f.origem === 'P2S' && <span className="block text-[11px] text-subtle font-semibold">{numeroFicha(f.id)}</span>}</td>
+                          <td className="px-3 py-2 font-bold text-title whitespace-nowrap">{f.origem === 'P2S' ? <><span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-orange-100 text-orange-700 mr-1">P2S</span>{f.p2s_numero}</> : numeroFicha(f.id)}{f.origem === 'P2S' && <span className="block text-[11px] text-subtle font-semibold">{numeroFicha(f.id)}</span>}</td>
                           <td className="px-3 py-2 min-w-[220px]">
-                            <p className="font-semibold text-navy">{f.cliente}</p>
+                            <p className="font-semibold text-title">{f.cliente}</p>
                             {f.evento_nome && <p className="text-[11px] text-muted">{f.evento_nome}</p>}
                             {f.motivo_perda && <p className="text-[11px] text-red-500">{f.motivo_perda}</p>}
                           </td>
@@ -198,12 +198,12 @@ export default function ReservasPage() {
                             {f.desconto_pendente && <span className="block text-[11px] text-amber-700 font-semibold mt-0.5"><Icone emoji="⏳" /> desconto a aprovar</span>}
                           </td>
                           <td className="px-3 py-2 min-w-[160px]">
-                            {f.endereco_estande ? <p className="font-semibold text-navy">{f.endereco_estande}</p> : null}
+                            {f.endereco_estande ? <p className="font-semibold text-title">{f.endereco_estande}</p> : null}
                             {f.local_entrega ? <p className="text-[11px] text-muted">{f.local_entrega}</p> : null}
                             {!f.endereco_estande && !f.local_entrega ? <span className="text-subtle">—</span> : null}
                           </td>
                           <td className="px-3 py-2 text-muted">{f.vendedor_nome || '—'}</td>
-                          <td className="px-3 py-2 text-right font-bold text-navy whitespace-nowrap">{formatarMoeda(Number(f.valor_total || 0))}</td>
+                          <td className="px-3 py-2 text-right font-bold text-title whitespace-nowrap">{formatarMoeda(Number(f.valor_total || 0))}</td>
                         </tr>
                       );
                     })}
@@ -235,7 +235,7 @@ export default function ReservasPage() {
             <div key={p.id} className="border border-line rounded-lg p-3 space-y-1">
               <div className="flex justify-between items-start gap-2">
                 <div>
-                  <p className="font-bold text-navy">{p.cliente_nome} <span className="text-[11px] text-subtle">#{p.id} · {new Date(p.criado_em).toLocaleString('pt-BR')}</span></p>
+                  <p className="font-bold text-title">{p.cliente_nome} <span className="text-[11px] text-subtle">#{p.id} · {new Date(p.criado_em).toLocaleString('pt-BR')}</span></p>
                   <p className="text-xs text-muted">{[p.contato_nome, p.email, p.contato_telefone].filter(Boolean).join(' · ')}</p>
                 </div>
                 <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${p.status === 'NOVA' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-blue-50 text-blue-700 ring-blue-200'}`}>{p.status === 'NOVA' ? 'Novo' : 'Em atendimento'}</span>

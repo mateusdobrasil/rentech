@@ -49,7 +49,7 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
     <Modal open={aberto} onClose={fechar} title={area ? `Novo chamado · ${area.icone} ${area.nome}` : 'Novo chamado · escolha a área'} maxWidthClassName="max-w-3xl"
       footer={area ? (
         <div className="flex flex-col-reverse sm:flex-row justify-between gap-3">
-          <button onClick={() => setArea(null)} className="text-xs font-semibold text-muted hover:text-navy">← Trocar área</button>
+          <button onClick={() => setArea(null)} className="text-xs font-semibold text-muted hover:text-title">← Trocar área</button>
           <button onClick={enviar} disabled={salvando || titulo.trim().length < 4 || descricao.trim().length < 5}
             className={botaoCls('primario', 'sm')}>
             {salvando ? 'Abrindo…' : 'Abrir chamado'}
@@ -65,12 +65,12 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {ativas.map(a => (
                 <button key={a.id} onClick={() => { setArea(a); setCategoria(null); }}
-                  className="text-left p-4 rounded-lg border border-line hover:border-accent hover:shadow-md transition-all group bg-white"
+                  className="text-left p-4 rounded-lg border border-line hover:border-accent hover:shadow-md transition-all group bg-surface"
                   style={{ borderLeft: `6px solid ${a.cor}` }}>
                   <div className="flex items-center gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white text-[20px]" style={{ background: a.cor || '#336699' }}><Icone emoji={a?.icone} /></span>
                     <div className="min-w-0">
-                      <div className="font-semibold text-navy text-sm">{a.nome}</div>
+                      <div className="font-semibold text-title text-sm">{a.nome}</div>
                       {a.descricao && <div className="text-xs text-muted leading-snug mt-0.5">{a.descricao}</div>}
                     </div>
                   </div>
@@ -85,7 +85,7 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
             <label className="block text-[12px] font-medium text-muted mb-1.5">Assunto *</label>
             <input value={titulo} onChange={e => setTitulo(e.target.value)} maxLength={160} autoFocus
               placeholder="Resumo em uma linha (ex.: Impressora do comercial não imprime)"
-              className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           </div>
 
           {area.categorias.length > 0 && (
@@ -94,7 +94,7 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
               <div className="flex flex-wrap gap-2">
                 {area.categorias.map(c => (
                   <button key={c} type="button" onClick={() => setCategoria(categoria === c ? null : c)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${categoria === c ? 'text-white border-transparent' : 'bg-white text-muted border-line-strong hover:border-accent'}`}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${categoria === c ? 'text-white border-transparent' : 'bg-surface text-muted border-line-strong hover:border-accent'}`}
                     style={categoria === c ? { background: area.cor } : undefined}>
                     {c}
                   </button>
@@ -110,9 +110,9 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
                 const sel = prioridade === p.valor;
                 return (
                   <button key={p.valor} type="button" onClick={() => setPrioridade(p.valor)} aria-pressed={sel}
-                    className={`p-2.5 rounded-lg border-2 text-left transition-all ${sel ? `${p.solido} shadow-md` : 'bg-white text-navy border-line-strong hover:border-muted'}`}>
+                    className={`p-2.5 rounded-lg border-2 text-left transition-all ${sel ? `${p.solido} shadow-md` : 'bg-surface text-title border-line-strong hover:border-muted'}`}>
                     <div className="flex items-center gap-1.5 text-xs font-semibold">
-                      <span className={`w-2.5 h-2.5 rounded-full ${sel ? 'bg-white' : p.ponto}`} />{p.rotulo}{sel && <span className="ml-auto">✓</span>}
+                      <span className={`w-2.5 h-2.5 rounded-full ${sel ? 'bg-surface' : p.ponto}`} />{p.rotulo}{sel && <span className="ml-auto">✓</span>}
                     </div>
                     <div className={`text-[11px] font-semibold mt-0.5 ${sel ? 'text-white' : 'text-muted'}`}>Prazo: {horas(area.sla_horas?.[p.valor] ?? 24)}</div>
                   </button>
@@ -140,7 +140,7 @@ export default function NovoChamado({ aberto, onFechar, onCriado, areas, empresa
             <label className="block text-[12px] font-medium text-muted mb-1.5">Descrição *</label>
             <textarea value={descricao} onChange={e => setDescricao(e.target.value)} rows={6} maxLength={8000}
               placeholder="O que aconteceu, desde quando, onde (máquina, sala, OS, cliente...) e o que você já tentou."
-              className="w-full text-sm resize-y py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              className="w-full text-sm resize-y py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           </div>
 
           <SeletorAnexos anexos={anexos} onChange={setAnexos} accessToken={accessToken} onErro={m => toast(m, 'error')} />

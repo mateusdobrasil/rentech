@@ -107,7 +107,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
             {/* descrição original */}
             <div className="bg-surface-alt border border-line rounded-lg p-4">
               <div className="flex justify-between gap-2 text-[11px] text-muted mb-2">
-                <strong className="text-navy">{c.solicitante_nome}</strong>
+                <strong className="text-title">{c.solicitante_nome}</strong>
                 <span>{dataHora(c.created_at)}</span>
               </div>
               <p className="text-sm text-ink whitespace-pre-wrap break-words leading-relaxed">{c.descricao}</p>
@@ -130,9 +130,9 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                 const ehNota = m.tipo === 'NOTA_INTERNA';
                 return (
                   <div key={m.id} className={`flex ${meu ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-[85%] rounded-xl px-4 py-3 border ${ehNota ? 'bg-amber-50 border-amber-200' : meu ? 'bg-[#E8F0FA] border-[#C7D7EC]' : 'bg-white border-line'}`}>
+                    <div className={`max-w-[85%] rounded-xl px-4 py-3 border ${ehNota ? 'bg-amber-50 border-amber-200' : meu ? 'bg-[#E8F0FA] border-[#C7D7EC]' : 'bg-surface border-line'}`}>
                       <div className="flex justify-between gap-4 text-[11px] mb-1">
-                        <strong className="text-navy">{m.autor_nome}{ehNota && <span className="ml-1.5 text-amber-700 text-[11px]"><Icone emoji="🔒" /> nota interna</span>}</strong>
+                        <strong className="text-title">{m.autor_nome}{ehNota && <span className="ml-1.5 text-amber-700 text-[11px]"><Icone emoji="🔒" /> nota interna</span>}</strong>
                         <span className="text-subtle">{dataHora(m.created_at)}</span>
                       </div>
                       <p className="text-sm text-ink whitespace-pre-wrap break-words leading-relaxed">{m.texto}</p>
@@ -158,7 +158,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                       ))}
                     </div>
                     <input value={comentario} onChange={e => setComentario(e.target.value)} placeholder="Comentário (opcional)" maxLength={2000}
-                      className="w-full mt-3 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      className="w-full mt-3 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     <div className="flex flex-wrap gap-2 mt-3">
                       <button disabled={!nota || enviando} onClick={() => executar({ acao: 'FECHAR', avaliacao: nota, comentario }, 'Obrigado! Chamado fechado.')}
                         className={botaoCls('sucesso', 'sm')}>Confirmar e fechar</button>
@@ -167,9 +167,9 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                   </>
                 ) : (
                   <>
-                    <div className="font-semibold text-navy text-sm">Reabrir chamado</div>
+                    <div className="font-semibold text-title text-sm">Reabrir chamado</div>
                     <textarea value={reabrir} onChange={e => setReabrir(e.target.value)} rows={3} autoFocus placeholder="O que ainda não ficou resolvido?"
-                      className="w-full mt-2 text-sm py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      className="w-full mt-2 text-sm py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     <div className="flex gap-2 mt-2">
                       <button disabled={!reabrir.trim() || enviando} onClick={async () => { if (await executar({ acao: 'REABRIR', motivo: reabrir }, 'Chamado reaberto.')) setReabrir(null); }}
                         className={botaoCls('primario', 'sm')}>Reabrir</button>
@@ -189,7 +189,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
 
             {/* composer */}
             {(!encerrado || atendente) && (
-              <div className={`mt-5 rounded-lg border-2 p-3 ${interna ? 'border-amber-300 bg-amber-50/60' : 'border-line bg-white'}`}>
+              <div className={`mt-5 rounded-lg border-2 p-3 ${interna ? 'border-amber-300 bg-amber-50/60' : 'border-line bg-surface'}`}>
                 {atendente && (
                   <div className="flex gap-1 mb-2 text-[11px] font-semibold">
                     <button disabled={encerrado} onClick={() => setInterna(false)} className={`px-3 py-1.5 rounded-lg disabled:opacity-30 ${!interna ? 'bg-navy text-white' : 'text-muted hover:bg-surface-muted'}`}><Icone emoji="💬" /> Responder</button>
@@ -236,7 +236,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                   <span className="text-[11px] font-semibold text-muted">Responsável</span>
                   <select value={c.responsavel_id || ''} disabled={enviando}
                     onChange={e => executar({ acao: 'ATRIBUIR', responsavelId: e.target.value || null })}
-                    className="w-full mt-1 border border-line-strong rounded-lg px-2 py-1.5 text-sm bg-white">
+                    className="w-full mt-1 border border-line-strong rounded-lg px-2 py-1.5 text-sm bg-surface">
                     <option value="">— Na fila —</option>
                     {d.atendentes.map(a => <option key={a.id} value={a.id}>{a.nome}</option>)}
                     {c.responsavel_id && !d.atendentes.some(a => a.id === c.responsavel_id) && <option value={c.responsavel_id}>{c.responsavel_nome}</option>}
@@ -246,7 +246,7 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                 <label className="block">
                   <span className="text-[11px] font-semibold text-muted">Prioridade</span>
                   <select value={c.prioridade} disabled={enviando} onChange={e => executar({ acao: 'PRIORIDADE', prioridade: e.target.value as Prioridade })}
-                    className="w-full mt-1 border border-line-strong rounded-lg px-2 py-1.5 text-sm bg-white">
+                    className="w-full mt-1 border border-line-strong rounded-lg px-2 py-1.5 text-sm bg-surface">
                     {PRIORIDADES.map(p => <option key={p.valor} value={p.valor}>{p.rotulo}</option>)}
                   </select>
                 </label>
@@ -268,11 +268,11 @@ export default function DetalheChamado({ id, onFechar, onMudou, areas, empresas,
                 </div>
 
                 {transferir === null ? (
-                  <button onClick={() => setTransferir({ areaId: '', motivo: '' })} className="w-full text-[11px] font-bold text-muted hover:text-navy pt-1"><Icone emoji="↪" /> Transferir para outra área</button>
+                  <button onClick={() => setTransferir({ areaId: '', motivo: '' })} className="w-full text-[11px] font-bold text-muted hover:text-title pt-1"><Icone emoji="↪" /> Transferir para outra área</button>
                 ) : (
                   <div className="border-t border-line pt-3 space-y-2">
                     <select value={transferir.areaId} onChange={e => setTransferir({ ...transferir, areaId: e.target.value ? Number(e.target.value) : '' })}
-                      className="w-full border border-line-strong rounded-lg px-2 py-1.5 text-sm bg-white">
+                      className="w-full border border-line-strong rounded-lg px-2 py-1.5 text-sm bg-surface">
                       <option value="">Área de destino…</option>
                       {areas.filter(a => a.ativo && a.id !== c.area_id).map(a => <option key={a.id} value={a.id}>{a.icone} {a.nome}</option>)}
                     </select>
@@ -309,7 +309,7 @@ function Info({ rotulo, valor }: { rotulo: string; valor: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-3">
       <span className="text-[12px] font-medium text-subtle">{rotulo}</span>
-      <span className="text-[13px] font-semibold text-navy text-right">{valor}</span>
+      <span className="text-[13px] font-semibold text-title text-right">{valor}</span>
     </div>
   );
 }

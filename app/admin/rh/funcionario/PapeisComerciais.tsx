@@ -45,7 +45,7 @@ export default function PapeisComerciais({ funcionarioId, accessToken, cpfAltera
 
   const caixa = 'flex items-center gap-2 text-[12px] font-medium text-muted';
   return (
-    <div className="col-span-2 bg-white p-2.5 rounded-lg border border-indigo-100 space-y-2">
+    <div className="col-span-2 bg-surface p-2.5 rounded-lg border border-indigo-100 space-y-2">
       <div className="text-[12px] font-medium text-muted"><Icone emoji="💼" /> Papéis comerciais — grava na hora</div>
       {erro && <p className="text-[11px] font-semibold text-red-600">{erro}</p>}
       {!p && !erro && <p className="text-[11px] text-subtle">Carregando…</p>}

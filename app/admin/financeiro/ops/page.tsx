@@ -496,7 +496,7 @@ export default function PainelFinanceiro() {
   // TEMPLATE DO RECIBO (COM Nº DA OP)
   // ============================================================================
   const renderReciboLayout = (op: OP) => (
-    <div className="border-2 border-black p-8 md:p-12 rounded-lg bg-white w-full max-w-4xl mx-auto text-black shadow-none print:border-none">
+    <div className="border-2 border-black p-8 md:p-12 rounded-lg bg-surface w-full max-w-4xl mx-auto text-black shadow-none print:border-none">
       <div className="flex justify-between items-center border-b-2 border-black pb-6 mb-8">
         <Image src={logoColorido} alt="Rentech Logo" width={180} height={55} className="print:grayscale" />
         <div className="text-right">
@@ -595,7 +595,7 @@ export default function PainelFinanceiro() {
               Antes era tudo numa linha só a partir de 1024px (~1.500px de
               controles) — em notebook de 13–14" a busca sumia e os selects
               ficavam espremidos, sem dar pra saber qual filtro era qual. */}
-          <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col gap-3">
+          <div className="bg-surface p-4 rounded-lg shadow-sm border border-line flex flex-col gap-3">
             <div className="flex flex-col sm:flex-row gap-3">
               <input type="text" placeholder="Busca livre (Nº OP, OS, Cliente, Evento, Período, etc)..." className={`${cls.input} flex-1 min-w-0`} value={busca} onChange={(e) => setBusca(e.target.value)} />
               {temFiltroAtivo && (
@@ -609,7 +609,7 @@ export default function PainelFinanceiro() {
               <div className="min-w-0">
                 <label className={ROTULO_FILTRO}><Icone emoji="📅" /> Criação</label>
                 <div className="flex shadow-sm rounded-lg">
-                  <select className="p-2.5 border-y border-l border-line-strong rounded-l-lg text-xs font-semibold text-navy outline-none focus:border-accent bg-surface-alt cursor-pointer shrink-0" value={tipoFiltroData} onChange={(e) => { setTipoFiltroData(e.target.value as 'DIA' | 'MES' | 'ANO'); setFiltroData(''); }}>
+                  <select className="p-2.5 border-y border-l border-line-strong rounded-l-lg text-xs font-semibold text-title outline-none focus:border-accent bg-surface-alt cursor-pointer shrink-0" value={tipoFiltroData} onChange={(e) => { setTipoFiltroData(e.target.value as 'DIA' | 'MES' | 'ANO'); setFiltroData(''); }}>
                     <option value="DIA">Dia</option>
                     <option value="MES">Mês</option>
                     <option value="ANO">Ano</option>
@@ -678,7 +678,7 @@ export default function PainelFinanceiro() {
 
         {/* Tabela de Dados */}
         <div className="px-4 md:px-8 pb-8 flex-grow overflow-hidden flex flex-col mt-2">
-          <div className="bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+          <div className="bg-surface rounded-lg shadow-sm border border-line flex-grow overflow-auto">
             <table className={`${tab.tabela} min-w-[1000px]`}>
               <thead className="sticky top-0 z-10">
                 <tr className={tab.cabecalho}>
@@ -706,7 +706,7 @@ export default function PainelFinanceiro() {
                     return (
                       <tr key={op.id} className="hover:bg-surface-alt transition-colors">
                         <td className="px-3 py-2.5 font-semibold text-subtle whitespace-nowrap">{formatarData(op.data_criacao)}</td>
-                        <td className="px-3 py-2.5 font-bold text-navy">#{op.numero_op}</td>
+                        <td className="px-3 py-2.5 font-bold text-title">#{op.numero_op}</td>
                         <td className="px-3 py-2.5">
                           <div className="whitespace-nowrap mb-1">
                             <span className="bg-sky-100 text-sky-700 font-semibold px-2 py-1 rounded-md text-xs mr-1.5 inline-block">{op.os_numero || 'S/N'}</span>
@@ -728,7 +728,7 @@ export default function PainelFinanceiro() {
                           </button>
                         </td>
                         <td className="px-3 py-2.5 font-semibold truncate max-w-[130px]" title={op.empresa_recebedora}>{op.empresa_recebedora}</td>
-                        <td className="px-3 py-2.5 font-bold text-navy whitespace-nowrap">{formatarMoeda(op.total_geral)}</td>
+                        <td className="px-3 py-2.5 font-bold text-title whitespace-nowrap">{formatarMoeda(op.total_geral)}</td>
                         <td className="px-3 py-2.5 font-semibold text-red-500 whitespace-nowrap">{formatarData(op.data_vencimento)}</td>
                         <td className="px-3 py-2.5">
                           <span className={`px-2 py-1 rounded-full text-[9px] font-bold tracking-wider whitespace-nowrap ${statusAtual.includes('ASSINADO') ? 'bg-purple-100 text-purple-700 border border-purple-200' : statusAtual === 'PAGO' ? 'bg-green-100 text-green-700 border border-green-200' : statusAtual === 'REPROVADA' ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-amber-100 text-amber-700 border border-amber-200'}`}>
@@ -831,7 +831,7 @@ export default function PainelFinanceiro() {
         {/* Modal: Detalhes dos Itens */}
         {modalDetalhes.open && modalDetalhes.op && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-            <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
               <div className="bg-navy p-5 flex justify-between items-center text-white">
                 <h3 className="font-bold text-sm">Detalhes da OP: #{modalDetalhes.op.numero_op} - OS: {modalDetalhes.op.os_numero}</h3>
                 <button onClick={() => setModalDetalhes({ open: false, op: null })} className="text-white hover:text-red-400 text-2xl leading-none">&times;</button>
@@ -842,10 +842,10 @@ export default function PainelFinanceiro() {
                   <div><span className="block text-[10px] uppercase text-muted font-semibold">Favorecido</span><strong className="text-xs truncate block" title={modalDetalhes.op.empresa_recebedora}>{modalDetalhes.op.empresa_recebedora}</strong></div>
                   <div><span className="block text-[10px] uppercase text-muted font-semibold">Pagamento</span><strong className="text-xs">{modalDetalhes.op.tipo_pagamento}</strong></div>
                 </div>
-                <h4 className="text-xs font-bold text-navy mb-3 border-b border-line pb-2">Itens Solicitados</h4>
+                <h4 className="text-xs font-bold text-title mb-3 border-b border-line pb-2">Itens Solicitados</h4>
                 <div className="space-y-2">
                   {modalDetalhes.op.itens?.map((it, idx) => (
-                    <div key={idx} className="flex justify-between items-center bg-white border border-line p-3 rounded-lg text-xs">
+                    <div key={idx} className="flex justify-between items-center bg-surface border border-line p-3 rounded-lg text-xs">
                       <span className="flex-grow font-semibold text-ink uppercase">{it.descricao} <span className="text-subtle font-normal">(x{it.qtd})</span></span>
                       <strong className="w-24 text-right text-accent">{formatarMoeda(it.total)}</strong>
                     </div>
@@ -854,7 +854,7 @@ export default function PainelFinanceiro() {
               </div>
               <div className="bg-surface-alt p-5 border-t border-line flex justify-between items-center">
                 <span className="text-xs font-semibold text-muted uppercase">Valor Total a Pagar</span>
-                <span className="text-2xl font-bold text-navy">{formatarMoeda(modalDetalhes.op.total_geral)}</span>
+                <span className="text-2xl font-bold text-title">{formatarMoeda(modalDetalhes.op.total_geral)}</span>
               </div>
             </div>
           </div>
@@ -876,7 +876,7 @@ export default function PainelFinanceiro() {
                 </div>
               </div>
               <div className="p-6 overflow-y-auto flex justify-center bg-line">
-                <div className="bg-white shadow-xl">
+                <div className="bg-surface shadow-xl">
                   {renderReciboLayout(modalRecibo.op)}
                 </div>
               </div>
@@ -889,7 +889,7 @@ export default function PainelFinanceiro() {
 
       {/* Visão de Impressão (Fica ativa estritamente na folha do papel) */}
       {modalRecibo.open && modalRecibo.op && (
-        <div className="hidden print:block bg-white w-full h-full text-black font-sans">
+        <div className="hidden print:block bg-surface w-full h-full text-black font-sans">
           {renderReciboLayout(modalRecibo.op)}
         </div>
       )}

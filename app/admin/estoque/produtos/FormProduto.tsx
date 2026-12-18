@@ -109,7 +109,7 @@ export default function FormProduto({ produtoId, accessToken, catalogo, onClose,
 
   const inp = 'w-full border border-line-strong rounded-lg px-3 py-2 text-sm disabled:bg-surface-alt disabled:text-muted';
   const lab = 'block text-[12px] font-medium text-muted mb-1';
-  const sec = 'text-sm font-semibold text-navy mb-2';
+  const sec = 'text-sm font-semibold text-title mb-2';
   const titulo = produtoId ? `${f.nome_item || 'Produto'}${f.codigo_formatado ? ` · ${f.codigo_formatado}` : ''}` : 'Novo produto / equipamento';
 
   return (

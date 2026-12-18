@@ -156,10 +156,10 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-indigo-200 overflow-hidden">
+    <div className="bg-surface rounded-xl shadow-sm border border-indigo-200 overflow-hidden">
       <div className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-line">
         <div>
-          <h3 className="text-sm font-semibold text-navy"><Icone emoji="📥" /> Importar Aviso + Recibo de Férias</h3>
+          <h3 className="text-sm font-semibold text-title"><Icone emoji="📥" /> Importar Aviso + Recibo de Férias</h3>
           <p className="text-xs text-muted font-medium mt-1">
             Solte todos os PDFs da contabilidade de uma vez (os dois de cada colaborador, ou um PDF com várias páginas). O sistema identifica o colaborador pelo CPF, o tipo pelo título e o ano pelo início do gozo.
           </p>
@@ -224,7 +224,7 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
                         </td>
                         <td className="px-3 py-2.5">
                           <select value={l.tipo || ''} onChange={e => alterar(l.chave, { tipo: (e.target.value || null) as Linha['tipo'] })}
-                            className={`p-1.5 border rounded-lg text-xs font-bold outline-none ${l.tipo ? 'border-line-strong bg-white' : 'border-red-300 bg-red-50 text-red-700'}`}>
+                            className={`p-1.5 border rounded-lg text-xs font-bold outline-none ${l.tipo ? 'border-line-strong bg-surface' : 'border-red-300 bg-red-50 text-red-700'}`}>
                             <option value="">Escolha</option>
                             <option value="AVISO">Aviso</option>
                             <option value="RECIBO">Recibo</option>
@@ -232,7 +232,7 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
                         </td>
                         <td className="px-3 py-2.5">
                           <select value={l.funcionarioNome || ''} onChange={e => alterar(l.chave, { funcionarioNome: e.target.value || null })}
-                            className={`p-1.5 border rounded-lg text-xs font-semibold outline-none max-w-[260px] ${l.funcionarioNome ? 'border-line-strong bg-white' : 'border-red-300 bg-red-50 text-red-700'}`}>
+                            className={`p-1.5 border rounded-lg text-xs font-semibold outline-none max-w-[260px] ${l.funcionarioNome ? 'border-line-strong bg-surface' : 'border-red-300 bg-red-50 text-red-700'}`}>
                             <option value="">Não identificado — escolha</option>
                             {l.funcionarioNome && !colaboradores.some(c => c.nome === l.funcionarioNome) && <option value={l.funcionarioNome}>{l.funcionarioNome} (inativo)</option>}
                             {colaboradores.map(c => <option key={c.nome} value={c.nome}>{c.nome}</option>)}
@@ -250,9 +250,9 @@ export default function ImportarArquivosFerias({ accessToken, usuarioAtual, empr
                         </td>
                         <td className="px-3 py-2.5">
                           <input type="number" value={l.ano ?? ''} onChange={e => alterar(l.chave, { ano: Number(e.target.value) || null })}
-                            className={`w-20 p-1.5 border rounded-lg text-xs font-semibold outline-none ${l.ano ? 'border-line-strong bg-white' : 'border-red-300 bg-red-50'}`} />
+                            className={`w-20 p-1.5 border rounded-lg text-xs font-semibold outline-none ${l.ano ? 'border-line-strong bg-surface' : 'border-red-300 bg-red-50'}`} />
                         </td>
-                        <td className="px-3 py-2.5 text-right tabular-nums text-xs font-semibold text-navy">
+                        <td className="px-3 py-2.5 text-right tabular-nums text-xs font-semibold text-title">
                           {l.tipo === 'RECIBO' ? (l.liquido != null ? BRL(l.liquido) : <span className="text-[11px] font-semibold text-amber-600 ">não lido</span>) : '—'}
                         </td>
                         <td className="px-3 py-2.5 text-[11px] font-semibold space-y-0.5">

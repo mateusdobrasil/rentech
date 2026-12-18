@@ -107,7 +107,7 @@ export default function AssistenteManuais() {
   }
 
   return (
-    <div className="fixed z-40 inset-0 sm:inset-auto sm:bottom-5 sm:right-5 sm:w-[420px] sm:h-[min(640px,calc(100vh-110px))] bg-white sm:rounded-xl shadow-2xl border border-line flex flex-col overflow-hidden">
+    <div className="fixed z-40 inset-0 sm:inset-auto sm:bottom-5 sm:right-5 sm:w-[420px] sm:h-[min(640px,calc(100vh-110px))] bg-surface sm:rounded-xl shadow-2xl border border-line flex flex-col overflow-hidden">
       <div className="flex items-center justify-between gap-2 px-4 py-3 bg-navy text-white">
         <div className="min-w-0">
           <p className="text-sm font-bold truncate"><Icone emoji="💬" /> Pergunte sobre o sistema</p>
@@ -127,7 +127,7 @@ export default function AssistenteManuais() {
           {conversas?.map(c => (
             <li key={c.id} className={`flex items-start ${c.id === conversaId ? 'bg-canvas' : 'hover:bg-surface-alt'}`}>
               <button onClick={() => abrirConversa(c.id)} className="flex-1 min-w-0 text-left px-4 py-2.5">
-                <p className="text-xs font-semibold text-navy line-clamp-2">{c.titulo}</p>
+                <p className="text-xs font-semibold text-title line-clamp-2">{c.titulo}</p>
                 <p className="text-[11px] text-subtle mt-0.5">{horaCurta(c.atualizado_em)}</p>
               </button>
               <button onClick={() => excluir(c)} title="Excluir" className="px-3 py-2.5 text-subtle hover:text-red-500">✕</button>
@@ -158,7 +158,7 @@ export default function AssistenteManuais() {
                 {!!it.links?.length && (
                   <div className="flex flex-wrap gap-1 mt-2.5 pt-2 border-t border-line">
                     {it.links.map(l => (
-                      <Link key={l.href} href={l.href} onClick={() => setAberto(false)} className="text-[11px] font-semibold text-accent bg-white border border-line rounded-full px-2 py-0.5 hover:border-accent"><Icone emoji="📖" /> {l.rotulo}</Link>
+                      <Link key={l.href} href={l.href} onClick={() => setAberto(false)} className="text-[11px] font-semibold text-accent bg-surface border border-line rounded-full px-2 py-0.5 hover:border-accent"><Icone emoji="📖" /> {l.rotulo}</Link>
                     ))}
                   </div>
                 )}
@@ -181,7 +181,7 @@ export default function AssistenteManuais() {
           value={texto} onChange={e => setTexto(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); } }}
           placeholder="Ex.: onde eu vejo as OPs pendentes?" rows={2} maxLength={1500} disabled={enviando}
-          className="flex-1 resize-none text-sm py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+          className="flex-1 resize-none text-sm py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
         />
         <button onClick={() => enviar()} disabled={enviando || !texto.trim()} className={botaoCls('primario', 'md')} aria-label="Enviar">→</button>
       </div>

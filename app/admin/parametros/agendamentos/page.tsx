@@ -340,7 +340,7 @@ export default function GestaoAgendamentos() {
               value={filtroEmpresa ?? ''}
               onChange={(e) => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)}
               disabled={empresasCatalogoVisivel.length <= 1}
-              className="h-9 text-sm disabled:cursor-not-allowed px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+              className="h-9 text-sm disabled:cursor-not-allowed px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             >
               {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
               {empresasCatalogoVisivel.map((e) => (
@@ -355,19 +355,19 @@ export default function GestaoAgendamentos() {
 
         {/* MÉTRICAS RÁPIDAS */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-navy">
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-navy">
             <p className="text-[12px] font-medium text-subtle mb-1">Rotinas Ativas</p>
-            <p className="text-2xl font-bold text-navy">{rotinasVisiveis.filter(r => r.ativo).length}</p>
+            <p className="text-2xl font-bold text-title">{rotinasVisiveis.filter(r => r.ativo).length}</p>
           </div>
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-green-600">
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-green-600">
             <p className="text-[12px] font-medium text-subtle mb-1">WhatsApp Enviados</p>
             <p className="text-2xl font-bold text-green-600">{enviosMes === null ? '…' : enviosMes.whatsapp} <span className="text-[11px] text-subtle font-medium">este mês</span></p>
           </div>
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-accent">
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-accent">
             <p className="text-[12px] font-medium text-subtle mb-1">E-mails Enviados</p>
             <p className="text-2xl font-bold text-accent">{enviosMes === null ? '…' : enviosMes.email} <span className="text-[11px] text-subtle font-medium">este mês</span></p>
           </div>
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-[#7C3AED]">
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-line border-l-4 border-l-[#7C3AED]">
             <p className="text-[12px] font-medium text-subtle mb-1">Próximo Disparo</p>
             {proximoDisparo === null ? (
               <p className="text-sm font-bold text-subtle mt-2">Nenhum agendado</p>
@@ -396,7 +396,7 @@ export default function GestaoAgendamentos() {
         ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pt-4">
           {rotinasVisiveis.map((rotina) => (
-            <div key={rotina.id} className="bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col transition-all hover:shadow-md">
+            <div key={rotina.id} className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden flex flex-col transition-all hover:shadow-md">
               <div className="p-5 flex-grow">
                 <div className="flex justify-between items-start mb-4">
                   <span className={`text-[11px] font-semibold px-3 py-1 rounded-full ${rotina.tipo === 'CRON' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200'}`}>
@@ -406,11 +406,11 @@ export default function GestaoAgendamentos() {
                   {/* Toggle Switch */}
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" className="sr-only peer" checked={rotina.ativo} onChange={() => toggleStatus(rotina.id, rotina.ativo)} />
-                    <div className="w-11 h-6 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                    <div className="w-11 h-6 bg-line-strong peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-surface after:border-line-strong after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
                   </label>
                 </div>
 
-                <h3 className={`text-lg font-bold tracking-tight mb-2 ${rotina.ativo ? 'text-navy' : 'text-subtle'}`}>
+                <h3 className={`text-lg font-bold tracking-tight mb-2 ${rotina.ativo ? 'text-title' : 'text-subtle'}`}>
                   {rotina.nome}
                 </h3>
                 <p className="text-sm text-muted font-medium leading-relaxed mb-6">
@@ -480,7 +480,7 @@ export default function GestaoAgendamentos() {
       {/* MODAL DE CRIAR/EDITAR AUTOMAÇÃO */}
       {modalAutomacao?.open && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <h3 className="font-bold text-sm">
                 {modalAutomacao.isNew ? <><Icone emoji="➕" /> Nova Automação</> : <><Icone emoji="⚙️" /> Configurar Automação</>}
@@ -493,7 +493,7 @@ export default function GestaoAgendamentos() {
                 <label className="block text-[12px] font-medium text-muted mb-1">Nome da Automação</label>
                 <input
                   type="text"
-                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={modalAutomacao.form.nome}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, nome: e.target.value } })}
                   placeholder="Ex: Cobrança Preventiva (Locação)"
@@ -503,7 +503,7 @@ export default function GestaoAgendamentos() {
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Empresa</label>
                 <select
-                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={modalAutomacao.form.empresaId ?? ''}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, empresaId: e.target.value ? Number(e.target.value) : null } })}
                   disabled={empresasCatalogoVisivel.length <= 1}
@@ -519,7 +519,7 @@ export default function GestaoAgendamentos() {
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Descrição</label>
                 <textarea
-                  className="w-full text-sm py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   rows={2}
                   value={modalAutomacao.form.descricao}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, descricao: e.target.value } })}
@@ -530,7 +530,7 @@ export default function GestaoAgendamentos() {
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Tipo</label>
                 <select
-                  className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={modalAutomacao.form.tipo}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, tipo: e.target.value as 'CRON' | 'WEBHOOK' } })}
                 >
@@ -545,7 +545,7 @@ export default function GestaoAgendamentos() {
                   <input
                     type="time"
                     step={300}
-                    className="w-full text-sm mb-3 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                    className="w-full text-sm mb-3 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={modalAutomacao.form.horario}
                     onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, horario: e.target.value } })}
                   />
@@ -566,7 +566,7 @@ export default function GestaoAgendamentos() {
 
                   <label className="block text-[12px] font-medium text-muted mb-1 mt-3">Fonte de Dados (lista dinâmica)</label>
                   <select
-                    className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                    className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={modalAutomacao.form.fonte_dados ?? ''}
                     onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, fonte_dados: e.target.value || null } })}
                   >
@@ -584,7 +584,7 @@ export default function GestaoAgendamentos() {
                   <label className="block text-[12px] font-medium text-muted mb-1">Evento do Sistema</label>
                   <select
                     disabled={modalAutomacao.form.apenas_agendamento}
-                    className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                    className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                     value={modalAutomacao.form.evento_sistema ?? ''}
                     onChange={e => {
                       const evento = EVENTOS_SISTEMA_DISPONIVEIS.find(ev => ev.valor === e.target.value);
@@ -615,7 +615,7 @@ export default function GestaoAgendamentos() {
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Mensagem</label>
                 <textarea
-                  className="w-full text-sm font-mono py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm font-mono py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   rows={4}
                   value={modalAutomacao.form.mensagem}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, mensagem: e.target.value } })}
@@ -630,7 +630,7 @@ export default function GestaoAgendamentos() {
                 <label className="block text-[12px] font-medium text-muted mb-1">Público-Alvo</label>
                 <input
                   type="text"
-                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={modalAutomacao.form.publico_alvo}
                   onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, publico_alvo: e.target.value } })}
                   placeholder="Ex: Técnicos de Campo"
@@ -696,14 +696,14 @@ export default function GestaoAgendamentos() {
                     <div className="grid grid-cols-2 gap-2 mb-2">
                       <input
                         type="text"
-                        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                         value={modalAutomacao.form.meta_template_nome}
                         onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, meta_template_nome: e.target.value } })}
                         placeholder="Nome do template (ex: lembrete_ponto_entrada)"
                       />
                       <input
                         type="text"
-                        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                         value={modalAutomacao.form.meta_template_idioma}
                         onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, meta_template_idioma: e.target.value } })}
                         placeholder="Idioma (ex: pt_BR)"
@@ -711,7 +711,7 @@ export default function GestaoAgendamentos() {
                     </div>
                     <input
                       type="text"
-                      className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                      className="w-full text-sm font-mono h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                       value={modalAutomacao.form.meta_template_variaveis}
                       onChange={e => setModalAutomacao({ ...modalAutomacao, form: { ...modalAutomacao.form, meta_template_variaveis: e.target.value } })}
                       placeholder="Variáveis, na ordem do template (ex: primeiro_nome)"

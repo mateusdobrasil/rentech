@@ -66,13 +66,13 @@ export function BarraFiltros({ filtros, mudar, empresas, vendedores, soDoVendedo
 }) {
   const presetAtivo = PRESETS.find(([k]) => { const p = periodoPreset(k); return p.de === filtros.de && p.ate === filtros.ate; })?.[0];
   return (
-    <div className="bg-white rounded-xl border border-line shadow-sm p-4 flex flex-col gap-3">
+    <div className="bg-surface rounded-xl border border-line shadow-sm p-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
         {PRESETS.map(([k, r]) => <ChipFiltro key={k} ativo={presetAtivo === k} onClick={() => mudar({ ...filtros, ...periodoPreset(k) })}>{r}</ChipFiltro>)}
         <span className="flex items-center gap-1.5 text-[13px] text-muted ml-1">
-          <input type="date" value={filtros.de} onChange={e => e.target.value && mudar({ ...filtros, de: e.target.value })} className="h-8 text-[13px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          <input type="date" value={filtros.de} onChange={e => e.target.value && mudar({ ...filtros, de: e.target.value })} className="h-8 text-[13px] px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           a
-          <input type="date" value={filtros.ate} onChange={e => e.target.value && mudar({ ...filtros, ate: e.target.value })} className="h-8 text-[13px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          <input type="date" value={filtros.ate} onChange={e => e.target.value && mudar({ ...filtros, ate: e.target.value })} className="h-8 text-[13px] px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
         </span>
         {carregando && <span className="text-[12px] text-subtle">carregando…</span>}
       </div>
@@ -87,7 +87,7 @@ export function BarraFiltros({ filtros, mudar, empresas, vendedores, soDoVendedo
         )}
         {soDoVendedor && <span className="text-[12px] font-medium px-3 py-1.5 rounded-full bg-violet-50 text-violet-700 ring-1 ring-inset ring-violet-200">Só as suas vendas · {soDoVendedor}</span>}
         {!soDoVendedor && vendedores && vendedores.length > 0 && (
-          <select value={filtros.vendedorId ?? ''} onChange={e => mudar({ ...filtros, vendedorId: e.target.value ? Number(e.target.value) : null })} className="h-8 text-[13px] px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+          <select value={filtros.vendedorId ?? ''} onChange={e => mudar({ ...filtros, vendedorId: e.target.value ? Number(e.target.value) : null })} className="h-8 text-[13px] px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
             <option value="">Todos os vendedores</option>
             {vendedores.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
           </select>
@@ -102,9 +102,9 @@ export function Indicadores({ itens }: { itens: Kpi[] }) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
       {itens.map(k => (
-        <div key={k.rotulo} className="bg-white rounded-xl border border-line shadow-sm p-4 min-w-0">
+        <div key={k.rotulo} className="bg-surface rounded-xl border border-line shadow-sm p-4 min-w-0">
           <p className="text-[12px] font-medium text-muted">{k.rotulo}</p>
-          <p className="text-xl font-semibold text-navy mt-1 truncate tabular-nums" title={k.valor}>{k.valor}</p>
+          <p className="text-xl font-semibold text-title mt-1 truncate tabular-nums" title={k.valor}>{k.valor}</p>
           {k.detalhe && <p className={`text-[12px] mt-0.5 ${k.tom === 'bom' ? 'text-success font-medium' : k.tom === 'ruim' ? 'text-danger font-medium' : 'text-subtle'}`}>{k.detalhe}</p>}
         </div>
       ))}
@@ -125,9 +125,9 @@ export function GraficoBarras({ titulo, categorias, series, formatar }: {
   const y = (v: number) => H - padB - (v / max) * (H - padB - 10);
   const linhas = [0, 0.5, 1].map(p => p * max);
   return (
-    <div className="bg-white rounded-xl border border-line shadow-sm p-4">
+    <div className="bg-surface rounded-xl border border-line shadow-sm p-4">
       <div className="flex justify-between items-center mb-2">
-        <h3 className="text-sm font-semibold text-navy">{titulo}</h3>
+        <h3 className="text-sm font-semibold text-title">{titulo}</h3>
         {series.length > 1 && (
           <div className="flex gap-3">{series.map(s => <span key={s.nome} className="flex items-center gap-1 text-[12px] text-muted"><span className="w-2.5 h-2.5 rounded-sm" style={{ background: s.cor }}></span>{s.nome}</span>)}</div>
         )}
@@ -136,7 +136,7 @@ export function GraficoBarras({ titulo, categorias, series, formatar }: {
         <svg width={W} height={H} className="block">
           {linhas.map((v, i) => (
             <g key={i}>
-              <line x1={padL} x2={W - 4} y1={y(v)} y2={y(v)} stroke="#E2E8F0" strokeWidth={1} />
+              <line x1={padL} x2={W - 4} y1={y(v)} y2={y(v)} stroke="#94A3B8" strokeOpacity={0.35} strokeWidth={1} />
               <text x={padL - 6} y={y(v) + 3} fontSize={9} textAnchor="end" fill="#64748B">{formatar(v)}</text>
             </g>
           ))}
@@ -172,15 +172,15 @@ export function GraficoBarras({ titulo, categorias, series, formatar }: {
 export function GraficoRanking({ titulo, itens, formatar }: { titulo: string; itens: { rotulo: string; valor: number }[]; formatar: (v: number) => string }) {
   const max = Math.max(1, ...itens.map(i => i.valor));
   return (
-    <div className="bg-white rounded-xl border border-line shadow-sm p-4">
-      <h3 className="text-sm font-semibold text-navy mb-3">{titulo}</h3>
+    <div className="bg-surface rounded-xl border border-line shadow-sm p-4">
+      <h3 className="text-sm font-semibold text-title mb-3">{titulo}</h3>
       {!itens.length && <p className="text-[13px] text-subtle">Sem dados no período.</p>}
       <div className="space-y-1.5">
         {itens.map(i => (
           <div key={i.rotulo} className="grid grid-cols-[minmax(90px,180px)_1fr_auto] items-center gap-2 group" title={`${i.rotulo}: ${formatar(i.valor)}`}>
             <span className="text-[12px] text-muted truncate">{i.rotulo}</span>
             <div className="h-3.5 bg-surface-muted rounded-r"><div className="h-full rounded-r group-hover:opacity-80" style={{ width: `${Math.max(1, (i.valor / max) * 100)}%`, background: SERIE_1 }}></div></div>
-            <span className="text-[12px] font-medium text-navy whitespace-nowrap tabular-nums">{formatar(i.valor)}</span>
+            <span className="text-[12px] font-medium text-title whitespace-nowrap tabular-nums">{formatar(i.valor)}</span>
           </div>
         ))}
       </div>
@@ -205,8 +205,8 @@ export function Tabela<T extends Record<string, any>>({ titulo, colunas, linhas,
   }, [linhas, ordem]);
   const visiveis = tudo ? ordenadas : ordenadas.slice(0, limite);
   return (
-    <div className="bg-white rounded-xl border border-line shadow-sm p-4">
-      <h3 className="text-sm font-semibold text-navy mb-3">{titulo} <span className="text-subtle font-normal">({linhas.length})</span></h3>
+    <div className="bg-surface rounded-xl border border-line shadow-sm p-4">
+      <h3 className="text-sm font-semibold text-title mb-3">{titulo} <span className="text-subtle font-normal">({linhas.length})</span></h3>
       {!linhas.length ? <p className="text-[13px] text-subtle">{vazio || 'Sem dados no período.'}</p> : (
         <div className={`${tab.rolagem} -mx-4`}>
           <table className={tab.tabela}>
@@ -229,7 +229,7 @@ export function Tabela<T extends Record<string, any>>({ titulo, colunas, linhas,
             </tbody>
             {rodape && (
               <tfoot>
-                <tr className={`${tab.rodape} text-navy`}>
+                <tr className={`${tab.rodape} text-title`}>
                   {colunas.map(c => <td key={c.chave} className={`px-3 py-2 ${c.direita ? tab.num : ''}`}>{rodape[c.chave] ?? ''}</td>)}
                 </tr>
               </tfoot>

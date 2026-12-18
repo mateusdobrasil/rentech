@@ -110,7 +110,7 @@ export default function QuadroPensaoAlimenticia({
   const remover = (idx: number) => onChange(pensoes.filter((_, i) => i !== idx));
 
   return (
-    <div className="bg-white p-5 rounded-xl shadow-sm border border-purple-200">
+    <div className="bg-surface p-5 rounded-xl shadow-sm border border-purple-200">
       <div className="flex justify-between items-center border-b border-purple-100 pb-2 mb-3">
         <h3 className="font-bold text-purple-700"><Icone emoji="⚖️" /> Pensão Alimentícia</h3>
         <button onClick={() => onChange([...pensoes, novaPensao(mesReferencia)])} disabled={semTabela}
@@ -144,7 +144,7 @@ export default function QuadroPensaoAlimenticia({
 
                 <div>
                   <label className={lbl}>Tipo</label>
-                  <select value={p.tipo_valor} onChange={e => alterar(idx, { tipo_valor: e.target.value as TipoValorPensao })} className={`${inp} bg-white`}>
+                  <select value={p.tipo_valor} onChange={e => alterar(idx, { tipo_valor: e.target.value as TipoValorPensao })} className={`${inp} bg-surface`}>
                     <option value="PERCENTUAL">Percentual</option>
                     <option value="VALOR">Valor fixo</option>
                   </select>
@@ -162,7 +162,7 @@ export default function QuadroPensaoAlimenticia({
                     </div>
                     <div className="col-span-2">
                       <label className={lbl}>Sobre</label>
-                      <select value={p.base_percentual} onChange={e => alterar(idx, { base_percentual: e.target.value as BasePensao })} className={`${inp} bg-white`}>
+                      <select value={p.base_percentual} onChange={e => alterar(idx, { base_percentual: e.target.value as BasePensao })} className={`${inp} bg-surface`}>
                         {(Object.keys(ROTULO_BASE_PENSAO) as BasePensao[]).map(b => <option key={b} value={b}>{ROTULO_BASE_PENSAO[b]}</option>)}
                       </select>
                     </div>
@@ -222,7 +222,7 @@ export default function QuadroPensaoAlimenticia({
                 </div>
                 <div>
                   <label className={lbl}>Pagamento</label>
-                  <select value={p.tipo_pagamento} onChange={e => alterar(idx, { tipo_pagamento: e.target.value as PensaoForm['tipo_pagamento'] })} className={`${inp} bg-white`}>
+                  <select value={p.tipo_pagamento} onChange={e => alterar(idx, { tipo_pagamento: e.target.value as PensaoForm['tipo_pagamento'] })} className={`${inp} bg-surface`}>
                     <option value="PIX">PIX</option>
                     <option value="TRANSFERÊNCIA">Transferência (TED)</option>
                   </select>
@@ -231,7 +231,7 @@ export default function QuadroPensaoAlimenticia({
                   <>
                     <div>
                       <label className={lbl}>Tipo da chave</label>
-                      <select value={p.pix_tipo} onChange={e => alterar(idx, { pix_tipo: e.target.value })} className={`${inp} bg-white`}>
+                      <select value={p.pix_tipo} onChange={e => alterar(idx, { pix_tipo: e.target.value })} className={`${inp} bg-surface`}>
                         <option value="CPF/CNPJ">CPF / CNPJ</option>
                         <option value="CELULAR">Celular</option>
                         <option value="EMAIL">E-mail</option>
@@ -259,7 +259,7 @@ export default function QuadroPensaoAlimenticia({
                     </div>
                     <div>
                       <label className={lbl}>Tipo de conta</label>
-                      <select value={p.banco_tipo} onChange={e => alterar(idx, { banco_tipo: e.target.value })} className={`${inp} bg-white`}>
+                      <select value={p.banco_tipo} onChange={e => alterar(idx, { banco_tipo: e.target.value })} className={`${inp} bg-surface`}>
                         <option value="CORRENTE">Corrente</option>
                         <option value="POUPANCA">Poupança</option>
                       </select>

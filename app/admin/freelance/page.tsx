@@ -73,8 +73,8 @@ function PainelCatalogo({
   const ordenados = [...itens].sort((a, b) => a.ordem - b.ordem);
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-line p-5">
-      <h3 className="text-sm font-semibold text-navy mb-4">{titulo}</h3>
+    <div className="bg-surface rounded-lg shadow-sm border border-line p-5">
+      <h3 className="text-sm font-semibold text-title mb-4">{titulo}</h3>
       <div className="flex gap-2 mb-4">
         <input
           type="text"
@@ -82,7 +82,7 @@ function PainelCatalogo({
           onChange={(e) => setNovoNome(e.target.value.toUpperCase())}
           onKeyDown={(e) => { if (e.key === 'Enter') onAdicionar(); }}
           placeholder={`Novo item...`}
-          className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+          className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
         />
         <button onClick={onAdicionar} className={`${botaoCls('primario', 'sm')} shrink-0`}>
           Adicionar
@@ -108,7 +108,7 @@ function PainelCatalogo({
                   className="flex-1 p-1.5 border border-accent rounded text-sm font-semibold outline-none min-w-0"
                 />
               ) : (
-                <span onClick={() => { setEditandoId(item.id); setNomeEdicao(item.nome); }} className="flex-1 min-w-0 truncate text-sm font-semibold text-navy cursor-pointer hover:underline" title="Clique para renomear">
+                <span onClick={() => { setEditandoId(item.id); setNomeEdicao(item.nome); }} className="flex-1 min-w-0 truncate text-sm font-semibold text-title cursor-pointer hover:underline" title="Clique para renomear">
                   {item.nome}
                 </span>
               )}
@@ -457,33 +457,33 @@ export default function GestaoFreelancers() {
           {/* DASHBOARD RÁPIDO & FILTROS */}
           <div className="p-4 md:px-8 pt-6 flex-shrink-0">
             <div className={`grid grid-cols-2 md:grid-cols-3 gap-4 mb-6 ${COLUNAS_KPI[Math.min(setoresParaKpi.length + 1, 6)]}`}>
-              <div className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-accent">
+              <div className="bg-surface p-5 rounded-lg shadow-sm border-l-4 border-accent">
                 <h3 className="text-[11px] font-semibold text-muted">Total Cadastrados</h3>
-                <p className="text-2xl font-bold text-navy mt-1">{freelancers.length}</p>
+                <p className="text-2xl font-bold text-title mt-1">{freelancers.length}</p>
               </div>
               {setoresParaKpi.map((s, i) => (
-                <div key={s.id} className={`bg-white p-5 rounded-lg shadow-sm border-l-4 ${CORES_KPI[i % CORES_KPI.length]}`}>
+                <div key={s.id} className={`bg-surface p-5 rounded-lg shadow-sm border-l-4 ${CORES_KPI[i % CORES_KPI.length]}`}>
                   <h3 className="text-[11px] font-semibold text-muted truncate" title={s.nome}>Espec. em {s.nome}</h3>
-                  <p className="text-2xl font-bold text-navy mt-1">
+                  <p className="text-2xl font-bold text-title mt-1">
                     {freelancers.filter(f => (setorNivelPorFreelancer[f.id] || []).some(sn => sn.setor_id === s.id)).length}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="bg-white p-4 rounded-lg shadow-sm border border-line flex flex-col lg:flex-row gap-3 items-center">
+            <div className="bg-surface p-4 rounded-lg shadow-sm border border-line flex flex-col lg:flex-row gap-3 items-center">
               <div className="flex-1 w-full">
                 <input
                   type="text"
                   placeholder="Buscar por Nome ou Telefone..."
-                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                 />
               </div>
               <div className="w-full lg:w-56 shadow-sm">
                 <select
-                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroSetorId}
                   onChange={(e) => setFiltroSetorId(e.target.value)}
                   disabled={!filtroEmpresaId}
@@ -495,7 +495,7 @@ export default function GestaoFreelancers() {
               </div>
               <div className="w-full lg:w-56 shadow-sm">
                 <select
-                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroNivelId}
                   onChange={(e) => setFiltroNivelId(e.target.value)}
                   disabled={!filtroEmpresaId}
@@ -507,7 +507,7 @@ export default function GestaoFreelancers() {
               </div>
               <div className="w-full lg:w-56 shadow-sm">
                 <select
-                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="w-full text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroEmpresaId ?? ''}
                   onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                   disabled={empresasCatalogoVisivel.length <= 1}
@@ -521,7 +521,7 @@ export default function GestaoFreelancers() {
 
           {/* TABELA DE FREELANCERS */}
           <div className="px-4 md:px-8 pb-8 flex-grow overflow-hidden flex flex-col mt-2">
-            <div className="bg-white rounded-lg shadow-sm border border-line flex-grow overflow-auto">
+            <div className="bg-surface rounded-lg shadow-sm border border-line flex-grow overflow-auto">
               <table className={`${tab.tabela} min-w-[900px]`}>
                 <thead className="sticky top-0 z-10">
                   <tr className={tab.cabecalho}>
@@ -540,7 +540,7 @@ export default function GestaoFreelancers() {
                     filtrados.map((free) => (
                       <tr key={free.id} className="hover:bg-surface-alt transition-colors">
                         <td className="p-4">
-                          <strong className="block text-sm text-navy font-bold">{free.nome}</strong>
+                          <strong className="block text-sm text-title font-bold">{free.nome}</strong>
                           <span className="text-muted font-semibold"><Icone emoji="📱" /> {free.telefone}</span>
                           <span className="block text-[12px] text-subtle font-medium mt-0.5"><Icone emoji="🏭" /> {nomeEmpresa(free.empresa_id)}</span>
                         </td>
@@ -558,7 +558,7 @@ export default function GestaoFreelancers() {
                           </div>
                         </td>
                         <td className="p-4">
-                          <strong className="block text-navy font-semibold">{free.pix_chave}</strong>
+                          <strong className="block text-title font-semibold">{free.pix_chave}</strong>
                           <span className="text-[12px] text-subtle font-medium">{free.pix_tipo}</span>
                         </td>
                         <td className="p-4 font-semibold text-muted">
@@ -590,13 +590,13 @@ export default function GestaoFreelancers() {
       {/* ============================================================ */}
       {aba === 'parametros' && (
         <div className="px-4 md:px-8 py-6">
-          <div className="bg-white p-4 rounded-lg shadow-sm border border-line mb-6 flex flex-wrap items-center gap-3">
+          <div className="bg-surface p-4 rounded-lg shadow-sm border border-line mb-6 flex flex-wrap items-center gap-3">
             <label className="text-xs font-semibold text-muted">Empresa:</label>
             <select
               value={parametrosEmpresaId ?? ''}
               onChange={(e) => setParametrosEmpresaId(e.target.value ? Number(e.target.value) : null)}
               disabled={empresasCatalogoVisivel.length <= 1}
-              className="text-sm disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+              className="text-sm disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             >
               {empresasCatalogoVisivel.length !== 1 && <option value="">-- Selecione --</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -636,7 +636,7 @@ export default function GestaoFreelancers() {
       {/* MODAL DO PERFIL COMPLETO / EDIÇÃO */}
       {modalOpen.open && modalOpen.free && (
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[95vh]">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[95vh]">
             <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
               <h3 className="font-bold text-sm">
                 {isEditing ? <><Icone emoji="✏️" /> Editar Ficha Técnica</> : 'Ficha Técnica do Freelancer'}
@@ -660,12 +660,12 @@ export default function GestaoFreelancers() {
                 <>
                   <div className="flex flex-col md:flex-row justify-between items-start border-b border-line pb-4 gap-4">
                     <div>
-                      <h2 className="text-2xl font-bold text-navy">{modalOpen.free.nome}</h2>
+                      <h2 className="text-2xl font-bold text-title">{modalOpen.free.nome}</h2>
                       <p className="text-sm font-semibold text-muted"><Icone emoji="📱" /> WhatsApp: <a href={`https://wa.me/${modalOpen.free.telefone.replace(/\D/g,'')}`} target="_blank" className="text-accent hover:underline">{modalOpen.free.telefone}</a></p>
 
                       <div className="bg-sky-100 border border-sky-200 p-2 rounded-lg mt-3 inline-block">
                         <span className="block text-[11px] font-semibold text-sky-700">Pretensão de Diária (Base)</span>
-                        <strong className="text-sm text-navy">{modalOpen.free.valor_diaria ? formatarMoeda(modalOpen.free.valor_diaria) : 'Não informado'}</strong>
+                        <strong className="text-sm text-title">{modalOpen.free.valor_diaria ? formatarMoeda(modalOpen.free.valor_diaria) : 'Não informado'}</strong>
                       </div>
                     </div>
                     <div className="text-right bg-surface-alt border border-line p-3 rounded-lg min-w-[150px]">
@@ -679,23 +679,23 @@ export default function GestaoFreelancers() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                       <div className="bg-surface-alt p-3 border border-line rounded-lg">
                         <span className="block text-[12px] font-medium text-subtle">Empresa de Cadastro</span>
-                        <strong className="text-xs text-navy">{nomeEmpresa(modalOpen.free.empresa_id)}</strong>
+                        <strong className="text-xs text-title">{nomeEmpresa(modalOpen.free.empresa_id)}</strong>
                       </div>
                       <div className="bg-surface-alt p-3 border border-line rounded-lg">
                         <span className="block text-[12px] font-medium text-subtle">CPF</span>
-                        <strong className="text-xs text-navy">{modalOpen.free.cpf || '---'}</strong>
+                        <strong className="text-xs text-title">{modalOpen.free.cpf || '---'}</strong>
                       </div>
                       <div className="bg-surface-alt p-3 border border-line rounded-lg">
                         <span className="block text-[12px] font-medium text-subtle">Data de Nascimento</span>
-                        <strong className="text-xs text-navy">{modalOpen.free.data_nascimento ? new Date(modalOpen.free.data_nascimento).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) : '---'}</strong>
+                        <strong className="text-xs text-title">{modalOpen.free.data_nascimento ? new Date(modalOpen.free.data_nascimento).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) : '---'}</strong>
                       </div>
                       <div className="bg-surface-alt p-3 border border-line rounded-lg lg:col-span-1">
                         <span className="block text-[12px] font-medium text-subtle">E-mail</span>
-                        <strong className="text-xs text-navy truncate block" title={modalOpen.free.email}>{modalOpen.free.email || '---'}</strong>
+                        <strong className="text-xs text-title truncate block" title={modalOpen.free.email}>{modalOpen.free.email || '---'}</strong>
                       </div>
                       <div className="bg-surface-alt p-3 border border-line rounded-lg md:col-span-2 lg:col-span-3">
                         <span className="block text-[12px] font-medium text-subtle">Endereço Completo</span>
-                        <strong className="text-xs text-navy">{modalOpen.free.endereco || '---'}</strong>
+                        <strong className="text-xs text-title">{modalOpen.free.endereco || '---'}</strong>
                       </div>
                     </div>
                   </div>
@@ -708,7 +708,7 @@ export default function GestaoFreelancers() {
                         return (
                           <div key={s.id} className="bg-surface-alt p-3 border border-line rounded-lg">
                             <span className="block text-[12px] font-medium text-subtle">{s.nome}</span>
-                            <strong className={`text-xs ${entrada ? 'text-navy' : 'text-subtle'}`}>{entrada ? nomeNivel(entrada.nivel_id) : 'Não trabalho com o Item'}</strong>
+                            <strong className={`text-xs ${entrada ? 'text-title' : 'text-subtle'}`}>{entrada ? nomeNivel(entrada.nivel_id) : 'Não trabalho com o Item'}</strong>
                           </div>
                         );
                       })}
@@ -733,27 +733,27 @@ export default function GestaoFreelancers() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="md:col-span-2">
                       <label className="block text-[12px] font-medium text-muted mb-1">Nome Completo</label>
-                      <input type="text" name="nome" value={editForm.nome || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      <input type="text" name="nome" value={editForm.nome || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">CPF</label>
-                      <input type="text" name="cpf" value={editForm.cpf || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      <input type="text" name="cpf" value={editForm.cpf || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">Data de Nascimento (AAAA-MM-DD)</label>
-                      <input type="date" name="data_nascimento" value={editForm.data_nascimento || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      <input type="date" name="data_nascimento" value={editForm.data_nascimento || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">WhatsApp</label>
-                      <input type="text" name="telefone" value={editForm.telefone || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      <input type="text" name="telefone" value={editForm.telefone || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">E-mail</label>
-                      <input type="email" name="email" value={editForm.email || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      <input type="email" name="email" value={editForm.email || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div className="md:col-span-2">
                       <label className="block text-[12px] font-medium text-muted mb-1">Endereço Completo</label>
-                      <input type="text" name="endereco" value={editForm.endereco || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      <input type="text" name="endereco" value={editForm.endereco || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                   </div>
 
@@ -761,7 +761,7 @@ export default function GestaoFreelancers() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-line pt-4">
                     <div>
                       <label className="block text-[12px] font-medium text-muted mb-1">Tipo de PIX</label>
-                      <select name="pix_tipo" value={editForm.pix_tipo || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                      <select name="pix_tipo" value={editForm.pix_tipo || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                         <option value="CPF">CPF</option>
                         <option value="Celular">Celular</option>
                         <option value="E-mail">E-mail</option>
@@ -771,11 +771,11 @@ export default function GestaoFreelancers() {
                     </div>
                     <div className="md:col-span-2">
                       <label className="block text-[12px] font-medium text-muted mb-1">Chave PIX</label>
-                      <input type="text" name="pix_chave" value={editForm.pix_chave || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      <input type="text" name="pix_chave" value={editForm.pix_chave || ''} onChange={handleEditChange} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     </div>
                     <div className="md:col-span-3">
                       <label className="block text-[11px] font-semibold text-sky-700 mb-1">Valor da Diária (Apenas números)</label>
-                      <CampoMoeda name="valor_diaria" valor={editForm.valor_diaria ?? null} onChange={v => setEditForm({ ...editForm, valor_diaria: v })} className="w-full p-2.5 bg-blue-50 border border-sky-200 rounded-lg text-sm font-semibold text-navy focus:border-accent outline-none" />
+                      <CampoMoeda name="valor_diaria" valor={editForm.valor_diaria ?? null} onChange={v => setEditForm({ ...editForm, valor_diaria: v })} className="w-full p-2.5 bg-blue-50 border border-sky-200 rounded-lg text-sm font-semibold text-title focus:border-accent outline-none" />
                     </div>
                   </div>
 
@@ -789,7 +789,7 @@ export default function GestaoFreelancers() {
                           <select
                             value={editSetorNiveis[s.id] || ''}
                             onChange={(e) => setEditSetorNiveis(prev => ({ ...prev, [s.id]: e.target.value }))}
-                            className="w-full text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                            className="w-full text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                           >
                             <option value="">Não trabalho com o Item</option>
                             {niveisCatalogo.filter(n => n.empresa_id === modalOpen.free!.empresa_id && n.ativo).map(n => <option key={n.id} value={n.id}>{n.nome}</option>)}
@@ -802,7 +802,7 @@ export default function GestaoFreelancers() {
                   {/* Comentários */}
                   <div className="border-t border-line pt-4">
                     <label className="block text-[12px] font-medium text-muted mb-1">Comentários e Experiência</label>
-                    <textarea name="comentarios" rows={3} value={editForm.comentarios || ''} onChange={handleEditChange} className="w-full text-sm resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"></textarea>
+                    <textarea name="comentarios" rows={3} value={editForm.comentarios || ''} onChange={handleEditChange} className="w-full text-sm resize-none py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"></textarea>
                   </div>
                 </div>
               )}

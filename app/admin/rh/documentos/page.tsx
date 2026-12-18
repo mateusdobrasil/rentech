@@ -403,7 +403,7 @@ export default function DocumentosPage() {
       </div>
 
       {/* ABAS */}
-      <div className="px-4 md:px-8 pt-4 flex-shrink-0 flex gap-2 border-b border-line bg-white">
+      <div className="px-4 md:px-8 pt-4 flex-shrink-0 flex gap-2 border-b border-line bg-surface">
         <button
           onClick={() => setAba('funcionarios')}
           className={`px-5 py-3 text-xs font-bold rounded-t-lg transition-colors ${aba === 'funcionarios' ? 'bg-accent text-white' : 'text-muted hover:bg-canvas'}`}
@@ -426,32 +426,32 @@ export default function DocumentosPage() {
 
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Funcionários</p>
-            <p className="text-2xl font-bold text-navy">{totaisEscopo.funcionarios}</p>
+            <p className="text-2xl font-bold text-title">{totaisEscopo.funcionarios}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Total de documentos</p>
             <p className="text-2xl font-bold text-accent">{totaisEscopo.totalDocs}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Sem documentos</p>
             <p className={`text-2xl font-bold ${totaisEscopo.semDocumentos > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisEscopo.semDocumentos}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Vencendo (30d)</p>
             <p className={`text-2xl font-bold ${totaisEscopo.vencendo > 0 ? 'text-amber-600' : 'text-subtle'}`}>{totaisEscopo.vencendo}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Vencidos</p>
             <p className={`text-2xl font-bold ${totaisEscopo.vencidos > 0 ? 'text-red-600' : 'text-subtle'}`}>{totaisEscopo.vencidos}</p>
           </div>
         </div>
 
         {/* Controles */}
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
+        <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <input type="text" placeholder="Buscar funcionário..." value={busca} onChange={e => setBusca(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+            <input type="text" placeholder="Buscar funcionário..." value={busca} onChange={e => setBusca(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <div className="flex bg-surface-muted p-1 rounded-lg">
               {(['TODOS', 'SEM', 'PENDENCIAS'] as const).map(f => (
                 <button key={f} onClick={() => setFiltro(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white' : 'text-muted'}`}>
@@ -460,7 +460,7 @@ export default function DocumentosPage() {
               ))}
             </div>
             {empresasCatalogoVisivel.length > 1 && (
-              <select value={filtroEmpresaFunc} onChange={e => setFiltroEmpresaFunc(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+              <select value={filtroEmpresaFunc} onChange={e => setFiltroEmpresaFunc(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="TODAS">Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
@@ -474,10 +474,10 @@ export default function DocumentosPage() {
 
         {/* Painel de categorias */}
         {mostrarCats && (
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-blue-200 mb-6">
-            <h3 className="text-xs font-bold text-navy mb-3">Categorias de documento</h3>
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-blue-200 mb-6">
+            <h3 className="text-xs font-bold text-title mb-3">Categorias de documento</h3>
             <div className="flex flex-wrap gap-2 items-end mb-4">
-              <input type="text" value={novaCat} onChange={e => setNovaCat(e.target.value)} placeholder="Nova categoria..." className="text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <input type="text" value={novaCat} onChange={e => setNovaCat(e.target.value)} placeholder="Nova categoria..." className="text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <label className="flex items-center gap-2 text-[12px] font-medium text-muted cursor-pointer">
                 <input type="checkbox" checked={novaCatValidade} onChange={e => setNovaCatValidade(e.target.checked)} /> Tem validade
               </label>
@@ -494,7 +494,7 @@ export default function DocumentosPage() {
         )}
 
         {/* Lista de funcionários */}
-        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
             <div className="p-16 text-center text-subtle font-semibold">Carregando...</div>
           ) : filtradas.length === 0 ? (
@@ -512,9 +512,9 @@ export default function DocumentosPage() {
                 </thead>
                 <tbody>
                   {filtradas.map((l, idx) => (
-                    <tr key={l.nome} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-white'} border-b border-line hover:bg-blue-50/40 cursor-pointer`} onClick={() => abrirFuncionario(l.nome)}>
+                    <tr key={l.nome} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface'} border-b border-line hover:bg-blue-50/40 cursor-pointer`} onClick={() => abrirFuncionario(l.nome)}>
                       <td className="px-3 py-2.5">
-                        <span className="font-bold text-navy block">{l.nome}</span>
+                        <span className="font-bold text-title block">{l.nome}</span>
                         <span className="text-[12px] text-subtle font-medium">{l.cargo || '—'}</span>
                         {empresasCatalogoVisivel.length > 1 && (
                           <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>
@@ -553,25 +553,25 @@ export default function DocumentosPage() {
 
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Total de documentos</p>
             <p className="text-2xl font-bold text-accent">{totaisEmpresa.total}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Vencendo (30d)</p>
             <p className={`text-2xl font-bold ${totaisEmpresa.vencendo > 0 ? 'text-amber-600' : 'text-subtle'}`}>{totaisEmpresa.vencendo}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Vencidos</p>
             <p className={`text-2xl font-bold ${totaisEmpresa.vencidos > 0 ? 'text-red-600' : 'text-subtle'}`}>{totaisEmpresa.vencidos}</p>
           </div>
         </div>
 
         {/* Controles */}
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
+        <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <input type="text" placeholder="Buscar documento..." value={buscaEmpresa} onChange={e => setBuscaEmpresa(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
-            <select value={filtroEmpresaId} onChange={e => setFiltroEmpresaId(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+            <input type="text" placeholder="Buscar documento..." value={buscaEmpresa} onChange={e => setBuscaEmpresa(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+            <select value={filtroEmpresaId} onChange={e => setFiltroEmpresaId(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               <option value="TODAS">Todas as empresas</option>
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
@@ -593,10 +593,10 @@ export default function DocumentosPage() {
 
         {/* Painel de categorias */}
         {mostrarCatsEmpresa && (
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-blue-200 mb-6">
-            <h3 className="text-xs font-bold text-navy mb-3">Categorias de documento da empresa</h3>
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-blue-200 mb-6">
+            <h3 className="text-xs font-bold text-title mb-3">Categorias de documento da empresa</h3>
             <div className="flex flex-wrap gap-2 items-end mb-4">
-              <input type="text" value={novaCatEmpresa} onChange={e => setNovaCatEmpresa(e.target.value)} placeholder="Nova categoria..." className="text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <input type="text" value={novaCatEmpresa} onChange={e => setNovaCatEmpresa(e.target.value)} placeholder="Nova categoria..." className="text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <label className="flex items-center gap-2 text-[12px] font-medium text-muted cursor-pointer">
                 <input type="checkbox" checked={novaCatValidadeEmpresa} onChange={e => setNovaCatValidadeEmpresa(e.target.checked)} /> Tem validade
               </label>
@@ -614,19 +614,19 @@ export default function DocumentosPage() {
 
         {/* Formulário de upload */}
         {mostrarUploadEmpresa && (
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-line mb-6 space-y-3">
-            <h3 className="text-xs font-bold text-navy mb-1">Enviar documento da empresa</h3>
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-line mb-6 space-y-3">
+            <h3 className="text-xs font-bold text-title mb-1">Enviar documento da empresa</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Empresa (CNPJ)</label>
-                <select value={upEmpresaEmpresa} onChange={e => setUpEmpresaEmpresa(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={upEmpresaEmpresa} onChange={e => setUpEmpresaEmpresa(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">— Selecione —</option>
                   {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Categoria</label>
-                <select value={upCategoriaEmpresa} onChange={e => setUpCategoriaEmpresa(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={upCategoriaEmpresa} onChange={e => setUpCategoriaEmpresa(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">— Selecione —</option>
                   {categoriasEmpresa.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
                 </select>
@@ -635,12 +635,12 @@ export default function DocumentosPage() {
                 <label className="block text-[12px] font-medium text-muted mb-1">
                   Validade {catSelecionadaEmpresa?.exige_validade && <span className="text-amber-500">(recomendada)</span>}
                 </label>
-                <input type="date" value={upValidadeEmpresa} onChange={e => setUpValidadeEmpresa(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="date" value={upValidadeEmpresa} onChange={e => setUpValidadeEmpresa(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
             </div>
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Título / descrição (opcional)</label>
-              <input type="text" value={upTituloEmpresa} onChange={e => setUpTituloEmpresa(e.target.value)} placeholder="Ex: Cartão CNPJ atualizado 2026" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <input type="text" value={upTituloEmpresa} onChange={e => setUpTituloEmpresa(e.target.value)} placeholder="Ex: Cartão CNPJ atualizado 2026" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Arquivo (PDF ou imagem)</label>
@@ -653,7 +653,7 @@ export default function DocumentosPage() {
         )}
 
         {/* Lista de documentos da empresa */}
-        <div className="bg-white rounded-xl shadow-sm border border-line p-3 md:p-4 space-y-2">
+        <div className="bg-surface rounded-xl shadow-sm border border-line p-3 md:p-4 space-y-2">
           {carregandoEmpresa ? (
             <p className="text-center py-12 text-subtle font-semibold">Carregando...</p>
           ) : docsEmpresaFiltrados.length === 0 ? (
@@ -663,7 +663,7 @@ export default function DocumentosPage() {
               <div className="text-2xl">{isImagem(doc.tipo_mime) ? <><Icone emoji="🖼️" /></> : isPdf(doc.tipo_mime) ? <><Icone emoji="📄" /></> : <><Icone emoji="📎" /></>}</div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-semibold text-navy text-[13px] ">{doc.categoria}</span>
+                  <span className="font-semibold text-title text-[13px] ">{doc.categoria}</span>
                   {badgeValidade(doc.statusValidade)}
                   <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corSeloEmpresa(doc.empresa_id)}`}>
                     {doc.empresa_id ? <><Icone emoji="🏢" />{` ${empresasCatalogo.find(e => e.id === doc.empresa_id)?.nome || '?'}`}</> : <><Icone emoji="🌐" /> Todas as empresas</>}
@@ -676,7 +676,7 @@ export default function DocumentosPage() {
                 </p>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => abrirPreviewEmpresa(doc)} title="Visualizar" className="text-subtle hover:text-navy p-1.5"><Icone emoji="👁" /></button>
+                <button onClick={() => abrirPreviewEmpresa(doc)} title="Visualizar" className="text-subtle hover:text-title p-1.5"><Icone emoji="👁" /></button>
                 <button onClick={() => baixarEmpresa(doc)} title="Baixar" className="text-subtle hover:text-emerald-600 p-1.5"><Icone emoji="⬇" /></button>
                 <button onClick={() => excluirEmpresa(doc)} title="Excluir" className="text-subtle hover:text-red-600 p-1.5"><Icone emoji="🗑" /></button>
               </div>
@@ -705,11 +705,11 @@ export default function DocumentosPage() {
 
             {/* Formulário de upload */}
             {mostrarUpload && (
-              <div className="bg-white border-b border-line p-5 space-y-3">
+              <div className="bg-surface border-b border-line p-5 space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[12px] font-medium text-muted mb-1">Categoria</label>
-                    <select value={upCategoria} onChange={e => setUpCategoria(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                    <select value={upCategoria} onChange={e => setUpCategoria(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                       <option value="">— Selecione —</option>
                       {categorias.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
                     </select>
@@ -718,12 +718,12 @@ export default function DocumentosPage() {
                     <label className="block text-[12px] font-medium text-muted mb-1">
                       Validade {catSelecionada?.exige_validade && <span className="text-amber-500">(recomendada)</span>}
                     </label>
-                    <input type="date" value={upValidade} onChange={e => setUpValidade(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                    <input type="date" value={upValidade} onChange={e => setUpValidade(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   </div>
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Título / descrição (opcional)</label>
-                  <input type="text" value={upTitulo} onChange={e => setUpTitulo(e.target.value)} placeholder="Ex: RG frente e verso" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="text" value={upTitulo} onChange={e => setUpTitulo(e.target.value)} placeholder="Ex: RG frente e verso" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Arquivo (PDF ou imagem)</label>
@@ -746,11 +746,11 @@ export default function DocumentosPage() {
               ) : docsFunc.length === 0 ? (
                 <p className="text-center py-12 text-subtle font-semibold ">Nenhum documento. Clique em "Enviar" para adicionar.</p>
               ) : docsFunc.map(doc => (
-                <div key={doc.id} className="bg-white rounded-lg border border-line p-3 flex items-center gap-3">
+                <div key={doc.id} className="bg-surface rounded-lg border border-line p-3 flex items-center gap-3">
                   <div className="text-2xl">{isImagem(doc.tipo_mime) ? <><Icone emoji="🖼️" /></> : isPdf(doc.tipo_mime) ? <><Icone emoji="📄" /></> : <><Icone emoji="📎" /></>}</div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-navy text-[13px] ">{doc.categoria}</span>
+                      <span className="font-semibold text-title text-[13px] ">{doc.categoria}</span>
                       {badgeValidade(doc.statusValidade)}
                     </div>
                     {doc.titulo && <p className="text-[11px] text-muted">{doc.titulo}</p>}
@@ -767,7 +767,7 @@ export default function DocumentosPage() {
                       <input type="checkbox" className="hidden" checked={doc.visivel_portal} onChange={() => alternarVisivelPortal(doc)} />
                       <Icone emoji="👤" /> Portal
                     </label>
-                    <button onClick={() => abrirPreview(doc)} title="Visualizar" className="text-subtle hover:text-navy p-1.5"><Icone emoji="👁" /></button>
+                    <button onClick={() => abrirPreview(doc)} title="Visualizar" className="text-subtle hover:text-title p-1.5"><Icone emoji="👁" /></button>
                     <button onClick={() => baixar(doc)} title="Baixar" className="text-subtle hover:text-emerald-600 p-1.5"><Icone emoji="⬇" /></button>
                     <button onClick={() => excluir(doc)} title="Excluir" className="text-subtle hover:text-red-600 p-1.5"><Icone emoji="🗑" /></button>
                   </div>
@@ -781,10 +781,10 @@ export default function DocumentosPage() {
       {/* Preview inline */}
       {previewUrl && previewDoc && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50" onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }}>
-          <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center p-4 border-b border-line">
               <div>
-                <h3 className="font-bold text-navy text-sm">{previewDoc.categoria}</h3>
+                <h3 className="font-bold text-title text-sm">{previewDoc.categoria}</h3>
                 <p className="text-[11px] text-muted">{previewDoc.nome_arquivo}</p>
               </div>
               <div className="flex items-center gap-2">
@@ -811,10 +811,10 @@ export default function DocumentosPage() {
       {/* Preview inline — documentos da empresa */}
       {previewUrlEmpresa && previewDocEmpresa && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50" onClick={() => { setPreviewUrlEmpresa(null); setPreviewDocEmpresa(null); }}>
-          <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center p-4 border-b border-line">
               <div>
-                <h3 className="font-bold text-navy text-sm">{previewDocEmpresa.categoria}</h3>
+                <h3 className="font-bold text-title text-sm">{previewDocEmpresa.categoria}</h3>
                 <p className="text-[11px] text-muted">{previewDocEmpresa.nome_arquivo}</p>
               </div>
               <div className="flex items-center gap-2">

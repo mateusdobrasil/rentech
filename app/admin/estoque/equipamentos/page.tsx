@@ -154,34 +154,34 @@ export default function EquipamentosLocacaoPage() {
         <div className="max-w-7xl mx-auto space-y-6">
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="bg-white p-4 rounded-xl border border-line shadow-sm">
-              <p className="text-2xl font-bold text-navy">{carregando ? '—' : linhas.length}</p>
+            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm">
+              <p className="text-2xl font-bold text-title">{carregando ? '—' : linhas.length}</p>
               <p className="text-[12px] font-medium text-muted mt-1">Produtos locáveis</p>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-line shadow-sm">
-              <p className="text-2xl font-bold text-navy">{carregando ? '—' : totalIndividual}</p>
+            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm">
+              <p className="text-2xl font-bold text-title">{carregando ? '—' : totalIndividual}</p>
               <p className="text-[12px] font-medium text-muted mt-1">Por patrimônio (individual)</p>
             </div>
             {empresasMostradas.map(e => {
               const un = linhas.reduce((s, l) => s + qtdDisponivel(l, e.id), 0);
               return (
-                <div key={e.id} className="bg-white p-4 rounded-xl border border-line shadow-sm">
-                  <p className="text-2xl font-bold text-navy">{carregando ? '—' : fmtQtd(un)}</p>
+                <div key={e.id} className="bg-surface p-4 rounded-xl border border-line shadow-sm">
+                  <p className="text-2xl font-bold text-title">{carregando ? '—' : fmtQtd(un)}</p>
                   <p className="text-[12px] font-medium text-muted mt-1">Unidades disponíveis · {e.nome}</p>
                 </div>
               );
             })}
           </div>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar produto, código ou categoria..."
-                className="text-[13px] w-64 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
-              <select value={filtroCategoria} onChange={e => setFiltroCategoria(e.target.value)} className="text-[13px] max-w-[200px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                className="text-[13px] w-64 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <select value={filtroCategoria} onChange={e => setFiltroCategoria(e.target.value)} className="text-[13px] max-w-[200px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="">Todas as categorias</option>
                 {categorias.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
-              <select value={filtroControle} onChange={e => setFiltroControle(e.target.value as any)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+              <select value={filtroControle} onChange={e => setFiltroControle(e.target.value as any)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="">Todo controle</option>
                 <option value="INDIVIDUAL">Por patrimônio</option>
                 <option value="QUANTIDADE">Por quantidade</option>
@@ -190,7 +190,7 @@ export default function EquipamentosLocacaoPage() {
                 <>
                   {empresas.map(e => (
                     <button key={e.id} onClick={() => setFiltroEmpresa(e.id)}
-                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaSel === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-muted border-line'}`}>{e.nome}</button>
+                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaSel === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>
                   ))}
                 </>
               )}
@@ -202,7 +202,7 @@ export default function EquipamentosLocacaoPage() {
 
             {selecionados.size > 0 && (
               <div className="flex flex-wrap items-center gap-2 mb-3 bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
-                <span className="text-xs font-semibold text-navy">{selecionados.size} selecionado(s):</span>
+                <span className="text-xs font-semibold text-title">{selecionados.size} selecionado(s):</span>
                 <button onClick={() => definirEmMassa('INDIVIDUAL')} className={botaoCls('secundario', 'sm')}>Controlar por patrimônio</button>
                 <button onClick={() => definirEmMassa('QUANTIDADE')} className={botaoCls('secundario', 'sm')}>Controlar por quantidade</button>
                 <button onClick={() => setSelecionados(new Set())} className="text-[11px] font-semibold text-muted ml-auto">Limpar</button>
@@ -240,7 +240,7 @@ export default function EquipamentosLocacaoPage() {
                             onChange={e => setSelecionados(prev => { const s = new Set(prev); if (e.target.checked) s.add(l.produto_id); else s.delete(l.produto_id); return s; })} />
                         </td>
                         <td className="px-3 py-2 min-w-[240px]">
-                          <p className="font-semibold text-navy">
+                          <p className="font-semibold text-title">
                             {l.nome}
                             {l.eh_kit && <span className="ml-2 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-violet-100 text-violet-700 ">Kit</span>}
                           </p>
@@ -255,7 +255,7 @@ export default function EquipamentosLocacaoPage() {
                           const d = qtdDisponivel(l, e.id), m = qtdManutencao(l, e.id);
                           return (
                             <td key={e.id} className="p-2 text-right whitespace-nowrap">
-                              <span className={`font-bold ${d > 0 ? 'text-navy' : 'text-subtle'}`}>{fmtQtd(d)}</span>
+                              <span className={`font-bold ${d > 0 ? 'text-title' : 'text-subtle'}`}>{fmtQtd(d)}</span>
                               {m > 0 && <span className="text-amber-600 font-semibold"> / {fmtQtd(m)}</span>}
                             </td>
                           );
@@ -488,7 +488,7 @@ const p = det?.produto;
           <div className="flex flex-wrap gap-1 border-b border-line -mt-2">
             {([['config', 'Configuração'], ['saldos', `Saldos${controle === 'QUANTIDADE' ? '' : ' (não usado)'}`], ['patrimonios', `Patrimônios (${det.patrimonios.length})`], ['kit', `Kit${det.kit.length ? ` (${det.kit.length})` : ''}`]] as [Aba, string][]).map(([k, rot]) => (
               <button key={k} onClick={() => setAba(k)}
-                className={`px-4 py-2 text-[11px] font-bold border-b-2 -mb-px ${aba === k ? 'border-accent text-navy' : 'border-transparent text-subtle hover:text-muted'}`}>{rot}</button>
+                className={`px-4 py-2 text-[11px] font-bold border-b-2 -mb-px ${aba === k ? 'border-accent text-title' : 'border-transparent text-subtle hover:text-muted'}`}>{rot}</button>
             ))}
           </div>
 
@@ -506,7 +506,7 @@ const p = det?.produto;
                   ] as [ControleLocacao, string, string][]).map(([v, t, d]) => (
                     <button key={v} type="button" onClick={() => setControle(v)}
                       className={`text-left p-4 rounded-lg border-2 ${controle === v ? 'border-accent bg-blue-50' : 'border-line'}`}>
-                      <p className="text-sm font-bold text-navy">{t}</p>
+                      <p className="text-sm font-bold text-title">{t}</p>
                       <p className="text-[11px] text-muted mt-1">{d}</p>
                     </button>
                   ))}
@@ -526,7 +526,7 @@ const p = det?.produto;
               {(temLed || /LED/i.test(`${p.categoria_nome || ''} ${p.sub_categoria_nome || ''}`)) && (
                 <div className="border border-blue-100 bg-blue-50/40 rounded-lg p-4 space-y-3">
                   <div>
-                    <p className="text-xs font-semibold text-navy ">Ficha técnica do painel de LED</p>
+                    <p className="text-xs font-semibold text-title ">Ficha técnica do painel de LED</p>
                     <p className="text-[11px] text-muted">Com isto, a ficha de reserva pede largura × altura do painel, calcula m², gabinetes, pixel map, peso e consumo, e a proposta mostra a ficha técnica com o desenho do painel.</p>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -589,7 +589,7 @@ const p = det?.produto;
                     <select value={novoSaldo.empresa_id} onChange={e => setNovoSaldo({ ...novoSaldo, empresa_id: Number(e.target.value) })} className={inputCls}>
                       {det.empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
                     </select>
-                  ) : <div className="text-xs font-semibold text-navy py-2">{det.empresas[0]?.nome}</div>}
+                  ) : <div className="text-xs font-semibold text-title py-2">{det.empresas[0]?.nome}</div>}
                   <input value={novoSaldo.local} onChange={e => setNovoSaldo({ ...novoSaldo, local: e.target.value })} placeholder="Local" className={inputCls} />
                   <input value={novoSaldo.total} onChange={e => setNovoSaldo({ ...novoSaldo, total: e.target.value })} placeholder="Total" className={inputCls} />
                   <input value={novoSaldo.manut} onChange={e => setNovoSaldo({ ...novoSaldo, manut: e.target.value })} placeholder="Manutenção" className={inputCls} />
@@ -609,7 +609,7 @@ const p = det?.produto;
                 <button onClick={novoPatrimonio} className={botaoCls('primario', 'sm')}>+ Patrimônio</button>
                 <button onClick={abrirLote} className={botaoCls('secundario', 'sm')}>Gerar em lote</button>
                 <button onClick={imprimirEtiquetas} className={botaoCls('secundario', 'sm')}><Icone emoji="🏷" /> Etiquetas{selPat.size ? ` (${selPat.size})` : ''}</button>
-                <select value={filtroSituacao} onChange={e => setFiltroSituacao(e.target.value as any)} className="text-[13px] ml-auto h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={filtroSituacao} onChange={e => setFiltroSituacao(e.target.value as any)} className="text-[13px] ml-auto h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">Todas as situações</option>
                   {SITUACOES.map(s => <option key={s.v} value={s.v}>{s.rot}</option>)}
                 </select>
@@ -698,7 +698,7 @@ const p = det?.produto;
                     {patsVisiveis.map(x => (
                       <tr key={x.id} className={tab.linha}>
                         <td className="px-3 py-2"><input type="checkbox" checked={selPat.has(x.id)} onChange={e => setSelPat(prev => { const s = new Set(prev); if (e.target.checked) s.add(x.id); else s.delete(x.id); return s; })} /></td>
-                        <td className="px-3 py-2 font-bold text-navy">{x.numero_patrimonio}{x.p2s_oid && <span className="block text-[12px] text-subtle font-medium">do P2S</span>}</td>
+                        <td className="px-3 py-2 font-bold text-title">{x.numero_patrimonio}{x.p2s_oid && <span className="block text-[12px] text-subtle font-medium">do P2S</span>}</td>
                         <td className="px-3 py-2">{x.numero_serie || '—'}</td>
                         <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corSeloEmpresa(x.empresa_id)}`}>{nomeEmpresa(x.empresa_id)}</span></td>
                         <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corSituacao(x.situacao)}`}>{rotSituacao(x.situacao)}</span></td>
@@ -737,7 +737,7 @@ const p = det?.produto;
                   {kit.length === 0 && <tr><td colSpan={4} className="p-4 text-center text-subtle">Sem componentes — este produto não é kit.</td></tr>}
                   {kit.map((k, idx) => (
                     <tr key={k.componente_produto_id} className={tab.linha}>
-                      <td className="px-3 py-2"><p className="font-semibold text-navy">{k.nome}</p><p className="text-[11px] text-subtle">{[k.codigo, k.unidade].filter(Boolean).join(' · ')}</p></td>
+                      <td className="px-3 py-2"><p className="font-semibold text-title">{k.nome}</p><p className="text-[11px] text-subtle">{[k.codigo, k.unidade].filter(Boolean).join(' · ')}</p></td>
                       <td className="p-1 text-right">
                         <input value={String(k.quantidade).replace('.', ',')} onChange={e => { const v = lerNumero(e.target.value); setKit(prev => prev.map((x, i) => i === idx ? { ...x, quantidade: v && !Number.isNaN(v) ? v : 0 } : x)); setKitAlterado(true); }}
                           className="w-20 border border-line rounded px-2 py-1 text-right" />
@@ -779,13 +779,13 @@ function BuscaProdutoKit({ accessToken, excluir, onEscolher }: { accessToken: st
   return (
     <div className="relative">
       <input value={texto} onChange={e => setTexto(e.target.value)} placeholder="+ Adicionar componente: buscar produto..."
-        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
       {res.length > 0 && (
-        <div className="absolute z-10 left-0 right-0 mt-1 bg-white border border-line rounded-lg shadow-lg max-h-56 overflow-y-auto">
+        <div className="absolute z-10 left-0 right-0 mt-1 bg-surface border border-line rounded-lg shadow-lg max-h-56 overflow-y-auto">
           {res.filter(p => !excluir.has(p.id)).map(p => (
             <button key={p.id} type="button" onClick={() => { onEscolher(p); setTexto(''); setRes([]); }}
               className="w-full text-left px-3 py-2 hover:bg-canvas border-b border-line last:border-0">
-              <p className="text-sm font-semibold text-navy">{p.nome_item}</p>
+              <p className="text-sm font-semibold text-title">{p.nome_item}</p>
               <p className="text-[11px] text-muted">{[p.codigo_formatado, p.unidade, p.categoria_nome].filter(Boolean).join(' · ')}</p>
             </button>
           ))}

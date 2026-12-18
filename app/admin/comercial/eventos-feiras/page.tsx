@@ -98,7 +98,7 @@ export default function EventosFeirasPage() {
         </div>
         {gridErro && <p className="px-4 pt-3 text-sm font-medium text-red-600"><Icone emoji="⚠" /> {gridErro}</p>}
         <div className={`${tab.rolagem} relative min-h-[120px]`}>
-          {gridLoading && <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/60"><div className="h-7 w-7 animate-spin rounded-full border-4 border-line border-t-accent" /></div>}
+          {gridLoading && <div className="absolute inset-0 z-10 flex items-center justify-center bg-surface/60"><div className="h-7 w-7 animate-spin rounded-full border-4 border-line border-t-accent" /></div>}
           <table className={tab.tabela}>
             <thead><tr className={tab.cabecalho}>
               <th className={tab.th}>Nome</th><th className={tab.th}>Data Inicial</th><th className={tab.th}>Data Final</th>

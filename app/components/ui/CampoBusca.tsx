@@ -35,7 +35,7 @@ export default function CampoBusca({ placeholder, buscar, onEscolher, valor, onL
     return (
       <div className="flex items-center justify-between gap-2 border border-line-strong rounded-lg px-3 py-2 bg-surface-alt">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-navy truncate">{valor.nome}</p>
+          <p className="text-sm font-semibold text-title truncate">{valor.nome}</p>
           {valor.detalhe && <p className="text-[11px] text-muted truncate">{valor.detalhe}</p>}
         </div>
         {onLimpar && !desabilitado && <button type="button" onClick={onLimpar} className="text-xs font-semibold text-red-500 hover:text-red-700 flex-shrink-0">Trocar</button>}
@@ -46,15 +46,15 @@ export default function CampoBusca({ placeholder, buscar, onEscolher, valor, onL
   return (
     <div className="relative">
       <input value={texto} onChange={e => setTexto(e.target.value)} placeholder={placeholder} disabled={desabilitado}
-        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
       {(carregando || opcoes.length > 0 || texto.trim().length >= 2) && (
-        <div className="absolute z-20 left-0 right-0 mt-1 bg-white border border-line rounded-lg shadow-lg max-h-60 overflow-y-auto">
+        <div className="absolute z-20 left-0 right-0 mt-1 bg-surface border border-line rounded-lg shadow-lg max-h-60 overflow-y-auto">
           {carregando && <p className="p-3 text-xs text-subtle">Buscando...</p>}
           {!carregando && opcoes.length === 0 && <p className="p-3 text-xs text-subtle">Nada encontrado.</p>}
           {!carregando && opcoes.map(o => (
             <button key={String(o.id)} type="button" onClick={() => { onEscolher(o); setTexto(''); setOpcoes([]); }}
               className="w-full text-left px-3 py-2 hover:bg-blue-50 border-b border-surface-muted last:border-0">
-              <p className="text-sm font-semibold text-navy">{o.nome}</p>
+              <p className="text-sm font-semibold text-title">{o.nome}</p>
               {o.detalhe && <p className="text-[11px] text-muted">{o.detalhe}</p>}
             </button>
           ))}

@@ -165,11 +165,11 @@ export default function AgendaPage() {
       {/* Cabeçalho */}
       <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-navy">📅 Agenda da operação</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-title">📅 Agenda da operação</h1>
           <p className="mt-0.5 text-lg font-medium text-ink">{tituloPeriodo}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex overflow-hidden rounded-lg border border-line-strong bg-white">
+          <div className="flex overflow-hidden rounded-lg border border-line-strong bg-surface">
             {(['DIA', 'SEMANA', 'MES'] as Modo[]).map(m => (
               <button key={m} onClick={() => mudarModo(m)}
                 className={`px-3 py-1.5 text-sm font-medium ${modo === m ? 'bg-navy text-white' : 'text-ink hover:bg-surface-muted'}`}>
@@ -184,14 +184,14 @@ export default function AgendaPage() {
           </div>
           {(dados?.empresas.length || 0) > 1 && (
             <select value={empresaId ?? ''} onChange={e => mudarEmpresa(e.target.value ? Number(e.target.value) : null)}
-              className="rounded-lg border border-line-strong bg-white px-2 py-1.5 text-sm">
+              className="rounded-lg border border-line-strong bg-surface px-2 py-1.5 text-sm">
               <option value="">Todas as empresas</option>
               {dados!.empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           )}
           <button onClick={alternarTelaCheia} className={botaoCls('secundario', 'sm')}>{telaCheia ? '✕ Sair da tela cheia' : '⛶ Tela cheia'}</button>
           <div className="text-right leading-tight">
-            <div className="text-2xl font-semibold tabular-nums text-navy">{agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
+            <div className="text-2xl font-semibold tabular-nums text-title">{agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
             <div className="text-[11px] text-subtle">
               {carregando ? 'atualizando…' : dados ? `atualizado ${new Date(dados.atualizado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : ''}
             </div>
@@ -237,10 +237,10 @@ function VisaoDia({ dados, dia, hoje, nomeEmpresa }: { dados: DadosAgenda; dia: 
     <>
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-3">
         {colunas.map(({ tipo, grupos }) => (
-          <section key={tipo} className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-line bg-white">
+          <section key={tipo} className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-line bg-surface">
             <h2 className={`flex items-center justify-between border-b px-4 py-2.5 text-lg font-semibold ${ESTILO_TIPO[tipo].cab}`}>
               <span>{ESTILO_TIPO[tipo].icone} {ESTILO_TIPO[tipo].titulo}</span>
-              <span className="rounded-full bg-white/70 px-2.5 text-base tabular-nums">{grupos.length}</span>
+              <span className="rounded-full bg-surface/70 px-2.5 text-base tabular-nums">{grupos.length}</span>
             </h2>
             <RolagemAutomatica>
               {grupos.length === 0
@@ -250,8 +250,8 @@ function VisaoDia({ dados, dia, hoje, nomeEmpresa }: { dados: DadosAgenda; dia: 
           </section>
         ))}
       </div>
-      <div className="mt-3 rounded-xl border border-line bg-white px-4 py-2.5 text-sm">
-        <span className="mr-3 font-semibold text-navy">Amanhã · {maiuscula(DIAS_SEMANA[diaSemana(amanha)])} {ddmm(amanha)}</span>
+      <div className="mt-3 rounded-xl border border-line bg-surface px-4 py-2.5 text-sm">
+        <span className="mr-3 font-semibold text-title">Amanhã · {maiuscula(DIAS_SEMANA[diaSemana(amanha)])} {ddmm(amanha)}</span>
         {resumoAmanha.map(({ tipo, grupos }) => (
           <span key={tipo} className="mr-4 inline-block">
             <span className={`rounded px-1.5 py-0.5 font-medium ${ESTILO_TIPO[tipo].chip}`}>{ESTILO_TIPO[tipo].icone} {grupos.length}</span>
@@ -298,9 +298,9 @@ function CartaoEvento({ grupo, tipo, dia, hoje, nomeEmpresa }: { grupo: Grupo; t
   }
 
   return (
-    <article className={`mb-3 rounded-lg border border-line border-l-4 ${emAtraso ? 'border-l-danger' : ESTILO_TIPO[tipo].borda} bg-white px-3 py-2.5 shadow-sm`}>
+    <article className={`mb-3 rounded-lg border border-line border-l-4 ${emAtraso ? 'border-l-danger' : ESTILO_TIPO[tipo].borda} bg-surface px-3 py-2.5 shadow-sm`}>
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-base font-semibold leading-snug text-navy">{evento.nome}</h3>
+        <h3 className="text-base font-semibold leading-snug text-title">{evento.nome}</h3>
         <span className={`shrink-0 rounded px-2 py-0.5 text-xs font-semibold ${situacao.cor}`}>{situacao.texto}</span>
       </div>
       {evento.local && <p className="mt-0.5 line-clamp-1 text-sm text-muted">📍 {evento.local}</p>}
@@ -366,8 +366,8 @@ function VisaoSemana({ dados, hoje, irPara }: { dados: DadosAgenda; hoje: string
       {dias.map(d => {
         const porTipo = (['ENTREGA', 'ANDAMENTO', 'RETIRADA'] as Tipo[]).map(tipo => ({ tipo, grupos: agrupar(dados.fichas.filter(f => tiposNoDia(f, d, hoje).includes(tipo)), dados.eventos) }));
         return (
-          <section key={d} className={`flex min-h-[12rem] flex-col overflow-hidden rounded-xl border bg-white ${d === hoje ? 'border-navy ring-2 ring-navy/20' : 'border-line'}`}>
-            <button onClick={() => irPara(d)} className={`border-b border-line px-2 py-1.5 text-left ${d === hoje ? 'bg-navy text-white' : 'bg-surface-alt text-navy hover:bg-surface-muted'}`} title="Abrir o dia">
+          <section key={d} className={`flex min-h-[12rem] flex-col overflow-hidden rounded-xl border bg-surface ${d === hoje ? 'border-navy ring-2 ring-navy/20' : 'border-line'}`}>
+            <button onClick={() => irPara(d)} className={`border-b border-line px-2 py-1.5 text-left ${d === hoje ? 'bg-navy text-white' : 'bg-surface-alt text-title hover:bg-surface-muted'}`} title="Abrir o dia">
               <span className="text-sm font-semibold">{maiuscula(DIAS_SEMANA[diaSemana(d)])}</span> <span className="text-sm">{ddmm(d)}</span>
               <span className="float-right text-[11px] opacity-80">🚚{porTipo[0].grupos.length} 🎪{porTipo[1].grupos.length} ↩️{porTipo[2].grupos.length}</span>
             </button>
@@ -389,7 +389,7 @@ const MAX_LINHAS_CELULA = 4;
 function VisaoMes({ dados, mes, hoje, irPara }: { dados: DadosAgenda; mes: string; hoje: string; irPara: (d: string) => void }) {
   const dias = diasEntre(dados.inicio, dados.fim);
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-white">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-surface">
       <div className="grid grid-cols-7 border-b border-line bg-surface-alt text-center text-xs font-semibold uppercase text-muted">
         {['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map(d => <div key={d} className="py-1.5">{d}</div>)}
       </div>
@@ -404,7 +404,7 @@ function VisaoMes({ dados, mes, hoje, irPara }: { dados: DadosAgenda; mes: strin
             <button key={d} onClick={() => irPara(d)} title="Abrir o dia"
               className={`flex min-h-[6.5rem] flex-col justify-start border-b border-r border-line p-1.5 text-left hover:bg-surface-muted ${foraDoMes ? 'bg-surface-alt/60 opacity-50' : ''}`}>
               <div className="mb-1 flex items-center justify-between">
-                <span className={`text-sm font-semibold ${d === hoje ? 'rounded-full bg-navy px-1.5 text-white' : 'text-navy'}`}>{Number(d.slice(8, 10))}</span>
+                <span className={`text-sm font-semibold ${d === hoje ? 'rounded-full bg-navy px-1.5 text-white' : 'text-title'}`}>{Number(d.slice(8, 10))}</span>
                 {andamento > 0 && <span className="rounded bg-success-soft px-1 text-[11px] font-semibold text-success" title="Eventos em andamento">🎪 {andamento}</span>}
               </div>
               {linhas.slice(0, MAX_LINHAS_CELULA).map(({ g, tipo }) => <LinhaCompacta key={`${tipo}-${g.chave}`} grupo={g} tipo={tipo} hoje={hoje} dia={d} />)}

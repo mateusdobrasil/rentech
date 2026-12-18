@@ -147,34 +147,34 @@ export default function ComercialDocumentosPage() {
 
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Total de documentos</p>
             <p className="text-2xl font-bold text-accent">{totais.total}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Vencendo (30d)</p>
             <p className={`text-2xl font-bold ${totais.vencendo > 0 ? 'text-amber-600' : 'text-subtle'}`}>{totais.vencendo}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Vencidos</p>
             <p className={`text-2xl font-bold ${totais.vencidos > 0 ? 'text-red-600' : 'text-subtle'}`}>{totais.vencidos}</p>
           </div>
         </div>
 
         {/* Controles */}
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
+        <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <input type="text" placeholder="Buscar documento..." value={busca} onChange={e => setBusca(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+            <input type="text" placeholder="Buscar documento..." value={busca} onChange={e => setBusca(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <select
               value={filtroEmpresaId ?? ''}
               onChange={e => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
               disabled={empresasCatalogoVisivel.length <= 1}
-              className="text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+              className="text-sm cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             >
               {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
-            <select value={filtroCategoria} onChange={e => setFiltroCategoria(e.target.value)} className="text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+            <select value={filtroCategoria} onChange={e => setFiltroCategoria(e.target.value)} className="text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               <option value="TODAS">Todas as categorias</option>
               {categorias.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -189,7 +189,7 @@ export default function ComercialDocumentosPage() {
         </div>
 
         {/* Lista de documentos */}
-        <div className="bg-white rounded-xl shadow-sm border border-line p-3 md:p-4 space-y-2">
+        <div className="bg-surface rounded-xl shadow-sm border border-line p-3 md:p-4 space-y-2">
           {loading ? (
             <p className="text-center py-12 text-subtle text-sm">Carregando...</p>
           ) : docsFiltrados.length === 0 ? (
@@ -199,7 +199,7 @@ export default function ComercialDocumentosPage() {
               <div className="text-2xl">{isImagem(doc.tipo_mime) ? <><Icone emoji="🖼️" /></> : isPdf(doc.tipo_mime) ? <><Icone emoji="📄" /></> : <><Icone emoji="📎" /></>}</div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-semibold text-navy text-[13px]">{doc.categoria}</span>
+                  <span className="font-semibold text-title text-[13px]">{doc.categoria}</span>
                   {badgeValidade(doc.statusValidade)}
                   <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corSeloEmpresa(doc.empresa_id)}`}>
                     {doc.empresa_id ? <><Icone emoji="🏢" />{` ${empresasCatalogo.find(e => e.id === doc.empresa_id)?.nome || '?'}`}</> : <><Icone emoji="🌐" /> Todas as empresas</>}
@@ -212,7 +212,7 @@ export default function ComercialDocumentosPage() {
                 </p>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => abrirPreview(doc)} title="Visualizar" className="text-subtle hover:text-navy p-1.5"><Icone emoji="👁" /></button>
+                <button onClick={() => abrirPreview(doc)} title="Visualizar" className="text-subtle hover:text-title p-1.5"><Icone emoji="👁" /></button>
                 <button onClick={() => baixar(doc)} title="Baixar" className="text-subtle hover:text-emerald-600 p-1.5"><Icone emoji="⬇" /></button>
               </div>
             </div>
@@ -223,10 +223,10 @@ export default function ComercialDocumentosPage() {
       {/* Preview inline */}
       {previewUrl && previewDoc && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50" onClick={() => { setPreviewUrl(null); setPreviewDoc(null); }}>
-          <div className="bg-white rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center p-4 border-b border-line">
               <div>
-                <h3 className="font-bold text-navy text-sm">{previewDoc.categoria}</h3>
+                <h3 className="font-bold text-title text-sm">{previewDoc.categoria}</h3>
                 <p className="text-[11px] text-muted">{previewDoc.nome_arquivo}</p>
               </div>
               <div className="flex items-center gap-2">

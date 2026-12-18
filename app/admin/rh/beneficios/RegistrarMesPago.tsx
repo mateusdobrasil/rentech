@@ -79,11 +79,11 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={onFechar}>
-      <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
+      <div className="bg-surface rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="p-5 border-b border-line">
           <div className="flex justify-between items-start gap-3">
             <div>
-              <h2 className="text-base font-semibold text-navy"><Icone emoji="📝" /> Registrar mês pago por fora</h2>
+              <h2 className="text-base font-semibold text-title"><Icone emoji="📝" /> Registrar mês pago por fora</h2>
               <p className="text-xs text-muted mt-1">Para uma competência que já foi paga fora do sistema. Grava só o histórico, já como pago — <strong>não baixa arquivo Flash e não vai para o lote</strong>.</p>
             </div>
             <button onClick={onFechar} className="text-[11px] font-bold bg-surface-muted px-3 py-1.5 rounded-lg shrink-0">Fechar</button>
@@ -91,18 +91,18 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
           <div className="flex flex-wrap items-end gap-3 mt-4">
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Competência</label>
-              <input type="month" value={mes} onChange={e => trocarMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <input type="month" value={mes} onChange={e => trocarMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Valores</label>
-              <select value={base} onChange={e => setBase(e.target.value as Base)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+              <select value={base} onChange={e => setBase(e.target.value as Base)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="INICIO_MES">Cadastro em 01/{mes.slice(5)}</option>
                 <option value="ATUAL">Cadastro atual</option>
               </select>
             </div>
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Pago em</label>
-              <input type="date" value={dataPago} onChange={e => setDataPago(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <input type="date" value={dataPago} onChange={e => setDataPago(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
           </div>
         </div>
@@ -134,11 +134,11 @@ export default function RegistrarMesPago({ mesInicial, accessToken, usuarioAtual
                   const jg = jaGerados[f.funcionario_nome];
                   return (
                     <tr key={f.funcionario_nome} onClick={() => alternar(f.funcionario_nome)}
-                      className={`cursor-pointer border-b border-line ${idx % 2 ? 'bg-surface-alt' : 'bg-white'} ${marcado ? '' : 'opacity-40'}`}>
+                      className={`cursor-pointer border-b border-line ${idx % 2 ? 'bg-surface-alt' : 'bg-surface'} ${marcado ? '' : 'opacity-40'}`}>
                       <td className="px-3 py-2" onClick={e => e.stopPropagation()}>
                         <input type="checkbox" checked={marcado} onChange={() => alternar(f.funcionario_nome)} className="w-4 h-4" />
                       </td>
-                      <td className="px-3 py-2 font-bold text-navy">
+                      <td className="px-3 py-2 font-bold text-title">
                         {f.funcionario_nome}
                         {jg && (
                           <span className="ml-2 text-[11px] font-semibold bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded ">

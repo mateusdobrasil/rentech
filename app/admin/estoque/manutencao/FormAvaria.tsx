@@ -137,7 +137,7 @@ return (
       <div>
         <label className={labelCls}>Equipamento</label>
         {itemInicial ? (
-          <p className="text-sm font-semibold text-navy border border-line rounded-lg px-3 py-2 bg-surface-alt">{itemInicial.nome}</p>
+          <p className="text-sm font-semibold text-title border border-line rounded-lg px-3 py-2 bg-surface-alt">{itemInicial.nome}</p>
         ) : (
           <CampoBusca placeholder="Buscar produto, ou nº do patrimônio..." buscar={buscarItem}
             valor={item ? { id: item.produto_id, nome: item.nome } : null} onLimpar={() => setItem(null)}
@@ -154,7 +154,7 @@ return (
           {([['AVARIA', 'Avaria', 'Voltou danificado / com defeito'], ['EXTRAVIO', 'Extravio', 'Não voltou / sumiu — dá baixa']] as const).map(([v, r, d]) => (
             <button key={v} type="button" onClick={() => escolherTipo(v)}
               className={`text-left p-2 rounded-lg border-2 ${tipo === v ? (v === 'EXTRAVIO' ? 'border-red-500 bg-red-50' : 'border-accent bg-blue-50') : 'border-line'}`}>
-              <p className="text-xs font-bold text-navy">{r}</p><p className="text-[11px] text-muted leading-tight">{d}</p>
+              <p className="text-xs font-bold text-title">{r}</p><p className="text-[11px] text-muted leading-tight">{d}</p>
             </button>
           ))}
         </div>
@@ -165,7 +165,7 @@ return (
           {GRAVIDADES.map(g => (
             <button key={g.v} type="button" onClick={() => escolherGravidade(g.v)}
               className={`text-left p-2 rounded-lg border-2 ${gravidade === g.v ? (g.v === 'PERDA_TOTAL' ? 'border-red-500 bg-red-50' : 'border-accent bg-blue-50') : 'border-line'}`}>
-              <p className="text-xs font-bold text-navy">{g.r}</p><p className="text-[11px] text-muted leading-tight">{g.d}</p>
+              <p className="text-xs font-bold text-title">{g.r}</p><p className="text-[11px] text-muted leading-tight">{g.d}</p>
             </button>
           ))}
         </div>
@@ -182,7 +182,7 @@ return (
           {([['CLIENTE', 'Cliente', 'Gera a cobrança: Comercial/Financeiro definem valor e parcelas'], ['OPERACIONAL', 'Operacional (equipe)', 'Funcionário(s) da empresa — o RH apura e define o desconto'], ['A_DEFINIR', 'Não sei — apurar', 'Vai para a apuração do RH']] as const).map(([v, r, d]) => (
             <button key={v} type="button" onClick={() => setResp(v)}
               className={`text-left p-2 rounded-lg border-2 ${resp === v ? 'border-accent bg-blue-50' : 'border-line'}`}>
-              <p className="text-xs font-bold text-navy">{r}</p><p className="text-[11px] text-muted leading-tight">{d}</p>
+              <p className="text-xs font-bold text-title">{r}</p><p className="text-[11px] text-muted leading-tight">{d}</p>
             </button>
           ))}
         </div>
@@ -218,7 +218,7 @@ return (
       {!podeEstoque && <p className="text-xs bg-surface-alt border border-line text-muted rounded-lg p-3">Registro da ocorrência sem mexer no estoque nem abrir OS — o Estoque cuida da peça.</p>}
       {podeEstoque && permitirSemMovimento && (
         <div className={`rounded-lg p-3 border-2 ${semMovimento ? 'border-amber-400 bg-amber-50' : 'border-line'}`}>
-          <label className="flex items-center gap-2 text-sm font-semibold text-navy">
+          <label className="flex items-center gap-2 text-sm font-semibold text-title">
             <input type="checkbox" checked={semMovimento} onChange={e => setSemMovimento(e.target.checked)} />
             Não movimentar estoque
           </label>
@@ -239,7 +239,7 @@ return (
           : <p className="text-xs bg-red-50 border border-red-200 text-red-700 rounded-lg p-3">{tipo === 'EXTRAVIO' ? 'Extravio' : 'Perda total'}: {item?.patrimonio_id ? 'o patrimônio é BAIXADO' : 'a quantidade sai do saldo'} ao registrar.</p>
       ) : (
         <div className="border border-line rounded-lg p-3 space-y-2">
-          <label className="flex items-center gap-2 text-sm font-semibold text-navy"><input type="checkbox" checked={abrirOS} onChange={e => setAbrirOS(e.target.checked)} />{semMovimento && permitirSemMovimento ? 'Abrir OS de manutenção agora (só registro — não tira da disponibilidade)' : 'Abrir OS de manutenção agora (tira da disponibilidade)'}</label>
+          <label className="flex items-center gap-2 text-sm font-semibold text-title"><input type="checkbox" checked={abrirOS} onChange={e => setAbrirOS(e.target.checked)} />{semMovimento && permitirSemMovimento ? 'Abrir OS de manutenção agora (só registro — não tira da disponibilidade)' : 'Abrir OS de manutenção agora (tira da disponibilidade)'}</label>
           {abrirOS && (
             <div className="grid md:grid-cols-2 gap-2">
               <select value={tipoOS} onChange={e => setTipoOS(e.target.value as any)} className={inputCls}>

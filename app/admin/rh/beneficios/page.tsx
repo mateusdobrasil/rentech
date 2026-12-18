@@ -475,10 +475,10 @@ export default function BeneficiosPage() {
       <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full">
 
         {/* Abas: cadastro dos benefícios × o que cada um recebeu no mês */}
-        <div className="bg-white p-1.5 rounded-lg shadow-sm border border-line mb-6 inline-flex gap-1">
+        <div className="bg-surface p-1.5 rounded-lg shadow-sm border border-line mb-6 inline-flex gap-1">
           {([['CADASTRO', '🎁 Cadastro de Benefícios'], ['MES', '📅 Benefícios por Mês'], ['RECESSOS', '🗓️ Recesso / Ausência']] as const).map(([valor, rotulo]) => (
             <button key={valor} onClick={() => setAbaPrincipal(valor)}
-              className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-colors ${abaPrincipal === valor ? 'bg-navy text-white' : 'text-muted hover:text-navy'}`}>
+              className={`px-4 py-2 text-[11px] font-bold rounded-lg transition-colors ${abaPrincipal === valor ? 'bg-navy text-white' : 'text-muted hover:text-title'}`}>
               {comIcones(rotulo)}
             </button>
           ))}
@@ -494,24 +494,24 @@ export default function BeneficiosPage() {
 
         {/* KPIs */}
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Funcionários</p>
-            <p className="text-2xl font-bold text-navy">{totais.total}</p>
+            <p className="text-2xl font-bold text-title">{totais.total}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Sem nenhum benefício</p>
             <p className={`text-2xl font-bold ${totais.sem > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totais.sem}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Com benefício</p>
             <p className={`text-2xl font-bold ${totais.com > 0 ? 'text-emerald-600' : 'text-amber-600'}`}>{totais.com}</p>
           </div>
         </div>
 
         {/* Barra de controles */}
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
+        <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <input type="text" placeholder="Buscar funcionário..." value={busca} onChange={e => setBusca(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+            <input type="text" placeholder="Buscar funcionário..." value={busca} onChange={e => setBusca(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <div className="flex bg-surface-muted p-1 rounded-lg">
               {(['TODOS', 'COM', 'SEM'] as const).map(f => (
                 <button key={f} onClick={() => setFiltro(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white' : 'text-muted'}`}>
@@ -519,7 +519,7 @@ export default function BeneficiosPage() {
                 </button>
               ))}
             </div>
-            <select value={filtroMeio} onChange={e => setFiltroMeio(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+            <select value={filtroMeio} onChange={e => setFiltroMeio(e.target.value)} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               <option value="TODOS">Todos os meios</option>
               {meios.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}
             </select>
@@ -528,14 +528,14 @@ export default function BeneficiosPage() {
               {mostrarRemovidos ? <><Icone emoji="🙈" /> Ocultar removidos</> : <><Icone emoji="👁" /> Mostrar removidos</>} ({qtdRemovidos})
             </button>
             <select value={empresaSelecionada ?? ''} onChange={e => setEmpresaSelecionada(Number(e.target.value))} disabled={empresasCatalogoVisivel.length <= 1}
-              className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+              className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
           </div>
           <button onClick={() => setMostrarCatalogos(!mostrarCatalogos)} className="text-[11px] font-bold bg-surface-muted hover:bg-line text-muted px-4 py-2.5 rounded-lg">
             <Icone emoji="⚙" /> Tipos e Meios
           </button>
-          <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} title="Competência dos benefícios" className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} title="Competência dos benefícios" className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           <button onClick={gerarGrid} className={botaoCls('primario', 'sm')}>
             <Icone emoji="📊" /> Gerar Grid
           </button>
@@ -546,11 +546,11 @@ export default function BeneficiosPage() {
 
         {/* Painel de catálogos (colapsável) */}
         {mostrarCatalogos && (
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-amber-200 mb-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-amber-200 mb-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <h3 className="text-xs font-bold text-navy mb-3">Tipos de benefício</h3>
+              <h3 className="text-xs font-bold text-title mb-3">Tipos de benefício</h3>
               <div className="flex gap-2 mb-3">
-                <input type="text" value={novoTipo} onChange={e => setNovoTipo(e.target.value)} placeholder="Ex: Auxílio home office" className="flex-1 text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="text" value={novoTipo} onChange={e => setNovoTipo(e.target.value)} placeholder="Ex: Auxílio home office" className="flex-1 text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 <button onClick={adicionarTipo} className={botaoCls('primario', 'sm')}>Add</button>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -558,9 +558,9 @@ export default function BeneficiosPage() {
               </div>
             </div>
             <div>
-              <h3 className="text-xs font-bold text-navy mb-3">Meios de pagamento</h3>
+              <h3 className="text-xs font-bold text-title mb-3">Meios de pagamento</h3>
               <div className="flex gap-2 mb-3">
-                <input type="text" value={novoMeio} onChange={e => setNovoMeio(e.target.value)} placeholder="Ex: Cartão VR" className="flex-1 text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="text" value={novoMeio} onChange={e => setNovoMeio(e.target.value)} placeholder="Ex: Cartão VR" className="flex-1 text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 <button onClick={adicionarMeio} className={botaoCls('primario', 'sm')}>Add</button>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -571,7 +571,7 @@ export default function BeneficiosPage() {
         )}
 
         {/* Tabela principal */}
-        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
             <div className="p-16 text-center text-subtle font-semibold">Carregando benefícios...</div>
           ) : filtradas.length === 0 ? (
@@ -590,14 +590,14 @@ export default function BeneficiosPage() {
                 </thead>
                 <tbody>
                   {filtradas.map((l, idx) => {
-                    const zebra = idx % 2 === 1 ? 'bg-surface-alt' : 'bg-white';
+                    const zebra = idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface';
                     // Linhas do funcionário: ativos (ou o aviso "sem benefícios")
                     // seguidos dos removidos, quando "Mostrar removidos" está ligado.
                     const removidosVisiveis = mostrarRemovidos ? l.removidos : [];
                     const qtdLinhas = (l.beneficiosFixos.length || 1) + removidosVisiveis.length;
                     const celulaNome = (
                       <td className="px-3 py-2.5 align-top" rowSpan={qtdLinhas}>
-                        <span className="font-bold text-navy block">{l.nome}</span>
+                        <span className="font-bold text-title block">{l.nome}</span>
                         <span className="text-[12px] text-subtle font-medium">{l.cargo || '—'}</span>
                         {empresasCatalogoVisivel.length > 1 && (
                           <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(l.empresaId)}`}>
@@ -627,7 +627,7 @@ export default function BeneficiosPage() {
                               <td className="px-3 py-2.5 text-[11px] font-semibold text-indigo-700 whitespace-nowrap">{b.tipo}</td>
                               <td className="px-3 py-2.5 text-[12px] font-medium text-muted whitespace-nowrap">{b.meio}</td>
                               <td className="px-3 py-2.5 text-right tabular-nums whitespace-nowrap">
-                                <span className="font-bold text-navy">{BRL(b.valor)}</span>
+                                <span className="font-bold text-title">{BRL(b.valor)}</span>
                                 <span className="text-[11px] text-subtle font-semibold ml-1">{sufixo(b)}</span>
                                 {avisoVrAbaixoDoMinimo(b.tipo, b.valor, b.modalidade, convencaoAtual) && (
                                   <span title={avisoVrAbaixoDoMinimo(b.tipo, b.valor, b.modalidade, convencaoAtual)!} className="block text-[11px] font-bold text-amber-700"><Icone emoji="⚠" /> abaixo do mínimo da convenção</span>
@@ -679,10 +679,10 @@ export default function BeneficiosPage() {
       {/* Modal do GRID consolidado */}
       {mostrarGrid && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setMostrarGrid(false)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-6xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-xl max-w-6xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="flex flex-wrap justify-between items-center gap-3 p-5 border-b border-line">
               <div>
-                <h2 className="text-base font-semibold text-navy"><Icone emoji="📊" /> Grid de Benefícios — {gridMesExibido.split('-').reverse().join('/')} · {nomeEmpresa(gridEmpresaExibida)}</h2>
+                <h2 className="text-base font-semibold text-title"><Icone emoji="📊" /> Grid de Benefícios — {gridMesExibido.split('-').reverse().join('/')} · {nomeEmpresa(gridEmpresaExibida)}</h2>
                 <p className="text-sm text-muted">
                   {grid ? `${grid.diasUteis} dias úteis no mês · ${gridSelecionados.size} de ${grid.funcionarios.length} selecionado(s). Desmarque quem não deve receber.` : 'Carregando...'}
                 </p>
@@ -695,10 +695,10 @@ export default function BeneficiosPage() {
                 )}
               </div>
               <div className="flex items-center gap-2">
-                <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 <select value={gridBase} onChange={e => setGridBase(e.target.value as 'INICIO_MES' | 'ATUAL')}
                   title="Benefício é pago adiantado: para a competência atual/passada, o padrão é o cadastro da virada do mês"
-                  className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                  className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="INICIO_MES">Cadastro em 01/{gridMes.slice(5)}</option>
                   <option value="ATUAL">Cadastro atual</option>
                 </select>
@@ -741,8 +741,8 @@ export default function BeneficiosPage() {
                     {grid.funcionarios.map((f: any, idx: number) => {
                       const marcado = gridSelecionados.has(f.funcionario_nome);
                       return (
-                      <tr key={f.funcionario_nome} className={`group ${idx % 2 === 0 ? 'bg-white' : 'bg-surface-alt'} ${!marcado ? 'opacity-40' : ''}`}>
-                        <td className={`p-2.5 font-bold text-navy whitespace-nowrap sticky left-0 z-10 ${idx % 2 === 0 ? 'bg-white' : 'bg-surface-alt'}`}>
+                      <tr key={f.funcionario_nome} className={`group ${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-alt'} ${!marcado ? 'opacity-40' : ''}`}>
+                        <td className={`p-2.5 font-bold text-title whitespace-nowrap sticky left-0 z-10 ${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-alt'}`}>
                           <div className="flex items-center gap-2">
                             <input type="checkbox" checked={marcado} onChange={() => alternarSelecaoGrid(f.funcionario_nome)} className="w-4 h-4 cursor-pointer" />
                             <span className="cursor-pointer" onClick={() => alternarSelecaoGrid(f.funcionario_nome)}>{f.funcionario_nome}</span>
@@ -779,9 +779,9 @@ export default function BeneficiosPage() {
                   </tbody>
                   <tfoot>
                     <tr className="bg-surface-alt border-t-2 border-navy">
-                      <td className="px-3 py-2.5 font-semibold text-navy text-[11px] sticky left-0 bg-surface-alt z-10">Total</td>
+                      <td className="px-3 py-2.5 font-semibold text-title text-[11px] sticky left-0 bg-surface-alt z-10">Total</td>
                       {grid.colunas.map(c => (
-                        <td key={c} className="p-2.5 text-right font-bold text-navy tabular-nums whitespace-nowrap">{BRL(gridTotaisSelecionados.totaisColuna[c] || 0)}</td>
+                        <td key={c} className="p-2.5 text-right font-bold text-title tabular-nums whitespace-nowrap">{BRL(gridTotaisSelecionados.totaisColuna[c] || 0)}</td>
                       ))}
                       <td className="px-3 py-2.5 text-right font-bold text-[#E85A28] tabular-nums whitespace-nowrap bg-orange-100">{BRL(gridTotaisSelecionados.totalFlash)}</td>
                       <td className="px-3 py-2.5 text-right font-bold text-emerald-700 tabular-nums whitespace-nowrap bg-emerald-100">{BRL(gridTotaisSelecionados.totalLote)}</td>
@@ -798,14 +798,14 @@ export default function BeneficiosPage() {
       {/* Modal dos pedidos Flash (confirmação de pagamento) */}
       {modalPedidosAberto && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setModalPedidosAberto(false)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center p-5 border-b border-line">
               <div>
-                <h2 className="text-base font-semibold text-navy"><Icone emoji="🧾" /> Pedidos Flash — {gridMes}</h2>
+                <h2 className="text-base font-semibold text-title"><Icone emoji="🧾" /> Pedidos Flash — {gridMes}</h2>
                 <p className="text-sm text-muted">Cada &quot;Gerar Benefício&quot; com Cartão Flash gera um pedido. Depois de pagar na plataforma da Flash, confirme aqui. Cancelar libera a pessoa para gerar de novo.</p>
               </div>
               <div className="flex items-center gap-2">
-                <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="month" value={gridMes} onChange={e => setGridMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 <button onClick={carregarPedidosFlash} className={botaoCls('primario', 'sm')}>Atualizar</button>
                 <button onClick={() => setModalPedidosAberto(false)} className="text-[11px] font-bold bg-surface-muted px-3 py-2 rounded-lg">Fechar</button>
               </div>
@@ -826,7 +826,7 @@ export default function BeneficiosPage() {
                         {pd.status === 'PAGO' ? `✓ Pago em ${String(pd.pago_em).split('-').reverse().join('/')}` : pd.status === 'CANCELADO' ? 'Cancelado' : 'Aguardando pagamento'}
                       </span>
                       <div className="flex-1 min-w-[180px]">
-                        <span className="font-bold text-navy text-sm">Pedido #{pd.id}</span>
+                        <span className="font-bold text-title text-sm">Pedido #{pd.id}</span>
                         <span className="text-[11px] text-muted ml-2">
                           {pd.qtd_funcionarios} funcionário(s) · {BRL(Number(pd.valor_total))} · gerado {new Date(pd.gerado_em).toLocaleString('pt-BR')}{pd.gerado_por ? ` por ${pd.gerado_por}` : ''}
                         </span>
@@ -848,8 +848,8 @@ export default function BeneficiosPage() {
                       <table className={tab.tabela}>
                         <tbody>
                           {itensPedido.map((l, idx) => (
-                            <tr key={l.cpf || l.nome} className={idx % 2 === 0 ? 'bg-white' : 'bg-surface-alt'}>
-                              <td className="px-3 py-2 pl-4 font-bold text-navy whitespace-nowrap">{l.nome}</td>
+                            <tr key={l.cpf || l.nome} className={idx % 2 === 0 ? 'bg-surface' : 'bg-surface-alt'}>
+                              <td className="px-3 py-2 pl-4 font-bold text-title whitespace-nowrap">{l.nome}</td>
                               <td className="px-3 py-2 text-muted whitespace-nowrap">{l.cpf}</td>
                               <td className="px-3 py-2 pr-4 text-right font-bold text-indigo-700 tabular-nums whitespace-nowrap">{BRL(Number(l.total))}</td>
                             </tr>
@@ -868,20 +868,20 @@ export default function BeneficiosPage() {
       {/* Modal de concessão */}
       {modalFunc && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setModalFunc(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
-            <h2 className="text-base font-semibold text-navy mb-1">{editId ? 'Editar benefício' : 'Conceder benefício'}</h2>
+          <div className="bg-surface rounded-xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-title mb-1">{editId ? 'Editar benefício' : 'Conceder benefício'}</h2>
             <p className="text-sm text-muted mb-4">{modalFunc}</p>
             <div className="space-y-3">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Tipo</label>
-                <select value={formTipo} onChange={e => setFormTipo(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={formTipo} onChange={e => setFormTipo(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">— Selecione —</option>
                   {tipos.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Meio de pagamento</label>
-                <select value={formMeio} onChange={e => setFormMeio(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={formMeio} onChange={e => setFormMeio(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">— Selecione —</option>
                   {meios.map(m => <option key={m.id} value={m.id}>{m.nome}</option>)}
                 </select>
@@ -901,12 +901,12 @@ export default function BeneficiosPage() {
                   <label className="block text-[12px] font-medium text-muted mb-1">
                     {formModalidade === 'VALOR_UNICO' ? 'Valor mensal (R$)' : 'Valor da diária (R$)'}
                   </label>
-                  <input type="text" inputMode="numeric" placeholder="0,00" value={formValor} onChange={e => setFormValor(mascaraMoedaBR(e.target.value))} className="w-full text-sm text-right tabular-nums h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="text" inputMode="numeric" placeholder="0,00" value={formValor} onChange={e => setFormValor(mascaraMoedaBR(e.target.value))} className="w-full text-sm text-right tabular-nums h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 {formModalidade === 'DIAS_FIXOS' && (
                   <div>
                     <label className="block text-[12px] font-medium text-muted mb-1">Qtd. de dias</label>
-                    <input type="number" step="1" value={formQtdDias} onChange={e => setFormQtdDias(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                    <input type="number" step="1" value={formQtdDias} onChange={e => setFormQtdDias(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   </div>
                 )}
               </div>
@@ -920,7 +920,7 @@ export default function BeneficiosPage() {
               )}
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Observação (opcional)</label>
-                <input type="text" value={formObs} onChange={e => setFormObs(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="text" value={formObs} onChange={e => setFormObs(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
             </div>
             <div className="flex gap-2 mt-5">
@@ -936,9 +936,9 @@ export default function BeneficiosPage() {
       {/* Modal de histórico */}
       {histAberto && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setHistAberto(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-lg w-full p-6" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-xl max-w-lg w-full p-6" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-base font-semibold text-navy">Histórico do benefício</h2>
+              <h2 className="text-base font-semibold text-title">Histórico do benefício</h2>
               <button onClick={() => setHistAberto(null)} className="text-[11px] font-bold bg-surface-muted px-3 py-1.5 rounded-lg">Fechar</button>
             </div>
             {historico.length === 0 ? (
@@ -948,7 +948,7 @@ export default function BeneficiosPage() {
                 {historico.map(h => (
                   <div key={h.id} className="border border-line rounded-lg p-3 text-sm">
                     <div className="flex justify-between items-center">
-                      <span className="font-semibold text-navy text-[11px]">{h.acao.replace(/_/g, ' ')}</span>
+                      <span className="font-semibold text-title text-[11px]">{h.acao.replace(/_/g, ' ')}</span>
                       <span className="text-[11px] text-subtle font-semibold">{new Date(h.alterado_em).toLocaleString('pt-BR')}</span>
                     </div>
                     {h.acao === 'VALOR_ALTERADO' && <p className="text-[11px] text-muted mt-1">{BRL(Number(h.valor_anterior))} → <strong>{BRL(Number(h.valor_novo))}</strong></p>}

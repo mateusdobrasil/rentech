@@ -54,7 +54,7 @@ interface Abono {
 
 // Botões do card "2. Ponto via WhatsApp" — todos no mesmo padrão neutro
 // (pedido de 2026-12-15: estavam coloridos demais).
-const BOTAO_CARD_WHATSAPP = 'w-full bg-white border-2 border-line-strong text-ink hover:border-navy hover:text-navy font-semibold text-xs py-4 rounded-lg transition-colors flex items-center justify-center gap-2';
+const BOTAO_CARD_WHATSAPP = 'w-full bg-surface border-2 border-line-strong text-ink hover:border-navy hover:text-title font-semibold text-xs py-4 rounded-lg transition-colors flex items-center justify-center gap-2';
 
 export default function GestaoDePonto() {
   const toast = useToast();
@@ -936,7 +936,7 @@ export default function GestaoDePonto() {
     const totais = calcularTotaisFuncionario(todosOsDiasDoMes);
     
     return (
-      <main className="espelho-doc bg-white rounded-xl shadow-sm border border-line p-6 lg:p-10 print:border-none print:shadow-none print:p-0 print:mb-0 mb-8" style={{ pageBreakAfter: 'always' }}>
+      <main className="espelho-doc bg-surface rounded-xl shadow-sm border border-line p-6 lg:p-10 print:border-none print:shadow-none print:p-0 print:mb-0 mb-8" style={{ pageBreakAfter: 'always' }}>
         <div className="flex justify-between items-end border-b-2 border-black pb-4 mb-6">
           <div className="hidden print:block mb-2"><Image src={logoColorido} alt="Rentech" width={180} height={55} /></div>
           <div className="text-left print:text-right w-full">
@@ -952,7 +952,7 @@ export default function GestaoDePonto() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-center border-collapse">
             <thead>
-              <tr className="bg-surface-alt border-y-2 border-black text-xs uppercase font-bold tracking-wider text-navy print:text-black">
+              <tr className="bg-surface-alt border-y-2 border-black text-xs uppercase font-bold tracking-wider text-title print:text-black">
                 <th className="p-3 text-left">Data do Registro</th>
                 <th className="p-3">Entrada 1</th>
                 <th className="p-3">Saída 1</th>
@@ -1072,23 +1072,23 @@ export default function GestaoDePonto() {
 
       <div className="px-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full print:hidden flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex max-w-full overflow-x-auto bg-surface-muted p-1 rounded-lg border border-line">
-          <button onClick={() => setAbaPrincipal('gestao')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'gestao' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
+          <button onClick={() => setAbaPrincipal('gestao')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'gestao' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
             <Icone emoji="📊" /> Gestão de Ponto
           </button>
-          <button onClick={() => setAbaPrincipal('registro_diario')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'registro_diario' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
+          <button onClick={() => setAbaPrincipal('registro_diario')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'registro_diario' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
             <Icone emoji="🕒" /> Registro de Ponto (Dia a Dia)
           </button>
-          <button onClick={() => setAbaPrincipal('gestao_abonos')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'gestao_abonos' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
+          <button onClick={() => setAbaPrincipal('gestao_abonos')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'gestao_abonos' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
             <Icone emoji="🗓️" /> Gestão de Abonos
           </button>
-          <button onClick={() => setAbaPrincipal('inconsistencia_ponto')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'inconsistencia_ponto' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
+          <button onClick={() => setAbaPrincipal('inconsistencia_ponto')} className={`px-5 py-2.5 text-xs font-bold rounded-md transition-all ${abaPrincipal === 'inconsistencia_ponto' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
             <Icone emoji="⚠️" /> Inconsistência no Ponto
           </button>
         </div>
         {empresasCatalogoVisivel.length > 1 && (
           <select
             value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
-            className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-white cursor-pointer"
+            className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface cursor-pointer"
           >
             <option value="TODAS">Todas as empresas</option>
             {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -1104,13 +1104,13 @@ export default function GestaoDePonto() {
         {viewMode === 'resumo' && (
           <div className="flex flex-col lg:flex-row gap-6">
             <aside className="w-full lg:w-80 flex-shrink-0 space-y-6">
-              <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
-                <h3 className="font-bold text-navy mb-2 border-b border-line pb-2">1. Selecionar Mês</h3>
+              <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
+                <h3 className="font-bold text-title mb-2 border-b border-line pb-2">1. Selecionar Mês</h3>
                 <input type="month" value={mesAnoSelecionado} onChange={(e) => setMesAnoSelecionado(e.target.value)} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold outline-none focus:border-accent bg-surface-alt" />
               </div>
 
-              <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
-                <h3 className="font-bold text-navy mb-2 border-b border-line pb-2">2. Ponto via WhatsApp</h3>
+              <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
+                <h3 className="font-bold text-title mb-2 border-b border-line pb-2">2. Ponto via WhatsApp</h3>
                 <p className="text-xs text-muted mb-4">Batidas confirmadas pelo funcionário direto no WhatsApp — ledger imutável, com numeração sequencial (NSR).</p>
                 <div className="flex flex-wrap gap-1.5 mb-4">
                   <span className="text-[9px] font-bold px-2 py-0.5 rounded-full uppercase bg-emerald-100 text-emerald-700">{estatisticasWhatsapp?.funcionariosHabilitados ?? '…'} habilitados</span>
@@ -1144,10 +1144,10 @@ export default function GestaoDePonto() {
 
             </aside>
 
-            <main className="flex-grow bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col h-fit">
+            <main className="flex-grow bg-surface rounded-xl shadow-sm border border-line overflow-hidden flex flex-col h-fit">
               <div className="p-6 border-b border-line bg-surface-alt flex flex-col sm:flex-row justify-between items-center gap-4">
                 <div>
-                  <h2 className="text-base font-semibold text-navy">Consolidado da Equipe</h2>
+                  <h2 className="text-base font-semibold text-title">Consolidado da Equipe</h2>
                   <p className="text-sm text-muted">Mês de Competência: {mesAnoSelecionado.split('-').reverse().join('/')}</p>
                 </div>
                 {resumoGeral.length > 0 && (
@@ -1159,7 +1159,7 @@ export default function GestaoDePonto() {
               
               <div className="overflow-x-auto">
                 <table className="w-full text-sm text-left border-collapse">
-                  <thead className="bg-white border-b-2 border-line">
+                  <thead className="bg-surface border-b-2 border-line">
                     <tr className="text-[9px] xl:text-[10px] uppercase font-bold tracking-widest text-muted">
                       <th className="p-4">Colaborador</th>
                       <th className="p-4 text-center">Horas Mês</th>
@@ -1177,7 +1177,7 @@ export default function GestaoDePonto() {
                     ) : (
                       resumoGeral.map((item, idx) => (
                         <tr key={idx} className="hover:bg-surface-alt transition-colors">
-                          <td className="p-4 font-bold text-navy">{item.nome}</td>
+                          <td className="p-4 font-bold text-title">{item.nome}</td>
                           <td className="p-4 text-center font-semibold">{minutesToTimeStr(item.totalMins)}</td>
                           <td className="p-4 text-center font-semibold text-accent">{minutesToTimeStr(item.extraSemMins)}</td>
                           <td className="p-4 text-center font-semibold text-amber-600">{minutesToTimeStr(item.extraSabMins)}</td>
@@ -1200,7 +1200,7 @@ export default function GestaoDePonto() {
         {viewMode === 'espelho' && (
           <div className="flex flex-col gap-4">
             <div className="flex justify-between items-center print:hidden">
-              <button onClick={voltarResumo} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Voltar ao Resumo</button>
+              <button onClick={voltarResumo} className="text-muted font-semibold text-sm hover:text-title transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Voltar ao Resumo</button>
               <button onClick={() => window.print()} className={botaoCls('primario', 'sm')}>
                 <Icone emoji="🖨️" /> Imprimir documento
               </button>
@@ -1211,8 +1211,8 @@ export default function GestaoDePonto() {
 
         {viewMode === 'espelho_todos' && (
           <div className="flex flex-col gap-4">
-            <div className="flex justify-between items-center print:hidden mb-4 bg-white p-4 rounded-lg border border-line shadow-sm">
-              <button onClick={voltarResumo} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Voltar ao Resumo</button>
+            <div className="flex justify-between items-center print:hidden mb-4 bg-surface p-4 rounded-lg border border-line shadow-sm">
+              <button onClick={voltarResumo} className="text-muted font-semibold text-sm hover:text-title transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Voltar ao Resumo</button>
               <div className="flex items-center gap-4">
                 <span className="text-sm font-semibold text-accent">Serão geradas {funcionariosUnicos.length} páginas.</span>
                 <button onClick={() => window.print()} className={botaoCls('sucesso', 'sm')}>
@@ -1229,8 +1229,8 @@ export default function GestaoDePonto() {
 
         {viewMode === 'ponto_whatsapp' && (
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-3 bg-white p-4 rounded-lg border border-line shadow-sm">
-              <button onClick={voltarResumo} className="text-muted font-semibold text-sm hover:text-navy transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Voltar ao Resumo</button>
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-3 bg-surface p-4 rounded-lg border border-line shadow-sm">
+              <button onClick={voltarResumo} className="text-muted font-semibold text-sm hover:text-title transition-colors flex items-center gap-2"><Icone emoji="⬅" /> Voltar ao Resumo</button>
               <div className="flex items-center gap-2">
                 {abaWhatsapp === 'ledger' && (
                   <input
@@ -1241,12 +1241,12 @@ export default function GestaoDePonto() {
                   />
                 )}
                 <div className="flex bg-surface-muted p-1 rounded-lg border border-line">
-                  <button onClick={() => setAbaWhatsapp('ledger')} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abaWhatsapp === 'ledger' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}><Icone emoji="📲" /> Ledger</button>
+                  <button onClick={() => setAbaWhatsapp('ledger')} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abaWhatsapp === 'ledger' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}><Icone emoji="📲" /> Ledger</button>
                   <button onClick={() => setAbaWhatsapp('solicitacoes')} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abaWhatsapp === 'solicitacoes' ? 'bg-amber-500 text-white shadow-sm' : 'text-muted hover:text-amber-600'}`}>
                     <Icone emoji="🔔" /> Solicitações
                     {solicitacoesPendentes.length > 0 && <span className="ml-1.5 bg-white/25 px-1.5 py-0.5 rounded-full text-[9px]">{solicitacoesPendentes.length}</span>}
                   </button>
-                  <button onClick={() => setAbaWhatsapp('historico')} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abaWhatsapp === 'historico' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}><Icone emoji="📜" /> Histórico</button>
+                  <button onClick={() => setAbaWhatsapp('historico')} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abaWhatsapp === 'historico' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}><Icone emoji="📜" /> Histórico</button>
                   <button onClick={() => setAbaWhatsapp('folga')} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abaWhatsapp === 'folga' ? 'bg-cyan-600 text-white shadow-sm' : 'text-muted hover:text-cyan-700'}`}>
                     <Icone emoji="🏖️" /> Folga
                     {!!estatisticasWhatsapp?.folgasPendentes && <span className="ml-1.5 bg-white/25 px-1.5 py-0.5 rounded-full text-[9px]">{estatisticasWhatsapp.folgasPendentes}</span>}
@@ -1256,15 +1256,15 @@ export default function GestaoDePonto() {
             </div>
 
             {abaWhatsapp === 'ledger' && (
-              <main className="bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
+              <main className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
                 <div className="p-6 border-b border-line bg-surface-alt">
-                  <h2 className="text-base font-semibold text-navy">Ledger de Ponto via WhatsApp</h2>
+                  <h2 className="text-base font-semibold text-title">Ledger de Ponto via WhatsApp</h2>
                   <p className="text-sm text-muted">Registro append-only (imutável) das batidas confirmadas pelo funcionário. NSR e hash calculados no banco no momento da gravação. Entrada e saída saem da ordem dos horários do dia; batida duplicada ou feita sem querer pode ser desconsiderada (continua aqui e no AFD, só deixa de contar).</p>
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left border-collapse">
-                    <thead className="bg-white border-b-2 border-line">
+                    <thead className="bg-surface border-b-2 border-line">
                       <tr className="text-[9px] xl:text-[10px] uppercase font-bold tracking-widest text-muted">
                         <th className="p-4">NSR</th>
                         <th className="p-4">Colaborador</th>
@@ -1282,8 +1282,8 @@ export default function GestaoDePonto() {
                       ) : (
                         ledgerWhatsapp.map((r) => (
                           <tr key={r.nsr} className="hover:bg-surface-alt transition-colors">
-                            <td className="p-4 font-mono font-semibold text-navy">{r.nsr}</td>
-                            <td className="p-4 font-bold text-navy">{r.funcionario_nome}</td>
+                            <td className="p-4 font-mono font-semibold text-title">{r.nsr}</td>
+                            <td className="p-4 font-bold text-title">{r.funcionario_nome}</td>
                             <td className="p-4">{r.data_referencia.split('-').reverse().join('/')}</td>
                             <td className={`p-4 font-semibold ${r.desconsiderada ? 'line-through text-subtle' : ''}`}>
                               {new Date(r.data_hora_batida).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}
@@ -1310,15 +1310,15 @@ export default function GestaoDePonto() {
             )}
 
             {abaWhatsapp === 'solicitacoes' && (
-              <main className="bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
+              <main className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
                 <div className="p-6 border-b border-line bg-surface-alt">
-                  <h2 className="text-base font-semibold text-navy">Solicitações Pendentes</h2>
+                  <h2 className="text-base font-semibold text-title">Solicitações Pendentes</h2>
                   <p className="text-sm text-muted">Justificativas de batida esquecida e abonos de dia todo pedidos pelo funcionário via WhatsApp. Aprovar grava o ajuste/abono; nada disso é automático.</p>
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left border-collapse">
-                    <thead className="bg-white border-b-2 border-line">
+                    <thead className="bg-surface border-b-2 border-line">
                       <tr className="text-[9px] xl:text-[10px] uppercase font-bold tracking-widest text-muted">
                         <th className="p-4">Colaborador</th>
                         <th className="p-4">Tipo</th>
@@ -1337,7 +1337,7 @@ export default function GestaoDePonto() {
                       ) : (
                         solicitacoesPendentes.map((s) => (
                           <tr key={s.id} className="hover:bg-surface-alt transition-colors">
-                            <td className="p-4 font-bold text-navy">{s.funcionario_nome}</td>
+                            <td className="p-4 font-bold text-title">{s.funcionario_nome}</td>
                             <td className="p-4">
                               {s.tipo === 'JUSTIFICATIVA_BATIDA'
                                 ? <span className="text-[9px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-bold uppercase">Justificativa</span>
@@ -1367,15 +1367,15 @@ export default function GestaoDePonto() {
             )}
 
             {abaWhatsapp === 'historico' && (
-              <main className="bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
+              <main className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
                 <div className="p-6 border-b border-line bg-surface-alt">
-                  <h2 className="text-base font-semibold text-navy">Histórico de Solicitações</h2>
+                  <h2 className="text-base font-semibold text-title">Histórico de Solicitações</h2>
                   <p className="text-sm text-muted">Todas as justificativas e abonos pedidos via WhatsApp, aprovados ou não — nada é apagado, só muda de status.</p>
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left border-collapse">
-                    <thead className="bg-white border-b-2 border-line">
+                    <thead className="bg-surface border-b-2 border-line">
                       <tr className="text-[9px] xl:text-[10px] uppercase font-bold tracking-widest text-muted">
                         <th className="p-4">Colaborador</th>
                         <th className="p-4">Tipo</th>
@@ -1394,7 +1394,7 @@ export default function GestaoDePonto() {
                       ) : (
                         historicoSolicitacoes.map((s) => (
                           <tr key={s.id} className="hover:bg-surface-alt transition-colors">
-                            <td className="p-4 font-bold text-navy">{s.funcionario_nome}</td>
+                            <td className="p-4 font-bold text-title">{s.funcionario_nome}</td>
                             <td className="p-4">
                               {s.tipo === 'JUSTIFICATIVA_BATIDA'
                                 ? <span className="text-[9px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded font-bold uppercase">Justificativa</span>
@@ -1434,10 +1434,10 @@ export default function GestaoDePonto() {
 
         {abaPrincipal === 'gestao_abonos' && (
           <div className="flex flex-col gap-4">
-            <main className="bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
+            <main className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
               <div className="p-6 border-b border-line bg-surface-alt flex flex-col sm:flex-row justify-between items-center gap-4">
                 <div>
-                  <h2 className="text-base font-semibold text-navy">
+                  <h2 className="text-base font-semibold text-title">
                     {abonosConsolidado ? 'Abonos — Consolidado por Equipe' : 'Abonos — Lançamentos do Mês'}
                   </h2>
                   <p className="text-sm text-muted">Competência: {mesAnoSelecionado.split('-').reverse().join('/')} • {abonosEscopo.length} lançamento(s) • Total abonado: {minutesToTimeStr(totalAbonosMin)}</p>
@@ -1445,7 +1445,7 @@ export default function GestaoDePonto() {
                 <div className="flex items-center gap-3">
                   <input type="month" value={mesAnoSelecionado} onChange={(e) => setMesAnoSelecionado(e.target.value)} className="p-2 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt" />
                   <div className="flex bg-surface-muted p-1 rounded-lg border border-line">
-                    <button onClick={() => setAbonosConsolidado(false)} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${!abonosConsolidado ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}><Icone emoji="📋" /> Lançamentos</button>
+                    <button onClick={() => setAbonosConsolidado(false)} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${!abonosConsolidado ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}><Icone emoji="📋" /> Lançamentos</button>
                     <button onClick={() => setAbonosConsolidado(true)} className={`px-4 py-2 text-xs font-bold rounded-md transition-all ${abonosConsolidado ? 'bg-green-600 text-white shadow-sm' : 'text-muted hover:text-green-600'}`}><Icone emoji="👥" /> Consolidado por Equipe</button>
                   </div>
                 </div>
@@ -1460,7 +1460,7 @@ export default function GestaoDePonto() {
               ) : !abonosConsolidado ? (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left border-collapse">
-                    <thead className="bg-white border-b-2 border-line">
+                    <thead className="bg-surface border-b-2 border-line">
                       <tr className="text-[9px] xl:text-[10px] uppercase font-bold tracking-widest text-muted">
                         <th className="p-4">Colaborador</th>
                         <th className="p-4">Data</th>
@@ -1475,7 +1475,7 @@ export default function GestaoDePonto() {
                         const diaNaoUtil = isDiaNaoUtil(a.data_abono, a.funcionario_nome);
                         return (
                           <tr key={a.id || idx} className="hover:bg-surface-alt transition-colors">
-                            <td className="p-4 font-bold text-navy">{a.funcionario_nome}</td>
+                            <td className="p-4 font-bold text-title">{a.funcionario_nome}</td>
                             <td className="p-4 font-semibold">{a.data_abono.split('-').reverse().join('/')}</td>
                             <td className="p-4 text-center">
                               {a.dia_todo
@@ -1501,7 +1501,7 @@ export default function GestaoDePonto() {
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm text-left border-collapse">
-                    <thead className="bg-white border-b-2 border-line">
+                    <thead className="bg-surface border-b-2 border-line">
                       <tr className="text-[9px] xl:text-[10px] uppercase font-bold tracking-widest text-muted">
                         <th className="p-4">Colaborador</th>
                         <th className="p-4 text-center">Total de Abonos</th>
@@ -1513,7 +1513,7 @@ export default function GestaoDePonto() {
                     <tbody className="divide-y divide-line">
                       {abonosPorFuncionario.map((item, idx) => (
                         <tr key={idx} className="hover:bg-surface-alt transition-colors">
-                          <td className="p-4 font-bold text-navy">{item.nome}</td>
+                          <td className="p-4 font-bold text-title">{item.nome}</td>
                           <td className="p-4 text-center font-semibold">{item.qtd}</td>
                           <td className="p-4 text-center font-semibold text-green-700">{item.qtdDiaTodo}</td>
                           <td className="p-4 text-center font-semibold text-blue-700">{item.qtdParcial}</td>
@@ -1522,7 +1522,7 @@ export default function GestaoDePonto() {
                       ))}
                     </tbody>
                     <tfoot>
-                      <tr className="border-t-2 border-navy bg-surface-alt font-bold text-navy">
+                      <tr className="border-t-2 border-navy bg-surface-alt font-bold text-title">
                         <td className="p-4 uppercase text-xs tracking-wider">Total da Equipe</td>
                         <td className="p-4 text-center">{abonosEscopo.length}</td>
                         <td className="p-4 text-center text-green-700">{abonosPorFuncionario.reduce((s, i) => s + i.qtdDiaTodo, 0)}</td>
@@ -1540,8 +1540,8 @@ export default function GestaoDePonto() {
         {abaPrincipal === 'inconsistencia_ponto' && (
           <div className="flex flex-col lg:flex-row gap-6">
             <aside className="w-full lg:w-80 flex-shrink-0 space-y-6">
-              <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
-                <h3 className="font-bold text-navy mb-2 border-b border-line pb-2">Lançar Ponto Manual</h3>
+              <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
+                <h3 className="font-bold text-title mb-2 border-b border-line pb-2">Lançar Ponto Manual</h3>
                 <p className="text-xs text-muted mb-4">O RH pode lançar a batida de um dia direto por aqui, sem depender do WhatsApp.</p>
                 <div className="flex flex-col gap-2">
                   <select value={manualFuncionario} onChange={e => setManualFuncionario(e.target.value)} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent">
@@ -1601,8 +1601,8 @@ export default function GestaoDePonto() {
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-xl shadow-sm border border-line">
-                <h3 className="font-bold text-navy mb-2 border-b border-line pb-2">Abonar Dia</h3>
+              <div className="bg-surface p-6 rounded-xl shadow-sm border border-line">
+                <h3 className="font-bold text-title mb-2 border-b border-line pb-2">Abonar Dia</h3>
                 <p className="text-xs text-muted mb-4">O RH pode abonar um dia inteiro de um funcionário direto por aqui.</p>
                 <div className="flex flex-col gap-2">
                   <select value={abonoFuncionario} onChange={e => setAbonoFuncionario(e.target.value)} className="w-full p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent">
@@ -1636,7 +1636,7 @@ export default function GestaoDePonto() {
             </aside>
 
             <main className="flex-grow flex flex-col gap-4">
-              <div className="bg-white p-6 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row sm:items-end gap-4">
+              <div className="bg-surface p-6 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row sm:items-end gap-4">
                 <div>
                   <label className="block text-[10px] font-bold text-muted uppercase mb-1">Mês de Competência</label>
                   <input type="month" value={mesAnoSelecionado} onChange={(e) => setMesAnoSelecionado(e.target.value)} className="p-2.5 border border-line-strong rounded-lg text-sm font-semibold bg-surface-alt outline-none focus:border-accent" />
@@ -1656,10 +1656,10 @@ export default function GestaoDePonto() {
               </div>
 
               {inconsistencias !== null && (
-                <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
+                <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
                   <div className="p-6 border-b border-line bg-surface-alt flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                      <h2 className="text-base font-semibold text-navy">Pontos Ímpar (Batidas Incompletas)</h2>
+                      <h2 className="text-base font-semibold text-title">Pontos Ímpar (Batidas Incompletas)</h2>
                       <p className="text-sm text-muted">Competência: {mesAnoSelecionado.split('-').reverse().join('/')} • {inconsistenciasFiltradas.length} de {inconsistencias.length} dia(s) com inconsistência • clique numa linha pra preencher os quadros ao lado</p>
                     </div>
                     <button
@@ -1676,7 +1676,7 @@ export default function GestaoDePonto() {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm text-left border-collapse">
-                        <thead className="bg-white border-b-2 border-line">
+                        <thead className="bg-surface border-b-2 border-line">
                           <tr className="text-[9px] xl:text-[10px] uppercase font-bold tracking-widest text-muted">
                             <th className="p-4">Colaborador</th>
                             <th className="p-4">Data</th>
@@ -1697,7 +1697,7 @@ export default function GestaoDePonto() {
                                 className={`cursor-pointer transition-colors ${selecionada ? 'bg-blue-50' : 'hover:bg-surface-alt'}`}
                                 title="Clique para preencher Lançar Ponto Manual / Abonar Dia"
                               >
-                                <td className="p-4 font-bold text-navy">{r.funcionario_nome}</td>
+                                <td className="p-4 font-bold text-title">{r.funcionario_nome}</td>
                                 <td className="p-4 font-semibold">{r.data_registro.split('-').reverse().join('/')}</td>
                                 <td className={`p-4 text-center font-semibold ${!r.entrada_1 ? 'text-red-500' : ''}`}>{r.entrada_1 || '—'}{diasR[0] && <p className="text-[9px] font-bold text-amber-600 uppercase"><Icone emoji="📅" /> dia seguinte</p>}</td>
                                 <td className={`p-4 text-center font-semibold ${!r.saida_1 ? 'text-red-500' : ''}`}>{r.saida_1 || '—'}{diasR[1] && <p className="text-[9px] font-bold text-amber-600 uppercase"><Icone emoji="📅" /> dia seguinte</p>}</td>
@@ -1714,10 +1714,10 @@ export default function GestaoDePonto() {
               )}
 
               {faltasEncontradas !== null && (
-                <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
+                <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
                   <div className="p-6 border-b border-line bg-surface-alt flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
-                      <h2 className="text-base font-semibold text-navy">Faltas (Dias sem Registro)</h2>
+                      <h2 className="text-base font-semibold text-title">Faltas (Dias sem Registro)</h2>
                       <p className="text-sm text-muted">Competência: {mesAnoSelecionado.split('-').reverse().join('/')} • {faltasFiltradas.length} de {faltasEncontradas.length} falta(s) • clique numa linha pra preencher os quadros ao lado</p>
                     </div>
                     <button
@@ -1734,7 +1734,7 @@ export default function GestaoDePonto() {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-sm text-left border-collapse">
-                        <thead className="bg-white border-b-2 border-line">
+                        <thead className="bg-surface border-b-2 border-line">
                           <tr className="text-[9px] xl:text-[10px] uppercase font-bold tracking-widest text-muted">
                             <th className="p-4">Colaborador</th>
                             <th className="p-4">Data</th>
@@ -1750,7 +1750,7 @@ export default function GestaoDePonto() {
                                 className={`cursor-pointer transition-colors ${selecionada ? 'bg-blue-50' : 'hover:bg-surface-alt'}`}
                                 title="Clique para preencher Lançar Ponto Manual / Abonar Dia"
                               >
-                                <td className="p-4 font-bold text-navy">{f.funcionario_nome}</td>
+                                <td className="p-4 font-bold text-title">{f.funcionario_nome}</td>
                                 <td className="p-4 font-semibold text-red-500">{f.data.split('-').reverse().join('/')}</td>
                               </tr>
                             );

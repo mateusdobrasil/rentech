@@ -87,7 +87,7 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-6">
-      <aside className="bg-white rounded-xl border border-line shadow-sm overflow-hidden lg:max-h-[75vh] flex flex-col">
+      <aside className="bg-surface rounded-xl border border-line shadow-sm overflow-hidden lg:max-h-[75vh] flex flex-col">
         <div className="p-3 border-b border-line">
           <button onClick={novaConversa} disabled={enviando} className={`${botaoCls('primario', 'sm')} w-full`}>+ Nova conversa</button>
         </div>
@@ -97,7 +97,7 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
           {conversas?.map(c => (
             <li key={c.id} className={`group flex items-start border-l-4 ${c.id === conversaId ? 'bg-canvas border-accent' : 'border-transparent hover:bg-surface-alt'}`}>
               <button onClick={() => abrirConversa(c.id)} className="flex-1 min-w-0 text-left px-3 py-2.5">
-                <p className="text-xs font-semibold text-navy line-clamp-2">{c.titulo}</p>
+                <p className="text-xs font-semibold text-title line-clamp-2">{c.titulo}</p>
                 <p className="text-[11px] text-subtle mt-0.5">{horaCurta(c.atualizado_em)}</p>
               </button>
               <button onClick={() => excluir(c)} title="Excluir conversa" className="px-2 py-2.5 text-subtle hover:text-red-500 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">✕</button>
@@ -106,12 +106,12 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
         </ul>
       </aside>
 
-      <section className="bg-white rounded-xl border border-line shadow-sm flex flex-col min-h-[60vh] lg:h-[75vh] min-w-0">
+      <section className="bg-surface rounded-xl border border-line shadow-sm flex flex-col min-h-[60vh] lg:h-[75vh] min-w-0">
         <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
           {itens.length === 0 && !enviando && (
             <div className="h-full flex flex-col items-center justify-center text-center py-10">
               <div className="text-4xl mb-3"><Icone emoji="🧭" /></div>
-              <p className="text-sm font-bold text-navy">Pergunte ao Diretor</p>
+              <p className="text-sm font-bold text-title">Pergunte ao Diretor</p>
               <p className="text-xs text-muted max-w-md mt-1">Ele consulta recebimentos, pagamentos, OPs, locações, expedição, frota, RH e os próprios relatórios antes de responder. Só lê — não altera nada.</p>
               <div className="flex flex-wrap justify-center gap-2 mt-5 max-w-xl">
                 {SUGESTOES.map(s => (
@@ -130,7 +130,7 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
                 {it.texto}
                 {(it.consultas?.length || 0) > 0 && (
                   <div className="flex flex-wrap gap-1 mt-3 pt-2 border-t border-line">
-                    {[...new Set(it.consultas)].map(c => <span key={c} className="text-[11px] font-semibold text-muted bg-white border border-line rounded-full px-2 py-0.5"><Icone emoji="🔎" /> {c}</span>)}
+                    {[...new Set(it.consultas)].map(c => <span key={c} className="text-[11px] font-semibold text-muted bg-surface border border-line rounded-full px-2 py-0.5"><Icone emoji="🔎" /> {c}</span>)}
                   </div>
                 )}
               </div>
@@ -155,7 +155,7 @@ export default function Perguntar({ accessToken, empresaTelaId }: { accessToken:
             rows={2}
             maxLength={2000}
             disabled={enviando}
-            className="flex-1 resize-none text-sm py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+            className="flex-1 resize-none text-sm py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           />
           <button onClick={() => enviar()} disabled={enviando || !texto.trim()} className={botaoCls('primario', 'md')} aria-label="Enviar">→</button>
         </div>

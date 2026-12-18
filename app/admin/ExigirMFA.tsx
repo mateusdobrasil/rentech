@@ -182,9 +182,9 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
   if (estado === 'nao_cadastrado') {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
+        <div className="bg-surface p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-amber-200">
           <div className="text-5xl mb-4"><Icone emoji="🔐" /></div>
-          <h2 className="text-xl font-bold text-navy mb-2">Autenticação em Duas Etapas Obrigatória</h2>
+          <h2 className="text-xl font-bold text-title mb-2">Autenticação em Duas Etapas Obrigatória</h2>
           <p className="text-sm text-muted mb-6">Esta área exige autenticação em duas etapas (2FA) ativa. Ative em Minha Conta antes de continuar.</p>
           <button onClick={() => router.push('/admin/conta')} className="bg-navy text-white px-6 py-3 rounded-lg font-semibold text-xs w-full hover:bg-navy-hover transition-colors">
             Ir para Minha Conta
@@ -201,14 +201,14 @@ export default function ExigirMFA({ children, ativo = true }: { children: React.
         onChange={e => setCodigo(e.target.value.replace(/\D/g, ''))}
         onKeyDown={e => e.key === 'Enter' && aoConfirmar()}
         placeholder="000000"
-        className="w-full text-center text-2xl tracking-[0.5em] mb-3 py-3 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+        className="w-full text-center text-2xl tracking-[0.5em] mb-3 py-3 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
       />
     );
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-line">
+        <div className="bg-surface p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-line">
           <div className="text-5xl mb-4">{modoEmail ? <><Icone emoji="📧" /></> : <><Icone emoji="🔐" /></>}</div>
-          <h2 className="text-xl font-bold text-navy mb-2">Confirme sua identidade</h2>
+          <h2 className="text-xl font-bold text-title mb-2">Confirme sua identidade</h2>
 
           {!modoEmail ? (
             <>

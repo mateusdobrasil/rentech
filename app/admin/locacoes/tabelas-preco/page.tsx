@@ -469,8 +469,8 @@ return (
           {/* ===================== LISTA ===================== */}
           {!aberta && (
             <>
-              <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-                <h2 className="text-base font-semibold text-navy mb-2">Como o preço é calculado</h2>
+              <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
+                <h2 className="text-base font-semibold text-title mb-2">Como o preço é calculado</h2>
                 <div className="text-xs text-muted space-y-1">
                   <p>Cada produto tem <strong>faixas de dias</strong> com o valor da <strong>diária</strong>. Para N dias, vale a maior faixa até N; os dias que passam dela são cobrados pela <strong>diária extra</strong> (sem diária extra cadastrada, usa a diária da faixa).</p>
                   <p className="text-muted">Ex.: 1 dia = R$ 500 · 3 dias = R$ 400 · 5 dias = R$ 300 · extra = R$ 250 → <strong>4 dias</strong> = 3 × 400 + 1 × 250 = R$ 1.450 · <strong>10 dias</strong> = 5 × 300 + 5 × 250 = R$ 2.750.</p>
@@ -478,9 +478,9 @@ return (
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-line shadow-sm p-6">
+              <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-                  <h2 className="text-base font-semibold text-navy">Tabelas de Preço</h2>
+                  <h2 className="text-base font-semibold text-title">Tabelas de Preço</h2>
                   <div className="flex flex-wrap gap-2">
                     <button onClick={importarP2s} disabled={importando}
                       className={botaoCls('secundario', 'sm')}>
@@ -497,15 +497,15 @@ return (
                   {empresas.length > 1 && (
                     <>
                       <button onClick={() => setFiltroEmpresa(null)}
-                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-muted border-line'}`}>Todas</button>
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-surface text-muted border-line'}`}>Todas</button>
                       {empresas.map(e => (
                         <button key={e.id} onClick={() => setFiltroEmpresa(e.id)}
-                          className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-muted border-line'}`}>{e.nome}</button>
+                          className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>
                       ))}
                     </>
                   )}
                   <select value={filtroTipo} onChange={e => setFiltroTipo(e.target.value as any)}
-                    className="border border-line-strong rounded-lg px-3 py-1.5 text-xs font-semibold text-navy">
+                    className="border border-line-strong rounded-lg px-3 py-1.5 text-xs font-semibold text-title">
                     <option value="">Todos os tipos</option>
                     <option value="PADRAO">Padrão</option>
                     <option value="CLIENTE">Cliente</option>
@@ -548,7 +548,7 @@ return (
                           return (
                             <tr key={t.id} className={tab.linha}>
                               <td className="px-3 py-2">
-                                <button onClick={() => abrirTabela(t)} className="font-semibold text-navy hover:text-accent text-left">{t.nome}</button>
+                                <button onClick={() => abrirTabela(t)} className="font-semibold text-title hover:text-accent text-left">{t.nome}</button>
                                 {(t.parceiro_nome || t.evento_nome) && <p className="text-[11px] text-muted">{t.parceiro_nome || t.evento_nome}</p>}
                                 {t.p2s_origem && <p className="text-[12px] text-subtle font-medium">importada do P2S</p>}
                               </td>
@@ -581,11 +581,11 @@ return (
           {/* ===================== EDITOR ===================== */}
           {aberta && (
             <>
-              <div className="bg-white rounded-xl border border-line shadow-sm p-6">
+              <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
                 <div className="flex flex-col md:flex-row justify-between items-start gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <h2 className="text-base font-semibold text-navy">{aberta.nome}</h2>
+                      <h2 className="text-base font-semibold text-title">{aberta.nome}</h2>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${COR_TIPO[aberta.tipo]}`}>{ROTULO_TIPO[aberta.tipo]}</span>
                       <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${corSeloEmpresa(aberta.empresa_id)}`}>{nomeEmpresa(aberta.empresa_id)}</span>
                       {!aberta.ativa && <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-surface-muted text-muted">Inativa</span>}
@@ -608,11 +608,11 @@ return (
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+              <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
                 <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 mb-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <input value={filtroGrade} onChange={e => setFiltroGrade(e.target.value)} placeholder="Filtrar produto, código ou categoria..."
-                      className="text-[13px] w-64 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                      className="text-[13px] w-64 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     <label className="flex items-center gap-2 text-[11px] font-semibold text-muted bg-surface-alt border border-line rounded-lg px-3 py-1.5">
                       Simular
                       <input value={diasSimulacao} onChange={e => setDiasSimulacao(e.target.value.replace(/\D/g, ''))} placeholder="nº"
@@ -688,7 +688,7 @@ return (
                                   onChange={e => setSelecionados(prev => { const s = new Set(prev); if (e.target.checked) s.add(l.produto_id); else s.delete(l.produto_id); return s; })} />
                               </td>
                               <td className="px-3 py-2 min-w-[220px]">
-                                <p className="font-semibold text-navy">{l.nome}</p>
+                                <p className="font-semibold text-title">{l.nome}</p>
                                 <p className="text-[11px] text-subtle">
                                   {[l.codigo, l.unidade, l.categoria].filter(Boolean).join(' · ')}
                                   {l.valor_indenizacao ? ` · indenização ${formatarMoeda(l.valor_indenizacao)}` : ''}
@@ -765,7 +765,7 @@ return (
           <div className="grid grid-cols-3 gap-2">
             {(['PADRAO', 'CLIENTE', 'EVENTO'] as TipoTabelaPreco[]).map(tp => (
               <button key={tp} type="button" onClick={() => setForm({ ...form, tipo: tp })}
-                className={`py-2 rounded-lg text-xs font-bold border-2 ${form.tipo === tp ? 'border-accent bg-blue-50 text-navy' : 'border-line text-muted'}`}>
+                className={`py-2 rounded-lg text-xs font-bold border-2 ${form.tipo === tp ? 'border-accent bg-blue-50 text-title' : 'border-line text-muted'}`}>
                 {ROTULO_TIPO[tp]}
               </button>
             ))}
@@ -809,7 +809,7 @@ return (
           </div>
         </div>
         <p className="text-[11px] text-subtle -mt-3">Em branco = sem prazo. Vale a data de início do evento da ficha.</p>
-        <label className="flex items-center gap-2 text-sm font-semibold text-navy">
+        <label className="flex items-center gap-2 text-sm font-semibold text-title">
           <input type="checkbox" checked={form.ativa} onChange={e => setForm({ ...form, ativa: e.target.checked })} />
           Tabela ativa
         </label>
@@ -892,7 +892,7 @@ return (
                     <td className="py-1 pr-2 text-ink truncate max-w-[220px]">{p.nome} <span className="text-subtle">· {p.dias} dia(s)</span></td>
                     <td className="py-1 text-right text-muted whitespace-nowrap">{formatarMoeda(p.antes)}</td>
                     <td className="py-1 px-2 text-subtle">→</td>
-                    <td className="py-1 text-right font-bold text-navy whitespace-nowrap">{formatarMoeda(p.depois)}</td>
+                    <td className="py-1 text-right font-bold text-title whitespace-nowrap">{formatarMoeda(p.depois)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -948,7 +948,7 @@ function ModalAdicionarProdutos({ open, onClose, accessToken, jaNaTabela, onAdic
         </div>
       }>
       <input autoFocus value={texto} onChange={e => setTexto(e.target.value)} placeholder="Buscar por nome, código ou categoria..."
-        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+        className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
       <div className="border border-line rounded-lg max-h-[50vh] overflow-y-auto">
         {carregando && <p className="p-4 text-xs text-subtle">Buscando...</p>}
         {!carregando && texto.trim().length >= 2 && resultados.length === 0 && <p className="p-4 text-xs text-subtle">Nenhum produto encontrado.</p>}
@@ -958,7 +958,7 @@ function ModalAdicionarProdutos({ open, onClose, accessToken, jaNaTabela, onAdic
           return (
             <div key={p.id} className="flex items-center justify-between gap-3 px-3 py-2 border-b border-surface-muted last:border-0">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-navy truncate">{p.nome_item}</p>
+                <p className="text-sm font-semibold text-title truncate">{p.nome_item}</p>
                 <p className="text-[11px] text-subtle">{[p.codigo_formatado, p.unidade, p.categoria_nome].filter(Boolean).join(' · ')}</p>
               </div>
               <button disabled={ja} onClick={() => { onAdicionar(p); setAdicionados(n => n + 1); }}

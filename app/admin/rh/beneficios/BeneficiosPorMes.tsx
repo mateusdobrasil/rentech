@@ -122,19 +122,19 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
   return (
     <div className="space-y-4">
       {/* Barra: competência + filtros + ações */}
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3">
+      <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3">
         <label className="text-[12px] font-medium text-muted">Competência</label>
         <button onClick={() => mudarMes(-1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-bold">‹</button>
-        <input type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+        <input type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
         <button onClick={() => mudarMes(1)} className="w-8 h-8 flex items-center justify-center rounded-lg border border-line-strong text-muted hover:bg-surface-alt font-bold">›</button>
-        <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar funcionário..." className="text-sm w-full sm:w-56 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+        <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar funcionário..." className="text-sm w-full sm:w-56 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
         <div className="flex bg-surface-muted p-1 rounded-lg">
           {([['TODOS', 'Todos'], ['RECEBIDO', '✓ Recebeu'], ['PENDENTE', '⏳ Pendente']] as const).map(([v, r]) => (
             <button key={v} onClick={() => setFiltroSituacao(v)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroSituacao === v ? 'bg-navy text-white' : 'text-muted'}`}>{comIcones(r)}</button>
           ))}
         </div>
         <select value={empresaId ?? ''} onChange={e => onEmpresa(Number(e.target.value))} disabled={empresas.length <= 1}
-          className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+          className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
           {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
         </select>
         <div className="ml-auto flex gap-2">
@@ -157,9 +157,9 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
             ['Já pago', BRL(totais.pagoValor), totais.total > 0 ? `${Math.round((totais.pagoValor / totais.total) * 100)}% do gerado` : ''],
             ['Falta pagar', BRL(totais.total - totais.pagoValor), `${filtradas.length - qtdRecebeu} funcionário(s) com pendência`],
           ].map(([titulo, valor, sub]) => (
-            <div key={titulo} className="bg-white rounded-xl shadow-sm border border-line p-4 min-w-0">
+            <div key={titulo} className="bg-surface rounded-xl shadow-sm border border-line p-4 min-w-0">
               <p className="text-[12px] font-medium text-subtle mb-1">{comIcones(titulo)}</p>
-              <p className="text-xl font-bold text-navy truncate">{valor}</p>
+              <p className="text-xl font-bold text-title truncate">{valor}</p>
               <p className="text-[11px] font-semibold text-subtle truncate">{comIcones(sub)}</p>
             </div>
           ))}
@@ -167,7 +167,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
       )}
 
       {/* Grid enxuto: total + Flash + Lote, detalhe na 🔍 */}
-      <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+      <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
         {carregando ? (
           <div className="p-16 text-center text-subtle font-semibold">Carregando...</div>
         ) : erro ? (
@@ -195,8 +195,8 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                 {filtradas.length === 0 ? (
                   <tr><td colSpan={5} className="p-10 text-center text-subtle font-semibold text-xs ">Ninguém neste filtro.</td></tr>
                 ) : filtradas.map((l, idx) => (
-                  <tr key={l.funcionario_nome} className={`${idx % 2 === 0 ? 'bg-white' : 'bg-surface-alt'} border-b border-line`}>
-                    <td className="px-3 py-2.5 font-bold text-navy">
+                  <tr key={l.funcionario_nome} className={`${idx % 2 === 0 ? 'bg-surface' : 'bg-surface-alt'} border-b border-line`}>
+                    <td className="px-3 py-2.5 font-bold text-title">
                       <span className="mr-1.5">{recebeuTudo(l) ? <><Icone emoji="✅" /></> : <><Icone emoji="⏳" /></>}</span>{l.funcionario_nome}
                       {empresas.length > 1 && (
                         <span className={`ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded ${corSeloEmpresa(l.empresaId)}`}>{nomeEmpresa(l.empresaId)}</span>
@@ -214,7 +214,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
               {filtradas.length > 0 && (
                 <tfoot>
                   <tr className="bg-surface-alt border-t-2 border-navy">
-                    <td className="px-3 py-2.5 font-semibold text-navy text-[11px]">Total ({filtradas.length})</td>
+                    <td className="px-3 py-2.5 font-semibold text-title text-[11px]">Total ({filtradas.length})</td>
                     <td className="px-3 py-2.5 font-bold text-[#E85A28] tabular-nums whitespace-nowrap">{BRL(totais.flash)}</td>
                     <td className="px-3 py-2.5 font-bold text-emerald-700 tabular-nums whitespace-nowrap">{BRL(totais.lote)}</td>
                     <td className="px-3 py-2.5 text-right font-bold text-indigo-700 tabular-nums whitespace-nowrap">{BRL(totais.total)}</td>
@@ -233,11 +233,11 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
       {/* 🔍 Detalhe do funcionário */}
       {detalhe && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setDetalhe(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-start gap-3 p-5 border-b border-line">
               <div className="min-w-0">
                 <p className="text-[12px] font-medium text-subtle">Benefícios de {mes.split('-').reverse().join('/')}</p>
-                <h2 className="text-base font-semibold text-navy">{detalhe.funcionario_nome}</h2>
+                <h2 className="text-base font-semibold text-title">{detalhe.funcionario_nome}</h2>
                 <p className="text-[11px] text-subtle font-semibold mt-0.5">
                   Gerado em {new Date(detalhe.geradoEm).toLocaleDateString('pt-BR')}{detalhe.geradoPor ? ` por ${detalhe.geradoPor}` : ''}
                 </p>
@@ -251,14 +251,14 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
                 return (
                   <div key={titulo}>
                     <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-[11px] font-bold text-navy">{comIcones(titulo)}</h3>
+                      <h3 className="text-[11px] font-bold text-title">{comIcones(titulo)}</h3>
                       <ChipSituacao s={sit} />
                     </div>
                     <div className="border border-line rounded-lg divide-y divide-line">
                       {itens.map((i, k) => (
                         <div key={k} className="flex justify-between items-center gap-3 px-3 py-2">
                           <div className="min-w-0">
-                            <p className="text-[11px] font-semibold text-navy ">{i.tipo}</p>
+                            <p className="text-[11px] font-semibold text-title ">{i.tipo}</p>
                             {i.detalhe && <p className="text-[11px] text-subtle font-semibold">{i.detalhe}</p>}
                           </div>
                           <span className={`font-bold tabular-nums whitespace-nowrap ${cor}`}>{BRL(i.valor)}</span>
@@ -270,7 +270,7 @@ export default function BeneficiosPorMes({ accessToken, usuarioAtual, empresas, 
               })}
             </div>
             <div className="flex justify-between items-center p-5 border-t border-line bg-surface-alt rounded-b-2xl">
-              <span className="text-[11px] font-semibold text-navy ">Total</span>
+              <span className="text-[11px] font-semibold text-title ">Total</span>
               <span className="text-lg font-bold text-indigo-700 tabular-nums">{BRL(detalhe.total)}</span>
             </div>
           </div>

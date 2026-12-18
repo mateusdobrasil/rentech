@@ -148,8 +148,8 @@ export default function ContasPagarPage() {
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-6xl mx-auto space-y-6">
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-            <h2 className="text-base font-semibold text-navy mb-1">Sincronizar via API</h2>
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
+            <h2 className="text-base font-semibold text-title mb-1">Sincronizar via API</h2>
             <p className="text-xs text-muted mb-4">
               Puxa direto do PrimeStart (produção) as contas a pagar já quitadas com vencimento nos últimos ~13 meses (sem limite pra frente) e as em aberto com vencimento a partir de hoje. Contas em aberto já vencidas (antes de hoje) não são trazidas. Sem tela de upload manual — essa integração é só via API.
             </p>
@@ -169,9 +169,9 @@ export default function ContasPagarPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-              <h2 className="text-base font-semibold text-navy">Contas a Pagar</h2>
+              <h2 className="text-base font-semibold text-title">Contas a Pagar</h2>
               <span className="text-xs font-semibold text-muted">
                 {totalRegistros} registro(s)
               </span>
@@ -183,12 +183,12 @@ export default function ContasPagarPage() {
                 value={filtroTexto}
                 onChange={(e) => { setFiltroTexto(e.target.value); setPagina(0); }}
                 placeholder="Buscar por descrição, fornecedor ou centro..."
-                className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
               <select
                 value={filtroSituacao}
                 onChange={(e) => { setFiltroSituacao(e.target.value as typeof filtroSituacao); setPagina(0); }}
-                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               >
                 <option value="abertas">Em aberto</option>
                 <option value="vencidas">Vencidas</option>
@@ -204,7 +204,7 @@ export default function ContasPagarPage() {
                   type="date"
                   value={filtroDataDe}
                   onChange={(e) => { setFiltroDataDe(e.target.value); setPagina(0); }}
-                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 />
               </div>
               <div>
@@ -213,7 +213,7 @@ export default function ContasPagarPage() {
                   type="date"
                   value={filtroDataAte}
                   onChange={(e) => { setFiltroDataAte(e.target.value); setPagina(0); }}
-                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 />
               </div>
               {(filtroDataDe || filtroDataAte) && (
@@ -232,7 +232,7 @@ export default function ContasPagarPage() {
 
             <div className="overflow-x-auto max-h-96 border border-line rounded-lg relative min-h-[120px]">
               {gridLoading && (
-                <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
+                <div className="absolute inset-0 bg-surface/70 flex items-center justify-center z-10">
                   <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                 </div>
               )}
@@ -285,7 +285,7 @@ export default function ContasPagarPage() {
               <button
                 onClick={() => setPagina(p => Math.max(0, p - 1))}
                 disabled={pagina === 0 || gridLoading}
-                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
+                className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
                 <Icone emoji="⬅" /> Anterior
               </button>
@@ -295,7 +295,7 @@ export default function ContasPagarPage() {
               <button
                 onClick={() => setPagina(p => p + 1)}
                 disabled={(pagina + 1) * TAMANHO_PAGINA >= totalRegistros || gridLoading}
-                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
+                className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
                 Próxima <Icone emoji="➡" />
               </button>

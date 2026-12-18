@@ -100,7 +100,7 @@ export default function ModalOcorrencia({ id, accessToken, onFechar, onMudou }: 
       {/* Cabeçalho */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="text-sm space-y-1 min-w-0">
-          <p className="font-bold text-navy">{equipamento} <span className="text-xs font-semibold text-red-600">· {a.tipo === 'EXTRAVIO' ? 'Extravio' : GRAV[a.gravidade]}</span></p>
+          <p className="font-bold text-title">{equipamento} <span className="text-xs font-semibold text-red-600">· {a.tipo === 'EXTRAVIO' ? 'Extravio' : GRAV[a.gravidade]}</span></p>
           <p>{a.descricao}</p>
           <p className="text-xs text-muted">Registrada em {new Date(a.registrada_em).toLocaleString('pt-BR')} por {a.registrada_por}{a.ficha_id ? ` · OS ${a.ficha?.p2s_numero || ''}` : ''}{a.manutencao_id ? ` · manutenção #${a.manutencao_id}` : ''}{a.sublocacao_id ? ' · equipamento sublocado' : ''}</p>
         </div>
@@ -137,7 +137,7 @@ export default function ModalOcorrencia({ id, accessToken, onFechar, onMudou }: 
 
       {/* Histórico */}
       <div>
-        <p className="text-xs font-bold text-navy uppercase tracking-wide mb-2">Histórico</p>
+        <p className="text-xs font-bold text-title uppercase tracking-wide mb-2">Histórico</p>
         {d.eventos.length === 0 ? <p className="text-xs text-subtle">Sem registros (ocorrência anterior ao controle de histórico).</p> : (
           <ol className="border-l-2 border-line ml-1 space-y-2">
             {d.eventos.map(e => (
@@ -210,11 +210,11 @@ function BlocoResponsabilidade({ a, p, ocupado, executar, accessToken, confirmar
   };
   return (
     <div className="rounded-lg border border-line p-3 space-y-3">
-      <p className="text-xs font-bold text-navy uppercase tracking-wide">Responsabilidade</p>
+      <p className="text-xs font-bold text-title uppercase tracking-wide">Responsabilidade</p>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         {([['CLIENTE', 'Cliente', 'Cobrança via Comercial/Financeiro'], ['OPERACIONAL', 'Operacional', 'Funcionário(s) — desconto com termo assinado'], ['A_DEFINIR', a.situacao === 'ABERTA' ? 'Apurar (RH)' : 'Continuar apurando', a.situacao === 'ABERTA' ? 'Manda para a apuração do RH' : 'Fica com o RH']] as const).map(([v, r, dd]) => (
           <button key={v} type="button" onClick={() => setResp(v)} className={`text-left p-2 rounded-lg border-2 ${resp === v ? 'border-accent bg-blue-50' : 'border-line'}`}>
-            <p className="text-xs font-bold text-navy">{r}</p><p className="text-[11px] text-muted leading-tight">{dd}</p>
+            <p className="text-xs font-bold text-title">{r}</p><p className="text-[11px] text-muted leading-tight">{dd}</p>
           </button>
         ))}
       </div>
@@ -284,7 +284,7 @@ function BlocoCliente({ a, p, titulos, indenizacao, ocupado, executar, accessTok
   return (
     <div className="rounded-lg border border-line p-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-bold text-navy uppercase tracking-wide">Cobrança do cliente</p>
+        <p className="text-xs font-bold text-title uppercase tracking-wide">Cobrança do cliente</p>
         <p className="text-xs text-muted">{a.cliente_nome || <span className="text-red-600 font-semibold">sem cliente vinculado</span>}{a.vendedor_nome ? ` · vendedor(a) ${a.vendedor_nome}` : ''}</p>
       </div>
       {editavel ? (
@@ -415,7 +415,7 @@ function BlocoApuracao({ a, p, responsaveis, indenizacao, ocupado, executar, acc
   return (
     <div className="rounded-lg border border-line p-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs font-bold text-navy uppercase tracking-wide">Apuração do RH — responsabilidade do operacional</p>
+        <p className="text-xs font-bold text-title uppercase tracking-wide">Apuração do RH — responsabilidade do operacional</p>
         {a.apurado_por && <p className="text-[11px] text-muted">Apurado por {a.apurado_por}</p>}
       </div>
       <Aviso tom="neutro">Desconto em folha por dano só com o <strong>termo de autorização assinado</strong> pelo funcionário (CLT art. 462 §1º). Respeite o limite do desconto mensal — prefira mais parcelas a uma parcela que comprometa o salário.</Aviso>
@@ -434,7 +434,7 @@ function BlocoApuracao({ a, p, responsaveis, indenizacao, ocupado, executar, acc
               return (
                 <div key={l.funcionario_id} className={`rounded-lg border p-2 ${tr ? 'border-emerald-200 bg-emerald-50/40' : 'border-line'}`}>
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <p className="text-sm font-semibold text-navy">{l.funcionario_nome}{tot > 0 && (lerValorBR(l.valor) || 0) > 0 ? <span className="text-[11px] text-muted font-normal"> · {Math.round(((lerValorBR(l.valor) || 0) / tot) * 1000) / 10}%</span> : null}</p>
+                    <p className="text-sm font-semibold text-title">{l.funcionario_nome}{tot > 0 && (lerValorBR(l.valor) || 0) > 0 ? <span className="text-[11px] text-muted font-normal"> · {Math.round(((lerValorBR(l.valor) || 0) / tot) * 1000) / 10}%</span> : null}</p>
                     {tr ? <Selo tom="sucesso">termo {l.termo_status === 'ASSINADO' ? 'assinado' : 'enviado'} — valores travados</Selo>
                       : <button onClick={() => setLinhas(ls => ls.filter((_, j) => j !== i))} className="text-xs text-red-600 hover:underline">tirar</button>}
                   </div>
@@ -467,13 +467,13 @@ function BlocoApuracao({ a, p, responsaveis, indenizacao, ocupado, executar, acc
       {/* Termos e descontos (depois de salva a apuração) */}
       {responsaveis.length > 0 && a.situacao !== 'EM_APURACAO' && (
         <div className="space-y-2">
-          <p className="text-xs font-bold text-navy">Termos e descontos</p>
+          <p className="text-xs font-bold text-title">Termos e descontos</p>
           {responsaveis.map(r => {
             const liq = Math.max(0, n(r.valor) - n(r.abatimento));
             return (
               <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line p-2">
                 <div className="text-xs min-w-0">
-                  <p className="font-semibold text-navy text-sm">{r.funcionario_nome}</p>
+                  <p className="font-semibold text-title text-sm">{r.funcionario_nome}</p>
                   <p>{liq > 0 ? `${formatarMoeda(liq)} em ${r.parcelas}x de ${formatarMoeda(dividir(liq, n(r.parcelas) || 1)[0])} a partir de ${mesBR(r.mes_inicio)}` : 'Nada a descontar'}{n(r.abatimento) > 0 ? ` (abatimento ${formatarMoeda(n(r.abatimento))})` : ''}</p>
                   {r.desconto_lancado_em && <p className="text-emerald-700 font-semibold">Desconto lançado na folha em {new Date(r.desconto_lancado_em).toLocaleDateString('pt-BR')}</p>}
                 </div>

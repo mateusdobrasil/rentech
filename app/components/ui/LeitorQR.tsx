@@ -71,10 +71,10 @@ export default function LeitorQR({ onLer, desabilitado, placeholder }: {
       <form onSubmit={e => { e.preventDefault(); ler(codigo); }} className="flex gap-2">
         <input ref={inputRef} value={codigo} onChange={e => setCodigo(e.target.value)} autoFocus disabled={desabilitado || ocupado}
           placeholder={placeholder || 'Aponte o leitor para a etiqueta (ou digite o nº e Enter)'}
-          className="flex-1 min-w-0 text-base h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          className="flex-1 min-w-0 text-base h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
         {temCamera && (
           <button type="button" onClick={() => setCamera(c => !c)} disabled={desabilitado}
-            className={`px-4 rounded-lg font-bold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-white border-line-strong text-navy'}`}>
+            className={`px-4 rounded-lg font-bold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-surface border-line-strong text-title'}`}>
             {camera ? 'Fechar' : <><Icone emoji="📷" /> Câmera</>}
           </button>
         )}

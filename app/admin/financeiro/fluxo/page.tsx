@@ -74,9 +74,9 @@ export default function FluxoPage() {
     const ws = XLSX.utils.json_to_sheet(linhas); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'DRE'); XLSX.writeFile(wb, `dre-${regime.toLowerCase()}-${dDe}-a-${dAte}.xlsx`);
   };
 
-  const sel = 'border border-line rounded-lg px-3 py-2 text-sm bg-white';
-  const kpi = (rotulo: string, valor: string, tom = 'text-navy', detalhe?: string) => (
-    <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className={`text-xl font-bold ${tom}`}>{valor}</p><p className="text-[12px] font-medium text-muted mt-1">{rotulo}</p>{detalhe && <p className="text-[11px] text-subtle mt-0.5">{detalhe}</p>}</div>
+  const sel = 'border border-line rounded-lg px-3 py-2 text-sm bg-surface';
+  const kpi = (rotulo: string, valor: string, tom = 'text-title', detalhe?: string) => (
+    <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className={`text-xl font-bold ${tom}`}>{valor}</p><p className="text-[12px] font-medium text-muted mt-1">{rotulo}</p>{detalhe && <p className="text-[11px] text-subtle mt-0.5">{detalhe}</p>}</div>
   );
 
   return (
@@ -88,7 +88,7 @@ export default function FluxoPage() {
       <div className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
           <div className="flex flex-wrap gap-2 items-end">
-            <div className="flex rounded-lg border border-line overflow-hidden text-[11px] font-semibold bg-white">
+            <div className="flex rounded-lg border border-line overflow-hidden text-[11px] font-semibold bg-surface">
               {([['fluxo', 'Fluxo de caixa'], ['dre', 'DRE']] as const).map(([v, r]) => <button key={v} onClick={() => setAba(v)} className={`px-4 py-2.5 ${aba === v ? 'bg-emerald-700 text-white' : 'text-muted hover:bg-surface-alt'}`}>{r}</button>)}
             </div>
             <select value={empresaId ?? ''} onChange={e => setEmpresaId(e.target.value ? Number(e.target.value) : null)} className={sel}><option value="">Todas as empresas</option>{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</select>
@@ -114,9 +114,9 @@ export default function FluxoPage() {
             <>
               {fluxo.contas_sem_saldo && <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Nenhuma conta financeira com saldo — cadastre em Caixa e Bancos para o fluxo partir do saldo real. Sem isso, o saldo mostrado é só a variação do período.</p>}
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                {kpi('Saldo no início', formatarMoeda(fluxo.saldo_inicial), 'text-navy', formatarDataBR(somarDias(fluxo.de, -1)))}
+                {kpi('Saldo no início', formatarMoeda(fluxo.saldo_inicial), 'text-title', formatarDataBR(somarDias(fluxo.de, -1)))}
                 {kpi('Saldo projetado no fim', formatarMoeda(fluxo.saldo_final), fluxo.saldo_final < 0 ? 'text-red-600' : 'text-emerald-700', formatarDataBR(fluxo.ate))}
-                {kpi('Menor saldo no período', formatarMoeda(Math.min(...fluxo.linhas.map((l: any) => l.saldo), fluxo.saldo_inicial)), Math.min(...fluxo.linhas.map((l: any) => l.saldo)) < 0 ? 'text-red-600' : 'text-navy')}
+                {kpi('Menor saldo no período', formatarMoeda(Math.min(...fluxo.linhas.map((l: any) => l.saldo), fluxo.saldo_inicial)), Math.min(...fluxo.linhas.map((l: any) => l.saldo)) < 0 ? 'text-red-600' : 'text-title')}
                 {kpi('A receber vencido', formatarMoeda(fluxo.vencidos.receber), 'text-amber-700', 'até 90 dias — fora da projeção')}
                 {kpi('A pagar vencido', formatarMoeda(fluxo.vencidos.pagar), 'text-red-600', 'até 90 dias — fora da projeção')}
               </div>
@@ -125,7 +125,7 @@ export default function FluxoPage() {
                   { nome: 'Entradas', cor: SERIE_1, valores: fluxo.linhas.map((l: any) => l.entradas_realizadas + l.entradas_previstas) },
                   { nome: 'Saídas', cor: SERIE_2, valores: fluxo.linhas.map((l: any) => l.saidas_realizadas + l.saidas_previstas) },
                 ]} />
-              <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
+              <div className="bg-surface rounded-xl border border-line shadow-sm overflow-x-auto">
                 <table className={tab.tabela}>
                   <thead><tr className={tab.cabecalho}>
                     <th className={`${tab.th} text-left`}>Período</th><th className={`${tab.th} text-right`}>Entradas realizadas</th><th className={`${tab.th} text-right`}>Saídas realizadas</th><th className={`${tab.th} text-right`}>Entradas previstas</th><th className={`${tab.th} text-right`}>Saídas previstas</th><th className={`${tab.th} text-right`}>Saldo</th>
@@ -146,8 +146,8 @@ export default function FluxoPage() {
               </div>
               <div className="grid lg:grid-cols-2 gap-4">
                 {([['Maiores entradas previstas', fluxo.maiores_entradas], ['Maiores saídas previstas', fluxo.maiores_saidas]] as const).map(([t, lista]) => (
-                  <div key={t} className="bg-white rounded-xl border border-line shadow-sm p-4">
-                    <h3 className="text-xs font-bold text-navy mb-2">{t}</h3>
+                  <div key={t} className="bg-surface rounded-xl border border-line shadow-sm p-4">
+                    <h3 className="text-xs font-bold text-title mb-2">{t}</h3>
                     {!(lista as any[]).length && <p className="text-xs text-subtle">Nada previsto.</p>}
                     <ul className="space-y-1 text-xs">{(lista as any[]).map((p, i) => <li key={i} className="flex justify-between gap-3"><span className="truncate"><strong>{formatarDataBR(p.data)}</strong> · {p.nome}{p.descricao ? <span className="text-subtle"> · {p.descricao}</span> : null}</span><strong className="whitespace-nowrap">{formatarMoeda(p.valor)}</strong></li>)}</ul>
                   </div>
@@ -163,9 +163,9 @@ export default function FluxoPage() {
                 {kpi('Receitas', formatarMoeda(dreD.totais.receitas.total), 'text-emerald-700')}
                 {kpi('Despesas', formatarMoeda(dreD.totais.despesas.total), 'text-red-600')}
                 {kpi('Resultado operacional', formatarMoeda(dreD.totais.resultado_operacional.total), dreD.totais.resultado_operacional.total < 0 ? 'text-red-600' : 'text-emerald-700', dreD.totais.receitas.total > 0 ? `margem ${Math.round(dreD.totais.resultado_operacional.total / dreD.totais.receitas.total * 100)}%` : undefined)}
-                {kpi('Resultado líquido', formatarMoeda(dreD.totais.resultado_liquido.total), dreD.totais.resultado_liquido.total < 0 ? 'text-red-600' : 'text-navy', 'com entradas/saídas financeiras')}
+                {kpi('Resultado líquido', formatarMoeda(dreD.totais.resultado_liquido.total), dreD.totais.resultado_liquido.total < 0 ? 'text-red-600' : 'text-title', 'com entradas/saídas financeiras')}
               </div>
-              <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
+              <div className="bg-surface rounded-xl border border-line shadow-sm overflow-x-auto">
                 <table className={tab.tabela}>
                   <thead><tr className={tab.cabecalho}>
                     <th className={`${tab.th} text-left min-w-[260px]`}>Conta</th>{dreD.meses.map((m: string) => <th key={m} className="p-3 text-right whitespace-nowrap">{rotuloPeriodo(m, 'MES')}</th>)}<th className={`${tab.th} text-right`}>Total</th>
@@ -184,7 +184,7 @@ export default function FluxoPage() {
                       for (const l of linhas) centros.set(l.centro, [...(centros.get(l.centro) || []), l]);
                       return (
                         <Fragment key={g}>
-                          <tr className="border-t border-line font-semibold text-navy"><td className="px-3 py-2.5 ">{GRUPOS[g]}</td>{dreD.meses.map((m: string) => <td key={m} className="p-3 text-right">{formatarMoeda(tot.meses[m] || 0)}</td>)}<td className="px-3 py-2.5 text-right">{formatarMoeda(tot.total)}</td></tr>
+                          <tr className="border-t border-line font-semibold text-title"><td className="px-3 py-2.5 ">{GRUPOS[g]}</td>{dreD.meses.map((m: string) => <td key={m} className="p-3 text-right">{formatarMoeda(tot.meses[m] || 0)}</td>)}<td className="px-3 py-2.5 text-right">{formatarMoeda(tot.total)}</td></tr>
                           {[...centros.entries()].sort((a, b) => b[1].reduce((s: number, x: any) => s + x.total, 0) - a[1].reduce((s: number, x: any) => s + x.total, 0)).map(([c, subs]) => {
                             const k = `${g}|${c}`;
                             const soma = (m?: string) => subs.reduce((s: number, x: any) => s + (m ? (x.meses[m] || 0) : x.total), 0);

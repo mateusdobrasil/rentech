@@ -47,16 +47,16 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
     return () => { ativo = false; };
   }, [empresaId, accessToken]);
 
-  if (erro) return <div className="bg-white rounded-xl border border-red-200 p-6 text-sm text-red-600">{erro}</div>;
-  if (!p) return <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-subtle">Calculando a projeção…</div>;
+  if (erro) return <div className="bg-surface rounded-xl border border-red-200 p-6 text-sm text-red-600">{erro}</div>;
+  if (!p) return <div className="bg-surface rounded-xl border border-line p-10 text-center text-sm text-subtle">Calculando a projeção…</div>;
 
   return (
     <div className="space-y-5">
       <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {p.horizontes.map(h => (
-          <div key={h.dias} className="bg-white p-4 rounded-xl border border-line shadow-sm">
+          <div key={h.dias} className="bg-surface p-4 rounded-xl border border-line shadow-sm">
             <p className="text-[12px] font-medium text-muted">Próximos {h.dias} dias · até {dm(h.ate)}</p>
-            <p className={`text-xl font-bold mt-1 ${h.saldo < 0 ? 'text-red-600' : 'text-navy'}`}>{h.saldo < 0 ? '−' : '+'}{BRL(Math.abs(h.saldo))}</p>
+            <p className={`text-xl font-bold mt-1 ${h.saldo < 0 ? 'text-red-600' : 'text-title'}`}>{h.saldo < 0 ? '−' : '+'}{BRL(Math.abs(h.saldo))}</p>
             <p className="text-[11px] text-muted mt-1">
               <span className="inline-block w-2 h-2 rounded-sm mr-1 align-middle" style={{ background: COR_ENTRADA }} />entradas {BRL(h.entradas)}
               <span className="inline-block w-2 h-2 rounded-sm ml-3 mr-1 align-middle" style={{ background: COR_SAIDA }} />saídas {BRL(h.saidas)}
@@ -65,9 +65,9 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
         ))}
       </section>
 
-      <section className="bg-white rounded-xl border border-line shadow-sm p-4">
+      <section className="bg-surface rounded-xl border border-line shadow-sm p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <p className="text-xs font-bold text-navy">Entradas e saídas previstas por semana</p>
+          <p className="text-xs font-bold text-title">Entradas e saídas previstas por semana</p>
           <div className="flex items-center gap-4 text-[11px] text-muted">
             <span><span className="inline-block w-2.5 h-2.5 rounded-sm mr-1 align-middle" style={{ background: COR_ENTRADA }} />Entradas (a receber)</span>
             <span><span className="inline-block w-2.5 h-2.5 rounded-sm mr-1 align-middle" style={{ background: COR_SAIDA }} />Saídas (a pagar + OPs)</span>
@@ -77,7 +77,7 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
         {verTabela ? <TabelaSemanas semanas={p.semanas} /> : (
           <>
             <GraficoEntradasSaidas semanas={p.semanas} />
-            <p className="text-xs font-bold text-navy mt-5 mb-1">Saldo acumulado previsto (variação a partir de hoje)</p>
+            <p className="text-xs font-bold text-title mt-5 mb-1">Saldo acumulado previsto (variação a partir de hoje)</p>
             <GraficoSaldo semanas={p.semanas} />
           </>
         )}
@@ -86,7 +86,7 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
       <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <Lista titulo="Maiores entradas · 30 dias" itens={p.maiores_entradas_30d} vazio={p.fonte_recebimentos === 'EXTERNA' ? 'Recebimentos desta empresa vêm de fonte externa.' : 'Nada a receber nos próximos 30 dias.'} />
         <Lista titulo="Maiores saídas · 30 dias" itens={p.maiores_saidas_30d} vazio="Nada a pagar nos próximos 30 dias." />
-        <div className="bg-white rounded-xl border border-line shadow-sm p-4">
+        <div className="bg-surface rounded-xl border border-line shadow-sm p-4">
           <p className="text-[12px] font-medium text-subtle mb-2">Saídas por centro · 30 dias</p>
           {p.saidas_por_centro_30d.length === 0 ? <p className="text-xs text-muted">—</p> : (
             <ul className="space-y-1.5">
@@ -119,7 +119,7 @@ export default function Caixa({ accessToken, empresaId }: { accessToken: string;
 
 function Lista({ titulo, itens, vazio }: { titulo: string; itens: { nome: string; valor: number; data: string; origem: string }[]; vazio: string }) {
   return (
-    <div className="bg-white rounded-xl border border-line shadow-sm p-4">
+    <div className="bg-surface rounded-xl border border-line shadow-sm p-4">
       <p className="text-[12px] font-medium text-subtle mb-2">{titulo}</p>
       {itens.length === 0 ? <p className="text-xs text-muted">{vazio}</p> : (
         <ul className="space-y-1.5">
@@ -147,7 +147,7 @@ function TabelaSemanas({ semanas }: { semanas: Semana[] }) {
               <td className="py-1.5 pr-3 text-right text-ink">{BRL(s.entradas)}</td>
               <td className="py-1.5 pr-3 text-right text-ink">{BRL(s.saidas)}</td>
               <td className={`py-1.5 pr-3 text-right ${s.saldo_semana < 0 ? 'text-red-600' : 'text-ink'}`}>{BRL(s.saldo_semana)}</td>
-              <td className={`py-1.5 text-right font-semibold ${s.saldo_acumulado < 0 ? 'text-red-600' : 'text-navy'}`}>{BRL(s.saldo_acumulado)}</td>
+              <td className={`py-1.5 text-right font-semibold ${s.saldo_acumulado < 0 ? 'text-red-600' : 'text-title'}`}>{BRL(s.saldo_acumulado)}</td>
             </tr>
           ))}
         </tbody>
@@ -226,7 +226,7 @@ function GraficoSaldo({ semanas }: { semanas: Semana[] }) {
         <svg viewBox={`0 0 ${L} ${alt}`} className="w-full h-auto" role="img" aria-label="Saldo acumulado previsto por semana">
           {[maxV, (maxV + minV) / 2, minV].map((v, i) => (
             <g key={i}>
-              <line x1={ESQ} x2={L - DIR} y1={y(v)} y2={y(v)} stroke="#e2e8f0" strokeWidth={0.75} />
+              <line x1={ESQ} x2={L - DIR} y1={y(v)} y2={y(v)} stroke="#94a3b8" strokeOpacity={0.35} strokeWidth={0.75} />
               <text x={ESQ - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#64748b">{compacto(v)}</text>
             </g>
           ))}

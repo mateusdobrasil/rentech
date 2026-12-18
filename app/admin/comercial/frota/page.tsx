@@ -240,7 +240,7 @@ export default function ComercialFrotaPage() {
         {loading ? (
           <div className="text-center py-12 text-subtle font-semibold text-sm">Carregando frota...</div>
         ) : veiculos.length === 0 ? (
-          <div className="text-center py-12 text-subtle font-semibold text-sm bg-white rounded-lg border border-dashed border-line-strong">Nenhum veículo disponível para visualização no momento.</div>
+          <div className="text-center py-12 text-subtle font-semibold text-sm bg-surface rounded-lg border border-dashed border-line-strong">Nenhum veículo disponível para visualização no momento.</div>
         ) : (
           <div className="flex flex-col md:flex-row gap-5 flex-grow min-h-0">
             {/* SIDEBAR: busca, filtros e lista de veículos */}
@@ -248,13 +248,13 @@ export default function ComercialFrotaPage() {
               <input
                 type="text"
                 placeholder="Buscar..."
-                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
               />
               <div className="flex gap-2">
                 <select
-                  className="flex-1 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="flex-1 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroStatus}
                   onChange={(e) => setFiltroStatus(e.target.value)}
                 >
@@ -262,7 +262,7 @@ export default function ComercialFrotaPage() {
                   {STATUS_VEICULO.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
                 <select
-                  className="flex-1 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                  className="flex-1 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   value={filtroPropriedade}
                   onChange={(e) => setFiltroPropriedade(e.target.value)}
                 >
@@ -271,7 +271,7 @@ export default function ComercialFrotaPage() {
                 </select>
               </div>
               <select
-                className="text-[13px] cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="text-[13px] cursor-pointer disabled:cursor-not-allowed h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                 value={filtroEmpresaId ?? ''}
                 onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                 disabled={empresasCatalogoVisivel.length <= 1}
@@ -280,7 +280,7 @@ export default function ComercialFrotaPage() {
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
               </select>
 
-              <div className="bg-white rounded-lg border border-line shadow-sm overflow-y-auto flex-grow max-h-[70vh] md:max-h-none divide-y divide-surface-muted">
+              <div className="bg-surface rounded-lg border border-line shadow-sm overflow-y-auto flex-grow max-h-[70vh] md:max-h-none divide-y divide-surface-muted">
                 {veiculosFiltrados.length === 0 ? (
                   <p className="text-center text-subtle text-xs font-semibold p-6">Nenhum veículo encontrado.</p>
                 ) : (
@@ -304,7 +304,7 @@ export default function ComercialFrotaPage() {
                         })()}
                       </span>
                       <div className="min-w-0 flex-grow">
-                        <p className="font-medium text-navy text-xs truncate">{v.apelido}</p>
+                        <p className="font-medium text-title text-xs truncate">{v.apelido}</p>
                         <p className="text-[12px] text-muted font-medium">{v.placa}</p>
                       </div>
                       <span className={`text-[11px] font-medium px-1.5 py-0.5 rounded-full border flex-shrink-0 ${COR_STATUS[v.status] || COR_STATUS['INATIVO']}`}>{v.status}</span>
@@ -315,7 +315,7 @@ export default function ComercialFrotaPage() {
             </div>
 
             {/* FICHA COMPLETA DO VEÍCULO SELECIONADO */}
-            <div className="flex-grow bg-white rounded-xl border border-line shadow-sm overflow-y-auto">
+            <div className="flex-grow bg-surface rounded-xl border border-line shadow-sm overflow-y-auto">
               {!veiculoDetalhe ? (
                 <div className="h-full flex items-center justify-center text-subtle text-sm font-semibold p-12 text-center">Selecione um veículo na lista ao lado para ver a ficha completa.</div>
               ) : (
@@ -336,7 +336,7 @@ function Campo({ label, valor }: { label: string; valor?: string | number | null
   return (
     <div>
       <span className="block text-[12px] font-medium text-subtle mb-0.5">{label}</span>
-      <span className="block text-sm font-semibold text-navy">{valor || valor === 0 ? valor : '—'}</span>
+      <span className="block text-sm font-semibold text-title">{valor || valor === 0 ? valor : '—'}</span>
     </div>
   );
 }
@@ -353,7 +353,7 @@ function FichaVeiculo({ veiculo, documentos, empresasCatalogo }: { veiculo: Veic
         <div className="flex items-center gap-3">
           <span className="text-4xl">{comIcones(ICONE_TIPO[veiculo.tipo] || <><Icone emoji="🚙" /></>)}</span>
           <div>
-            <h2 className="font-bold text-navy text-lg">{veiculo.apelido}</h2>
+            <h2 className="font-bold text-title text-lg">{veiculo.apelido}</h2>
             <p className="text-xs text-muted font-semibold">{veiculo.placa} · {veiculo.tipo}</p>
           </div>
         </div>

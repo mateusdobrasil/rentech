@@ -4,8 +4,9 @@
 // A escolha fica no navegador (localStorage), vale pra todas as telas do
 // /admin e é aplicada antes da primeira pintura pelo script de app/layout.tsx
 // (sem "piscar" claro ao abrir uma página). O escuro é a classe tema-escuro no
-// <html> — ver app/globals.css: inverte a tela inteira e devolve fotos, logos,
-// QR codes e a barra do topo às cores originais. Fora do /admin (site, portal
+// <html> — ver app/globals.css: paleta escura própria (as cores do padrão e a
+// escala do Tailwind ganham valores escuros); fotos e emojis ficam como são, e
+// [data-tema-original] mantém as cores do claro. Fora do /admin (site, portal
 // do funcionário, login) o tema não se aplica.
 export type TemaTela = 'claro' | 'escuro';
 

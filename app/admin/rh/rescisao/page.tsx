@@ -226,27 +226,27 @@ export default function RescisaoPage() {
 
       <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Em andamento</p>
             <p className={`text-2xl font-bold ${totais.emAndamento > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totais.emAndamento}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Homologadas no mês</p>
-            <p className="text-2xl font-bold text-navy">{totais.homologadasNoMes}</p>
+            <p className="text-2xl font-bold text-title">{totais.homologadasNoMes}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Folha própria</p>
             <p className="text-2xl font-bold text-indigo-600">{totais.proprio}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+          <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
             <p className="text-[12px] font-medium text-subtle mb-1">Folha contabilidade</p>
             <p className="text-2xl font-bold text-muted">{totais.contabilidade}</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
+        <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <input type="text" placeholder="Buscar funcionário..." value={busca} onChange={e => setBusca(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+            <input type="text" placeholder="Buscar funcionário..." value={busca} onChange={e => setBusca(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <div className="flex bg-surface-muted p-1 rounded-lg flex-wrap">
               {(['TODOS', 'EM_ANDAMENTO', 'HOMOLOGADAS', 'CANCELADAS'] as const).map(f => (
                 <button key={f} onClick={() => setFiltro(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtro === f ? 'bg-navy text-white' : 'text-muted'}`}>
@@ -257,7 +257,7 @@ export default function RescisaoPage() {
             {empresasCatalogoVisivel.length > 1 && (
               <select
                 value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)}
-                className="text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               >
                 <option value="TODAS">Todas as empresas</option>
                 {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -265,7 +265,7 @@ export default function RescisaoPage() {
             )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={abrirSepararRecibos} className={`text-[11px] font-bold px-4 py-2.5 rounded-lg border-2 ${elegiveisSeparar ? 'bg-navy border-navy text-white' : 'bg-white border-navy text-navy hover:bg-surface-alt'}`}>
+            <button onClick={abrirSepararRecibos} className={`text-[11px] font-bold px-4 py-2.5 rounded-lg border-2 ${elegiveisSeparar ? 'bg-navy border-navy text-white' : 'bg-surface border-navy text-title hover:bg-surface-alt'}`}>
               <Icone emoji="📄" /> Separar Recibos da Contabilidade
             </button>
             <button onClick={abrirModal} className={botaoCls('primario', 'sm')}>
@@ -288,7 +288,7 @@ export default function RescisaoPage() {
           </div>
         )}
 
-        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
             <div className="p-16 text-center text-subtle font-semibold">Carregando rescisões...</div>
           ) : linhasFiltradas.length === 0 ? (
@@ -309,9 +309,9 @@ export default function RescisaoPage() {
                 </thead>
                 <tbody>
                   {linhasFiltradas.map((r, idx) => (
-                    <tr key={r.id} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-white'} border-b border-line`}>
+                    <tr key={r.id} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface'} border-b border-line`}>
                       <td className="px-3 py-2.5">
-                        <span className="font-bold text-navy block">{r.funcionario_nome}</span>
+                        <span className="font-bold text-title block">{r.funcionario_nome}</span>
                         {empresasCatalogoVisivel.length > 1 && (
                           <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(r.empresa_id)}`}>
                             <Icone emoji="🏭" /> {nomeEmpresa(r.empresa_id)}
@@ -333,7 +333,7 @@ export default function RescisaoPage() {
                           <span className="block mt-1 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-emerald-100 text-emerald-700"><Icone emoji="💰" /> Paga</span>
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-right tabular-nums font-bold text-navy">{r.tipo_folha === 'PROPRIO' ? fmtMoeda(r.valor_total_liquido) : '—'}</td>
+                      <td className="px-3 py-2.5 text-right tabular-nums font-bold text-title">{r.tipo_folha === 'PROPRIO' ? fmtMoeda(r.valor_total_liquido) : '—'}</td>
                       <td className="px-3 py-2.5 text-center">
                         <button onClick={() => router.push(`/admin/rh/rescisao/${r.id}`)} className={botaoCls('primario', 'sm')}>Abrir →</button>
                       </td>
@@ -349,12 +349,12 @@ export default function RescisaoPage() {
       {/* Modal: Nova Rescisão */}
       {modalAberto && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setModalAberto(false)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
-            <h2 className="text-base font-semibold text-navy mb-4">Nova Rescisão</h2>
+          <div className="bg-surface rounded-xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-title mb-4">Nova Rescisão</h2>
             <div className="space-y-3">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Funcionário</label>
-                <select value={nFunc} onChange={e => mudarFuncionario(e.target.value)} disabled={carregandoFuncionarios} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={nFunc} onChange={e => mudarFuncionario(e.target.value)} disabled={carregandoFuncionarios} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">{carregandoFuncionarios ? 'Carregando...' : '— Selecione —'}</option>
                   {funcionarios.map(f => <option key={f.nome} value={f.nome}>{f.nome}{f.cargo ? ` (${f.cargo})` : ''}</option>)}
                 </select>
@@ -369,28 +369,28 @@ export default function RescisaoPage() {
                 {funcionarioSelecionado?.dataDesligamento && (
                   <p className="text-[11px] font-semibold text-amber-600 mb-1"><Icone emoji="⚠" /> Preenchida a partir da ficha do funcionário — ajuste se necessário.</p>
                 )}
-                <input type="date" value={nData} onChange={e => setNData(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="date" value={nData} onChange={e => setNData(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Motivo</label>
-                <select value={nMotivo} onChange={e => mudarMotivo(e.target.value as MotivoRescisao)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={nMotivo} onChange={e => mudarMotivo(e.target.value as MotivoRescisao)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   {MOTIVOS.map(m => <option key={m.value} value={m.value}>{m.label}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Aviso prévio</label>
-                <select value={nAviso} onChange={e => setNAviso(e.target.value as TipoAvisoPrevio)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={nAviso} onChange={e => setNAviso(e.target.value as TipoAvisoPrevio)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   {opcoesAvisoPrevio(nMotivo).map(a => <option key={a} value={a}>{AVISO_LABEL[a]}</option>)}
                 </select>
               </div>
               {funcionarioSelecionado?.tipoFolha === 'PROPRIO' && (
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Base salarial do cálculo</label>
-                  <select value={nBase} onChange={e => setNBase(e.target.value as BaseSalarialRescisao)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                  <select value={nBase} onChange={e => setNBase(e.target.value as BaseSalarialRescisao)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                     {BASES_SALARIAIS.map(b => <option key={b.value} value={b.value}>{b.label}</option>)}
                   </select>
                   <p className="text-[11px] font-semibold text-muted mt-1">
-                    Folha: {fmtMoeda(funcionarioSelecionado.salarioFolha)} • Contrato: {fmtMoeda(funcionarioSelecionado.salarioContrato)} • Base escolhida: <strong className="text-navy">{fmtMoeda(valorBaseSalarial(nBase, funcionarioSelecionado.salarioFolha, funcionarioSelecionado.salarioContrato))}</strong>
+                    Folha: {fmtMoeda(funcionarioSelecionado.salarioFolha)} • Contrato: {fmtMoeda(funcionarioSelecionado.salarioContrato)} • Base escolhida: <strong className="text-title">{fmtMoeda(valorBaseSalarial(nBase, funcionarioSelecionado.salarioFolha, funcionarioSelecionado.salarioContrato))}</strong>
                   </p>
                 </div>
               )}

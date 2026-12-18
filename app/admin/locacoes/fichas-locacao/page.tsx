@@ -77,37 +77,37 @@ export default function FichasLocacaoPage() {
       <div className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div className="bg-white p-4 rounded-xl border border-line shadow-sm">
-              <p className="text-2xl font-bold text-navy">{dados ? dados.indicadores.abertasProprias : '—'}</p>
+            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm">
+              <p className="text-2xl font-bold text-title">{dados ? dados.indicadores.abertasProprias : '—'}</p>
               <p className="text-[12px] font-medium text-muted mt-1">Abertas (sistema)</p>
             </div>
-            <div className="bg-white p-4 rounded-xl border border-line shadow-sm">
-              <p className="text-2xl font-bold text-navy">{dados ? dados.indicadores.abertasP2s : '—'}</p>
+            <div className="bg-surface p-4 rounded-xl border border-line shadow-sm">
+              <p className="text-2xl font-bold text-title">{dados ? dados.indicadores.abertasP2s : '—'}</p>
               <p className="text-[12px] font-medium text-muted mt-1">Abertas no P2S</p>
             </div>
-            <div className="col-span-2 bg-white p-4 rounded-xl border border-line shadow-sm text-xs text-muted leading-relaxed">
+            <div className="col-span-2 bg-surface p-4 rounded-xl border border-line shadow-sm text-xs text-muted leading-relaxed">
               A ficha de locação nasce da OS reservada (FR-…) na primeira saída — pela conferência da Expedição ou pelo botão na ficha de reserva. As do P2S aparecem só para consulta.
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-4 flex flex-col md:flex-row gap-3 md:items-center">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-4 flex flex-col md:flex-row gap-3 md:items-center">
             <div className="flex rounded-lg border border-line overflow-hidden text-[11px] font-semibold">
               {([['SISTEMA', 'Do sistema'], ['P2S', 'Histórico P2S'], ['TODAS', 'Todas']] as const).map(([v, r]) => (
-                <button key={v} onClick={() => { setOrigem(v); setPagina(0); }} className={`px-3 py-2 ${origem === v ? 'bg-navy text-white' : 'bg-white text-muted hover:bg-surface-alt'}`}>{r}</button>
+                <button key={v} onClick={() => { setOrigem(v); setPagina(0); }} className={`px-3 py-2 ${origem === v ? 'bg-navy text-white' : 'bg-surface text-muted hover:bg-surface-alt'}`}>{r}</button>
               ))}
             </div>
             <div className="flex rounded-lg border border-line overflow-hidden text-[11px] font-semibold">
               {([['', 'Todas'], ['A', 'Abertas'], ['F', 'Finalizadas']] as const).map(([v, r]) => (
-                <button key={v || 'todas'} onClick={() => { setStatus(v); setPagina(0); }} className={`px-3 py-2 ${status === v ? 'bg-accent text-white' : 'bg-white text-muted hover:bg-surface-alt'}`}>{r}</button>
+                <button key={v || 'todas'} onClick={() => { setStatus(v); setPagina(0); }} className={`px-3 py-2 ${status === v ? 'bg-accent text-white' : 'bg-surface text-muted hover:bg-surface-alt'}`}>{r}</button>
               ))}
             </div>
             <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar por número ou cliente..."
-              className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           </div>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
+          <div className="bg-surface rounded-xl border border-line shadow-sm overflow-hidden">
             <div className="overflow-x-auto relative min-h-[120px]">
-              {carregando && <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10"><div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin" /></div>}
+              {carregando && <div className="absolute inset-0 bg-surface/70 flex items-center justify-center z-10"><div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin" /></div>}
               <table className={tab.tabela}>
                 <thead>
                   <tr className={tab.cabecalho}>
@@ -124,7 +124,7 @@ export default function FichasLocacaoPage() {
                   {fichas.map(f => (
                     <tr key={f.id} onClick={() => router.push(`/admin/locacoes/fichas-locacao/${f.id}`)} className="border-t border-line hover:bg-surface-alt cursor-pointer">
                       <td className="px-3 py-2.5 whitespace-nowrap">
-                        <span className="font-bold text-navy">{f.numero}</span>
+                        <span className="font-bold text-title">{f.numero}</span>
                         <span className={`ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(f.empresa_id)}`}>{f.origem === 'P2S' ? 'P2S' : 'SIS'}</span>
                       </td>
                       <td className="px-3 py-2.5 whitespace-nowrap text-muted">{f.os || '—'}</td>

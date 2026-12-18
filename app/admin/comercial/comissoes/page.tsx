@@ -45,7 +45,7 @@ function EditorRegra({ t, salvando, onSalvar, onMudar }: { t: any; salvando: boo
     <div className={`border rounded-lg p-4 ${t.ativo ? 'border-line' : 'border-dashed border-line-strong opacity-70'}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="font-semibold text-navy text-sm">{t.vendedor}</p>
+          <p className="font-semibold text-title text-sm">{t.vendedor}</p>
           {t.atualizado_por && <p className="text-[11px] text-subtle">alterado por {t.atualizado_por}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs">
@@ -108,7 +108,7 @@ function TabelaLinhas({ linhas }: { linhas: any[] }) {
           {linhas.map((l, i) => (
             <tr key={`${l.fonte}-${l.titulo_ref}-${l.ficha_chave}-${i}`} className="border-b border-surface-muted">
               <td className="p-1.5 whitespace-nowrap">{formatarDataBR(l.recebido_em)}</td>
-              <td className="p-1.5 whitespace-nowrap font-semibold text-navy">
+              <td className="p-1.5 whitespace-nowrap font-semibold text-title">
                 {l.ficha_id ? <Link href={`/admin/locacoes/reservas/${l.ficha_id}`} className="hover:underline">{l.ficha_numero}</Link> : l.ficha_numero}
                 {l.rateio && <span className="ml-1 text-[11px] font-bold px-1 py-0.5 rounded bg-surface-muted text-muted" title="Título com mais de uma ficha: rateado pelo valor das fichas">rateio</span>}
                 {Number(l.valor_sublocacao) > 0 && <span className="ml-1 text-[11px] font-bold px-1 py-0.5 rounded bg-violet-100 text-violet-700 whitespace-nowrap" title={`Consta sublocação na ficha (${l.sublocacoes || ''}): comissão sobre o valor cobrado menos o custo de ${formatarMoeda(Number(l.valor_sublocacao))}`}><Icone emoji="🤝" /> sublocação</span>}
@@ -116,9 +116,9 @@ function TabelaLinhas({ linhas }: { linhas: any[] }) {
               <td className="p-1.5 min-w-[160px]">{l.cliente}</td>
               <td className="p-1.5"><span className={`text-[11px] font-medium px-1.5 py-0.5 rounded ${l.fonte === 'P2S' ? 'bg-orange-50 text-orange-700 ring-orange-200' : 'bg-blue-50 text-blue-700'}`}>{l.fonte === 'P2S' ? 'P2S' : 'sistema'}</span></td>
               <td className="p-1.5 text-right whitespace-nowrap">{formatarMoeda(Number(l.valor_recebido))}</td>
-              <td className="p-1.5 text-[11px] text-muted min-w-[180px]">{l.pct_locacao_aplicada !== null && l.pct_locacao_aplicada !== undefined ? <><strong className="text-navy">{pct(Number(l.pct_locacao_aplicada))}</strong> · {l.regra_motivo}</> : '—'}</td>
+              <td className="p-1.5 text-[11px] text-muted min-w-[180px]">{l.pct_locacao_aplicada !== null && l.pct_locacao_aplicada !== undefined ? <><strong className="text-title">{pct(Number(l.pct_locacao_aplicada))}</strong> · {l.regra_motivo}</> : '—'}</td>
               <td className="p-1.5 text-right whitespace-nowrap">{pct(Number(l.pct_efetivo))}</td>
-              <td className="p-1.5 text-right whitespace-nowrap font-bold text-navy">{formatarMoeda(Number(l.valor_comissao))}</td>
+              <td className="p-1.5 text-right whitespace-nowrap font-bold text-title">{formatarMoeda(Number(l.valor_comissao))}</td>
             </tr>
           ))}
         </tbody>
@@ -248,7 +248,7 @@ export default function ComissoesPage() {
     setRecarregar(x => x + 1);
   };
 
-  const card = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
+  const card = 'bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6';
 
   return (
     <div className="min-h-screen bg-canvas font-sans text-ink flex flex-col pt-6">
@@ -270,7 +270,7 @@ export default function ComissoesPage() {
               </div>
               <div className="flex items-center gap-2">
                 <button onClick={() => setMes(m => somarMes(m, -1))} className={botaoCls('secundario', 'md')}>‹</button>
-                <input type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="month" value={mes} onChange={e => e.target.value && setMes(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 <button onClick={() => setMes(m => somarMes(m, 1))} className={botaoCls('secundario', 'md')}>›</button>
               </div>
             </div>
@@ -287,16 +287,16 @@ export default function ComissoesPage() {
           {!carregando && painel && aba === 'mes' && (
             <>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div className={card}><p className="text-[12px] font-medium text-muted">Em aberto até {nomeMes(mes)}</p><p className="text-2xl font-bold text-navy mt-1">{formatarMoeda(totalAberto)}</p><p className="text-[11px] text-subtle mt-1">{emAberto.reduce((s, g) => s + g.linhas.length, 0)} recebimento(s)</p></div>
+                <div className={card}><p className="text-[12px] font-medium text-muted">Em aberto até {nomeMes(mes)}</p><p className="text-2xl font-bold text-title mt-1">{formatarMoeda(totalAberto)}</p><p className="text-[11px] text-subtle mt-1">{emAberto.reduce((s, g) => s + g.linhas.length, 0)} recebimento(s)</p></div>
                 <div className={card}><p className="text-[12px] font-medium text-muted">Fechado em {nomeMes(mes)}</p><p className="text-2xl font-bold text-emerald-700 mt-1">{formatarMoeda(totalFechado)}</p><p className="text-[11px] text-subtle mt-1">{fechamentos.filter(f => f.status === 'PAGO').length} de {fechamentos.length} pago(s)</p></div>
-                <div className={card}><p className="text-[12px] font-medium text-muted">Comissões contam a partir de</p><p className="text-2xl font-bold text-navy mt-1">{formatarDataBR(painel.inicio)}</p><p className="text-[11px] text-subtle mt-1">recebimentos anteriores ficam fora</p></div>
+                <div className={card}><p className="text-[12px] font-medium text-muted">Comissões contam a partir de</p><p className="text-2xl font-bold text-title mt-1">{formatarDataBR(painel.inicio)}</p><p className="text-[11px] text-subtle mt-1">recebimentos anteriores ficam fora</p></div>
               </div>
 
               {mes < String(painel.inicio).slice(0, 7) && <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 text-xs">Este mês é anterior ao início das comissões ({formatarDataBR(painel.inicio)}).</div>}
 
               <div className={card}>
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-2">
-                  <h2 className="text-sm font-semibold text-navy">Em aberto</h2>
+                  <h2 className="text-sm font-semibold text-title">Em aberto</h2>
                   {gestao && <button onClick={fechar} disabled={salvando || !fechaveis.length || mesFuturo} className={botaoCls('sucesso', 'sm')}><Icone emoji="🔒" /> Fechar {nomeMes(mes)}</button>}
                 </div>
                 <p className="text-[11px] text-subtle mb-3">Recebimentos até o fim do mês ainda não fechados (inclui sobras de meses anteriores). Muda se a ficha, o recebimento ou a % mudar — o fechamento congela.</p>
@@ -307,12 +307,12 @@ export default function ComissoesPage() {
                     return (
                       <div key={chave} className="border border-line rounded-lg p-3">
                         <button onClick={() => setAberto(aberto === chave ? null : chave)} className="w-full flex flex-wrap justify-between items-center gap-2 text-left">
-                          <span className="font-semibold text-navy text-sm">{aberto === chave ? '▾' : '▸'} {g.vendedor}
+                          <span className="font-semibold text-title text-sm">{aberto === chave ? '▾' : '▸'} {g.vendedor}
                             {g.jaFechadoNoMes && <span className="ml-2 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-surface-muted text-muted normal-case">já fechado neste mês — entra no próximo</span>}
                             {g.deMesesAnteriores > 0 && <span className="ml-2 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-amber-100 text-amber-700 normal-case">{g.deMesesAnteriores} de mês anterior</span>}
                             <SeloSublocacao linhas={g.linhas} />
                           </span>
-                          <span className="text-xs text-muted">{g.linhas.length} receb. · {formatarMoeda(g.recebido)} → <strong className="text-navy text-sm">{formatarMoeda(g.comissao)}</strong></span>
+                          <span className="text-xs text-muted">{g.linhas.length} receb. · {formatarMoeda(g.recebido)} → <strong className="text-title text-sm">{formatarMoeda(g.comissao)}</strong></span>
                         </button>
                         {aberto === chave && <TabelaLinhas linhas={g.linhas} />}
                       </div>
@@ -323,7 +323,7 @@ export default function ComissoesPage() {
 
               <div className={card}>
                 <div className="flex flex-col md:flex-row justify-between md:items-center gap-2 mb-3">
-                  <h2 className="text-sm font-semibold text-navy">Fechamentos de {nomeMes(mes)}</h2>
+                  <h2 className="text-sm font-semibold text-title">Fechamentos de {nomeMes(mes)}</h2>
                   {gestao && fechamentos.length > 0 && (
                     <label className="flex items-center gap-2 text-[12px] font-medium text-muted" title="Assinatura em modo teste (sandbox da Autentique): nada é enviado ao vendedor, você recebe o link">
                       <input type="checkbox" checked={modoTeste} onChange={e => setModoTeste(e.target.checked)} className="w-4 h-4" /> Assinatura em modo teste
@@ -338,7 +338,7 @@ export default function ComissoesPage() {
                     return (
                       <div key={chave} className="border border-line rounded-lg p-3">
                         <div className="flex flex-wrap justify-between items-center gap-2">
-                          <button onClick={() => setAberto(aberto === chave ? null : chave)} className="text-left font-bold text-navy text-sm">
+                          <button onClick={() => setAberto(aberto === chave ? null : chave)} className="text-left font-bold text-title text-sm">
                             {aberto === chave ? '▾' : '▸'} {f.vendedor}
                             <span className={`ml-2 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${f.status === 'PAGO' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-blue-50 text-blue-700 ring-blue-200'}`}>{f.status === 'PAGO' ? `pago${f.pago_em ? ` em ${new Date(f.pago_em).toLocaleDateString('pt-BR')}` : ''}` : 'fechado'}</span>
                             {f.assinatura_status && <span className={`ml-2 inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset normal-case ${ASSIN[f.assinatura_status]?.cor || ''}`}><Icone emoji="✍️" /> {ASSIN[f.assinatura_status]?.rotulo || f.assinatura_status}{f.assinatura_sandbox ? ' (teste)' : ''}</span>}
@@ -346,7 +346,7 @@ export default function ComissoesPage() {
                             <SeloSublocacao linhas={f.lancamentos} />
                           </button>
                           <div className="flex flex-wrap items-center justify-end gap-2">
-                            <span className="text-xs text-muted">{f.qtd_lancamentos} receb. · {formatarMoeda(Number(f.valor_recebido))} → <strong className="text-navy text-sm">{formatarMoeda(Number(f.valor_comissao))}</strong></span>
+                            <span className="text-xs text-muted">{f.qtd_lancamentos} receb. · {formatarMoeda(Number(f.valor_recebido))} → <strong className="text-title text-sm">{formatarMoeda(Number(f.valor_comissao))}</strong></span>
                             <button onClick={() => baixarDemonstrativo(f)} disabled={salvando} className={botaoCls('secundario', 'sm')}><Icone emoji="📄" /> Demonstrativo</button>
                             {f.assinatura_status === 'ASSINADO' && f.pdf_assinado_path && <button onClick={() => acaoAssinatura(f, 'baixar')} disabled={salvando} className={botaoCls('secundario', 'sm')}><Icone emoji="⬇" /> Assinado</button>}
                             {gestao && f.status === 'FECHADO' && (
@@ -404,7 +404,7 @@ export default function ComissoesPage() {
                               const l0 = ls[0];
                               return (
                                 <tr key={l0.ficha_chave} className={tab.linha}>
-                                  <td className="p-1.5 whitespace-nowrap font-semibold text-navy">
+                                  <td className="p-1.5 whitespace-nowrap font-semibold text-title">
                                     {l0.ficha_id ? <Link href={`/admin/locacoes/reservas/${l0.ficha_id}`} className="hover:underline">{l0.ficha_numero}</Link> : l0.ficha_numero}
                                     {Number(l0.valor_sublocacao) > 0 && <span className="ml-1 text-[11px] font-bold px-1 py-0.5 rounded bg-violet-100 text-violet-700" title={`Sublocação ${l0.sublocacoes || ''}: custo ${formatarMoeda(Number(l0.valor_sublocacao))} abatido`}><Icone emoji="🤝" /></span>}
                                   </td>
@@ -414,7 +414,7 @@ export default function ComissoesPage() {
                                   <td className="p-1.5 text-right whitespace-nowrap">{formatarMoeda(Number(l0.os_faturado))}</td>
                                   <td className="p-1.5 text-right whitespace-nowrap">{formatarMoeda(Number(l0.os_pago))}</td>
                                   <td className="p-1.5 text-sky-700 font-semibold whitespace-nowrap">{l0.motivo_espera}</td>
-                                  <td className="p-1.5 text-right whitespace-nowrap font-bold text-navy">{formatarMoeda(ls.reduce((s, l) => s + Number(l.valor_comissao), 0))}</td>
+                                  <td className="p-1.5 text-right whitespace-nowrap font-bold text-title">{formatarMoeda(ls.reduce((s, l) => s + Number(l.valor_comissao), 0))}</td>
                                 </tr>
                               );
                             })}
@@ -457,7 +457,7 @@ export default function ComissoesPage() {
 
           {!carregando && painel && aba === 'taxas' && gestao && (
             <div className={card}>
-              <h2 className="text-sm font-semibold text-navy mb-1">Regra de comissão por vendedor</h2>
+              <h2 className="text-sm font-semibold text-title mb-1">Regra de comissão por vendedor</h2>
               <p className="text-xs text-muted mb-4">
                 <strong>% cheia de locação</strong> = preço da tabela padrão e todos os dias do evento cobrados. Deu desconto sobre a tabela → vale a % da <strong>faixa de desconto</strong>.
                 Cobrou menos dias que o evento → tira os pontos da <strong>faixa de prazo</strong>. Acima da última faixa vale a última. Serviços: % própria; frete não comissiona.
@@ -472,7 +472,7 @@ export default function ComissoesPage() {
               <div className="mt-6 border-t border-line pt-4 flex flex-wrap items-end gap-3">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Comissões contam a partir de</label>
-                  <input type="date" value={inicio} onChange={e => setInicio(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="date" value={inicio} onChange={e => setInicio(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <button disabled={salvando || !inicio} onClick={async () => {
                   setSalvando(true);

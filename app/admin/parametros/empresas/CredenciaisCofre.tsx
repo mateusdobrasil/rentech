@@ -85,10 +85,10 @@ function CartaoServico({ servico, situacao, empresaId, accessToken, podeGravar, 
   const configurados = servico.campos.filter(c => situacao(c.nome)?.origem).length;
   const [aberto, setAberto] = useState(false);
   return (
-    <div className="bg-white border border-line rounded-lg overflow-hidden">
+    <div className="bg-surface border border-line rounded-lg overflow-hidden">
       <button onClick={() => setAberto(a => !a)} className="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-surface-alt">
         <div>
-          <p className="text-sm font-bold text-navy"><Icone emoji={servico?.icone} /> {servico.titulo}</p>
+          <p className="text-sm font-bold text-title"><Icone emoji={servico?.icone} /> {servico.titulo}</p>
           <p className="text-[11px] text-muted">{servico.usadoEm}</p>
         </div>
         <span className={`text-[11px] font-semibold whitespace-nowrap ${configurados === servico.campos.length ? 'text-emerald-600' : configurados ? 'text-amber-600' : 'text-subtle'}`}>
@@ -135,7 +135,7 @@ function LinhaCampo({ campo, s, empresaId, accessToken, podeGravar, onMudou }: {
     <div className="p-4 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs font-bold text-navy">{campo.rotulo} <Selo s={s} /></p>
+          <p className="text-xs font-bold text-title">{campo.rotulo} <Selo s={s} /></p>
           {s?.origem === 'COFRE' && (
             <p className="text-[11px] text-muted break-all"><span className="font-mono">{s.dica}</span> · {s.atualizadoPor || '—'} em {dataBR(s.atualizadoEm)}</p>
           )}
@@ -158,7 +158,7 @@ function LinhaCampo({ campo, s, empresaId, accessToken, podeGravar, onMudou }: {
             <input
               type={campo.tipo === 'segredo' ? 'password' : 'text'} value={valor} onChange={e => setValor(e.target.value)}
               autoComplete="new-password" spellCheck={false} placeholder={campo.tipo === 'segredo' ? 'Cole o novo valor' : 'Valor'}
-              className="flex-1 text-[13px] font-mono h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+              className="flex-1 text-[13px] font-mono h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
             />
           )}
           <div className="flex gap-2">
@@ -203,10 +203,10 @@ function CartaoCertificado({ servico, situacao, empresaId, accessToken, podeGrav
   };
 
   return (
-    <div className="bg-white border border-line rounded-lg p-4 space-y-3">
+    <div className="bg-surface border border-line rounded-lg p-4 space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-bold text-navy"><Icone emoji={servico?.icone} /> {servico.titulo} <Selo s={pfx} /></p>
+          <p className="text-sm font-bold text-title"><Icone emoji={servico?.icone} /> {servico.titulo} <Selo s={pfx} /></p>
           <p className="text-[11px] text-muted">{servico.usadoEm}</p>
           {pfx?.origem === 'COFRE' && meta.titular && (
             <p className={`text-xs font-semibold mt-1 ${dias !== null && dias < 30 ? 'text-red-600' : 'text-ink'}`}>
@@ -225,7 +225,7 @@ function CartaoCertificado({ servico, situacao, empresaId, accessToken, podeGrav
       {editando && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input type="file" accept=".pfx,.p12" onChange={e => setArquivo(e.target.files?.[0] || null)} className="text-xs" />
-          <input type="password" value={senha} onChange={e => setSenha(e.target.value)} autoComplete="new-password" placeholder="Senha do certificado" className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          <input type="password" value={senha} onChange={e => setSenha(e.target.value)} autoComplete="new-password" placeholder="Senha do certificado" className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           <p className="sm:col-span-2 text-[11px] text-subtle">O sistema abre o certificado com a senha e confere se o CNPJ é desta empresa e se não venceu antes de gravar.</p>
           <div className="sm:col-span-2 flex gap-2 justify-end">
             <button onClick={() => { setEditando(false); setArquivo(null); setSenha(''); }} className={botaoCls('secundario', 'sm')}>Cancelar</button>

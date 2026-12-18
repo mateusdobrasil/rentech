@@ -207,9 +207,9 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
   return (
     <Modal open={aberto} onClose={onClose} title={titulo || (editando ? (inicial.correcaoMotivo ? '✏️ Corrigir sublocação' : '✏️ Editar sublocação') : '🤝 Nova sublocação')} maxWidthClassName="max-w-4xl"
       footer={<div className="flex flex-col md:flex-row justify-between gap-3 md:items-center">
-        <span className="text-sm font-bold text-navy">Custo: {formatarMoeda(total)}</span>
+        <span className="text-sm font-bold text-title">Custo: {formatarMoeda(total)}</span>
         <div className="flex gap-2 justify-end">
-          <button onClick={onClose} className={`${btn} bg-white border border-line`}>Cancelar</button>
+          <button onClick={onClose} className={`${btn} bg-surface border border-line`}>Cancelar</button>
           <button disabled={ocupado} onClick={salvar} className={`${btn} bg-navy text-white`}>{ocupado ? 'Salvando…' : editando ? (inicial.correcaoMotivo ? 'Salvar correção e reenviar ao Financeiro' : 'Salvar') : confirmado ? 'Salvar confirmada' : 'Salvar como solicitada'}</button>
         </div>
       </div>}>
@@ -253,7 +253,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
       </div>
 
       <div>
-        <p className="text-xs font-semibold text-navy mb-2">Equipamentos</p>
+        <p className="text-xs font-semibold text-title mb-2">Equipamentos</p>
         {travado && <p className="mb-2 text-[11px] text-muted">Já houve entrada do parceiro: dá para corrigir o custo, mas não os equipamentos e as quantidades.</p>}
         <div className="border border-line rounded-lg divide-y divide-line">
           {!itens.length && <p className="p-3 text-xs text-subtle">Busque abaixo o equipamento equivalente do nosso catálogo.</p>}
@@ -283,7 +283,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
       {/* ---------- pagamento negociado com o fornecedor ---------- */}
       <div className="rounded-lg border border-sky-200 bg-sky-50/40 p-4 space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-xs font-semibold text-navy">💳 Pagamento ao fornecedor *</p>
+          <p className="text-xs font-semibold text-title">💳 Pagamento ao fornecedor *</p>
           {origemPagto && <span className="text-[11px] text-muted">Preenchido com {origemPagto} — confira.</span>}
         </div>
         <label className="block text-xs font-semibold">Condição de pagamento combinada *<input value={condicoes} onChange={e => setCondicoes(e.target.value)} placeholder="ex.: 30 dias após a devolução, boleto com NF" className={inp} /></label>
@@ -318,7 +318,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
             <p className="text-xs font-semibold">Vencimentos *</p>
             <div className="flex items-center gap-1 text-[11px] text-muted">
               Dividir o custo em:
-              {[1, 2, 3, 4].map(q => <button key={q} type="button" disabled={total <= 0} onClick={() => dividir(q)} className="rounded border border-line bg-white px-2 py-0.5 font-semibold text-navy disabled:opacity-40">{q}×</button>)}
+              {[1, 2, 3, 4].map(q => <button key={q} type="button" disabled={total <= 0} onClick={() => dividir(q)} className="rounded border border-line bg-surface px-2 py-0.5 font-semibold text-title disabled:opacity-40">{q}×</button>)}
             </div>
           </div>
           {previsao && (
@@ -339,7 +339,7 @@ export default function FormSublocacao({ aberto, onClose, accessToken, inicial, 
             ))}
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <button type="button" onClick={() => setParcelas(prev => [...prev, { vencimento: vencPadrao, valor: reais(Math.max(0, arred(total - somaParcelas))) }])} className="font-semibold text-navy hover:underline">+ Vencimento</button>
+            <button type="button" onClick={() => setParcelas(prev => [...prev, { vencimento: vencPadrao, valor: reais(Math.max(0, arred(total - somaParcelas))) }])} className="font-semibold text-title hover:underline">+ Vencimento</button>
             <span className={Math.abs(somaParcelas - total) > 0.01 ? 'font-semibold text-red-600' : 'text-emerald-700'}>Parcelas: {formatarMoeda(somaParcelas)} de {formatarMoeda(total)}</span>
           </div>
         </div>

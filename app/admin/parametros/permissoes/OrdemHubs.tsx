@@ -81,8 +81,8 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
 
   return (
     <div className="p-4 md:px-8 pb-8 max-w-[1200px] mx-auto w-full space-y-4">
-      <div className="bg-white p-5 rounded-xl shadow-sm border border-line">
-        <h2 className="text-base font-semibold text-navy"><Icone emoji="↕️" /> Ordem dos Hubs</h2>
+      <div className="bg-surface p-5 rounded-xl shadow-sm border border-line">
+        <h2 className="text-base font-semibold text-title"><Icone emoji="↕️" /> Ordem dos Hubs</h2>
         <p className="text-xs text-muted mt-1">
           Escolha o hub e arraste os cartões (ou use ↑ ↓) para a ordem que quiser. A ordem vale para <strong>todos os usuários</strong>; cada um continua vendo só os cartões que a aba Páginas libera para o perfil dele. Cartão novo que entrar no sistema depois aparece no fim, até você reordenar.
         </p>
@@ -93,7 +93,7 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
       <div className="flex flex-wrap gap-2">
         {HUBS.map(h => (
           <button key={h.rota} onClick={() => setHubSel(h.rota)}
-            className={`px-3 py-2 rounded-lg text-[11px] font-bold border transition-colors ${hubSel === h.rota ? 'bg-navy border-navy text-white' : 'bg-white border-line text-ink hover:border-accent'}`}>
+            className={`px-3 py-2 rounded-lg text-[11px] font-bold border transition-colors ${hubSel === h.rota ? 'bg-navy border-navy text-white' : 'bg-surface border-line text-ink hover:border-accent'}`}>
             {h.nome} <span className="opacity-60">({h.modulos.length})</span>
             {personalizada(h.rota) && <span title="Ordem personalizada" className="ml-1"><Icone emoji="✎" /></span>}
             {mudou(h.rota) && <span title="Alteração não salva" className="ml-1 text-amber-400">●</span>}
@@ -103,10 +103,10 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-4">
         {/* lista para ordenar */}
-        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
           <div className="p-4 border-b border-surface-muted flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-sm font-semibold text-navy">{hub.nome}</h3>
+              <h3 className="text-sm font-semibold text-title">{hub.nome}</h3>
               <p className="text-[11px] text-muted">
                 {personalizada(hubSel)
                   ? <>Ordem personalizada{ultimaMudanca[hubSel] ? ` — salva por ${ultimaMudanca[hubSel].por || '—'} em ${new Date(ultimaMudanca[hubSel].em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : ''}</>
@@ -127,17 +127,17 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
                   onDragLeave={() => setSobre(s => (s === i ? null : s))}
                   onDrop={e => { e.preventDefault(); if (arrastando !== null) mover(arrastando, i); setArrastando(null); setSobre(null); }}
                   onDragEnd={() => { setArrastando(null); setSobre(null); }}
-                  className={`flex items-center gap-3 px-4 py-3 bg-white cursor-grab active:cursor-grabbing select-none transition-colors ${arrastando === i ? 'opacity-40' : ''} ${sobre === i && arrastando !== i ? 'bg-blue-50 ring-2 ring-inset ring-accent' : 'hover:bg-surface-alt'}`}>
+                  className={`flex items-center gap-3 px-4 py-3 bg-surface cursor-grab active:cursor-grabbing select-none transition-colors ${arrastando === i ? 'opacity-40' : ''} ${sobre === i && arrastando !== i ? 'bg-blue-50 ring-2 ring-inset ring-accent' : 'hover:bg-surface-alt'}`}>
                   <span className="text-subtle text-lg leading-none" aria-hidden>⋮⋮</span>
                   <span className="w-6 text-center text-xs font-bold text-subtle">{i + 1}</span>
                   <span className="text-xl w-7 text-center"><Icone emoji={m?.icone} /></span>
                   <div className="min-w-0 flex-grow">
-                    <strong className="block text-sm text-navy truncate">{m.titulo}</strong>
+                    <strong className="block text-sm text-title truncate">{m.titulo}</strong>
                     <span className="block text-[11px] text-subtle truncate">{m.link}</span>
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <button type="button" onClick={() => mover(i, i - 1)} disabled={i === 0} aria-label={`Subir ${m.titulo}`} className="px-2 text-xs text-muted hover:text-navy disabled:opacity-20">▲</button>
-                    <button type="button" onClick={() => mover(i, i + 1)} disabled={i === cartoes.length - 1} aria-label={`Descer ${m.titulo}`} className="px-2 text-xs text-muted hover:text-navy disabled:opacity-20">▼</button>
+                    <button type="button" onClick={() => mover(i, i - 1)} disabled={i === 0} aria-label={`Subir ${m.titulo}`} className="px-2 text-xs text-muted hover:text-title disabled:opacity-20">▲</button>
+                    <button type="button" onClick={() => mover(i, i + 1)} disabled={i === cartoes.length - 1} aria-label={`Descer ${m.titulo}`} className="px-2 text-xs text-muted hover:text-title disabled:opacity-20">▼</button>
                   </div>
                 </li>
               ))}
@@ -156,7 +156,7 @@ export default function OrdemHubs({ accessToken }: { accessToken: string }) {
           <p className="text-[12px] font-medium text-muted mb-3">Prévia — como o hub fica para quem vê todos os cartões</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {cartoes.map((m, i) => (
-              <div key={m.link} className={`rounded-lg border-2 p-2.5 bg-white ${m.cor || ''}`}>
+              <div key={m.link} className={`rounded-lg border-2 p-2.5 bg-surface ${m.cor || ''}`}>
                 <div className="flex items-center gap-1.5">
                   <span className="text-[11px] font-bold opacity-50">{i + 1}</span>
                   <span className="text-base"><Icone emoji={m?.icone} /></span>

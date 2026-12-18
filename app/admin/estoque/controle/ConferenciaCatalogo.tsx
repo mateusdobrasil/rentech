@@ -75,23 +75,23 @@ export default function ConferenciaCatalogo({ accessToken }: { accessToken: stri
 
   return (
     <div className="px-4 md:px-8 py-6 space-y-4">
-      <div className="bg-white rounded-lg border border-line p-4 space-y-3">
+      <div className="bg-surface rounded-lg border border-line p-4 space-y-3">
         <p className="text-xs text-ink">
           <b>Uma lista só para o inventário.</b> Ligue cada equipamento desta tela (ficha técnica, simulador, acessórios) ao produto do catálogo de locação.
           A contagem que vale para reservar é a de Estoque → Equipamentos de Locação; a &quot;qtd antiga&quot; aqui é só referência.
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {([['PENDENTES', `Pendentes (${contagem.pendentes})`], ['LIGADOS', `Ligados (${contagem.ligados})`], ['FORA', `Não é de locação (${contagem.fora})`], ['TODOS', `Todos (${contagem.total})`]] as [Filtro, string][]).map(([f, r]) => (
-            <button key={f} onClick={() => setFiltro(f)} className={`text-[11px] font-bold px-3 py-1.5 rounded-full border ${filtro === f ? 'bg-navy text-white border-navy' : 'bg-white text-muted border-line hover:border-accent'}`}>{r}</button>
+            <button key={f} onClick={() => setFiltro(f)} className={`text-[11px] font-bold px-3 py-1.5 rounded-full border ${filtro === f ? 'bg-navy text-white border-navy' : 'bg-surface text-muted border-line hover:border-accent'}`}>{r}</button>
           ))}
-          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar..." className="ml-auto w-full sm:w-56 text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar..." className="ml-auto w-full sm:w-56 text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           {contagem.fortes > 0 && (
             <button onClick={ligarFortes} disabled={ocupado} className={botaoCls('sucesso', 'sm')}><Icone emoji="✔" /> Ligar sugestões fortes ({contagem.fortes})</button>
           )}
         </div>
       </div>
 
-      <div className="bg-white rounded-lg border border-line divide-y divide-surface-muted">
+      <div className="bg-surface rounded-lg border border-line divide-y divide-surface-muted">
         {visiveis.length === 0 && <p className="text-center py-10 text-subtle font-semibold text-xs ">Nada aqui.</p>}
         {visiveis.map(l => (
           <Linha key={l.id} l={l} dados={dados} produtoPorId={produtoPorId} accessToken={accessToken} ocupado={ocupado}
@@ -142,7 +142,7 @@ function Linha({ l, dados, produtoPorId, accessToken, ocupado, gravar, criado }:
     <div className={`p-4 space-y-2 ${l.ativo ? '' : 'opacity-60'}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-bold text-navy">{l.nome}</p>
+          <p className="text-sm font-bold text-title">{l.nome}</p>
           <p className="text-[12px] font-medium text-subtle">{l.categoriaNome}{l.qtdAntiga ? ` · qtd antiga ${l.qtdAntiga}` : ''}{l.ativo ? '' : ' · inativo'}</p>
         </div>
         {ligado ? (

@@ -146,8 +146,8 @@ export default function IndicadoresPage() {
   if (acessoNegado) return <AcessoNegado mensagem="Você não possui permissão para acessar os Indicadores de Utilização." voltarPara="/admin/locacoes" />;
 
   const cartao = (titulo: string, valor: string, sub: string, destaque?: 'vermelho' | 'verde' | 'ambar', onClick?: () => void) => (
-    <button onClick={onClick} disabled={!onClick} className={`text-left bg-white p-4 rounded-xl border shadow-sm min-w-0 ${onClick ? 'hover:shadow-md' : 'cursor-default'} ${destaque === 'vermelho' ? 'border-red-200' : destaque === 'ambar' ? 'border-amber-200' : destaque === 'verde' ? 'border-emerald-200' : 'border-line'}`}>
-      <p className={`text-xl font-bold truncate ${destaque === 'vermelho' ? 'text-red-600' : destaque === 'ambar' ? 'text-amber-600' : destaque === 'verde' ? 'text-emerald-700' : 'text-navy'}`}>{carregando ? '—' : valor}</p>
+    <button onClick={onClick} disabled={!onClick} className={`text-left bg-surface p-4 rounded-xl border shadow-sm min-w-0 ${onClick ? 'hover:shadow-md' : 'cursor-default'} ${destaque === 'vermelho' ? 'border-red-200' : destaque === 'ambar' ? 'border-amber-200' : destaque === 'verde' ? 'border-emerald-200' : 'border-line'}`}>
+      <p className={`text-xl font-bold truncate ${destaque === 'vermelho' ? 'text-red-600' : destaque === 'ambar' ? 'text-amber-600' : destaque === 'verde' ? 'text-emerald-700' : 'text-title'}`}>{carregando ? '—' : valor}</p>
       <p className="text-[12px] font-medium text-muted mt-1">{titulo}</p>
       <p className="text-[11px] text-subtle mt-1 truncate">{carregando ? '' : sub}</p>
     </button>
@@ -163,15 +163,15 @@ export default function IndicadoresPage() {
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-4 flex flex-wrap items-center gap-2">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-4 flex flex-wrap items-center gap-2">
             {empresas.length > 1 && empresas.map(e => (
               <button key={e.id} onClick={() => setEmpresaId(e.id)}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-muted border-line'}`}>{e.nome}</button>
+                className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${empresaId === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>
             ))}
             <div className="flex rounded-lg border border-line-strong overflow-hidden ml-1">
               {PRESETS.map(p => {
                 const ini = somarDias(hoje, -(p.dias - 1));
-                return <button key={p.dias} onClick={() => { setInicio(ini); setFim(hoje); }} className={`px-2.5 py-1.5 text-[11px] font-bold ${inicio === ini && fim === hoje ? 'bg-navy text-white' : 'bg-white text-muted'}`}>{p.rotulo}</button>;
+                return <button key={p.dias} onClick={() => { setInicio(ini); setFim(hoje); }} className={`px-2.5 py-1.5 text-[11px] font-bold ${inicio === ini && fim === hoje ? 'bg-navy text-white' : 'bg-surface text-muted'}`}>{p.rotulo}</button>;
               })}
             </div>
             <input type="date" value={inicio} onChange={e => e.target.value && setInicio(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs" />
@@ -199,19 +199,19 @@ export default function IndicadoresPage() {
             {cartao('Locados sem estoque', String(semEstoque.length), 'sublocação ou saldo errado no P2S', 'vermelho', () => setVisao('semEstoque'))}
           </div>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
             <div className="flex flex-wrap items-center gap-2 mb-4">
               <div className="flex rounded-lg border border-line-strong overflow-hidden">
                 {([['todos', 'Todos'], ['alta', 'Alta demanda'], ['ociosos', 'Ociosos'], ['semEstoque', 'Sem estoque']] as [Visao, string][]).map(([v, r]) => (
-                  <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[11px] font-bold ${visao === v ? 'bg-navy text-white' : 'bg-white text-muted'}`}>{r}</button>
+                  <button key={v} onClick={() => setVisao(v)} className={`px-3 py-1.5 text-[11px] font-bold ${visao === v ? 'bg-navy text-white' : 'bg-surface text-muted'}`}>{r}</button>
                 ))}
               </div>
               <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar equipamento..." className="border border-line-strong rounded-lg px-3 py-1.5 text-xs w-52" />
-              <select value={categoria} onChange={e => setCategoria(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs font-semibold text-navy max-w-[180px]">
+              <select value={categoria} onChange={e => setCategoria(e.target.value)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs font-semibold text-title max-w-[180px]">
                 <option value="">Todas as categorias</option>
                 {categorias.map(c => <option key={c} value={c}>{c}</option>)}
               </select>
-              <select value={ordem} onChange={e => setOrdem(e.target.value as Ordem)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs font-semibold text-navy">
+              <select value={ordem} onChange={e => setOrdem(e.target.value as Ordem)} className="border border-line-strong rounded-lg px-2 py-1.5 text-xs font-semibold text-title">
                 <option value="utilizacao">Ordenar: utilização</option>
                 <option value="receita">Ordenar: receita</option>
                 <option value="retorno">Ordenar: retorno s/ estoque</option>
@@ -239,13 +239,13 @@ export default function IndicadoresPage() {
                       const cor = u === null ? 'bg-line-strong' : u >= 0.8 ? 'bg-emerald-500' : u >= 0.4 ? 'bg-amber-400' : u > 0 ? 'bg-amber-200' : 'bg-line';
                       return (
                         <tr key={l.produto_id} className={tab.linha}>
-                          <td className="px-3 py-2 min-w-[240px]"><p className="font-semibold text-navy">{l.nome}</p><p className="text-[11px] text-subtle">{[l.codigo, l.categoria].filter(Boolean).join(' · ')}</p></td>
+                          <td className="px-3 py-2 min-w-[240px]"><p className="font-semibold text-title">{l.nome}</p><p className="text-[11px] text-subtle">{[l.codigo, l.categoria].filter(Boolean).join(' · ')}</p></td>
                           <td className={`p-2 text-right font-semibold ${l.estoque === 0 ? 'text-red-500' : ''}`}>{l.estoque.toLocaleString('pt-BR')}</td>
                           <td className="px-3 py-2 text-right">{l.locacoes}</td>
                           <td className="px-3 py-2">
                             <div className="flex items-center gap-2">
                               <div className="flex-1 h-2 bg-surface-muted rounded-full overflow-hidden"><div className={`h-full ${cor}`} style={{ width: `${Math.min(100, (u || 0) * 100)}%` }} /></div>
-                              <span className={`w-14 text-right font-bold ${u !== null && u > 1 ? 'text-red-600' : 'text-navy'}`}>{pct(u)}</span>
+                              <span className={`w-14 text-right font-bold ${u !== null && u > 1 ? 'text-red-600' : 'text-title'}`}>{pct(u)}</span>
                             </div>
                           </td>
                           <td className="px-3 py-2 text-right font-semibold whitespace-nowrap">{formatarMoeda(l.receita)}</td>

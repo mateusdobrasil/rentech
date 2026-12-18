@@ -53,7 +53,7 @@ export default function SuspensoesRodizio({ accessToken, onFechar }: { accessTok
 
   return (
     <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="bg-surface rounded-xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
         <div className="bg-navy p-5 flex justify-between items-center text-white flex-shrink-0">
           <div>
             <h3 className="font-bold text-sm"><Icone emoji="🚦" /> Rodízio de São Paulo — suspensões</h3>
@@ -73,18 +73,18 @@ export default function SuspensoesRodizio({ accessToken, onFechar }: { accessTok
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">De</label>
-                <input type="date" value={form.dataInicio} onChange={e => setForm({ ...form, dataInicio: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="date" value={form.dataInicio} onChange={e => setForm({ ...form, dataInicio: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Até</label>
-                <input type="date" value={form.dataFim} onChange={e => setForm({ ...form, dataFim: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="date" value={form.dataFim} onChange={e => setForm({ ...form, dataFim: e.target.value })} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div className="md:col-span-2">
                 <label className="block text-[12px] font-medium text-muted mb-1">Descrição</label>
-                <input type="text" value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} placeholder="Ex.: Fim de ano (Portaria SMT)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="text" value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} placeholder="Ex.: Fim de ano (Portaria SMT)" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
             </div>
-            <label className="flex items-center gap-2 text-[12px] text-navy">
+            <label className="flex items-center gap-2 text-[12px] text-title">
               <input type="checkbox" checked={form.incluiCaminhoes} onChange={e => setForm({ ...form, incluiCaminhoes: e.target.checked })} />
               Também suspende o rodízio de <b>caminhões</b> (no fim de ano normalmente NÃO suspende)
             </label>
@@ -99,7 +99,7 @@ export default function SuspensoesRodizio({ accessToken, onFechar }: { accessTok
               <ul className="space-y-1.5">
                 {lista.map(s => (
                   <li key={s.id} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-alt px-3 py-2">
-                    <div className="text-[12px] text-navy">
+                    <div className="text-[12px] text-title">
                       <b>{fmtData(s.data_inicio)} a {fmtData(s.data_fim)}</b>
                       {s.descricao ? ` · ${s.descricao}` : ''}
                       <span className={`ml-2 text-[11px] font-semibold px-1.5 py-0.5 rounded border ${s.inclui_caminhoes ? 'bg-surface-muted border-line text-muted' : 'bg-amber-50 border-amber-200 text-amber-700'}`}>

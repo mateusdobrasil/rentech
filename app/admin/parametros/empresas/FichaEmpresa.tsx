@@ -136,11 +136,11 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
   const enderecoPrevia = [[s('logradouro'), s('numero')].filter(Boolean).join(', '), s('complemento'), s('bairro'), [s('cidade'), s('uf')].filter(Boolean).join('/'), so(s('cep')).length === 8 ? `CEP ${s('cep')}` : ''].filter(Boolean).join(' - ');
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+    <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 p-5 border-b border-line">
         <div className="flex items-center gap-3 min-w-0">
           <button onClick={onFechar} className="text-xs font-bold text-accent whitespace-nowrap">← Lista</button>
-          <h2 className="text-base font-semibold text-navy truncate">{titulo}</h2>
+          <h2 className="text-base font-semibold text-title truncate">{titulo}</h2>
           {empresa && <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${corSeloEmpresa(empresa.id)}`}>{empresa.nome_curto ? String(empresa.nome_curto) : empresa.nome}</span>}
         </div>
         {aba !== 'credenciais' && (
@@ -152,7 +152,7 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
 
       <div className="flex gap-1 overflow-x-auto px-3 border-b border-line bg-surface-alt">
         {abas.map(a => (
-          <button key={a.id} onClick={() => setAba(a.id)} className={`px-4 py-3 text-[11px] font-bold whitespace-nowrap border-b-2 ${aba === a.id ? 'border-accent text-navy' : 'border-transparent text-subtle hover:text-muted'}`}>{comIcones(a.rotulo)}</button>
+          <button key={a.id} onClick={() => setAba(a.id)} className={`px-4 py-3 text-[11px] font-bold whitespace-nowrap border-b-2 ${aba === a.id ? 'border-accent text-title' : 'border-transparent text-subtle hover:text-muted'}`}>{comIcones(a.rotulo)}</button>
         ))}
       </div>
 
@@ -174,7 +174,7 @@ export default function FichaEmpresa({ empresa, sistema, accessToken, podeCreden
               </div>
             </div>
             <div className="flex items-end">
-              <label className="flex items-center gap-2 font-semibold text-xs text-navy cursor-pointer select-none pb-2">
+              <label className="flex items-center gap-2 font-semibold text-xs text-title cursor-pointer select-none pb-2">
                 <input type="checkbox" checked={f.ativo === true} onChange={e => set('ativo', e.target.checked)} className="w-4 h-4 accent-accent" /> Empresa ativa
               </label>
             </div>

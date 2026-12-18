@@ -376,7 +376,7 @@ export default function FeriasAfastamentosPage() {
       </div>
 
       {/* ABAS */}
-      <div className="px-4 md:px-8 pt-4 flex-shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white">
+      <div className="px-4 md:px-8 pt-4 flex-shrink-0 flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface">
         <div className="flex gap-2">
         <button
           onClick={() => setAba('ferias')}
@@ -400,7 +400,7 @@ export default function FeriasAfastamentosPage() {
         {aba !== 'pagamento' && (
           <select
             value={filtroEmpresa} onChange={e => setFiltroEmpresa(e.target.value)} disabled={empresasCatalogoVisivel.length <= 1}
-            className="mb-2 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+            className="mb-2 text-[13px] cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           >
             {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
           </select>
@@ -413,26 +413,26 @@ export default function FeriasAfastamentosPage() {
       {aba === 'ferias' && (
         <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-            <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Funcionários</p>
-              <p className="text-2xl font-bold text-navy">{totaisFeriasEmpresa.funcionarios}</p>
+              <p className="text-2xl font-bold text-title">{totaisFeriasEmpresa.funcionarios}</p>
             </div>
-            <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Vencidas</p>
               <p className={`text-2xl font-bold ${totaisFeriasEmpresa.vencidas > 0 ? 'text-red-600' : 'text-emerald-600'}`}>{totaisFeriasEmpresa.vencidas}</p>
             </div>
-            <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Vencendo (60d)</p>
               <p className={`text-2xl font-bold ${totaisFeriasEmpresa.vencendo > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisFeriasEmpresa.vencendo}</p>
             </div>
-            <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Agendadas/Em gozo</p>
               <p className="text-2xl font-bold text-indigo-600">{totaisFeriasEmpresa.agendadas}</p>
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
-            <input type="text" placeholder="Buscar funcionário..." value={buscaFerias} onChange={e => setBuscaFerias(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
+            <input type="text" placeholder="Buscar funcionário..." value={buscaFerias} onChange={e => setBuscaFerias(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <div className="flex bg-surface-muted p-1 rounded-lg flex-wrap">
               <button onClick={() => setFiltrosFerias(new Set())} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtrosFerias.size === 0 ? 'bg-navy text-white' : 'text-muted'}`}>
                 Todos
@@ -446,7 +446,7 @@ export default function FeriasAfastamentosPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+          <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
             {loadingFerias ? (
               <div className="p-16 text-center text-subtle font-semibold">Carregando férias...</div>
             ) : linhasFeriasFiltradas.length === 0 ? (
@@ -468,10 +468,10 @@ export default function FeriasAfastamentosPage() {
                     {linhasFeriasFiltradas.map((l, idx) => {
                       const periodos = l.periodos.filter(periodoNosFiltros);
                       const linhas = periodos.length || 1;
-                      const zebra = idx % 2 === 1 ? 'bg-surface-alt' : 'bg-white';
+                      const zebra = idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface';
                       return periodos.length === 0 ? (
                         <tr key={l.nome} className={`${zebra} border-b border-line`}>
-                          <td className="px-3 py-2.5"><span className="font-bold text-navy block">{l.nome}</span><span className="text-[12px] text-subtle font-medium">{l.cargo || '—'}</span>
+                          <td className="px-3 py-2.5"><span className="font-bold text-title block">{l.nome}</span><span className="text-[12px] text-subtle font-medium">{l.cargo || '—'}</span>
                           {empresasCatalogoVisivel.length > 1 && (
                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block ml-1 ${corSeloEmpresa(l.empresaId)}`}>
                               <Icone emoji="🏭" /> {nomeEmpresa(l.empresaId)}
@@ -484,7 +484,7 @@ export default function FeriasAfastamentosPage() {
                           <tr key={`${l.nome}-${p.id}`} className={`${zebra} ${pi === linhas - 1 ? 'border-b border-line' : ''}`}>
                             {pi === 0 && (
                               <td className="px-3 py-2.5 align-top" rowSpan={linhas}>
-                                <span className="font-bold text-navy block">{l.nome}</span>
+                                <span className="font-bold text-title block">{l.nome}</span>
                                 <span className="text-[12px] text-subtle font-medium">{l.cargo || '—'}</span>
                           {empresasCatalogoVisivel.length > 1 && (
                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block ml-1 ${corSeloEmpresa(l.empresaId)}`}>
@@ -542,23 +542,23 @@ export default function FeriasAfastamentosPage() {
       {aba === 'afastamentos' && (
         <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full">
           <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
-            <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Ativos agora</p>
               <p className={`text-2xl font-bold ${totaisAfast.ativos > 0 ? 'text-amber-600' : 'text-emerald-600'}`}>{totaisAfast.ativos}</p>
             </div>
-            <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Encerrados no mês</p>
-              <p className="text-2xl font-bold text-navy">{totaisAfast.encerradosNoMes}</p>
+              <p className="text-2xl font-bold text-title">{totaisAfast.encerradosNoMes}</p>
             </div>
-            <div className="bg-white rounded-xl shadow-sm border border-line p-4 text-center">
+            <div className="bg-surface rounded-xl shadow-sm border border-line p-4 text-center">
               <p className="text-[12px] font-medium text-subtle mb-1">Total no histórico</p>
-              <p className="text-2xl font-bold text-navy">{totaisAfast.total}</p>
+              <p className="text-2xl font-bold text-title">{totaisAfast.total}</p>
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
+          <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-3 mb-4">
             <div className="flex items-center gap-3 flex-wrap">
-              <input type="text" placeholder="Buscar funcionário ou tipo..." value={buscaAfast} onChange={e => setBuscaAfast(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <input type="text" placeholder="Buscar funcionário ou tipo..." value={buscaAfast} onChange={e => setBuscaAfast(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <div className="flex bg-surface-muted p-1 rounded-lg">
                 {(['ATIVO', 'ENCERRADO', 'TODOS'] as const).map(f => (
                   <button key={f} onClick={() => setFiltroAfast(f)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all ${filtroAfast === f ? 'bg-navy text-white' : 'text-muted'}`}>
@@ -572,7 +572,7 @@ export default function FeriasAfastamentosPage() {
             </button>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+          <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
             {loadingAfast ? (
               <div className="p-16 text-center text-subtle font-semibold">Carregando afastamentos...</div>
             ) : afastamentosFiltrados.length === 0 ? (
@@ -593,9 +593,9 @@ export default function FeriasAfastamentosPage() {
                   </thead>
                   <tbody>
                     {afastamentosFiltrados.map((a, idx) => (
-                      <tr key={a.id} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-white'} border-b border-line`}>
+                      <tr key={a.id} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface'} border-b border-line`}>
                         <td className="px-3 py-2.5">
-                          <span className="font-bold text-navy block">{a.funcionario_nome}</span>
+                          <span className="font-bold text-title block">{a.funcionario_nome}</span>
                           <span className="text-[12px] text-subtle font-medium">{a.cargo || '—'}</span>
                           {empresasCatalogoVisivel.length > 1 && (
                             <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded inline-block mt-0.5 ${corSeloEmpresa(a.empresa_id)}`}>
@@ -606,7 +606,7 @@ export default function FeriasAfastamentosPage() {
                         <td className="px-3 py-2.5 text-[11px] font-semibold text-indigo-700 whitespace-nowrap">{a.tipo}</td>
                         <td className="px-3 py-2.5 text-[11px] font-semibold text-muted whitespace-nowrap">{fmtData(a.data_inicio)}</td>
                         <td className="px-3 py-2.5 text-[11px] font-semibold text-muted whitespace-nowrap">{a.data_fim ? fmtData(a.data_fim) : <span className="text-amber-600">em aberto</span>}</td>
-                        <td className="px-3 py-2.5 text-right tabular-nums font-bold text-navy">{a.dias}</td>
+                        <td className="px-3 py-2.5 text-right tabular-nums font-bold text-title">{a.dias}</td>
                         <td className="px-3 py-2.5 text-center whitespace-nowrap">
                           {a.status === 'ATIVO'
                             ? <span className="text-[11px] font-semibold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full ">Ativo</span>
@@ -631,8 +631,8 @@ export default function FeriasAfastamentosPage() {
       {/* Modal: agendar/editar férias */}
       {modalPeriodo && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setModalPeriodo(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
-            <h2 className="text-base font-semibold text-navy mb-1">Agendar férias</h2>
+          <div className="bg-surface rounded-xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-title mb-1">Agendar férias</h2>
             <p className="text-sm text-muted mb-1">{modalPeriodo.nome}</p>
             <p className="text-[12px] text-subtle font-medium mb-4">
               Aquisitivo {fmtData(modalPeriodo.periodo.periodo_aquisitivo_inicio)} — {fmtData(modalPeriodo.periodo.periodo_aquisitivo_fim)}
@@ -655,11 +655,11 @@ export default function FeriasAfastamentosPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Dias de gozo (5–30)</label>
-                  <input type="number" min={5} max={30} value={fDias} onChange={e => setFDias(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="number" min={5} max={30} value={fDias} onChange={e => setFDias(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Abono pecuniário (0–10)</label>
-                  <input type="number" min={0} max={10} value={fAbono} onChange={e => setFAbono(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="number" min={0} max={10} value={fAbono} onChange={e => setFAbono(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
               </div>
               {fDataInicio && Number(fDias) > 0 && (
@@ -669,7 +669,7 @@ export default function FeriasAfastamentosPage() {
               )}
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Observação (opcional)</label>
-                <input type="text" value={fObs} onChange={e => setFObs(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="text" value={fObs} onChange={e => setFObs(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
             </div>
             <div className="flex gap-2 mt-5">
@@ -685,12 +685,12 @@ export default function FeriasAfastamentosPage() {
       {/* Modal: lançar/editar afastamento */}
       {modalAfast && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setModalAfast(false)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <h2 className="text-base font-semibold text-navy mb-4">{editAfastId ? 'Editar afastamento' : 'Lançar afastamento'}</h2>
+          <div className="bg-surface rounded-xl shadow-xl max-w-md w-full p-6 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-title mb-4">{editAfastId ? 'Editar afastamento' : 'Lançar afastamento'}</h2>
             <div className="space-y-3">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Funcionário</label>
-                <select value={aFunc} onChange={e => setAFunc(e.target.value)} disabled={!!editAfastId} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={aFunc} onChange={e => setAFunc(e.target.value)} disabled={!!editAfastId} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">— Selecione —</option>
                   {funcionariosAtivos.map(f => <option key={f.nome_completo} value={f.nome_completo}>{f.nome_completo}</option>)}
                 </select>
@@ -700,13 +700,13 @@ export default function FeriasAfastamentosPage() {
                   <label className="block text-[12px] font-medium text-muted">Tipo</label>
                   <button type="button" onClick={() => setMostrarNovoTipo(!mostrarNovoTipo)} className="text-[11px] font-bold text-indigo-600">+ Novo tipo</button>
                 </div>
-                <select value={aTipo} onChange={e => setATipo(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={aTipo} onChange={e => setATipo(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">— Selecione —</option>
                   {tiposAfast.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}
                 </select>
                 {mostrarNovoTipo && (
                   <div className="flex gap-2 mt-2">
-                    <input type="text" value={novoTipoNome} onChange={e => setNovoTipoNome(e.target.value)} placeholder="Ex: Licença Não Remunerada" className="flex-1 text-[13px] uppercase h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                    <input type="text" value={novoTipoNome} onChange={e => setNovoTipoNome(e.target.value)} placeholder="Ex: Licença Não Remunerada" className="flex-1 text-[13px] uppercase h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                     <button onClick={adicionarTipoAfast} className={botaoCls('primario', 'sm')}>Add</button>
                   </div>
                 )}
@@ -714,20 +714,20 @@ export default function FeriasAfastamentosPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Data de início</label>
-                  <input type="date" value={aInicio} onChange={e => setAInicio(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="date" value={aInicio} onChange={e => setAInicio(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Data de fim (opcional)</label>
-                  <input type="date" value={aFim} onChange={e => setAFim(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="date" value={aFim} onChange={e => setAFim(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">CID (opcional)</label>
-                <input type="text" value={aCid} onChange={e => setACid(e.target.value.toUpperCase())} className="w-full text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="text" value={aCid} onChange={e => setACid(e.target.value.toUpperCase())} className="w-full text-sm uppercase h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Observação (opcional)</label>
-                <input type="text" value={aObs} onChange={e => setAObs(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="text" value={aObs} onChange={e => setAObs(e.target.value)} className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Anexo — atestado/laudo (opcional)</label>

@@ -77,7 +77,7 @@ export function ListaAnexos({ anexos, urls }: { anexos: Anexo[]; urls: Record<st
         }
         return (
           <a key={a.path} href={url || '#'} target="_blank" rel="noreferrer"
-            className="inline-flex items-center gap-1.5 bg-white border border-line hover:border-accent text-accent text-[11px] font-semibold px-2.5 py-1.5 rounded-lg max-w-full">
+            className="inline-flex items-center gap-1.5 bg-surface border border-line hover:border-accent text-accent text-[11px] font-semibold px-2.5 py-1.5 rounded-lg max-w-full">
             <span className="truncate max-w-[200px]"><Icone emoji="📄" /> {a.nome}</span>
             <span className="text-subtle font-medium">{tamanhoLegivel(a.tamanho)}</span>
           </a>

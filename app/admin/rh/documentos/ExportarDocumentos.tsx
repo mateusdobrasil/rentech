@@ -171,9 +171,9 @@ export default function ExportarDocumentos({ accessToken, nomesLista, categorias
 
       {mostrar && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-3 overflow-y-auto overscroll-contain text-ink" onClick={() => !gerando && setMostrar(false)}>
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
-              <h3 className="font-bold text-navy text-sm"><Icone emoji="📗" /> Exportar documentos e validades</h3>
+              <h3 className="font-bold text-title text-sm"><Icone emoji="📗" /> Exportar documentos e validades</h3>
               <button onClick={() => !gerando && setMostrar(false)} className="text-subtle hover:text-ink text-xl leading-none" aria-label="Fechar">×</button>
             </div>
 
@@ -205,7 +205,7 @@ export default function ExportarDocumentos({ accessToken, nomesLista, categorias
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {/* situação */}
                 <div className="border border-line rounded-lg p-3">
-                  <p className="text-[11px] font-semibold text-navy mb-2 pb-2 border-b border-surface-muted">Situação da validade</p>
+                  <p className="text-[11px] font-semibold text-title mb-2 pb-2 border-b border-surface-muted">Situação da validade</p>
                   {SITUACOES.map(s => (
                     <label key={s.valor} className="flex items-center gap-2 text-xs text-ink cursor-pointer mb-1">
                       <input type="checkbox" checked={situacoes.has(s.valor)} onChange={() => alternarSit(s.valor)} /> {s.rotulo}
@@ -216,7 +216,7 @@ export default function ExportarDocumentos({ accessToken, nomesLista, categorias
 
                 {/* versões */}
                 <div className="border border-line rounded-lg p-3">
-                  <p className="text-[11px] font-semibold text-navy mb-2 pb-2 border-b border-surface-muted">Versões</p>
+                  <p className="text-[11px] font-semibold text-title mb-2 pb-2 border-b border-surface-muted">Versões</p>
                   <label className="flex items-start gap-2 text-xs text-ink cursor-pointer mb-1">
                     <input type="radio" name="versoes" checked={soVigente} onChange={() => setSoVigente(true)} className="mt-0.5" /> Só o atual (nas categorias com validade)
                   </label>
@@ -227,7 +227,7 @@ export default function ExportarDocumentos({ accessToken, nomesLista, categorias
 
                 {/* abas */}
                 <div className="border border-line rounded-lg p-3">
-                  <p className="text-[11px] font-semibold text-navy mb-2 pb-2 border-b border-surface-muted">Abas na planilha</p>
+                  <p className="text-[11px] font-semibold text-title mb-2 pb-2 border-b border-surface-muted">Abas na planilha</p>
                   <label className="flex items-center gap-2 text-xs text-subtle mb-1">
                     <input type="checkbox" checked disabled /> Documentos
                   </label>

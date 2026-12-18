@@ -167,7 +167,7 @@ export default function GestaoDeConsignado() {
           </div>
         )}
 
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-6 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+        <div className="bg-surface p-4 rounded-xl shadow-sm border border-line mb-6 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
           <div className="flex flex-col sm:flex-row gap-3 sm:items-center flex-1">
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Competência</label>
@@ -175,7 +175,7 @@ export default function GestaoDeConsignado() {
                 type="month"
                 value={mesAnoSelecionado}
                 onChange={(e) => setMesAnoSelecionado(e.target.value)}
-                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
             </div>
             <div className="flex-1">
@@ -185,7 +185,7 @@ export default function GestaoDeConsignado() {
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Nome ou CPF..."
-                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
             </div>
           </div>
@@ -230,7 +230,7 @@ export default function GestaoDeConsignado() {
         )}
 
         {!integracaoPendente && !loading && (
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-6 flex items-center justify-between flex-wrap gap-2">
+          <div className="bg-surface p-4 rounded-xl shadow-sm border border-line mb-6 flex items-center justify-between flex-wrap gap-2">
             <div>
               <span className="text-xs font-semibold text-muted">
                 Total a descontar na competência {competenciaArquivo || mesAnoSelecionado.split('-').reverse().join('/')}
@@ -241,11 +241,11 @@ export default function GestaoDeConsignado() {
                 </p>
               )}
             </div>
-            <span className="text-lg font-bold text-navy">{formatarMoeda(totalGeralParcelas)}</span>
+            <span className="text-lg font-bold text-title">{formatarMoeda(totalGeralParcelas)}</span>
           </div>
         )}
 
-        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
           <div className="overflow-x-auto">
             <table className={tab.tabela}>
               <thead>

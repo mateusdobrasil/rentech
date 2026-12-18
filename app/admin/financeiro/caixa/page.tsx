@@ -163,14 +163,14 @@ export default function CaixaPage() {
       <div className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
           <div className="flex flex-wrap gap-2 items-center">
-            <select value={filtroEmpresa ?? ''} onChange={e => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+            <select value={filtroEmpresa ?? ''} onChange={e => setFiltroEmpresa(e.target.value ? Number(e.target.value) : null)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
               <option value="">Todas as empresas</option>{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
             </select>
             <button disabled={ocupado} onClick={() => abrirConta()} className={`${btn} bg-navy text-white`}>+ Nova conta</button>
-            <button disabled={ocupado} onClick={criarDoP2s} className={`${btn} bg-white border border-line text-navy`}>Criar contas do P2S</button>
-            <button disabled={ocupado} onClick={sincronizar} className={`${btn} bg-white border border-line text-navy`}>⟳ Sincronizar P2S</button>
-            <button disabled={ocupado || ativas.length < 2} onClick={() => setTransf({ de: String(ativas[0]?.id || ''), para: String(ativas[1]?.id || ''), data: hojeISO(), valor: '', descricao: '' })} className={`${btn} bg-white border border-line text-navy`}>⇄ Transferência</button>
-            <button disabled={ocupado || !ativas.length} onClick={() => setAvulso({ conta: String(contaSel || ativas[0]?.id || ''), data: hojeISO(), tipo: 'SAIDA', valor: '', descricao: '', subcentro: '', parceiro: '', ajuste: false })} className={`${btn} bg-white border border-line text-navy`}>+ Lançamento avulso</button>
+            <button disabled={ocupado} onClick={criarDoP2s} className={`${btn} bg-surface border border-line text-title`}>Criar contas do P2S</button>
+            <button disabled={ocupado} onClick={sincronizar} className={`${btn} bg-surface border border-line text-title`}>⟳ Sincronizar P2S</button>
+            <button disabled={ocupado || ativas.length < 2} onClick={() => setTransf({ de: String(ativas[0]?.id || ''), para: String(ativas[1]?.id || ''), data: hojeISO(), valor: '', descricao: '' })} className={`${btn} bg-surface border border-line text-title`}>⇄ Transferência</button>
+            <button disabled={ocupado || !ativas.length} onClick={() => setAvulso({ conta: String(contaSel || ativas[0]?.id || ''), data: hojeISO(), tipo: 'SAIDA', valor: '', descricao: '', subcentro: '', parceiro: '', ajuste: false })} className={`${btn} bg-surface border border-line text-title`}>+ Lançamento avulso</button>
           </div>
 
           {empresas.some(e => e.fonte === 'P2S') && (
@@ -181,20 +181,20 @@ export default function CaixaPage() {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {totalPorEmpresa.map(e => (
-              <div key={e.id} className="bg-white p-4 rounded-xl border border-line shadow-sm">
-                <p className={`text-xl font-bold ${e.saldo < 0 ? 'text-red-600' : 'text-navy'}`}>{carregando ? '—' : formatarMoeda(e.saldo)}</p>
+              <div key={e.id} className="bg-surface p-4 rounded-xl border border-line shadow-sm">
+                <p className={`text-xl font-bold ${e.saldo < 0 ? 'text-red-600' : 'text-title'}`}>{carregando ? '—' : formatarMoeda(e.saldo)}</p>
                 <p className="text-[12px] font-medium text-muted mt-1">Saldo {e.nome} <span className="text-subtle">· fonte {e.fonte === 'SISTEMA' ? 'sistema' : 'P2S'}</span></p>
               </div>
             ))}
           </div>
 
           <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
-            {!carregando && !contas.length && <div className="md:col-span-3 bg-white rounded-xl border border-dashed border-line-strong p-8 text-center text-sm text-muted">Nenhuma conta ainda. Use <strong>“Criar contas do P2S”</strong> para trazer as contas financeiras que o P2S usa, ou “+ Nova conta”.</div>}
+            {!carregando && !contas.length && <div className="md:col-span-3 bg-surface rounded-xl border border-dashed border-line-strong p-8 text-center text-sm text-muted">Nenhuma conta ainda. Use <strong>“Criar contas do P2S”</strong> para trazer as contas financeiras que o P2S usa, ou “+ Nova conta”.</div>}
             {contas.map(c => (
-              <div key={c.id} onClick={() => { setContaSel(c.id); setExtrato(null); }} className={`bg-white rounded-xl border shadow-sm p-4 cursor-pointer hover:shadow-md transition ${contaSel === c.id ? 'border-emerald-700 ring-1 ring-emerald-700' : 'border-line'} ${c.ativa ? '' : 'opacity-50'}`}>
+              <div key={c.id} onClick={() => { setContaSel(c.id); setExtrato(null); }} className={`bg-surface rounded-xl border shadow-sm p-4 cursor-pointer hover:shadow-md transition ${contaSel === c.id ? 'border-emerald-700 ring-1 ring-emerald-700' : 'border-line'} ${c.ativa ? '' : 'opacity-50'}`}>
                 <div className="flex justify-between items-start gap-2">
                   <div>
-                    <p className="font-bold text-navy">{c.nome}</p>
+                    <p className="font-bold text-title">{c.nome}</p>
                     <p className="text-[11px] text-muted"><span className={`font-bold px-1.5 py-0.5 rounded ${corSeloEmpresa(c.empresa_id)}`}>{nomeEmpresa(c.empresa_id)}</span> · {TIPOS[c.tipo]}{c.agencia ? ` · ag ${c.agencia}` : ''}{c.numero_conta ? ` cc ${c.numero_conta}` : ''}{c.ativa ? '' : ' · inativa'}</p>
                   </div>
                   <button onClick={e => { e.stopPropagation(); abrirConta(c); }} className="text-[12px] font-medium text-accent hover:underline">editar</button>
@@ -208,16 +208,16 @@ export default function CaixaPage() {
           </div>
 
           {contaSel && (
-            <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
+            <div className="bg-surface rounded-xl border border-line shadow-sm overflow-hidden">
               <div className="px-5 py-3 border-b border-line flex flex-col md:flex-row md:items-end justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-navy">Extrato · {extrato?.conta.nome || '…'}</h2>
+                  <h2 className="text-sm font-semibold text-title">Extrato · {extrato?.conta.nome || '…'}</h2>
                   {extrato && <p className="text-xs text-muted">Saldo anterior {formatarMoeda(extrato.saldo_anterior)} · entradas <span className="text-emerald-700 font-semibold">{formatarMoeda(extrato.entradas)}</span> · saídas <span className="text-red-600 font-semibold">{formatarMoeda(extrato.saidas)}</span> · saldo final <strong>{formatarMoeda(extrato.saldo_final)}</strong></p>}
                 </div>
                 <div className="flex flex-wrap gap-2 items-end">
                   <label className="text-[11px] font-semibold">De<input type="date" value={de} onChange={e => setDe(e.target.value)} className="block border border-line rounded-lg px-2 py-1.5 text-xs" /></label>
                   <label className="text-[11px] font-semibold">Até<input type="date" value={ate} onChange={e => setAte(e.target.value)} className="block border border-line rounded-lg px-2 py-1.5 text-xs" /></label>
-                  <button onClick={exportar} disabled={!extrato?.linhas.length} className={`${btn} bg-white border border-line text-navy`}>Excel</button>
+                  <button onClick={exportar} disabled={!extrato?.linhas.length} className={`${btn} bg-surface border border-line text-title`}>Excel</button>
                 </div>
               </div>
               <div className="overflow-x-auto">
@@ -248,7 +248,7 @@ export default function CaixaPage() {
       </div>
 
       <Modal open={!!formConta} onClose={() => setFormConta(null)} title={formConta?.id ? '✏️ Editar conta' : '🏦 Nova conta'}
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setFormConta(null)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarConta} className={`${btn} bg-navy text-white`}>Salvar</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setFormConta(null)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarConta} className={`${btn} bg-navy text-white`}>Salvar</button></div>}>
         {formConta && (
           <>
             <div className="grid md:grid-cols-2 gap-3">
@@ -272,7 +272,7 @@ export default function CaixaPage() {
       </Modal>
 
       <Modal open={!!transf} onClose={() => setTransf(null)} title="⇄ Transferência entre contas"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setTransf(null)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarTransf} className={`${btn} bg-navy text-white`}>Transferir</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setTransf(null)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarTransf} className={`${btn} bg-navy text-white`}>Transferir</button></div>}>
         {transf && (
           <div className="grid md:grid-cols-2 gap-3">
             <label className="text-xs font-semibold">De<select value={transf.de} onChange={e => setTransf({ ...transf, de: e.target.value })} className={inp}>{ativas.map(c => <option key={c.id} value={c.id}>{c.nome} ({nomeEmpresa(c.empresa_id)})</option>)}</select></label>
@@ -285,7 +285,7 @@ export default function CaixaPage() {
       </Modal>
 
       <Modal open={!!avulso} onClose={() => setAvulso(null)} title="+ Lançamento avulso"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setAvulso(null)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarAvulso} className={`${btn} bg-navy text-white`}>Lançar</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setAvulso(null)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarAvulso} className={`${btn} bg-navy text-white`}>Lançar</button></div>}>
         {avulso && (
           <>
             <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">Use para o que não passa por conta a pagar/receber (tarifa, rendimento, ajuste). Enquanto a fonte for o P2S, o que já está lançado lá entra sozinho — não lance de novo.</p>

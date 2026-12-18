@@ -111,13 +111,13 @@ export default function AreasSuportePage() {
             const ind = a.indicadores;
             const semAtendente = a.membros.length === 0;
             return (
-              <button key={a.id} onClick={() => editar(a)} className={`text-left bg-white rounded-xl border-2 p-5 shadow-sm hover:shadow-lg transition-all ${a.ativo ? 'border-transparent' : 'border-dashed border-line-strong opacity-60'}`}
+              <button key={a.id} onClick={() => editar(a)} className={`text-left bg-surface rounded-xl border-2 p-5 shadow-sm hover:shadow-lg transition-all ${a.ativo ? 'border-transparent' : 'border-dashed border-line-strong opacity-60'}`}
                 style={{ borderLeft: `6px solid ${a.cor}` }}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white text-[22px]" style={{ background: a.cor || '#336699' }}><Icone emoji={a?.icone} /></span>
                     <div className="min-w-0">
-                      <div className="font-semibold text-navy">{a.nome}{!a.ativo && <span className="ml-2 text-[11px] text-subtle">(inativa)</span>}</div>
+                      <div className="font-semibold text-title">{a.nome}{!a.ativo && <span className="ml-2 text-[11px] text-subtle">(inativa)</span>}</div>
                       {a.descricao && <div className="text-xs text-muted truncate">{a.descricao}</div>}
                     </div>
                   </div>
@@ -161,25 +161,25 @@ export default function AreasSuportePage() {
             <div className="grid grid-cols-[64px_1fr_64px] gap-3 items-end">
               <label className="block">
                 <span className="text-[12px] font-medium text-muted">Ícone</span>
-                <input value={form.icone} onChange={e => setForm({ ...form, icone: e.target.value })} maxLength={8} className="w-full mt-1 text-2xl text-center py-3 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input value={form.icone} onChange={e => setForm({ ...form, icone: e.target.value })} maxLength={8} className="w-full mt-1 text-2xl text-center py-3 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </label>
               <label className="block">
                 <span className="text-[12px] font-medium text-muted">Nome *</span>
-                <input value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} maxLength={60} placeholder="Ex.: TI" className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input value={form.nome} onChange={e => setForm({ ...form, nome: e.target.value })} maxLength={60} placeholder="Ex.: TI" className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </label>
               <label className="block">
                 <span className="text-[12px] font-medium text-muted">Cor</span>
-                <input type="color" value={form.cor} onChange={e => setForm({ ...form, cor: e.target.value })} className="w-full mt-1 h-[42px] border border-line-strong rounded-lg cursor-pointer bg-white" />
+                <input type="color" value={form.cor} onChange={e => setForm({ ...form, cor: e.target.value })} className="w-full mt-1 h-[42px] border border-line-strong rounded-lg cursor-pointer bg-surface" />
               </label>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_100px] gap-3">
               <label className="block">
                 <span className="text-[12px] font-medium text-muted">Descrição (aparece ao abrir chamado)</span>
-                <input value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} maxLength={400} className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input value={form.descricao} onChange={e => setForm({ ...form, descricao: e.target.value })} maxLength={400} className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </label>
               <label className="block">
                 <span className="text-[12px] font-medium text-muted">Ordem</span>
-                <input type="number" value={form.ordem} onChange={e => setForm({ ...form, ordem: Number(e.target.value) })} className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="number" value={form.ordem} onChange={e => setForm({ ...form, ordem: Number(e.target.value) })} className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </label>
             </div>
 
@@ -207,7 +207,7 @@ export default function AreasSuportePage() {
                     <span className="text-[11px] font-semibold">{p.rotulo}</span>
                     <input type="number" min={0.5} step={0.5} value={form.sla_horas[p.valor]}
                       onChange={e => setForm({ ...form, sla_horas: { ...form.sla_horas, [p.valor]: Number(e.target.value) } })}
-                      className="w-full mt-1 bg-white border border-white rounded px-2 py-1 text-sm font-semibold text-navy" />
+                      className="w-full mt-1 bg-surface border border-white rounded px-2 py-1 text-sm font-semibold text-title" />
                   </label>
                 ))}
               </div>
@@ -226,7 +226,7 @@ export default function AreasSuportePage() {
                     <div key={u.id} className={`flex items-center gap-3 px-3 py-2 ${m ? 'bg-surface-alt' : ''}`}>
                       <input type="checkbox" checked={!!m} onChange={() => alternarMembro(u.id)} className="shrink-0" aria-label={`Atendente: ${u.nome}`} />
                       <div className="min-w-0 flex-1 cursor-pointer" onClick={() => alternarMembro(u.id)}>
-                        <div className="text-sm font-semibold text-navy truncate">{u.nome}</div>
+                        <div className="text-sm font-semibold text-title truncate">{u.nome}</div>
                         <div className="text-[11px] text-subtle truncate">{u.permissao || '—'} · {u.email}</div>
                       </div>
                       <div className="flex gap-1 text-[11px] shrink-0" title="Canais de aviso disponíveis">
@@ -253,7 +253,7 @@ export default function AreasSuportePage() {
 
 function Mini({ rotulo, valor, alerta }: { rotulo: string; valor: React.ReactNode; alerta?: boolean }) {
   return (
-    <div className={`rounded-lg py-2 ${alerta ? 'bg-red-50 text-red-600' : 'bg-surface-alt text-navy'}`}>
+    <div className={`rounded-lg py-2 ${alerta ? 'bg-red-50 text-red-600' : 'bg-surface-alt text-title'}`}>
       <div className="text-sm font-bold">{comIcones(valor)}</div>
       <div className="text-[12px] font-medium text-subtle mt-0.5">{rotulo}</div>
     </div>

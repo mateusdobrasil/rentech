@@ -520,9 +520,9 @@ export default function DecimoTerceiroPage() {
       </div>
 
       <div className="p-4 md:px-8 pt-6 max-w-[1500px] mx-auto w-full space-y-6">
-        <div className="bg-white p-6 rounded-xl shadow-sm border border-line flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div className="bg-surface p-6 rounded-xl shadow-sm border border-line flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
           <div>
-            <h1 className="text-xl font-semibold text-navy">13º Salário — {ano}</h1>
+            <h1 className="text-xl font-semibold text-title">13º Salário — {ano}</h1>
             <p className="text-sm text-muted font-medium mt-1">
               Direto: {linhas.length} elegível(is) • {fechados.length} fechado(s) • {abertos.length} em aberto
               {linhasContabilidade.length > 0 && <> · Contabilidade: {linhasContabilidade.length} funcionário(s)</>}
@@ -595,7 +595,7 @@ export default function DecimoTerceiroPage() {
 
         <h2 className="text-xs font-bold text-muted pl-1"><Icone emoji="💰" /> Via Empresa</h2>
 
-        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
             <div className="p-16 text-center text-subtle font-semibold flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
@@ -626,9 +626,9 @@ export default function DecimoTerceiroPage() {
                     return (
                       <tr key={key} className="hover:bg-surface-alt transition-colors align-top">
                         <td className="p-4">
-                          <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
+                          <span className="font-bold text-title text-sm block">{l.func.nome_completo}</span>
                           <span className="text-[12px] text-subtle font-medium block mt-0.5">{l.func.cargo || '—'}</span>
-                          <span className="text-[11px] text-navy font-semibold block mt-1"><Icone emoji="📄" /> Salário folha: <span className="tabular-nums">{l.func.salario_folha ? BRL(Number(l.func.salario_folha)) : '—'}</span></span>
+                          <span className="text-[11px] text-title font-semibold block mt-1"><Icone emoji="📄" /> Salário folha: <span className="tabular-nums">{l.func.salario_folha ? BRL(Number(l.func.salario_folha)) : '—'}</span></span>
                           <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(l.func.empresa_id)}`}><Icone emoji="🏭" /> Empresa {l.func.empresa_id ?? '—'}</span>
                         </td>
                         <td className="p-4 text-right tabular-nums">{d.mesesAvos}/12</td>
@@ -744,7 +744,7 @@ export default function DecimoTerceiroPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 pt-4">
           <h2 className="text-xs font-bold text-muted pl-1"><Icone emoji="🏢" /> Via Contabilidade</h2>
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={abrirSepararHolerites} className={`text-[11px] font-bold px-4 py-2 rounded-lg border-2 ${elegiveisSeparar ? 'bg-navy border-navy text-white' : 'bg-white border-navy text-navy hover:bg-surface-alt'}`}>
+            <button onClick={abrirSepararHolerites} className={`text-[11px] font-bold px-4 py-2 rounded-lg border-2 ${elegiveisSeparar ? 'bg-navy border-navy text-white' : 'bg-surface border-navy text-title hover:bg-surface-alt'}`}>
               <Icone emoji="📄" /> Separar Holerites do 13º
             </button>
             <button onClick={() => lerValoresContabilidade(false)} disabled={lendoOcr || linhasContabilidade.length === 0} className={botaoCls('alerta', 'sm')}>
@@ -776,7 +776,7 @@ export default function DecimoTerceiroPage() {
           </div>
         )}
 
-        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
             <div className="p-16 text-center text-subtle font-semibold flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
@@ -803,7 +803,7 @@ export default function DecimoTerceiroPage() {
                     return (
                       <tr key={key} className="hover:bg-surface-alt transition-colors align-top">
                         <td className="p-4">
-                          <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
+                          <span className="font-bold text-title text-sm block">{l.func.nome_completo}</span>
                           <span className="text-[12px] text-subtle font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                           <span className={`text-[11px] font-semibold px-2 py-0.5 rounded inline-block mt-1 ${corSeloEmpresa(l.func.empresa_id)}`}><Icone emoji="🏭" /> Empresa {l.func.empresa_id ?? '—'}</span>
                         </td>
@@ -817,7 +817,7 @@ export default function DecimoTerceiroPage() {
                               ) : (
                                 <div className="flex items-center gap-2">
                                   {doc.valorOcr != null ? (
-                                    <span className="text-xs font-semibold text-navy tabular-nums">{BRL(doc.valorOcr)}</span>
+                                    <span className="text-xs font-semibold text-title tabular-nums">{BRL(doc.valorOcr)}</span>
                                   ) : (
                                     <span className="text-[11px] font-semibold text-amber-600 "><Icone emoji="⏳" /> aguardando leitura</span>
                                   )}
@@ -860,7 +860,7 @@ export default function DecimoTerceiroPage() {
 
         <h2 className="text-xs font-bold text-muted pl-1 pt-4"><Icone emoji="🚫" /> Sem 13º Salário</h2>
 
-        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
           {loading ? (
             <div className="p-16 text-center text-subtle font-semibold flex flex-col items-center justify-center gap-3">
               <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
@@ -884,10 +884,10 @@ export default function DecimoTerceiroPage() {
                   {linhasSem13.map(l => (
                     <tr key={l.func.nome_completo} className="hover:bg-surface-alt transition-colors align-top">
                       <td className="p-4">
-                        <span className="font-bold text-navy text-sm block">{l.func.nome_completo}</span>
+                        <span className="font-bold text-title text-sm block">{l.func.nome_completo}</span>
                         <span className="text-[12px] text-subtle font-medium block mt-0.5">{l.func.cargo || '—'}</span>
                       </td>
-                      <td className="p-4 text-xs font-semibold text-navy ">{l.func.tipo_contrato || '—'}</td>
+                      <td className="p-4 text-xs font-semibold text-title ">{l.func.tipo_contrato || '—'}</td>
                       <td className="p-4 text-xs text-muted">{l.motivo}</td>
                     </tr>
                   ))}

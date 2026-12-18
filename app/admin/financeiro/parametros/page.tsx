@@ -128,10 +128,10 @@ export default function ParametrosFinanceiroPage() {
         <div className="max-w-7xl mx-auto space-y-4">
           {erroDados && <div className="rounded-lg border border-danger bg-danger-soft px-4 py-3 text-sm text-danger">{erroDados}</div>}
           {aba === 'sublocacao' && (
-            <div className="max-w-2xl space-y-4 rounded-xl border border-line bg-white p-5 shadow-sm">
+            <div className="max-w-2xl space-y-4 rounded-xl border border-line bg-surface p-5 shadow-sm">
               {erroSub && <div className="rounded-lg border border-danger bg-danger-soft px-4 py-3 text-sm text-danger">{erroSub}</div>}
               <div>
-                <p className="text-sm font-semibold text-navy">Margem de segurança da sublocação</p>
+                <p className="text-sm font-semibold text-title">Margem de segurança da sublocação</p>
                 <p className="mt-1 text-xs text-muted">O vencimento combinado com o fornecedor deve ficar depois do recebimento previsto da OS (1ª parcela do cliente) mais esta margem, para cobrir atraso do cliente. Se ficar antes, o sistema só avisa: alerta na sublocação e na OP.</p>
               </div>
               <div className="flex items-end gap-3">
@@ -150,7 +150,7 @@ export default function ParametrosFinanceiroPage() {
                   <input type="checkbox" checked={mostrarInativas} onChange={e => setMostrarInativas(e.target.checked)} /> Mostrar inativas
                 </label>
               </div>
-              <div className="overflow-x-auto rounded-xl border border-line bg-white shadow-sm">
+              <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-sm">
                 <table className="w-full text-sm">
                   <thead className="bg-surface-alt text-left text-[12px] font-medium text-muted">
                     <tr><th className="px-4 py-2.5">Condição</th><th className="px-4 py-2.5">Parcelas</th><th className="px-4 py-2.5">Empresa</th><th className="px-4 py-2.5 text-right">Fichas</th><th className="px-4 py-2.5">Situação</th><th className="px-4 py-2.5" /></tr>
@@ -159,7 +159,7 @@ export default function ParametrosFinanceiroPage() {
                     {condicoes.length === 0 && <tr><td colSpan={6} className="px-4 py-6 text-center text-muted">Nenhuma condição cadastrada.</td></tr>}
                     {condicoes.map(c => (
                       <tr key={c.id} className="border-t border-line">
-                        <td className="px-4 py-2.5 font-medium text-navy">{c.nome}{c.observacoes && <p className="text-xs font-normal text-muted">{c.observacoes}</p>}</td>
+                        <td className="px-4 py-2.5 font-medium text-title">{c.nome}{c.observacoes && <p className="text-xs font-normal text-muted">{c.observacoes}</p>}</td>
                         <td className="px-4 py-2.5 text-ink">{c.resumo}</td>
                         <td className="px-4 py-2.5">{c.empresa_id == null ? <span className="text-muted">Todas</span> : <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${corSeloEmpresa(c.empresa_id)}`}>{nomeEmpresa(c.empresa_id)}</span>}</td>
                         <td className="px-4 py-2.5 text-right tabular-nums">{c.fichas}</td>
@@ -197,7 +197,7 @@ export default function ParametrosFinanceiroPage() {
 
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-navy">Parcelas</p>
+                <p className="text-sm font-semibold text-title">Parcelas</p>
                 <div className="flex items-center gap-2 text-xs text-muted">
                   Dividir em partes iguais:
                   {[1, 2, 3, 4, 6].map(n => <button key={n} onClick={() => dividirIgual(n)} className={botaoCls('secundario', 'sm')}>{n}×</button>)}
@@ -226,7 +226,7 @@ export default function ParametrosFinanceiroPage() {
             </div>
 
             <div className="rounded-lg bg-surface-alt px-3 py-2 text-sm">
-              <p className="font-medium text-navy">{resumoCondicao(parcelasForm(form).filter(p => p.pct > 0))}</p>
+              <p className="font-medium text-title">{resumoCondicao(parcelasForm(form).filter(p => p.pct > 0))}</p>
               {previa.length > 0 && (
                 <p className="mt-1 text-xs text-muted">
                   Exemplo — R$ 10.000,00 faturados hoje, evento de {dataBR(exemplo.inicio)} a {dataBR(exemplo.fim)}, retorno em {dataBR(exemplo.retorno)}:{' '}

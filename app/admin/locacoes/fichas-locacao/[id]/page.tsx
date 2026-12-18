@@ -278,7 +278,7 @@ export default function FichaLocacaoPage() {
       <div className="px-4 pt-2 md:px-8"><div className="mx-auto max-w-7xl">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-3 border-b border-line pb-4">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold text-navy tracking-tight">{f.numero}</h1>
+          <h1 className="text-2xl font-semibold text-title tracking-tight">{f.numero}</h1>
           {selo}
           {!propria && <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset bg-orange-100 text-orange-700">histórico do P2S · só leitura</span>}
           {f.empresa && <span className="text-[11px] font-semibold text-muted">{f.empresa}</span>}
@@ -300,7 +300,7 @@ export default function FichaLocacaoPage() {
           )}
 
           {/* dados */}
-          <div className="bg-white rounded-xl border border-line shadow-sm p-5 grid md:grid-cols-3 gap-4 text-sm">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-5 grid md:grid-cols-3 gap-4 text-sm">
             <div><p className="text-[12px] font-medium text-subtle">Cliente</p><p className="font-semibold">{info.cliente?.nome || '—'}</p>{info.cliente?.documento && <p className="text-xs text-muted">{info.cliente.documento}</p>}</div>
             <div><p className="text-[12px] font-medium text-subtle">Evento / local</p><p className="font-semibold">{info.evento?.nome || '—'}</p><p className="text-xs text-muted">{[r?.local || info.evento?.local, r?.estande].filter(Boolean).join(' · ') || '—'}</p></div>
             <div>
@@ -314,7 +314,7 @@ export default function FichaLocacaoPage() {
               <p className="text-[12px] font-medium text-subtle">Fichas desta OS</p>
               <div className="flex flex-wrap gap-1.5 mt-1">
                 {(info.irmas || []).map((i: any) => (
-                  <button key={i.id} onClick={() => router.push(`${ROTA}/${i.id}`)} className={`text-[11px] font-bold px-2 py-1 rounded-lg border ${i.id === f.id ? 'bg-navy text-white border-navy' : 'bg-white border-line text-navy'}`}>
+                  <button key={i.id} onClick={() => router.push(`${ROTA}/${i.id}`)} className={`text-[11px] font-bold px-2 py-1 rounded-lg border ${i.id === f.id ? 'bg-navy text-white border-navy' : 'bg-surface border-line text-title'}`}>
                     {i.numero}{i.status === 'F' ? ' ✓' : ''}
                   </button>
                 ))}
@@ -329,9 +329,9 @@ export default function FichaLocacaoPage() {
             <div className="flex flex-wrap gap-2">
               <button disabled={ocupado || !temPendente} onClick={() => abrirMov('SAIDA')} className={`${btn} bg-navy text-white hover:bg-navy-hover`}><Icone emoji="📤" /> Registrar saída</button>
               <button disabled={ocupado || !temFora} onClick={() => abrirMov('DEVOLUCAO')} className={`${btn} bg-orange-600 text-white hover:bg-orange-700`}><Icone emoji="📥" /> Registrar devolução</button>
-              <button disabled={ocupado || !temFora} onClick={abrirTroca} className={`${btn} bg-white border border-line text-navy hover:bg-surface-alt`}><Icone emoji="🔁" /> Troca</button>
-              <button disabled={ocupado || !temPendente} onClick={() => pdf({ flId: id })} className={`${btn} bg-white border border-line text-navy hover:bg-surface-alt`}><Icone emoji="🖨" /> OS para separação</button>
-              {podeEditar && <button disabled={ocupado || temFora} onClick={encerrar} title={temFora ? 'Há equipamento com o cliente' : ''} className={`${btn} bg-white border border-line text-muted hover:bg-surface-alt`}>Encerrar ficha</button>}
+              <button disabled={ocupado || !temFora} onClick={abrirTroca} className={`${btn} bg-surface border border-line text-title hover:bg-surface-alt`}><Icone emoji="🔁" /> Troca</button>
+              <button disabled={ocupado || !temPendente} onClick={() => pdf({ flId: id })} className={`${btn} bg-surface border border-line text-title hover:bg-surface-alt`}><Icone emoji="🖨" /> OS para separação</button>
+              {podeEditar && <button disabled={ocupado || temFora} onClick={encerrar} title={temFora ? 'Há equipamento com o cliente' : ''} className={`${btn} bg-surface border border-line text-muted hover:bg-surface-alt`}>Encerrar ficha</button>}
             </div>
           )}
           {aberta && r && (
@@ -343,9 +343,9 @@ export default function FichaLocacaoPage() {
 
           {/* itens */}
           {propria && (
-            <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
+            <div className="bg-surface rounded-xl border border-line shadow-sm overflow-hidden">
               <div className="px-5 py-3 border-b border-line flex justify-between items-center">
-                <h2 className="text-sm font-semibold text-navy">Equipamentos</h2>
+                <h2 className="text-sm font-semibold text-title">Equipamentos</h2>
                 <span className="text-[11px] text-muted">{q3(saldos.reduce((a, s) => a + s.fora, 0))} com o cliente · {q3(saldos.reduce((a, s) => a + s.pendenteSaida, 0))} pendente(s) de saída</span>
               </div>
               <div className="overflow-x-auto">
@@ -364,7 +364,7 @@ export default function FichaLocacaoPage() {
                         const l = (info.locais || []).find((x: any) => x.nome === s.local);
                         return (
                           <tr className="border-t border-line bg-surface-alt">
-                            <td colSpan={7} className="px-3 py-2 text-[12px] font-semibold text-navy">
+                            <td colSpan={7} className="px-3 py-2 text-[12px] font-semibold text-title">
                               {s.local}
                               {l && (l.responsavel || l.observacoes) && <span className="ml-2 font-normal text-muted">{[l.responsavel ? `Responsável: ${l.responsavel}` : null, l.observacoes].filter(Boolean).join(' · ')}</span>}
                             </td>
@@ -394,8 +394,8 @@ export default function FichaLocacaoPage() {
 
           {/* comprovantes */}
           {propria && (
-            <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
-              <div className="px-5 py-3 border-b border-line"><h2 className="text-sm font-semibold text-navy">OS e comprovantes</h2></div>
+            <div className="bg-surface rounded-xl border border-line shadow-sm overflow-hidden">
+              <div className="px-5 py-3 border-b border-line"><h2 className="text-sm font-semibold text-title">OS e comprovantes</h2></div>
               <div className="divide-y divide-line">
                 {!(info.comprovantes || []).length && <p className="p-5 text-xs text-subtle">Cada saída e devolução gera uma OS para o cliente assinar na tela.</p>}
                 {(info.comprovantes || []).map((c: any) => (
@@ -411,7 +411,7 @@ export default function FichaLocacaoPage() {
                     </div>
                     <div className="flex gap-2">
                       {!c.assinado_em && <button disabled={ocupado} onClick={() => { setAssinar({ id: c.id, tipo: c.tipo }); setAssNome(''); setAssDoc(''); setAssPng(null); }} className={`${btn} bg-emerald-600 text-white hover:bg-emerald-700`}><Icone emoji="✍" /> Assinar</button>}
-                      <button disabled={ocupado} onClick={() => pdf({ comprovanteId: c.id })} className={`${btn} bg-white border border-line text-navy hover:bg-surface-alt`}><Icone emoji="📄" /> PDF</button>
+                      <button disabled={ocupado} onClick={() => pdf({ comprovanteId: c.id })} className={`${btn} bg-surface border border-line text-title hover:bg-surface-alt`}><Icone emoji="📄" /> PDF</button>
                     </div>
                   </div>
                 ))}
@@ -421,8 +421,8 @@ export default function FichaLocacaoPage() {
 
           {/* prorrogações */}
           {(info.prorrogacoes || []).length > 0 && (
-            <div className="bg-white rounded-xl border border-line shadow-sm p-5">
-              <h2 className="text-sm font-semibold text-navy mb-3">Prorrogações</h2>
+            <div className="bg-surface rounded-xl border border-line shadow-sm p-5">
+              <h2 className="text-sm font-semibold text-title mb-3">Prorrogações</h2>
               <ul className="space-y-1.5 text-xs">
                 {info.prorrogacoes.map((p: any) => (
                   <li key={p.id}><Icone emoji="📅" /> {formatarDataBR(p.fim_anterior)} → <strong>{formatarDataBR(p.fim_novo)}</strong> (+{p.dias_adicionais} dia(s)){p.valor_estimado != null && <> · estimado <strong>{formatarMoeda(Number(p.valor_estimado))}</strong></>} · {p.motivo} <span className="text-subtle">— {p.registrado_por}, {new Date(p.criado_em).toLocaleString('pt-BR')}</span></li>
@@ -433,8 +433,8 @@ export default function FichaLocacaoPage() {
           )}
 
           {/* movimentos */}
-          <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
-            <div className="px-5 py-3 border-b border-line"><h2 className="text-sm font-semibold text-navy">Movimentações</h2></div>
+          <div className="bg-surface rounded-xl border border-line shadow-sm overflow-hidden">
+            <div className="px-5 py-3 border-b border-line"><h2 className="text-sm font-semibold text-title">Movimentações</h2></div>
             <div className="overflow-x-auto">
               <table className={tab.tabela}>
                 <thead>
@@ -463,8 +463,8 @@ export default function FichaLocacaoPage() {
           </div>
 
           {!propria && (info.extrasP2s || []).length > 0 && (
-            <div className="bg-white rounded-xl border border-line shadow-sm p-5 text-xs">
-              <h2 className="text-sm font-semibold text-navy mb-2">Extras (P2S)</h2>
+            <div className="bg-surface rounded-xl border border-line shadow-sm p-5 text-xs">
+              <h2 className="text-sm font-semibold text-title mb-2">Extras (P2S)</h2>
               {info.extrasP2s.map((e: any, i: number) => <p key={i}>{q3(Number(e.quantidade) || 0)}× {e.descricao} — {formatarMoeda(Number(e.valor_final) || 0)}</p>)}
             </div>
           )}
@@ -473,10 +473,10 @@ export default function FichaLocacaoPage() {
 
       {/* ============ MODAIS ============ */}
       <Modal open={!!mov} onClose={() => setMov(null)} title={mov === 'SAIDA' ? '📤 Registrar saída' : '📥 Registrar devolução'} headerColor={mov === 'SAIDA' ? '#0C1D4D' : '#EA580C'} maxWidthClassName="max-w-4xl"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setMov(null)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={enviarMov} className={`${btn} ${mov === 'SAIDA' ? 'bg-navy' : 'bg-orange-600'} text-white`}>{ocupado ? 'Gravando…' : 'Registrar e colher assinatura'}</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setMov(null)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado} onClick={enviarMov} className={`${btn} ${mov === 'SAIDA' ? 'bg-navy' : 'bg-orange-600'} text-white`}>{ocupado ? 'Gravando…' : 'Registrar e colher assinatura'}</button></div>}>
         <div className="grid md:grid-cols-[180px_1fr] gap-4">
           <label className="text-xs font-semibold">Data
-            <input type="date" value={movData} max={hojeISO()} onChange={e => setMovData(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+            <input type="date" value={movData} max={hojeISO()} onChange={e => setMovData(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           </label>
           <div className="text-xs font-semibold">Ler QR do patrimônio (opcional)
             <div className="mt-1"><LeitorQR onLer={lerNoMov} placeholder="Leia a etiqueta ou digite o nº" /></div>
@@ -500,9 +500,9 @@ export default function FichaLocacaoPage() {
                     {pecas.length > 0 && <p className="text-[11px] text-emerald-700 font-semibold">Lidas: {pecas.map(p => p.numero).join(', ')} <button className="ml-1 text-red-500" onClick={() => setMovPecas(prev => ({ ...prev, [s.id]: [] }))}>limpar</button></p>}
                   </div>
                   <input inputMode="decimal" value={movQtd[s.id] || ''} onChange={e => setMovQtd(prev => ({ ...prev, [s.id]: e.target.value }))} placeholder="0"
-                    className="w-24 text-sm text-right h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                    className="w-24 text-sm text-right h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   {mov === 'DEVOLUCAO' && (
-                    <button onClick={() => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, ativo: !av.ativo } }))} className={`text-[11px] font-bold px-3 py-2 rounded-lg border ${av.ativo ? 'bg-red-600 text-white border-red-600' : 'bg-white text-red-600 border-red-200'}`}><Icone emoji="⚠" /> avaria</button>
+                    <button onClick={() => setMovAvaria(prev => ({ ...prev, [s.id]: { ...av, ativo: !av.ativo } }))} className={`text-[11px] font-bold px-3 py-2 rounded-lg border ${av.ativo ? 'bg-red-600 text-white border-red-600' : 'bg-surface text-red-600 border-red-200'}`}><Icone emoji="⚠" /> avaria</button>
                   )}
                 </div>
                 {mov === 'DEVOLUCAO' && av.ativo && (
@@ -529,7 +529,7 @@ export default function FichaLocacaoPage() {
           })}
         </div>
         <label className="block text-xs font-semibold">Observações
-          <input value={movObs} onChange={e => setMovObs(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          <input value={movObs} onChange={e => setMovObs(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
         </label>
         {mov === 'DEVOLUCAO' && (
           <label className={`flex items-start gap-2 text-xs rounded-lg border p-3 ${movFinal ? 'bg-red-50 border-red-300 text-red-800' : 'border-line text-muted'}`}>
@@ -540,33 +540,33 @@ export default function FichaLocacaoPage() {
       </Modal>
 
       <Modal open={troca} onClose={() => setTroca(false)} title="🔁 Troca de equipamento"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setTroca(false)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={enviarTroca} className={`${btn} bg-navy text-white`}>Registrar troca</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setTroca(false)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado} onClick={enviarTroca} className={`${btn} bg-navy text-white`}>Registrar troca</button></div>}>
         <label className="block text-xs font-semibold">Equipamento
-          <select value={trocaItem} onChange={e => escolherItemTroca(Number(e.target.value))} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+          <select value={trocaItem} onChange={e => escolherItemTroca(Number(e.target.value))} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
             {saldos.filter(s => s.fora > 0).map(s => <option key={s.id} value={s.id}>{s.descricao} — {q3(s.fora)} com o cliente</option>)}
           </select>
         </label>
         {saldoTrocaItem?.controle === 'INDIVIDUAL' ? (
           <div className="grid md:grid-cols-2 gap-3">
             <label className="block text-xs font-semibold">Peça que VOLTA (com defeito)
-              <select value={trocaVolta ?? ''} onChange={e => setTrocaVolta(e.target.value ? Number(e.target.value) : null)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+              <select value={trocaVolta ?? ''} onChange={e => setTrocaVolta(e.target.value ? Number(e.target.value) : null)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="">Escolha…</option>
                 {(saldoTrocaItem.pecasFora.length ? saldoTrocaItem.pecasFora : trocaPecas.filter(p => p.estado === 'COM_CLIENTE')).map(p => <option key={p.id} value={p.id}>{p.numero}</option>)}
               </select>
             </label>
             <label className="block text-xs font-semibold">Peça que SAI (substituta)
-              <select value={trocaSai ?? ''} onChange={e => setTrocaSai(e.target.value ? Number(e.target.value) : null)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+              <select value={trocaSai ?? ''} onChange={e => setTrocaSai(e.target.value ? Number(e.target.value) : null)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="">Escolha…</option>
                 {trocaPecas.filter(p => p.estado === 'LIVRE' || p.estado === 'RESERVADA_AQUI').map(p => <option key={p.id} value={p.id}>{p.numero}{p.estado === 'RESERVADA_AQUI' ? ' (reservada nesta OS)' : ''}</option>)}
               </select>
             </label>
           </div>
         ) : (
-          <label className="block text-xs font-semibold">Quantidade trocada<input value={trocaQtd} onChange={e => setTrocaQtd(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+          <label className="block text-xs font-semibold">Quantidade trocada<input value={trocaQtd} onChange={e => setTrocaQtd(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
         )}
-        <label className="block text-xs font-semibold">Motivo / defeito<input value={trocaMotivo} onChange={e => setTrocaMotivo(e.target.value)} placeholder="ex.: tela com listras" className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+        <label className="block text-xs font-semibold">Motivo / defeito<input value={trocaMotivo} onChange={e => setTrocaMotivo(e.target.value)} placeholder="ex.: tela com listras" className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
         <label className="block text-xs font-semibold">Gravidade da avaria
-          <select value={trocaGravidade} onChange={e => setTrocaGravidade(e.target.value as Gravidade)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+          <select value={trocaGravidade} onChange={e => setTrocaGravidade(e.target.value as Gravidade)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
             <option value="LEVE">Leve</option><option value="MEDIA">Média</option><option value="GRAVE">Grave</option><option value="PERDA_TOTAL">Perda total</option>
           </select>
         </label>
@@ -574,11 +574,11 @@ export default function FichaLocacaoPage() {
       </Modal>
 
       <Modal open={!!assinar} onClose={() => setAssinar(null)} title={assinar?.tipo === 'DEVOLUCAO' ? '✍ Assinatura de quem entregou' : '✍ Assinatura de quem recebeu'} headerColor="#047857"
-        footer={<div className="flex justify-between gap-2"><button onClick={() => setAssinar(null)} className={`${btn} bg-white border border-line`}>Assinar depois</button><button disabled={ocupado} onClick={enviarAssinatura} className={`${btn} bg-emerald-600 text-white`}>Salvar e baixar OS</button></div>}>
+        footer={<div className="flex justify-between gap-2"><button onClick={() => setAssinar(null)} className={`${btn} bg-surface border border-line`}>Assinar depois</button><button disabled={ocupado} onClick={enviarAssinatura} className={`${btn} bg-emerald-600 text-white`}>Salvar e baixar OS</button></div>}>
         <p className="text-xs text-muted">Entregue o celular/tablet para o responsável do cliente conferir a OS e assinar.</p>
         <div className="grid md:grid-cols-2 gap-3">
-          <label className="block text-xs font-semibold">Nome<input value={assNome} onChange={e => setAssNome(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
-          <label className="block text-xs font-semibold">Documento (RG/CPF, opcional)<input value={assDoc} onChange={e => setAssDoc(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+          <label className="block text-xs font-semibold">Nome<input value={assNome} onChange={e => setAssNome(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+          <label className="block text-xs font-semibold">Documento (RG/CPF, opcional)<input value={assDoc} onChange={e => setAssDoc(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
         </div>
         {assinar && <AssinaturaTela key={assinar.id} onChange={setAssPng} />}
         <button onClick={() => assinar && pdf({ comprovanteId: assinar.id })} className="text-[12px] font-medium text-accent hover:underline">Ver a OS antes de assinar (PDF)</button>

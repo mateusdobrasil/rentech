@@ -117,7 +117,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 backdrop-blur-sm p-2 md:p-4" onClick={onFechar}>
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[95vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
+      <div className="bg-surface rounded-xl shadow-2xl w-full max-w-3xl max-h-[95vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
         <div className="p-4 flex justify-between items-center text-white bg-navy flex-shrink-0">
           <h3 className="font-bold text-sm"><Icone emoji="📷" /> Conferir peças por QR</h3>
           <button onClick={onFechar} className="text-white hover:text-red-300 text-2xl leading-none">&times;</button>
@@ -137,9 +137,9 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
           <form onSubmit={e => { e.preventDefault(); ler(codigo); }} className="flex gap-2">
             <input ref={inputRef} value={codigo} onChange={e => setCodigo(e.target.value)} autoFocus disabled={lendo}
               placeholder="Aponte o leitor para a etiqueta (ou digite o nº do patrimônio e Enter)"
-              className="flex-1 text-base h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              className="flex-1 text-base h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             {temCamera && (
-              <button type="button" onClick={() => setCamera(c => !c)} className={`px-4 rounded-lg font-bold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-white border-line-strong text-navy'}`}>
+              <button type="button" onClick={() => setCamera(c => !c)} className={`px-4 rounded-lg font-bold text-xs border-2 ${camera ? 'bg-red-50 border-red-300 text-red-700' : 'bg-surface border-line-strong text-title'}`}>
                 {camera ? 'Fechar câmera' : <><Icone emoji="📷" /> Câmera</>}
               </button>
             )}
@@ -160,7 +160,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
                   return (
                     <li key={i.id} className="flex justify-between px-3 py-2">
                       <span className="truncate pr-2">{i.descricao}</span>
-                      <span className={`font-bold whitespace-nowrap ${alvo !== null && c === alvo ? 'text-emerald-700' : alvo !== null && c > alvo ? 'text-red-600' : 'text-navy'}`}>{c}{alvo !== null ? ` / ${alvo}` : ''}</span>
+                      <span className={`font-bold whitespace-nowrap ${alvo !== null && c === alvo ? 'text-emerald-700' : alvo !== null && c > alvo ? 'text-red-600' : 'text-title'}`}>{c}{alvo !== null ? ` / ${alvo}` : ''}</span>
                     </li>
                   );
                 })}
@@ -174,7 +174,7 @@ export default function ConferenciaQR({ checklistId, accessToken, itens, itensNa
               <ul className="text-xs divide-y divide-surface-muted border border-line rounded-lg max-h-56 overflow-y-auto">
                 {doTipo.map(p => (
                   <li key={p.id} className="flex justify-between items-center px-3 py-1.5">
-                    <span><strong className="text-navy">{p.numero}</strong> <span className="text-gray-500">{p.produto}</span></span>
+                    <span><strong className="text-title">{p.numero}</strong> <span className="text-gray-500">{p.produto}</span></span>
                     <span className="flex items-center gap-3 text-gray-400 whitespace-nowrap">
                       {new Date(p.lido_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · {p.lido_por}
                       {p.tipo === 'RETORNO' && <button onClick={() => setAvariaDe(p)} className="text-amber-600 hover:text-amber-800 font-bold"><Icone emoji="⚠" /> avaria</button>}

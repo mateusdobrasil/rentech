@@ -162,16 +162,16 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
   return (
     <div>
       <div className="flex flex-col md:flex-row gap-4 mb-6">
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3">
+        <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3">
           <label className="text-[12px] font-medium text-muted">Dia</label>
-          <input type="date" value={dataSelecionada} onChange={(e) => setDataSelecionada(e.target.value)} className="text-sm flex-grow sm:flex-grow-0 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          <input type="date" value={dataSelecionada} onChange={(e) => setDataSelecionada(e.target.value)} className="text-sm flex-grow sm:flex-grow-0 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
           {!ehHoje && (
             <button onClick={() => setDataSelecionada(hojeSaoPaulo())} className="text-[12px] font-medium text-accent hover:underline">Voltar para hoje</button>
           )}
         </div>
-        <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex items-center gap-3 flex-grow">
+        <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex items-center gap-3 flex-grow">
           <label className="text-[12px] font-medium text-muted shrink-0">Buscar</label>
-          <input type="text" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome do colaborador..." className="text-sm flex-grow min-w-0 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          <input type="text" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome do colaborador..." className="text-sm flex-grow min-w-0 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
         </div>
       </div>
 
@@ -181,7 +181,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
           className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all ${
             filtroStatus === 'TODOS'
               ? 'bg-navy text-white border-navy ring-2 ring-offset-1 ring-navy'
-              : 'bg-white text-navy border-line-strong hover:bg-surface-alt'
+              : 'bg-surface text-title border-line-strong hover:bg-surface-alt'
           }`}
         >
           Todos: {linhas.length}
@@ -200,7 +200,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
       </div>
 
       {mostrarPainelDesabilitados && !loading && desabilitados.length > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border border-line mb-6 overflow-hidden">
+        <div className="bg-surface rounded-xl shadow-sm border border-line mb-6 overflow-hidden">
           <button
             onClick={() => setDesabilitadosAberto(v => !v)}
             className="w-full flex items-center justify-between gap-3 p-4 hover:bg-surface-alt transition-colors"
@@ -215,7 +215,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
             <div className="border-t border-line p-4 flex flex-wrap gap-2">
               {desabilitados.map(l => (
                 <div key={l.funcionario.nome_completo} className="bg-surface-alt border border-line rounded-lg px-3 py-2 text-xs">
-                  <div className="font-semibold text-navy">{l.funcionario.nome_completo}</div>
+                  <div className="font-semibold text-title">{l.funcionario.nome_completo}</div>
                   <div className="text-[11px] text-subtle font-medium">{l.funcionario.cargo || 'Sem função'}</div>
                 </div>
               ))}
@@ -225,9 +225,9 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
       )}
 
       {loading ? (
-        <div className="bg-white rounded-xl shadow-sm border border-line p-8 text-center text-subtle font-semibold">Carregando...</div>
+        <div className="bg-surface rounded-xl shadow-sm border border-line p-8 text-center text-subtle font-semibold">Carregando...</div>
       ) : linhasFiltradas.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border border-line p-8 text-center text-subtle font-semibold">
+        <div className="bg-surface rounded-xl shadow-sm border border-line p-8 text-center text-subtle font-semibold">
           {linhas.length === 0 ? 'Nenhum colaborador encontrado.' : 'Nenhum colaborador com esse status.'}
         </div>
       ) : (
@@ -236,10 +236,10 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
               tela de celular sem cortar/espremer texto. */}
           <div className="md:hidden space-y-3">
             {linhasFiltradas.map(l => (
-              <div key={l.funcionario.nome_completo} className="bg-white rounded-xl shadow-sm border border-line p-4">
+              <div key={l.funcionario.nome_completo} className="bg-surface rounded-xl shadow-sm border border-line p-4">
                 <div className="flex items-start justify-between gap-2 mb-3">
                   <div className="min-w-0">
-                    <div className="font-semibold text-navy leading-tight">{l.funcionario.nome_completo}</div>
+                    <div className="font-semibold text-title leading-tight">{l.funcionario.nome_completo}</div>
                     <div className="text-[11px] text-subtle font-medium">{l.funcionario.cargo || 'Sem função'}</div>
                   </div>
                   <span className={`shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full border ${COR_STATUS[l.status]}`} title={l.abono?.motivo || undefined}>
@@ -256,7 +256,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
                   ].map(b => (
                     <div key={b.rotulo} className="bg-surface-alt rounded-lg py-2 px-2 flex items-center justify-between gap-2">
                       <span className="text-[12px] font-medium text-subtle">{b.rotulo}</span>
-                      <span className="text-xs font-semibold text-navy">{b.valor || '--:--'}</span>
+                      <span className="text-xs font-semibold text-title">{b.valor || '--:--'}</span>
                     </div>
                   ))}
                 </div>
@@ -270,7 +270,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
           </div>
 
           {/* Desktop: tabela completa */}
-          <div className="hidden md:block bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+          <div className="hidden md:block bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="overflow-x-auto">
               <table className={tab.tabela}>
                 <thead>
@@ -288,7 +288,7 @@ export default function RegistroPontoConsulta({ mostrarPainelDesabilitados = tru
                   {linhasFiltradas.map(l => (
                     <tr key={l.funcionario.nome_completo} className="hover:bg-surface-alt transition-colors">
                       <td className="px-3 py-2.5 text-left">
-                        <div className="font-semibold text-navy">{l.funcionario.nome_completo}</div>
+                        <div className="font-semibold text-title">{l.funcionario.nome_completo}</div>
                         <div className="text-[11px] text-subtle font-medium flex items-center gap-1.5">
                           {l.funcionario.cargo || 'Sem função'}
                           {l.funcionario.ponto_whatsapp_ativo && <span className="text-[11px] bg-emerald-50 text-emerald-600 px-1.5 py-0.5 rounded-full font-medium">WhatsApp habilitado</span>}

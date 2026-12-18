@@ -48,7 +48,7 @@ export default function HistoricoP2sPage() {
   if (erro) return <HubErro mensagem={erro} onTentarNovamente={tentarNovamente} />;
   if (acessoNegado) return <AcessoNegado mensagem="Acesso restrito ao Histórico do P2S." voltarPara="/admin/parametros" />;
 
-  const card = 'bg-white rounded-xl border border-line shadow-sm p-4 md:p-6';
+  const card = 'bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6';
   const tudoConcluido = info?.trabalhos?.every((t: any) => t.estado?.concluido);
 
   return (
@@ -82,7 +82,7 @@ export default function HistoricoP2sPage() {
               return (
                 <div key={t.chave} className="border border-line rounded-lg p-3">
                   <div className="flex flex-wrap justify-between gap-2 text-sm">
-                    <span className="font-bold text-navy">{t.rotulo}</span>
+                    <span className="font-bold text-title">{t.rotulo}</span>
                     <span className="text-xs text-muted">
                       {!e ? 'não iniciado' : e.concluido ? <><Icone emoji="✔" /> concluído</> : `próximo mês: ${mesTxt(cursor)}`} · {(Number(e?.processados) || 0).toLocaleString('pt-BR')} gravado(s)
                     </span>
@@ -98,14 +98,14 @@ export default function HistoricoP2sPage() {
         {info?.totais && (
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             {([['Fichas de reserva', info.totais.reservas], ['Fichas de locação', info.totais.locacoes], ['Movimentos (saída/devolução)', info.totais.movimentos], ['Contas a receber', info.totais.receber], ['Contas a pagar', info.totais.pagar]] as [string, number][]).map(([r, v]) => (
-              <div key={r} className={card}><p className="text-2xl font-bold text-navy">{v.toLocaleString('pt-BR')}</p><p className="text-[12px] font-medium text-muted mt-1">{r}</p></div>
+              <div key={r} className={card}><p className="text-2xl font-bold text-title">{v.toLocaleString('pt-BR')}</p><p className="text-[12px] font-medium text-muted mt-1">{r}</p></div>
             ))}
           </div>
         )}
 
         {ultimo?.passos?.length > 0 && (
           <div className={card}>
-            <h2 className="text-sm font-semibold text-navy mb-2">Última rodada</h2>
+            <h2 className="text-sm font-semibold text-title mb-2">Última rodada</h2>
             <div className="text-xs text-muted grid md:grid-cols-2 gap-x-6">
               {ultimo.passos.map((p: any, i: number) => (
                 <p key={i} className={p.erro ? 'text-red-600' : ''}>{info?.trabalhos?.find((t: any) => t.chave === p.trabalho)?.rotulo} · {p.mes}: {p.erro ? `erro — ${p.erro}` : `${p.gravados} gravado(s)`}</p>

@@ -177,7 +177,7 @@ function getUrgenciaVeiculo(v: Veiculo): { texto: string; cor: string; urgencia:
 // CARTÃO DE INDICADOR
 // ============================================================================
 const CardKPI = ({ titulo, valor, cor, sub }: { titulo: string; valor: string; cor: string; sub?: string }) => (
-  <div className="bg-white rounded-xl shadow-sm border border-line p-5">
+  <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{titulo}</p>
     <p className="text-xl sm:text-2xl font-bold break-words" style={{ color: cor }}>{valor}</p>
     {sub && <p className="text-[11px] font-semibold text-gray-500 mt-1">{sub}</p>}
@@ -659,7 +659,7 @@ export default function RelatoriosOperacional() {
       <div className="p-4 md:px-8 pt-6 flex-grow max-w-[1500px] mx-auto w-full">
 
         {loading ? (
-          <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
+          <div className="bg-surface border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
             Montando o relatório...
           </div>
         ) : (
@@ -667,9 +667,9 @@ export default function RelatoriosOperacional() {
             {/* ==================== RELATÓRIO DE FROTA ==================== */}
             {aba === 'frota' && (
               <>
-                <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
+                <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
                   <div>
-                    <h1 className="text-lg font-semibold text-navy">Relatório de Frota</h1>
+                    <h1 className="text-lg font-semibold text-title">Relatório de Frota</h1>
                     <p className="text-sm text-muted">{kpisFrota.total} veículo(s) liberado(s) para exibição • {veiculosComAlerta.length} com alerta de vencimento</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -677,7 +677,7 @@ export default function RelatoriosOperacional() {
                       value={filtroEmpresaId ?? ''}
                       onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                       disabled={empresasCatalogoVisivel.length <= 1}
-                      className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-surface disabled:opacity-70 disabled:cursor-not-allowed"
                     >
                       {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
                       {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -694,7 +694,7 @@ export default function RelatoriosOperacional() {
                 </div>
 
                 {veiculosEscopo.length === 0 ? (
-                  <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
+                  <div className="bg-surface border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
                     Nenhum veículo liberado para exibição no momento.
                   </div>
                 ) : (
@@ -721,32 +721,32 @@ export default function RelatoriosOperacional() {
 
                     {/* GRÁFICOS */}
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
-                      <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
-                        <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Veículos por Tipo</h3>
+                      <div className="bg-surface rounded-xl shadow-sm border border-line p-5 print-break">
+                        <h3 className="font-bold text-title text-sm mb-4 border-b border-line pb-2">Veículos por Tipo</h3>
                         <BarrasHorizontais dados={veiculosPorTipo} formato={formatNumero} />
                       </div>
-                      <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
-                        <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Veículos por Status</h3>
+                      <div className="bg-surface rounded-xl shadow-sm border border-line p-5 print-break">
+                        <h3 className="font-bold text-title text-sm mb-4 border-b border-line pb-2">Veículos por Status</h3>
                         <BarrasHorizontais dados={veiculosPorStatus} formato={formatNumero} />
                       </div>
-                      <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
-                        <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Custo de Manutenção por Veículo (Top 8)</h3>
+                      <div className="bg-surface rounded-xl shadow-sm border border-line p-5 print-break">
+                        <h3 className="font-bold text-title text-sm mb-4 border-b border-line pb-2">Custo de Manutenção por Veículo (Top 8)</h3>
                         <BarrasHorizontais dados={custoPorVeiculo} formato={formatCurrency} />
                       </div>
-                      <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
-                        <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Custo de Manutenção — Últimos 6 Meses</h3>
+                      <div className="bg-surface rounded-xl shadow-sm border border-line p-5 print-break">
+                        <h3 className="font-bold text-title text-sm mb-4 border-b border-line pb-2">Custo de Manutenção — Últimos 6 Meses</h3>
                         <BarrasHorizontais dados={custoPorMes} formato={formatCurrency} />
                       </div>
                     </div>
 
                     {/* TABELA DETALHADA */}
-                    <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden print-break">
+                    <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden print-break">
                       <div className="p-5 border-b border-line bg-surface-alt">
-                        <h3 className="font-bold text-navy text-sm">Detalhamento por Veículo</h3>
+                        <h3 className="font-bold text-title text-sm">Detalhamento por Veículo</h3>
                       </div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left border-collapse">
-                          <thead className="bg-white border-b-2 border-line">
+                          <thead className="bg-surface border-b-2 border-line">
                             <tr className="text-[9px] uppercase font-bold tracking-widest text-muted">
                               <th className="p-3">Veículo</th>
                               <th className="p-3">Tipo</th>
@@ -762,7 +762,7 @@ export default function RelatoriosOperacional() {
                             {veiculosDetalhados.map(v => (
                               <tr key={v.id} className="hover:bg-surface-alt transition-colors">
                                 <td className="p-3">
-                                  <span className="font-bold text-navy block">{comIcones(ICONE_TIPO[v.tipo] || <><Icone emoji="🚙" /></>)} {v.apelido}</span>
+                                  <span className="font-bold text-title block">{comIcones(ICONE_TIPO[v.tipo] || <><Icone emoji="🚙" /></>)} {v.apelido}</span>
                                   <span className="text-[10px] text-gray-500 font-medium">{v.placa}</span>
                                 </td>
                                 <td className="p-3 text-slate-600 font-semibold text-xs uppercase">{v.tipo}</td>
@@ -780,7 +780,7 @@ export default function RelatoriosOperacional() {
                             ))}
                           </tbody>
                           <tfoot>
-                            <tr className="border-t-2 border-navy bg-surface-alt font-bold text-navy">
+                            <tr className="border-t-2 border-navy bg-surface-alt font-bold text-title">
                               <td className="p-3 uppercase text-xs tracking-wider" colSpan={5}>Total Geral ({kpisFrota.total} veículos)</td>
                               <td className="p-3 text-center">{manutencoesEscopo.length}</td>
                               <td className="p-3 text-right">{formatCurrency(kpisFrota.custoTotal)}</td>
@@ -798,9 +798,9 @@ export default function RelatoriosOperacional() {
             {/* ==================== CONTROLE DE ESTOQUE ==================== */}
             {aba === 'estoque' && (
               <>
-                <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
+                <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
                   <div>
-                    <h1 className="text-lg font-semibold text-navy">Controle de Estoque</h1>
+                    <h1 className="text-lg font-semibold text-title">Controle de Estoque</h1>
                     <p className="text-sm text-muted">{kpisEstoque.total} equipamento(s) cadastrado(s) em {kpisEstoque.categorias} categoria(s)</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -808,7 +808,7 @@ export default function RelatoriosOperacional() {
                       value={filtroEmpresaId ?? ''}
                       onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                       disabled={empresasCatalogoVisivel.length <= 1}
-                      className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="p-3 border-2 border-line rounded-lg text-sm font-semibold text-muted focus:border-accent outline-none cursor-pointer bg-surface disabled:opacity-70 disabled:cursor-not-allowed"
                     >
                       {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
                       {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -825,7 +825,7 @@ export default function RelatoriosOperacional() {
                 </div>
 
                 {equipamentosEscopo.length === 0 ? (
-                  <div className="bg-white border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
+                  <div className="bg-surface border-2 border-dashed border-gray-300 rounded-xl p-16 text-center text-gray-400 font-semibold uppercase tracking-wider">
                     Nenhum equipamento cadastrado no estoque.
                   </div>
                 ) : (
@@ -844,24 +844,24 @@ export default function RelatoriosOperacional() {
 
                     {/* GRÁFICOS */}
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
-                      <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
-                        <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Equipamentos por Categoria</h3>
+                      <div className="bg-surface rounded-xl shadow-sm border border-line p-5 print-break">
+                        <h3 className="font-bold text-title text-sm mb-4 border-b border-line pb-2">Equipamentos por Categoria</h3>
                         <BarrasHorizontais dados={equipamentosPorCategoria} formato={formatNumero} />
                       </div>
-                      <div className="bg-white rounded-xl shadow-sm border border-line p-5 print-break">
-                        <h3 className="font-bold text-navy text-sm mb-4 border-b border-line pb-2">Consumo (W) por Categoria</h3>
+                      <div className="bg-surface rounded-xl shadow-sm border border-line p-5 print-break">
+                        <h3 className="font-bold text-title text-sm mb-4 border-b border-line pb-2">Consumo (W) por Categoria</h3>
                         <BarrasHorizontais dados={consumoPorCategoria} formato={(n) => `${formatNumero(n)} W`} />
                       </div>
                     </div>
 
                     {/* TABELA DETALHADA */}
-                    <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden print-break">
+                    <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden print-break">
                       <div className="p-5 border-b border-line bg-surface-alt">
-                        <h3 className="font-bold text-navy text-sm">Detalhamento por Categoria</h3>
+                        <h3 className="font-bold text-title text-sm">Detalhamento por Categoria</h3>
                       </div>
                       <div className="overflow-x-auto">
                         <table className="w-full text-sm text-left border-collapse">
-                          <thead className="bg-white border-b-2 border-line">
+                          <thead className="bg-surface border-b-2 border-line">
                             <tr className="text-[9px] uppercase font-bold tracking-widest text-muted">
                               <th className="p-3">Categoria</th>
                               <th className="p-3 text-center">Itens Cadastrados</th>
@@ -876,7 +876,7 @@ export default function RelatoriosOperacional() {
                               <tr key={c.catId} className="hover:bg-surface-alt transition-colors">
                                 <td className="p-3">
                                   <span className="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle" style={{ background: corPorCategoria(c.catId, categoriasOrdenadas) }}></span>
-                                  <span className="font-bold text-navy">{c.nome}</span>
+                                  <span className="font-bold text-title">{c.nome}</span>
                                 </td>
                                 <td className="p-3 text-center font-semibold">{c.itens}</td>
                                 <td className="p-3 text-center font-semibold text-green-700">{c.ativos}</td>
@@ -887,7 +887,7 @@ export default function RelatoriosOperacional() {
                             ))}
                           </tbody>
                           <tfoot>
-                            <tr className="border-t-2 border-navy bg-surface-alt font-bold text-navy">
+                            <tr className="border-t-2 border-navy bg-surface-alt font-bold text-title">
                               <td className="p-3 uppercase text-xs tracking-wider">Total Geral</td>
                               <td className="p-3 text-center">{kpisEstoque.total}</td>
                               <td className="p-3 text-center text-green-700">{kpisEstoque.ativos}</td>
@@ -907,9 +907,9 @@ export default function RelatoriosOperacional() {
             {/* ==================== CALENDÁRIO OPERACIONAL DE LOGÍSTICA ==================== */}
             {aba === 'calendario' && (
               <>
-                <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
+                <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 no-print">
                   <div>
-                    <h1 className="text-lg font-semibold text-navy">Calendário Operacional de Logística</h1>
+                    <h1 className="text-lg font-semibold text-title">Calendário Operacional de Logística</h1>
                     <p className="text-sm text-muted">
                       {calVisualizacao === 'dia'
                         ? <>Dia: {toISO(calSemanaInicio).split('-').reverse().join('/')}</>
@@ -921,7 +921,7 @@ export default function RelatoriosOperacional() {
                       value={filtroEmpresaId ?? ''}
                       onChange={(e) => setFiltroEmpresaId(e.target.value ? Number(e.target.value) : null)}
                       disabled={empresasCatalogoVisivel.length <= 1}
-                      className="border border-line rounded-lg px-3 py-2.5 text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-accent bg-white disabled:opacity-70 disabled:cursor-not-allowed"
+                      className="border border-line rounded-lg px-3 py-2.5 text-xs font-semibold text-title focus:outline-none focus:ring-2 focus:ring-accent bg-surface disabled:opacity-70 disabled:cursor-not-allowed"
                     >
                       {empresasCatalogoVisivel.length !== 1 && <option value="">Todas as empresas</option>}
                       {empresasCatalogoVisivel.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
@@ -937,7 +937,7 @@ export default function RelatoriosOperacional() {
                           setCalNumSemanas(Number(v));
                         }
                       }}
-                      className="border border-line rounded-lg px-3 py-2.5 text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-accent"
+                      className="border border-line rounded-lg px-3 py-2.5 text-xs font-semibold text-title focus:outline-none focus:ring-2 focus:ring-accent"
                     >
                       <option value="dia">1 dia</option>
                       <option value="2">2 semanas</option>
@@ -945,13 +945,13 @@ export default function RelatoriosOperacional() {
                       <option value="4">4 semanas</option>
                       <option value="6">6 semanas</option>
                     </select>
-                    <button onClick={() => setCalSemanaInicio(d => { const x = new Date(d); x.setDate(x.getDate() - (calVisualizacao === 'dia' ? 1 : 7)); return x; })} className="bg-canvas hover:bg-line text-navy font-bold text-xs px-4 py-2.5 rounded-lg transition-colors">
+                    <button onClick={() => setCalSemanaInicio(d => { const x = new Date(d); x.setDate(x.getDate() - (calVisualizacao === 'dia' ? 1 : 7)); return x; })} className="bg-canvas hover:bg-line text-title font-bold text-xs px-4 py-2.5 rounded-lg transition-colors">
                       <Icone emoji="⬅" />
                     </button>
-                    <button onClick={() => setCalSemanaInicio(calVisualizacao === 'dia' ? new Date() : domingoDaSemana(new Date()))} className="bg-canvas hover:bg-line text-navy font-bold text-xs px-4 py-2.5 rounded-lg transition-colors">
+                    <button onClick={() => setCalSemanaInicio(calVisualizacao === 'dia' ? new Date() : domingoDaSemana(new Date()))} className="bg-canvas hover:bg-line text-title font-bold text-xs px-4 py-2.5 rounded-lg transition-colors">
                       Hoje
                     </button>
-                    <button onClick={() => setCalSemanaInicio(d => { const x = new Date(d); x.setDate(x.getDate() + (calVisualizacao === 'dia' ? 1 : 7)); return x; })} className="bg-canvas hover:bg-line text-navy font-bold text-xs px-4 py-2.5 rounded-lg transition-colors">
+                    <button onClick={() => setCalSemanaInicio(d => { const x = new Date(d); x.setDate(x.getDate() + (calVisualizacao === 'dia' ? 1 : 7)); return x; })} className="bg-canvas hover:bg-line text-title font-bold text-xs px-4 py-2.5 rounded-lg transition-colors">
                       <Icone emoji="➡" />
                     </button>
                     {calVisualizacao === 'dia' && (
@@ -959,7 +959,7 @@ export default function RelatoriosOperacional() {
                         type="date"
                         value={toISO(calSemanaInicio)}
                         onChange={(e) => { if (e.target.value) setCalSemanaInicio(new Date(`${e.target.value}T00:00:00`)); }}
-                        className="border border-line rounded-lg px-3 py-2.5 text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-accent"
+                        className="border border-line rounded-lg px-3 py-2.5 text-xs font-semibold text-title focus:outline-none focus:ring-2 focus:ring-accent"
                       />
                     )}
                     <button onClick={() => abrirModalAgenda()} className={botaoCls('primario', 'sm')}>
@@ -980,7 +980,7 @@ export default function RelatoriosOperacional() {
                   </p>
                 </div>
 
-                <div className="mb-4 print:mb-1 bg-white rounded-xl shadow-sm border border-line p-4 print:p-1.5 print-break flex flex-wrap items-center gap-4 print:gap-2">
+                <div className="mb-4 print:mb-1 bg-surface rounded-xl shadow-sm border border-line p-4 print:p-1.5 print-break flex flex-wrap items-center gap-4 print:gap-2">
                   <span className="text-[10px] print:text-[8px] font-bold text-muted uppercase tracking-wider">Filtrar por legenda:</span>
                   {(Object.keys(COR_OPERACAO) as TipoOperacao[]).map(tipo => (
                     <button
@@ -1012,14 +1012,14 @@ export default function RelatoriosOperacional() {
                   const eventosManuais = agendaManual.filter(e => e.data === iso && (filtroCategoriasManual[e.categoria_id] ?? true));
                   const ehHoje = iso === hojeISO;
                   return (
-                    <div className="calendario-grid-print bg-white rounded-xl shadow-sm border border-line overflow-hidden relative">
+                    <div className="calendario-grid-print bg-surface rounded-xl shadow-sm border border-line overflow-hidden relative">
                       {calLoading && (
-                        <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10 no-print">
+                        <div className="absolute inset-0 bg-surface/70 flex items-center justify-center z-10 no-print">
                           <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                         </div>
                       )}
                       <div className={`p-5 print:p-1.5 ${ehHoje ? 'bg-blue-50/50' : ''}`}>
-                        <div className={`text-sm print:text-xs font-bold mb-4 print:mb-1 uppercase tracking-wide ${ehHoje ? 'text-accent' : 'text-navy'}`}>
+                        <div className={`text-sm print:text-xs font-bold mb-4 print:mb-1 uppercase tracking-wide ${ehHoje ? 'text-accent' : 'text-title'}`}>
                           {DIAS_SEMANA[calSemanaInicio.getDay()]}, {String(calSemanaInicio.getDate()).padStart(2, '0')}/{String(calSemanaInicio.getMonth() + 1).padStart(2, '0')}/{calSemanaInicio.getFullYear()}
                           {ehHoje && <span className="ml-2 text-xs print:text-[8px] font-bold text-accent">(Hoje)</span>}
                         </div>
@@ -1061,9 +1061,9 @@ export default function RelatoriosOperacional() {
                     </div>
                   );
                 })() : (
-                <div className="calendario-grid-print bg-white rounded-xl shadow-sm border border-line overflow-hidden relative">
+                <div className="calendario-grid-print bg-surface rounded-xl shadow-sm border border-line overflow-hidden relative">
                   {calLoading && (
-                    <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10 no-print">
+                    <div className="absolute inset-0 bg-surface/70 flex items-center justify-center z-10 no-print">
                       <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                     </div>
                   )}
@@ -1140,7 +1140,7 @@ export default function RelatoriosOperacional() {
 
       {modalAgenda.open && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
             <div className="bg-accent p-5 flex justify-between items-center text-white">
               <h3 className="font-bold text-sm"><Icone emoji="📌" /> Nova Agenda Manual</h3>
               <button
@@ -1159,7 +1159,7 @@ export default function RelatoriosOperacional() {
                   type="date"
                   value={modalAgenda.data}
                   onChange={(e) => setModalAgenda(prev => ({ ...prev, data: e.target.value }))}
-                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm font-semibold text-title focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
@@ -1183,7 +1183,7 @@ export default function RelatoriosOperacional() {
                         value={novaCategoria.nome}
                         onChange={(e) => setNovaCategoria(prev => ({ ...prev, nome: e.target.value }))}
                         placeholder="Nome da categoria"
-                        className="flex-1 border border-line rounded-lg px-3 py-2 text-sm font-medium text-navy focus:outline-none focus:ring-2 focus:ring-accent"
+                        className="flex-1 border border-line rounded-lg px-3 py-2 text-sm font-medium text-title focus:outline-none focus:ring-2 focus:ring-accent"
                       />
                       <input
                         type="color"
@@ -1207,7 +1207,7 @@ export default function RelatoriosOperacional() {
                   <select
                     value={modalAgenda.categoriaId}
                     onChange={(e) => setModalAgenda(prev => ({ ...prev, categoriaId: e.target.value }))}
-                    className="w-full border border-line rounded-lg px-3 py-2.5 text-sm font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-accent"
+                    className="w-full border border-line rounded-lg px-3 py-2.5 text-sm font-semibold text-title focus:outline-none focus:ring-2 focus:ring-accent"
                   >
                     {agendaCategorias.length === 0 && <option value="">Nenhuma categoria cadastrada</option>}
                     {agendaCategorias.map(cat => (
@@ -1224,7 +1224,7 @@ export default function RelatoriosOperacional() {
                   value={modalAgenda.texto}
                   onChange={(e) => setModalAgenda(prev => ({ ...prev, texto: e.target.value }))}
                   placeholder="Ex: Manutenção preventiva - Galpão"
-                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm font-medium text-navy focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm font-medium text-title focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
@@ -1235,7 +1235,7 @@ export default function RelatoriosOperacional() {
                   value={modalAgenda.local}
                   onChange={(e) => setModalAgenda(prev => ({ ...prev, local: e.target.value }))}
                   placeholder="Ex: Galpão Central"
-                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm font-medium text-navy focus:outline-none focus:ring-2 focus:ring-accent"
+                  className="w-full border border-line rounded-lg px-3 py-2.5 text-sm font-medium text-title focus:outline-none focus:ring-2 focus:ring-accent"
                 />
               </div>
 
@@ -1248,7 +1248,7 @@ export default function RelatoriosOperacional() {
               <button
                 onClick={() => setModalAgenda({ open: false, data: '', categoriaId: '', texto: '', local: '', salvando: false, erro: null })}
                 disabled={modalAgenda.salvando}
-                className="px-4 py-2 rounded-lg font-semibold text-xs bg-canvas text-navy hover:bg-line transition-colors disabled:opacity-50"
+                className="px-4 py-2 rounded-lg font-semibold text-xs bg-canvas text-title hover:bg-line transition-colors disabled:opacity-50"
               >
                 Cancelar
               </button>

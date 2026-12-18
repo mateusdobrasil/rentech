@@ -81,10 +81,10 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" onClick={onClose}>
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-xl max-h-[92vh] overflow-y-auto border border-line" onClick={e => e.stopPropagation()}>
+      <div className="bg-surface rounded-xl shadow-xl w-full max-w-xl max-h-[92vh] overflow-y-auto border border-line" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between p-5 border-b border-line">
           <div>
-            <h3 className="text-sm font-semibold text-navy"><Icone emoji="📄" /> AFD — Portaria 671</h3>
+            <h3 className="text-sm font-semibold text-title"><Icone emoji="📄" /> AFD — Portaria 671</h3>
             <p className="text-[11px] text-muted">Arquivo Fonte de Dados do ponto via WhatsApp (REP-P), para a fiscalização.</p>
           </div>
           <button onClick={onClose} className="text-subtle hover:text-muted text-xl leading-none">✕</button>
@@ -153,7 +153,7 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
 
             {resultado && (
               <div className="bg-surface-alt border border-line rounded-lg p-4 space-y-2">
-                <p className="text-xs font-semibold text-navy "><Icone emoji="✅" /> AFD gerado</p>
+                <p className="text-xs font-semibold text-title "><Icone emoji="✅" /> AFD gerado</p>
                 <p className="text-xs text-ink">
                   {resultado.marcacoes} marcação(ões) de {resultado.funcionarios} funcionário(s)
                   {resultado.primeiroNsr !== null && <> · NSR {resultado.primeiroNsr} a {resultado.ultimoNsr}</>}
@@ -199,9 +199,9 @@ export default function ExportarAfd({ accessToken, mesAno, onClose }: { accessTo
                 </div>
               ) : (
                 <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                  <div><dt className="text-[12px] text-subtle font-medium">INPI</dt><dd className={`font-semibold ${p?.inpiRegistro ? 'text-navy' : 'text-amber-700'}`}>{p?.inpiRegistro || 'Ainda não registrado'}</dd></div>
-                  <div><dt className="text-[12px] text-subtle font-medium">Desenvolvedor</dt><dd className="font-semibold text-navy">{p?.desenvolvedorDocumento ? formatarDoc(p.desenvolvedorDocumento) : 'CNPJ da empresa'}</dd></div>
-                  <div><dt className="text-[12px] text-subtle font-medium">Coletor</dt><dd className="font-semibold text-navy">{p?.coletor} — {dados.coletores[p?.coletor || '01']}</dd></div>
+                  <div><dt className="text-[12px] text-subtle font-medium">INPI</dt><dd className={`font-semibold ${p?.inpiRegistro ? 'text-title' : 'text-amber-700'}`}>{p?.inpiRegistro || 'Ainda não registrado'}</dd></div>
+                  <div><dt className="text-[12px] text-subtle font-medium">Desenvolvedor</dt><dd className="font-semibold text-title">{p?.desenvolvedorDocumento ? formatarDoc(p.desenvolvedorDocumento) : 'CNPJ da empresa'}</dd></div>
+                  <div><dt className="text-[12px] text-subtle font-medium">Coletor</dt><dd className="font-semibold text-title">{p?.coletor} — {dados.coletores[p?.coletor || '01']}</dd></div>
                 </dl>
               )}
             </div>

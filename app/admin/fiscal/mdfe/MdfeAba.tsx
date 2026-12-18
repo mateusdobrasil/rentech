@@ -103,7 +103,7 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
     if (!pesoTocado) setPeso(pesoNotas > 0 ? numBR(pesoNotas, 3) : '');
   }, [pesoNotas, pesoTocado]);
 
-  if (carregando && !info) return <div className="bg-white rounded-xl border border-line p-6 text-sm text-muted">Carregando…</div>;
+  if (carregando && !info) return <div className="bg-surface rounded-xl border border-line p-6 text-sm text-muted">Carregando…</div>;
   if (!info) return null;
   const atualizar = () => setRecarregar(v => v + 1);
   const abertos = (info.mdfes || []).filter((m: any) => m.status === 'AUTORIZADO');
@@ -185,10 +185,10 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-line shadow-sm p-4 space-y-3">
+      <div className="bg-surface rounded-xl border border-line shadow-sm p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-navy">Manifestos (MDF-e)</h2>
+            <h2 className="text-sm font-semibold text-title">Manifestos (MDF-e)</h2>
             <p className="text-xs text-muted">Junta as NF-e de uma viagem com o veículo e o motorista. Obrigatório só em viagem para fora de SP; dentro do estado é opcional.</p>
           </div>
           <div className="flex gap-2">
@@ -199,7 +199,7 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
 
         {encerrando && (
           <div className="border border-accent bg-info-soft rounded-lg p-3 grid grid-cols-2 md:grid-cols-5 gap-3 items-end">
-            <p className="col-span-2 md:col-span-5 text-xs font-medium text-navy">Encerrar MDF-e nº {encerrando.numero} — onde e quando a viagem terminou</p>
+            <p className="col-span-2 md:col-span-5 text-xs font-medium text-title">Encerrar MDF-e nº {encerrando.numero} — onde e quando a viagem terminou</p>
             <label className="text-xs"><span className={lbl}>Data</span><input type="date" value={encerrando.data} onChange={e => setEncerrando({ ...encerrando, data: e.target.value })} className={inp} /></label>
             <label className="text-xs"><span className={lbl}>UF</span><select value={encerrando.uf} onChange={e => setEncerrando({ ...encerrando, uf: e.target.value })} className={inp}>{(info.ufs || []).map((u: string) => <option key={u}>{u}</option>)}</select></label>
             <label className="text-xs"><span className={lbl}>Município</span><input value={encerrando.municipio} onChange={e => setEncerrando({ ...encerrando, municipio: e.target.value })} className={inp} /></label>
@@ -258,11 +258,11 @@ export default function MdfeAba({ tok, empresaId, homolog, notaInicial, onNotaUs
       </div>
 
       {novo && (
-        <div className="bg-white rounded-xl border border-line shadow-sm p-4 space-y-4">
+        <div className="bg-surface rounded-xl border border-line shadow-sm p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-navy">Novo MDF-e</h2>
+            <h2 className="text-sm font-semibold text-title">Novo MDF-e</h2>
             <div className="flex gap-1 bg-surface-muted rounded-lg p-1">
-              {(['IDA', 'VOLTA'] as const).map(s => <button key={s} onClick={() => setSentido(s)} className={`px-3 py-1.5 text-[11px] font-bold rounded-md ${sentido === s ? 'bg-white shadow text-navy' : 'text-muted'}`}>{s === 'IDA' ? 'Ida (remessa / venda)' : 'Volta (retorno)'}{marcadas(s) > 0 ? ` · ${marcadas(s)}` : ''}</button>)}
+              {(['IDA', 'VOLTA'] as const).map(s => <button key={s} onClick={() => setSentido(s)} className={`px-3 py-1.5 text-[11px] font-bold rounded-md ${sentido === s ? 'bg-surface shadow text-title' : 'text-muted'}`}>{s === 'IDA' ? 'Ida (remessa / venda)' : 'Volta (retorno)'}{marcadas(s) > 0 ? ` · ${marcadas(s)}` : ''}</button>)}
             </div>
           </div>
 

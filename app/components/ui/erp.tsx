@@ -25,7 +25,7 @@ const juntar = (...c: (string | false | null | undefined)[]) => c.filter(Boolean
 
 export function PaginaErp({ children, larga = false, className }: { children: ReactNode; larga?: boolean; className?: string }) {
   return (
-    <div className="min-h-screen bg-canvas pb-12 pt-6 text-ink print:bg-white print:p-0">
+    <div className="min-h-screen bg-canvas pb-12 pt-6 text-ink print:bg-surface print:p-0">
       <div className={juntar('mx-auto space-y-5 px-4 lg:px-6', larga ? 'max-w-[1600px]' : 'max-w-7xl', className)}>{children}</div>
     </div>
   );
@@ -43,7 +43,7 @@ export function CabecalhoPagina({ titulo, descricao, acoes, children }: {
     <header className="border-b border-line pb-4">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-navy">{comIcones(titulo)}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-title">{comIcones(titulo)}</h1>
           {descricao && <p className="mt-1 max-w-3xl text-sm text-muted">{descricao}</p>}
         </div>
         {acoes && <div className="flex shrink-0 flex-wrap items-center gap-2">{acoes}</div>}
@@ -61,12 +61,12 @@ export type TamanhoBotao = 'sm' | 'md' | 'lg';
 
 const VARIANTES: Record<VarianteBotao, string> = {
   primario: 'bg-navy text-white hover:bg-navy-hover border border-navy',
-  secundario: 'bg-white text-ink border border-line-strong hover:bg-surface-alt hover:border-subtle',
-  perigo: 'bg-white text-danger border border-red-200 hover:bg-danger-soft hover:border-red-300',
+  secundario: 'bg-surface text-ink border border-line-strong hover:bg-surface-alt hover:border-subtle',
+  perigo: 'bg-surface text-danger border border-red-200 hover:bg-danger-soft hover:border-red-300',
   sucesso: 'bg-success text-white border border-success hover:bg-green-800',
   alerta: 'bg-amber-600 text-white border border-amber-600 hover:bg-amber-700',
   fantasma: 'text-muted border border-transparent hover:bg-surface-muted hover:text-ink',
-  link: 'text-accent hover:text-navy hover:underline underline-offset-2',
+  link: 'text-accent hover:text-title hover:underline underline-offset-2',
 };
 
 const TAMANHOS: Record<TamanhoBotao, string> = {
@@ -114,11 +114,11 @@ export function Card({ titulo, descricao, acoes, children, className, corpoClass
   semPadding?: boolean;
 }) {
   return (
-    <section className={juntar('rounded-xl border border-line bg-white shadow-sm', className)}>
+    <section className={juntar('rounded-xl border border-line bg-surface shadow-sm', className)}>
       {(titulo || acoes) && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5">
           <div className="min-w-0">
-            {titulo && <h2 className="text-[15px] font-semibold text-navy">{titulo}</h2>}
+            {titulo && <h2 className="text-[15px] font-semibold text-title">{titulo}</h2>}
             {descricao && <p className="mt-0.5 text-[13px] text-muted">{descricao}</p>}
           </div>
           {acoes && <div className="flex flex-wrap items-center gap-2">{acoes}</div>}
@@ -137,7 +137,7 @@ export function Indicadores({ children, colunas = 4 }: { children: ReactNode; co
 export type TomIndicador = 'padrao' | 'perigo' | 'sucesso' | 'alerta';
 
 const TOM_VALOR: Record<TomIndicador, string> = {
-  padrao: 'text-navy',
+  padrao: 'text-title',
   perigo: 'text-danger',
   sucesso: 'text-success',
   alerta: 'text-warning',
@@ -165,7 +165,7 @@ export function Indicador({ rotulo, valor, sub, icone, tom = 'padrao', ativo = f
     </>
   );
   const base = juntar(
-    'block min-w-0 rounded-xl border bg-white px-4 py-3.5 text-left shadow-sm',
+    'block min-w-0 rounded-xl border bg-surface px-4 py-3.5 text-left shadow-sm',
     ativo ? 'border-accent ring-1 ring-accent' : tom === 'perigo' ? 'border-red-200' : 'border-line',
   );
   if (!onClick) return <div className={base} title={title}>{corpo}</div>;
@@ -223,10 +223,10 @@ export function Aviso({ tom = 'info', titulo, children, className }: { tom?: Tom
 
 export const cls = {
   rotulo: 'mb-1 block text-[12px] font-medium text-muted',
-  input: 'h-9 w-full rounded-lg border border-line-strong bg-white px-3 text-sm text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt',
+  input: 'h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt',
   /** Campo de filtro (barra de filtros acima de tabelas). */
-  filtro: 'h-9 rounded-lg border border-line-strong bg-white px-3 text-[13px] text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15',
-  textarea: 'w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15',
+  filtro: 'h-9 rounded-lg border border-line-strong bg-surface px-3 text-[13px] text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15',
+  textarea: 'w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15',
 };
 
 export function Campo({ rotulo, dica, children, className }: { rotulo: ReactNode; dica?: ReactNode; children: ReactNode; className?: string }) {
@@ -257,7 +257,7 @@ export function ChipFiltro({ ativo, onClick, corAtivo, children }: { ativo: bool
       onClick={onClick}
       className={juntar(
         'h-8 rounded-full border px-3 text-[12px] font-medium transition-colors',
-        ativo ? juntar(corAtivo || 'bg-navy text-white', 'border-current') : 'border-line bg-white text-muted hover:border-line-strong hover:text-ink',
+        ativo ? juntar(corAtivo || 'bg-navy text-white', 'border-current') : 'border-line bg-surface text-muted hover:border-line-strong hover:text-ink',
       )}
     >
       {children}
@@ -285,7 +285,7 @@ export function Abas<T extends string>({ abas, ativa, onChange }: {
             onClick={() => onChange(a.id)}
             className={juntar(
               '-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm transition-colors',
-              sel ? 'border-navy font-semibold text-navy' : 'border-transparent font-medium text-muted hover:border-line-strong hover:text-ink',
+              sel ? 'border-navy font-semibold text-title' : 'border-transparent font-medium text-muted hover:border-line-strong hover:text-ink',
             )}
           >
             {comIcones(a.rotulo)}
@@ -349,9 +349,9 @@ export function CarregandoPagina() {
 export function AcessoNegado({ mensagem = 'Você não possui permissão para acessar esta tela.', voltarPara = '/admin' }: { mensagem?: ReactNode; voltarPara?: string }) {
   return (
     <div className="flex min-h-[60vh] items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-xl border border-line bg-white p-8 text-center shadow-sm">
+      <div className="w-full max-w-md rounded-xl border border-line bg-surface p-8 text-center shadow-sm">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-danger-soft text-xl text-danger"><Icone emoji="⛔" /></div>
-        <h2 className="mb-1 text-lg font-semibold text-navy">Acesso restrito</h2>
+        <h2 className="mb-1 text-lg font-semibold text-title">Acesso restrito</h2>
         <p className="mb-6 text-sm text-muted">{mensagem}</p>
         <BotaoLink href={voltarPara} variante="primario" className="w-full">Voltar</BotaoLink>
       </div>

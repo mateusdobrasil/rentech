@@ -169,12 +169,12 @@ export default function NaturezasPagamentoPage() {
       <div className="max-w-4xl mx-auto">
         <CabecalhoPagina titulo="Natureza & Classificação Financeira" descricao="Naturezas de pagamento disponíveis na Nova OP, com a Classificação Financeira (Centro/Sub-Centro) enviada ao PrimeStart ao lançar a Conta a Pagar." />
 
-        <div className="bg-white rounded-lg shadow-sm border border-line p-4 mb-4 flex flex-wrap gap-2">
+        <div className="bg-surface rounded-lg shadow-sm border border-line p-4 mb-4 flex flex-wrap gap-2">
           <input
             type="text" value={novaNatureza} onChange={e => setNovaNatureza(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter') criar(); }}
             placeholder="Nova natureza (ex.: MANUTENÇÃO)"
-            className="flex-1 min-w-[12rem] text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+            className="flex-1 min-w-[12rem] text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
           />
           <button onClick={criar} disabled={criando || !novaNatureza.trim()} className={`${botaoCls('sucesso', 'sm')} shrink-0`}>
             {criando ? 'Criando...' : '+ Nova Natureza'}
@@ -187,9 +187,9 @@ export default function NaturezasPagamentoPage() {
         {perfil && <PlanoContasProprio accessToken={perfil.accessToken} onMudou={carregar} />}
 
         <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Filtrar por natureza, centro ou sub-centro…"
-          className="w-full mb-3 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+          className="w-full mb-3 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
 
-        <div className="bg-white rounded-lg shadow-sm border border-line overflow-hidden">
+        <div className="bg-surface rounded-lg shadow-sm border border-line overflow-hidden">
           <table className={tab.tabela}>
             <thead>
               <tr className={tab.cabecalho}>
@@ -209,7 +209,7 @@ export default function NaturezasPagamentoPage() {
                 naturezas.filter(n => !busca.trim() || [n.natureza, n.centro_financeiro_nome, n.subcentro_financeiro_nome].some(x => (x || '').toLowerCase().includes(busca.trim().toLowerCase()))).map(n => (
                   <Fragment key={n.id}>
                     <tr className="hover:bg-surface-alt transition-colors">
-                      <td className="px-3 py-2.5 font-bold text-navy">{n.natureza}</td>
+                      <td className="px-3 py-2.5 font-bold text-title">{n.natureza}</td>
                       <td className="px-3 py-2.5 font-semibold text-ink">{TIPOS_CLASSIFICACAO.find(t => t.value === n.tipo_classificacao)?.label}</td>
                       <td className="px-3 py-2.5 font-semibold text-ink">{n.centro_financeiro_nome || <span className="text-amber-600 font-semibold">Não configurado</span>}</td>
                       <td className="px-3 py-2.5 font-semibold text-ink">{n.subcentro_financeiro_nome || '—'}</td>
@@ -231,7 +231,7 @@ export default function NaturezasPagamentoPage() {
                               <select
                                 value={edicao.tipoClassificacao}
                                 onChange={e => setEdicao(prev => prev ? { ...prev, tipoClassificacao: e.target.value as 'CUSTO' | 'RECEITA' } : prev)}
-                                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                               >
                                 {TIPOS_CLASSIFICACAO.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                               </select>
@@ -240,7 +240,7 @@ export default function NaturezasPagamentoPage() {
                               <label className="block text-[11px] font-medium text-ink mb-1">Centro Financeiro</label>
                               <select
                                 value={edicao.centroOid} onChange={e => mudarCentro(e.target.value)} disabled={carregandoCentros}
-                                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                               >
                                 <option value="">{carregandoCentros ? 'Carregando...' : 'Selecione...'}</option>
                                 {centros.map(c => <option key={c.oid} value={c.oid}>{c.nome}</option>)}
@@ -251,7 +251,7 @@ export default function NaturezasPagamentoPage() {
                               <select
                                 value={edicao.subcentroOid} onChange={e => mudarSubcentro(e.target.value)}
                                 disabled={!edicao.centroOid || edicao.carregandoSubcentros}
-                                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                               >
                                 <option value="">{edicao.carregandoSubcentros ? 'Carregando...' : '(Nenhum)'}</option>
                                 {edicao.subcentros.map(s => <option key={s.oid} value={s.oid}>{s.nome}</option>)}

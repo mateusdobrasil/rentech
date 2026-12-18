@@ -85,8 +85,8 @@ export default function RetornoArquivoSispag({ accessToken }: { accessToken: str
   };
 
   return (
-    <div className="bg-white p-4 rounded-xl shadow-sm border border-line">
-      <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="📥" /> Retorno de arquivo SISPAG (boletos)</h3>
+    <div className="bg-surface p-4 rounded-xl shadow-sm border border-line">
+      <h3 className="text-xs font-bold text-title mb-1"><Icone emoji="📥" /> Retorno de arquivo SISPAG (boletos)</h3>
       <p className="text-[11px] text-muted mb-4">
         Arquivo baixado no Itaú Empresas em Transmissão de Arquivo → Transmissão (Produção) → Retorno. Cada pagamento é ligado à OP ou conta a pagar
         pelo &quot;seu número&quot; (OP622, CP45). Só ocorrência <strong>00 — Pagamento efetuado</strong> dá baixa; agendados e recusados aparecem só para conferência.
@@ -117,7 +117,7 @@ export default function RetornoArquivoSispag({ accessToken }: { accessToken: str
               <tbody>
                 {linhas.map((l, i) => (
                   <tr key={`${l.seuNumero}-${i}`} className={`border-b border-line ${i % 2 ? 'bg-surface-alt' : ''}`}>
-                    <td className="px-3 py-2 font-bold text-navy whitespace-nowrap">{l.seuNumero || '—'}</td>
+                    <td className="px-3 py-2 font-bold text-title whitespace-nowrap">{l.seuNumero || '—'}</td>
                     <td className="px-3 py-2">{l.favorecido}</td>
                     <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">
                       {BRL(l.valorPago)}

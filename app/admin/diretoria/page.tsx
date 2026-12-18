@@ -240,7 +240,7 @@ export default function DiretoriaPage() {
               {e.nome}
             </ChipFiltro>
           ))}
-          <div className="flex bg-white rounded-full border border-line p-1 md:ml-auto overflow-x-auto max-w-full">
+          <div className="flex bg-surface rounded-full border border-line p-1 md:ml-auto overflow-x-auto max-w-full">
             {ABAS.map(a => {
               const ativa = a.valor === 'RELATORIOS' ? ehRelatorio : aba === a.valor;
               return (
@@ -257,7 +257,7 @@ export default function DiretoriaPage() {
           <div className="flex gap-1 mb-4 overflow-x-auto">
             {TIPOS_REL.map(t => (
               <button key={t} onClick={() => mostrar(t, empresaId, lista)}
-                className={`px-3 py-1 rounded-lg text-[13px] whitespace-nowrap border transition-colors ${aba === t ? 'bg-white border-line-strong text-navy font-medium' : 'border-transparent text-muted hover:text-ink'}`}>
+                className={`px-3 py-1 rounded-lg text-[13px] whitespace-nowrap border transition-colors ${aba === t ? 'bg-surface border-line-strong text-title font-medium' : 'border-transparent text-muted hover:text-ink'}`}>
                 {ROTULO_TIPO[t]}
               </button>
             ))}
@@ -265,12 +265,12 @@ export default function DiretoriaPage() {
         )}
 
         {carregando ? (
-          <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-subtle">Carregando…</div>
+          <div className="bg-surface rounded-xl border border-line p-10 text-center text-sm text-subtle">Carregando…</div>
         ) : empresas.length === 0 ? (
-          <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-muted">Seu usuário não está vinculado a nenhuma empresa.</div>
+          <div className="bg-surface rounded-xl border border-line p-10 text-center text-sm text-muted">Seu usuário não está vinculado a nenhuma empresa.</div>
         ) : ehRelatorio ? (
           <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-6">
-            <aside className="bg-white rounded-xl border border-line shadow-sm overflow-hidden lg:max-h-[80vh] lg:overflow-y-auto">
+            <aside className="bg-surface rounded-xl border border-line shadow-sm overflow-hidden lg:max-h-[80vh] lg:overflow-y-auto">
               <p className="px-4 pt-4 pb-2 text-[12px] font-medium text-subtle">{{ DIARIO: 'Dias', SEMANAL: 'Semanas', MENSAL: 'Meses', ANUAL: 'Anos' }[aba as TipoRel]} — {empresaAtual?.nome}</p>
               {listaAba.length === 0 && (
                 <p className="px-4 pb-4 text-xs text-muted">
@@ -293,7 +293,7 @@ export default function DiretoriaPage() {
                       >
                         <div className="flex items-center gap-2">
                           <span className={`w-2 h-2 rounded-full ${cor}`} />
-                          <span className="text-xs font-bold text-navy">
+                          <span className="text-xs font-bold text-title">
                             {rotuloPeriodo(r.tipo, r.data_referencia)}
                           </span>
                           {r.tipo === 'DIARIO' && <span className="text-[12px] text-subtle">{diaSemana(r.data_referencia)}</span>}
@@ -307,7 +307,7 @@ export default function DiretoriaPage() {
               </ul>
             </aside>
             <main className="min-w-0">
-              {abrindo && !relatorio && <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-subtle">Abrindo…</div>}
+              {abrindo && !relatorio && <div className="bg-surface rounded-xl border border-line p-10 text-center text-sm text-subtle">Abrindo…</div>}
               {relatorio && relatorio.tipo === aba && <DetalheRelatorio r={relatorio} empresaNome={empresaAtual?.nome || ''} />}
             </main>
           </div>
@@ -320,9 +320,9 @@ export default function DiretoriaPage() {
         ) : (
           <div className="space-y-6">
           {empresaId && <Metas key={empresaId} accessToken={accessToken} empresaId={empresaId} empresaNome={empresaAtual?.nome || ''} />}
-          <section className="bg-white rounded-xl border border-line shadow-sm p-5 space-y-4">
+          <section className="bg-surface rounded-xl border border-line shadow-sm p-5 space-y-4">
             <div>
-              <p className="text-sm font-bold text-navy">Valores de corte dos alertas</p>
+              <p className="text-sm font-bold text-title">Valores de corte dos alertas</p>
               <p className="text-xs text-muted">Valem para todas as empresas. Mudanças entram na próxima verificação.</p>
             </div>
             {parametros === null ? <p className="text-xs text-subtle">Carregando…</p> : parametros.length === 0 ? (
@@ -330,14 +330,14 @@ export default function DiretoriaPage() {
             ) : parametros.map(p => (
               <div key={p.chave} className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4 border-t border-line pt-4 first:border-t-0 first:pt-0">
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-bold text-navy">{p.rotulo}</p>
+                  <p className="text-xs font-bold text-title">{p.rotulo}</p>
                   {p.descricao && <p className="text-[11px] text-muted">{p.descricao}</p>}
                   {p.atualizado_por && <p className="text-[11px] text-subtle mt-0.5">Alterado por {p.atualizado_por} em {dataHora(p.atualizado_em)}</p>}
                 </div>
                 <div className="flex gap-2 shrink-0">
                   <input type="text" inputMode="decimal" value={edicao[p.chave] ?? String(p.valor).replace('.', ',')}
                     onChange={e => setEdicao({ ...edicao, [p.chave]: e.target.value })}
-                    className="w-32 text-[13px] text-right h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                    className="w-32 text-[13px] text-right h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                   <button onClick={() => salvarParametro(p)} disabled={edicao[p.chave] === undefined}
                     className={botaoCls('primario', 'sm')}>Salvar</button>
                 </div>
@@ -366,18 +366,18 @@ function caminhoInterno(link: string): string {
 
 function ListaAlertas({ alertas }: { alertas: Alerta[] | null }) {
   const router = useRouter();
-  if (alertas === null) return <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-subtle">Carregando alertas…</div>;
-  if (alertas.length === 0) return <div className="bg-white rounded-xl border border-line p-10 text-center text-sm text-emerald-700 font-semibold">✓ Nenhum alerta registrado para esta empresa.</div>;
+  if (alertas === null) return <div className="bg-surface rounded-xl border border-line p-10 text-center text-sm text-subtle">Carregando alertas…</div>;
+  if (alertas.length === 0) return <div className="bg-surface rounded-xl border border-line p-10 text-center text-sm text-emerald-700 font-semibold">✓ Nenhum alerta registrado para esta empresa.</div>;
   return (
     <div className="space-y-3">
       {alertas.map(a => {
         const t = TIPO_ALERTA[a.tipo] || { icone: '⚠️', rotulo: a.tipo };
         return (
-          <div key={a.id} className="bg-white rounded-xl border border-line shadow-sm p-4 flex items-start gap-3">
+          <div key={a.id} className="bg-surface rounded-xl border border-line shadow-sm p-4 flex items-start gap-3">
             <span className="mt-0.5 text-base text-muted"><Icone emoji={t?.icone} /></span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-bold text-navy">{a.titulo}</p>
+                <p className="text-sm font-bold text-title">{a.titulo}</p>
                 <span className="text-[12px] font-medium text-subtle">{t.rotulo}</span>
               </div>
               {a.detalhe && <p className="text-sm text-muted mt-1">{a.detalhe}</p>}
@@ -476,14 +476,14 @@ function MetasProgresso({ metas, avaliacoes }: { metas: any; avaliacoes?: { meta
     if (!comMeta.length) return null;
     const tipos = (comMeta[0].metas as any[]).map(x => ({ tipo: x.tipo, rotulo: x.rotulo }));
     return (
-      <section className="bg-white rounded-xl border border-line shadow-sm p-4 overflow-x-auto">
+      <section className="bg-surface rounded-xl border border-line shadow-sm p-4 overflow-x-auto">
         <p className="text-[12px] font-medium text-subtle mb-3">Metas mês a mês — realizado / meta</p>
         <table className={tab.tabela}>
           <thead><tr className={tab.cabecalho}><th className={`${tab.th} pr-3`}>Mês</th>{tipos.map(t => <th key={t.tipo} className="pb-2 pr-3">{t.rotulo}</th>)}</tr></thead>
           <tbody>
             {comMeta.map(m => (
               <tr key={m.mes} className="border-t border-line">
-                <td className="py-1.5 pr-3 font-semibold text-navy">{MESES_CURTOS[Number(m.mes.slice(5)) - 1]}</td>
+                <td className="py-1.5 pr-3 font-semibold text-title">{MESES_CURTOS[Number(m.mes.slice(5)) - 1]}</td>
                 {(m.metas as any[]).map(x => (
                   <td key={x.tipo} className={`py-1.5 pr-3 ${COR_META[x.situacao] || 'text-subtle'}`}>
                     {x.meta ? `${BRL(x.realizado ?? 0)} / ${BRL(x.meta)} (${String(x.pct_da_meta ?? 0).replace('.', ',')}%)` : '—'}
@@ -500,7 +500,7 @@ function MetasProgresso({ metas, avaliacoes }: { metas: any; avaliacoes?: { meta
   const lista = ((metas.metas || []) as any[]).filter(m => m.meta);
   if (!lista.length) return null;
   return (
-    <section className="bg-white rounded-xl border border-line shadow-sm p-4">
+    <section className="bg-surface rounded-xl border border-line shadow-sm p-4">
       <p className="text-[12px] font-medium text-subtle mb-3">Metas de {MESES_CURTOS[Number(String(metas.mes).slice(5)) - 1]}/{String(metas.mes).slice(0, 4)}</p>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {lista.map(m => {
@@ -510,7 +510,7 @@ function MetasProgresso({ metas, avaliacoes }: { metas: any; avaliacoes?: { meta
           return (
             <div key={m.tipo}>
               <div className="flex items-baseline justify-between gap-2">
-                <p className="text-xs font-bold text-navy">{m.rotulo}</p>
+                <p className="text-xs font-bold text-title">{m.rotulo}</p>
                 <p className={`text-[11px] font-semibold ${COR_META[m.situacao] || 'text-subtle'}`}>{ROTULO_SITUACAO_META[m.situacao] || ''}</p>
               </div>
               <div className="relative h-2 bg-canvas rounded-full mt-1.5" title={esperado != null ? `Ritmo esperado até agora: ${BRL(m.esperado_ate_agora)}` : undefined}>
@@ -551,7 +551,7 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
 
   return (
     <div className="space-y-5">
-      <section className="bg-white rounded-xl border border-line shadow-sm p-5 md:p-6">
+      <section className="bg-surface rounded-xl border border-line shadow-sm p-5 md:p-6">
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${corSeloEmpresa(r.empresa_id)}`}>{empresaNome}</span>
           <span className="text-xs font-semibold text-muted capitalize">{periodo}</span>
@@ -559,7 +559,7 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
         </div>
         {c ? (
           <>
-            <h2 className="text-xl md:text-2xl font-bold text-navy leading-snug">{c.manchete}</h2>
+            <h2 className="text-xl md:text-2xl font-bold text-title leading-snug">{c.manchete}</h2>
             {(c.resumo_semana || c.resumo) && <p className="text-sm text-muted mt-3">{c.resumo_semana || c.resumo}</p>}
           </>
         ) : (
@@ -575,8 +575,8 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
         <p className="text-[12px] font-medium text-subtle mb-2">{{ DIARIO: 'Números do dia', SEMANAL: 'Números da semana', MENSAL: 'Números do mês', ANUAL: 'Números do ano' }[r.tipo]}</p>
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
           {numeros.map(n => (
-            <div key={n.titulo} className={`bg-white p-4 rounded-xl border shadow-sm min-w-0 ${n.alerta ? 'border-red-200' : 'border-line'}`}>
-              <p className={`text-base font-bold leading-tight truncate ${n.alerta ? 'text-red-600' : 'text-navy'}`} title={n.valor}>{n.valor}</p>
+            <div key={n.titulo} className={`bg-surface p-4 rounded-xl border shadow-sm min-w-0 ${n.alerta ? 'border-red-200' : 'border-line'}`}>
+              <p className={`text-base font-bold leading-tight truncate ${n.alerta ? 'text-red-600' : 'text-title'}`} title={n.valor}>{n.valor}</p>
               <p className="text-[12px] font-medium text-muted leading-tight mt-1">{n.titulo}</p>
               <p className="text-[11px] text-subtle font-medium mt-1 truncate" title={n.sub}>{n.sub}</p>
             </div>
@@ -587,7 +587,7 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
       <MetasProgresso metas={ind.metas} avaliacoes={c?.metas} />
 
       {c && fechamento && c.caixa && (
-        <section className="bg-white rounded-xl border border-line shadow-sm p-4">
+        <section className="bg-surface rounded-xl border border-line shadow-sm p-4">
           <p className="text-[12px] font-medium text-subtle mb-2">Caixa — próximos 30/60/90 dias</p>
           <p className="text-sm text-muted">{c.caixa}</p>
         </section>
@@ -604,7 +604,7 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
             </div>
           )}
           {(c.tendencias || []).length > 0 && (
-            <div className="bg-white rounded-xl border border-line shadow-sm p-4">
+            <div className="bg-surface rounded-xl border border-line shadow-sm p-4">
               <p className="text-[12px] font-medium text-subtle mb-2">Tendências</p>
               <ul className="space-y-1">
                 {(c.tendencias || []).map((t, i) => <li key={i} className="text-xs text-muted pl-3 relative before:content-['•'] before:absolute before:left-0 before:text-subtle">{t}</li>)}
@@ -618,16 +618,16 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
         <section>
           <p className="text-[12px] font-medium text-subtle mb-2">Pontos de atenção</p>
           {c.pontos_de_atencao.length === 0 ? (
-            <div className="bg-white rounded-xl border border-line p-5 text-sm text-emerald-700 font-semibold">✓ Nada fora do normal {semanal ? 'nesta semana' : 'neste dia'}.</div>
+            <div className="bg-surface rounded-xl border border-line p-5 text-sm text-emerald-700 font-semibold">✓ Nada fora do normal {semanal ? 'nesta semana' : 'neste dia'}.</div>
           ) : (
             <div className="space-y-3">
               {c.pontos_de_atencao.map((p, i) => (
-                <div key={i} className={`bg-white rounded-xl border border-line border-l-4 ${COR_GRAVIDADE[p.gravidade]} shadow-sm p-4`}>
+                <div key={i} className={`bg-surface rounded-xl border border-line border-l-4 ${COR_GRAVIDADE[p.gravidade]} shadow-sm p-4`}>
                   <div className="flex items-start gap-3">
                     <span className="text-lg leading-none mt-0.5">{comIcones(ICONE_AREA[p.area])}</span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-bold text-navy">{p.titulo}</p>
+                        <p className="text-sm font-bold text-title">{p.titulo}</p>
                         <span className="text-[12px] font-medium text-subtle">{ROTULO_AREA[p.area]} · {p.gravidade.toLowerCase()}</span>
                       </div>
                       <p className="text-sm text-muted mt-1">{p.detalhe}</p>
@@ -645,12 +645,12 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
       )}
 
       {c && semanal && (c.agenda_proxima_semana || []).length > 0 && (
-        <section className="bg-white rounded-xl border border-line shadow-sm p-4">
+        <section className="bg-surface rounded-xl border border-line shadow-sm p-4">
           <p className="text-[12px] font-medium text-subtle mb-3">Agenda da semana que começa</p>
           <ul className="space-y-2">
             {(c.agenda_proxima_semana || []).map((a, i) => (
               <li key={i} className="flex gap-3 text-sm">
-                <span className="text-xs font-bold text-navy w-16 shrink-0">{/^\d{4}-\d{2}-\d{2}$/.test(a.data) ? `${dataCurta(a.data)} ${diaSemana(a.data)}` : a.data}</span>
+                <span className="text-xs font-bold text-title w-16 shrink-0">{/^\d{4}-\d{2}-\d{2}$/.test(a.data) ? `${dataCurta(a.data)} ${diaSemana(a.data)}` : a.data}</span>
                 <span className="text-muted">{a.descricao}</span>
               </li>
             ))}
@@ -661,8 +661,8 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
       {c && c.secoes.length > 0 && (
         <section className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {c.secoes.map((s, i) => (
-            <div key={i} className="bg-white rounded-xl border border-line shadow-sm p-4">
-              <p className="text-xs font-semibold text-navy mb-1">{comIcones(ICONE_AREA[s.area])} {ROTULO_AREA[s.area]}</p>
+            <div key={i} className="bg-surface rounded-xl border border-line shadow-sm p-4">
+              <p className="text-xs font-semibold text-title mb-1">{comIcones(ICONE_AREA[s.area])} {ROTULO_AREA[s.area]}</p>
               <p className="text-sm text-muted">{s.resumo}</p>
               {s.itens.length > 0 && (
                 <ul className="mt-2 space-y-1">
@@ -675,7 +675,7 @@ function DetalheRelatorio({ r, empresaNome }: { r: Relatorio; empresaNome: strin
       )}
 
       {c && (pendAbertas.length > 0 || pendResolvidas.length > 0) && (
-        <section className="bg-white rounded-xl border border-line shadow-sm p-4">
+        <section className="bg-surface rounded-xl border border-line shadow-sm p-4">
           <p className="text-[12px] font-medium text-subtle mb-3">Pendências que o diretor está acompanhando</p>
           <ul className="space-y-2">
             {pendAbertas.map(p => (

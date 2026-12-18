@@ -77,7 +77,7 @@ export default function WebhookCobrancaItau({ empresaId, accessToken }: { empres
 
   return (
     <div className="pt-2">
-      <button type="button" onClick={alternar} className="text-[12px] font-medium text-navy hover:underline">
+      <button type="button" onClick={alternar} className="text-[12px] font-medium text-title hover:underline">
         {aberto ? '▾' : '▸'} <Icone emoji="🔔" /> Aviso de pagamento (webhook de cobrança)
       </button>
       {aberto && (
@@ -90,7 +90,7 @@ export default function WebhookCobrancaItau({ empresaId, accessToken }: { empres
               {!sit.itau.ok && <p className="text-red-600 font-semibold">Itaú: {sit.itau.erro || `HTTP ${sit.itau.status}`}</p>}
               <div className="flex items-center justify-between">
                 <span className="text-muted font-semibold">Beneficiário</span>
-                <span className="font-mono font-semibold text-navy">{sit.itau.idBeneficiario || '—'}</span>
+                <span className="font-mono font-semibold text-title">{sit.itau.idBeneficiario || '—'}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-muted font-semibold">Credenciais do aviso</span>

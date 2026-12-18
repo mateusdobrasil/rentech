@@ -68,14 +68,14 @@ function CalendarioFolgas({ solicitacoes }: { solicitacoes: SolicitacaoHistorico
   const hojeIso = new Date().toLocaleDateString('en-CA');
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+    <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
       <div className="p-4 border-b border-line bg-surface-alt flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-        <h2 className="text-sm font-semibold text-navy"><Icone emoji="📅" /> Calendário de Folgas Aprovadas</h2>
+        <h2 className="text-sm font-semibold text-title"><Icone emoji="📅" /> Calendário de Folgas Aprovadas</h2>
         <input
           type="month"
           value={mesAno}
           onChange={(e) => setMesAno(e.target.value)}
-          className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+          className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
         />
       </div>
 
@@ -184,9 +184,9 @@ export default function SolicitacoesFolga({ usuarioAtual, accessToken, onCountCh
     <div className="flex flex-col gap-4">
       {mostrarCalendario && <CalendarioFolgas solicitacoes={solicitacoesFiltradas} />}
 
-      <main className="bg-white rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
+      <main className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden flex flex-col">
         <div className="p-6 border-b border-line bg-surface-alt">
-          <h2 className="text-base font-semibold text-navy">Solicitação Folga</h2>
+          <h2 className="text-base font-semibold text-title">Solicitação Folga</h2>
           <p className="text-sm text-muted">Pedidos de folga feitos pelo funcionário via WhatsApp. Aprovar abona os dias úteis do período; rejeitar só registra o status, sem mexer no ponto.</p>
         </div>
 
@@ -210,7 +210,7 @@ export default function SolicitacoesFolga({ usuarioAtual, accessToken, onCountCh
               ) : (
                 solicitacoesFiltradas.map((s) => (
                   <tr key={s.id} className="hover:bg-surface-alt transition-colors">
-                    <td className="p-4 font-bold text-navy">{s.funcionario_nome}</td>
+                    <td className="p-4 font-bold text-title">{s.funcionario_nome}</td>
                     <td className="p-4 font-semibold">{formatarPeriodo(s)}</td>
                     <td className="p-4 text-xs text-muted">{s.motivo}</td>
                     <td className="p-4">
@@ -241,8 +241,8 @@ export default function SolicitacoesFolga({ usuarioAtual, accessToken, onCountCh
 
       {respostaAberta && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setRespostaAberta(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
-            <h2 className="text-base font-semibold text-navy mb-1">Resposta do RH</h2>
+          <div className="bg-surface rounded-xl shadow-xl max-w-md w-full p-6" onClick={e => e.stopPropagation()}>
+            <h2 className="text-base font-semibold text-title mb-1">Resposta do RH</h2>
             <p className="text-sm text-muted mb-4">{respostaAberta.funcionario_nome} — {formatarPeriodo(respostaAberta)}</p>
             <p className="text-sm text-ink bg-surface-alt border border-line rounded-lg p-3 whitespace-pre-wrap">
               {respostaAberta.motivo_rejeicao || 'Nenhum motivo foi registrado.'}

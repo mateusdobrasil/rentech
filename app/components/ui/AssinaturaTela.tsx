@@ -65,7 +65,7 @@ export default function AssinaturaTela({ onChange, altura = 180 }: { onChange: (
 
   return (
     <div>
-      <div className="relative rounded-lg border-2 border-dashed border-line-strong bg-white">
+      <div className="relative rounded-lg border-2 border-dashed border-line-strong bg-surface">
         <canvas
           ref={canvasRef}
           style={{ width: '100%', height: altura, touchAction: 'none', display: 'block' }}

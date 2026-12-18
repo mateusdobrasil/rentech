@@ -17,7 +17,7 @@ export default function PaginationFooter({ pagina, totalRegistros, tamanhoPagina
       <button
         onClick={onAnterior}
         disabled={pagina === 0 || loading}
-        className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
+        className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
       >
         <Icone emoji="⬅" /> Anterior
       </button>
@@ -27,7 +27,7 @@ export default function PaginationFooter({ pagina, totalRegistros, tamanhoPagina
       <button
         onClick={onProxima}
         disabled={(pagina + 1) * tamanhoPagina >= totalRegistros || loading}
-        className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
+        className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
       >
         Próxima <Icone emoji="➡" />
       </button>

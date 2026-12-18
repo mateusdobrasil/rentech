@@ -90,10 +90,10 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
   };
 
   return (
-    <div className="bg-white p-6 rounded-xl border border-line shadow-sm">
+    <div className="bg-surface p-6 rounded-xl border border-line shadow-sm">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-navy"><Icone emoji="🚚" /> Ficha de locação</h2>
+          <h2 className="text-sm font-semibold text-title"><Icone emoji="🚚" /> Ficha de locação</h2>
           <p className="text-xs text-muted mt-1">Saída e devolução dos equipamentos desta OS, com a OS assinada pelo cliente na tela. A conferência da Expedição registra aqui sozinha.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -105,10 +105,10 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
           {ALTERAVEL.includes(status) && podeEditar && (
             <>
               <button disabled={ocupado || alterado} title={alterado ? 'Salve a ficha antes' : ''} onClick={() => { setProrr(true); setProrrFim(dataFim); setProrrMotivo(''); setFaltas([]); }}
-                className={`${btn} bg-white border border-line text-navy hover:bg-surface-alt`}><Icone emoji="📅" /> Prorrogar</button>
+                className={`${btn} bg-surface border border-line text-title hover:bg-surface-alt`}><Icone emoji="📅" /> Prorrogar</button>
               {(status === 'EM_LOCACAO' || algumaSaida) && (
                 <button disabled={ocupado || alterado} title={alterado ? 'Salve a ficha antes' : ''} onClick={() => { setCompl(true); setItens([]); setBusca(''); setAchados([]); setFaltas([]); }}
-                  className={`${btn} bg-white border border-line text-navy hover:bg-surface-alt`}><Icone emoji="➕" /> Complemento</button>
+                  className={`${btn} bg-surface border border-line text-title hover:bg-surface-alt`}><Icone emoji="➕" /> Complemento</button>
               )}
             </>
           )}
@@ -118,8 +118,8 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
         <div className="flex flex-wrap gap-2 mt-4">
           {fls!.map(f => (
             <button key={f.id} onClick={() => router.push(`/admin/locacoes/fichas-locacao/${f.id}`)}
-              className="text-left bg-white border border-line hover:border-accent rounded-lg px-4 py-2.5 shadow-sm transition-all">
-              <p className="text-sm font-bold text-navy">{f.numero} <span className={`ml-1 text-[11px] px-2 py-0.5 rounded-full ${f.status === 'F' ? 'bg-line text-muted' : f.data_saida ? 'bg-violet-50 text-violet-700 ring-violet-200' : 'bg-cyan-50 text-cyan-700 ring-cyan-200'}`}>{f.status === 'F' ? 'finalizada' : f.data_saida ? 'em locação' : 'aguardando saída'}</span></p>
+              className="text-left bg-surface border border-line hover:border-accent rounded-lg px-4 py-2.5 shadow-sm transition-all">
+              <p className="text-sm font-bold text-title">{f.numero} <span className={`ml-1 text-[11px] px-2 py-0.5 rounded-full ${f.status === 'F' ? 'bg-line text-muted' : f.data_saida ? 'bg-violet-50 text-violet-700 ring-violet-200' : 'bg-cyan-50 text-cyan-700 ring-cyan-200'}`}>{f.status === 'F' ? 'finalizada' : f.data_saida ? 'em locação' : 'aguardando saída'}</span></p>
               <p className="text-[11px] text-muted">saída {formatarDataBR(f.data_saida)} · devolução {formatarDataBR(f.data_devolucao)}</p>
             </button>
           ))}
@@ -129,17 +129,17 @@ export default function PainelFichaLocacao({ fichaId, accessToken, status, alter
       {status === 'RESERVADA' && !algumaSaida && podeEditar && <p className="text-[11px] text-subtle mt-3">Antes da saída, para incluir equipamento basta editar a ficha (a reserva é refeita ao salvar). Depois da saída, use Complemento.</p>}
 
       <Modal open={prorr} onClose={() => setProrr(false)} title="📅 Prorrogar locação"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setProrr(false)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={enviarProrr} className={`${btn} bg-navy text-white`}>{ocupado ? 'Conferindo…' : 'Prorrogar'}</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setProrr(false)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado} onClick={enviarProrr} className={`${btn} bg-navy text-white`}>{ocupado ? 'Conferindo…' : 'Prorrogar'}</button></div>}>
         <p className="text-xs text-muted">Término atual: <strong>{formatarDataBR(dataFim)}</strong>. O sistema confere se os equipamentos (com o cliente e ainda reservados) estão livres nos dias a mais, estende a reserva e estima o valor das diárias a mais pela tabela.</p>
-        <label className="block text-xs font-semibold">Novo término<input type="date" value={prorrFim} min={dataFim} onChange={e => setProrrFim(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
-        <label className="block text-xs font-semibold">Motivo<input value={prorrMotivo} onChange={e => setProrrMotivo(e.target.value)} placeholder="ex.: cliente estendeu o evento" className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+        <label className="block text-xs font-semibold">Novo término<input type="date" value={prorrFim} min={dataFim} onChange={e => setProrrFim(e.target.value)} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+        <label className="block text-xs font-semibold">Motivo<input value={prorrMotivo} onChange={e => setProrrMotivo(e.target.value)} placeholder="ex.: cliente estendeu o evento" className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
         <ListaFaltas faltas={faltas} />
       </Modal>
 
       <Modal open={compl} onClose={() => setCompl(false)} title="➕ Complemento (mais equipamento)" maxWidthClassName="max-w-3xl"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setCompl(false)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado || !itens.length} onClick={enviarCompl} className={`${btn} bg-navy text-white`}>Reservar e incluir</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setCompl(false)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado || !itens.length} onClick={enviarCompl} className={`${btn} bg-navy text-white`}>Reservar e incluir</button></div>}>
         <p className="text-xs text-muted">Os itens entram nesta OS pelo preço da tabela (ou o valor informado), são reservados para o mesmo período e, como já houve saída, ganham uma ficha de locação própria (/B, /C…).</p>
-        <input value={busca} onChange={e => { setBusca(e.target.value); if (e.target.value.trim().length < 2) setAchados([]); }} placeholder="Buscar equipamento por nome, código ou categoria…" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+        <input value={busca} onChange={e => { setBusca(e.target.value); if (e.target.value.trim().length < 2) setAchados([]); }} placeholder="Buscar equipamento por nome, código ou categoria…" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
         {achados.length > 0 && (
           <div className="border border-line rounded-lg max-h-48 overflow-y-auto divide-y divide-line">
             {achados.map(p => (

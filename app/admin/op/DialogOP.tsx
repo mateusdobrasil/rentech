@@ -25,11 +25,11 @@ export function DialogOP({ dialog, onClose }: DialogOPProps) {
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4 transform transition-all">
+      <div className="bg-surface p-8 rounded-xl shadow-2xl text-center max-w-sm w-full mx-4 transform transition-all">
         <div className="text-5xl mb-4">
           {dialog.type === 'loading' ? <><Icone emoji="⏳" /></> : dialog.type === 'success' ? <><Icone emoji="✅" /></> : dialog.type === 'error' ? <><Icone emoji="❌" /></> : <><Icone emoji="❓" /></>}
         </div>
-        <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-navy'}`}>
+        <h3 className={`text-xl font-bold mb-2 ${dialog.type === 'error' ? 'text-red-600' : 'text-title'}`}>
           {dialog.title}
         </h3>
         <p className="text-sm text-muted mb-8 font-medium">{dialog.msg}</p>

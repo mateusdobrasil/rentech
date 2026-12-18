@@ -123,25 +123,25 @@ export default function ConciliacaoPage() {
       </div>
       <div className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
-          {!contas.length && <div className="bg-white rounded-xl border border-dashed border-line-strong p-8 text-center text-sm text-muted">Nenhuma conta financeira ainda. Cadastre em <button className="text-accent font-semibold underline" onClick={() => router.push('/admin/financeiro/caixa')}>Caixa e Bancos</button> (com o saldo inicial) antes de conciliar.</div>}
+          {!contas.length && <div className="bg-surface rounded-xl border border-dashed border-line-strong p-8 text-center text-sm text-muted">Nenhuma conta financeira ainda. Cadastre em <button className="text-accent font-semibold underline" onClick={() => router.push('/admin/financeiro/caixa')}>Caixa e Bancos</button> (com o saldo inicial) antes de conciliar.</div>}
           {contas.length > 0 && (
             <div className="flex flex-wrap gap-2 items-end">
-              <label className="text-[11px] font-semibold">Conta<select value={contaId ?? ''} onChange={e => setContaId(Number(e.target.value))} className="block text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">{contas.map(c => <option key={c.id} value={c.id}>{c.nome}{c.pendentes ? ` (${c.pendentes} pendentes)` : ''}</option>)}</select></label>
-              <label className="text-[11px] font-semibold">De<input type="date" value={de} onChange={e => setDe(e.target.value)} className="block text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
-              <label className="text-[11px] font-semibold">Até<input type="date" value={ate} onChange={e => setAte(e.target.value)} className="block text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+              <label className="text-[11px] font-semibold">Conta<select value={contaId ?? ''} onChange={e => setContaId(Number(e.target.value))} className="block text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">{contas.map(c => <option key={c.id} value={c.id}>{c.nome}{c.pendentes ? ` (${c.pendentes} pendentes)` : ''}</option>)}</select></label>
+              <label className="text-[11px] font-semibold">De<input type="date" value={de} onChange={e => setDe(e.target.value)} className="block text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+              <label className="text-[11px] font-semibold">Até<input type="date" value={ate} onChange={e => setAte(e.target.value)} className="block text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
               <input ref={arquivoRef} type="file" accept=".ofx,.OFX,application/x-ofx,text/plain" className="hidden" onChange={e => escolherArquivo(e.target.files?.[0])} />
               <button disabled={ocupado} onClick={() => arquivoRef.current?.click()} className={`${btn} bg-emerald-700 text-white`}><Icone emoji="⬆" /> Importar OFX</button>
-              <button disabled={ocupado || !painel?.resumo.pendentes} onClick={auto} className={`${btn} bg-white border border-line text-navy`}><Icone emoji="⚡" /> Conciliar automaticamente</button>
+              <button disabled={ocupado || !painel?.resumo.pendentes} onClick={auto} className={`${btn} bg-surface border border-line text-title`}><Icone emoji="⚡" /> Conciliar automaticamente</button>
             </div>
           )}
 
           {painel && (
             <>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-amber-700">{painel.resumo.pendentes}</p><p className="text-[12px] font-medium text-muted mt-1">Do banco a conciliar</p></div>
-                <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-emerald-700">{painel.resumo.conciliadas}</p><p className="text-[12px] font-medium text-muted mt-1">Conciliados</p></div>
-                <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-navy">{painel.soNoSistema.length}</p><p className="text-[12px] font-medium text-muted mt-1">Só no sistema</p></div>
-                <div className="md:col-span-2 bg-white p-4 rounded-xl border border-line shadow-sm">
+                <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-amber-700">{painel.resumo.pendentes}</p><p className="text-[12px] font-medium text-muted mt-1">Do banco a conciliar</p></div>
+                <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-emerald-700">{painel.resumo.conciliadas}</p><p className="text-[12px] font-medium text-muted mt-1">Conciliados</p></div>
+                <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className="text-xl font-bold text-title">{painel.soNoSistema.length}</p><p className="text-[12px] font-medium text-muted mt-1">Só no sistema</p></div>
+                <div className="md:col-span-2 bg-surface p-4 rounded-xl border border-line shadow-sm">
                   {painel.comparacao ? (
                     <>
                       <p className={`text-xl font-bold ${Math.abs(painel.comparacao.diferenca) < 0.01 ? 'text-emerald-700' : 'text-red-600'}`}>{Math.abs(painel.comparacao.diferenca) < 0.01 ? <><Icone emoji="✔" /> Saldo bate</> : `Diferença ${formatarMoeda(painel.comparacao.diferenca)}`}</p>
@@ -152,9 +152,9 @@ export default function ConciliacaoPage() {
               </div>
 
               <div className="grid xl:grid-cols-[3fr_2fr] gap-4">
-                <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
+                <div className="bg-surface rounded-xl border border-line shadow-sm overflow-hidden">
                   <div className="px-5 py-3 border-b border-line flex justify-between items-center">
-                    <h2 className="text-sm font-semibold text-navy">Extrato do banco</h2>
+                    <h2 className="text-sm font-semibold text-title">Extrato do banco</h2>
                     <label className="text-[11px] font-semibold flex items-center gap-1"><input type="checkbox" checked={soPendentes} onChange={e => setSoPendentes(e.target.checked)} /> só pendentes</label>
                   </div>
                   <div className="overflow-x-auto max-h-[70vh] overflow-y-auto">
@@ -177,8 +177,8 @@ export default function ConciliacaoPage() {
                     </table>
                   </div>
                 </div>
-                <div className="bg-white rounded-xl border border-line shadow-sm overflow-hidden">
-                  <div className="px-5 py-3 border-b border-line"><h2 className="text-sm font-semibold text-navy">Só no sistema</h2><p className="text-[11px] text-muted">Movimentos do período sem lançamento do banco (ainda não compensou, ou não casou).</p></div>
+                <div className="bg-surface rounded-xl border border-line shadow-sm overflow-hidden">
+                  <div className="px-5 py-3 border-b border-line"><h2 className="text-sm font-semibold text-title">Só no sistema</h2><p className="text-[11px] text-muted">Movimentos do período sem lançamento do banco (ainda não compensou, ou não casou).</p></div>
                   <div className="max-h-[70vh] overflow-y-auto divide-y divide-line">
                     {!painel.soNoSistema.length && <p className="p-5 text-xs text-subtle">Nada pendente.</p>}
                     {painel.soNoSistema.map((m: any) => (
@@ -192,8 +192,8 @@ export default function ConciliacaoPage() {
               </div>
 
               {painel.extratos.length > 0 && (
-                <div className="bg-white rounded-xl border border-line shadow-sm p-5 text-xs">
-                  <h3 className="font-bold text-navy mb-2">Extratos importados · {conta?.nome}</h3>
+                <div className="bg-surface rounded-xl border border-line shadow-sm p-5 text-xs">
+                  <h3 className="font-bold text-title mb-2">Extratos importados · {conta?.nome}</h3>
                   <ul className="space-y-1">{painel.extratos.map((e: any) => <li key={e.id}>{new Date(e.importado_em).toLocaleString('pt-BR')} · {e.arquivo_nome} · {formatarDataBR(e.inicio)} a {formatarDataBR(e.fim)} · {e.linhas} novo(s){e.saldo_final != null ? ` · saldo ${formatarMoeda(Number(e.saldo_final))} em ${formatarDataBR(e.saldo_final_data)}` : ''} · {e.importado_por}</li>)}</ul>
                 </div>
               )}
@@ -203,7 +203,7 @@ export default function ConciliacaoPage() {
       </div>
 
       <Modal open={!!previa} onClose={() => setPrevia(null)} title="⬆ Importar extrato OFX"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setPrevia(null)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={importar} className={`${btn} bg-emerald-700 text-white`}>{ocupado ? 'Importando…' : 'Importar e conciliar'}</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setPrevia(null)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado} onClick={importar} className={`${btn} bg-emerald-700 text-white`}>{ocupado ? 'Importando…' : 'Importar e conciliar'}</button></div>}>
         {previa && (
           <>
             <div className="grid grid-cols-2 gap-2 text-xs">
@@ -232,7 +232,7 @@ export default function ConciliacaoPage() {
               <strong className={resolver.valor < 0 ? 'text-red-600' : 'text-emerald-700'}>{formatarMoeda(resolver.valor)}</strong>
             </div>
             <div>
-              <p className="text-xs font-semibold text-navy mb-2">1. Casar com movimento(s) do sistema</p>
+              <p className="text-xs font-semibold text-title mb-2">1. Casar com movimento(s) do sistema</p>
               <div className="border border-line rounded-lg max-h-64 overflow-y-auto divide-y divide-line">
                 {!candidatos.length && <p className="p-3 text-xs text-subtle">Nenhum {resolver.valor < 0 ? 'débito' : 'crédito'} do sistema sem conciliar em até 10 dias.</p>}
                 {candidatos.map((m: any) => (
@@ -249,18 +249,18 @@ export default function ConciliacaoPage() {
               </div>
             </div>
             <div className="border-t border-line pt-4">
-              <p className="text-xs font-semibold text-navy mb-2">2. Ou lançar no caixa a partir do extrato (tarifa, rendimento, algo não lançado)</p>
+              <p className="text-xs font-semibold text-title mb-2">2. Ou lançar no caixa a partir do extrato (tarifa, rendimento, algo não lançado)</p>
               <div className="grid md:grid-cols-2 gap-2">
                 <label className="text-xs font-semibold md:col-span-2">Descrição<input value={lanc.descricao} onChange={e => setLanc({ ...lanc, descricao: e.target.value })} className={inp} /></label>
                 <label className="text-xs font-semibold">Classificação<select value={lanc.subcentro} onChange={e => setLanc({ ...lanc, subcentro: e.target.value })} className={inp}><option value="">— sem classificação —</option>{subcentros.map(s => <option key={s.id} value={s.id}>{s.nome}</option>)}</select></label>
                 <label className="text-xs font-semibold">Favorecido / pagador<input value={lanc.parceiro} onChange={e => setLanc({ ...lanc, parceiro: e.target.value })} className={inp} /></label>
               </div>
               <p className="text-[11px] text-amber-700 mt-1">Enquanto a fonte for o P2S, só lance aqui o que NÃO está no P2S — o resto entra pela sincronização.</p>
-              <div className="flex justify-end mt-2"><button disabled={ocupado} onClick={async () => { if (await acao(() => lancarDoExtratoAction(resolver.id, { descricao: lanc.descricao, subcentro_id: lanc.subcentro ? Number(lanc.subcentro) : null, parceiro_nome: lanc.parceiro }, tok), 'Lançado e conciliado.')) setResolver(null); }} className={`${btn} bg-white border border-line text-navy`}>Lançar e conciliar</button></div>
+              <div className="flex justify-end mt-2"><button disabled={ocupado} onClick={async () => { if (await acao(() => lancarDoExtratoAction(resolver.id, { descricao: lanc.descricao, subcentro_id: lanc.subcentro ? Number(lanc.subcentro) : null, parceiro_nome: lanc.parceiro }, tok), 'Lançado e conciliado.')) setResolver(null); }} className={`${btn} bg-surface border border-line text-title`}>Lançar e conciliar</button></div>
             </div>
             <div className="border-t border-line pt-4 flex justify-between items-center">
               <p className="text-[11px] text-muted">3. Ou ignorar (ex.: lançamento anterior ao saldo inicial, estorno que se anula).</p>
-              <button disabled={ocupado} onClick={async () => { if (await acao(() => ignorarLinhaAction(resolver.id, tok), 'Ignorado.')) setResolver(null); }} className={`${btn} bg-white border border-line text-muted`}>Ignorar</button>
+              <button disabled={ocupado} onClick={async () => { if (await acao(() => ignorarLinhaAction(resolver.id, tok), 'Ignorado.')) setResolver(null); }} className={`${btn} bg-surface border border-line text-muted`}>Ignorar</button>
             </div>
           </>
         )}

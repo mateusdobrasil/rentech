@@ -195,22 +195,22 @@ export default function GestorDownloads() {
         
         {/* FORMULÁRIO MODULAR */}
         <div className="w-full lg:w-1/3">
-          <form onSubmit={handleUpload} className="bg-white p-6 rounded-xl shadow-sm border border-line space-y-4">
-            <h3 className="font-bold text-navy border-b border-line pb-2 mb-4">Novo Item</h3>
+          <form onSubmit={handleUpload} className="bg-surface p-6 rounded-xl shadow-sm border border-line space-y-4">
+            <h3 className="font-bold text-title border-b border-line pb-2 mb-4">Novo Item</h3>
             
             {/* SELETOR INTELIGENTE DE ORIGEM */}
             <div className="bg-surface-alt p-1 rounded-lg border border-line grid grid-cols-2 gap-1">
               <button
                 type="button"
                 onClick={() => setTipoOrigem('ARQUIVO')}
-                className={`py-2 text-center text-xs font-bold rounded-lg transition-all ${tipoOrigem === 'ARQUIVO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}
+                className={`py-2 text-center text-xs font-bold rounded-lg transition-all ${tipoOrigem === 'ARQUIVO' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}
               >
                 <Icone emoji="📄" /> Arquivo Local
               </button>
               <button
                 type="button"
                 onClick={() => setTipoOrigem('LINK')}
-                className={`py-2 text-center text-xs font-bold rounded-lg transition-all ${tipoOrigem === 'LINK' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}
+                className={`py-2 text-center text-xs font-bold rounded-lg transition-all ${tipoOrigem === 'LINK' ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}
               >
                 <Icone emoji="🔗" /> Link Externo
               </button>
@@ -218,7 +218,7 @@ export default function GestorDownloads() {
 
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Categoria</label>
-              <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+              <select value={categoria} onChange={(e) => setCategoria(e.target.value)} className="w-full text-sm cursor-pointer h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 <option value="COMERCIAL">Apresentações Comerciais</option>
                 <option value="OPERACIONAL">Manuais Operacionais</option>
                 <option value="SOFTWARES">Softwares e Drivers</option>
@@ -229,12 +229,12 @@ export default function GestorDownloads() {
 
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Nome de Exibição</label>
-              <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Manual Painel LED P2.5" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <input type="text" required value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex: Manual Painel LED P2.5" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
 
             <div>
               <label className="block text-[12px] font-medium text-muted mb-1">Breve Descrição</label>
-              <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Especifique detalhes ou versão do arquivo..." className="w-full text-sm h-20 resize-none py-2 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              <textarea value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Especifique detalhes ou versão do arquivo..." className="w-full text-sm h-20 resize-none py-2 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </div>
 
             {/* CAMPOS DINÂMICOS CONFORME A ORIGEM SELECIONADA */}
@@ -248,11 +248,11 @@ export default function GestorDownloads() {
               <div className="space-y-4 animate-fadeIn">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">URL Externa do Arquivo</label>
-                  <input type="url" required={tipoOrigem === 'LINK'} value={linkExterno} onChange={(e) => setLinkExterno(e.target.value)} placeholder="https://drive.google.com/..." className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="url" required={tipoOrigem === 'LINK'} value={linkExterno} onChange={(e) => setLinkExterno(e.target.value)} placeholder="https://drive.google.com/..." className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Tamanho Estimado (MB) - Opcional</label>
-                  <input type="number" step="0.01" value={tamanhoManual} onChange={(e) => setTamanhoManual(e.target.value)} placeholder="Ex: 350" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="number" step="0.01" value={tamanhoManual} onChange={(e) => setTamanhoManual(e.target.value)} placeholder="Ex: 350" className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
               </div>
             )}
@@ -265,9 +265,9 @@ export default function GestorDownloads() {
 
         {/* LISTAGEM DOS ITENS AUDITADOS */}
         <div className="w-full lg:w-2/3">
-          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+          <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="p-4 border-b border-line bg-surface-alt">
-              <h3 className="font-bold text-navy">Arquivos Disponíveis no Portal</h3>
+              <h3 className="font-bold text-title">Arquivos Disponíveis no Portal</h3>
             </div>
             
             {loading ? (
@@ -290,7 +290,7 @@ export default function GestorDownloads() {
                             {ehLink ? <><Icone emoji="🔗" /> Link Externo</> : <><Icone emoji="📄" /> Local</>}
                           </span>
                         </div>
-                        <strong className="text-sm text-navy block truncate" title={arq.nome}>{arq.nome}</strong>
+                        <strong className="text-sm text-title block truncate" title={arq.nome}>{arq.nome}</strong>
                         <p className="text-xs text-muted mt-0.5 line-clamp-2">{arq.descricao || 'Sem descrição cadastrada.'}</p>
                         <span className="text-[11px] text-subtle font-semibold mt-1 block">
                           {arq.tamanho_mb > 0 ? `${arq.tamanho_mb} MB` : 'Tamanho n/i'} • Vinculado em {new Date(arq.created_at).toLocaleDateString('pt-BR')}

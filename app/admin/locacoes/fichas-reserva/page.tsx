@@ -566,9 +566,9 @@ export default function ImportadorFichasReserva() {
   if (soCarteira) {
     return (
       <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
-        <div className="bg-white p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-violet-200">
+        <div className="bg-surface p-8 rounded-xl shadow-xl text-center max-w-md w-full border border-violet-200">
           <div className="text-5xl mb-4"><Icone emoji="👤" /></div>
-          <h2 className="text-base font-semibold text-navy mb-2">Use Orçamentos e Reservas</h2>
+          <h2 className="text-base font-semibold text-title mb-2">Use Orçamentos e Reservas</h2>
           <p className="text-sm text-muted mb-6">Esta tela mostra todas as fichas do P2S. As fichas dos clientes da sua carteira (inclusive as do P2S) estão em Orçamentos e Reservas.</p>
           <button onClick={() => router.push('/admin/locacoes/reservas')} className={`${botaoCls('primario', 'sm')} block w-full`}>Abrir Orçamentos e Reservas</button>
         </div>
@@ -588,8 +588,8 @@ export default function ImportadorFichasReserva() {
       <div className="flex-1 overflow-y-auto p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-6">
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-            <h2 className="text-base font-semibold text-navy mb-1">Sincronizar via API</h2>
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
+            <h2 className="text-base font-semibold text-title mb-1">Sincronizar via API</h2>
             <p className="text-xs text-muted mb-4">
               Puxa direto do PrimeStart (produção) as fichas de reserva emitidas nos últimos 90 dias — sem precisar exportar e subir planilha. Atenção: os campos Data de Entrega e Status ainda não têm equivalente confirmado na API, então ficam em branco / com o código cru (EN, EP, RE, CA, A, E, X, SB) em vez do rótulo em português nas fichas sincronizadas por aqui.
             </p>
@@ -603,8 +603,8 @@ export default function ImportadorFichasReserva() {
             <UltimaSincronizacaoInfo info={ultimaSync} carregando={ultimaSyncLoading} />
           </div>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-            <h2 className="text-base font-semibold text-navy mb-1">Importar planilha</h2>
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
+            <h2 className="text-base font-semibold text-title mb-1">Importar planilha</h2>
             <p className="text-xs text-muted mb-4">
               Arquivo CSV (separado por ponto e vírgula) ou Excel (.xls/.xlsx), com as colunas Número, Status, Cliente, Evento/Feira Associada, Data Inicial/Final e demais campos da ficha de reserva.
             </p>
@@ -626,9 +626,9 @@ export default function ImportadorFichasReserva() {
           )}
 
           {linhasProcessadas.length > 0 && (
-            <div className="bg-white rounded-xl border border-line shadow-sm p-6">
+            <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-                <h2 className="text-base font-semibold text-navy">
+                <h2 className="text-base font-semibold text-title">
                   Pré-visualização — {nomeArquivo}
                 </h2>
                 <div className="flex gap-2 text-xs font-semibold">
@@ -686,9 +686,9 @@ export default function ImportadorFichasReserva() {
             </div>
           )}
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-              <h2 className="text-base font-semibold text-navy">Fichas Cadastradas</h2>
+              <h2 className="text-base font-semibold text-title">Fichas Cadastradas</h2>
               <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
                 <span className="text-xs font-semibold text-muted">
                   {totalRegistros} registro(s)
@@ -708,12 +708,12 @@ export default function ImportadorFichasReserva() {
                 value={filtroTexto}
                 onChange={(e) => { setFiltroTexto(e.target.value); setPagina(0); }}
                 placeholder="Buscar por número, cliente ou evento/feira..."
-                className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
               <select
                 value={filtroStatus}
                 onChange={(e) => { setFiltroStatus(e.target.value); setPagina(0); }}
-                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               >
                 <option value="">Todos os status</option>
                 {STATUS_DISPONIVEIS.map(s => <option key={s.codigo} value={s.codigo}>{s.rotulo}</option>)}
@@ -726,7 +726,7 @@ export default function ImportadorFichasReserva() {
 
             <div className="overflow-x-auto border border-line rounded-lg relative min-h-[120px]">
               {gridLoading && (
-                <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
+                <div className="absolute inset-0 bg-surface/70 flex items-center justify-center z-10">
                   <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                 </div>
               )}
@@ -774,7 +774,7 @@ export default function ImportadorFichasReserva() {
               <button
                 onClick={() => setPagina(p => Math.max(0, p - 1))}
                 disabled={pagina === 0 || gridLoading}
-                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
+                className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
                 <Icone emoji="⬅" /> Anterior
               </button>
@@ -784,7 +784,7 @@ export default function ImportadorFichasReserva() {
               <button
                 onClick={() => setPagina(p => p + 1)}
                 disabled={(pagina + 1) * TAMANHO_PAGINA >= totalRegistros || gridLoading}
-                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
+                className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"
               >
                 Próxima <Icone emoji="➡" />
               </button>
@@ -795,7 +795,7 @@ export default function ImportadorFichasReserva() {
 
       {modalLimpar.open && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-md overflow-hidden">
             <div className="bg-red-600 p-5 flex justify-between items-center text-white">
               <h3 className="font-bold text-sm"><Icone emoji="🗑️" /> Limpar Fichas</h3>
               <button
@@ -832,7 +832,7 @@ export default function ImportadorFichasReserva() {
               <button
                 onClick={() => setModalLimpar({ open: false, contando: false, total: null, excluindo: false })}
                 disabled={modalLimpar.excluindo}
-                className="px-4 py-2 rounded-lg font-semibold text-xs bg-canvas text-navy hover:bg-line transition-colors disabled:opacity-50"
+                className="px-4 py-2 rounded-lg font-semibold text-xs bg-canvas text-title hover:bg-line transition-colors disabled:opacity-50"
               >
                 Cancelar
               </button>

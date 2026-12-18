@@ -152,9 +152,9 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
 
       {mostrar && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-start justify-center p-3 overflow-y-auto overscroll-contain text-ink" onClick={() => !gerando && setMostrar(false)}>
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-2xl w-full max-w-3xl my-auto" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center px-5 py-4 border-b border-surface-muted">
-              <h3 className="font-bold text-navy text-sm"><Icone emoji="📗" /> Exportar fichas para Excel</h3>
+              <h3 className="font-bold text-title text-sm"><Icone emoji="📗" /> Exportar fichas para Excel</h3>
               <button onClick={() => !gerando && setMostrar(false)} className="text-subtle hover:text-ink text-xl leading-none" aria-label="Fechar">×</button>
             </div>
 
@@ -202,7 +202,7 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
                             ref={el => { if (el) el.indeterminate = qtd > 0 && qtd < cols.length; }}
                             onChange={e => alternarGrupo(cols, e.target.checked)}
                           />
-                          <span className="text-[11px] font-semibold text-navy">{g.titulo}</span>
+                          <span className="text-[11px] font-semibold text-title">{g.titulo}</span>
                           <span className="ml-auto text-[11px] font-semibold text-subtle">{qtd}/{cols.length}</span>
                         </label>
                         <div className="grid grid-cols-1 gap-1">
@@ -217,7 +217,7 @@ export default function ExportarFichas({ accessToken, listaFiltrada, aberto }: {
                     );
                   })}
                   <div className="border border-line rounded-lg p-3">
-                    <p className="text-[11px] font-semibold text-navy mb-2 pb-2 border-b border-surface-muted">Abas extras na planilha</p>
+                    <p className="text-[11px] font-semibold text-title mb-2 pb-2 border-b border-surface-muted">Abas extras na planilha</p>
                     <label className="flex items-center gap-2 text-xs text-ink cursor-pointer">
                       <input type="checkbox" checked={dependentes} onChange={e => setDependentes(e.target.checked)} /> Dependentes
                     </label>

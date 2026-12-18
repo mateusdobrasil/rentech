@@ -112,9 +112,9 @@ export default function SublocacaoPage() {
       <div className="px-4 pt-2 md:px-8"><div className="mx-auto max-w-7xl">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-3 border-b border-line pb-4">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold text-navy tracking-tight">{info.numero}</h1>
+          <h1 className="text-2xl font-semibold text-title tracking-tight">{info.numero}</h1>
           <span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS[s.status]?.cls}`}>{STATUS[s.status]?.rotulo}</span>
-          <span className="text-sm font-semibold text-navy">{info.fornecedor?.nome}</span>
+          <span className="text-sm font-semibold text-title">{info.fornecedor?.nome}</span>
           {fin && s.status !== 'CANCELADO' && <span title="Situação no Financeiro" className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${SIT_FIN[fin.codigo] || 'bg-surface-muted'}`}>💳 {fin.rotulo}</span>}
         </div>
         <div className="flex gap-2">
@@ -142,7 +142,7 @@ export default function SublocacaoPage() {
           {s.status === 'SOLICITADO' && <div className="bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-4 text-sm font-semibold">Aguardando o parceiro confirmar. Enquanto não confirmar, a OS continua contando só com o nosso estoque.</div>}
 
           <div className="grid lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-2 bg-white rounded-xl border border-line shadow-sm p-5 grid md:grid-cols-2 gap-4 text-sm">
+            <div className="lg:col-span-2 bg-surface rounded-xl border border-line shadow-sm p-5 grid md:grid-cols-2 gap-4 text-sm">
               <div><p className="text-[12px] font-medium text-subtle">Parceiro</p><p className="font-semibold">{info.fornecedor?.nome}</p><p className="text-xs text-muted">{[info.fornecedor?.documento, info.fornecedor?.telefone, s.contato].filter(Boolean).join(' · ')}</p></div>
               <div><p className="text-[12px] font-medium text-subtle">OS do cliente</p>{info.os ? <><p className="font-semibold">{info.os.numero} — {info.os.cliente}</p><p className="text-xs text-muted">{[info.os.evento, `${formatarDataBR(info.os.inicio)} a ${formatarDataBR(info.os.fim)}`].filter(Boolean).join(' · ')}</p></> : <p className="text-subtle">avulsa</p>}</div>
               <div><p className="text-[12px] font-medium text-subtle">Período com o parceiro</p><p className="font-semibold">{formatarDataBR(s.data_retirada)} a {formatarDataBR(s.data_devolucao)}</p></div>
@@ -167,12 +167,12 @@ export default function SublocacaoPage() {
               {s.observacoes && <p className="md:col-span-2 text-xs text-muted">{s.observacoes}</p>}
               <p className="md:col-span-2 text-[11px] text-subtle">Criada por {s.criado_por} em {new Date(s.criado_em).toLocaleString('pt-BR')}{s.confirmado_em ? ` · confirmada por ${s.confirmado_por} em ${new Date(s.confirmado_em).toLocaleString('pt-BR')}` : ''}</p>
             </div>
-            <div className="bg-white rounded-xl border border-line shadow-sm p-5 text-sm space-y-1.5">
+            <div className="bg-surface rounded-xl border border-line shadow-sm p-5 text-sm space-y-1.5">
               <p className="text-[12px] font-medium text-subtle mb-2">Custo</p>
               <p className="flex justify-between"><span>Equipamentos</span><strong>{formatarMoeda(v.custoItens)}</strong></p>
               <p className="flex justify-between"><span>Frete</span><strong>{formatarMoeda(v.frete)}</strong></p>
               <p className="flex justify-between"><span>Avarias (cobradas pelo parceiro)</span><strong>{formatarMoeda(v.custoAvarias)}</strong></p>
-              <p className="flex justify-between border-t border-line pt-1.5 text-navy"><span className="font-bold">Total</span><strong>{formatarMoeda(v.custoTotal)}</strong></p>
+              <p className="flex justify-between border-t border-line pt-1.5 text-title"><span className="font-bold">Total</span><strong>{formatarMoeda(v.custoTotal)}</strong></p>
               <p className="flex justify-between text-xs text-muted"><span>Em OP</span><span>{formatarMoeda(v.emOp)}</span></p>
               <p className="flex justify-between text-xs text-emerald-700"><span>Pago</span><span>{formatarMoeda(v.pago)}</span></p>
               {v.aGerarOp > 0.009 && <p className="flex justify-between text-xs text-red-600 font-semibold"><span>Falta gerar OP</span><span>{formatarMoeda(v.aGerarOp)}</span></p>}
@@ -184,15 +184,15 @@ export default function SublocacaoPage() {
             {s.status === 'CONFIRMADO' && <button disabled={ocupado || info.fisico.aReceber <= 0} onClick={() => setMov('ENTRADA')} className={`${btn} bg-navy text-white`}><Icone emoji="📥" /> Entrada do parceiro</button>}
             {s.status === 'CONFIRMADO' && <button disabled={ocupado || info.fisico.comAgente <= 0} onClick={() => setMov('DEVOLUCAO')} className={`${btn} bg-orange-600 text-white`}><Icone emoji="📤" /> Devolver ao parceiro</button>}
             {['CONFIRMADO', 'ENCERRADO'].includes(s.status) && (
-              <button disabled={ocupado || v.aGerarOp <= 0.009} onClick={() => router.push(`/admin/op/nova?sublocacaoId=${id}`)} title={v.aGerarOp <= 0.009 ? 'Todo o custo já está em OP' : ''} className={`${btn} bg-white border border-line text-navy`}><Icone emoji="💳" /> {info.ops.some((o: any) => o.status !== 'REPROVADA') ? 'OP complementar' : 'Gerar OP'} {v.aGerarOp > 0.009 ? `(${formatarMoeda(v.aGerarOp)})` : ''}</button>
+              <button disabled={ocupado || v.aGerarOp <= 0.009} onClick={() => router.push(`/admin/op/nova?sublocacaoId=${id}`)} title={v.aGerarOp <= 0.009 ? 'Todo o custo já está em OP' : ''} className={`${btn} bg-surface border border-line text-title`}><Icone emoji="💳" /> {info.ops.some((o: any) => o.status !== 'REPROVADA') ? 'OP complementar' : 'Gerar OP'} {v.aGerarOp > 0.009 ? `(${formatarMoeda(v.aGerarOp)})` : ''}</button>
             )}
-            {s.status !== 'CANCELADO' && <button disabled={ocupado} onClick={() => { setAv({ item_id: info.itens[0]?.id || 0, quantidade: '1', gravidade: 'MEDIA', descricao: '', valor_parceiro: '', repassar: !!info.os, valor_cliente: '' }); setAvaria(true); }} className={`${btn} bg-white border border-red-200 text-red-600`}><Icone emoji="⚠" /> Avaria</button>}
-            {ativa && !emCorrecao && podeEditar && <button disabled={ocupado || !podeCorrigir} title={podeCorrigir ? '' : 'Já há OP com o Financeiro. Para mudar valores ou vencimentos, o Financeiro reprova a OP com o motivo e ela volta para correção.'} onClick={() => setEditar(true)} className={`${btn} bg-white border border-line text-navy`}><Icone emoji="✏️" /> Editar</button>}
-            {ativa && podeEditar && <button disabled={ocupado} onClick={cancelar} className={`${btn} bg-white border border-line text-muted`}>Cancelar</button>}
+            {s.status !== 'CANCELADO' && <button disabled={ocupado} onClick={() => { setAv({ item_id: info.itens[0]?.id || 0, quantidade: '1', gravidade: 'MEDIA', descricao: '', valor_parceiro: '', repassar: !!info.os, valor_cliente: '' }); setAvaria(true); }} className={`${btn} bg-surface border border-red-200 text-red-600`}><Icone emoji="⚠" /> Avaria</button>}
+            {ativa && !emCorrecao && podeEditar && <button disabled={ocupado || !podeCorrigir} title={podeCorrigir ? '' : 'Já há OP com o Financeiro. Para mudar valores ou vencimentos, o Financeiro reprova a OP com o motivo e ela volta para correção.'} onClick={() => setEditar(true)} className={`${btn} bg-surface border border-line text-title`}><Icone emoji="✏️" /> Editar</button>}
+            {ativa && podeEditar && <button disabled={ocupado} onClick={cancelar} className={`${btn} bg-surface border border-line text-muted`}>Cancelar</button>}
           </div>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
-            <h2 className="px-5 py-3 border-b border-line text-sm font-semibold text-navy">Equipamentos do parceiro</h2>
+          <div className="bg-surface rounded-xl border border-line shadow-sm overflow-x-auto">
+            <h2 className="px-5 py-3 border-b border-line text-sm font-semibold text-title">Equipamentos do parceiro</h2>
             <table className={tab.tabela}>
               <thead><tr className={tab.cabecalho}>
                 <th className={tab.th}>Equipamento</th><th className={`${tab.th} text-right`}>Qtd</th><th className={`${tab.th} text-right`}>Custo unit.</th><th className={`${tab.th} text-right`}>Total</th><th className={`${tab.th} text-right`}>Recebido</th><th className={`${tab.th} text-right`}>Com a gente</th><th className={`${tab.th} text-right`}>Devolvido</th>
@@ -210,8 +210,8 @@ export default function SublocacaoPage() {
           </div>
 
           <div className="grid lg:grid-cols-2 gap-4">
-            <div className="bg-white rounded-xl border border-line shadow-sm p-5">
-              <h2 className="text-sm font-semibold text-navy mb-3">Ordens de pagamento</h2>
+            <div className="bg-surface rounded-xl border border-line shadow-sm p-5">
+              <h2 className="text-sm font-semibold text-title mb-3">Ordens de pagamento</h2>
               {!info.ops.length && <p className="text-xs text-subtle">Nenhuma OP ainda. {s.status === 'SOLICITADO' ? 'A OP é gerada sozinha quando o parceiro confirmar.' : ['CONFIRMADO', 'ENCERRADO'].includes(s.status) ? 'A OP é gerada sozinha ao salvar com a forma de pagamento e os vencimentos.' : ''}</p>}
               <ul className="space-y-2 text-xs">
                 {info.ops.map((o: any) => (
@@ -226,8 +226,8 @@ export default function SublocacaoPage() {
                 ))}
               </ul>
             </div>
-            <div className="bg-white rounded-xl border border-line shadow-sm p-5">
-              <h2 className="text-sm font-semibold text-navy mb-3">Avarias</h2>
+            <div className="bg-surface rounded-xl border border-line shadow-sm p-5">
+              <h2 className="text-sm font-semibold text-title mb-3">Avarias</h2>
               {!info.avarias.length && <p className="text-xs text-subtle">Nenhuma avaria.</p>}
               <ul className="space-y-2 text-xs">
                 {info.avarias.map((a: any) => (
@@ -239,8 +239,8 @@ export default function SublocacaoPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-5">
-            <h2 className="text-sm font-semibold text-navy mb-3">Movimentações</h2>
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-5">
+            <h2 className="text-sm font-semibold text-title mb-3">Movimentações</h2>
             {!info.movimentos.length && <p className="text-xs text-subtle">Nenhuma entrada ou devolução registrada.</p>}
             <ul className="space-y-1.5 text-xs">
               {info.movimentos.map((m: any) => {
@@ -250,8 +250,8 @@ export default function SublocacaoPage() {
             </ul>
           </div>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-5">
-            <h2 className="text-sm font-semibold text-navy mb-3">Histórico</h2>
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-5">
+            <h2 className="text-sm font-semibold text-title mb-3">Histórico</h2>
             {!(info.historico || []).length && <p className="text-xs text-subtle">Sem registros ainda.</p>}
             <ul className="space-y-1.5 text-xs">
               {(info.historico || []).map((h: any) => (
@@ -278,21 +278,21 @@ export default function SublocacaoPage() {
         onSalvo={(_, aviso) => { setEditar(false); if (aviso) toast(aviso, 'info'); recarregarTela(); }} />
 
       <Modal open={avaria} onClose={() => setAvaria(false)} title="⚠ Avaria em equipamento do parceiro" headerColor="#B91C1C"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setAvaria(false)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarAvaria} className={`${btn} bg-red-600 text-white`}>Registrar avaria</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setAvaria(false)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarAvaria} className={`${btn} bg-red-600 text-white`}>Registrar avaria</button></div>}>
         <div className="grid md:grid-cols-2 gap-3">
-          <label className="text-xs font-semibold">Equipamento<select value={av.item_id} onChange={e => setAv({ ...av, item_id: Number(e.target.value) })} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">{info.itens.map((i: any) => <option key={i.id} value={i.id}>{i.descricao}</option>)}</select></label>
+          <label className="text-xs font-semibold">Equipamento<select value={av.item_id} onChange={e => setAv({ ...av, item_id: Number(e.target.value) })} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">{info.itens.map((i: any) => <option key={i.id} value={i.id}>{i.descricao}</option>)}</select></label>
           <div className="grid grid-cols-2 gap-2">
-            <label className="text-xs font-semibold">Qtd<input value={av.quantidade} onChange={e => setAv({ ...av, quantidade: e.target.value })} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
-            <label className="text-xs font-semibold">Gravidade<select value={av.gravidade} onChange={e => setAv({ ...av, gravidade: e.target.value })} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"><option value="LEVE">Leve</option><option value="MEDIA">Média</option><option value="GRAVE">Grave</option><option value="PERDA_TOTAL">Perda total</option></select></label>
+            <label className="text-xs font-semibold">Qtd<input value={av.quantidade} onChange={e => setAv({ ...av, quantidade: e.target.value })} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+            <label className="text-xs font-semibold">Gravidade<select value={av.gravidade} onChange={e => setAv({ ...av, gravidade: e.target.value })} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"><option value="LEVE">Leve</option><option value="MEDIA">Média</option><option value="GRAVE">Grave</option><option value="PERDA_TOTAL">Perda total</option></select></label>
           </div>
         </div>
-        <label className="block text-xs font-semibold">O que aconteceu<input value={av.descricao} onChange={e => setAv({ ...av, descricao: e.target.value })} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
-        <label className="block text-xs font-semibold">Quanto o parceiro nos cobra (R$)<input inputMode="numeric" value={av.valor_parceiro} onChange={e => setAv({ ...av, valor_parceiro: mascaraMoedaBR(e.target.value) })} placeholder="0,00 — entra no custo da sublocação (OP)" className="mt-1 w-full text-sm text-right tabular-nums h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+        <label className="block text-xs font-semibold">O que aconteceu<input value={av.descricao} onChange={e => setAv({ ...av, descricao: e.target.value })} className="mt-1 w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
+        <label className="block text-xs font-semibold">Quanto o parceiro nos cobra (R$)<input inputMode="numeric" value={av.valor_parceiro} onChange={e => setAv({ ...av, valor_parceiro: mascaraMoedaBR(e.target.value) })} placeholder="0,00 — entra no custo da sublocação (OP)" className="mt-1 w-full text-sm text-right tabular-nums h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>
         <label className={`flex items-start gap-2 text-xs rounded-lg border p-3 ${av.repassar ? 'bg-red-50 border-red-200' : 'border-line'} ${info.os ? '' : 'opacity-50'}`}>
           <input type="checkbox" disabled={!info.os} checked={av.repassar} onChange={e => setAv({ ...av, repassar: e.target.checked })} className="mt-0.5" />
           <span><strong>Repassar ao cliente</strong>{info.os ? ` (${info.os.cliente})` : ' — sublocação sem OS'}: entra em Avarias como “a cobrar”, onde gera o título.</span>
         </label>
-        {av.repassar && <label className="block text-xs font-semibold">Valor a cobrar do cliente (R$)<input inputMode="numeric" value={av.valor_cliente} onChange={e => setAv({ ...av, valor_cliente: mascaraMoedaBR(e.target.value) })} placeholder="em branco = o Financeiro define" className="mt-1 w-full text-sm text-right tabular-nums h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>}
+        {av.repassar && <label className="block text-xs font-semibold">Valor a cobrar do cliente (R$)<input inputMode="numeric" value={av.valor_cliente} onChange={e => setAv({ ...av, valor_cliente: mascaraMoedaBR(e.target.value) })} placeholder="em branco = o Financeiro define" className="mt-1 w-full text-sm text-right tabular-nums h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" /></label>}
       </Modal>
     </div>
   );

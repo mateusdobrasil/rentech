@@ -68,14 +68,14 @@ export default function Metas({ accessToken, empresaId, empresaNome }: { accessT
   };
 
   return (
-    <section className="bg-white rounded-xl border border-line shadow-sm p-5">
+    <section className="bg-surface rounded-xl border border-line shadow-sm p-5">
       <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
         <div>
-          <p className="text-sm font-bold text-navy">Metas mensais — {empresaNome}</p>
+          <p className="text-sm font-bold text-title">Metas mensais — {empresaNome}</p>
           <p className="text-xs text-muted">Em reais. Deixe em branco o que não tiver meta. Tetos: o Diretor avisa ao passar de 80% e de 100% (OPs) ou do teto (inadimplência).</p>
         </div>
         <div className="flex items-center gap-2">
-          <select value={ano} onChange={e => setAno(Number(e.target.value))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+          <select value={ano} onChange={e => setAno(Number(e.target.value))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
             {[anoAtual - 1, anoAtual, anoAtual + 1].map(a => <option key={a} value={a}>{a}</option>)}
           </select>
           <button onClick={salvar} disabled={salvando || !alterados.length}
@@ -90,7 +90,7 @@ export default function Metas({ accessToken, empresaId, empresaNome }: { accessT
           {(progresso.metas as any[]).filter(m => m.meta).map(m => (
             <div key={m.tipo} className="bg-canvas rounded-lg p-3">
               <p className="text-[12px] font-medium text-muted">{TIPOS.find(t => t.tipo === m.tipo)?.rotulo} · mês atual</p>
-              <p className="text-sm font-bold text-navy mt-0.5">{m.realizado == null ? 'sem dado' : `${String(m.pct_da_meta).replace('.', ',')}%`}</p>
+              <p className="text-sm font-bold text-title mt-0.5">{m.realizado == null ? 'sem dado' : `${String(m.pct_da_meta).replace('.', ',')}%`}</p>
               <p className="text-[11px] text-muted">{m.realizado == null ? '' : `${formatarMoeda(m.realizado)} de ${formatarMoeda(m.meta)}`}</p>
             </div>
           ))}
@@ -112,7 +112,7 @@ export default function Metas({ accessToken, empresaId, empresaNome }: { accessT
                 const mes = i + 1;
                 return (
                   <tr key={mes} className="border-t border-line">
-                    <td className="py-1.5 pr-2 font-semibold text-navy">{nome}</td>
+                    <td className="py-1.5 pr-2 font-semibold text-title">{nome}</td>
                     {TIPOS.map(t => {
                       const k = `${mes}:${t.tipo}`;
                       const mudou = (valores[k] || '') !== (originais[k] || '');

@@ -166,9 +166,9 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
   // ---------------------------------------------------------------- render
   return (
     <div className="space-y-4">
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3">
+      <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-wrap items-center gap-3">
         <select value={empresaId ?? ''} onChange={e => onEmpresa(Number(e.target.value))} disabled={empresas.length <= 1 || !!editor}
-          className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+          className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
           {empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}
         </select>
         <p className="text-xs text-muted font-medium flex-1 min-w-[220px]">
@@ -189,24 +189,24 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
       )}
 
       {editor ? (
-        <div className="bg-white rounded-xl shadow-sm border border-navy p-5 space-y-4">
-          <h2 className="text-sm font-semibold text-navy">{editor.id ? <><Icone emoji="✏️" /> Editar recesso</> : <><Icone emoji="🎄" /> Novo recesso</>}</h2>
+        <div className="bg-surface rounded-xl shadow-sm border border-navy p-5 space-y-4">
+          <h2 className="text-sm font-semibold text-title">{editor.id ? <><Icone emoji="✏️" /> Editar recesso</> : <><Icone emoji="🎄" /> Novo recesso</>}</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-3">
             <label className="block">
               <span className="text-[12px] font-medium text-muted">Descrição</span>
               <input value={editor.descricao} onChange={e => setEditor({ ...editor, descricao: e.target.value })}
-                className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </label>
             <label className="block">
               <span className="text-[12px] font-medium text-muted">De (padrão)</span>
               <input type="date" value={editor.dataInicio} onChange={e => e.target.value && mudarDatasPadrao('dataInicio', e.target.value)}
-                className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </label>
             <label className="block">
               <span className="text-[12px] font-medium text-muted">Até (padrão)</span>
               <input type="date" value={editor.dataFim} onChange={e => e.target.value && mudarDatasPadrao('dataFim', e.target.value)}
-                className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                className="w-full mt-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             </label>
           </div>
           <p className="text-[11px] text-muted">
@@ -215,12 +215,12 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
 
           <div className="flex flex-wrap items-center gap-2">
             <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar colaborador..."
-              className="text-sm w-full sm:w-64 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+              className="text-sm w-full sm:w-64 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
             <button onClick={() => marcarVisiveis(true)} className={botaoCls('secundario', 'sm')}><Icone emoji="☑" /> Marcar {busca ? 'os filtrados' : 'todos'}</button>
             <button onClick={() => marcarVisiveis(false)} className={botaoCls('secundario', 'sm')}><Icone emoji="☐" /> Desmarcar {busca ? 'os filtrados' : 'todos'}</button>
             <button onClick={aplicarDatasPadraoNosMarcados} title="Volta as datas de todos os marcados para as datas padrão"
               className="text-[11px] font-bold text-amber-700 px-3 py-2 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100">↺ Datas padrão nos marcados</button>
-            <span className="ml-auto text-[11px] font-semibold text-navy ">{marcados} marcado(s)</span>
+            <span className="ml-auto text-[11px] font-semibold text-title ">{marcados} marcado(s)</span>
           </div>
 
           <div className="overflow-x-auto border border-line rounded-lg">
@@ -246,7 +246,7 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
                         <input type="checkbox" checked={l.marcado} onChange={e => mudarLinha(nome, { marcado: e.target.checked })} className="w-4 h-4 accent-navy cursor-pointer" />
                       </td>
                       <td className="px-3 py-2.5">
-                        <span className="font-bold text-navy block">{nome}</span>
+                        <span className="font-bold text-title block">{nome}</span>
                         <span className="text-[12px] text-subtle font-medium">{f ? [f.cargo, f.departamento].filter(Boolean).join(' · ') || '—' : 'Fora da lista de ativos'}</span>
                         {ferias.length > 0 && (
                           <span className="block text-[11px] font-semibold text-sky-700 mt-0.5">
@@ -256,11 +256,11 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
                       </td>
                       <td className="px-3 py-2.5">
                         <input type="date" value={l.dataInicio} disabled={!l.marcado} onChange={e => e.target.value && mudarLinha(nome, { dataInicio: e.target.value })}
-                          className={`p-2 border rounded-lg text-xs font-semibold bg-white disabled:opacity-40 ${datasErradas ? 'border-red-400' : diferente && l.marcado ? 'border-amber-400' : 'border-line-strong'}`} />
+                          className={`p-2 border rounded-lg text-xs font-semibold bg-surface disabled:opacity-40 ${datasErradas ? 'border-red-400' : diferente && l.marcado ? 'border-amber-400' : 'border-line-strong'}`} />
                       </td>
                       <td className="px-3 py-2.5">
                         <input type="date" value={l.dataFim} disabled={!l.marcado} onChange={e => e.target.value && mudarLinha(nome, { dataFim: e.target.value })}
-                          className={`p-2 border rounded-lg text-xs font-semibold bg-white disabled:opacity-40 ${datasErradas ? 'border-red-400' : diferente && l.marcado ? 'border-amber-400' : 'border-line-strong'}`} />
+                          className={`p-2 border rounded-lg text-xs font-semibold bg-surface disabled:opacity-40 ${datasErradas ? 'border-red-400' : diferente && l.marcado ? 'border-amber-400' : 'border-line-strong'}`} />
                         {datasErradas && <span className="block text-[11px] font-semibold text-red-600 mt-0.5">Volta antes da saída</span>}
                       </td>
                     </tr>
@@ -282,12 +282,12 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
           </div>
         </div>
       ) : carregando ? (
-        <div className="bg-white rounded-xl shadow-sm border border-line p-16 text-center text-subtle font-semibold flex flex-col items-center gap-3">
+        <div className="bg-surface rounded-xl shadow-sm border border-line p-16 text-center text-subtle font-semibold flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-4 border-navy border-t-transparent rounded-full animate-spin"></div>
           Carregando...
         </div>
       ) : !erro && recessos.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border border-line p-16 text-center text-subtle font-semibold">
+        <div className="bg-surface rounded-xl shadow-sm border border-line p-16 text-center text-subtle font-semibold">
           Nenhum recesso cadastrado para esta empresa.
         </div>
       ) : (
@@ -296,10 +296,10 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
             const aberto = abertos.has(r.id);
             const fora = r.colaboradores.filter(c => c.dataInicio !== r.dataInicio || c.dataFim !== r.dataFim).length;
             return (
-              <div key={r.id} className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+              <div key={r.id} className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
                 <div className="p-4 flex flex-wrap items-center gap-3">
                   <button onClick={() => alternarAberto(r.id)} className="flex-1 min-w-[220px] text-left">
-                    <span className="font-bold text-navy block"><Icone emoji="🎄" /> {r.descricao}</span>
+                    <span className="font-bold text-title block"><Icone emoji="🎄" /> {r.descricao}</span>
                     <span className="text-xs text-muted font-semibold">
                       {periodo(r.dataInicio, r.dataFim)} · {r.colaboradores.length} colaborador(es)
                       {fora > 0 && <> · {fora} com datas próprias</>}
@@ -318,7 +318,7 @@ export default function Recessos({ accessToken, usuarioAtual, empresas, empresaI
                         const proprio = c.dataInicio !== r.dataInicio || c.dataFim !== r.dataFim;
                         return (
                           <div key={c.nome} className="flex justify-between gap-3 text-xs py-1 border-b border-line">
-                            <span className="font-semibold text-navy truncate">{c.nome}</span>
+                            <span className="font-semibold text-title truncate">{c.nome}</span>
                             <span className={`font-semibold whitespace-nowrap ${proprio ? 'text-amber-700' : 'text-muted'}`}>{periodo(c.dataInicio, c.dataFim)}</span>
                           </div>
                         );

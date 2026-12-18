@@ -169,7 +169,7 @@ export default function TitulosPagarPage() {
     </div>
   );
   const kpi = (rot: string, v: { qtd: number; valor: number } | undefined, tom: string) => (
-    <div className="bg-white p-4 rounded-xl border border-line shadow-sm"><p className={`text-xl font-bold ${tom}`}>{v ? formatarMoeda(v.valor) : '—'}</p><p className="text-[12px] font-medium text-muted mt-1">{rot} {v ? `· ${v.qtd}` : ''}</p></div>
+    <div className="bg-surface p-4 rounded-xl border border-line shadow-sm"><p className={`text-xl font-bold ${tom}`}>{v ? formatarMoeda(v.valor) : '—'}</p><p className="text-[12px] font-medium text-muted mt-1">{rot} {v ? `· ${v.qtd}` : ''}</p></div>
   );
 
   return (
@@ -181,10 +181,10 @@ export default function TitulosPagarPage() {
       <div className="flex-1 p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-5">
           <div className="flex flex-wrap gap-2 items-center">
-            <div className="flex rounded-lg border border-line overflow-hidden text-[11px] font-semibold bg-white">
+            <div className="flex rounded-lg border border-line overflow-hidden text-[11px] font-semibold bg-surface">
               {([['contas', 'Contas'], ['recorrentes', 'Recorrentes'], ['virada', 'Virada da chave']] as const).map(([v, r]) => <button key={v} onClick={() => setAba(v)} className={`px-4 py-2.5 ${aba === v ? 'bg-emerald-700 text-white' : 'text-muted hover:bg-surface-alt'}`}>{r}</button>)}
             </div>
-            <select value={empresaId ?? ''} onChange={e => setEmpresaId(e.target.value ? Number(e.target.value) : null)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"><option value="">Todas as empresas</option>{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</select>
+            <select value={empresaId ?? ''} onChange={e => setEmpresaId(e.target.value ? Number(e.target.value) : null)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"><option value="">Todas as empresas</option>{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</select>
             {aba === 'contas' && <button onClick={() => abrirTitulo()} className={`${btn} bg-navy text-white`}>+ Nova conta</button>}
             {aba === 'recorrentes' && <button onClick={() => abrirRec()} className={`${btn} bg-navy text-white`}>+ Nova recorrente</button>}
             {carregando && <span className="text-xs text-subtle">carregando…</span>}
@@ -200,14 +200,14 @@ export default function TitulosPagarPage() {
                 {kpi('Vencem em 7 dias', info?.kpis.proximos7, 'text-amber-700')}
                 {kpi('Pagas no mês', info?.kpis.pagosMes, 'text-emerald-700')}
               </div>
-              <div className="bg-white rounded-xl border border-line shadow-sm p-3 flex flex-wrap gap-2 items-end">
-                <select value={status} onChange={e => setStatus(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"><option value="ABERTO">Em aberto</option><option value="VENCIDO">Vencidas</option><option value="PAGO">Pagas</option><option value="CANCELADO">Canceladas</option><option value="">Todas</option></select>
+              <div className="bg-surface rounded-xl border border-line shadow-sm p-3 flex flex-wrap gap-2 items-end">
+                <select value={status} onChange={e => setStatus(e.target.value)} className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"><option value="ABERTO">Em aberto</option><option value="VENCIDO">Vencidas</option><option value="PAGO">Pagas</option><option value="CANCELADO">Canceladas</option><option value="">Todas</option></select>
                 <label className="text-[11px] font-semibold">Vencimento de<input type="date" value={de} onChange={e => setDe(e.target.value)} className="block border border-line rounded-lg px-2 py-1.5 text-xs" /></label>
                 <label className="text-[11px] font-semibold">até<input type="date" value={ate} onChange={e => setAte(e.target.value)} className="block border border-line rounded-lg px-2 py-1.5 text-xs" /></label>
-                <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar fornecedor, descrição, documento…" className="flex-1 min-w-[200px] text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
-                <button onClick={exportar} disabled={!titulos.length} className={`${btn} bg-white border border-line`}>Excel</button>
+                <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar fornecedor, descrição, documento…" className="flex-1 min-w-[200px] text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <button onClick={exportar} disabled={!titulos.length} className={`${btn} bg-surface border border-line`}>Excel</button>
               </div>
-              <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
+              <div className="bg-surface rounded-xl border border-line shadow-sm overflow-x-auto">
                 <table className={tab.tabela}>
                   <thead><tr className={tab.cabecalho}>
                     <th className={tab.th}>Vencimento</th><th className={tab.th}>Fornecedor / descrição</th><th className={tab.th}>Classificação</th><th className={`${tab.th} text-right`}>Valor</th><th className={tab.th}>Situação</th><th className={tab.th}></th>
@@ -248,7 +248,7 @@ export default function TitulosPagarPage() {
           )}
 
           {aba === 'recorrentes' && (
-            <div className="bg-white rounded-xl border border-line shadow-sm overflow-x-auto">
+            <div className="bg-surface rounded-xl border border-line shadow-sm overflow-x-auto">
               <table className={tab.tabela}>
                 <thead><tr className={tab.cabecalho}>
                   <th className={tab.th}>Conta recorrente</th><th className={tab.th}>Periodicidade</th><th className={`${tab.th} text-right`}>Valor base</th><th className={tab.th}>Próximo vencimento</th><th className={tab.th}>Vigência</th><th className={tab.th}></th>
@@ -272,14 +272,14 @@ export default function TitulosPagarPage() {
           )}
 
           {aba === 'virada' && (
-            <div className="bg-white rounded-xl border border-line shadow-sm p-5 space-y-4">
+            <div className="bg-surface rounded-xl border border-line shadow-sm p-5 space-y-4">
               <p className="text-sm text-ink">Enquanto o P2S é oficial, o financeiro de cada empresa roda <strong>em paralelo</strong>: caixa, fluxo e DRE usam os pagamentos/recebimentos do P2S. Na virada da chave, passam a usar as contas a pagar/receber do sistema e os pagamentos daqui movimentam o caixa.</p>
               {empresas.map(e => (
                 <div key={e.id} className="flex flex-col md:flex-row md:items-center justify-between gap-3 border border-line rounded-lg p-4">
-                  <div><p className="font-bold text-navy">{e.nome}</p><p className="text-xs text-muted">Fonte atual: <strong className={e.fonte === 'SISTEMA' ? 'text-emerald-700' : 'text-amber-700'}>{e.fonte === 'SISTEMA' ? 'SISTEMA (rentech-web)' : 'P2S (paralelo)'}</strong></p></div>
+                  <div><p className="font-bold text-title">{e.nome}</p><p className="text-xs text-muted">Fonte atual: <strong className={e.fonte === 'SISTEMA' ? 'text-emerald-700' : 'text-amber-700'}>{e.fonte === 'SISTEMA' ? 'SISTEMA (rentech-web)' : 'P2S (paralelo)'}</strong></p></div>
                   {info?.podeVirarChave
                     ? (e.fonte === 'SISTEMA'
-                      ? <button onClick={() => virar(e, 'P2S')} className={`${btn} bg-white border border-line text-muted`}>Voltar ao P2S</button>
+                      ? <button onClick={() => virar(e, 'P2S')} className={`${btn} bg-surface border border-line text-muted`}>Voltar ao P2S</button>
                       : <button onClick={() => virar(e, 'SISTEMA')} className={`${btn} bg-red-600 text-white`}>Virar a chave</button>)
                     : <span className="text-xs text-subtle">só o Administrador</span>}
                 </div>
@@ -290,7 +290,7 @@ export default function TitulosPagarPage() {
       </div>
 
       <Modal open={!!form} onClose={() => setForm(null)} title={form?.id ? '✏️ Editar conta a pagar' : '+ Nova conta a pagar'} maxWidthClassName="max-w-3xl"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setForm(null)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarTitulo} className={`${btn} bg-navy text-white`}>Salvar</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setForm(null)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarTitulo} className={`${btn} bg-navy text-white`}>Salvar</button></div>}>
         {form && (
           <div className="grid md:grid-cols-2 gap-3">
             {!form.id && <label className="text-xs font-semibold">Empresa<select value={form.empresa_id} onChange={e => setForm({ ...form, empresa_id: Number(e.target.value) })} className={inp}>{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</select></label>}
@@ -314,7 +314,7 @@ export default function TitulosPagarPage() {
       <AnexosConta titulo={anexosDe} accessToken={accessToken as string} onClose={() => setAnexosDe(null)} onMudou={() => setRecarregar(v => v + 1)} />
 
       <Modal open={!!baixa} onClose={() => setBaixa(null)} title="💸 Pagar conta" headerColor="#047857"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setBaixa(null)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarBaixa} className={`${btn} bg-emerald-700 text-white`}>Confirmar pagamento</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setBaixa(null)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarBaixa} className={`${btn} bg-emerald-700 text-white`}>Confirmar pagamento</button></div>}>
         {baixa && (
           <>
             <p className="text-sm"><strong>{baixa.descricao}</strong> · {formatarMoeda(baixa.valor)}</p>
@@ -331,7 +331,7 @@ export default function TitulosPagarPage() {
       </Modal>
 
       <Modal open={!!rec} onClose={() => setRec(null)} title={rec?.id ? '✏️ Editar conta recorrente' : '🔁 Nova conta recorrente'} maxWidthClassName="max-w-3xl"
-        footer={<div className="flex justify-end gap-2"><button onClick={() => setRec(null)} className={`${btn} bg-white border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarRec} className={`${btn} bg-navy text-white`}>Salvar</button></div>}>
+        footer={<div className="flex justify-end gap-2"><button onClick={() => setRec(null)} className={`${btn} bg-surface border border-line`}>Cancelar</button><button disabled={ocupado} onClick={salvarRec} className={`${btn} bg-navy text-white`}>Salvar</button></div>}>
         {rec && (
           <div className="grid md:grid-cols-2 gap-3">
             {!rec.id && <label className="text-xs font-semibold md:col-span-2">Empresa<select value={rec.empresa_id} onChange={e => setRec({ ...rec, empresa_id: Number(e.target.value) })} className={inp}>{empresas.map(e => <option key={e.id} value={e.id}>{e.nome}</option>)}</select></label>}

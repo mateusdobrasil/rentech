@@ -151,11 +151,11 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
   return (
     <div className="space-y-6">
       {/* Escolha do lote */}
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row sm:items-end gap-3">
+      <div className="bg-surface p-4 rounded-xl shadow-sm border border-line flex flex-col sm:flex-row sm:items-end gap-3">
         <div className="flex-1 min-w-0">
           <label className="block text-[12px] font-medium text-muted mb-1">Lote gerado</label>
           <select value={loteId ?? ''} onChange={e => setLoteId(e.target.value ? Number(e.target.value) : null)} disabled={carregandoLista || lotes.length === 0}
-            className="w-full min-w-0 text-sm truncate h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+            className="w-full min-w-0 text-sm truncate h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
             {carregandoLista && <option>Carregando lotes...</option>}
             {!carregandoLista && lotes.length === 0 && <option value="">Nenhum lote gerado</option>}
             {lotes.map(l => (
@@ -172,16 +172,16 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
       </div>
 
       {erro && <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center text-red-600 font-semibold">{erro}</div>}
-      {carregando && <div className="bg-white rounded-xl shadow-sm border border-line p-16 text-center text-subtle font-semibold">Carregando lote...</div>}
+      {carregando && <div className="bg-surface rounded-xl shadow-sm border border-line p-16 text-center text-subtle font-semibold">Carregando lote...</div>}
 
       {!carregando && detalhe && (
         <>
           {/* Cabeçalho do lote */}
-          <div className={`bg-white rounded-xl shadow-sm border p-5 ${detalhe.lote.ativo ? 'border-line' : 'border-red-300'}`}>
+          <div className={`bg-surface rounded-xl shadow-sm border p-5 ${detalhe.lote.ativo ? 'border-line' : 'border-red-300'}`}>
             <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
               <div className="min-w-0">
                 <p className="text-[12px] font-medium text-subtle">Lote #{detalhe.lote.id} · {detalhe.lote.parceiro}</p>
-                <h3 className="text-base font-semibold text-navy leading-tight">{detalhe.lote.nome}</h3>
+                <h3 className="text-base font-semibold text-title leading-tight">{detalhe.lote.nome}</h3>
               </div>
               <div className="flex gap-2">
                 <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700">{detalhe.lote.status}</span>
@@ -199,7 +199,7 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
               ].map(([rotulo, valor]) => (
                 <div key={rotulo} className="bg-surface-alt rounded-lg p-3 min-w-0">
                   <p className="text-[12px] font-medium text-subtle mb-0.5">{rotulo}</p>
-                  <p className="text-sm font-bold text-navy truncate" title={valor}>{valor}</p>
+                  <p className="text-sm font-bold text-title truncate" title={valor}>{valor}</p>
                 </div>
               ))}
             </div>
@@ -207,20 +207,20 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
 
           {/* Resumos */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-xl shadow-sm border border-line p-5">
-              <h3 className="text-xs font-bold text-navy mb-3">Por fonte</h3>
+            <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
+              <h3 className="text-xs font-bold text-title mb-3">Por fonte</h3>
               <div className="space-y-1.5">
                 {resumo.porFonte.map(([fonte, v]) => (
                   <button key={fonte} onClick={() => setFiltroFonte(filtroFonte === fonte ? 'TODAS' : fonte)}
-                    className={`w-full flex justify-between items-center text-left px-3 py-2 rounded-lg text-[11px] font-semibold transition-colors ${filtroFonte === fonte ? 'bg-navy text-white' : 'bg-surface-alt hover:bg-surface-muted text-navy'}`}>
+                    className={`w-full flex justify-between items-center text-left px-3 py-2 rounded-lg text-[11px] font-semibold transition-colors ${filtroFonte === fonte ? 'bg-navy text-white' : 'bg-surface-alt hover:bg-surface-muted text-title'}`}>
                     <span className="truncate pr-2">{fonte} <span className="opacity-60">({v.qtd})</span></span>
                     <span className="font-bold tabular-nums shrink-0">{BRL(v.valor)}</span>
                   </button>
                 ))}
               </div>
             </div>
-            <div className="bg-white rounded-xl shadow-sm border border-line p-5">
-              <h3 className="text-xs font-bold text-navy mb-3">Situação dos pagamentos</h3>
+            <div className="bg-surface rounded-xl shadow-sm border border-line p-5">
+              <h3 className="text-xs font-bold text-title mb-3">Situação dos pagamentos</h3>
               <div className="grid grid-cols-2 gap-2">
                 {([
                   ['Efetuado no banco', resumo.sit.efetuado, 'text-emerald-700 bg-emerald-50'],
@@ -254,14 +254,14 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
           </div>
 
           {/* Grid de pagamentos */}
-          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+          <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="px-5 py-3.5 border-b border-line flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-              <h3 className="text-xs font-bold text-navy">
+              <h3 className="text-xs font-bold text-title">
                 Pagamentos do lote {filtroFonte !== 'TODAS' && <span className="text-accent">· {filtroFonte}</span>}
               </h3>
               <div className="flex gap-2 items-center">
                 <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar favorecido ou OP..."
-                  className="text-[13px] w-full sm:w-64 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  className="text-[13px] w-full sm:w-64 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 {(busca || filtroFonte !== 'TODAS') && (
                   <button onClick={() => { setBusca(''); setFiltroFonte('TODAS'); }} className="text-[11px] font-bold text-red-500 shrink-0">✕ Limpar</button>
                 )}
@@ -272,7 +272,7 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
                 <thead>
                   <tr className={tab.cabecalho}>
                     {['#', 'Favorecido', 'Fonte', 'Método / destino', 'Valor', 'Envio', 'No banco', 'Observação'].map((h, i) => (
-                      <th key={h} className={`p-3 font-semibold text-navy text-[11px] ${i === 4 ? 'text-right' : i >= 5 && i <= 6 ? 'text-center' : 'text-left'}`}>{h}</th>
+                      <th key={h} className={`p-3 font-semibold text-title text-[11px] ${i === 4 ? 'text-right' : i >= 5 && i <= 6 ? 'text-center' : 'text-left'}`}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -280,9 +280,9 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
                   {itensFiltrados.length === 0 ? (
                     <tr><td colSpan={8} className="p-10 text-center text-subtle font-semibold text-xs ">Nenhum pagamento neste filtro.</td></tr>
                   ) : itensFiltrados.map((i, idx) => (
-                    <tr key={i.seq} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-white'} border-b border-line`}>
+                    <tr key={i.seq} className={`${idx % 2 === 1 ? 'bg-surface-alt' : 'bg-surface'} border-b border-line`}>
                       <td className="px-3 py-2.5 text-[11px] font-semibold text-subtle tabular-nums">{i.seq}</td>
-                      <td className="px-3 py-2.5 font-bold text-navy">{i.favorecido}</td>
+                      <td className="px-3 py-2.5 font-bold text-title">{i.favorecido}</td>
                       <td className="px-3 py-2.5 text-[12px] font-medium text-muted whitespace-nowrap">
                         {i.fonte}{i.referencia && <span className="block text-[11px] text-accent normal-case">{i.referencia}</span>}
                       </td>
@@ -297,10 +297,10 @@ export default function RelatorioLote({ accessToken, empresaId, loteInicial }: {
                 {itensFiltrados.length > 0 && (
                   <tfoot>
                     <tr className="bg-surface-alt border-t-2 border-navy">
-                      <td colSpan={4} className="p-3 font-semibold text-navy text-[11px]">
+                      <td colSpan={4} className="p-3 font-semibold text-title text-[11px]">
                         Total {itensFiltrados.length !== detalhe.itens.length ? `(${itensFiltrados.length} de ${detalhe.itens.length})` : `(${itensFiltrados.length})`}
                       </td>
-                      <td className="px-3 py-2.5 text-right font-bold text-navy tabular-nums whitespace-nowrap">{BRL(totalFiltrado)}</td>
+                      <td className="px-3 py-2.5 text-right font-bold text-title tabular-nums whitespace-nowrap">{BRL(totalFiltrado)}</td>
                       <td colSpan={3} />
                     </tr>
                   </tfoot>

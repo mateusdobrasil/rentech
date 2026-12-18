@@ -18,7 +18,7 @@ export const MODULOS_SISTEMA: ModuloCard[] = [
     icone: '🧭',
     link: '/admin/diretoria',
     cor: 'border-navy/50 hover:border-navy',
-    bgIcon: 'bg-slate-100 text-navy'
+    bgIcon: 'bg-slate-100 text-title'
   },
   {
     titulo: 'Ordens de Pagamentos',

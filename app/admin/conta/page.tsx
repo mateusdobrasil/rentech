@@ -214,12 +214,12 @@ export default function MinhaConta() {
       <div className="px-4 md:px-8 pb-8 flex-grow flex justify-center">
         <div className="w-full max-w-lg space-y-6">
 
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-line">
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-line">
             <div className="w-14 h-14 bg-accent text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-3">
               {perfil?.nome.charAt(0)}
             </div>
             <div className="text-center">
-              <strong className="block text-base text-navy font-semibold">{perfil?.nome}</strong>
+              <strong className="block text-base text-title font-semibold">{perfil?.nome}</strong>
               <span className="text-xs text-muted font-semibold block">{perfil?.email}</span>
               {perfil?.permissao && (
                 <span className="inline-block mt-2 px-3 py-1 border rounded-full text-[11px] font-bold tracking-widest bg-blue-100 text-blue-700 border-blue-300">
@@ -229,15 +229,15 @@ export default function MinhaConta() {
             </div>
           </div>
 
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-line space-y-4">
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-line space-y-4">
             <div className="border-b border-line pb-2">
-              <h2 className="text-base font-semibold text-navy">Tema da Tela</h2>
+              <h2 className="text-base font-semibold text-title">Tema da Tela</h2>
               <p className="text-[12px] text-subtle font-medium mt-0.5">Fica salvo no seu usuário e vale em qualquer aparelho</p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               {([
-                { valor: 'claro', titulo: '☀️ Claro', fundo: 'bg-canvas', cartao: 'bg-white', linha: 'bg-line-strong' },
-                { valor: 'escuro', titulo: '🌙 Escuro', fundo: 'bg-slate-900', cartao: 'bg-[#1E293B]', linha: 'bg-slate-600' },
+                { valor: 'claro', titulo: '☀️ Claro', fundo: 'bg-canvas', cartao: 'bg-surface', linha: 'bg-line-strong' },
+                { valor: 'escuro', titulo: '🌙 Escuro', fundo: 'bg-[#0B1120]', cartao: 'bg-[#121A2B]', linha: 'bg-[#36445E]' },
               ] as const).map(op => {
                 const ativo = tema === op.valor;
                 return (
@@ -248,7 +248,7 @@ export default function MinhaConta() {
                     aria-pressed={ativo}
                     className={`rounded-lg border-2 p-3 text-left transition-all ${ativo ? 'border-accent ring-2 ring-accent/30' : 'border-line hover:border-subtle'}`}
                   >
-                    {/* miniatura com as cores de origem (não inverte no tema escuro) */}
+                    {/* miniatura com as cores de cada tema (data-tema-original: não muda com o tema em uso) */}
                     <div data-tema-original className={`${op.fundo} rounded-lg p-2 mb-2 h-16 flex flex-col gap-1.5`}>
                       <div className="h-2 w-10 rounded bg-navy" />
                       <div className={`${op.cartao} rounded flex-grow p-1.5 flex flex-col gap-1`}>
@@ -257,7 +257,7 @@ export default function MinhaConta() {
                       </div>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-navy">{comIcones(op.titulo)}</span>
+                      <span className="text-xs font-semibold text-title">{comIcones(op.titulo)}</span>
                       {ativo && <span className="text-[11px] font-semibold text-accent ">✓ Em uso</span>}
                     </div>
                   </button>
@@ -266,9 +266,9 @@ export default function MinhaConta() {
             </div>
           </div>
 
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-line space-y-4">
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-line space-y-4">
             <div className="border-b border-line pb-2">
-              <h2 className="text-base font-semibold text-navy">Alterar Senha</h2>
+              <h2 className="text-base font-semibold text-title">Alterar Senha</h2>
               <p className="text-[12px] text-subtle font-medium mt-0.5">Defina uma nova senha para o seu acesso</p>
             </div>
 
@@ -279,7 +279,7 @@ export default function MinhaConta() {
                 placeholder="Mínimo 8 caracteres"
                 value={novaSenha}
                 onChange={e => setNovaSenha(e.target.value)}
-                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
             </div>
 
@@ -291,7 +291,7 @@ export default function MinhaConta() {
                 value={confirmarSenha}
                 onChange={e => setConfirmarSenha(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && alterarSenha()}
-                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="w-full text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
             </div>
 
@@ -304,10 +304,10 @@ export default function MinhaConta() {
             </button>
           </div>
 
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-line space-y-4">
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-line space-y-4">
             <div className="border-b border-line pb-2 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold text-navy"><Icone emoji="🔐" /> Autenticação em Duas Etapas</h2>
+                <h2 className="text-base font-semibold text-title"><Icone emoji="🔐" /> Autenticação em Duas Etapas</h2>
                 <p className="text-[12px] text-subtle font-medium mt-0.5">Obrigatória para acessar a área Financeira</p>
               </div>
               {!carregandoMfa && fatorMfa && !ativacaoMfa && (
@@ -343,7 +343,7 @@ export default function MinhaConta() {
                 </div>
                 <div className="bg-surface-alt rounded-lg p-2 text-center">
                   <p className="text-[12px] font-medium text-subtle mb-1">Código manual</p>
-                  <p className="text-xs font-mono font-semibold text-navy break-all">{ativacaoMfa.segredo}</p>
+                  <p className="text-xs font-mono font-semibold text-title break-all">{ativacaoMfa.segredo}</p>
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Código de 6 dígitos do app</label>
@@ -352,7 +352,7 @@ export default function MinhaConta() {
                     onChange={e => setCodigoMfa(e.target.value.replace(/\D/g, ''))}
                     onKeyDown={e => e.key === 'Enter' && confirmarAtivacaoMfa()}
                     placeholder="000000"
-                    className="w-full text-center text-xl tracking-[0.4em] py-3 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                    className="w-full text-center text-xl tracking-[0.4em] py-3 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
                   />
                 </div>
                 {erroMfa && <p className="text-xs text-red-600 font-semibold text-center">{erroMfa}</p>}

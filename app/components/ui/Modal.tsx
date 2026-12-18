@@ -31,19 +31,19 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center bg-ink/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
       style={{ zIndex }}
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
-        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl bg-white text-ink shadow-2xl ${maxWidthClassName}`}
+        className={`flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl bg-surface text-ink shadow-2xl ${maxWidthClassName}`}
         onClick={e => e.stopPropagation()}
         style={headerColor ? { borderTop: `3px solid ${headerColor}` } : undefined}
       >
         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-line px-5 py-4">
-          <h3 className="text-base font-semibold text-navy">{comIcones(title)}</h3>
+          <h3 className="text-base font-semibold text-title">{comIcones(title)}</h3>
           <button
             type="button"
             onClick={onClose}

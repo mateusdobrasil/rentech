@@ -59,7 +59,7 @@ function CamposGenericos({ objeto, omitir = [] }: { objeto: any; omitir?: string
                 <p className="text-[12px] font-medium text-subtle mb-1">{humanizarLabel(chave)}</p>
                 <div className="space-y-2 pl-2 border-l-2 border-line">
                   {(valor as any[]).map((item, i) => (
-                    <div key={i} className="bg-white rounded-lg p-2 border border-line">
+                    <div key={i} className="bg-surface rounded-lg p-2 border border-line">
                       <CamposGenericos objeto={item} />
                     </div>
                   ))}
@@ -78,7 +78,7 @@ function CamposGenericos({ objeto, omitir = [] }: { objeto: any; omitir?: string
           return (
             <div key={chave}>
               <p className="text-[12px] font-medium text-subtle mb-1">{humanizarLabel(chave)}</p>
-              <div className="bg-white rounded-lg p-2 pl-3 border-l-2 border-line">
+              <div className="bg-surface rounded-lg p-2 pl-3 border-l-2 border-line">
                 <CamposGenericos objeto={valor} />
               </div>
             </div>
@@ -408,10 +408,10 @@ export default function IntegracaoFinanceiraPage() {
       </div>
 
       <div className="p-4 md:px-8 pt-6 max-w-[1400px] mx-auto w-full">
-        <div className="flex bg-white p-1 rounded-lg border border-line w-fit shadow-sm mb-4">
+        <div className="flex bg-surface p-1 rounded-lg border border-line w-fit shadow-sm mb-4">
           {INSTITUICOES.map(inst => (
             <button key={inst.chave} onClick={() => setInstituicaoAtiva(inst.chave)}
-              className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${instituicaoAtiva === inst.chave ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-navy'}`}>
+              className={`px-5 py-2.5 text-xs font-bold rounded-lg transition-all ${instituicaoAtiva === inst.chave ? 'bg-navy text-white shadow-sm' : 'text-muted hover:text-title'}`}>
               {comIcones(inst.rotulo)}
             </button>
           ))}
@@ -419,9 +419,9 @@ export default function IntegracaoFinanceiraPage() {
 
         {instituicaoAtiva === 'ITAU' && (<>
           {/* Status da integração — espelha o que está configurado em Integrações, sem duplicar o cadastro */}
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-wrap items-center gap-4">
+          <div className="bg-surface p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-wrap items-center gap-4">
             <div>
-              <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="🏦" /> API SISPAG (Cash Management)</h3>
+              <h3 className="text-xs font-bold text-title mb-1"><Icone emoji="🏦" /> API SISPAG (Cash Management)</h3>
               <p className="text-[11px] text-muted">Consulta de pagamentos já lançados no SISPAG — via API ou arquivo CNAB manual.</p>
             </div>
             <div className="flex items-center gap-2 ml-auto">
@@ -446,9 +446,9 @@ export default function IntegracaoFinanceiraPage() {
           {/* Conciliação de duas pontas — PrimeStart (contas já quitadas lá
               citando "OP: número") e Itaú (pagamentos aceitos pela API, mas
               ainda não confirmados como efetivados) */}
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-wrap items-center gap-4">
+          <div className="bg-surface p-4 rounded-xl shadow-sm border border-line mb-4 flex flex-wrap items-center gap-4">
             <div>
-              <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="🔗" /> Conciliação de Pagamentos</h3>
+              <h3 className="text-xs font-bold text-title mb-1"><Icone emoji="🔗" /> Conciliação de Pagamentos</h3>
               <p className="text-[11px] text-muted">Confere OPs pagas no PrimeStart (contas com "OP: número" na descrição) e no Itaú (reconsulta pagamentos aceitos pela API) — baixa pra PAGO e quita a Conta a Pagar no PrimeStart automaticamente.</p>
             </div>
             <button onClick={conciliarContas} disabled={conciliando} className={`${botaoCls('sucesso', 'sm')} ml-auto`}>
@@ -460,9 +460,9 @@ export default function IntegracaoFinanceiraPage() {
               pagas direto no banco, fora do fluxo de OP (por isso não têm
               "OP: número" e não entram na conciliação acima). Casa por valor
               + nome do favorecido; baixa sempre manual, mediante confirmação. */}
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4">
+          <div className="bg-surface p-4 rounded-xl shadow-sm border border-line mb-4">
             <div className="mb-3">
-              <h3 className="text-xs font-bold text-navy mb-1"><Icone emoji="🔍" /> Conciliar P2S x Itaú</h3>
+              <h3 className="text-xs font-bold text-title mb-1"><Icone emoji="🔍" /> Conciliar P2S x Itaú</h3>
               <p className="text-[11px] text-muted max-w-lg">Para contas lançadas direto no PrimeStart e pagas direto no banco (sem passar por uma OP). Casa contas em aberto por valor e nome do favorecido com pagamentos já Efetuados no Itaú — você confere e confirma a baixa.</p>
             </div>
 
@@ -471,11 +471,11 @@ export default function IntegracaoFinanceiraPage() {
               <div className="flex flex-wrap items-end gap-3">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">De</label>
-                  <input type="date" value={filtrosP2sItau.dataInicial} onChange={e => setFiltrosP2sItau(f => ({ ...f, dataInicial: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="date" value={filtrosP2sItau.dataInicial} onChange={e => setFiltrosP2sItau(f => ({ ...f, dataInicial: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Até</label>
-                  <input type="date" value={filtrosP2sItau.dataFinal} onChange={e => setFiltrosP2sItau(f => ({ ...f, dataFinal: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="date" value={filtrosP2sItau.dataFinal} onChange={e => setFiltrosP2sItau(f => ({ ...f, dataFinal: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
               </div>
             </div>
@@ -485,11 +485,11 @@ export default function IntegracaoFinanceiraPage() {
               <div className="flex flex-wrap items-end gap-3">
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">De</label>
-                  <input type="date" value={filtrosP2sItau.vencimentoInicial} onChange={e => setFiltrosP2sItau(f => ({ ...f, vencimentoInicial: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="date" value={filtrosP2sItau.vencimentoInicial} onChange={e => setFiltrosP2sItau(f => ({ ...f, vencimentoInicial: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
                 <div>
                   <label className="block text-[12px] font-medium text-muted mb-1">Até</label>
-                  <input type="date" value={filtrosP2sItau.vencimentoFinal} onChange={e => setFiltrosP2sItau(f => ({ ...f, vencimentoFinal: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  <input type="date" value={filtrosP2sItau.vencimentoFinal} onChange={e => setFiltrosP2sItau(f => ({ ...f, vencimentoFinal: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
                 </div>
               </div>
             </div>
@@ -607,20 +607,20 @@ export default function IntegracaoFinanceiraPage() {
           </div>
 
           {/* Consulta de pagamentos — GET /pagamentos_sispag */}
-          <div className="bg-white p-4 rounded-xl shadow-sm border border-line mb-4">
-            <h3 className="text-xs font-bold text-navy mb-3"><Icone emoji="🔎" /> Consulta de Pagamentos</h3>
+          <div className="bg-surface p-4 rounded-xl shadow-sm border border-line mb-4">
+            <h3 className="text-xs font-bold text-title mb-3"><Icone emoji="🔎" /> Consulta de Pagamentos</h3>
             <div className="flex flex-wrap items-end gap-3 mb-2">
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Data inicial</label>
-                <input type="date" value={filtros.dataInicial || ''} onChange={e => setFiltros(f => ({ ...f, dataInicial: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="date" value={filtros.dataInicial || ''} onChange={e => setFiltros(f => ({ ...f, dataInicial: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Data final</label>
-                <input type="date" value={filtros.dataFinal || ''} onChange={e => setFiltros(f => ({ ...f, dataFinal: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="date" value={filtros.dataFinal || ''} onChange={e => setFiltros(f => ({ ...f, dataFinal: e.target.value }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Status</label>
-                <select value={filtros.status || ''} onChange={e => setFiltros(f => ({ ...f, status: (e.target.value || undefined) as FiltrosConsultaItau['status'] }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={filtros.status || ''} onChange={e => setFiltros(f => ({ ...f, status: (e.target.value || undefined) as FiltrosConsultaItau['status'] }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="">Todos</option>
                   <option value="AE">A Efetuar</option>
                   <option value="EF">Efetuado</option>
@@ -629,11 +629,11 @@ export default function IntegracaoFinanceiraPage() {
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Nº do lote</label>
-                <input type="text" placeholder="opcional" value={filtros.numeroLote || ''} onChange={e => setFiltros(f => ({ ...f, numeroLote: e.target.value }))} className="text-[13px] w-32 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                <input type="text" placeholder="opcional" value={filtros.numeroLote || ''} onChange={e => setFiltros(f => ({ ...f, numeroLote: e.target.value }))} className="text-[13px] w-32 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">Lista</label>
-                <select value={filtros.tipoLista || 'Detalhada'} onChange={e => setFiltros(f => ({ ...f, tipoLista: e.target.value as FiltrosConsultaItau['tipoLista'] }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                <select value={filtros.tipoLista || 'Detalhada'} onChange={e => setFiltros(f => ({ ...f, tipoLista: e.target.value as FiltrosConsultaItau['tipoLista'] }))} className="text-[13px] h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                   <option value="Detalhada">Detalhada</option>
                   <option value="Lote">Por lote</option>
                 </select>
@@ -759,9 +759,9 @@ export default function IntegracaoFinanceiraPage() {
           seja baixa única ou em lote. */}
       {confirmacaoP2s && confirmacaoP2s.length > 0 && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setConfirmacaoP2s(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-xl max-w-lg w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-3">
-              <h3 className="text-xs font-bold text-navy">Confirmar Baixa no PrimeStart</h3>
+              <h3 className="text-xs font-bold text-title">Confirmar Baixa no PrimeStart</h3>
               <button onClick={() => setConfirmacaoP2s(null)} className="text-subtle hover:text-muted text-lg leading-none">✕</button>
             </div>
             <p className="text-[11px] text-muted mb-3">
@@ -793,9 +793,9 @@ export default function IntegracaoFinanceiraPage() {
       {/* Modal de detalhe — GET /pagamentos_sispag/{id}, inclui histórico de etapas */}
       {detalheId && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setDetalheId(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center mb-3">
-              <h3 className="text-xs font-bold text-navy">Detalhe do Pagamento</h3>
+              <h3 className="text-xs font-bold text-title">Detalhe do Pagamento</h3>
               <button onClick={() => setDetalheId(null)} className="text-subtle hover:text-muted text-lg leading-none">✕</button>
             </div>
 

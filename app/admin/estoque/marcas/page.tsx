@@ -173,9 +173,9 @@ export default function MarcasPage() {
         <div className="max-w-6xl mx-auto space-y-6">
 
           {!marcaSelecionada ? (
-            <div className="bg-white rounded-xl border border-line shadow-sm p-6">
+            <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-                <h2 className="text-base font-semibold text-navy">Marcas</h2>
+                <h2 className="text-base font-semibold text-title">Marcas</h2>
                 <span className="flex items-center gap-3 text-xs font-medium text-muted">
                   {inativas > 0 && <label className="flex items-center gap-1"><input type="checkbox" checked={mostrarInativas} onChange={e => setMostrarInativas(e.target.checked)} /> mostrar inativas ({inativas})</label>}
                   {marcas.length - inativas} marca(s) ativa(s)
@@ -187,7 +187,7 @@ export default function MarcasPage() {
                 value={buscaMarca}
                 onChange={(e) => setBuscaMarca(e.target.value)}
                 placeholder="Buscar marca..."
-                className="w-full text-sm mb-4 h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
+                className="w-full text-sm mb-4 h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt"
               />
 
               {listaErro && <p className="mb-3 text-sm font-semibold text-red-600"><Icone emoji="⚠" /> {listaErro}</p>}
@@ -213,7 +213,7 @@ export default function MarcasPage() {
                       onClick={() => abrirMarca(m)}
                       className={`text-left bg-surface-alt hover:bg-canvas border border-line hover:border-accent rounded-lg p-4 transition-colors ${m.ativo ? '' : 'opacity-60'}`}
                     >
-                      <p className="font-bold text-navy text-sm truncate">{m.nome}</p>
+                      <p className="font-bold text-title text-sm truncate">{m.nome}</p>
                       <p className="text-xs text-muted font-medium mt-1 flex items-center gap-1.5">{m.qtdProdutos} produto(s)
                         {m.origem === 'SISTEMA' ? <Selo tom="info">SISTEMA</Selo> : <Selo tom="neutro">P2S</Selo>}
                         {!m.ativo && <Selo tom="alerta">inativa</Selo>}</p>
@@ -223,9 +223,9 @@ export default function MarcasPage() {
               )}
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-line shadow-sm p-6">
+            <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-                <h2 className="text-base font-semibold text-navy">{marcaSelecionada.nome}{!marcaSelecionada.ativo && <Selo tom="alerta" className="ml-2">inativa</Selo>}</h2>
+                <h2 className="text-base font-semibold text-title">{marcaSelecionada.nome}{!marcaSelecionada.ativo && <Selo tom="alerta" className="ml-2">inativa</Selo>}</h2>
                 <span className="text-xs font-medium text-muted">
                   {produtosMarca.length} produto(s)
                 </span>
@@ -233,7 +233,7 @@ export default function MarcasPage() {
 
               <div className="overflow-x-auto max-h-[28rem] border border-line rounded-lg relative min-h-[120px]">
                 {produtosLoading && (
-                  <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
+                  <div className="absolute inset-0 bg-surface/70 flex items-center justify-center z-10">
                     <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                   </div>
                 )}
@@ -294,12 +294,12 @@ export default function MarcasPage() {
 
       {(produtoSelecionado || detalheLoading) && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50" onClick={() => setProdutoSelecionado(null)}>
-          <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[85vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+          <div className="bg-surface rounded-xl shadow-xl max-w-3xl w-full max-h-[85vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
             {detalheLoading ? (
               <p className="text-center text-muted font-semibold text-xs py-8">Carregando...</p>
             ) : produtoSelecionado && (
               <>
-                <h2 className="text-base font-semibold text-navy mb-1">{String(produtoSelecionado.nome_item || '—')}</h2>
+                <h2 className="text-base font-semibold text-title mb-1">{String(produtoSelecionado.nome_item || '—')}</h2>
                 <p className="text-[12px] text-subtle font-medium mb-4">
                   {String(produtoSelecionado.codigo_formatado || produtoSelecionado.codigo || '—')} · {String(produtoSelecionado.categoria_nome || '—')} · {String(produtoSelecionado.marca_nome || '—')}
                 </p>

@@ -215,14 +215,14 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
             <input type="checkbox" checked={mostrarDesligados} onChange={e => setMostrarDesligados(e.target.checked)} /> Mostrar desligados
           </label>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden max-h-[65vh] overflow-y-auto overscroll-contain">
+        <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden max-h-[65vh] overflow-y-auto overscroll-contain">
           {carregandoLista && <p className="p-6 text-center text-xs font-semibold text-subtle ">Carregando...</p>}
           {!carregandoLista && lista.length === 0 && <p className="p-6 text-center text-xs font-semibold text-subtle ">Ninguém com esses filtros.</p>}
           {lista.map(c => (
             <button key={c.id} onClick={() => setSelecionado(c.id)}
               className={`w-full text-left p-3 border-b border-line transition-colors ${selecionado === c.id ? 'bg-blue-50 border-l-4 border-l-accent' : 'hover:bg-surface-alt'}`}>
               <div className="flex items-center justify-between gap-2">
-                <strong className={`block text-xs ${c.ativo ? 'text-navy' : 'text-subtle line-through'}`}>{c.nome}</strong>
+                <strong className={`block text-xs ${c.ativo ? 'text-title' : 'text-subtle line-through'}`}>{c.nome}</strong>
                 {c.pendentes > 0 && <span className="text-[11px] font-bold bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded-full flex-shrink-0" title="Aguardando assinatura">{c.pendentes} pend.</span>}
               </div>
               <span className="text-[11px] text-muted font-medium">{c.cargo || 'Sem função'} • {c.assinados} assinado(s){c.rejeitados ? ` • ${c.rejeitados} rejeitado(s)` : ''}</span>
@@ -234,17 +234,17 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
       {/* ===== dossiê ===== */}
       <main className="flex-grow min-w-0 space-y-4">
         {!selecionado && (
-          <div className="bg-white border-2 border-dashed border-line-strong rounded-xl p-16 text-center text-subtle font-semibold">
+          <div className="bg-surface border-2 border-dashed border-line-strong rounded-xl p-16 text-center text-subtle font-semibold">
             Escolha um colaborador na lista para ver tudo o que ele assinou.
           </div>
         )}
         {selecionado && carregandoDossie && !dossie && (
-          <div className="bg-white border-2 border-dashed border-line-strong rounded-xl p-16 text-center text-subtle font-semibold">Carregando...</div>
+          <div className="bg-surface border-2 border-dashed border-line-strong rounded-xl p-16 text-center text-subtle font-semibold">Carregando...</div>
         )}
         {dossie && (<>
-          <div className="bg-white p-5 rounded-xl shadow-sm border border-line flex flex-col md:flex-row justify-between gap-4">
+          <div className="bg-surface p-5 rounded-xl shadow-sm border border-line flex flex-col md:flex-row justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold text-navy">{dossie.colaborador.nome}</h2>
+              <h2 className="text-base font-semibold text-title">{dossie.colaborador.nome}</h2>
               <p className="text-xs text-muted font-semibold">
                 {[dossie.colaborador.cargo, dossie.colaborador.departamento, dossie.colaborador.tipoContrato].filter(Boolean).join(' • ')}
                 {dossie.colaborador.dataAdmissao && ` • Admissão ${formatarDataBR(dossie.colaborador.dataAdmissao)}`}
@@ -267,7 +267,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
               { t: 'Holerites sem envio', v: resumo.semEnvio, c: '#D97706' },
               { t: 'Docs vencidos/vencendo', v: resumo.docsAlerta, c: '#DC2626' },
             ].map(k => (
-              <div key={k.t} className="bg-white rounded-xl shadow-sm border border-line p-3 text-center">
+              <div key={k.t} className="bg-surface rounded-xl shadow-sm border border-line p-3 text-center">
                 <p className="text-[12px] font-medium text-subtle mb-1">{k.t}</p>
                 <p className="text-2xl font-bold" style={{ color: k.v > 0 ? k.c : '#CBD5E1' }}>{k.v}</p>
               </div>
@@ -285,9 +285,9 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
           )}
 
           {/* assinaturas */}
-          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+          <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="p-4 border-b border-surface-muted flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-navy"><Icone emoji="✍️" /> Enviados para assinatura ({dossie.assinaturas.length})</h3>
+              <h3 className="text-sm font-semibold text-title"><Icone emoji="✍️" /> Enviados para assinatura ({dossie.assinaturas.length})</h3>
               <div className="flex bg-surface-muted p-1 rounded-lg">
                 {(['TODOS', 'HOLERITE', 'DECIMO_TERCEIRO', 'FERIAS', 'AVULSO', 'RESCISAO'] as const).map(t => (
                   <button key={t} onClick={() => setFiltroTipo(t)} className={`px-3 py-1.5 text-[11px] font-bold rounded-lg ${filtroTipo === t ? 'bg-navy text-white' : 'text-muted'}`}>
@@ -307,7 +307,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-base" title={TIPO[a.tipo].label}>{comIcones(TIPO[a.tipo].icone)}</span>
-                          <strong className="text-sm text-navy">{a.titulo}</strong>
+                          <strong className="text-sm text-title">{a.titulo}</strong>
                           <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border " style={{ color: st.cor, background: st.bg, borderColor: st.cor + '55' }}>{comIcones(st.icone)} {st.label}</span>
                           {a.sandbox && <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 ">Teste</span>}
                           {a.tipo === 'AVULSO' && a.competencia && <span className="text-[11px] text-subtle font-semibold">enviado no mês {mesBR(a.competencia)}</span>}
@@ -341,10 +341,10 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
           </div>
 
           {/* documentos oficiais */}
-          <div className="bg-white rounded-xl shadow-sm border border-line overflow-hidden">
+          <div className="bg-surface rounded-xl shadow-sm border border-line overflow-hidden">
             <div className="p-4 border-b border-surface-muted flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-sm font-semibold text-navy"><Icone emoji="🪪" /> Documentos oficiais ({documentosVisiveis.length})</h3>
+                <h3 className="text-sm font-semibold text-title"><Icone emoji="🪪" /> Documentos oficiais ({documentosVisiveis.length})</h3>
                 <p className="text-[11px] text-muted">Arquivos guardados em RH → Documentos (não passam pela assinatura digital).</p>
               </div>
               {dossie.documentos.some(d => d.historico) && (
@@ -361,7 +361,7 @@ export default function AssinaturasPorColaborador({ accessToken, usuarioAtual, e
                   <div key={d.id} className={`p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 ${d.historico ? 'opacity-60' : ''}`}>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <strong className="text-sm text-navy">{d.categoria}</strong>
+                        <strong className="text-sm text-title">{d.categoria}</strong>
                         {d.titulo && <span className="text-xs text-muted">— {d.titulo}</span>}
                         {d.exigeValidade && !d.validade
                           ? <span className="inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset border bg-amber-100 text-amber-800 border-amber-300">Sem data de validade</span>

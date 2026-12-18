@@ -165,8 +165,8 @@ export default function ContasReceberPage() {
             ))}
           </Indicadores>
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
-            <h2 className="text-base font-semibold text-navy mb-1">Sincronizar via API</h2>
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
+            <h2 className="text-base font-semibold text-title mb-1">Sincronizar via API</h2>
             <p className="text-xs text-muted mb-4">
               Puxa do PrimeStart (produção) todos os títulos em aberto (inclusive vencidos) e os recebidos com vencimento nos últimos ~13 meses. Roda sozinho às 9h30, 11h e 17h. Leva cerca de 1 minuto.
             </p>
@@ -183,9 +183,9 @@ export default function ContasReceberPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-xl border border-line shadow-sm p-6">
+          <div className="bg-surface rounded-xl border border-line shadow-sm p-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
-              <h2 className="text-base font-semibold text-navy">Contas a Receber</h2>
+              <h2 className="text-base font-semibold text-title">Contas a Receber</h2>
               <span className="text-xs font-semibold text-muted">
                 {total} título(s) · {formatarMoeda(soma)}
               </span>
@@ -194,10 +194,10 @@ export default function ContasReceberPage() {
             {empresas.length > 1 && (
               <div className="flex flex-wrap gap-2 mb-4">
                 <button onClick={() => mudar(setFiltroEmpresa)(null)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-white text-muted border-line'}`}>Todas</button>
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === null ? `${corSeloEmpresa(null)} border-current` : 'bg-surface text-muted border-line'}`}>Todas</button>
                 {empresas.map(e => (
                   <button key={e.id} onClick={() => mudar(setFiltroEmpresa)(e.id)}
-                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-white text-muted border-line'}`}>{e.nome}</button>
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-bold border-2 ${filtroEmpresa === e.id ? `${corSeloEmpresa(e.id)} border-current` : 'bg-surface text-muted border-line'}`}>{e.nome}</button>
                 ))}
               </div>
             )}
@@ -210,9 +210,9 @@ export default function ContasReceberPage() {
             <div className="flex flex-col md:flex-row gap-3 mb-4">
               <input type="text" value={filtroTexto} onChange={(e) => mudar(setFiltroTexto)(e.target.value)}
                 placeholder="Buscar por cliente, descrição, nº do documento, evento ou centro..."
-                className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                className="flex-1 text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               <select value={filtroSituacao} onChange={(e) => mudar(setFiltroSituacao)(e.target.value as SituacaoReceber)}
-                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
+                className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt">
                 {SITUACOES.map(s => <option key={s.valor} value={s.valor}>{s.rotulo}</option>)}
               </select>
             </div>
@@ -221,12 +221,12 @@ export default function ContasReceberPage() {
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">{quitadas ? 'Recebido de' : 'Vencimento de'}</label>
                 <input type="date" value={filtroDataDe} onChange={(e) => mudar(setFiltroDataDe)(e.target.value)}
-                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               <div>
                 <label className="block text-[12px] font-medium text-muted mb-1">{quitadas ? 'Recebido até' : 'Vencimento até'}</label>
                 <input type="date" value={filtroDataAte} onChange={(e) => mudar(setFiltroDataAte)(e.target.value)}
-                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-white text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
+                  className="text-sm h-9 px-3 rounded-lg border border-line-strong bg-surface text-ink placeholder:text-subtle focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-surface-muted disabled:text-muted read-only:bg-surface-alt" />
               </div>
               {(filtroDataDe || filtroDataAte) && (
                 <button onClick={() => { setFiltroDataDe(''); setFiltroDataAte(''); setPagina(0); }}
@@ -240,7 +240,7 @@ export default function ContasReceberPage() {
 
             <div className="overflow-x-auto max-h-[32rem] border border-line rounded-lg relative min-h-[120px]">
               {gridLoading && (
-                <div className="absolute inset-0 bg-white/70 flex items-center justify-center z-10">
+                <div className="absolute inset-0 bg-surface/70 flex items-center justify-center z-10">
                   <div className="w-8 h-8 border-4 border-line border-t-accent rounded-full animate-spin"></div>
                 </div>
               )}
@@ -291,10 +291,10 @@ export default function ContasReceberPage() {
 
             <div className="flex flex-wrap justify-between items-center gap-2 mt-4">
               <button onClick={() => setPagina(p => Math.max(0, p - 1))} disabled={pagina === 0 || gridLoading}
-                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"><Icone emoji="⬅" /> Anterior</button>
+                className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors"><Icone emoji="⬅" /> Anterior</button>
               <span className="text-xs font-semibold text-muted">Página {total === 0 ? 0 : pagina + 1} de {Math.max(1, Math.ceil(total / tamanhoPagina))}</span>
               <button onClick={() => setPagina(p => p + 1)} disabled={(pagina + 1) * tamanhoPagina >= total || gridLoading}
-                className="text-xs font-bold bg-canvas text-navy px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">Próxima <Icone emoji="➡" /></button>
+                className="text-xs font-bold bg-canvas text-title px-4 py-2 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-line transition-colors">Próxima <Icone emoji="➡" /></button>
             </div>
           </div>
         </div>

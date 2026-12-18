@@ -176,7 +176,7 @@ const mudarPessoa = (chave: number, parcial: Partial<Pessoa>) => setPessoas(l =>
         <div className="flex gap-1">
           {(['WHATSAPP', 'EMAIL'] as const).map(c => (
             <button key={c} type="button" onClick={() => mudarPessoa(p.chave, { canal: c })}
-              className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border-2 ${p.canal === c ? 'border-accent bg-blue-50 text-navy' : 'border-line text-muted'}`}>{c === 'WHATSAPP' ? 'WhatsApp' : 'E-mail'}</button>
+              className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border-2 ${p.canal === c ? 'border-accent bg-blue-50 text-title' : 'border-line text-muted'}`}>{c === 'WHATSAPP' ? 'WhatsApp' : 'E-mail'}</button>
           ))}
         </div>
         {p.canal === 'WHATSAPP'
@@ -187,14 +187,14 @@ const mudarPessoa = (chave: number, parcial: Partial<Pessoa>) => setPessoas(l =>
   );
 
   return (
-    <div className="bg-white rounded-xl border border-line shadow-sm p-4 md:p-6">
+    <div className="bg-surface rounded-xl border border-line shadow-sm p-4 md:p-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 mb-4">
         <div>
-          <h2 className="text-sm font-semibold text-navy">Contrato de locação</h2>
+          <h2 className="text-sm font-semibold text-title">Contrato de locação</h2>
           <p className="text-[11px] text-muted mt-0.5">Modelo padrão da empresa (cláusulas 1ª a 41ª) com os dados da ficha. Assinam o cliente e o representante da locadora, pela Autentique.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button onClick={previa} disabled={gerando} className={`${btn} bg-white border border-line-strong text-navy`}>{gerando ? 'Gerando...' : <><Icone emoji="📄" /> Baixar contrato</>}</button>
+          <button onClick={previa} disabled={gerando} className={`${btn} bg-surface border border-line-strong text-title`}>{gerando ? 'Gerando...' : <><Icone emoji="📄" /> Baixar contrato</>}</button>
           {contratavel && podeEditar && <button onClick={abrirEnvio} disabled={!!indisponivel} className={`${btn} bg-navy hover:bg-navy-hover text-white`}><Icone emoji="✍" /> Enviar contrato para assinatura</button>}
         </div>
       </div>
@@ -220,14 +220,14 @@ const mudarPessoa = (chave: number, parcial: Partial<Pessoa>) => setPessoas(l =>
             <tbody>
               {contratos.map(c => (
                 <tr key={c.id} className={`border-b border-surface-muted align-top ${c.status === 'CANCELADO' ? 'opacity-60' : ''}`}>
-                  <td className="px-3 py-2 font-bold text-navy">v{c.versao}{c.sandbox && <span className="block text-[11px] text-amber-600 font-semibold">Teste</span>}
+                  <td className="px-3 py-2 font-bold text-title">v{c.versao}{c.sandbox && <span className="block text-[11px] text-amber-600 font-semibold">Teste</span>}
                     <span className="block text-[11px] text-subtle font-normal">{dataHora(c.enviado_em)}{c.enviado_por ? ` · ${c.enviado_por}` : ''}</span></td>
                   <td className="px-3 py-2"><span className={`inline-flex w-fit items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${COR[c.status]}`}>{ROTULO[c.status]}</span>
                     {c.motivo_cancelamento && <span className="block text-[11px] text-subtle mt-0.5">{c.motivo_cancelamento}</span>}</td>
                   <td className="px-3 py-2 space-y-1">
                     {(c.signatarios || []).map((s, i) => (
                       <div key={i} className="text-[11px]">
-                        <span className={`font-semibold ${COR_PAPEL[s.papel] || 'text-muted'}`}>{ROTULO_PAPEL[s.papel] || s.papel}:</span> <strong className="text-navy">{s.nome}</strong>
+                        <span className={`font-semibold ${COR_PAPEL[s.papel] || 'text-muted'}`}>{ROTULO_PAPEL[s.papel] || s.papel}:</span> <strong className="text-title">{s.nome}</strong>
                         {' · '}
                         {s.assinado_em ? <span className="text-emerald-700 font-semibold">assinou {dataHora(s.assinado_em)}</span>
                           : s.rejeitado_em ? <span className="text-red-600 font-semibold">recusou</span>
